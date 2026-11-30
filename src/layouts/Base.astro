@@ -110,6 +110,13 @@ const sx = (() => {
     <script is:inline>
       (function (r) {
         r.classList.add('js');
+        // The torn newspaper frames of 2026-11-22, kept behind one switch (styles/cut.css): ?torn in the address turns
+        // them on for this tab, ?torn=0 off again.
+        try {
+          var tq = new URLSearchParams(location.search).get('torn');
+          if (tq !== null) sessionStorage.setItem('hl-torn', tq === '0' ? '' : '1');
+          if (sessionStorage.getItem('hl-torn')) r.classList.add('torn');
+        } catch (e) {}
         // The 18+ question comes on every visit: a new tab, a link opened from a messenger, or coming back after half an
         // hour away (a visit, as analytics count one); moving between pages within a visit doesn't ask again. The
         // answer lives in this tab only (AgeGate.astro) with the time of the last page seen. (It used to be kept for

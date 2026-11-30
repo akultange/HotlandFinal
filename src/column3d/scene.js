@@ -137,6 +137,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   const blank = new THREE.DataTexture(new Uint8Array([10, 10, 11, 0]), 1, 1);
   blank.needsUpdate = true;
   const tears = TEARS.map((t) => ({ out: new Path2D(t.out), in: new Path2D(t.in) }));
+  const torn = document.documentElement.classList.contains('torn');
   const prints = artists.map(() => ({ main: null, hot: null, loading: false }));
   const img = (src) => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const fibre = (() => {   // the paper's own grain, once
@@ -151,9 +152,16 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     const x = c.getContext('2d');
     const t = tears[i % tears.length];
     x.save(); x.scale(TEX_W / 1000, TEX_H / 1000);
-    x.fillStyle = x.createPattern(fibre, 'repeat');
-    x.fill(t.out);                                       // the paper
-    x.clip(t.in);                                        // the printed picture inside its own tear
+    if (torn) {
+      x.fillStyle = x.createPattern(fibre, 'repeat');
+      x.fill(t.out);                                     // the paper
+      x.clip(t.in);                                      // the printed picture inside its own tear
+    } else {
+      // (HotlandFinal: clean-cut, as every frame on the site is now; the tears wait behind html.torn, cut.css) a
+      // print on black stock, a hair of the stock showing round the picture
+      x.fillStyle = '#0b0b0c'; x.fillRect(0, 0, 1000, 1000);
+      x.beginPath(); x.rect(12, 10, 976, 980); x.clip();
+    }
     x.setTransform(1, 0, 0, 1, 0, 0);
     if (photo) {
       // framed as the site frames her: her eyes at (ox, oy) of the print, the photo zoomed z about them
@@ -163,9 +171,14 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
       x.filter = 'none';
     } else { x.fillStyle = '#0b0b0c'; x.fillRect(0, 0, TEX_W, TEX_H); }
     x.restore();
+    if (!torn) {
+      // a hairline of steel round the clean print
+      x.strokeStyle = 'rgba(167,174,179,0.32)'; x.lineWidth = Math.max(1, TEX_W / 600);
+      x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, TEX_W - x.lineWidth, TEX_H - x.lineWidth);
+    }
     // the paste: a faint stain soaked through here and there, darker at the bottom where it ran
     x.globalCompositeOperation = 'source-atop';
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < (torn ? 5 : 0); k++) {
       const cx = hash(i * 9.1 + k) * TEX_W, cy = (0.35 + 0.65 * hash(i * 3.7 + k * 1.3)) * TEX_H, r = (0.12 + 0.2 * hash(i + k * 7.7)) * TEX_W;
       const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
       g.addColorStop(0, 'rgba(70,58,38,0.10)'); g.addColorStop(1, 'rgba(70,58,38,0)');
