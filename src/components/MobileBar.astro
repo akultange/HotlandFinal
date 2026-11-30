@@ -1,31 +1,33 @@
 ---
-// Phone action dock (styles: nav.css, "Phone dock"): a band of blackened steel along the foot of the screen with
-// the seam of the light along its top edge; call, WhatsApp and directions as three square cells with their line
-// icons alone (their words are there for a screen reader: in the brandbook's wide capitals they didn't fit under the
-// icons, HotlandFinal 2026-11-30), and "Book" in red enamel filling the rest, under the thumb. "Call" asks for a call back (Ask.astro): the club's number is
-// never shown. "Book" opens the booking where you are (Book.astro), on the booking page too. Hidden from 900px up. It
-// is the page's one booking button from the first screen on: on a phone the home header carries no buttons of its
-// own (first-screen.css).
+// Phone action dock (styles: nav.css, "Phone dock"). Since 2026-12-01 (the client: "only book now, floating, no
+// need for the full footer") one button floating at the foot of the screen, «Забронировать» / "Book now" in red
+// enamel, which opens the booking where you are (Book.astro), on the booking page too. It is the page's one booking
+// button from the first screen on: on a phone the home header carries no buttons of its own (first-screen.css).
+// Hidden from 900px up. The three cells it had beside the button (call back, WhatsApp, directions) stay below,
+// switched off (CELLS), as the client keeps what it sets aside.
 import { type Lang, ui } from '../data/i18n';
 import { site } from '../data/site';
 import Ic from './FooterIcon.astro';
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 import { show } from '../data/variants';
+const CELLS = false;
+const label = lang === 'ru' ? 'Забронировать' : 'Book now';
 ---
 <nav class="mbar" aria-label={lang === 'ru' ? 'Быстрые действия' : 'Quick actions'}>
-  {show('contact', 'luka') && (
+  {CELLS && show('contact', 'luka') && (
   <button class="mbar-act" type="button" data-contact="callback" data-v="contact:luka" aria-label={lang === 'ru' ? 'Заказать звонок' : 'Request a call'}>
     <Ic name="phone" />
     <span class="sr-only">{lang === 'ru' ? 'Звонок' : t.call}</span>
   </button>
   )}
-  {show('contact', 'gio') && (
+  {CELLS && show('contact', 'gio') && (
   <a class="mbar-act" data-v="contact:gio" href={site.phoneHref}>
     <Ic name="phone" />
     <span class="sr-only">{lang === 'ru' ? 'Звонок' : t.call}</span>
   </a>
   )}
+  {CELLS && <>
   <a class="mbar-act" href={site.whatsapp} target="_blank" rel="noopener">
     <Ic name="whatsapp" />
     <span class="sr-only">{t.whatsapp}</span>
@@ -34,5 +36,6 @@ import { show } from '../data/variants';
     <Ic name="route" />
     <span class="sr-only">{t.directions}</span>
   </a>
-  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>{t.book}</a>
+  </>}
+  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>{label}</a>
 </nav>

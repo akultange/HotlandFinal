@@ -176,7 +176,6 @@ const entrySets = await Promise.all([
         <ol class="ab-rules-list" role="list">
           {houseRules.map((r, i) => (
             <li class="ab-rule" data-rise>
-              <span class="ab-rule-n" aria-hidden="true">{['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</span>
               <h3 class="ab-rule-t">{ruleNames[i]}</h3>
               <p class="ab-rule-x" set:html={nowrapHyphens(keep(tr(r, lang)))} />
             </li>

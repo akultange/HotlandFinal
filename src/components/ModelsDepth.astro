@@ -1,0 +1,274 @@
+---
+// The artists, take five (data/variants.ts 'models': v5, 2026-12-01; the scene in src/depth3d; the words, the cast and
+// the room use the colonnade's styles, styles/colonnade.css): the artists step out of their portraits. The client
+// on take four: "the artist section was better before, it was 3D, now it's not 3D at all… try something else
+// completely". One portrait at a time, big, on a pivoting panel of blackened steel seen from three quarters, the
+// artist cut out of her picture (tools/artists3d: her mask) and standing in front of it, her shadow left where she
+// stood. The section holds still while the page scrolls; the camera goes round the panel as it does, and between two
+// artists the panel turns half round to the next. The pointer takes the camera a little further round.
+// The words stay on the left, as the colonnade had them: her name, two lines, «Познакомиться» (her story), the
+// troupe as a cast list. Without a graphics card, her portrait flat in the same place, the next beside it.
+import { type Lang } from '../data/i18n';
+import { artists } from '../data/artists';
+import ArtistStory from './ArtistStory.astro';
+import { keepShort } from '../data/format';
+import { tenorWidth } from '../data/tenor';
+import '../styles/colonnade.css';
+
+interface Props { lang: Lang; id?: string }
+const { lang, id = 'models' } = Astro.props;
+const ru = lang === 'ru';
+/** What the script and the scene need, in the page's language. */
+const data = artists.map((a) => ({ name: a.name[lang], lines: a[lang], src: `/media/${a.photo}.webp`, mask: `/media/${a.photo}-mask.webp` }));
+const first = data[0];
+// the longest name, in em, as her name is set (Tenor's capitals, spaced .12em: data/tenor.ts), so every name fits
+const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2);
+const meet = ru ? 'Познакомиться' : 'Meet her';
+---
+<section class="sec mco" id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}`}>
+  <div class="mco-track" data-track>
+    <div class="mco-stage" data-stage>
+      <canvas class="mco-canvas" data-canvas aria-hidden="true"></canvas>
+      <!-- without the 3D: her portrait flat, where her niche would be, the next one beside it -->
+      <div class="mco-flat" data-flat aria-hidden="true">
+        {data.map((a, i) => (
+          <figure class:list={['mco-pic', { on: i === 0, next: i === 1 }]} data-i={i}>
+            <img src={i < 2 ? a.src : undefined} data-src={a.src} alt="" loading="lazy" decoding="async" draggable="false" />
+          </figure>
+        ))}
+      </div>
+      <!-- (where her portrait is on the screen: her story's portrait flies out of here) -->
+      <div class="mco-from" data-from aria-hidden="true"></div>
+
+      <div class="mco-ui">
+        <div class="wrap mco-top">
+          <h2 class="t-l" id={`${id}-title`}>{ru ? 'Артистки' : 'Artists'}</h2>
+          <p class="body" set:html={keepShort(ru ? 'Лица HOTLAND. Здесь знакомство, остальное на сцене.' : 'The faces of HOTLAND. You meet them here; the rest is on stage.', lang)} />
+        </div>
+        <div class="wrap mco-foot">
+          <div class="mco-her" data-her aria-live="polite">
+            <button type="button" class="mco-name" data-name>{first.name}</button>
+            <p class="mco-lines" data-lines><span>{first.lines[0]}</span> <span>{first.lines[1]}</span></p>
+            <button type="button" class="lnk mco-meet" data-meet>{meet}</button>
+          </div>
+          <p class="mco-cast" data-cast role="group" aria-label={ru ? 'Труппа' : 'The troupe'}>
+            {data.map((a, i) => (
+              <span class="mco-ci"><button type="button" class:list={['mco-c', { on: i === 0 }]} data-go={i} aria-current={i === 0 ? 'true' : undefined}>{a.name}</button>{i < data.length - 1 && <span class="mco-dot" aria-hidden="true">·</span>}</span>
+            ))}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" data-mco-data is:inline set:html={JSON.stringify(data)} />
+  <ArtistStory lang={lang} />
+</section>
+
+<script>
+  import { profile, type StoryItem } from '../scripts/story';
+
+  type A = { name: string; lines: [string, string]; src: string; mask?: string };
+  type Box = { left: number; top: number; width: number; height: number };
+  type Ctl = {
+    set: (s: { pos?: number; orbit?: number; intro?: number; enter?: number; leave?: number; clear?: number; mx?: number; my?: number }) => void;
+    run: (on: boolean) => void;
+    resize: () => void;
+    pick: (x: number, y: number) => number;
+    box: () => Box;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-mco]').forEach((sec) => {
+    const track = sec.querySelector<HTMLElement>('[data-track]')!;
+    const stage = sec.querySelector<HTMLElement>('[data-stage]')!;
+    const canvas = sec.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const from = sec.querySelector<HTMLElement>('[data-from]')!;
+    const her = sec.querySelector<HTMLElement>('[data-her]')!;
+    const nameEl = sec.querySelector<HTMLButtonElement>('[data-name]')!;
+    const linesEl = sec.querySelector<HTMLElement>('[data-lines]')!;
+    const meetEl = sec.querySelector<HTMLButtonElement>('[data-meet]')!;
+    const cast = Array.from(sec.querySelectorAll<HTMLButtonElement>('.mco-c'));
+    const flats = Array.from(sec.querySelectorAll<HTMLElement>('.mco-pic'));
+    const data = JSON.parse(sec.querySelector('[data-mco-data]')?.textContent || '[]') as A[];
+    const N = data.length;
+    if (!N) return;
+    const root = document.documentElement;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+    /* ---------- the scroll: how far through the section the page is, and so where the camera is in the file ---------- */
+    // The section's own stretch first (INTRO screens; styles/colonnade.css gives the track the same): the spot is
+    // struck and the camera comes in to the first artist. Then each artist has her stretch: she faces us for the first
+    // part of it (from WALK[1] of the one before), and the panel turns to the next in the rest (WALK[0] to WALK[1]).
+    // The camera goes round all the while, at the page's pace (orbit: the same count without the holds).
+    const INTRO = 0.6;
+    const WALK = [0.34, 0.88];
+    const posAt = (p: number) => {
+      const r = p * (N - 1);
+      const k = Math.floor(r);
+      return Math.min(N - 1, k + smooth(WALK[0], WALK[1], r - k));
+    };
+    /** The scroll position where artist i stands in the middle of her stretch. */
+    const scrollFor = (i: number) => {
+      const top = track.getBoundingClientRect().top + scrollY;
+      const intro = INTRO * innerHeight;
+      const len = Math.max(1, track.offsetHeight - innerHeight - intro);
+      const r = i === 0 ? 0 : i === N - 1 ? N - 1 : i + (WALK[0] - (1 - WALK[1])) / 2;
+      return top + intro + (r / (N - 1)) * len;
+    };
+    let ctl: Ctl | null = null;
+    let active = -1;
+    let pos = 0;
+    function measure() {
+      const r = track.getBoundingClientRect();
+      const vh = innerHeight;
+      const intro = INTRO * vh;
+      const len = Math.max(1, r.height - vh - intro);
+      const p = clamp((-r.top - intro) / len);
+      const enter = clamp((vh - r.top) / vh);
+      const leave = clamp((vh - r.bottom) / vh);
+      pos = posAt(p);
+      if (still) pos = Math.round(pos);
+      const into = clamp(-r.top / intro);
+      ctl?.set({ pos, orbit: p * (N - 1), intro: into, enter, leave });
+      // her words come in as the camera arrives at her, and go while the panel turns to the next (with the 3D; without
+      // it they're there from the start, and change in place)
+      const away = Math.sin(Math.PI * (pos - Math.floor(pos)));
+      her.style.opacity = ctl && !still ? String(smooth(0.45, 0.95, into) * (1 - smooth(0.08, 0.5, away))) : '';
+      // the flat portraits (no 3D): hers, and the next one beside it
+      const cur = Math.round(pos);
+      flats.forEach((f, i) => { f.classList.toggle('on', i === cur); f.classList.toggle('next', i === cur + 1); });
+      show(cur);
+    }
+
+    /* ---------- her words on the left, her name lit in the cast ---------- */
+    function show(i: number) {
+      if (i === active) return;
+      const first = active < 0;
+      active = i;
+      const a = data[i];
+      const swap = () => {
+        nameEl.textContent = a.name;
+        linesEl.innerHTML = '';
+        a.lines.forEach((l, k) => { const s = document.createElement('span'); s.textContent = l; linesEl.append(s, k ? '' : ' '); });
+      };
+      // (with the 3D the words are out of sight by the time the camera is half way, where this happens)
+      if (first || still || ctl) swap();
+      else {
+        sec.classList.add('swap');
+        setTimeout(() => { swap(); sec.classList.remove('swap'); }, 200);
+      }
+      cast.forEach((c, k) => { c.classList.toggle('on', k === i); if (k === i) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
+      // (on a phone the cast is one line that scrolls sideways: her name is brought into view)
+      const row = cast[i]?.closest<HTMLElement>('.mco-cast');
+      if (row && row.scrollWidth > row.clientWidth + 2) {
+        const c = cast[i].getBoundingClientRect(), r = row.getBoundingClientRect();
+        row.scrollTo({ left: row.scrollLeft + c.left - r.left - (r.width - c.width) / 2, behavior: first || still ? 'auto' : 'smooth' });
+      }
+      [i, i + 1].forEach((k) => { const img = flats[k]?.querySelector('img'); if (img && !img.getAttribute('src')) img.src = img.dataset.src || ''; });
+    }
+    const go = (i: number, instant = false) => {
+      const y = scrollFor(i);
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis;
+      const far = Math.abs(i - pos);
+      if (lenis) lenis.scrollTo(y, { duration: instant || still ? 0 : Math.min(2.4, 1 + far * 0.35), immediate: instant || still });
+      else scrollTo({ top: y, behavior: instant || still ? 'auto' : 'smooth' });
+    };
+    cast.forEach((c, i) => c.addEventListener('click', () => go(i)));
+
+    /* ---------- her story: her portrait flies out of her niche ---------- */
+    const dlg = sec.querySelector<HTMLElement>('[data-mdv]');
+    const items: StoryItem[] = JSON.parse(sec.querySelector('[data-mdv-data]')?.textContent || '[]');
+    let openStory: (i: number, from?: HTMLElement | null) => void = () => {};
+    const place = () => {
+      const s = stage.getBoundingClientRect();
+      const r = ctl ? ctl.box() : (() => { const b = flats[active]?.querySelector('img')?.getBoundingClientRect(); return b ? { left: b.left - s.left, top: b.top - s.top, width: b.width, height: b.height } : null; })();
+      if (!r) return;
+      Object.assign(from.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    };
+    if (dlg && items.length === N) {
+      document.body.append(dlg);
+      openStory = profile(dlg, items, {
+        jump: (i) => { go(i, true); measure(); },
+        photo: () => { place(); return from; },
+        back: () => nameEl,
+        leave: () => {},
+      });
+    }
+    const open = () => { place(); openStory(active, from); };
+    nameEl.addEventListener('click', open);
+    meetEl.addEventListener('click', open);
+
+    /** Where the words on the left end (the widest of them, a breath of air added), as a share of the stage's width:
+     *  the scene keeps her pillar to the right of it. */
+    const words = Array.from(sec.querySelectorAll<HTMLElement>('.mco-top > *, .mco-foot > *'));
+    function clearOfWords() {
+      const s = stage.getBoundingClientRect();
+      if (!s.width) return;
+      const right = Math.max(0, ...words.map((w) => w.getBoundingClientRect().right - s.left));
+      const clear = right + Math.max(24, s.width * 0.022);
+      stage.style.setProperty('--mco-clear', `${Math.round(clear)}px`);
+      ctl?.set({ clear: clear / s.width });
+    }
+    document.fonts?.ready.then(() => { clearOfWords(); measure(); });
+
+    /* ---------- the 3D, where it can be drawn ---------- */
+    const gl = (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; } })();
+    const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+    let loading = false;
+    function load() {
+      if (loading || !gl || lowData) return;
+      loading = true;
+      const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#ff2d2d';
+      const small = Math.min(innerWidth, innerHeight) < 600;
+      import('../depth3d/scene.js')
+        .then((m) => m.start(canvas, { artists: data, lit, small, still }))
+        .then((c: Ctl) => {
+          ctl = c;
+          sec.classList.add('is-3d');
+          clearOfWords();
+          measure();
+          ctl.run(visible);
+        })
+        .catch((e) => { console.warn('depth 3d', e); sec.classList.remove('is-3d'); });
+    }
+    let visible = false;
+    new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) load();
+    }, { rootMargin: '150% 0px' }).observe(track);
+    new IntersectionObserver((es) => {
+      for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); }
+    }, { rootMargin: '10% 0px' }).observe(track);
+
+    // the pointer: the camera goes a little further round after it; on her portrait the cursor says it opens, and a
+    // click opens her story
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const at = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; };
+    stage.addEventListener('pointermove', (e) => {
+      if (!ctl || !fine.matches) return;
+      const { x, y, w, h } = at(e);
+      ctl.set({ mx: clamp((x / w) * 2 - 1, -1, 1), my: clamp((y / h) * 2 - 1, -1, 1) });
+      stage.classList.toggle('on-pic', ctl.pick(x, y) >= 0);
+    });
+    stage.addEventListener('pointerleave', () => { ctl?.set({ mx: 0, my: 0 }); stage.classList.remove('on-pic'); });
+    canvas.addEventListener('click', (e) => {
+      if (!ctl) return;
+      const { x, y } = at(e);
+      if (ctl.pick(x, y) >= 0) open();
+    });
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        measure();
+      });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => { ctl?.resize(); clearOfWords(); measure(); });
+    measure();
+    sec.classList.add('is-live');
+  });
+</script>

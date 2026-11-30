@@ -1,6 +1,7 @@
 ---
 // The gallery in brief: the one way into the gallery wherever a page offers it (the home page, before the
-// artists' faces). It should read at a glance as what it is: photographs. The heading row as every section's (the
+// artists' faces). Shown now (2026-12-01): the lantern, the film as a loop turning round the club's needle of light in
+// three dimensions (GalleryLantern.astro, data/variants.ts 'gallery': v3); what follows describes the takes before it. It should read at a glance as what it is: photographs. The heading row as every section's (the
 // title, one line with what's inside, so many photos and films, and the link to the gallery), then a length of film
 // running through a steel gate, sideways as the page scrolls (GalleryFilmStrip.astro: the gallery's pictures in its
 // frames, with clean edges, graded as every picture on the site); each frame opens the gallery too.
@@ -15,6 +16,7 @@ import { type Lang, tr } from '../data/i18n';
 import { galleryPhotos, galleryCount } from '../data/gallery';
 import { galleryTitle } from '../data/content';
 import GalleryFilmStrip from './GalleryFilmStrip.astro';
+import GalleryLantern from './GalleryLantern.astro';
 import VariantSwitch from './VariantSwitch.astro';
 import { choosing, show } from '../data/variants';
 import '../styles/filmstrip.css';
@@ -43,7 +45,7 @@ const next = { 'data-next': to.id, 'data-next-label': to.label, 'data-next-kick'
 const titleId = `${id}-title`;
 const prints = await Promise.all(picks.map((s) => photo(s.thumb ?? s.src, '(max-width: 899px) 44vw, 18vw')));
 ---
-<section class:list={['sec gpk', { 'vx-host': choosing('gallery') }]} id={id} aria-labelledby={titleId}>
+<section class:list={['sec gpk', { 'vx-host': choosing('gallery'), 'gpk-lantern': show('gallery', 'lantern') && !choosing('gallery') }]} id={id} aria-labelledby={titleId}>
   <VariantSwitch name="gallery" />
   <div class="wrap">
     <div class="bighead bh-line gpk-head">
@@ -54,7 +56,8 @@ const prints = await Promise.all(picks.map((s) => photo(s.thumb ?? s.src, '(max-
       </div>
     </div>
   </div>
-  <!-- two takes while the client chooses (data/variants.ts 'gallery'): the film strip, or the prints on the wire -->
+  <!-- the takes (data/variants.ts 'gallery'): the lantern (shown), the film strip, or the prints on the wire -->
+  {show('gallery', 'lantern') && <div class="vx-part" data-v="gallery:lantern"><GalleryLantern lang={lang} href={href} next={next} /></div>}
   {show('gallery', 'film') && <div class="vx-part" data-v="gallery:film"><GalleryFilmStrip lang={lang} href={href} next={next} /></div>}
   {show('gallery', 'prints') && <div class="vx-part" data-v="gallery:prints">
   <div class="gpk-run" data-lenis-prevent-horizontal>

@@ -27,7 +27,11 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // prints hung on a steel wire, with a deeper bottom edge like a Polaroid (2026-11-12: the client didn't like v1
   // as it was, asked to keep it as a version and to try the film). Settled on v2, the film (2026-11-12); the
   // prints stay in the code, hidden.
-  gallery: { label: 'Gallery', opts: [['film', 'v2 · film'], ['prints', 'v1 · prints']], def: 'film', settled: true },
+  // v3, the lantern (2026-12-01; GalleryLantern.astro, src/lantern3d), after the client's "perspective, parallax, not
+  // this flat thing… webgl, 3d": the same film as a loop turning round the club's needle of light, the pictures lit
+  // from inside. Shown now; the film and the prints stay in the code (the film is also the lantern's stand-in where
+  // there is no 3D); to bring the film back: def 'film'.
+  gallery: { label: 'Gallery', opts: [['film', 'v2 · film'], ['prints', 'v1 · prints'], ['lantern', 'v3 · lantern']], def: 'lantern', settled: true },
   // the artists (2026-11-13): v1, the row of portraits; v2, the spotlight stage (ModelsStage.astro): the artists in
   // the dark as silhouettes, one at a time in the light, the line looping on its own or under the arrows, the names
   // and a drag. The client asked for v2 as a bold idea to try. Settled on v2, the stage (2026-11-13): only the
@@ -35,7 +39,19 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // v3, the column (2026-11-30, Gio's idea; ModelsColumn.astro, src/column3d): the artists' prints pasted on a
   // concrete pillar that turns as the page scrolls. Shown in place of the stage; the stage and the row stay in the
   // code, hidden (to bring the stage back: def 'stage').
-  models: { label: 'Artists', opts: [['row', 'v1 · row'], ['stage', 'v2 · spotlight'], ['column', 'v3 · column']], def: 'column', settled: true },
+  // v4, the colonnade (2026-12-01; ModelsColonnade.astro, src/colonnade3d), after the client's "i love this column,
+  // but it's like elections… images small, tabs weird… maybe 2-3 columns… more VIP clubby": a pillar for each
+  // artist in a file going into the dark, her portrait big in a velvet niche cut into it, the camera walking the
+  // file. Shown now; the column, the stage and the row stay in the code, hidden (to bring the column back: def
+  // 'column').
+  // v5, the portraits they step out of (2026-12-01; ModelsDepth.astro, src/depth3d), after "the artist section was
+  // better before, it was 3D, now it's not 3D at all… try something else completely": one big portrait on a pivoting
+  // steel panel seen from three quarters, the artist cut out of it and standing in front, the camera going round.
+  // The colonnade and the others stay in the code (the colonnade back: def 'colonnade').
+  // v6, the column opened (2026-12-01; ModelsRupture.astro, src/rupture3d), after "still hate the artist section; we
+  // liked the concrete 3D model… do something else using that 3D column": take three's column, split by a crack of red
+  // light, its halves parting on her portrait in its heart, closing and turning half round to the next. Shown now.
+  models: { label: 'Artists', opts: [['row', 'v1 · row'], ['stage', 'v2 · spotlight'], ['column', 'v3 · column'], ['colonnade', 'v4 · colonnade'], ['depth', 'v5 · depth'], ['rupture', 'v6 · column opened']], def: 'rupture', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

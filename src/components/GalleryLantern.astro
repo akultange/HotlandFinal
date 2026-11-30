@@ -1,0 +1,130 @@
+---
+// The gallery in brief, take three (data/variants.ts 'gallery': v3, 2026-12-01; the scene in src/lantern3d, styles
+// in styles/lantern.css): the lantern. The client on the film running sideways through its gate: "I want some
+// perspective, parallax, not this flat thing… something more visually effective… webgl, 3d". So the same film, stood
+// up as a loop round the club's needle of light, the gallery's eighteen pictures in its frames, lit from inside like
+// transparencies, the light coming out through the sprocket holes and over the loop's rim as rays in the haze
+// (scene.js says how). The section is a room you look into, edge to edge, the heading row over its dark top. As the
+// page scrolls the loop turns and the camera rises round it; a fast scroll sets the film rippling; the pointer tilts
+// the view and lifts the frame under it, and a click on a frame opens the gallery.
+// Where there is no graphics card to draw it (or the 3D fails), the same room holds the film in its steel gate
+// (GalleryFilmStrip.astro, take two), so nothing on the page moves either way.
+import { type Lang } from '../data/i18n';
+import { galleryPhotos } from '../data/gallery';
+import GalleryFilmStrip from './GalleryFilmStrip.astro';
+import '../styles/lantern.css';
+
+interface Props { lang: Lang; href: string; next?: Record<string, string> }
+const { lang, href, next = {} } = Astro.props;
+/** The pictures, in the gallery's own order (data/gallery.ts): the 720 px copies, cut to the frame in the scene. */
+const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
+---
+<div class="glt" data-glt data-href={href} {...next}>
+  <div class="glt-stage" data-stage>
+    <canvas class="glt-canvas" data-canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="glt-flat" data-flat><GalleryFilmStrip lang={lang} href={href} next={next} /></div>
+  <script type="application/json" data-glt-data is:inline set:html={JSON.stringify(photos)} />
+</div>
+
+<script>
+  type Ctl = {
+    set: (s: { turn?: number; p?: number; vel?: number; enter?: number; leave?: number; mx?: number; my?: number }) => void;
+    run: (on: boolean) => void;
+    resize: () => void;
+    pick: (x: number, y: number) => number;
+    point: (x: number | null, y?: number) => void;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-glt]').forEach((box) => {
+    const sec = box.closest<HTMLElement>('section') ?? box;
+    const stage = box.querySelector<HTMLElement>('[data-stage]')!;
+    const canvas = box.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const photos = JSON.parse(box.querySelector('[data-glt-data]')?.textContent || '[]') as { src: string }[];
+    if (!photos.length) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    let ctl: Ctl | null = null;
+
+    /* ---------- the scroll: how far the section has come through the screen, so how far the loop has turned ---------- */
+    const TURN = 6;                       // frames the loop turns while the section passes through the screen
+    function measure() {
+      const r = sec.getBoundingClientRect();
+      const vh = innerHeight;
+      const p = clamp((vh - r.top) / (vh + r.height));
+      ctl?.set({ turn: p * TURN, p, enter: clamp((vh - r.top) / (vh * 0.9)), leave: clamp((vh - r.bottom) / vh) });
+    }
+    // the page's speed, in screens a second (it sets the film rippling), back to nothing as soon as the page stops
+    let lastY = scrollY, lastT = performance.now(), calm = 0;
+    function speed() {
+      const now = performance.now();
+      const dt = Math.max(16, now - lastT);
+      const vel = clamp((scrollY - lastY) / innerHeight / (dt / 1000), -4, 4);
+      lastY = scrollY; lastT = now;
+      ctl?.set({ vel });
+      clearTimeout(calm);
+      calm = window.setTimeout(() => ctl?.set({ vel: 0 }), 110);
+    }
+
+    /* ---------- the 3D, where it can be drawn ---------- */
+    const gl = (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; } })();
+    const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+    let loading = false, visible = false;
+    function load() {
+      if (loading || !gl || lowData) return;
+      loading = true;
+      const small = Math.min(innerWidth, innerHeight) < 600;
+      // (the film's edge print is set in the site's own face: wait for it)
+      (document.fonts?.ready ?? Promise.resolve())
+        .then(() => import('../lantern3d/scene.js'))
+        .then((m) => m.start(canvas, { photos, small, still, onHover: (i: number) => stage.classList.toggle('on-pic', i >= 0) }))
+        .then((c: Ctl) => {
+          ctl = c;
+          box.classList.add('is-3d');
+          sec.classList.add('is-lit');
+          // (the room is shown only now, so the scene takes its size now)
+          ctl.resize();
+          measure();
+          ctl.run(visible);
+        })
+        .catch((e) => { console.warn('lantern 3d', e); box.classList.remove('is-3d'); });
+    }
+    new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(sec);
+    new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); } }, { rootMargin: '10% 0px' }).observe(sec);
+
+    /* ---------- the pointer: the view tilts a little after it; the frame under it comes up (the scene keeps finding
+       which as the loop turns on under it); a click on a frame opens the gallery ---------- */
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const at = (e: PointerEvent | MouseEvent) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+    };
+    sec.addEventListener('pointermove', (e) => {
+      if (!ctl || !fine.matches) return;
+      const { x, y, w, h } = at(e);
+      ctl.set({ mx: clamp((x / w) * 2 - 1, -1, 1), my: clamp((y / h) * 2 - 1, -1, 1) });
+      ctl.point(x, y);
+    });
+    sec.addEventListener('pointerleave', () => { ctl?.set({ mx: 0, my: 0 }); ctl?.point(null); });
+    canvas.addEventListener('click', (e) => {
+      if (!ctl) return;
+      const { x, y } = at(e);
+      if (ctl.pick(x, y) < 0) return;
+      // (where they came in from, so the gallery's end can take them on to what comes next on this page:
+      // GalleryNext.astro, as the gallery's links do)
+      const { next = '', nextLabel = '', nextKick = '', href = '' } = box.dataset;
+      try { sessionStorage.setItem('hl-from', JSON.stringify({ path: location.pathname, next, label: nextLabel, kick: nextKick, t: Date.now() })); } catch { /* the gallery simply ends */ }
+      if (href) location.href = href;
+    });
+
+    let ticking = false;
+    addEventListener('scroll', () => {
+      speed();
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; measure(); });
+    }, { passive: true });
+    addEventListener('resize', () => { ctl?.resize(); measure(); });
+    measure();
+  });
+</script>

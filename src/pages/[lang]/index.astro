@@ -8,6 +8,9 @@ import ShowTabs from '../../components/ShowTabs.astro';
 import Models from '../../components/Models.astro';
 import ModelsStage from '../../components/ModelsStage.astro';
 import ModelsColumn from '../../components/ModelsColumn.astro';
+import ModelsColonnade from '../../components/ModelsColonnade.astro';
+import ModelsDepth from '../../components/ModelsDepth.astro';
+import ModelsRupture from '../../components/ModelsRupture.astro';
 import VariantSwitch from '../../components/VariantSwitch.astro';
 import { choosing, show } from '../../data/variants';
 import MemberCards from '../../components/MemberCards.astro';
@@ -81,15 +84,19 @@ const schema = {
   <!-- THE GALLERY in brief: a strip of its pictures, and the way in (GalleryPeek; its end leads back to the artists) -->
   <GalleryPeek lang={lang} />
 
-  <!-- ARTISTS: the faces of HOTLAND (stand-ins until the club sends photos and names). Three takes (data/variants.ts
+  <!-- ARTISTS: the faces of HOTLAND (stand-ins until the club sends photos and names). Four takes (data/variants.ts
        'models'): v1 the row of portraits (Models.astro), v2 the spotlight stage (ModelsStage.astro), v3 the column
-       (ModelsColumn.astro: their prints on a concrete pillar that turns as the page scrolls), shown now. The one
-       shown is #models (the gallery's way back lands on it) -->
+       (ModelsColumn.astro: their prints on a concrete pillar that turns as the page scrolls), v4 the colonnade
+       (ModelsColonnade.astro: a pillar for each, her portrait in a velvet niche, the camera walking the file), v5 the
+       portraits they step out of (ModelsDepth.astro: a pivoting steel panel, the artist cut out in front), shown now. The one shown is #models (the gallery's way back lands on it) -->
   <div class:list={['mdl-takes', { 'vx-host': choosing('models') }]}>
     <VariantSwitch name="models" />
     {show('models', 'row') && <div class="vx-part" data-v="models:row"><Models lang={lang} /></div>}
-    {show('models', 'stage') && <div class="vx-part" data-v="models:stage"><ModelsStage lang={lang} id={show('models', 'row') || show('models', 'column') ? 'models-stage' : 'models'} /></div>}
-    {show('models', 'column') && <div class="vx-part" data-v="models:column"><ModelsColumn lang={lang} id="models" /></div>}
+    {show('models', 'stage') && <div class="vx-part" data-v="models:stage"><ModelsStage lang={lang} id={show('models', 'row') || show('models', 'column') || show('models', 'colonnade') || show('models', 'depth') || show('models', 'rupture') ? 'models-stage' : 'models'} /></div>}
+    {show('models', 'column') && <div class="vx-part" data-v="models:column"><ModelsColumn lang={lang} id={show('models', 'colonnade') || show('models', 'depth') || show('models', 'rupture') ? 'models-column' : 'models'} /></div>}
+    {show('models', 'colonnade') && <div class="vx-part" data-v="models:colonnade"><ModelsColonnade lang={lang} id={show('models', 'depth') || show('models', 'rupture') ? 'models-colonnade' : 'models'} /></div>}
+    {show('models', 'depth') && <div class="vx-part" data-v="models:depth"><ModelsDepth lang={lang} id={show('models', 'rupture') ? 'models-depth' : 'models'} /></div>}
+    {show('models', 'rupture') && <div class="vx-part" data-v="models:rupture"><ModelsRupture lang={lang} id="models" /></div>}
   </div>
 
   <!-- THE SHOW: what the artists do, the six kinds of number as tabs, the chosen one's film beside them (ShowTabs) -->

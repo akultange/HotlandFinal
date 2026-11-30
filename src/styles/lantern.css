@@ -1,0 +1,31 @@
+/* =====================================================================
+   The gallery's lantern (GalleryLantern.astro; the scene: src/lantern3d)
+   The gallery in brief as a room you look into: the section edge to edge, exactly a screen tall (so the frame in
+   front is seen whole when the section fills the screen), the heading row over its dark top as every section's, the
+   loop of film turning in the room under it as the page scrolls. (2026-12-01, the client: "make it 2-3x bigger";
+   then "the scroll sticking is strange, I don't see the whole pictures, they're not in the centre": so it scrolls as
+   every section does, the camera stands close but square on, and when the page stops the nearest frame settles in
+   the middle, scene.js.) The room is the same size with the 3D or without it (without: the film in its steel gate,
+   GalleryFilmStrip.astro, in the middle of the room), so nothing on the page moves when the scene arrives.
+   ===================================================================== */
+.gpk-lantern { position: relative; display: flex; flex-direction: column; height: max(100svh, 640px); padding: var(--sec-y) 0 0; }
+.gpk-lantern > .wrap { position: relative; z-index: 2; pointer-events: none; }
+.gpk-lantern > .wrap :is(a, button) { pointer-events: auto; }
+.gpk-lantern .vx-part { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+/* the room: the whole section, under the heading; it meets the wall's concrete softly at its top and foot, and
+   darkens a little under the heading so the words always read over the frames */
+.glt-stage {
+  position: absolute; inset: 0; z-index: 1; display: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 94%, transparent 100%);
+}
+.glt-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(14 13 13 / .7) 0, rgb(14 13 13 / .3) calc(var(--sec-y) + 140px), transparent calc(var(--sec-y) + 240px)); }
+.glt.is-3d .glt-stage { display: block; }
+.glt-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; }
+.glt.is-3d .glt-canvas { opacity: 1; }
+.glt-stage.on-pic { cursor: pointer; }
+/* (the gate's film goes when the lantern is lit, its pictures not fetched a second time) */
+.glt.is-3d .glt-flat { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .glt-canvas { transition: none; } }

@@ -1,35 +1,40 @@
 ---
 // The house rules, each kept by one of the club's own objects (HotlandFinal, 2026-11-30: the brandbook's objects at
-// work; styles below). The rules are the club's (content.ts, houseRules, as About has them); the objects are the
-// brandbook's (tools/brand/prepare.py): the envelope under the lily's wax seal keeps the phone sealed till the end
-// of the night; the stamp says no photographs, no exceptions; the staff badge is the manager who meets you at the
-// door; the cloakroom tag is the door itself, 18+ and the dress code. Each a square print, its number in steel, the
-// rule's short name and its words. Under the pointer the print comes a little closer and a line of the needle's
-// light runs along its foot. A desktop has the four in a row; a tablet two by two; a phone a row to swipe.
+// work). The rules are the club's (content.ts, houseRules, as About has them); the objects are the brandbook's: the
+// envelope under the lily's wax seal keeps the phone sealed till the end of the night; the stamp says no photographs,
+// no exceptions; the staff badge is the manager who meets you at the door; the cloakroom tag is the door itself, 18+
+// and the dress code.
+// 2026-12-01, the client: "remove the 1 2 3 4 numbers… make this section more interesting… these framed square
+// images over the concrete look like an old website". So the objects come out of their photographs (macOS's own
+// subject lifting: tools/house, public/media/<object>-lift.webp) and lie on the page's concrete itself, each with
+// its own shadow, loose as things put down on a table: different sizes, each at its own angle and height. No frames,
+// no numbers: the rule's name and its words under its object. They settle into place as the section comes into
+// view; as the page scrolls each drifts at its own pace; under the pointer one tilts toward it as metal in the hand
+// does, a glint running across it and its shadow moving away from the light. A desktop has the four in a row; a
+// tablet two by two; a phone a row to swipe.
 import { type Lang, tr } from '../data/i18n';
 import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto } from '../data/content';
-import { photo, dims } from '../data/images';
+import { dims } from '../data/images';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+/** Each object as it lies: how wide (a share of its place), turned how far, how high, how fast it drifts. */
 const objects = [
-  { img: '/media/brand-envelope.webp', pos: '50% 54%', alt: { ru: 'Чёрный конверт под сургучной печатью с лилией', en: 'A black envelope under a wax seal with the lily' } },
-  { img: '/media/brand-stamp.webp', pos: '50% 44%', alt: { ru: 'Печать HOTLAND и её оттиск на льняной ткани', en: 'The HOTLAND stamp and its print on linen' } },
-  { img: '/media/brand-badge.webp', pos: '48% 50%', alt: { ru: 'Именной значок HOTLAND на тёмном бетоне', en: 'A HOTLAND staff badge on dark concrete' } },
-  { img: '/media/brand-tag.webp', pos: '50% 50%', alt: { ru: 'Металлический номерок гардероба HOTLAND с номером 105 на бордовом бархате', en: 'A HOTLAND steel cloakroom tag, number 105, on bordeaux velvet' } },
+  { img: '/media/brand-envelope-lift.webp', w: 0.94, rot: -5, y: 10, drift: -26, alt: { ru: 'Чёрный конверт под сургучной печатью с лилией', en: 'A black envelope under a wax seal with the lily' } },
+  { img: '/media/brand-stamp-lift.webp', w: 0.86, rot: 4, y: -14, drift: 18, alt: { ru: 'Печать HOTLAND и её оттиск на льняной ткани', en: 'The HOTLAND stamp and its print on linen' } },
+  { img: '/media/brand-badge-lift.webp', w: 0.92, rot: -3, y: 34, drift: -12, alt: { ru: 'Именной значок HOTLAND', en: 'A HOTLAND staff badge' } },
+  { img: '/media/brand-tag-lift.webp', w: 0.56, rot: 6, y: -6, drift: 30, alt: { ru: 'Металлический номерок гардероба HOTLAND с номером 105', en: 'A HOTLAND steel cloakroom tag, number 105' } },
 ];
 const items = await Promise.all(objects.map(async (o, i) => ({
   ...o,
-  srcs: await photo(o.img, '(max-width: 699px) 74vw, (max-width: 1099px) 46vw, 24vw'),
-  own: (await dims(o.img)) ?? { width: 1200, height: 1200 },
+  own: (await dims(o.img)) ?? { width: 1000, height: 600 },
   name: tr(houseRuleNames[i], lang),
   text: keepShort(tr(houseRules[i], lang).replace(/&/g, '&amp;').replace(/</g, '&lt;'), lang),
 })));
-const n = ['I', 'II', 'III', 'IV'];
 ---
-<section class="sec hob" id="rules" aria-labelledby="hob-h">
+<section class="sec hob" id="rules" aria-labelledby="hob-h" data-hob>
   <div class="wrap">
     <div class="bighead bh-line">
       <h2 class="t-l" id="hob-h">{tr(houseRulesTitle, lang)}</h2>
@@ -38,55 +43,114 @@ const n = ['I', 'II', 'III', 'IV'];
         <a class="lnk" href={`/${lang}/about/#rules`}>{ru ? 'О клубе' : 'About the club'}</a>
       </div>
     </div>
-    <ol class="hob-row" role="list" data-lenis-prevent-horizontal>
+    <ul class="hob-row" role="list" data-lenis-prevent-horizontal>
       {items.map((o, i) => (
-        <li class="hob-obj">
-          <figure class="hob-pic ungraded">
-            <img class="ungraded" src={o.img} {...o.srcs} width={o.own.width} height={o.own.height} alt={tr(o.alt, lang)} loading="lazy" decoding="async" style={`object-position:${o.pos}`} />
-            <i class="hob-seam" aria-hidden="true"></i>
-          </figure>
-          <div class="hob-words">
-            <span class="hob-n" aria-hidden="true">{n[i]}</span>
-            <h3 class="hob-name">{o.name}</h3>
-            <p class="hob-text" set:html={o.text} />
+        <li class="hob-obj" style={`--i:${i};--w:${o.w};--rot:${o.rot}deg;--y:${o.y}px;--drift:${o.drift}`}>
+          <div class="hob-place">
+            <span class="hob-thing" style={`--src:url(${o.img})`}>
+              <img src={o.img} width={o.own.width} height={o.own.height} alt={tr(o.alt, lang)} loading="lazy" decoding="async" draggable="false" />
+            </span>
           </div>
+          <h3 class="hob-name">{o.name}</h3>
+          <p class="hob-text" set:html={o.text} />
         </li>
       ))}
-    </ol>
+    </ul>
   </div>
 </section>
 
 <style>
-  .hob-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
-  .hob-obj { min-width: 0; display: grid; grid-template-rows: auto 1fr; }
-  /* the print: square, its own ground (concrete, linen, velvet) edge to edge, a hairline of steel round it */
-  .hob-pic { position: relative; margin: 0; aspect-ratio: 1; overflow: hidden; background: #0c0c0c; outline: 1px solid rgb(167 174 179 / .14); outline-offset: -1px; }
-  .hob-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--ease-out); }
-  /* the needle's light along its foot, under the pointer */
-  .hob-seam { position: absolute; left: 0; right: 0; bottom: 0; height: var(--seam); background: var(--light-core); box-shadow: var(--seam-glow); scale: 0 1; transform-origin: 50% 50%; transition: scale .6s var(--ease-out); }
+  .hob-row { list-style: none; margin: clamp(8px, 1.4vw, 20px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
+  .hob-obj { --tx: 0; --ty: 0; --py: 0px; min-width: 0; display: grid; grid-template-rows: auto auto 1fr; }
+  /* its place on the table: the object in the middle of it, at its own size, angle and height */
+  .hob-place { height: clamp(210px, 19vw, 290px); display: grid; place-items: center; perspective: 900px; }
+  .hob-thing {
+    position: relative; display: block; width: calc(var(--w) * 100%); max-height: 100%;
+    transform: translateY(calc(var(--y) + var(--py))) rotate(var(--rot)) rotateX(calc(var(--ty) * -10deg)) rotateY(calc(var(--tx) * 12deg));
+    transform-style: preserve-3d;
+    transition: transform 1.1s var(--ease-out);
+  }
+  .hob-thing img {
+    display: block; width: 100%; height: auto; max-height: clamp(210px, 19vw, 290px); object-fit: contain; user-select: none;
+    /* its shadow on the concrete, from a light high in front; it moves away from the light as the thing tilts */
+    filter: drop-shadow(calc(var(--tx) * -14px) calc(18px + var(--ty) * 10px) 22px rgb(0 0 0 / .55)) drop-shadow(0 3px 3px rgb(0 0 0 / .5));
+    transition: filter 1.1s var(--ease-out);
+  }
+  /* the glint: a band of light across it, only where it is (its own picture as the mask), running with the tilt */
+  .hob-thing::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, rgb(255 246 236 / .3) 50%, transparent 62%) calc(50% + var(--tx) * 60%) 0 / 260% 100% no-repeat;
+    -webkit-mask: var(--src) center / 100% 100% no-repeat; mask: var(--src) center / 100% 100% no-repeat;
+    mix-blend-mode: screen; opacity: 0; transition: opacity .8s var(--ease-out), background-position 1.1s var(--ease-out);
+  }
   @media (hover: hover) {
-    .hob-obj:hover .hob-pic img { scale: 1.045; }
-    .hob-obj:hover .hob-seam { scale: 1 1; }
+    .hob-obj.is-near .hob-thing, .hob-obj.is-near .hob-thing img { transition-duration: .5s; }
+    .hob-obj.is-near .hob-thing::after { opacity: 1; }
   }
-  .hob-words { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: start; padding-top: clamp(16px, 1.6vw, 22px); }
-  .hob-n {
-    grid-row: 1 / span 2; min-width: 1.6em; padding-top: .06em;
-    font: 400 clamp(28px, 2.2vw, 36px)/1 var(--f-text); letter-spacing: .04em;
-    color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .hob-name { margin: 0; font: 400 var(--item-s)/1.25 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
-  .hob-text { margin: 8px 0 0; font: 400 15px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
-  @media (max-width: 1099px) { .hob-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; } }
-  /* a phone: a row to swipe, the next print showing at the edge */
+  .hob-name { margin: clamp(18px, 2vw, 28px) 0 0; font: 400 var(--item-s)/1.25 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
+  .hob-text { margin: 10px 0 0; max-width: 30ch; font: 400 15px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+
+  /* settling into place as the section comes into view: from a little higher and further turned, one after another */
+  :global(html.motion) .hob-obj:not(.is-set) .hob-thing { opacity: 0; translate: 0 -34px; rotate: 0 0 1 calc(var(--rot) * .8); }
+  :global(html.motion) .hob-obj:not(.is-set) :is(.hob-name, .hob-text) { opacity: 0; translate: 0 10px; }
+  :global(html.motion) .hob-obj .hob-thing { transition: transform 1.1s var(--ease-out), opacity 1.2s var(--ease-out) calc(var(--i) * .12s), translate 1.4s var(--ease-out) calc(var(--i) * .12s), rotate 1.4s var(--ease-out) calc(var(--i) * .12s); }
+  :global(html.motion) .hob-obj :is(.hob-name, .hob-text) { transition: opacity 1s var(--ease-out) calc(.25s + var(--i) * .12s), translate 1s var(--ease-out) calc(.25s + var(--i) * .12s); }
+
+  @media (max-width: 1099px) { .hob-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; } }
+  /* a phone: a row to swipe, the next object showing at the edge */
   @media (max-width: 699px) {
     .hob-row {
-      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74vw; gap: 12px;
+      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72vw; gap: 18px;
       margin: 0 calc(-1 * var(--pad)); padding: 0 calc(var(--pad) + 60px) 4px var(--pad); scroll-padding-inline: var(--pad);
       overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
       -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade);
     }
     .hob-row::-webkit-scrollbar { display: none; }
     .hob-obj { scroll-snap-align: start; }
+    .hob-place { height: 52vw; }
+    .hob-thing img { max-height: 52vw; }
   }
-  @media (prefers-reduced-motion: reduce) { .hob-pic img, .hob-seam { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .hob-thing, .hob-thing img, .hob-thing::after { transition: none; } }
 </style>
+
+<script>
+  // The objects settle as the section comes into view, drift at their own pace as the page scrolls, and under the
+  // pointer tilt toward it (with the glint and the shadow following). Nothing of this for anyone who asks for less
+  // motion: they simply lie there.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  document.querySelectorAll<HTMLElement>('[data-hob]').forEach((sec) => {
+    const objs = Array.from(sec.querySelectorAll<HTMLElement>('.hob-obj'));
+    if (still || !('IntersectionObserver' in window)) { objs.forEach((o) => o.classList.add('is-set')); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-set'); io.unobserve(e.target); } }), { threshold: 0.25 });
+    objs.forEach((o) => io.observe(o));
+    // the drift: each its own pace, by how far it is from the middle of the screen
+    let ticking = false;
+    const drift = () => {
+      ticking = false;
+      const mid = innerHeight / 2;
+      for (const o of objs) {
+        const r = o.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+        const k = (r.top + r.height / 2 - mid) / innerHeight;
+        o.style.setProperty('--py', `${(k * Number(getComputedStyle(o).getPropertyValue('--drift') || 0)).toFixed(1)}px`);
+      }
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
+    drift();
+    // the tilt toward the pointer
+    for (const o of objs) {
+      const place = o.querySelector<HTMLElement>('.hob-place')!;
+      o.addEventListener('pointermove', (e) => {
+        if (!fine.matches) return;
+        const r = place.getBoundingClientRect();
+        const tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+        const ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+        o.style.setProperty('--tx', tx.toFixed(3));
+        o.style.setProperty('--ty', ty.toFixed(3));
+        o.classList.add('is-near');
+      });
+      o.addEventListener('pointerleave', () => { o.style.setProperty('--tx', '0'); o.style.setProperty('--ty', '0'); o.classList.remove('is-near'); });
+    }
+  });
+</script>

@@ -1,0 +1,13 @@
+// The gallery's lantern (scene.js): see its head for what it does.
+export function start(
+  canvas: HTMLCanvasElement,
+  opts: { photos: { src: string }[]; small?: boolean; still?: boolean; onHover?: (i: number) => void },
+): Promise<{
+  set(s: { turn?: number; p?: number; vel?: number; enter?: number; leave?: number; mx?: number; my?: number }): void;
+  run(on: boolean): void;
+  resize(): void;
+  render(now?: number): void;
+  pick(x: number, y: number): number;
+  point(x: number | null, y?: number): void;
+  dispose(): void;
+}>;
