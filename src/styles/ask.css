@@ -62,7 +62,7 @@ html.ask-lock { overflow: hidden; }
 }
 .ask-form { display: grid; gap: 22px; }
 .ask-head { display: grid; gap: 8px; }
-.ask-h { margin: 0; font: 500 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); letter-spacing: -.016em; text-wrap: balance; }
+.ask-h { margin: 0; font: 500 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); letter-spacing: .01em; text-wrap: balance; }
 .ask .field label { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
 .ask-h:focus { outline: none; }
 .ask-lead { margin: 0; font: 400 16px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }

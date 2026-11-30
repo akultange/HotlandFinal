@@ -175,30 +175,22 @@
   --holes-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='1900' viewBox='0 0 38 1900'%3E%3Cdefs%3E%3CradialGradient id='b'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.24'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='.07'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s' cx='.5' cy='.44' r='.62'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.45'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='.12'/%3E%3Cstop offset='.78' stop-color='%23fff' stop-opacity='.045'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.08'/%3E%3C/radialGradient%3E%3ClinearGradient id='c0' gradientUnits='objectBoundingBox'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='c1' gradientUnits='objectBoundingBox' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(22.0 760.0) scale(0.92)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M6.7 0.0L5.8 2.1L5.5 3.7L5.3 5.2L3.5 6.7L0.8 5.4L-0.7 6.6L-3.6 6.9L-4.3 5.2L-6.8 4.5L-6.1 2.1L-6.4 0.5L-7.3 -2.5L-6.9 -4.5L-4.1 -5.2L-3.8 -6.8L-0.6 -6.0L1.1 -5.9L2.7 -6.0L3.2 -3.9L5.7 -3.7L5.5 -1.1Z' fill='url(%23s)'/%3E%3Cpath d='M6.7 0.0L5.8 2.1L5.5 3.7L5.3 5.2L3.5 6.7L0.8 5.4L-0.7 6.6L-3.6 6.9L-4.3 5.2L-6.8 4.5L-6.1 2.1L-6.4 0.5L-7.3 -2.5L-6.9 -4.5L-4.1 -5.2L-3.8 -6.8L-0.6 -6.0L1.1 -5.9L2.7 -6.0L3.2 -3.9L5.7 -3.7L5.5 -1.1Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(174)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-6.0 2.8L-9.2 6.9L-12.2 11.2L-14.5 15.8' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M6.3 -1.6L7.7 -3.0L9.0 -4.5L10.7 -5.5L12.6 -5.9' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(15.0 1620.0) scale(0.82)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M6.4 -0.5L8.0 1.6L6.6 3.6L3.8 4.7L3.6 6.7L0.7 5.6L-1.2 6.4L-2.0 4.5L-5.4 5.4L-7.0 4.0L-6.3 2.3L-8.3 0.0L-6.6 -2.3L-5.7 -3.1L-5.2 -5.6L-3.6 -6.5L-0.8 -7.2L1.3 -6.6L2.7 -6.0L4.9 -5.6L5.4 -3.8L5.8 -1.4Z' fill='url(%23s)'/%3E%3Cpath d='M6.4 -0.5L8.0 1.6L6.6 3.6L3.8 4.7L3.6 6.7L0.7 5.6L-1.2 6.4L-2.0 4.5L-5.4 5.4L-7.0 4.0L-6.3 2.3L-8.3 0.0L-6.6 -2.3L-5.7 -3.1L-5.2 -5.6L-3.6 -6.5L-0.8 -7.2L1.3 -6.6L2.7 -6.0L4.9 -5.6L5.4 -3.8L5.8 -1.4Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(12)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-6.4 0.4L-10.3 -1.6L-14.5 -2.5L-18.7 -1.5' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M5.7 -3.9L7.2 -6.1L7.8 -8.7L8.2 -11.3L9.7 -13.5' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(23.0 1648.0) scale(0.74)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M7.3 -0.3L7.2 2.3L5.6 3.7L4.1 4.2L3.1 5.7L0.9 5.4L-0.7 6.4L-2.8 4.8L-4.1 5.1L-5.6 3.7L-6.3 1.6L-5.3 0.0L-7.7 -1.5L-5.7 -3.1L-5.2 -5.4L-2.4 -4.5L-1.0 -7.2L0.5 -5.1L2.8 -5.7L5.1 -5.4L5.5 -3.1L7.2 -1.8Z' fill='url(%23s)'/%3E%3Cpath d='M7.3 -0.3L7.2 2.3L5.6 3.7L4.1 4.2L3.1 5.7L0.9 5.4L-0.7 6.4L-2.8 4.8L-4.1 5.1L-5.6 3.7L-6.3 1.6L-5.3 0.0L-7.7 -1.5L-5.7 -3.1L-5.2 -5.4L-2.4 -4.5L-1.0 -7.2L0.5 -5.1L2.8 -5.7L5.1 -5.4L5.5 -3.1L7.2 -1.8Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(63)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-2.0 6.2L-3.3 8.1L-5.3 9.4L-7.6 9.8L-9.9 9.5L-12.3 9.4' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M3.9 -5.9L5.4 -7.0L7.0 -8.1L7.9 -9.7' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
 }
 .soot {
-  --bg: var(--graphite); --card: #242527;
-  background-color: var(--bg);
-  background-image:
-    var(--holes),
-    linear-gradient(90deg, rgba(0, 0, 0, .34) 0 1px, rgba(255, 255, 255, .035) 1px 2px, transparent 2px),
-    linear-gradient(180deg, rgba(0, 0, 0, .3) 0 1px, rgba(255, 255, 255, .03) 1px 2px, transparent 2px),
-    var(--stone);
-  background-size: 1460px 1340px, 720px 100%, 100% 440px, var(--stone-size);
-  background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
-  background-blend-mode: normal, normal, normal, overlay, overlay;
+  /* (HotlandFinal, one ground: the wall's own concrete runs on under these sections; what sets them apart is the
+     client's bullet holes in it, as before, and nothing else: no second concrete, no formwork joints) */
+  --card: #242527;
+  background-color: transparent;
+  background-image: var(--holes);
+  background-size: 1460px 1340px;
+  background-position: 0 0;
   color: var(--fg);
 }
 /* On a phone the holes keep to the page's margins, a strip down each side, never under the words or the buttons */
 @media (max-width: 899px) {
   .soot {
-    background-image:
-      var(--holes-l), var(--holes-r),
-      linear-gradient(90deg, rgba(0, 0, 0, .34) 0 1px, rgba(255, 255, 255, .035) 1px 2px, transparent 2px),
-      linear-gradient(180deg, rgba(0, 0, 0, .3) 0 1px, rgba(255, 255, 255, .03) 1px 2px, transparent 2px),
-      var(--stone);
-    background-size: 34px 1900px, 38px 1900px, 720px 100%, 100% 440px, var(--stone-size);
-    background-position: 0 0, 100% 620px, 0 0, 0 0, 0 0, 0 0;
-    background-repeat: repeat-y, repeat-y, repeat, repeat, repeat, repeat;
-    background-blend-mode: normal, normal, normal, normal, overlay, overlay;
+    background-image: var(--holes-l), var(--holes-r);
+    background-size: 34px 1900px, 38px 1900px;
+    background-position: 0 0, 100% 620px;
+    background-repeat: repeat-y, repeat-y;
   }
 }
 /* Bordeaux velvet: the ground of membership (the club's cards lie on it: vip.css), as the brandbook lays the
@@ -503,9 +495,12 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   --on-wall: 0 30px 56px -30px rgb(0 0 0 / .88), 0 8px 18px -8px rgb(0 0 0 / .5);
   --plate-steel: linear-gradient(180deg, rgb(255 255 255 / .04), rgb(255 255 255 / 0) 28%, rgb(0 0 0 / .26)), #0d0e0f;
 }
-:is(.photo:not(.ph, .film-band *, .mdl-card *, :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) *), .poster-frame, .hob-pic, .ab-entry-ph) {
+:is(.photo:not(.ph, .film-band *, .mdl-card *, :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) *), .poster-frame, .hob-pic, .ab-entry-ph, .gxd:not(.is-3d) .gxd-ph, .gxf-media) {
   outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
 }
+/* (a tile one presses, a way to reach the club: the wall's concrete a shade deeper in the same hairline) */
+.ab-way { background: rgb(0 0 0 / .26) !important; box-shadow: inset 0 0 0 1px rgb(167 174 179 / .14) !important; }
+@media (hover: hover) { .ab-way:hover { box-shadow: inset 0 0 0 1px rgb(167 174 179 / .34) !important; } }
 :is(.ab-plate, .cta-art) { position: relative; outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
 .ab-plate { background: var(--plate-steel); }
 
@@ -582,7 +577,7 @@ a:hover .photo img { transform: scale(1.03); }
 .inside-item { display: grid; justify-items: center; gap: 6px; text-align: center; color: var(--fg); }
 .inside-item .ic3d { width: min(100%, 196px); margin-bottom: 4px; transition: transform .7s var(--ease-back); }
 .inside-item:hover .ic3d { transform: translateY(-8px) rotate(-4deg) scale(1.04); }
-.inside-t { font: 500 clamp(21px, 1.8vw, 30px)/1.05 var(--display); letter-spacing: -.01em; }
+.inside-t { font: 500 clamp(21px, 1.8vw, 30px)/1.05 var(--display); letter-spacing: .01em; }
 .inside-item:hover .inside-t { color: #fff; }
 .inside-s { font: 400 14px/1.4 var(--sans); color: var(--muted); }
 @media (max-width: 1099px) { .inside-row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 44px; } }
@@ -613,7 +608,7 @@ a:hover .photo img { transform: scale(1.03); }
 .ev-date { display: grid; gap: 10px; align-self: start; }
 .ev-day { font: var(--dial-wght) var(--dial-num)/.82 var(--f-flex); font-stretch: var(--dial-wdth); font-variant-numeric: tabular-nums lining-nums; padding-right: .04em; }
 .ev-body { display: grid; gap: 12px; justify-items: start; padding-top: clamp(6px, 1vw, 14px); }
-.ev-title { font: 500 clamp(28px, 3.44vw, 59px)/1.05 var(--display); letter-spacing: -.01em; transition: color .2s; }
+.ev-title { font: 500 clamp(28px, 3.44vw, 59px)/1.05 var(--display); letter-spacing: .01em; transition: color .2s; }
 .ev:hover .ev-title { color: #fff; }
 .ev-date .label:last-child { color: var(--red-text); }
 .ev .photo { aspect-ratio: 16 / 10; }
@@ -715,7 +710,7 @@ a:hover .photo img { transform: scale(1.03); }
 
 /* ---------- A list's group heading (the menu page's lists and the hookah's flavours; the card itself is styled in
    menu.css, loaded by the menu page) ---------- */
-.mgroup-h { margin-bottom: 6px; font: 500 var(--item)/1.15 var(--display); letter-spacing: -.012em; }
+.mgroup-h { margin-bottom: 6px; font: 500 var(--item)/1.15 var(--display); letter-spacing: .01em; }
 
 /* tabs: a smoked panel with one hairline (solid, never blurred); the one you are on stands over a line of the light,
    as the current page does in the header, and the line slides to it */
@@ -750,7 +745,7 @@ a:hover .photo img { transform: scale(1.03); }
 
 /* titles of the open cards: VIP cards, sets, the acts */
 /* (the item's size, the text face's steps in :root: a name under a picture or over a list, wherever it is) */
-.card-title { font: 500 var(--item)/1.15 var(--display); letter-spacing: -.012em; }
+.card-title { font: 500 var(--item)/1.15 var(--display); letter-spacing: .01em; }
 
 /* ---------- Visit ---------- */
 .visit-addr { max-width: 18ch; font: 500 var(--item)/1.1 var(--display); overflow-wrap: normal; }
@@ -799,7 +794,7 @@ a.row:hover .k { color: #fff; }
 .zz-item { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
 .zz-item > .fig { grid-column: 1 / span 7; }
 .zz-item > .zz-txt { grid-column: 9 / span 4; display: grid; gap: 14px; padding-bottom: 8px; }
-.zz-txt .t-m { font-size: clamp(32px, 3.2vw, 54px); font-weight: 500; line-height: 1.02; letter-spacing: -.022em; }
+.zz-txt .t-m { font-size: clamp(32px, 3.2vw, 54px); font-weight: 500; line-height: 1.02; letter-spacing: .01em; }
 .zz-item:nth-child(even) > .fig { grid-column: 6 / span 7; grid-row: 1; }
 .zz-item:nth-child(even) > .zz-txt { grid-column: 1 / span 4; grid-row: 1; }
 @media (max-width: 899px) {
@@ -925,7 +920,7 @@ a.row:hover .k { color: #fff; }
    width in em, measured in Tenor at this spacing) keeps it within the column; on a phone --fit-m, its longest word. */
 .ptitle-name { display: block; font-size: min(clamp(44px, 7.4vw, 120px), var(--fit-size)); line-height: 1.04; overflow-wrap: normal; --fit-size: calc((min(100vw, var(--max)) - 2 * var(--pad)) / var(--fit, 6)); }
 /* the line under the name: the text face, as a sentence (sentence case), its second half in ash */
-.ptitle-sub { display: block; max-width: 34ch; font: 400 clamp(20px, 2vw, 30px)/1.3 var(--sans); letter-spacing: -.012em; color: var(--fg); text-transform: none; text-wrap: balance; }
+.ptitle-sub { display: block; max-width: 34ch; font: 400 clamp(20px, 2vw, 30px)/1.3 var(--sans); letter-spacing: .01em; color: var(--fg); text-transform: none; text-wrap: balance; }
 .ptitle-sub em { font-style: normal; color: var(--quiet); }
 .ptitle-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: end; }
 .ptitle-foot .lead { max-width: 54ch; text-wrap: pretty; } /* (pretty: no word left alone on the lead's last line) */
@@ -1075,7 +1070,7 @@ html.motion .sign.lit .sign-light {
 .prose { max-width: 720px; display: grid; gap: 18px; }
 /* (long reading: 18px on a desktop) */
 @media (min-width: 900px) { .prose { font-size: 18px; line-height: 1.6; } }
-.prose h2 { margin-top: 24px; font: 500 var(--item)/1.15 var(--display); letter-spacing: -.012em; }
+.prose h2 { margin-top: 24px; font: 500 var(--item)/1.15 var(--display); letter-spacing: .01em; }
 .prose > :first-child { margin-top: 0; } /* (the text starts the heading gap under the page's name, as every page's content does) */
 .prose p { color: var(--fg-2); }
 /* (an aside's rule is a hairline: red is only light) */
@@ -1126,7 +1121,7 @@ html.motion .sign.lit .sign-light {
 .act4 { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .act4 .photo { aspect-ratio: 4 / 5; }
 .act4-time { font: var(--dial-num-s-wght) var(--dial-num-s)/.82 var(--f-flex); font-stretch: var(--dial-wdth); font-variant-numeric: tabular-nums lining-nums; padding-right: .04em; }
-.act4-title { font: 500 clamp(20px, 1.64vw, 25px)/1.05 var(--display); letter-spacing: -.01em; }
+.act4-title { font: 500 clamp(20px, 1.64vw, 25px)/1.05 var(--display); letter-spacing: .01em; }
 @media (max-width: 1099px) { .acts4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; } }
 @media (max-width: 699px) {
   .acts4 { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 74vw; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); }

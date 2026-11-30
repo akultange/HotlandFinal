@@ -254,7 +254,7 @@ html.motion .poster.is-in .poster-top { animation: poster-date-in 1s var(--ease-
   font-variant-numeric: lining-nums; color: var(--fg); white-space: nowrap;
 }
 .nightly-words { display: grid; gap: 6px; padding-top: .1em; }
-.nightly-t { font: 500 var(--item)/1.15 var(--f-text); letter-spacing: -.012em; color: var(--fg); }
+.nightly-t { font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg); }
 .nightly-x { font: 400 16px/1.6 var(--f-text); color: var(--fg-2); max-width: 46ch; text-wrap: pretty; }
 @media (max-width: 899px) {
   .nightly-in { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }

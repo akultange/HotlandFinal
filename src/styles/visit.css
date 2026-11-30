@@ -36,7 +36,7 @@ figure.vs-fig .vs-plate {
    Dial heading above it, never as large: 2026-11-23) ---------- */
 .vs-addr {
   max-width: 100%;
-  font: 500 var(--item)/1.1 var(--f-text); letter-spacing: -.012em; color: var(--fg);
+  font: 500 var(--item)/1.1 var(--f-text); letter-spacing: .01em; color: var(--fg);
   text-wrap: balance;
 }
 .vs-street { padding-right: .02em; }

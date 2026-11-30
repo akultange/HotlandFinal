@@ -39,7 +39,7 @@
 }
 .mcl-name:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 6px; }
 @media (hover: hover) { .mcl-name:hover { color: #fff; text-shadow: 0 0 28px color-mix(in srgb, var(--lit) 35%, transparent); } }
-.mcl-lines { margin: clamp(14px, 2vh, 22px) 0 0; font: 400 clamp(19px, 1.75vw, 27px)/1.22 var(--f-text); letter-spacing: -.012em; color: var(--shirt); text-wrap: balance; }
+.mcl-lines { margin: clamp(14px, 2vh, 22px) 0 0; font: 400 clamp(19px, 1.75vw, 27px)/1.22 var(--f-text); letter-spacing: .01em; color: var(--shirt); text-wrap: balance; }
 .mcl-lines > * { display: block; }
 
 /* every name, a tab, under the heading, on the left */

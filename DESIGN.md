@@ -55,6 +55,29 @@ brandbook's pictures go where there was none.
 The torn newspaper frames (the client's call of 2026-11-22) came before the brandbook; they are kept, switched off:
 `<html class="torn">`, or `?torn` in the address (styles/cut.css).
 
+## One language (Gio's note, 2026-11-30: "nine styles mixed: make them click")
+
+Everything the site shows is one of two things, and each has one way of being shown:
+
+- **An object on the wall.** A photograph, a poster, a club object, a film, a drawing: cut clean, a hairline of
+  steel round it (`--edge`), its shadow on the concrete (`--on-wall`). A drawing is an engraving on a plate of
+  blackened steel (`--plate-steel`), its line pale steel, its only light the needle's red. Velvet lies only under
+  what is precious: the club's cards, its business card, the cloakroom tag.
+- **A room you look into.** The film behind the door, the artists' room with the pillar, the dressing room of the
+  casting call, a detail page's band: full-bleed, and it meets the wall softly (a fade), never in a hard edge.
+
+One ground: the wall's concrete under every section (the footer and the closing card are that concrete a shade
+deeper; the sections that were graphite keep only the client's bullet holes). One gesture: every object opens from a
+line of the needle's light down its middle, the rupture, as the door does and as a page change does.
+
+## The door and the first screen
+
+The 18+ door carries the brandbook's cover: the concrete, the logo, the needle (three dimensions where the browser
+can, flat where it can't). Behind it is the club itself: the film across the screen, and the steel logo lands on it,
+its sign striking as the door's did, where the door's name stood; the line and the two buttons where the door's
+question was (Hero.astro, take v5). The cover is the door's, so it is never shown twice (take v4, the wall that
+opened a second time on scroll, read as a second loader and stays in the code, switched off).
+
 ## Type
 
 Tenor Sans, one weight, as the brandbook sets it. Hierarchy comes from size, case and spacing, never from weight:

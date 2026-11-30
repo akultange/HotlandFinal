@@ -101,7 +101,7 @@
 
 /* ---------- The words under each bottle, set close ---------- */
 .ts-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 18px; margin-top: 2px; }
-.ts-name { font: 500 clamp(27px, 2.25vw, 36px)/1.05 var(--f-text); letter-spacing: -.012em; transition: color .3s; }
+.ts-name { font: 500 clamp(27px, 2.25vw, 36px)/1.05 var(--f-text); letter-spacing: .01em; transition: color .3s; }
 /* the price is the point: the Dial */
 .ts-price {
   font: 400 clamp(38px, 3vw, 52px)/.9 var(--f-flex); font-variant-numeric: lining-nums;

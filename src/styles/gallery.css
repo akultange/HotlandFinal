@@ -70,7 +70,7 @@ html:not(.js) .gxd-item:not(.wide) { max-width: calc(var(--rn, .75) * clamp(280p
 .gxd-tx { display: grid; gap: 4px; min-width: 0; }
 .gxd-t { font: 500 clamp(20px, 1.6vw, 24px)/1.12 var(--f-text); color: var(--fg); text-wrap: balance; transition: color .3s ease; }
 .gxd-sub { font: 400 16px/1.5 var(--f-text); color: var(--ash); }
-.gxd-item.wide .gxd-t { font: 500 clamp(30px, 3.4vw, 56px)/1.05 var(--f-text); letter-spacing: -.02em; }
+.gxd-item.wide .gxd-t { font: 500 clamp(30px, 3.4vw, 56px)/1.05 var(--f-text); letter-spacing: .01em; }
 .gxd-hud { display: none; }
 @media (hover: hover) {
   .gxd:not(.is-3d) .gxd-ph img { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
@@ -127,10 +127,10 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 .gxd-lab { position: absolute; left: 0; top: 0; display: none; width: max-content; max-width: min(420px, 34vw); opacity: 0; will-change: transform, opacity; }
 .gxd-lab.show { display: block; }
 .gxd-lab .gxd-tx { gap: 8px; }
-.gxd-lab .gxd-t { font: 500 clamp(23px, 2.05vw, 34px)/1.05 var(--f-text); letter-spacing: -.01em; }
+.gxd-lab .gxd-t { font: 500 clamp(23px, 2.05vw, 34px)/1.05 var(--f-text); letter-spacing: .01em; }
 /* (as wide as its picture, 62% of the screen) */
 .gxd-lab.wide { max-width: min(1200px, 62vw); }
-.gxd-lab.wide .gxd-t { font: 500 clamp(34px, 3.7vw, 62px)/1.05 var(--f-text); letter-spacing: -.02em; }
+.gxd-lab.wide .gxd-t { font: 500 clamp(34px, 3.7vw, 62px)/1.05 var(--f-text); letter-spacing: .01em; }
 .gxd-lab .gxd-sub { font: 400 clamp(16px, 1.1vw, 17px)/1.45 var(--f-text); color: var(--fg-2); }
 .gxd-lab.wide .gxd-sub { font-size: clamp(17px, 1.35vw, 21px); }
 .gxd-lab.hov .gxd-t { color: #fff; }
@@ -189,7 +189,8 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 /* the frame, like a screen's: square-cut, a hairline, a band of lacquer, a fainter hairline. No shadow under it. */
 .gxf-media {
   position: relative; display: block; aspect-ratio: var(--rp); overflow: hidden; isolation: isolate; background: var(--lacquer);
-  box-shadow: 0 0 0 1px var(--rule-2), 0 0 0 6px var(--lacquer), 0 0 0 7px var(--rule);
+  /* (HotlandFinal: framed as every picture is, a hairline of steel and its shadow on the wall: global.css) */
+  outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
 }
 /* while a film plays, a line of the light runs along its foot with the film (GalleryFilms.astro sets --pt, 0 to 1).
    It is drawn on the button that holds the frame, not on the frame: the frame is graded to black and white with
@@ -231,7 +232,7 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 .gxf-bar i { position: absolute; left: 0; right: 0; top: -.5px; height: var(--seam); background: var(--lit-core); box-shadow: var(--seam-glow); transform-origin: 0 50%; transform: scaleX(.02); }
 .gxf-meter { font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--ash); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gxf-meter b { font-weight: inherit; color: var(--fg); }
-.gxf-end { padding-top: clamp(64px, 8vw, 120px); text-align: center; font: 400 var(--statement)/1.25 var(--f-text); letter-spacing: -.012em; color: var(--fg-2); text-wrap: balance; }
+.gxf-end { padding-top: clamp(64px, 8vw, 120px); text-align: center; font: 400 var(--statement)/1.25 var(--f-text); letter-spacing: .01em; color: var(--fg-2); text-wrap: balance; }
 @media (max-width: 899px) {
   /* the row to swipe, as the site's other rows are: each film rests on the page's left edge, and the next one,
      peeking in at the right, fades into the black (--peek-fade), so its name never ends sliced at the screen's edge.

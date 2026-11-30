@@ -60,7 +60,7 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
 
 
 /* without scripts: no tabs, the three lists one after another, each under its own heading */
-.bm-panel-h { margin: 0 0 18px; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: -.012em; }
+.bm-panel-h { margin: 0 0 18px; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; }
 /* with the tabs, each panel's own heading is for screen readers only (the tab says it on screen) */
 .bm.tabbed .bm-panel-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .bm:not(.tabbed) .bm-tabs { display: none; }
@@ -79,7 +79,7 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
 .mgroup { break-inside: avoid; padding-bottom: clamp(36px, 4vw, 60px); }
 .bm .mgroup-h {
   margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--rule-2);
-  font: 500 var(--item)/1.15 var(--f-text); letter-spacing: -.012em;
+  font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em;
 }
 /* the kitchen's and the door's lists have no group names: a fine rule opens them all the same (with the tabs, their
    hairline is that rule) */

@@ -8,6 +8,11 @@ The club's final site: the LUKA LATEST site (every page, its content, the 18+ do
 brandbook (HotLand.pdf and its files, sent by David and Darya on 2026-11-30), published at
 https://akultange.github.io/HotlandFinal/. `DESIGN.md` says what each part of the brandbook became here. In short:
 
+- **One language**: every picture is an object on the concrete wall (clean edge, a hairline of steel, its shadow),
+  every drawing an engraving on a steel plate; rooms (the film, the artists, the casting call) are full-bleed and
+  fade into the wall; everything opens with one gesture, the rupture.
+- **The door is the cover**: the 18+ door carries the brandbook's cover; behind it the film plays at once and the
+  steel logo lands on it (Hero.astro, take v5).
 - **Concrete** is the ground of every page (the brandbook's own stone), with its fall of light.
 - **The logo** is the brandbook's: HOTLAND in steel, the glowing sign at the L (`tools/logo/steel.py` writes it from
   the club's file; Logo.astro, tone "steel").

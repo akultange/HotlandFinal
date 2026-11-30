@@ -142,3 +142,19 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .gfs { --sh: min(60svh, 260px); }
 }
+
+/* ---------- One language (HotlandFinal, 2026-11-30; Gio's note: the site spoke nine languages) ----------
+   The film strip kept its running, its counter and its numbers, and lost its film: no base, no sprocket holes, no
+   grey gate, no stock name. What runs past now is a rail of the club's prints on the wall's own concrete, each cut
+   clean in a hairline of steel with its shadow on the wall, as every picture on the site is; a hairline of steel
+   above and below them is the rail they run on, the counter stamped on the upper one. */
+.gfs { background: transparent; }
+.gfs-film { background: transparent; box-shadow: none; }
+.gfs-frame { background-image: none; }
+.gfs-img { background: #0b0b0c; box-shadow: var(--on-wall); outline: var(--edge); outline-offset: -1px; }
+.gfs-brand { display: none; }
+.gfs-rail-top { background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat; }
+.gfs-rail-top::after { content: none; }
+.gfs-rail-foot { height: 1px; background: var(--rule-2); }
+.gfs-count b { padding: .32em .55em .28em; background: none; box-shadow: none; outline: 1px solid var(--rule-2); color: var(--shirt); }
+.gfs-no, .gfs-count { font-weight: 400; }

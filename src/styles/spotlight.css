@@ -138,7 +138,7 @@
 .mst-lines {
   --q: var(--statement);
   min-height: calc(2 * 1.2 * var(--q)); margin: 0; max-width: 100%;
-  font: 400 var(--q)/1.2 var(--f-text); letter-spacing: -.012em; text-wrap: balance; color: var(--shirt);
+  font: 400 var(--q)/1.2 var(--f-text); letter-spacing: .01em; text-wrap: balance; color: var(--shirt);
 }
 .mst-lines > * { display: block; }
 
@@ -155,5 +155,5 @@
     -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade);
   }
   .mst-n { flex: none; height: 48px; padding: 0 var(--nm-in); }
-  .mst-lines { letter-spacing: -.005em; }
+  .mst-lines { letter-spacing: .01em; }
 }

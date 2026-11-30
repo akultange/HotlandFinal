@@ -289,7 +289,7 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
 .mnav-links { --mn-y: 13px; display: grid; }
 .mnav-links a {
   display: flex; padding: var(--mn-y) 0; border-bottom: 1px solid var(--rule);
-  font: 500 clamp(28px, 8.2vw, 38px)/1.08 var(--f-text); letter-spacing: -.02em;
+  font: 500 clamp(28px, 8.2vw, 38px)/1.08 var(--f-text); letter-spacing: .01em;
   color: var(--fg); transition: color .25s ease;
 }
 .mnav-links a span { position: relative; min-width: 0; }
@@ -328,6 +328,12 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
 @media (hover: hover) { .mnav-act:hover { border-color: var(--shirt); } }
 .mnav-act:active { scale: .97; border-color: var(--shirt); }
 @media (max-width: 399px) { .mnav-act { gap: 8px; padding: 0 10px; } }
+/* (HotlandFinal: in Tenor's wider letters «Заказать звонок» no longer fits half a phone's width on one line: there
+   the words take two lines rather than lose their end) */
+@media (max-width: 479px) {
+  .mnav-act { height: auto; min-height: 52px; padding-block: 8px; white-space: normal; line-height: 1.2; font-size: 15px; }
+  .mnav-act span { overflow: visible; text-overflow: clip; }
+}
 @media (max-width: 374px) { .mnav-act { font-size: 15px; } }
 @media (max-width: 349px) { .mnav-msg { grid-template-columns: minmax(0, 1fr); } }
 .mnav-careers { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 400 16px/1 var(--f-text); color: var(--fg-2); }

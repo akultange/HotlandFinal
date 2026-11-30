@@ -201,7 +201,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: end; gap: 22px 48px;
   margin-top: clamp(34px, 4vw, 60px); padding-top: clamp(22px, 2.4vw, 34px); border-top: 1px solid var(--rule);
 }
-.fv5-addr { font: 500 clamp(25px, 2.46vw, 41px)/1.05 var(--f-text); letter-spacing: -.02em; color: var(--fg); text-wrap: balance; }
+.fv5-addr { font: 500 clamp(25px, 2.46vw, 41px)/1.05 var(--f-text); letter-spacing: .01em; color: var(--fg); text-wrap: balance; }
 .fv5-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 14px; font: 400 16px/1.4 var(--f-text); color: var(--fg-2); }
 .fv5-links a { display: inline-flex; align-items: center; gap: 7px; }
 .fv5-links .fic { color: var(--steel-hi); }
@@ -213,7 +213,7 @@
 }
 .fv5-nav a {
   padding-bottom: 4px;
-  font: 500 clamp(16px, 1.31vw, 21px)/1.2 var(--f-text); letter-spacing: -.01em; color: var(--fg);
+  font: 500 clamp(16px, 1.31vw, 21px)/1.2 var(--f-text); letter-spacing: .01em; color: var(--fg);
   background: linear-gradient(var(--lit), var(--lit)) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease-out);
 }
 @media (hover: hover) { .fv5-nav a:hover { background-size: 100% 1px; } }
@@ -264,3 +264,14 @@
 .ft-end .ft-bottom .label { font-size: 16px; }
 .ft-cols a, .ft-cols .ask-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: transparent; transition: text-decoration-color .2s, color .2s; }
 .ft-cols :is(a, .ask-link):is(:hover, :focus-visible) { color: var(--fg); text-underline-offset: .28em; text-decoration-color: var(--lit); }
+
+
+/* ---------- The lily at the foot (HotlandFinal) ----------
+   The brandbook's last slide is the lily alone on the concrete; the site's last thing is the same: small, in steel,
+   centred under the small print. Under the pointer it lights as the sign does, red from within. */
+.fv4-lily { display: grid; place-items: center; padding: clamp(18px, 2.4vw, 34px) 0 clamp(26px, 3vw, 44px); }
+.fv4-lily svg { height: 44px; width: auto; fill: url(#g-steel); opacity: .55; transition: opacity .5s ease, filter .6s ease; }
+@media (hover: hover) {
+  .fv4-lily:hover svg { opacity: 1; filter: drop-shadow(0 0 2px #ff6c62) drop-shadow(0 0 12px rgb(255 45 45 / .75)) drop-shadow(0 0 30px rgb(159 13 20 / .6)); }
+}
+@media (max-width: 899px) { .fv4-lily { padding-bottom: 6px; } }

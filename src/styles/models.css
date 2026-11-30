@@ -86,7 +86,7 @@ html.motion .mdl-card .photo.is-in, html.motion .mdl-card .photo.is-in > img { a
 /* ---------- Name, number, two lines ---------- */
 .mdl-cap { display: grid; gap: 10px; padding-top: 16px; }
 .mdl-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.mdl-name { min-width: 0; font: 500 clamp(20px, 1.64vw, 25px)/1.05 var(--f-text); letter-spacing: -.01em; color: var(--fg); }
+.mdl-name { min-width: 0; font: 500 clamp(20px, 1.64vw, 25px)/1.05 var(--f-text); letter-spacing: .01em; color: var(--fg); }
 .mdl-text {
   font: 400 16px/1.55 var(--f-text); color: var(--fg-2); min-height: 3.1em;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
