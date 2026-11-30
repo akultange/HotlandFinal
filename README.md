@@ -57,7 +57,7 @@ new photo in `public/media/` gets its copies on the next build.
   - Adding `?footer=v5` (or another part's name and version) to the address picks a version.
   - Once a version is chosen, set it as the default. Its rivals' markup can go later, unless the client wants them kept.
   - Settled: the posters lead to the booking form (Luka's), so the night pages are gone. The VIP zones are Luka's keyhole.
-  - Settled, others kept: the footer is v4, the calling card (chosen 2026-11-12). v5, Luka's 3D sign and Gio's steel stay in the code and the preview switch in case the client goes back; switching back is the `def` line.
+  - Settled, others kept: the footer is «the last page» (`FooterType.astro`, 'type', since 2026-12-01; the client: "redesign the footer completely: remove the card, more into typography"): the sections as an index in big spaced capitals, the current page lit from below; the address, the night and the ways to reach the club set as type; HOTLAND in the brandbook's steel as wide as the page, the needle alight, the club's line under it; the small print and the lily. v4, the calling card (chosen 2026-11-12), is kept hidden. v5, Luka's 3D sign and Gio's steel stay in the code and the preview switch in case the client goes back; switching back is the `def` line.
 
 ## Hosting in Russia: Timeweb
 

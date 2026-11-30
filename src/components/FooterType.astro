@@ -1,0 +1,74 @@
+---
+// The footer, «Последняя страница» (styles in styles/footers.css, .fty): the last screen set in type alone
+// (2026-12-01, the client: "redesign the footer completely: remove the card and do something else, maybe more into
+// typography"). Nothing drawn, nothing photographed: the brandbook's spaced capitals do the work, as on the last
+// page of a programme.
+//   the index     the sections in the heading's capitals, big, one under another; the page you are on lit from
+//                 below by the needle, any other under the pointer (as the header lights them)
+//   the facts     where the club is, its night, how to reach it: a label in small capitals over each, the words in
+//                 the text face
+//   the name      HOTLAND in the brandbook's steel as wide as the page, the needle alight at the L, and under it
+//                 the club's line
+//   the small print, and the lily alone at the very foot, as the brandbook ends
+// (The calling card, v4, and the other takes stay in the code, hidden: data/variants.ts, 'footer'.)
+import { type Lang, ui } from '../data/i18n';
+import { site } from '../data/site';
+import { show } from '../data/variants';
+import Logo from './Logo.astro';
+import { footerLinks } from '../data/footer';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ru = lang === 'ru';
+const f = ui[lang].footer;
+const L = footerLinks(lang);
+const hours = `${site.hours[0].open} — ${site.hours[0].close}`;
+const shows = site.showTimes;
+const here = Astro.url.pathname;
+const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' : undefined);
+---
+<div class="fty">
+  <div class="fty-top">
+    <nav class="fty-index" aria-label={ru ? 'Разделы' : 'Sections'}>
+      {L.sections.map((l) => <a href={l.href} aria-current={isHere(l.href)}>{l.label}</a>)}
+    </nav>
+    <div class="fty-facts">
+      <div class="fty-fact">
+        <p class="fty-k">{ru ? 'Адрес' : 'Address'}</p>
+        <p class="fty-v">{site.address[lang]}</p>
+        <a class="fty-a" href={site.mapUrl} target="_blank" rel="noopener">{ru ? 'Маршрут' : 'Directions'}</a>
+      </div>
+      <div class="fty-fact">
+        <p class="fty-k">{ru ? 'Каждую ночь' : 'Every night'}</p>
+        <p class="fty-v nw">{hours}</p>
+        <p class="fty-w">{ru ? `Шоу-программа в ${shows[0]} и ${shows[1]}` : `The show at ${shows[0]} and ${shows[1]}`}</p>
+      </div>
+      <div class="fty-fact">
+        <p class="fty-k">{ru ? 'Связаться' : 'Reach us'}</p>
+        <ul class="fty-reach" role="list">
+          {show('contact', 'luka') && <li data-v="contact:luka"><button class="fty-a" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button></li>}
+          {show('contact', 'luka') && <li data-v="contact:luka"><button class="fty-a" type="button" data-contact="question">{ru ? 'Задать вопрос' : 'Ask a question'}</button></li>}
+          {show('contact', 'gio') && <li data-v="contact:gio"><a class="fty-a" href={site.phoneHref}>{site.phone}</a></li>}
+          <li><a class="fty-a" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a class="fty-a" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>
+          <li><a class="fty-a" href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="fty-name">
+    <Logo label sign="tight" class="fty-logo" />
+    <p class="fty-line">{ru ? 'Только между нами' : 'Just between us'}</p>
+  </div>
+
+  <div class="fty-bottom">
+    <p class="label fty-adult"><span class="b18">18+</span>{f.adults}</p>
+    <nav class="fty-small" aria-label={ru ? 'Ещё' : 'More'}>
+      {[...L.more, ...L.legal].map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <p class="label">© {new Date().getFullYear()} {site.name} · {f.credit}</p>
+  </div>
+  {/* the brandbook ends on the lily alone, the club's secret symbol: small, in steel, at the very foot, and it lights
+      for whoever finds it (as v4's did: footers.css, .fv4-lily) */}
+  <div class="fv4-lily fty-lily" aria-hidden="true"><svg viewBox="0 0 48.01 140.99" focusable="false"><use href="#hl-lily-mark" /></svg></div>
+</div>

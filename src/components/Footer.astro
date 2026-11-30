@@ -1,6 +1,7 @@
 ---
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
+import FooterType from './FooterType.astro';
 import FooterCard from './FooterCard.astro';
 import FooterNight from './FooterNight.astro';
 import FooterClassic from './FooterClassic.astro';
@@ -42,10 +43,12 @@ const p = (s: string) => `/${lang}/${s}/`;
       </div>
     )}
 
-    <!-- the last screen: the links, the contacts and the small print, never taller than the screen. While the
-         client chose, four takes (data/variants.ts, 'footer', settled on v4): v4 the calling card, v5 the night's
-         programme, and the four columns over the club's logo (Luka's and Gio's rounds) -->
+    <!-- the last screen: the links, the contacts and the small print. The takes (data/variants.ts, 'footer'): the last
+         page in type alone, shown since 2026-12-01 (the client: "remove the card, more into typography"); v4 the
+         calling card, settled until then; v5 the night's programme; the four columns over the club's logo (Luka's and
+         Gio's rounds) -->
     <div class:list={['ft-host', { 'vx-host': choosing('footer') }]} data-room>
+      {show('footer', 'type') && <div class="vx-part" data-v="footer:type"><FooterType lang={lang} /></div>}
       {show('footer', 'v4') && <div class="vx-part" data-v="footer:v4"><FooterCard lang={lang} /></div>}
       {show('footer', 'v5') && <div class="vx-part" data-v="footer:v5"><FooterNight lang={lang} /></div>}
       {show('footer', 'luka') && <div class="vx-part" data-v="footer:luka"><FooterClassic lang={lang} sign="luka" /></div>}

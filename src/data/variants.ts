@@ -18,7 +18,7 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // to 06:00 over the address, contacts and links; or the four columns of links over Luka's 3D channel-letter
   // sign or Gio's brushed-steel HOTLAND. Settled on v4 (2026-11-12): the client asked to keep the others in the
   // code but hidden, switch and all.
-  footer: { label: 'Footer', opts: [['v4', 'v4 · card'], ['v5', 'v5 · night'], ['luka', 'Luka · 3D sign'], ['gio', 'Gio · steel']], def: 'v4', settled: true },
+  footer: { label: 'Footer', opts: [['type', 'type · the last page'], ['v4', 'v4 · card'], ['v5', 'v5 · night'], ['luka', 'Luka · 3D sign'], ['gio', 'Gio · steel']], def: 'type', settled: true },
   // reaching the club: no number shown (request a call, ask a question), or the phone number and email shown.
   // Settled on Luka's, the call back (2026-11-13): the client asked for only his version, without the switch;
   // the phone number's markup stays in the code, hidden.
