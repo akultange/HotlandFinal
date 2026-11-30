@@ -61,7 +61,7 @@ const requestSteps = [
         <div class="occ-words">
           <h2 class="t-l" id="occ-in-h" set:html={ru ? 'Что входит <em>в&nbsp;праздник</em>' : 'What’s <em>included</em>'} />
           <div class="rows">
-            {parties.included.map((x, i) => <div class="row num"><span class="n">0{i + 1}</span><span class="k">{keep(tr(x, lang))}</span><span></span></div>)}
+            {parties.included.map((x) => <div class="row"><span class="k">{keep(tr(x, lang))}</span><span></span></div>)}
           </div>
         </div>
         <div class="occ-pic">
@@ -108,7 +108,7 @@ const requestSteps = [
         </div>
         <div class="stack rq-steps">
           <div class="rows">
-            {requestSteps.map((s, i) => <div class="row num" aria-current={i === 0 ? 'step' : undefined}><span class="n">0{i + 1}</span><span class="k">{keep(s)}</span><span></span></div>)}
+            {requestSteps.map((s, i) => <div class="row" aria-current={i === 0 ? 'step' : undefined}><span class="k">{keep(s)}</span><span></span></div>)}
           </div>
           <div class="btns"><a class="btn btn-crimson" href={bookHref}>{tr(parties.cta, lang)}</a></div>
         </div>
@@ -146,13 +146,12 @@ const requestSteps = [
     /* (a phone: the steps and the main button come straight after the words; the drawing waits for a wider screen) */
     .rq-words :global(.rq-art) { display: none; }
   }
-  /* the step you are on: shirt white over a line of the light along its rule (red; amber after four), as a chosen
-     thing is marked everywhere on the site; the two to come are quieter */
+  /* the step you are on: shirt white over the needle along its rule (global.css, --needle-line; red, amber after
+     four), as a chosen thing is marked everywhere on the site; the two to come are quieter */
   .rq-steps .row { position: relative; }
   .rq-steps .row[aria-current]::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: var(--seam);
-    background: var(--lit-core); box-shadow: var(--seam-glow);
+    content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
+    background: var(--needle-line); pointer-events: none;
   }
   .rq-steps .row:not([aria-current]) .k { color: var(--fg-2); }
-  .rq-steps .row:not([aria-current]) .n { color: var(--muted); }
 </style>

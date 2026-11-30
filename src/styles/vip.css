@@ -127,7 +127,6 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 .vmeter { display: none; align-items: center; gap: 14px; margin-top: 16px; }
 .vmeter-bar { position: relative; flex: 1; height: 2px; border-radius: 2px; background: rgba(230, 231, 233, .16); overflow: hidden; }
 .vmeter-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: var(--w, 38%); border-radius: inherit; background: var(--metal); translate: var(--x, 0%) 0; }
-.vmeter-n { min-width: 56px; text-align: right; font: 500 13px/1 var(--sans); letter-spacing: .06em; color: rgba(230, 231, 233, .72); font-variant-numeric: tabular-nums; }
 @media (max-width: 1023px) {
   .vdeck {
     grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(calc(100% - 28px), 336px); gap: 16px;
@@ -202,4 +201,30 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 }
 @media (max-width: 599px) {
   .mem-note { grid-template-columns: 108px minmax(0, 1fr); gap: 18px; }
+}
+
+/* ---------- In the house lights (global.css, scripts/house.ts) ----------
+   Where the club's cloth runs the page's whole width (the membership page's velvet; on a phone, the home page's
+   steel), it is a room of cloth: the wall round it falls dark (its data-room="cloth"), and its ground comes out of
+   that dark at its top and goes back into it at its foot, never in a line against the concrete. The ground is laid
+   behind the section's things (its ::before), so only the cloth fades, never the cards. On a computer the home page's
+   field is a panel within the page, not a band: no room there. */
+.sec.cloth.mem-suit, .sec:not(.cloth):has(> .wrap > .vfield) {
+  --cf: clamp(56px, 9svh, 110px);
+  --cloth-fade: linear-gradient(180deg, transparent 0, rgb(0 0 0 / .12) calc(var(--cf) * .25), rgb(0 0 0 / .42) calc(var(--cf) * .5), rgb(0 0 0 / .8) calc(var(--cf) * .75), #000 var(--cf), #000 calc(100% - var(--cf)), rgb(0 0 0 / .8) calc(100% - var(--cf) * .75), rgb(0 0 0 / .42) calc(100% - var(--cf) * .5), rgb(0 0 0 / .12) calc(100% - var(--cf) * .25), transparent 100%);
+}
+html.house-on .sec.cloth.mem-suit { position: relative; isolation: isolate; background: none; }
+html.house-on .sec.cloth.mem-suit::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
+  -webkit-mask-image: var(--cloth-fade); mask-image: var(--cloth-fade);
+}
+@media (min-width: 900px) { .vfield { --room: off; } }
+@media (max-width: 899px) {
+  html.house-on .sec:not(.cloth):has(> .wrap > .vfield) { position: relative; isolation: isolate; background: none; }
+  html.house-on .sec:not(.cloth):has(> .wrap > .vfield)::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-color: var(--steel-field-c); background-image: var(--steel-field); background-size: var(--steel-field-size);
+    -webkit-mask-image: var(--cloth-fade); mask-image: var(--cloth-fade);
+  }
 }

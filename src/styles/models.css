@@ -201,13 +201,6 @@ html.mdv-lock { overflow: hidden; }
 }
 .mdv-ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .mdv-ui > * { pointer-events: auto; }
-.mdv-n {
-  position: absolute; left: var(--pad); top: calc(20px + env(safe-area-inset-top)); margin: 0; pointer-events: none;
-  display: flex; align-items: baseline; gap: 8px;
-  font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--ash); font-variant-numeric: tabular-nums;
-}
-/* (the number at 48px and a touch apart: at 40px the Dial's narrow 0 and 1 ran together into two bars) */
-.mdv-n b { font: 340 48px/.8 var(--f-flex); font-stretch: var(--dial-wdth); font-variant-numeric: tabular-nums lining-nums; letter-spacing: .05em; color: var(--fg); }
 /* the buttons: square plates, smoked and solid, inside one hairline; under the pointer the hairline comes up to
    shirt white */
 .mdv-btn {
@@ -237,7 +230,7 @@ html.mdv-lock { overflow: hidden; }
 .mdv-text { margin: 14px 0 28px; font: 400 clamp(17px, 1.3vw, 20px)/1.55 var(--f-text); color: var(--fg-2); }
 
 @media (max-width: 899px) {
-  .mdv-big, .mdv-nav, .mdv-n { display: none; }
+  .mdv-big, .mdv-nav { display: none; }
   .mdv-media { box-shadow: none; }
   .mdv-media::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;

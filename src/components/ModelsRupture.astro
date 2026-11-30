@@ -24,7 +24,7 @@ const first = data[0];
 const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2);
 const meet = ru ? 'Познакомиться' : 'Meet her';
 ---
-<section class="sec mco" id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}`}>
+<section class="sec mco" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}`}>
   <div class="mco-track" data-track>
     <div class="mco-stage" data-stage>
       <canvas class="mco-canvas" data-canvas aria-hidden="true"></canvas>

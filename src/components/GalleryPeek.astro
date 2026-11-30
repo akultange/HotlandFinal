@@ -45,7 +45,7 @@ const next = { 'data-next': to.id, 'data-next-label': to.label, 'data-next-kick'
 const titleId = `${id}-title`;
 const prints = await Promise.all(picks.map((s) => photo(s.thumb ?? s.src, '(max-width: 899px) 44vw, 18vw')));
 ---
-<section class:list={['sec gpk', { 'vx-host': choosing('gallery'), 'gpk-lantern': show('gallery', 'lantern') && !choosing('gallery') }]} id={id} aria-labelledby={titleId}>
+<section class:list={['sec gpk', { 'vx-host': choosing('gallery'), 'gpk-lantern': show('gallery', 'lantern') && !choosing('gallery') }]} id={id} aria-labelledby={titleId} data-room={show('gallery', 'lantern') && !choosing('gallery') ? '' : undefined}>
   <VariantSwitch name="gallery" />
   <div class="wrap">
     <div class="bighead bh-line gpk-head">

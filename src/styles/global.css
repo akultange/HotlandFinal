@@ -347,6 +347,32 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
 .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 .sec { padding: var(--sec-y) 0; }
 .sec-t { padding: var(--sec-y) 0; } /* (a section without a heading of its own: the same air as every other) */
+
+/* ---------- The house lights (scripts/house.ts) ----------
+   The page's dark rooms (data-room) never meet the concrete in a line. Behind the page, in front of the wall, each
+   room's own black is laid where it stands and reaches out over the wall above and below it, dying away (--sp, from
+   the script: a third of a screen, 160 to 320px), so the light on the concrete falls off toward a room as it does
+   toward a doorway; and as the rooms take the screen the whole wall goes down to that black (--down), the house
+   lights dimmed for the show, coming up as they leave. The black is the rooms' own (the 3D rooms' ground), so a
+   room's edge is black on black. A room of cloth (data-room="cloth": the membership velvet) darkens the wall round
+   it but never dims the house. Each room, in its own stylesheet, paints no ground of its own under html.house-on. */
+:root { --room-black: #0e0d0d; }
+.house { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+.house::before { content: ''; position: absolute; inset: 0; background: var(--room-black); opacity: var(--down, 0); }
+.house-room {
+  position: absolute; left: 0; top: 0; width: 100%; will-change: transform;
+  background: linear-gradient(180deg,
+    rgb(14 13 13 / 0) 0, rgb(14 13 13 / .04) calc(var(--sp) * .12), rgb(14 13 13 / .16) calc(var(--sp) * .25),
+    rgb(14 13 13 / .32) calc(var(--sp) * .38), rgb(14 13 13 / .5) calc(var(--sp) * .5), rgb(14 13 13 / .68) calc(var(--sp) * .62),
+    rgb(14 13 13 / .84) calc(var(--sp) * .75), rgb(14 13 13 / .96) calc(var(--sp) * .88), var(--room-black) var(--sp),
+    var(--room-black) calc(100% - var(--sp)),
+    rgb(14 13 13 / .96) calc(100% - var(--sp) * .88), rgb(14 13 13 / .84) calc(100% - var(--sp) * .75),
+    rgb(14 13 13 / .68) calc(100% - var(--sp) * .62), rgb(14 13 13 / .5) calc(100% - var(--sp) * .5),
+    rgb(14 13 13 / .32) calc(100% - var(--sp) * .38), rgb(14 13 13 / .16) calc(100% - var(--sp) * .25),
+    rgb(14 13 13 / .04) calc(100% - var(--sp) * .12), rgb(14 13 13 / 0) 100%);
+}
+.house-room[hidden] { display: none; }
+@media print { .house { display: none; } }
 .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
 .g12 > *, .stack { min-width: 0; }
 .stack { display: grid; gap: 24px; align-content: start; justify-items: start; }
@@ -384,6 +410,13 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   /* the same needle lying on its side along a foot, its spur pointing up (the hover, the header's current page) */
   --needle-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 596.58 127.8'%3E%3Cdefs%3E%3CradialGradient cx='-144.98' cy='1112.8' fx='-144.98' fy='1112.8' r='.29' gradientTransform='translate(32177.6421 1150932.1147) scale(221.5026 -1034)' gradientUnits='userSpaceOnUse' id='hs1'%3E%3Cstop offset='0' stop-color='%2383030d' stop-opacity='.62'/%3E%3Cstop offset='.2' stop-color='%2368030b' stop-opacity='.46'/%3E%3Cstop offset='.42' stop-color='%234c0209' stop-opacity='.27'/%3E%3Cstop offset='.67' stop-color='%23350207' stop-opacity='.12'/%3E%3Cstop offset='1' stop-color='%23250105' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.56' cy='1113.07' fx='-145.56' fy='1113.07' r='.29' gradientTransform='translate(13137.1692 864046.8783) scale(89.7984 -776)' gradientUnits='userSpaceOnUse' id='hs2'%3E%3Cstop offset='0' stop-color='%23f10717' stop-opacity='.82'/%3E%3Cstop offset='.13' stop-color='%23d80715' stop-opacity='.71'/%3E%3Cstop offset='.31' stop-color='%23b90412' stop-opacity='.53'/%3E%3Cstop offset='.54' stop-color='%2398030e' stop-opacity='.28'/%3E%3Cstop offset='.77' stop-color='%237d020c' stop-opacity='.11'/%3E%3Cstop offset='1' stop-color='%23540108' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-146.66' cy='1113.22' fx='-146.66' fy='1113.22' r='.29' gradientTransform='translate(5914.1777 761746.5769) scale(39.9104 -684)' gradientUnits='userSpaceOnUse' id='hs3'%3E%3Cstop offset='0' stop-color='%23ff1820' stop-opacity='.96'/%3E%3Cstop offset='.2' stop-color='%23f3141c' stop-opacity='.88'/%3E%3Cstop offset='.43' stop-color='%23e11016' stop-opacity='.61'/%3E%3Cstop offset='.65' stop-color='%23be090f' stop-opacity='.31'/%3E%3Cstop offset='.85' stop-color='%239b070e' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%2378060b' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.38' cy='1120.63' fx='-145.38' fy='1120.63' r='.29' gradientTransform='translate(17775.9597 110124.3965) scale(121.7267 -98)' gradientUnits='userSpaceOnUse' id='hs4'%3E%3Cstop offset='0' stop-color='%23e40c1b' stop-opacity='.48'/%3E%3Cstop offset='.26' stop-color='%23cc0818' stop-opacity='.36'/%3E%3Cstop offset='.5' stop-color='%23ad0511' stop-opacity='.21'/%3E%3Cstop offset='.76' stop-color='%238d050d' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%2364030a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.65' cy='1133.18' fx='-145.65' fy='1133.18' r='.29' gradientTransform='translate(13450.6657 45629.4674) scale(91.7939 -40)' gradientUnits='userSpaceOnUse' id='hs5'%3E%3Cstop offset='0' stop-color='%23fc1320' stop-opacity='.72'/%3E%3Cstop offset='.27' stop-color='%23e8111b' stop-opacity='.53'/%3E%3Cstop offset='.52' stop-color='%23ce0a14' stop-opacity='.3'/%3E%3Cstop offset='.76' stop-color='%23a10811' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%2375040a' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient x1='80.45' y1='1575.8' x2='80.45' y2='1078.71' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs6'%3E%3Cstop offset='0' stop-color='%23250409' stop-opacity='.1'/%3E%3Cstop offset='.12' stop-color='%2339060c' stop-opacity='.72'/%3E%3Cstop offset='.24' stop-color='%23750710' stop-opacity='.95'/%3E%3Cstop offset='.37' stop-color='%23ca3f41'/%3E%3Cstop offset='.46' stop-color='%23d46165'/%3E%3Cstop offset='.51' stop-color='%23d46165'/%3E%3Cstop offset='.55' stop-color='%23db686e'/%3E%3Cstop offset='.63' stop-color='%23d13e47'/%3E%3Cstop offset='.73' stop-color='%238f1012'/%3E%3Cstop offset='.85' stop-color='%2356060e' stop-opacity='.88'/%3E%3Cstop offset='1' stop-color='%23250409' stop-opacity='.1'/%3E%3C/linearGradient%3E%3ClinearGradient x1='63.9' y1='1332.15' x2='105.35' y2='1332.15' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs7'%3E%3Cstop offset='0' stop-color='%23280007' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23380008' stop-opacity='.22'/%3E%3Cstop offset='.65' stop-color='%23380004' stop-opacity='.59'/%3E%3Cstop offset='1' stop-color='%23260006' stop-opacity='.68'/%3E%3C/linearGradient%3E%3ClinearGradient x1='59.69' y1='1500.45' x2='59.69' y2='1156' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs8'%3E%3Cstop offset='0' stop-color='%23ff171c' stop-opacity='0'/%3E%3Cstop offset='.19' stop-color='%23ff2927' stop-opacity='.34'/%3E%3Cstop offset='.35' stop-color='%23ff4c43' stop-opacity='.78'/%3E%3Cstop offset='.48' stop-color='%23ff736a' stop-opacity='.99'/%3E%3Cstop offset='.54' stop-color='%23ff746b'/%3E%3Cstop offset='.61' stop-color='%23ff534a' stop-opacity='.93'/%3E%3Cstop offset='.75' stop-color='%23ff342e' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23ff1a20' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='60.45' y1='1329.78' x2='99.02' y2='1329.78' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs9'%3E%3Cstop offset='0' stop-color='%23ff5c50' stop-opacity='.56'/%3E%3Cstop offset='.24' stop-color='%23ff3f36' stop-opacity='.65'/%3E%3Cstop offset='.61' stop-color='%23ff2c29' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23ff2a28' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='58.42' y1='1435.25' x2='58.42' y2='1222.35' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs10'%3E%3Cstop offset='0' stop-color='%23ff6c62' stop-opacity='0'/%3E%3Cstop offset='.37' stop-color='%23ff9e94' stop-opacity='.6'/%3E%3Cstop offset='.49' stop-color='%23ffa297' stop-opacity='.8'/%3E%3Cstop offset='.55' stop-color='%23ff9488' stop-opacity='.75'/%3E%3Cstop offset='.69' stop-color='%23ff675c' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23ff493f' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(0 127.8) rotate(-90)'%3E%3Cellipse cx='63.9' cy='298.29' rx='63.9' ry='298.29' fill='url(%23hs1)'/%3E%3Cellipse cx='66.2' cy='301.75' rx='25.91' ry='223.86' fill='url(%23hs2)' opacity='.58'/%3E%3Cellipse cx='60.91' cy='302.91' rx='11.51' ry='197.32' fill='url(%23hs3)' opacity='.76'/%3E%3Cellipse cx='78.87' cy='302.33' rx='35.12' ry='28.27' fill='url(%23hs4)'/%3E%3Cellipse cx='80.59' cy='302.33' rx='26.48' ry='11.54' fill='url(%23hs5)'/%3E%3Cpath d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z' fill='url(%23hs6)'/%3E%3Cpath d='M64.22,243.08c.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57L64.22,243.08Z' fill='url(%23hs7)'/%3E%3Cpath d='M58.95,129.24c-.19,51.18-1.57,101.6-1.75,136.68-.27,33.81-.09,79.51.09,107.29.21,35.46.91,75.58,1.81,100.48.18-32.37,1.33-72.35,1.67-102.33.49-28.06,1.05-49.18,1.47-61.64.33-10.71-.57-35.89-.92-53.63C60.96,215.81,60.04,163.69,58.95,129.24Z' fill='url(%23hs8)'/%3E%3Cpath d='M60.26,285.25c5.11,9.7,15.04,15.07,37.95,16.91-19.86.6-29.24,2.94-37.76,12.4C61.22,307,61.23,295.38,60.26,285.25Z' fill='url(%23hs9)'/%3E%3Cpath d='M58.34,194.44c-.39,30.31-.44,63.25-.56,91.97-.07,34.67.13,80.23.56,120.93.21-41.83.74-83.68.74-121.05C59.06,257.95,58.78,225.48,58.34,194.44Z' fill='url(%23hs10)'/%3E%3C/g%3E%3C/svg%3E");
   --needle-red: rgb(241 7 23); /* the logo's own red, for the light the needle throws on the block */
+  /* the needle laid along a rule (a row's hover, a chosen row, a list's current name: 2026-12-01, every line of light
+     lit as the buttons and the header are): the logo's light on its side, white-hot at its middle and red toward its
+     ends, its glow round it; struck from its middle outwards, never drawn from the left */
+  --needle-line: radial-gradient(50% 50% at 50% 50%, #fff 0, var(--lit-core) 16%, color-mix(in srgb, var(--lit) 72%, transparent) 36%, color-mix(in srgb, var(--lit) 22%, transparent) 64%, transparent 100%);
+  --needle-line-h: 9px;
+  --ease-on: cubic-bezier(.22, .61, .36, 1);
+  --ease-grow: cubic-bezier(.16, 1, .3, 1);
 }
 .btn, .lnk {
   /* the lamp's own pace: on over about half a second, the needle's growth slowing as it reaches its length; off a
@@ -736,17 +769,19 @@ a:hover .photo img { transform: scale(1.03); }
    menu.css, loaded by the menu page) ---------- */
 .mgroup-h { margin-bottom: 6px; font: 500 var(--item)/1.15 var(--display); letter-spacing: .01em; }
 
-/* tabs: a smoked panel with one hairline (solid, never blurred); the one you are on stands over a line of the light,
-   as the current page does in the header, and the line slides to it */
+/* tabs: a smoked panel with one hairline (solid, never blurred); the one you are on stands over the needle, as the
+   current page does in the header (nav.css: the logo's light on its side under the word), and it slides to it */
 .tabs {
   position: relative; display: inline-flex; gap: 0; max-width: 100%; padding: 0 4px; overflow-x: auto; scrollbar-width: none;
   background-color: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2);
 }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs-ink {
-  position: absolute; bottom: 0; left: 0; height: var(--seam); width: var(--w, 0); translate: var(--x, 0) 0;
-  background: var(--lit-core); box-shadow: var(--seam-glow);
-  transition: translate .45s var(--ease-out), width .45s var(--ease-out);
+  position: absolute; z-index: 2; bottom: 0; left: 0; width: calc(var(--w, 0px) * 1.5); aspect-ratio: 596.58 / 127.8; pointer-events: none;
+  translate: calc(var(--x, 0px) - var(--w, 0px) * .25) 46%;
+  background: var(--needle-h) 0 0 / 100% 100% no-repeat;
+  filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
+  transition: translate .6s var(--ease-on), width .6s var(--ease-on);
 }
 .tabs button { position: relative; z-index: 1; flex: none; height: 48px; padding: 0 20px; font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash); white-space: nowrap; transition: color .3s var(--ease-out), scale .2s ease; }
 .tabs button:active { scale: .98; }
@@ -868,7 +903,13 @@ a.row:hover .k { color: #fff; }
 .choice label { position: relative; }
 .choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .choice span { display: inline-block; padding: 12px 18px; border: 1px solid var(--rule-2); font: 400 15px/1 var(--sans); color: var(--fg-2); transition: color .2s, border-color .2s, box-shadow .2s; }
-.choice input:checked + span { border-color: var(--shirt); color: var(--fg); box-shadow: inset 0 calc(-1 * var(--seam)) 0 var(--lit); }
+/* (the chosen one: framed in shirt white, the needle at its foot and its red rising into it, as every chosen thing is
+   lit from below: global.css --needle-line) */
+.choice input:checked + span, .choice-tiles input:checked + span {
+  --lit-foot: var(--needle-line) 50% calc(100% + var(--needle-line-h) / 2) / 100% var(--needle-line-h) no-repeat,
+    radial-gradient(70% 80% at 50% 100%, color-mix(in srgb, var(--needle-red) 22%, transparent), transparent 80%);
+  border-color: var(--shirt); color: var(--fg); box-shadow: none; background: var(--lit-foot);
+}
 .choice input:focus-visible + span { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
 /* the booking choices as tiles: the chosen one is framed in shirt white over its lit seam */
 .choice-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -880,7 +921,7 @@ a.row:hover .k { color: #fff; }
 }
 .choice-tiles .choice-ic { width: 60px; height: 60px; transition: scale .35s var(--ease-out), opacity .35s; opacity: .8; }
 .choice-tiles .choice-ic img { width: 100%; height: 100%; object-fit: contain; }
-.choice-tiles input:checked + span { border-color: var(--shirt); color: var(--fg); box-shadow: inset 0 calc(-1 * var(--seam)) 0 var(--lit); }
+.choice-tiles input:checked + span { background: var(--lit-foot), var(--lacquer); }
 .choice-tiles input:checked + span .choice-ic { scale: 1.08; opacity: 1; }
 @media (hover: hover) { .choice-tiles label:hover input:not(:checked) + span { color: var(--fg); border-color: color-mix(in srgb, var(--shirt) 55%, transparent); } .choice-tiles label:hover input:not(:checked) + span .choice-ic { opacity: 1; } }
 /* a wide screen: the six choices in one row, and the wishes beside "how to reach you" as one short line that
@@ -976,9 +1017,9 @@ a.row:hover .k { color: #fff; }
   container-type: inline-size;
   display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   padding: var(--cta-in);
-  /* (the wall's own concrete, a shade deeper, inside a hairline of steel, its shadow on the wall: HotlandFinal) */
-  background: rgb(0 0 0 / .24);
-  box-shadow: inset 0 0 0 1px rgb(167 174 179 / .13), var(--on-wall);
+  /* (open, as every section now is: no panel of its own, no hairline round it. The words stand on the wall, or in the
+     footer's dark as it comes up under them, and the drawing on its own sheet beside them. Until 2026-12-01 the card
+     was the wall a shade deeper inside a hairline of steel: framed, it read as a box set on the page) */
 }
 .cta-words { display: grid; align-content: space-between; justify-items: start; gap: clamp(28px, 5cqw, 64px); padding: clamp(18px, 3.4cqw, 46px) clamp(12px, 3.2cqw, 44px) clamp(18px, 3.2cqw, 44px); }
 /* (the title is the brandbook's heading, .t-xl: two lines of spaced capitals, each held to the half's width: the
@@ -1297,16 +1338,17 @@ html.motion:has(.gate.out) .mbar { animation: dock-rise 1s var(--ease-out) 1s ba
 .mem-card { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .9s var(--ease-out); }
 .mem-card.tilt { transition-duration: .25s; }
 
-/* ---------- Rows and portraits: a line of the light draws along the rule on hover ---------- */
+/* ---------- Rows and portraits: the needle is struck along the rule on hover (from its middle, as every line of
+   light on the site now is: --needle-line) ---------- */
 .ev, a.row, .pt-meta { position: relative; }
 .ev::before, a.row::before, .pt-meta::before {
-  content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--lit);
-  scale: 0 1; transform-origin: 0 50%; transition: scale .7s var(--ease-out); pointer-events: none;
+  content: ''; position: absolute; left: 0; right: 0; top: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h); background: var(--needle-line);
+  opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on); pointer-events: none;
 }
-a.row::before { top: auto; bottom: -1px; }
+a.row::before { top: auto; bottom: calc(var(--needle-line-h) / -2 - .5px); }
 .occ-list a::after { transition: translate .45s var(--ease-out); }
 @media (hover: hover) {
-  .ev:hover::before, a.row:hover::before, .pt:hover .pt-meta::before { scale: 1 1; }
+  .ev:hover::before, a.row:hover::before, .pt:hover .pt-meta::before { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
   .occ-list a:hover::after { translate: 6px 0; }
 }
 

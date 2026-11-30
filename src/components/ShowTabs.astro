@@ -16,7 +16,6 @@ import { keepShort } from '../data/format';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
-const pad2 = (n: number) => String(n).padStart(2, '0');
 // a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
 /** Where each number's girl has her face in her photo and film, as a share of its height from the top (the burlesque
@@ -51,7 +50,6 @@ const shots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width:
       <div class="shw-list" role="tablist" aria-label={ru ? 'Номера шоу' : 'The numbers'} data-lenis-prevent-horizontal>
         {acts.map((a, i) => (
           <button type="button" role="tab" class="shw-tab" id={`shw-t${i}`} aria-controls={`shw-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-            <span class="shw-no" aria-hidden="true">{pad2(i + 1)}</span>
             <span class="shw-name">{tr(a.title, lang)}</span>
           </button>
         ))}

@@ -54,9 +54,19 @@
 .mco-cast { margin: clamp(26px, 4.4vh, 44px) 0 0; padding-top: clamp(16px, 2.4vh, 22px); border-top: 1px solid var(--rule-2, rgb(255 255 255 / .1)); line-height: 1.9; font: 400 15px/1.9 var(--f-text); letter-spacing: .02em; color: var(--ash); }
 .mco-ci { white-space: nowrap; }
 .mco-c { position: relative; margin: 0; padding: 2px 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; transition: color .3s ease; }
-.mco-c::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--lit-core); box-shadow: var(--seam-glow); opacity: 0; transform: scaleX(.2); transition: opacity .35s ease, transform .5s cubic-bezier(.5, 0, .2, 1); }
+.mco-c { --needle-glow: radial-gradient(70% 90% at 50% 100%, color-mix(in srgb, var(--needle-red) 38%, transparent), color-mix(in srgb, var(--needle-red) 10%, transparent) 52%, transparent 84%); }
+/* hers lit as the header lights the current page (nav.css): the logo's needle on its side under the name, struck from
+   its middle, its red glow rising onto the letters (2026-12-01: every current thing lit from below) */
+.mco-c::before { content: ''; position: absolute; inset: -2px -6px 0; z-index: -1; pointer-events: none; background: var(--needle-glow); opacity: 0; transition: opacity .45s var(--ease-on); }
+.mco-c::after {
+  content: ''; position: absolute; z-index: 1; left: 50%; bottom: 0; width: 150%; aspect-ratio: 596.58 / 127.8; translate: -50% 46%; pointer-events: none;
+  background: var(--needle-h) 0 0 / 100% 100% no-repeat;
+  filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
+  opacity: 0; transform: scaleX(.04); transform-origin: 50.6% 54%; transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+}
 .mco-c.on { color: var(--shirt); }
-.mco-c.on::after { opacity: 1; transform: none; }
+.mco-c.on::before { opacity: 1; }
+.mco-c.on::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
 @media (hover: hover) { .mco-c:not(.on):hover { color: var(--fg); } }
 .mco-c:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
 .mco-dot { margin: 0 .55em; opacity: .5; }
@@ -96,7 +106,7 @@
   .mco-lines > * { display: inline; }
   .mco-meet { display: none; }
   .mco-foot > .mco-cast { max-width: none; }
-  .mco-cast { margin-top: 16px; padding-top: 12px; font-size: 13px; line-height: 1.8; display: flex; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+  .mco-cast { margin-top: 16px; padding-top: 12px; padding-bottom: 8px; font-size: 13px; line-height: 1.8; display: flex; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
     margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad) calc(var(--pad) + 40px); -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade); }
   .mco-cast::-webkit-scrollbar { display: none; }
   .mco-tip { display: none; }
@@ -104,3 +114,7 @@
   .mco-pic.next { left: 112%; top: 42%; height: auto; width: 74vw; }
 }
 @media (prefers-reduced-motion: reduce) { .mco-her > * { transition: none; } .mco-canvas { transition: none; } }
+
+/* in the house lights (global.css) the room's own dark is the house's: the stage paints none, so its soft top and
+   foot sink into the same black the wall around it goes down to */
+html.house-on .mco-stage { background: none; }

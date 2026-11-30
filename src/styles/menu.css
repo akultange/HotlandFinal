@@ -46,11 +46,14 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
   background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat;
 }
 /* the tabs themselves: plain words in the Label's capitals, the chosen one in shirt white over a line of the light
-   (.tabs-ink, global.css), as the current page is lit on the header's line. No panel round them. Each word is a
+   (.tabs-ink, global.css: the needle), as the current page is lit on the header's line. No panel round them. Each word is a
    finger's height, and a little wider than itself to the touch (::before). */
 .bm-tabs .tabs { display: flex; gap: clamp(28px, 3vw, 44px); padding: 0; overflow: visible; background: none; box-shadow: none; }
 .bm-tabs .tabs button { height: 52px; padding: 0; font-size: 13px; }
-.bm-tabs .tabs button::before { content: ''; position: absolute; inset: 0 -14px; }
+.bm-tabs .tabs button::before { content: ''; position: absolute; inset: 0 -14px; z-index: -1; }
+/* the chosen word lit from below by its needle's red, as the header's current page is (nav.css) */
+.bm-tabs .tabs button::before { background: radial-gradient(60% 80% at 50% 100%, color-mix(in srgb, var(--needle-red) 34%, transparent), color-mix(in srgb, var(--needle-red) 9%, transparent) 52%, transparent 84%); opacity: 0; transition: opacity .45s var(--ease-on); }
+.bm-tabs .tabs button[aria-selected="true"]::before { opacity: 1; }
 /* (the focus line round the word itself, clear of its letters: the word has no padding to hold it inside) */
 .bm-tabs .tabs button:focus-visible { outline-offset: 6px; }
 @media (max-width: 599px) {

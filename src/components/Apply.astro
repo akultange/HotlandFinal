@@ -63,7 +63,6 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
     <figure class="apl-pic apl-room" aria-hidden="true"><img src="/media/casting-room.webp" {...pic} alt="" loading="lazy" decoding="async" /></figure>
     <form class="apl-box" novalidate data-step="1">
       <header class="apl-top">
-        <p class="apl-count" aria-hidden="true"><b data-apl-n>01</b><span>/&nbsp;03</span></p>
         <button class="apl-x" type="button" data-apl-close aria-label={L.close}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
@@ -147,7 +146,6 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
     const form = dlg.querySelector<HTMLFormElement>('form')!;
     const L = JSON.parse(dlg.dataset.l || '{}') as { needContact: string; needConsent: string; hello: string };
     const steps = Array.from(dlg.querySelectorAll<HTMLElement>('[data-s]'));
-    const count = dlg.querySelector<HTMLElement>('[data-apl-n]')!;
     const chosen = dlg.querySelector<HTMLElement>('[data-apl-role]')!;
     const err = dlg.querySelector<HTMLElement>('.apl-err')!;
     const back = dlg.querySelector<HTMLButtonElement>('[data-apl-back]')!;
@@ -194,7 +192,6 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
       form.dataset.step = s;
       steps.forEach((el) => { el.hidden = el.dataset.s !== s; });
       const n = Number(s) || 3;
-      count.textContent = `0${n}`;
       dlg!.style.setProperty('--apl-p', String(s === 'done' || s === 'fail' ? 1 : n / 3));
       const ending = s === 'done' || s === 'fail';
       back.hidden = s === '1' || ending;

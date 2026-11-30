@@ -59,11 +59,8 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
   padding: clamp(18px, 2.6vw, 40px) clamp(20px, 5vw, 88px) clamp(18px, 2.6vw, 36px);
   background-color: var(--leather); background-image: var(--stone); background-size: var(--stone-size); background-blend-mode: overlay, overlay;
 }
-.apl-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-/* the count: a serial number in the Label, the step in shirt white and «/ 03» in ash (at this size the Dial's 0 and
-   1 are two hairlines) */
-.apl-count { display: flex; align-items: baseline; gap: 8px; margin: 0; font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--ash); font-variant-numeric: tabular-nums lining-nums; }
-.apl-count b { font: inherit; font-stretch: inherit; letter-spacing: inherit; color: var(--fg); }
+/* (the cross alone at its right: the steps are not counted in figures, 2026-12-01; the line under it says how far) */
+.apl-top { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 /* the cross: a square frame */
 .apl-x {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--fg-2);
@@ -74,9 +71,8 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 /* the line: a hairline, and on it a seam of the light that fills a third a step (red; amber after 04:00) */
 .apl-line { position: relative; display: block; height: var(--seam); margin-top: clamp(14px, 1.8vw, 22px); background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat; }
 .apl-line i { position: absolute; left: 0; right: 0; top: 0; height: var(--seam); background: var(--lit-core); box-shadow: var(--seam-glow); transform-origin: 0 50%; transform: scaleX(var(--apl-p, .3333)); transition: transform .6s var(--ease-out); }
-/* at the end the count and the line have done their work and go: the one light left is the sign that it is sent */
+/* at the end the line has done its work and goes: the one light left is the sign that it is sent */
 .apl-line { transition: opacity .3s ease; }
-.apl-ending .apl-count { visibility: hidden; }
 .apl-ending .apl-line { opacity: 0; }
 
 /* The step, at a comfortable reading width, from the top of its space: its title stands at one height from step to

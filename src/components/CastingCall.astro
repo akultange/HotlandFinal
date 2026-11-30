@@ -28,7 +28,7 @@ const BULBS: [number, number, number][] = [
 ];
 const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 100vw');
 ---
-<section class="cc" id="casting" aria-labelledby="cc-h" data-cast>
+<section class="cc" data-room id="casting" aria-labelledby="cc-h" data-cast>
   <div class="cc-room" aria-hidden="true">
     <div class="cc-stage">
       <img src="/media/casting-room.webp" {...room} alt="" width="2048" height="1152" loading="lazy" decoding="async" />

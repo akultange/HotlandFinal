@@ -15,7 +15,6 @@ import '../styles/zones.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
-const pad2 = (n: number) => String(n).padStart(2, '0');
 // a hyphenated word never breaks at its hyphen ("караоке-зал")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
 const hall = {
@@ -31,9 +30,8 @@ const hall = {
     </div>
     <div class="zones-in">
       <ol class="rows zones-list">
-        {zones.map((z, i) => (
+        {zones.map((z) => (
           <li class="row zone">
-            <span class="zone-no" aria-hidden="true">{pad2(i + 1)}</span>
             <h3 class="zone-name">{nb(tr(z.title, lang))}</h3>
             <p class="zone-text" set:html={keepShort(nb(tr(z.text, lang)), lang)} />
             <a class="lnk zone-go" href={`/${lang}/booking/?type=${z.book}`}>{tr(z.cta, lang)}<span class="sr-only">: {tr(z.title, lang)}</span></a>

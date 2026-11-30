@@ -31,7 +31,8 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
   const info = dlg.querySelector<HTMLElement>('.mdv-info')!;
   const nameEl = dlg.querySelector<HTMLElement>('.mdv-name')!;
   const textEl = dlg.querySelector<HTMLElement>('.mdv-text')!;
-  const nowEl = dlg.querySelector<HTMLElement>('.mdv-n b')!;
+  // (her place in the troupe is no longer counted on screen, 2026-12-01: no numerals by the artists)
+  const nowEl = dlg.querySelector<HTMLElement>('.mdv-n b');
   const bars = Array.from(dlg.querySelectorAll<HTMLElement>('.mdv-bars i'));
   const closeB = dlg.querySelector<HTMLButtonElement>('.mdv-close')!;
   const prevB = dlg.querySelector<HTMLButtonElement>('.mdv-prev')!;
@@ -165,7 +166,7 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     textEl.replaceChildren(it.lines[0], document.createElement('br'), it.lines[1]);
     big.textContent = it.name;
     if (isOpen) { fitBig(); fitName(); }
-    nowEl.textContent = it.no;
+    if (nowEl) nowEl.textContent = it.no;
     bars.forEach((b, k) => b.classList.toggle('on', k <= i));
     dlg.setAttribute('aria-label', it.name);
   }

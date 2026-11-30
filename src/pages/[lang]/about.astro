@@ -156,7 +156,7 @@ const entrySets = await Promise.all([
         <dl class="ab-rooms">
           {rooms.map(([k, v], i) => (
             <div class="ab-room" data-rise>
-              <dt><span class="ab-room-n" aria-hidden="true">0{i + 1}</span>{k}</dt>
+              <dt>{k}</dt>
               <dd>{keep(v)}</dd>
             </div>
           ))}

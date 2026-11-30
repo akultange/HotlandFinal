@@ -14,7 +14,6 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
 const n = galleryFilms.length;
-const pad = (i: number) => String(i).padStart(2, '0');
 const num = (r: string) => { const [a, b] = r.split('/').map(Number); return (a / b).toFixed(4); };
 // the last film's shape on a phone: the row keeps room after it, so it too can rest on the left edge (gallery.css)
 const lastFilm = galleryFilms[n - 1];
@@ -43,7 +42,6 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
               </span>
             </button>
             <p class="gxf-cap" aria-hidden="true">
-              <span class="gxf-no">{pad(i + 1)}</span>
               {f.time && <span class="gxf-time">{f.time}</span>}
               <span class="gxf-t">{cap}</span>
             </p>
@@ -53,7 +51,6 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
     </ul>
     <div class="wrap gxf-foot" aria-hidden="true">
       <span class="gxf-bar"><i></i></span>
-      <span class="gxf-meter"><b>01</b> / {pad(n)}</span>
     </div>
   </div>
   </div>
@@ -73,12 +70,10 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
     const pin = sec.querySelector<HTMLElement>('.gxf-pin')!;
     const rail = sec.querySelector<HTMLElement>('.gxf-rail')!;
     const cards = Array.from(rail.querySelectorAll<HTMLElement>('.gxf-card'));
-    const meter = sec.querySelector<HTMLElement>('.gxf-meter b')!;
     const bar = sec.querySelector<HTMLElement>('.gxf-bar i')!;
     const phoneQ = matchMedia('(max-width: 899px)');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-    const pad2 = (n: number) => String(n).padStart(2, '0');
     const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
     let viewerOpen = false;
     let seen = false; // the strip is on screen
@@ -133,7 +128,6 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
       if (i === focus) return;
       focus = i;
       cards.forEach((c, k) => c.classList.toggle('on', k === i));
-      meter.textContent = pad2(i + 1);
       play();
     }
     // (the stage, not the rail: in the strip the rail is many screens wide)
@@ -221,7 +215,7 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
       if (best >= 0) setFocus(best);
     }, { root: rail, threshold: [0, 0.3, 0.6, 0.8, 1] });
     cards.forEach((c) => rowIO.observe(c));
-    // the meter follows the swipe
+    // the bar follows the swipe (no count beside it: 2026-12-01, no numerals)
     rail.addEventListener('scroll', () => {
       if (strip) return;
       const max = rail.scrollWidth - rail.clientWidth;

@@ -23,11 +23,10 @@ import '../styles/vip.css';
 const { lang } = Astro.props as { lang: Lang };
 const finish = ['silver', 'black', 'bordeaux'];
 const hasHead = Astro.slots.has('head');
-const pad2 = (n: number) => String(n).padStart(2, '0');
 /** The tiers' names: under the section's own heading when it has one, else straight under the page's title. */
 const Title = hasHead ? 'h3' : 'h2';
 ---
-<div class="vfield">
+<div class="vfield" data-room="cloth">
   {/* (the gradients of the logo for light ground, for the steel card: Logo.astro) */}
   <svg class="svg-defs" aria-hidden="true" focusable="false"><defs set:html={logoDark.defs} /></svg>
   {hasHead && <slot name="head" />}
@@ -54,7 +53,7 @@ const Title = hasHead ? 'h3' : 'h2';
       </article>
     ))}
   </div>
-  <div class="vmeter" aria-hidden="true"><span class="vmeter-bar"><i></i></span><span class="vmeter-n">{pad2(1)} / {pad2(tiers.length)}</span></div>
+  <div class="vmeter" aria-hidden="true"><span class="vmeter-bar"><i></i></span></div>
 </div>
 
 <script>
@@ -63,8 +62,7 @@ const Title = hasHead ? 'h3' : 'h2';
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const pad2 = (n: number) => String(n).padStart(2, '0');
-
+  
   /** After the 18+ question, once the page has loaded and its web fonts are in (never waiting long for either),
    *  so the cards are dealt where they end up and never behind the curtain. */
   function whenSettled(fn: () => void) {
@@ -83,8 +81,7 @@ const Title = hasHead ? 'h3' : 'h2';
    *  to rest on another card, `settle` gets its number (a band of light then crosses that card). */
   function meter(field: HTMLElement, deck: HTMLElement, tiers: HTMLElement[], settle?: (i: number) => void) {
     const thumb = field.querySelector<HTMLElement>('.vmeter i');
-    const count = field.querySelector<HTMLElement>('.vmeter-n');
-    if (!thumb || !count) return;
+    if (!thumb) return;
     let queued = 0;
     let front = 0;
     let rest = 0;
@@ -100,7 +97,6 @@ const Title = hasHead ? 'h3' : 'h2';
       thumb.style.setProperty('--w', `${(seen * 100).toFixed(2)}%`);
       thumb.style.setProperty('--x', `${(seen < 1 ? ((1 - seen) / seen) * p * 100 : 0).toFixed(2)}%`);
       const now = frontNow();
-      count.textContent = `${pad2(now + 1)} / ${pad2(tiers.length)}`;
       // (only the card in front shows its words: vip.css)
       tiers.forEach((t, i) => t.classList.toggle('is-front', i === now));
     };

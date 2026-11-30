@@ -1,14 +1,14 @@
 /* ---------- «Шоу» on the home page (ShowTabs.astro) ----------
    A programme to choose from, one screen tall, in two parts on the page's twelve columns (as .g12: the same columns,
-   the same gap). Desktop: the heading row (.bh-line), then on the left the six kinds of number as a list of names,
-   each with its serial number in the Label, and the chosen one's words under the list; on the right, the larger
+   the same gap). Desktop: the heading row (.bh-line), then on the left the six kinds of number as a list of names
+   (no serial numbers: 2026-12-01, no numerals beside names anywhere), and the chosen one's words under the list; on the right, the larger
    part, its picture, a torn print (cut.css) in the colour its own light gives it (colour.css), its film playing.
    From 1024px the list takes four columns, one column of air, the picture the last seven; under that the list five,
    the air one, the picture six. The list runs from the picture's top and the words end at its foot. The
    chosen name is shirt white over a line of light (red, amber after four); the others wait in ash and come up
    under the mouse. (Until 2026-11-23 the guest under the laser, the line art, stood in a third column between the
    list and the picture: too much, the client said, and a strange layout.)
-   Phones: the six as a row of framed tabs to swipe, then the picture, then the words. Square, 1px lines. */
+   Phones: the six as a row of names to swipe (open, no frames: 2026-12-01), then the picture, then the words. */
 .shw { --shw-rest: 300px; }
 .shw-body {
   --shw-h: clamp(400px, calc(100svh - var(--shw-rest)), 680px);
@@ -30,28 +30,22 @@
   color: var(--ash); text-align: left; cursor: pointer;
   transition: color .35s ease;
 }
-/* the chosen one's line of light, along its lower rule (red; amber after four, as every line is) */
+/* the chosen one's needle, along its lower rule, struck from its middle (global.css, --needle-line; red, amber
+   after four, as every light is) */
 .shw-tab::before {
-  content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: var(--seam);
-  background: var(--lit-core); box-shadow: var(--seam-glow);
-  transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease-out);
-}
-/* the serial number: the Label, steel */
-.shw-no {
-  flex: none; min-width: 2.2em;
-  font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track);
-  font-variant-numeric: tabular-nums lining-nums; color: var(--steel-hi);
+  content: ''; position: absolute; left: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); width: 100%; height: var(--needle-line-h);
+  background: var(--needle-line); pointer-events: none;
+  transform: scaleX(0); transform-origin: 50% 50%; transition: transform .9s var(--ease-grow);
 }
 .shw-name { font: 500 var(--item)/1.1 var(--f-text); letter-spacing: .01em; }
 .shw-tab[aria-selected="true"] { color: var(--fg); }
-.shw-tab[aria-selected="true"] .shw-no { color: var(--fg); }
 .shw-tab[aria-selected="true"]::before { transform: scaleX(1); }
 @media (hover: hover) {
   .shw-tab:not([aria-selected="true"]):hover { color: var(--fg-2); }
 }
 .shw-tab:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 4px; }
-/* Taking turns (ShowTabs.astro adds .auto, and .run while the section is on screen): the chosen number's line of
-   light fills from the left in --shw-dur, and when it is full the next number comes up. It waits, half filled,
+/* Taking turns (ShowTabs.astro adds .auto, and .run while the section is on screen): the chosen number's needle
+   grows from its middle to its full length in --shw-dur, and when it is full the next number comes up. It waits, half filled,
    while the section is off screen. Once the visitor presses a tab the classes go and the line simply marks the
    chosen number again. */
 .shw { --shw-dur: 7s; }
@@ -104,9 +98,9 @@
   .shw-list { grid-row: 1; }
   .shw-stage { grid-row: 2; }
   .shw-panels { grid-row: 3; }
-  /* the six as a row of framed tabs, running to the screen's edges */
+  /* the six as a row of names, running to the screen's edges, the chosen one over its needle */
   .shw-list {
-    display: flex; gap: 8px; margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad) 14px; border: 0;
+    display: flex; gap: 22px; margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad) 14px; border: 0;
     overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--pad);
     /* (the row's end padding lets the last tab come clear of the fade at the screen's edge) */
     padding-inline-end: calc(var(--pad) + 60px);
@@ -114,14 +108,12 @@
   }
   .shw-list::-webkit-scrollbar { display: none; }
   .shw-tab {
-    flex: none; width: auto; min-height: 44px; gap: 10px; padding: 6px 16px 6px 12px; border: 1px solid var(--rule-2);
-    background: var(--lacquer); color: var(--fg-2);
+    flex: none; width: auto; min-height: 44px; gap: 10px; padding: 6px 4px; border: 0;
+    background: none; color: var(--ash);
   }
-  /* the chosen tab: framed in shirt white over its lit seam, as every chosen thing on the site; while they take
-     turns, its seam fills along its foot */
-  .shw-tab::before { left: 0; bottom: 0; }
-  .shw-tab[aria-selected="true"] { border-color: var(--shirt); color: var(--fg); }
-  .shw-no { min-width: 0; font-size: 11px; }
+  /* the chosen name: shirt white over its needle; while they take turns, the needle grows under it */
+  .shw-tab::before { left: 0; bottom: calc(var(--needle-line-h) / -2 + 4px); }
+  .shw-tab[aria-selected="true"] { color: var(--fg); }
   .shw-name { font: 500 16px/1.2 var(--f-text); letter-spacing: 0; white-space: nowrap; }
   .shw-photo { height: auto; width: 100%; aspect-ratio: 1 / 1; max-height: 42svh; }
   .shw-panels { padding-top: 14px; }

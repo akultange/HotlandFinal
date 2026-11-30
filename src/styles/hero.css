@@ -441,3 +441,13 @@ html.motion:is(.age-ok, :has(.gate.out)):not(.hero-again) .hv5-film video { anim
   .hv5-lily { height: 36px; }
   .hv5 > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; }
 }
+
+/* ---------- In the house lights (global.css, scripts/house.ts) ----------
+   The hero is the first of the page's dark rooms: it paints no ground of its own, and its film (with the shade over
+   it) sinks at its foot into the house's black, so the page's next things come up out of that black as it lifts,
+   never under a line where the film ends. */
+html.house-on :is(.hero, .hv5) { background: none; }
+html.house-on :is(.hv5-film, .hv5-shade) {
+  -webkit-mask-image: linear-gradient(180deg, #000 66%, rgb(0 0 0 / .78) 76%, rgb(0 0 0 / .42) 86%, rgb(0 0 0 / .12) 95%, transparent);
+  mask-image: linear-gradient(180deg, #000 66%, rgb(0 0 0 / .78) 76%, rgb(0 0 0 / .42) 86%, rgb(0 0 0 / .12) 95%, transparent);
+}

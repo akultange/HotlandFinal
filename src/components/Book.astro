@@ -76,7 +76,6 @@ const script = {
     <figure class="apl-pic bk-pic" aria-hidden="true"><img src={media('party-2-bachelor.webp')} {...pic} alt="" loading="lazy" decoding="async" /></figure>
     <form class="apl-box" novalidate data-step="1">
       <header class="apl-top">
-        <p class="apl-count" aria-hidden="true"><b data-bk-n>01</b><span>/&nbsp;03</span></p>
         <button class="apl-x" type="button" data-bk-close aria-label={L.close}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
@@ -187,7 +186,6 @@ const script = {
     const nights: Record<string, string> = JSON.parse(dlg.dataset.nights || '{}');
     const steps = Array.from(dlg.querySelectorAll<HTMLElement>('[data-s]'));
     const box = dlg.querySelector<HTMLElement>('.apl-steps')!;
-    const count = dlg.querySelector<HTMLElement>('[data-bk-n]')!;
     const chosen = dlg.querySelector<HTMLElement>('[data-bk-type]')!;
     const nightLine = dlg.querySelector<HTMLElement>('[data-bk-night]')!;
     const err = dlg.querySelector<HTMLElement>('.apl-err')!;
@@ -244,7 +242,6 @@ const script = {
       steps.forEach((el) => { el.hidden = el.dataset.s !== s; });
       const ending = s === 'done' || s === 'fail';
       const n = Number(s) || 3;
-      count.textContent = `0${n}`;
       dlg!.style.setProperty('--apl-p', String(ending ? 1 : n / 3));
       back.hidden = s === '1' || ending;
       next.hidden = s !== '2';

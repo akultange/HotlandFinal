@@ -286,6 +286,8 @@ const sx = (() => {
     {!bare && <a class="skip" href="#main">{lang === 'ru' ? 'К содержанию' : 'Skip to content'}</a>}
     {!bare && <Header lang={lang} solid={solidHeader} />}
     <main id="main" tabindex="-1"><slot /></main>
+    {/* the house lights: the rooms' dark over the wall, behind the page (scripts/house.ts, global.css) */}
+    <div class="house" aria-hidden="true" data-house></div>
     {!bare && <Footer lang={lang} cta={closing} />}
     {!bare && <MobileBar lang={lang} />}
     <SiteSwitch />
@@ -293,6 +295,7 @@ const sx = (() => {
     {!bare && <Apply lang={lang} />}
     {!bare && <Book lang={lang} />}
     <script>import '../scripts/site';</script>
+    <script>import '../scripts/house';</script>
     <script>import '../scripts/motion';</script>
     <!-- arriving from the other language: back to the same place before the page is first drawn (see the head) -->
     <script is:inline>

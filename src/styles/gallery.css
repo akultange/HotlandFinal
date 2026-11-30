@@ -118,6 +118,10 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-cap { display: none; }
 .gxd-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
 .gxd-film.on { opacity: 1; }
+/* in the house lights (global.css, scripts/house.ts) the walk is a dark room: its stage's black is the house's, so
+   its edges sink into the same black the wall goes down to. Lying flat on the wall (no motion), it is no room. */
+html.house-on :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage { background-color: var(--room-black); }
+.gxd.gx-still:not(.is-3d), html:not(.motion) .gxd:not(.is-3d) { --room: off; }
 .gxd.is-3d .gxd-open:focus-visible { outline-offset: 6px; }
 
 /* the caption that travels under the picture in focus, and the count at the foot of the stage */
@@ -147,12 +151,6 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 .gxd-ticks.held i:not(.now) { height: 13px; }
 .gxd-ticks:focus-visible { outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .gxd-ticks:hover i:not(.now):not(.past) { background: color-mix(in srgb, var(--shirt) 40%, transparent); } }
-/* the count: the picture's number in the Dial, how many in the Label */
-.gxd-count { display: flex; align-items: baseline; gap: 8px; }
-/* (a touch apart, and never under 44px: smaller, the Dial's narrow 0 and 1 run together into two bars; its figures
-   are tabular, so «/ 18» stands close beside it without moving as the number changes) */
-.gxd-num { font: var(--dial-num-s-wght) var(--dial-num-s)/.8 var(--f-flex); font-stretch: var(--dial-wdth); font-variant-numeric: tabular-nums lining-nums; letter-spacing: .05em; color: var(--fg); }
-.gxd-of { font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--ash); font-variant-numeric: tabular-nums; }
 @media (max-width: 899px) {
   :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) { --gx-step: clamp(300px, 46svh, 440px); }
   :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage { background: radial-gradient(70% 34% at 50% 40%, rgba(236, 236, 232, .05) 0%, rgba(236, 236, 232, 0) 72%), var(--black); }
@@ -164,7 +162,6 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
   .gxd-meter { left: var(--pad); right: var(--pad); bottom: calc(var(--dock) + 16px); justify-content: space-between; gap: 16px; }
   .gxd-ticks { flex: 1; max-width: 270px; justify-content: space-between; gap: 0; height: 20px; }
   .gxd-ticks i.now { height: 20px; }
-  .gxd-num { font-size: 44px; }
 }
 
 /* =====================================================================
@@ -221,8 +218,7 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 @media (hover: hover) { .gxf-open:hover .gxf-play { box-shadow: inset 0 0 0 1px var(--shirt); } }
 .gxf-card.playing .gxf-play { opacity: 0; scale: .8; }
 .gxf-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-top: 12px; }
-/* a film's number and its hour: the Label (a serial number, a short time), the number in steel */
-.gxf-no { font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--steel-hi); font-variant-numeric: tabular-nums; }
+/* a film's hour: the Label (a short time) */
 .gxf-time { font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--fg); font-variant-numeric: lining-nums tabular-nums; }
 .gxf-t { font: 500 var(--item-s)/1.25 var(--f-text); color: var(--fg); transition: color .3s ease; }
 @media (hover: hover) { .gxf-card:hover .gxf-t { color: #fff; } } /* a quiet brighten, the title stays upright */
@@ -230,8 +226,6 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 /* how far along the films: a hairline, and on it a line of the light */
 .gxf-bar { position: relative; flex: 1; max-width: 560px; height: 1px; background: var(--rule-2); }
 .gxf-bar i { position: absolute; left: 0; right: 0; top: -.5px; height: var(--seam); background: var(--lit-core); box-shadow: var(--seam-glow); transform-origin: 0 50%; transform: scaleX(.02); }
-.gxf-meter { font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--ash); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gxf-meter b { font-weight: inherit; color: var(--fg); }
 .gxf-end { padding-top: clamp(64px, 8vw, 120px); text-align: center; font: 400 var(--statement)/1.25 var(--f-text); letter-spacing: .01em; color: var(--fg-2); text-wrap: balance; }
 @media (max-width: 899px) {
   /* the row to swipe, as the site's other rows are: each film rests on the page's left edge, and the next one,
