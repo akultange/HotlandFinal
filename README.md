@@ -13,7 +13,7 @@ https://akultange.github.io/HotlandFinal/. `DESIGN.md` says what each part of th
   fade into the wall; everything opens with one gesture, the rupture.
 - **The door is the cover**: the 18+ door carries the brandbook's cover; behind it the film plays at once and the
   steel logo lands on it (Hero.astro, take v5).
-- **Concrete** is the ground of every page (the brandbook's own stone), with its fall of light.
+- **Concrete** is the ground of every page (the brandbook's own stone), with its fall of light. Since 2026-12-01 it is a wall that moves with the page (`Wall.astro`, `styles/wall.css`; DESIGN.md, The wall): the stone travels at half the page's speed, the lily is cast in it, a lamp swings over it, and the home page carries fillers between its sections (`WallWords.astro`, `WallMark.astro`). Its pictures are made by `node tools/wall/stone.mjs` and `node tools/wall/cast.mjs`.
 - **The logo** is the brandbook's: HOTLAND in steel, the glowing sign at the L (`tools/logo/steel.py` writes it from
   the club's file; Logo.astro, tone "steel").
 - **One face, Tenor Sans**: headings in spaced capitals, text as written (`src/data/tenor.ts` measures it, so the

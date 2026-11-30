@@ -1,0 +1,20 @@
+---
+// A FILLER between two sections (styles/wall.css, Fillers): the needle, the logo's own light, small, and a hairline of
+// steel that draws out from it to both sides as it comes into view (scripts/motion.ts, fillers): the rupture's
+// gesture, a thing opening from a line of light through its middle. It takes no room (see WallWords.astro).
+interface Props {
+  /** Moved from the meeting line, in px or any CSS length (negative: up). */
+  lift?: string;
+  /** The same on a small screen (under 900px), where it differs. */
+  liftSmall?: string;
+}
+const { lift, liftSmall } = Astro.props;
+const place = [lift && `--wf-y: ${lift}`, liftSmall && `--wf-y-s: ${liftSmall}`].filter(Boolean).join('; ') || undefined;
+---
+<div class="wfill wmark" aria-hidden="true" data-wmark style={place}>
+  <div class="wmark-in">
+    <i class="wmark-line l"></i>
+    <i class="wmark-needle"><b></b></i>
+    <i class="wmark-line r"></i>
+  </div>
+</div>

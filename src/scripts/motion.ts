@@ -309,6 +309,32 @@ function depth() {
   });
 }
 
+/* ---------- The wall's fillers (styles/wall.css, Fillers): what stands on the wall between sections ----------
+   (The wall itself, its stone travelling and its lamp swinging, is components/Wall.astro: it needs nothing from here.) */
+function fillers() {
+  // Words of light slide across as the page passes them, one line to the left, the next to the right: far enough
+  // that the whole line is read in the pass (on a wide screen about two thirds of a screen; on a phone, where the
+  // line is two screens long, most of its length). The line is the words four times over, longer than any travel.
+  document.querySelectorAll<HTMLElement>('[data-wwords]').forEach((el) => {
+    const line = el.firstElementChild as HTMLElement | null;
+    if (!line) return;
+    const right = el.dataset.wwords === 'right';
+    const travel = () => Math.max(innerWidth * 0.6, line.scrollWidth / 4 - innerWidth * 0.55);
+    gsap.fromTo(
+      line,
+      { x: () => (right ? -(travel() + innerWidth * 0.1) : innerWidth * 0.12) },
+      { x: () => (right ? -innerWidth * 0.1 : innerWidth * 0.12 - travel()), ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom+=220', end: 'top top-=220', scrub: true, invalidateOnRefresh: true } },
+    );
+  });
+  // The needle and its steel: the needle grows from its middle as it comes up the screen (--n), then the two
+  // hairlines draw out from it (--k); a highlight rides along them for as long as they are in sight (--g).
+  document.querySelectorAll<HTMLElement>('[data-wmark]').forEach((el) => {
+    gsap.fromTo(el, { '--n': 0 }, { '--n': 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 80%', scrub: 0.4 } });
+    gsap.fromTo(el, { '--k': 0 }, { '--k': 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 50%', scrub: 0.5 } });
+    gsap.fromTo(el, { '--g': 0.04 }, { '--g': 0.96, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true } });
+  });
+}
+
 /* ---------- Smooth scrolling with a mouse or trackpad ---------- */
 function smooth(L: typeof Lenis) {
   const lenis = new L({ lerp: 0.12, anchors: true, allowNestedScroll: true, stopInertiaOnNavigate: true });
@@ -481,6 +507,7 @@ if (motion) {
     safely(() => { watch = reveals(); });
     await pause();
     safely(depth);
+    safely(fillers);
     ScrollTrigger.refresh();
     if (opened) watch?.();
   });

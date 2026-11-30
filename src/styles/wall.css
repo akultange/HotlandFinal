@@ -1,0 +1,137 @@
+/* =====================================================================
+   THE WALL: the ground of every page, alive (Gio, 2026-12-01: "I like the concrete, but it's too static: it needs
+   some kind of pattern, animation on scroll, some fillers").
+   Until now the brandbook's concrete was one picture held still behind the page (global.css, body::before): the page
+   slid over a photograph. Now it is a wall in a room:
+     the stone      the same concrete as an endless strip, evenly lit (tools/wall/stone.mjs), travelling as the page
+                    scrolls, slower than the page: what is on the page hangs in front of it
+     what is cast   the club's lily pressed into the concrete in a wide lattice (tools/wall/cast.mjs): the brandbook's
+                    secret symbol, faint in the dark, clear where the light falls
+     the lamp       one cone of light from above the screen, swinging slowly from side to side as the page scrolls
+                    (the brandbook's "glow from above", no longer still). Stone in it is lit as stone is: the grain
+                    comes up (overlay), nothing is washed over. White light: the red stays the needle's
+     the room       the slides' fall of light, as before: the glow from above, the corners going dark. Held still.
+   And, in the page itself, between its sections (fillers, below): words of light thrown on the wall that slide as
+   the page scrolls, and the lily set in the wall with a line of steel drawing out from it.
+   Nothing here runs by the clock: it all moves with the page and rests when the page rests. With reduced motion, or
+   with no script, the wall simply stands, lit, the lamp to one side (scripts in components/Wall.astro).
+   ===================================================================== */
+:root {
+  /* the stone's strip is as wide as the screen (never narrower than 1200px: on a phone the stone keeps its scale and
+     the screen sees its middle) and 1.1245 times as long (tools/wall/stone.mjs) */
+  --stone-w: max(100vw, 1200px);
+  --stone-len: calc(var(--stone-w) * 1.1245);
+  --stone: url('/img/wall/stone.webp');
+  --cast: url('/img/wall/lilies.svg');
+  /* the lattice's tile: .36 of the stone's width by a third of its length, so it closes where the strip does */
+  --cast-size: calc(var(--stone-w) * .36) calc(var(--stone-len) / 3);
+  /* the lamp hangs above the screen's top edge by this much; its cone is this long and this wide at its end */
+  --lamp-rise: 36lvh;
+  --lamp-len: 176lvh;
+  --lamp-w: 132lvh;
+}
+@media (max-width: 899px) { :root { --stone: url('/img/wall/stone-m.webp'); } }
+
+.wall {
+  position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100lvh; overflow: hidden; pointer-events: none;
+  background: var(--leather); contain: strict;
+}
+/* the stone, and what is cast in it: one strip longer than the screen by its own length, slid up by --wy (0 to that
+   length, then round again: components/Wall.astro) */
+.wall-stone, .wall-cast {
+  position: absolute; top: 0; left: 50%; width: var(--stone-w); height: calc(100lvh + var(--stone-len)); margin-left: calc(var(--stone-w) / -2);
+  transform: translate3d(0, calc(var(--wy, 0) * -1px), 0); will-change: transform;
+}
+.wall-stone { background: var(--stone) 0 0 / 100% auto repeat-y; }
+/* (in the dark the lily is only just there: a stamp you find when you look) */
+.wall-stone::after { content: ''; position: absolute; inset: 0; background: var(--cast) 50% 0 / var(--cast-size) repeat; opacity: .2; }
+
+/* the lamp: a cone from a point above the screen, turned about that point by --lamp degrees. The cone is the mask
+   (soft at its sides, dying away with distance); inside it, light, and the lattice lit. Its child is turned back by
+   the same angle, so what is cast stays on the wall while the light crosses it. */
+.wall-lamp {
+  position: absolute; left: 50%; top: calc(var(--lamp-rise) * -1); width: var(--lamp-w); height: var(--lamp-len); margin-left: calc(var(--lamp-w) / -2);
+  transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * 1deg)); will-change: transform;
+  mix-blend-mode: overlay;
+  --cone: conic-gradient(from 160deg at 50% 0, rgb(0 0 0 / 0) 0deg, rgb(0 0 0 / .06) 3deg, rgb(0 0 0 / .22) 6.5deg, rgb(0 0 0 / .5) 10deg, rgb(0 0 0 / .8) 13.5deg, rgb(0 0 0 / .96) 17deg, #000 20deg, rgb(0 0 0 / .96) 23deg, rgb(0 0 0 / .8) 26.5deg, rgb(0 0 0 / .5) 30deg, rgb(0 0 0 / .22) 33.5deg, rgb(0 0 0 / .06) 37deg, rgb(0 0 0 / 0) 40deg, rgb(0 0 0 / 0) 360deg);
+  --reach: radial-gradient(circle at 50% 0, #000 0, #000 34%, rgb(0 0 0 / .62) 58%, rgb(0 0 0 / .2) 80%, rgb(0 0 0 / 0) 97%);
+  -webkit-mask-image: var(--cone), var(--reach); mask-image: var(--cone), var(--reach);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.wall-lamp-light { position: absolute; inset: 0; background: rgb(255 255 255 / .54); }
+.wall-lamp-hold { position: absolute; inset: 0; transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * -1deg)); will-change: transform; }
+.wall-lamp .wall-cast { top: var(--lamp-rise); background: var(--cast) 50% 0 / var(--cast-size) repeat; }
+
+/* the room's own light, held still: the brandbook's concrete as its slides show it (bright up and to the left of
+   the middle, the right side and the foot going dark: measured off the picture), then the glow from above and the
+   corners, as the page has always had them */
+.wall-shade {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% -8%, rgb(255 255 255 / .055), transparent 58%),
+    radial-gradient(150% 120% at 50% 42%, transparent 46%, rgb(0 0 0 / .6) 100%),
+    linear-gradient(180deg, transparent 52%, rgb(0 0 0 / .3) 100%),
+    radial-gradient(92% 96% at 34% 30%, transparent 30%, rgb(0 0 0 / .2) 58%, rgb(0 0 0 / .52) 100%);
+}
+@media (max-width: 899px) {
+  .wall-shade {
+    background:
+      radial-gradient(120% 60% at 50% -6%, rgb(255 255 255 / .05), transparent 58%),
+      radial-gradient(160% 110% at 50% 40%, transparent 44%, rgb(0 0 0 / .6) 100%),
+      linear-gradient(180deg, transparent 56%, rgb(0 0 0 / .28) 100%),
+      radial-gradient(120% 90% at 42% 30%, transparent 34%, rgb(0 0 0 / .4) 100%);
+  }
+  /* a phone's screen is a narrow slice of the wall: the cone a little wider for it, and brighter at its heart */
+  :root { --lamp-w: 132lvh; }
+}
+/* printed, the page is black on white: no wall */
+@media print { .wall, .wfill { display: none; } }
+
+/* =====================================================================
+   FILLERS: what the wall carries between the page's sections (the home page, [lang]/index.astro).
+   Each takes no room of its own: it stands on the line where one section's air meets the next one's, behind the
+   page's own things, on the wall. Two kinds, never two of a kind in a row:
+     .wwords   words of light thrown on the concrete (the club's own line, "только между нами"), sliding across as
+               the page scrolls; light, so the stone's grain shows through them
+     .wmark    the needle, the logo's own light, small, and a hairline of steel let into the wall that draws out
+               from it to both sides as it comes into view: the rupture's gesture (everything opens from a line of
+               light through its middle). The one red thing on the wall, and only a sliver
+   Their movement is scripts/motion.ts (fillers); without it they simply stand.
+   ===================================================================== */
+.wfill { position: relative; z-index: -1; height: 0; pointer-events: none; -webkit-user-select: none; user-select: none; --wf: var(--wf-y, 0px); }
+/* (where a section paints its own ground edge to edge on a small screen, as membership does under 900px, the open
+   wall is only on one side of the meeting line: the filler is told how far to move there, --wf-y-s) */
+@media (max-width: 899px) { .wfill { --wf: var(--wf-y-s, var(--wf-y, 0px)); } }
+
+.wwords { mix-blend-mode: overlay; overflow-x: clip; }
+.wwords-line {
+  position: absolute; left: 0; top: var(--wf); margin: 0; padding-left: var(--pad); translate: 0 -50%; display: flex; align-items: center; gap: .5em; white-space: nowrap;
+  font: 400 clamp(54px, 8.6vw, 168px)/1 var(--f-text); letter-spacing: var(--track-display); text-transform: uppercase;
+  color: rgb(255 255 255 / .38); will-change: transform;
+}
+/* (thrown light is never knife-sharp: its edge a little soft) */
+.wwords-line > span { filter: blur(.5px); }
+.wwords-line > svg { flex: none; height: .82em; width: auto; aspect-ratio: 48.01 / 140.99; fill: currentColor; opacity: .8; }
+
+.wmark { --k: 1; --n: 1; --needle-h: clamp(54px, 5.6vw, 88px); }
+.wmark-in {
+  position: absolute; left: 50%; top: var(--wf); translate: -50% -50%; width: min(var(--max), 100vw); padding: 0 var(--pad);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+}
+/* the needle: the logo's own light at the size of a finger, a sliver pointed at both ends, white-hot in its middle,
+   its glow the logo's red. It grows from its middle by --n (0 to 1) */
+.wmark-needle {
+  display: block; width: 3px; height: var(--needle-h); transform: scaleY(var(--n)); will-change: transform;
+  filter: drop-shadow(0 0 3px var(--lit)) drop-shadow(0 0 11px color-mix(in srgb, var(--lit) 62%, transparent));
+}
+.wmark-needle > b { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, var(--lit), var(--lit-core) 38%, #fff 50%, var(--lit-core) 62%, var(--lit)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+/* the steel: a hairline let into the wall, bright at the needle and dying away towards the page's edge, its shadow
+   under it; drawn out from the needle by --k (0 to 1). A highlight rides along it as the page passes (--g) */
+.wmark-line { position: relative; display: block; height: 1px; transform: scaleX(var(--k)); will-change: transform; box-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.wmark-line.l { transform-origin: 100% 50%; background: linear-gradient(90deg, rgb(167 174 179 / 0), rgb(167 174 179 / .2) 22%, rgb(210 214 216 / .62)); }
+.wmark-line.r { transform-origin: 0 50%; background: linear-gradient(270deg, rgb(167 174 179 / 0), rgb(167 174 179 / .2) 22%, rgb(210 214 216 / .62)); }
+.wmark-line::after {
+  content: ''; position: absolute; top: -1px; bottom: -1px; width: 20%; left: calc(var(--g, .5) * 100% - 10%); opacity: var(--k);
+  background: linear-gradient(90deg, transparent, rgb(236 236 237 / .75), transparent);
+}
+.wmark-line.l::after { left: auto; right: calc(var(--g, .5) * 100% - 10%); }

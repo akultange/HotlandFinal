@@ -3,6 +3,7 @@
 // carries only the parts it shows. landscape.css stays last.
 import '../styles/fonts.css';
 import '../styles/global.css';
+import '../styles/wall.css';
 import '../styles/cut.css';
 import '../styles/colour.css';
 import '../styles/nav.css';
@@ -13,6 +14,7 @@ import '../styles/tune.css';
 import '../styles/footers.css';
 import '../styles/landscape.css';
 import Header from '../components/Header.astro';
+import Wall from '../components/Wall.astro';
 import Footer from '../components/Footer.astro';
 import AgeGate from '../components/AgeGate.astro';
 import MobileBar from '../components/MobileBar.astro';
@@ -228,6 +230,8 @@ const sx = (() => {
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body class:list={{ bare }} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
+    {/* the wall: the ground of every page, first in the body and behind everything (Wall.astro, styles/wall.css) */}
+    <Wall />
     <svg class="svg-defs" aria-hidden="true" focusable="false">
       <defs>
         {/* steel: the brandbook's (HotLand.pdf, «Фирменные цвета», and the logo's letters, top to bottom: dark at the

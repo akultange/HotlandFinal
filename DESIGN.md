@@ -37,7 +37,7 @@ in the club:
 | Graphic element II: the lily | Favicon, list marks, the cover's corner, the cloakroom tag | public/favicon.svg, global.css (.lily-list), brand.ts (LILY_MARK) |
 | Steel gradient | The logo, the door's name, large figures (dates, times, prices, numbers) | global.css (--steel-grad, the figures' rule), Base.astro (#g-steel) |
 | Bordeaux, red | Velvet: membership, the footer's card, the tag; red: the one colour of action | global.css (--velvet, .cloth), vip.css, footers.css |
-| Concrete texture | The ground of every page | global.css (body::before) |
+| Concrete texture | The ground of every page: a wall that travels as the page scrolls, the lily cast in it, a lamp swinging over it; between sections, the club's line in light and the needle with its steel (The wall, below) | Wall.astro, wall.css, tools/wall; WallWords.astro, WallMark.astro |
 | Tenor, in capitals for headings, as written for text | Every word on the site, measured so the big names always fit | fonts.css, tenor.ts |
 | Cloakroom tag (number 105) | A sent booking: the tag, drawn in steel, with the guest's own number, swinging on its rod over velvet | CloakTag.astro, booking/thanks.astro, Book.astro |
 | Stamp | "Принята", stamped in red on the thanks page; house rule II (no cameras) | booking/thanks.astro, HouseObjects.astro |
@@ -77,6 +77,23 @@ can, flat where it can't). Behind it is the club itself: the film across the scr
 its sign striking as the door's did, where the door's name stood; the line and the two buttons where the door's
 question was (Hero.astro, take v5). The cover is the door's, so it is never shown twice (take v4, the wall that
 opened a second time on scroll, read as a second loader and stays in the code, switched off).
+
+## The wall (Gio, 2026-12-01: "I like the concrete, but it's too static: a pattern, animation on scroll, fillers")
+
+The ground was one picture held still behind the page. Now it is a wall in a room, and it moves only with the page:
+
+- **The stone travels.** The brandbook's concrete, cut into an endless evenly lit strip (tools/wall/stone.mjs), slides
+  at about half the page's speed: what is on the page hangs in front of it.
+- **The lily is cast in it.** A wide lattice of the secret symbol pressed into the concrete (tools/wall/cast.mjs):
+  almost nothing in the dark, clear where the light falls. Still never decoration at full volume.
+- **A lamp swings.** One cone of white light from above the screen crosses the wall from side to side as the page
+  scrolls, and the stone in it is lit as stone is (its grain comes up). The room's own light, the glow from above and
+  the dark corners, stays as it was.
+- **Between sections (the home page)**, taking no room: the club's line, «Только между нами», thrown on the wall in
+  light and sliding as the page passes; and the needle, small, with a hairline of steel drawing out from it to both
+  sides. Never two of a kind in a row. The needle is the only red on the wall.
+
+Nothing runs by the clock, nothing follows the pointer; with reduced motion the wall simply stands, lit.
 
 ## Type
 

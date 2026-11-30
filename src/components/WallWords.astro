@@ -1,0 +1,28 @@
+---
+// A FILLER between two sections (styles/wall.css, Fillers): words of light thrown on the wall, sliding across as the
+// page scrolls (scripts/motion.ts, fillers). It takes no room: it stands on the line where the two sections' air
+// meets (`lift` moves it up or down from that line, where a room follows and the open wall is only above).
+// The words are the club's own line; said for the eye only (the footer's card says them for everyone).
+import { LILY_MARK, LILY_MARK_BOX } from '../data/brand';
+interface Props {
+  text: string;
+  /** Which way the words travel as the page goes down: 'left' (the default) or 'right'. */
+  to?: 'left' | 'right';
+  /** Moved from the meeting line, in px or any CSS length (negative: up). */
+  lift?: string;
+  /** The same on a small screen (under 900px), where it differs. */
+  liftSmall?: string;
+}
+const { text, to = 'left', lift, liftSmall } = Astro.props;
+const place = [lift && `--wf-y: ${lift}`, liftSmall && `--wf-y-s: ${liftSmall}`].filter(Boolean).join('; ') || undefined;
+---
+<div class="wfill wwords" aria-hidden="true" data-wwords={to} style={place}>
+  <p class="wwords-line">
+    {[0, 1, 2, 3].map(() => (
+      <Fragment>
+        <span>{text}</span>
+        <svg viewBox={LILY_MARK_BOX} focusable="false"><path d={LILY_MARK} /></svg>
+      </Fragment>
+    ))}
+  </p>
+</div>

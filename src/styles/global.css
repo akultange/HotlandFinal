@@ -89,7 +89,8 @@
 
   /* ---------- Surfaces ---------- */
   --brushed: url('/img/metal/brushed.webp');
-  /* concrete: the brandbook's own stone (tools/brand/prepare.py), the ground of the whole page (body::before), and
+  /* concrete: the brandbook's own stone (tools/brand/prepare.py); the ground of the whole page is cut from it
+     (styles/wall.css, tools/wall/stone.mjs), the picture itself is the club's black card and the first screen's wall, and
      two finer maps laid over a surface of its own (background-blend-mode: overlay), so a panel shows the same stone */
   --slab: url('/img/brand/concrete.webp');
   --stone: url('/img/concrete/mottle.webp'), url('/img/concrete/concrete.webp');
@@ -247,23 +248,9 @@ body {
   margin: 0; color: var(--fg); font: 400 16px/1.7 var(--sans); letter-spacing: .005em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   background: transparent;
 }
-/* the ground: the brandbook's own concrete, held still behind the page (one layer, never painted again as the page
-   moves), with the slides' fall of light: a glow from above, the corners going dark */
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(120% 80% at 50% -8%, rgba(255, 255, 255, .055), transparent 58%),
-    radial-gradient(150% 120% at 50% 42%, transparent 46%, rgba(0, 0, 0, .6) 100%),
-    var(--slab) 50% 0 / cover no-repeat var(--leather);
-}
-@media (max-width: 899px) {
-  body::before {
-    background:
-      radial-gradient(120% 60% at 50% -6%, rgba(255, 255, 255, .05), transparent 58%),
-      radial-gradient(160% 110% at 50% 40%, transparent 44%, rgba(0, 0, 0, .6) 100%),
-      url('/img/brand/concrete-m.webp') 50% 0 / cover no-repeat var(--leather);
-  }
-}
+/* the ground: the brandbook's own concrete. Until 2026-12-01 it was one picture held still behind the page, here
+   (body::before); now it is the wall, which travels as the page scrolls, with a lamp that swings over it: its own
+   element, first in the body (components/Wall.astro, styles/wall.css) */
 img, svg, video { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }

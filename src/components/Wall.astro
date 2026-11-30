@@ -1,0 +1,50 @@
+---
+// THE WALL: the ground of every page (styles/wall.css says what it is made of). Stands first in the body, behind
+// everything. The script below moves it with the page: the stone travels at a part of the page's speed, the lamp
+// swings from side to side. Without the script, or where less motion is asked for, it stands as it is drawn here.
+---
+<div class="wall" aria-hidden="true" data-wall>
+  <div class="wall-stone"></div>
+  <div class="wall-lamp">
+    <div class="wall-lamp-light"></div>
+    <div class="wall-lamp-hold"><div class="wall-cast"></div></div>
+  </div>
+  <div class="wall-shade"></div>
+</div>
+<script>
+  // The wall moves with the page (styles/wall.css):
+  //   --wy    how far the stone has slid up, in px: a part of the page's scroll (DEPTH), taken round the strip's
+  //           own length (the strip meets itself, so the wall never ends)
+  //   --lamp  the lamp's angle from straight down, in degrees: a slow swing, one way and back in TURN screens
+  // One write to the wall per frame, and only while the page moves.
+  const DEPTH = 0.55;
+  const SWING = 23;
+  const TURN = 4.6;
+  const START = 0.52; // (where in its swing the lamp hangs on a page's first screen: a little to the right)
+  const wall = document.querySelector<HTMLElement>('[data-wall]');
+  const stone = wall?.querySelector<HTMLElement>('.wall-stone');
+  if (wall && stone && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let len = 1;
+    let vh = 1;
+    let queued = false;
+    const measure = () => {
+      vh = wall.offsetHeight || innerHeight;
+      len = Math.max(1, stone.offsetHeight - vh);
+    };
+    const draw = () => {
+      queued = false;
+      const y = Math.max(0, scrollY);
+      wall.style.setProperty('--wy', ((y * DEPTH) % len).toFixed(1));
+      wall.style.setProperty('--lamp', (SWING * Math.sin(START + (y / vh) * ((2 * Math.PI) / TURN))).toFixed(2));
+    };
+    const ask = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(draw);
+    };
+    measure();
+    draw();
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', () => { measure(); ask(); });
+  }
+</script>
