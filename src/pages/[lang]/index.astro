@@ -12,6 +12,7 @@ import VariantSwitch from '../../components/VariantSwitch.astro';
 import { choosing, show } from '../../data/variants';
 import MemberCards from '../../components/MemberCards.astro';
 import CastingCall from '../../components/CastingCall.astro';
+import HouseObjects from '../../components/HouseObjects.astro';
 import GalleryPeek from '../../components/GalleryPeek.astro';
 import LineArt from '../../components/LineArt.astro';
 import { type Lang, tr, langPaths, ui } from '../../data/i18n';
@@ -108,6 +109,9 @@ const schema = {
       </MemberCards>
     </div>
   </section>
+
+  <!-- THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseObjects.astro) -->
+  <HouseObjects lang={lang} />
 
   {/* THE BAR at a glance (a short price list beside its picture) was taken off the home page at the club's request
       (2026-11-19: nobody comes to the site to read a menu; the menu keeps its own page and its place in the

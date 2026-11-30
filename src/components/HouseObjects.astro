@@ -1,0 +1,92 @@
+---
+// The house rules, each kept by one of the club's own objects (HotlandFinal, 2026-11-30: the brandbook's objects at
+// work; styles below). The rules are the club's (content.ts, houseRules, as About has them); the objects are the
+// brandbook's (tools/brand/prepare.py): the envelope under the lily's wax seal keeps the phone sealed till the end
+// of the night; the stamp says no photographs, no exceptions; the staff badge is the manager who meets you at the
+// door; the cloakroom tag is the door itself, 18+ and the dress code. Each a square print, its number in steel, the
+// rule's short name and its words. Under the pointer the print comes a little closer and a line of the needle's
+// light runs along its foot. A desktop has the four in a row; a tablet two by two; a phone a row to swipe.
+import { type Lang, tr } from '../data/i18n';
+import { keepShort } from '../data/format';
+import { houseRules, houseRulesTitle, houseRuleNames, manifesto } from '../data/content';
+import { photo, dims } from '../data/images';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ru = lang === 'ru';
+const objects = [
+  { img: '/media/brand-envelope.webp', pos: '50% 54%', alt: { ru: 'Чёрный конверт под сургучной печатью с лилией', en: 'A black envelope under a wax seal with the lily' } },
+  { img: '/media/brand-stamp.webp', pos: '50% 44%', alt: { ru: 'Печать HOTLAND и её оттиск на льняной ткани', en: 'The HOTLAND stamp and its print on linen' } },
+  { img: '/media/brand-badge.webp', pos: '48% 50%', alt: { ru: 'Именной значок HOTLAND на тёмном бетоне', en: 'A HOTLAND staff badge on dark concrete' } },
+  { img: '/media/brand-tag.webp', pos: '50% 50%', alt: { ru: 'Металлический номерок гардероба HOTLAND с номером 105 на бордовом бархате', en: 'A HOTLAND steel cloakroom tag, number 105, on bordeaux velvet' } },
+];
+const items = await Promise.all(objects.map(async (o, i) => ({
+  ...o,
+  srcs: await photo(o.img, '(max-width: 699px) 74vw, (max-width: 1099px) 46vw, 24vw'),
+  own: (await dims(o.img)) ?? { width: 1200, height: 1200 },
+  name: tr(houseRuleNames[i], lang),
+  text: keepShort(tr(houseRules[i], lang).replace(/&/g, '&amp;').replace(/</g, '&lt;'), lang),
+})));
+const n = ['I', 'II', 'III', 'IV'];
+---
+<section class="sec hob" id="rules" aria-labelledby="hob-h">
+  <div class="wrap">
+    <div class="bighead bh-line">
+      <h2 class="t-l" id="hob-h">{tr(houseRulesTitle, lang)}</h2>
+      <div class="bighead-side">
+        <p class="body" set:html={keepShort(`${tr(manifesto.title, lang)}. ${ru ? 'Четыре правила, и каждое бережёт ваш вечер.' : 'Four rules, and each one protects your evening.'}`, lang)} />
+        <a class="lnk" href={`/${lang}/about/#rules`}>{ru ? 'О клубе' : 'About the club'}</a>
+      </div>
+    </div>
+    <ol class="hob-row" role="list" data-lenis-prevent-horizontal>
+      {items.map((o, i) => (
+        <li class="hob-obj">
+          <figure class="hob-pic ungraded">
+            <img class="ungraded" src={o.img} {...o.srcs} width={o.own.width} height={o.own.height} alt={tr(o.alt, lang)} loading="lazy" decoding="async" style={`object-position:${o.pos}`} />
+            <i class="hob-seam" aria-hidden="true"></i>
+          </figure>
+          <div class="hob-words">
+            <span class="hob-n" aria-hidden="true">{n[i]}</span>
+            <h3 class="hob-name">{o.name}</h3>
+            <p class="hob-text" set:html={o.text} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .hob-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+  .hob-obj { min-width: 0; display: grid; grid-template-rows: auto 1fr; }
+  /* the print: square, its own ground (concrete, linen, velvet) edge to edge, a hairline of steel round it */
+  .hob-pic { position: relative; margin: 0; aspect-ratio: 1; overflow: hidden; background: #0c0c0c; outline: 1px solid rgb(167 174 179 / .14); outline-offset: -1px; }
+  .hob-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--ease-out); }
+  /* the needle's light along its foot, under the pointer */
+  .hob-seam { position: absolute; left: 0; right: 0; bottom: 0; height: var(--seam); background: var(--light-core); box-shadow: var(--seam-glow); scale: 0 1; transform-origin: 50% 50%; transition: scale .6s var(--ease-out); }
+  @media (hover: hover) {
+    .hob-obj:hover .hob-pic img { scale: 1.045; }
+    .hob-obj:hover .hob-seam { scale: 1 1; }
+  }
+  .hob-words { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: start; padding-top: clamp(16px, 1.6vw, 22px); }
+  .hob-n {
+    grid-row: 1 / span 2; min-width: 1.6em; padding-top: .06em;
+    font: 400 clamp(28px, 2.2vw, 36px)/1 var(--f-text); letter-spacing: .04em;
+    color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hob-name { margin: 0; font: 400 var(--item-s)/1.25 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
+  .hob-text { margin: 8px 0 0; font: 400 15px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+  @media (max-width: 1099px) { .hob-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; } }
+  /* a phone: a row to swipe, the next print showing at the edge */
+  @media (max-width: 699px) {
+    .hob-row {
+      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74vw; gap: 12px;
+      margin: 0 calc(-1 * var(--pad)); padding: 0 calc(var(--pad) + 60px) 4px var(--pad); scroll-padding-inline: var(--pad);
+      overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+      -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade);
+    }
+    .hob-row::-webkit-scrollbar { display: none; }
+    .hob-obj { scroll-snap-align: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hob-pic img, .hob-seam { transition: none; } }
+</style>

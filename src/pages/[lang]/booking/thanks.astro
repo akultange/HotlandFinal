@@ -1,11 +1,12 @@
 ---
-// After a booking (the booking form's own page; the dialog says the same in its last step, Book.astro): the table
-// with its lamp, lit amber, as a booked table is at any hour, standing on its floor line; the two words; what happens
-// next; where to go from here. The same table stands on the booking page with its lamp out (booking/index.astro).
-// The drawing is the line art (LineArt.astro): with motion it draws itself in and the lamp comes on last; without,
-// it is simply lit.
+// After a booking (the booking form's own page; the dialog says the same in its last step, Book.astro). HotlandFinal
+// (2026-11-30), the brandbook's objects at work: the club's cloakroom tag (CloakTag.astro) hangs on its steel rod
+// over a square of bordeaux velvet, as the brandbook shows it, with a number of its own (a three-figure number
+// taken from the time of the request: the guest's tag, no reference to quote), and swings to rest; under it the
+// two words, the second stamped in red as the brandbook's stamp prints (Штамп); what happens next; where to go from
+// here. With reduced motion the tag simply hangs and the stamp is simply there.
 import Base from '../../../layouts/Base.astro';
-import LineArt from '../../../components/LineArt.astro';
+import CloakTag from '../../../components/CloakTag.astro';
 import { type Lang, langPaths } from '../../../data/i18n';
 import { site } from '../../../data/site';
 import { keepShort } from '../../../data/format';
@@ -19,8 +20,11 @@ const ru = lang === 'ru';
 <Base lang={lang} title={ru ? 'Заявка принята' : 'Request received'} description={ru ? 'Заявка на бронь у менеджера: он перезвонит и подтвердит её.' : 'Your booking request is with your manager, who will call back to confirm it.'} noindex closing={false}>
   <section class="thanks thanks-sent">
     <div class="wrap stack center">
-      <div class="thanks-table" aria-hidden="true"><LineArt name="lamp" class="thanks-lamp" /></div>
-      <h1 class="t-xl" set:html={ru ? 'Заявка <em>принята</em>' : 'Request <em>received</em>'} />
+      <div class="thanks-cloth" aria-hidden="true">
+        <i class="thanks-rod"></i>
+        <div class="thanks-tag"><CloakTag id="tk" /></div>
+      </div>
+      <h1 class="t-xl thanks-h">{ru ? 'Заявка' : 'Request'} <em class="thanks-stamp">{ru ? 'принята' : 'received'}</em></h1>
       <p class="lead" set:html={keepShort(ru ? 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь. Если вопрос срочный, напишите в WhatsApp.' : 'Your manager will call back, usually within 15 minutes, to confirm. If it’s urgent, message us on WhatsApp.', lang)} />
       <div class="btns">
         <a class="btn btn-crimson" href={`/${lang}/program/`}>{ru ? 'Афиша' : 'Events'}</a>
@@ -29,6 +33,17 @@ const ru = lang === 'ru';
       </div>
     </div>
   </section>
+  <script is:inline>
+    // the tag's number: three figures from the time of the request (kept for this tab, so a reload shows the same)
+    (function () {
+      var el = document.querySelector('[data-tag-no]');
+      if (!el) return;
+      var n;
+      try { n = sessionStorage.getItem('hl-tag'); } catch (e) {}
+      if (!n) { var d = new Date(); n = String(100 + ((d.getHours() * 60 + d.getMinutes()) * 7 + d.getSeconds()) % 900); try { sessionStorage.setItem('hl-tag', n); } catch (e) {} }
+      el.textContent = n;
+    })();
+  </script>
 </Base>
 
 <style is:global>
@@ -36,18 +51,30 @@ const ru = lang === 'ru';
      here, one under another on the page's middle line. (The 404 is set the same way: pages/404.astro.) */
   .thanks-sent { overflow-x: clip; }
   .thanks-sent .stack { gap: clamp(20px, 2vw, 28px); }
-  /* the table, a size that leaves the words and the first button on the first screen; the lamp lit (the drawing's
-     own light, at full: a booked table is amber at any hour). It stands on the floor: a fine line just under its
-     shadow (its foot is 447 of the drawing's 500, the shadow ends at 457), fading out either side, as the window's
-     floor runs across its panel (book.css). */
-  .thanks-sent .thanks-table { position: relative; width: min(64vw, 34vh, 300px); margin-bottom: clamp(0px, 1vw, 8px); }
-  .thanks-sent .thanks-table::after {
-    content: ''; position: absolute; left: -45%; right: -45%; top: 93.5%; height: 1px; pointer-events: none;
-    background: linear-gradient(90deg, transparent, var(--rule-2) 32%, var(--rule-2) 68%, transparent);
+  /* the velvet, a square of the brandbook's bordeaux cloth, the steel rod across its top and the tag hanging from
+     it by its hook; it swings to rest once (the hook's bend, 41% across and 6% down the drawing, is its pivot) */
+  .thanks-sent .thanks-cloth {
+    position: relative; width: min(72vw, 40vh, 340px); aspect-ratio: 1 / 1.08; margin-bottom: clamp(4px, 1vw, 12px);
+    background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
+    box-shadow: inset 0 0 0 1px rgb(255 200 200 / .07), 0 30px 60px -30px rgb(0 0 0 / .9);
   }
-  .thanks-sent .thanks-lamp { width: 100%; }
-  /* (a phone: a shorter floor, clear of the screen's edges, so it never reads as a rule across the page) */
-  @media (max-width: 599px) { .thanks-sent .thanks-table::after { left: -18%; right: -18%; } }
+  .thanks-sent .thanks-rod {
+    position: absolute; left: -6%; right: -6%; top: 13%; height: 7px; border-radius: 4px; z-index: 2;
+    background: linear-gradient(180deg, #5c636a, #e2e5e6 35%, #9aa2a8 60%, #4b5157);
+    box-shadow: 0 6px 10px -4px rgb(0 0 0 / .7);
+  }
+  .thanks-sent .thanks-tag { position: absolute; z-index: 1; left: 17%; top: 9.5%; width: 66%; transform-origin: 53% 5%; }
+  @keyframes tag-swing { 0% { rotate: 9deg; } 22% { rotate: -6deg; } 44% { rotate: 3.4deg; } 64% { rotate: -1.6deg; } 82% { rotate: .6deg; } 100% { rotate: 0deg; } }
+  html.motion .thanks-sent .thanks-tag { animation: tag-swing 3.2s cubic-bezier(.37, 0, .63, 1) .25s both; }
+  /* the stamp: the second word printed in the brand's red, in a double frame, a little askew, the ink uneven */
+  .thanks-sent .thanks-h em.thanks-stamp {
+    display: inline-block; margin-left: .3em; padding: .08em .3em .12em .42em; font-size: .8em; font-style: normal; color: #c3161e;
+    border: 3px double currentColor; rotate: -4deg;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @keyframes stamp-in { 0% { opacity: 0; scale: 1.6; } 60% { opacity: 1; scale: .96; } 100% { opacity: 1; scale: 1; } }
+  html.motion .thanks-sent .thanks-h em.thanks-stamp { animation: stamp-in .5s cubic-bezier(.3, 0, .2, 1) 1.1s both; }
   .thanks-sent .t-xl { text-wrap: balance; }
   /* (the lead's lines even, so the last is never a word or two) */
   .thanks-sent .lead { text-wrap: balance; }

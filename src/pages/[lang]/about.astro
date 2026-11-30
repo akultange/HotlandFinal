@@ -22,7 +22,7 @@ import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
 import { type Lang, ui, tr, langPaths } from '../../data/i18n';
 import { site } from '../../data/site';
-import { houseRules, houseRulesTitle } from '../../data/content';
+import { houseRules, houseRulesTitle, houseRuleNames } from '../../data/content';
 import { lineArt } from '../../data/lineart';
 
 export const getStaticPaths = langPaths;
@@ -55,9 +55,7 @@ const rooms = ru
 
 // A short name for each house rule (the rules themselves come from content.ts). They are numbered as a code is, in
 // Roman numerals: I to IV, the Dial's tall strokes standing like the logo's needle.
-const ruleNames = ru
-  ? ['Телефон в чехле', 'Без съёмки', 'Свой менеджер', '18+ и дресс-код']
-  : ['Phone in a pouch', 'No cameras', 'Your own manager', '18+ and dress code'];
+const ruleNames = houseRuleNames.map((x) => tr(x, lang));
 
 // The ways to reach the club, as plates. The club's number is never shown: "Request a call" and "Ask a question"
 // open the window where a visitor leaves theirs (Ask.astro).

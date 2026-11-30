@@ -20,6 +20,13 @@ export const manifesto = {
 };
 
 export const houseRulesTitle: L = { ru: 'Правила дома', en: 'House rules' };
+/** A short name for each house rule, numbered as a code is, I to IV (About, the home page's objects). */
+export const houseRuleNames: L[] = [
+  { ru: 'Телефон в чехле', en: 'Phone in a pouch' },
+  { ru: 'Без съёмки', en: 'No cameras' },
+  { ru: 'Свой менеджер', en: 'Your own manager' },
+  { ru: '18+ и дресс-код', en: '18+ and dress code' },
+];
 export const houseRules: L[] = [
   { ru: 'Телефон остаётся у входа в запечатанном чехле до конца вечера.', en: 'Your phone stays at the door, sealed in a pouch, until you leave.' },
   { ru: 'Фото и видео в зале запрещены. Без исключений.', en: 'No photos or video inside. No exceptions.' },

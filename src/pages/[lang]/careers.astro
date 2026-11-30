@@ -38,7 +38,8 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   src: media(shots[i].img),
   set: await photo(media(shots[i].img), '(min-width: 900px) min(19vw, 260px), (min-width: 600px) 46vw, 92vw'),
 })));
-const room = await photo('/media/casting-room.webp', '(min-width: 900px) min(54vw, 760px), 100vw');
+// (HotlandFinal: beside the application, the club's own staff badge from its brandbook: the one the new team will wear)
+const room = await photo('/media/brand-badge.webp', '(min-width: 900px) min(54vw, 760px), 100vw');
 const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : ['The role', 'How to reach you', 'A few words about you'];
 ---
 <Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} closing={false}>
@@ -90,7 +91,7 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
             </div>
           </div>
         </div>
-        <div class="photo cta-shot" aria-hidden="true"><img src="/media/casting-room.webp" {...room} alt="" loading="lazy" decoding="async" /></div>
+        <div class="photo cta-shot ungraded" aria-hidden="true"><img class="ungraded" src="/media/brand-badge.webp" {...room} alt="" loading="lazy" decoding="async" /></div>
       </div>
     </div>
   </section>
@@ -145,8 +146,8 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
      run together into two bars) */
   .cr-steps span { font: var(--dial-num-s-wght) var(--dial-num-s)/.8 var(--f-flex); font-stretch: var(--dial-wdth); letter-spacing: .05em; color: var(--fg); font-variant-numeric: lining-nums tabular-nums; }
   /* (the dressing room: the mirror and its bulbs stand in the picture's right half, the free chair to their left) */
-  .cr-apply .cta-shot img { object-position: 86% 50%; transform: none; }
+  .cr-apply .cta-shot img { object-position: 46% 52%; transform: none; }
   @media (max-width: 899px) {
-    .cr-apply .cta-shot img { object-position: 80% 50%; }
+    .cr-apply .cta-shot img { object-position: 46% 52%; }
   }
 </style>

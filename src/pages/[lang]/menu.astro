@@ -12,6 +12,7 @@ import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import LineArt from '../../components/LineArt.astro';
+import { photo } from '../../data/images';
 import '../../styles/menu.css'; // after the layout, so it follows global.css
 import { type Lang, tr, langPaths } from '../../data/i18n';
 import { barMenu, bar, kitchen, entryShows, hookah, media, type Item } from '../../data/content';
@@ -34,6 +35,16 @@ const tabs = [
   { id: 'kitchen', label: tr(barMenu.tabs.kitchen, lang), art: 'cloche' },
   { id: 'entry', label: tr(barMenu.tabs.entry, lang), art: 'cigar' },
 ] as const;
+// HotlandFinal (2026-11-30): beside each list, the brandbook's own picture of the club's things (tools/brand/
+// prepare.py): the bar, whisky over an ice cube cut with the lily; the kitchen, the concrete table with the lily set
+// into it; the entry and the show, the club's lighter in the red light. (The drawings stay in the page, under them,
+// for the script that redraws them; the photographs stand over them.)
+const shots = [
+  { src: '/media/brand-whisky.webp', pos: '50% 56%', alt: { ru: 'Виски со льдом, в кубике льда вырезана лилия', en: 'Whisky on the rocks, the lily cut into the ice' } },
+  { src: '/media/brand-table.webp', pos: '50% 50%', alt: { ru: 'Бетонный стол с лилией, вписанной в столешницу', en: 'A concrete table with the lily set into its top' } },
+  { src: '/media/brand-lighter.webp', pos: '50% 58%', alt: { ru: 'Зажигалка HOTLAND с лилией, огонь и красный свет', en: 'The HOTLAND lighter with the lily, its flame and the red light' } },
+];
+const shotSets = await Promise.all(shots.map((x) => photo(x.src, '(max-width: 899px) 90vw, 40vw')));
 ---
 <Base lang={lang} title={tr(barMenu.title, lang)} description={tr(barMenu.lead, lang)}>
   <!-- the page's header, as every page's: its name, its second line and a short lead -->
@@ -47,6 +58,7 @@ const tabs = [
       <div class="bm-media" aria-hidden="true">
         <div class="bm-draw">
           {tabs.map((x, i) => <LineArt name={x.art} class={i === 0 ? 'bm-art on' : 'bm-art'} />)}
+          {shots.map((x, i) => <img class:list={['bm-ph ungraded', { on: i === 0 }]} src={x.src} {...shotSets[i]} alt={tr(x.alt, lang)} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" style={`object-position:${x.pos}`} aria-hidden={i === 0 ? undefined : 'true'} />)}
         </div>
       </div>
 
