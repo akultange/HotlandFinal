@@ -263,9 +263,12 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); setTimeout(warm, 300); }, { once: true });
   else setTimeout(warm, 300);
   // While the 18+ door stands shut the film is made ready behind it (fetched, not played), so that it is already
-  // moving when the door opens. Not on a metered or slow line, where the answer fetches it as before.
+  // moving when the door opens; v4's behind its wall too. Not on a metered or slow line, where the answer (or the
+  // wall's opening) fetches it as before.
   function warm() {
-    if (answered() || reduce) return;
+    // (v4 keeps its film behind the shut wall until the page moves: it is made ready all the same, so that opening
+    // the wall never waits for the film's first frames, measured as a quarter-second stall on a 165 Hz screen)
+    if (reduce || (answered() && shown() !== 'v4')) return;
     const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (net && (net.saveData || /2g|3g/.test(net.effectiveType || ''))) return;
     const video = parts.get(shown())?.video;

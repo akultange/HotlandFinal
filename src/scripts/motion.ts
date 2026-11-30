@@ -32,8 +32,19 @@ const arriving = root.classList.contains('lang-in');
 /** Things that rise into view: the list in global.css (Motion), handed over by astro.config.mjs. */
 declare const __RISE__: string;
 const RISE = __RISE__;
-/** Photographs that open like a curtain. */
-const FRAMES = '.photo, .pt-frame, .ptitle-media';
+/** Pictures and drawings' plates that open as the rupture does (global.css, Motion: the one gesture). */
+const FRAMES = '.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .ab-plate, .cta-art';
+/** The rupture's two lines of light, riding the opening edges out (global.css, .rv-seam): added as the picture opens
+ *  and taken away once it is open. */
+function seam(el: HTMLElement, delay: number) {
+  if (getComputedStyle(el).position === 'static') return;
+  const i = document.createElement('i');
+  i.className = 'rv-seam';
+  i.setAttribute('aria-hidden', 'true');
+  i.style.setProperty('--rd', `${delay.toFixed(2)}s`);
+  el.appendChild(i);
+  setTimeout(() => i.remove(), (delay + 1.3) * 1000);
+}
 /** Parts with an entrance of their own, or none: the windows (dialogs) bring their steps in themselves, and the
  *  club's zones open under the reader's hand. (The same list ends the two :not(…) in global.css, Motion.) */
 const OWN = '.hero, .gate, .mnav, dialog, .zn';
@@ -103,6 +114,7 @@ function reveals(): () => void {
         const d = base + Math.min(i, 8) * 0.08;
         el.style.setProperty('--d', `${d}s`);
         el.classList.add('is-in');
+        if (el.matches(FRAMES)) seam(el, d * 0.6);
         if (el.classList.contains('fact') && !el.closest('.facts-sm')) countUp(el, d); // an event's times and prices stay still
       });
   };

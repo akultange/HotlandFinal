@@ -10,7 +10,11 @@
    ===================================================================== */
 .mcl { --mcl-per: 55svh; position: relative; padding: 0; }
 .mcl-track { position: relative; height: calc(100svh + 75svh + (var(--mcl-n, 7) - 1) * var(--mcl-per)); }   /* (75svh: the column's own stretch, INTRO in the script) */
-.mcl-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--leather); isolation: isolate; }
+.mcl-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--leather); isolation: isolate;
+  /* (the dark of the pillar's room meets the wall's concrete softly at the screen's top and foot, never in a hard
+     line across the page: HotlandFinal) */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 95%, transparent 100%); }
 .mcl-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
 .mcl.is-3d .mcl-canvas { opacity: 1; }
 .mcl-stage.on-print { cursor: pointer; }

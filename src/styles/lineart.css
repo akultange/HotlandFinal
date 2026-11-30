@@ -1,12 +1,12 @@
 /* =====================================================================
    Line art (components/LineArt.astro draws it, data/lineart.ts holds it)
-   The guest's world in fine chalk lines on black: a shirt-white line in three weights, and light, amber or red,
-   only where there is light. A drawing is as wide as its container and keeps its proportions (its height follows);
+   The guest's world in fine lines on blackened steel, as an engraving (HotlandFinal: the brandbook's steel): a
+   pale steel line in three weights, and light, the needle's red, only where there is light. A drawing is as wide as its container and keeps its proportions (its height follows);
    its lines keep their width at any size, so they stay hairlines on a phone and on a wide screen alike.
    ===================================================================== */
 
 .la {
-  --la-line: var(--shirt, #ecece8);
+  --la-line: #d3d8db;   /* (steel's pale band: the drawings are engravings on steel now, HotlandFinal) */
   --la-red: var(--light, #ff2d2d);
   --la-core: var(--light-core, #ffe4de);
   /* (each drawing's light fades out before its edge; nothing is drawn outside its box) */

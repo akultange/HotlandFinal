@@ -22,7 +22,7 @@
    phone the sheet stands above the words, the drawing its full width. Before it stood the table and its lamp alone
    (LineArt "lamp"), and before that a photograph: champagne before the stage, guests' faces in the room behind. */
 .cta-art {
-  --mark: color-mix(in srgb, var(--shirt) 45%, transparent);
+  --mark: rgb(167 174 179 / .5);
   --arm: clamp(10px, 1.1vw, 16px);
   display: grid; place-items: center; min-width: 0;
   min-height: clamp(300px, 37cqw, 520px); padding: clamp(12px, 1.8cqw, 26px);
@@ -35,8 +35,7 @@
     linear-gradient(var(--mark), var(--mark)) 0 100% / 1px var(--arm) no-repeat,
     linear-gradient(var(--mark), var(--mark)) 100% 100% / var(--arm) 1px no-repeat,
     linear-gradient(var(--mark), var(--mark)) 100% 100% / 1px var(--arm) no-repeat,
-    var(--lacquer);
-  box-shadow: inset 0 0 0 1px var(--rule);
+    var(--plate-steel);
 }
 .cta-guest { width: 100%; height: 100%; }
 @media (max-width: 899px) {
@@ -52,7 +51,9 @@
 .ft-host { position: relative; isolation: isolate; } /* (the air above it: the invitation's own, --sec-y) */
 .ft-host::before {
   content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw);
-  background: var(--lacquer); border-top: 1px solid var(--rule);
+  /* (HotlandFinal: the wall's own concrete runs on under the footer, a shade deeper, under one hairline; it was a slab
+     of lacquer) */
+  background: linear-gradient(180deg, rgb(0 0 0 / .4), rgb(0 0 0 / .62)); border-top: 1px solid var(--rule);
 }
 /* on the surface the takes need no rule of their own along the top */
 .ft-host :is(.fv4, .fv5) { border-top: 0; }
