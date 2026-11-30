@@ -2,7 +2,7 @@
 // The club's cloakroom tag (the brandbook's «Номерок», drawn from its print file: Номерок/PRINT): a square of
 // stamped steel with a pinked edge and a fine embossed grain, its hook above, and on its face HOTLAND, the lily and
 // the number. Drawn here, not pictured, so it is sharp at any size and its number can be the guest's own
-// (`number`, or set later by a script on [data-tag-no]). Its gradients' ids carry `id`, so two tags can stand on
+// (`number`; without it, three figures from the time of the visit, kept for the tab). Its gradients' ids carry `id`, so two tags can stand on
 // one page.
 import { LILY_MARK } from '../data/brand';
 interface Props { number?: string; id?: string; class?: string; label?: string }
@@ -50,6 +50,20 @@ const u = (s: string) => `${id}-${s}`;
     <text class="cloak-tag-no" x="150" y="356" text-anchor="middle" data-tag-no>{number}</text>
   </g>
 </svg>
+{/* the guest's own number: three figures from the time of the visit, kept for the tab (the same on the booking's
+    last step and on its thanks page); `number` given, it stays */}
+{!Astro.props.number && (
+  <script is:inline>
+    (function (svg) {
+      var el = svg && svg.querySelector('[data-tag-no]');
+      if (!el) return;
+      var n;
+      try { n = sessionStorage.getItem('hl-tag'); } catch (e) {}
+      if (!n) { var d = new Date(); n = String(100 + ((d.getHours() * 60 + d.getMinutes()) * 7 + d.getSeconds()) % 900); try { sessionStorage.setItem('hl-tag', n); } catch (e) {} }
+      el.textContent = n;
+    })(document.currentScript.previousElementSibling);
+  </script>
+)}
 
 <style>
   .cloak-tag { display: block; width: 100%; height: auto; overflow: visible; }

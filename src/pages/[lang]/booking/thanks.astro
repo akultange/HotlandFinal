@@ -33,17 +33,6 @@ const ru = lang === 'ru';
       </div>
     </div>
   </section>
-  <script is:inline>
-    // the tag's number: three figures from the time of the request (kept for this tab, so a reload shows the same)
-    (function () {
-      var el = document.querySelector('[data-tag-no]');
-      if (!el) return;
-      var n;
-      try { n = sessionStorage.getItem('hl-tag'); } catch (e) {}
-      if (!n) { var d = new Date(); n = String(100 + ((d.getHours() * 60 + d.getMinutes()) * 7 + d.getSeconds()) % 900); try { sessionStorage.setItem('hl-tag', n); } catch (e) {} }
-      el.textContent = n;
-    })();
-  </script>
 </Base>
 
 <style is:global>

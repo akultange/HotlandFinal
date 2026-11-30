@@ -6,7 +6,7 @@
 //   1. «Что бронируете?»: the kinds, one to a row; a tap chooses one (its seam lights) and moves on.
 //   2. «Сколько вас?»: the kind chosen (and the night, when a poster brought you), the guests, the occasion, wishes.
 //   3. «Как с вами связаться?»: name, phone, how to reply, the consent.
-// Then thanks, with the table's lamp lit; or, if sending fails, the same request again (nothing typed is lost), or
+// Then thanks, with the club's cloakroom tag; or, if sending fails, the same request again (nothing typed is lost), or
 // WhatsApp with the request already in the message.
 // One dialog for the whole site (Base.astro). Any link to this language's /booking/ opens it in place, its query as
 // presets: ?type= (that kind chosen, and it opens on step 2), ?date=YYYY-MM-DD (a poster's night; not one that has
@@ -17,10 +17,11 @@
 // The final pass (2026-11-22): the picture on the left (a computer's) is the club's photograph of an evening at a
 // table, hands in dark suits raising their whisky over the ice bucket, as the job application's is the dressing room
 // (the drawn table and lamp that stood there alone read as a placeholder). Its light comes up with the request, a
-// step at a time, and is full when the request has gone; the sent step has the table with its lamp, drawn
-// (LineArt.astro), lit amber, on every screen.
+// step at a time, and is full when the request has gone; the sent step has the club's cloakroom tag (the
+// brandbook's «Номерок», CloakTag.astro), swinging to rest, on every screen (until 2026-11-30 the drawn table and
+// its lamp, lit amber).
 // The window is the job application's (apply.css); styles/book.css has only what the booking adds.
-import LineArt from './LineArt.astro';
+import CloakTag from './CloakTag.astro';
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
 import { bookingTypes, bookingFine, events, media } from '../data/content';
@@ -143,9 +144,9 @@ const script = {
           <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/privacy/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
         </fieldset>
 
-        <!-- sent: the table with its lamp, lit -->
+        <!-- sent: the club's cloakroom tag (HotlandFinal: the brandbook's «Номерок», as the thanks page has it) -->
         <div class="apl-step apl-end" data-s="done" role="status" hidden>
-          <div class="bk-done-table" aria-hidden="true"><LineArt name="lamp" class="bk-lamp-done" /></div>
+          <div class="bk-done-tag" aria-hidden="true"><CloakTag id="bk-tg" /></div>
           <p class="apl-h" tabindex="-1">{L.doneH}</p>
           <p class="apl-lead" set:html={keepShort(L.doneText, lang)} />
           <div class="btns">

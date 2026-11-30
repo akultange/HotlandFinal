@@ -379,7 +379,8 @@ html[data-hero="v3"] .hx-switch [data-hero-set="v3"] { background: var(--shirt);
 .hv4 .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
 .hv4 .hv-copy { opacity: var(--ca); pointer-events: auto; }
 .hv4 .hv-lead { color: var(--fg); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; line-height: 1.6; text-shadow: none; }
-.hv4 > .vid-toggle { right: var(--inl); bottom: var(--hv-pb); opacity: var(--o); }
+.hv4 > .vid-toggle { right: var(--inl); bottom: var(--hv-pb); opacity: var(--o); visibility: hidden; }
+.hv4.opened > .vid-toggle { visibility: visible; }
 @media (max-width: 899px) and (orientation: portrait) {
   /* an upright phone: the logo as big as LAND, the longer side, fits between the break and the screen's edge
      (8.6 capitals), in the middle of the room above the words */

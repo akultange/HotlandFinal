@@ -192,10 +192,13 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 }
 .mem-note { display: grid; grid-template-columns: clamp(132px, 14vw, 210px) minmax(0, 1fr); align-items: center; gap: clamp(20px, 2.6vw, 44px); min-width: 0; }
 .mem-art { width: 100%; }
+/* (HotlandFinal: the brandbook's card and brooch, small square prints with a hairline of steel) */
+.mem-ph { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #0b0b0c; outline: 1px solid rgb(214 220 224 / .18); outline-offset: -1px; box-shadow: 0 20px 34px -20px rgb(0 0 0 / .9); }
+.mem-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mem-cap { display: grid; justify-items: start; gap: 8px; min-width: 0; }
 /* what it is, quietly, in the text face; then what to know, larger */
 .mem-k { font: 400 15px/1.4 var(--f-text); color: var(--ash); }
-.mem-v { font: 500 var(--item)/1.15 var(--f-text); letter-spacing: -.012em; color: var(--fg); text-wrap: balance; }
+.mem-v { font: 400 var(--item)/1.2 var(--f-text); letter-spacing: .01em; color: var(--fg); text-wrap: balance; }
 .mem-cap .lnk { margin-top: 12px; }
 @media (max-width: 899px) {
   .mem-notes { grid-template-columns: minmax(0, 1fr); }

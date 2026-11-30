@@ -26,28 +26,32 @@ The brandbook shows objects: a cloakroom tag, a stamp, an envelope sealed with w
 brooch, a lighter, two cocktails, an apron's metal plate, a concrete table. On the site each one does the job it does
 in the club:
 
-| In the brandbook | On the site |
-|---|---|
-| The entrance with the rupture in the floor | The 18+ door (a scene in three dimensions), and the first screen |
-| The reception: marble, iron lattice, the lily on the desk | About the club: arriving |
-| Logo with glow, on dark and on light | Header, door, first screen, footer card, link previews |
-| Logo without glow | Small sizes, the header once the page has moved |
-| Logo for engraving | Stamped and embossed marks: confirmations, print |
-| Graphic element I: the rupture | Reveals, dividers, the active link, page changes, the door |
-| Graphic element II: the lily | Favicon, list marks, the seal, the secret at the foot of the page |
-| Steel gradient | The wordmark, large figures (dates, prices, card numbers), hairlines |
-| Bordeaux, red | Velvet surfaces; the one colour of action |
-| Concrete texture | The ground of every page, dark; light concrete for the rare light section |
-| Tenor, in capitals for headings, as it is for text | Every word on the site |
-| Cloakroom tag (number 105) | A sent booking comes back as a tag with its own number |
-| Stamp | A confirmation is stamped: HOTLAND, in a frame |
-| Envelope with a wax seal | A request sent is sealed with the lily |
-| Business card | The contacts, and the club's card in the footer |
-| Badge and brooch | Membership: the brooch is the member's sign; the badge is the staff's |
-| Apron with a metal plate | Careers: working at HOTLAND |
-| Cocktails: the lily in the ice, the name on the foam | The bar's page |
-| Concrete table with the lily inlaid | Your table: booking |
-| Lighter | The cigar evening, the bar's last line |
+| In the brandbook | On the site | Where (built) |
+|---|---|---|
+| The cover: the logo on concrete, the lily small at its foot | The home page's first screen: the wall with the steel logo; as the page moves on, the needle runs the wall's height, the wall breaks and its halves part onto the film | Hero.astro (take v4), hero.css |
+| The entrance with the rupture in the floor | The 18+ door (three dimensions), and About's entrance print | AgeGate.astro, src/door3d; about.astro |
+| The reception: marble, iron lattice, the lily on the desk | About: where the door is | about.astro (.ab-door) |
+| Logo with glow, on dark and on light | Header, the first screen, the cards, the footer's card | Logo.astro (tone "steel", tools/logo/steel.py) |
+| Logo without glow | Small sizes (`sign="none"`) | Logo.astro |
+| Graphic element I: the rupture | The first screen's opening, the needle's seams (the current link, the dock, a print under the pointer) | global.css (--seam-glow), hero.css |
+| Graphic element II: the lily | Favicon, list marks, the cover's corner, the cloakroom tag | public/favicon.svg, global.css (.lily-list), brand.ts (LILY_MARK) |
+| Steel gradient | The logo, the door's name, large figures (dates, times, prices, numbers) | global.css (--steel-grad, the figures' rule), Base.astro (#g-steel) |
+| Bordeaux, red | Velvet: membership, the footer's card, the tag; red: the one colour of action | global.css (--velvet, .cloth), vip.css, footers.css |
+| Concrete texture | The ground of every page | global.css (body::before) |
+| Tenor, in capitals for headings, as written for text | Every word on the site, measured so the big names always fit | fonts.css, tenor.ts |
+| Cloakroom tag (number 105) | A sent booking: the tag, drawn in steel, with the guest's own number, swinging on its rod over velvet | CloakTag.astro, booking/thanks.astro, Book.astro |
+| Stamp | "Принята", stamped in red on the thanks page; house rule II (no cameras) | booking/thanks.astro, HouseObjects.astro |
+| Envelope with a wax seal | House rule I: the phone sealed till the end of the night | HouseObjects.astro |
+| Business card | The footer's card, lying askew on velvet; membership: the club's card, beside the way to ask for one | FooterCard.astro, footers.css, membership/index.astro |
+| Badge | House rule III (your own manager); careers, beside the application | HouseObjects.astro, careers.astro |
+| Brooch | Membership: the member's sign, beside the dress code | membership/index.astro |
+| Apron with a metal plate | Careers (still to place: the badge stands there now) | |
+| Cocktails: the lily in the ice, the name on the foam | The bar's page, beside the bar list | menu.astro |
+| Concrete table with the lily inlaid | The kitchen's list | menu.astro |
+| Lighter | The entry and the show's list | menu.astro |
+
+The torn newspaper frames (the client's call of 2026-11-22) came before the brandbook; they are kept, switched off:
+`<html class="torn">`, or `?torn` in the address (styles/cut.css).
 
 ## Type
 

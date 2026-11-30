@@ -443,6 +443,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       css.setProperty('--ea', (smooth(0.1, 0.18, p)).toFixed(4));
       css.setProperty('--ca', (1 - smooth(0.02, 0.13, p) + smooth(0.84, 0.97, p)).toFixed(4));
       root.classList.toggle('cover-on', r.bottom > 0 && o < 0.55);
+      el.classList.toggle('opened', o > 0.3);
       const was = opened;
       opened = p > 0.04;
       if (opened !== was) run();

@@ -4,14 +4,17 @@
 // a member carries in, each a line of words with its drawing beside it, small, straight on the metal like an engraving
 // (LineArt.astro): the card, with the way to ask for one, and the cuff and watch, with the dress code. (Until
 // 2026-11-22 the two drawings hung large, each in a plate of its own, and read as pictures still to come.) Then the
-// club's rooms, a plain list beside a photograph of the hall (Zones.astro), and the parties. Styles: styles/vip.css
+// club's rooms, a plain list beside a photograph of the hall (Zones.astro), and the parties.
+// (HotlandFinal, 2026-11-30: the plate is the brandbook's bordeaux velvet, and the two things a member carries in are
+// the brandbook's own: the club's black card, and the steel lily brooch with its red band for the dress code, each a
+// small square print in place of its drawing.) Styles: styles/vip.css
 // (the cards and this page's steel), styles/zones.css, styles/parties.css.
 import Base from '../../../layouts/Base.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import MemberCards from '../../../components/MemberCards.astro';
 import Zones from '../../../components/Zones.astro';
+import { photo } from '../../../data/images';
 import Parties from '../../../components/Parties.astro';
-import LineArt from '../../../components/LineArt.astro';
 import { type Lang, ui, tr, langPaths } from '../../../data/i18n';
 import { vip, visit, bookingTypes, tiers } from '../../../data/content';
 
@@ -23,6 +26,7 @@ const request = `/${lang}/booking/?type=card`;
 // the two notes' words, the site's own: what the booking form calls a card, and the dress code from the visit
 const card = bookingTypes.find((b) => b.id === 'card')!.label;
 const dress = visit.rows.find((r) => r.k.en === 'Dress code')!;
+const memSets = await Promise.all([photo('/media/brand-card.webp', '210px'), photo('/media/brand-brooch.webp', '210px')]);
 // the cards' names for the page's description, from content.ts ("Выдержка 12, 18 и 25")
 const names = tiers.map((p) => tr(p.name, lang));
 const ages = names.map((n) => n.replace(/^\D+/, ''));
@@ -48,7 +52,7 @@ const description = ru
       <MemberCards lang={lang} />
       <div class="mem-notes">
         <div class="mem-note">
-          <LineArt name="card" class="mem-art mem-art-card" />
+          <span class="mem-ph"><img class="ungraded" src="/media/brand-card.webp" {...memSets[0]} alt="" loading="lazy" decoding="async" style="object-position:46% 52%" /></span>
           <div class="mem-cap">
             <span class="mem-k">{tr(card, lang)}</span>
             <span class="mem-v">{t.priceOnRequest}</span>
@@ -56,7 +60,7 @@ const description = ru
           </div>
         </div>
         <div class="mem-note">
-          <LineArt name="cuff" class="mem-art mem-art-cuff" />
+          <span class="mem-ph"><img class="ungraded" src="/media/brand-brooch.webp" {...memSets[1]} alt="" loading="lazy" decoding="async" style="object-position:58% 46%" /></span>
           <div class="mem-cap">
             <span class="mem-k">{tr(dress.k, lang)}</span>
             <span class="mem-v">{tr(dress.v, lang)}</span>

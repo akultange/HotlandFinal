@@ -76,6 +76,11 @@ html.bk-lock { overflow: hidden; background: var(--lacquer); } /* (the window's 
 }
 .bk .bk-lamp-done { width: 100%; }
 @media (min-width: 900px) { .bk .bk-done-table { width: 260px; } }
+/* (HotlandFinal: the club's cloakroom tag in the table's place; it swings to rest as the step appears) */
+.bk .bk-done-tag { width: min(40vw, 150px); margin: 0 0 6px; transform-origin: 53% 5%; }
+@media (min-width: 900px) { .bk .bk-done-tag { width: 170px; } }
+@keyframes bk-tag-swing { 0% { rotate: 8deg; } 25% { rotate: -5deg; } 50% { rotate: 2.6deg; } 75% { rotate: -1deg; } 100% { rotate: 0deg; } }
+html.motion .bk .apl-end:not([hidden]) .bk-done-tag { animation: bk-tag-swing 2.6s cubic-bezier(.37, 0, .63, 1) .15s both; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 599px) {
