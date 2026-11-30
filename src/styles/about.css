@@ -191,3 +191,20 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   .ab-pouches { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.4)); }
   .ab-shot { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.5)); }
 }
+
+
+/* ---------- The door (HotlandFinal): the entrance and reception, the brandbook's own pictures ----------
+   The entrance large on the left, reception beside it, smaller and a little lower, as two prints laid on the wall;
+   each with its name in the label and one line. On a phone, one under the other. */
+.ab-door { padding-top: var(--head-gap); }
+.ab-door-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 56px); align-items: start; }
+.ab-door figure { margin: 0; }
+.ab-door-b { margin-top: clamp(60px, 12vw, 200px); }
+.ab-door-ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #0b0b0c; outline: 1px solid rgb(167 174 179 / .14); outline-offset: -1px; }
+.ab-door-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ab-door figcaption { display: grid; gap: 6px; margin-top: 16px; font: 400 15px/1.55 var(--f-text); color: var(--fg-2); }
+.ab-door-k { font: 400 12px/1 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg); }
+@media (max-width: 699px) {
+  .ab-door-in { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .ab-door-b { margin-top: 0; width: 82%; justify-self: end; }
+}

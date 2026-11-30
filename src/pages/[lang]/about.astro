@@ -93,7 +93,12 @@ const schema = {
   openingHours: `Mo-Su ${hours.replace('–', '-')}`,
 };
 import { show } from '../../data/variants';
+import { photo } from '../../data/images';
 import '../../styles/about.css';
+const doorSets = await Promise.all([
+  photo('/media/brand-entrance.webp', '(max-width: 699px) 92vw, 54vw'),
+  photo('/media/brand-reception.webp', '(max-width: 699px) 92vw, 38vw'),
+]);
 ---
 <Base
   lang={lang}
@@ -111,6 +116,22 @@ import '../../styles/about.css';
     <a class="btn btn-crimson" href={p('booking')}>{t.bookTable}</a>
     <a class="btn btn-line" href="#contacts">{ru ? 'Как нас найти' : 'Find us'}</a>
   </PageTitle>
+
+  <!-- THE DOOR (HotlandFinal, the brandbook's own pictures of the club's entrance and reception): where the door is,
+       as the page's lead promised; the entrance large, its red line of light down the door and across the floor, the
+       reception beside it a little lower, the lily on the desk -->
+  <section class="sec ab-door" aria-label={ru ? 'Вход и ресепшн' : 'The entrance and reception'}>
+    <div class="wrap ab-door-in">
+      <figure class="ab-door-a">
+        <div class="ab-door-ph"><img class="ungraded" src="/media/brand-entrance.webp" {...doorSets[0]} alt={ru ? 'Вход в HOTLAND: чёрный фасад с вывеской, красная линия света по двери и по полу' : 'The way into HOTLAND: a black front with the sign, a red line of light down the door and across the floor'} loading="lazy" decoding="async" /></div>
+        <figcaption><span class="ab-door-k">{ru ? 'Вход' : 'The entrance'}</span>{ru ? 'Красная линия света ведёт к двери.' : 'A red line of light leads to the door.'}</figcaption>
+      </figure>
+      <figure class="ab-door-b">
+        <div class="ab-door-ph"><img class="ungraded" src="/media/brand-reception.webp" {...doorSets[1]} alt={ru ? 'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа' : 'Reception: a marble desk with the lily, lattice screens, a lamp'} loading="lazy" decoding="async" /></div>
+        <figcaption><span class="ab-door-k">{ru ? 'Ресепшн' : 'Reception'}</span>{ru ? 'Лилия на стойке: знак клуба.' : 'The lily on the desk: the club’s sign.'}</figcaption>
+      </figure>
+    </div>
+  </section>
 
   <!-- THE CLUB: the heading row, then the main room photographed and the club's rooms beside it -->
   <section class="sec ab-club" id="club" aria-labelledby="club-h">
