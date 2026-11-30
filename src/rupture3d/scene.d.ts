@@ -4,7 +4,7 @@ export function start(
   canvas: HTMLCanvasElement,
   opts: { artists: { src: string }[]; lit?: string; small?: boolean; still?: boolean },
 ): Promise<{
-  set(s: { pos?: number; intro?: number; enter?: number; leave?: number; clear?: number }): void;
+  set(s: { pos?: number; intro?: number; enter?: number; leave?: number; clear?: number; direct?: boolean }): void;
   run(on: boolean): void;
   resize(): void;
   render(now?: number): void;

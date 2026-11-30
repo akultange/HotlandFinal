@@ -354,8 +354,8 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
    the script: a third of a screen, 160 to 320px), so the light on the concrete falls off toward a room as it does
    toward a doorway; and as the rooms take the screen the whole wall goes down to that black (--down), the house
    lights dimmed for the show, coming up as they leave. The black is the rooms' own (the 3D rooms' ground), so a
-   room's edge is black on black. A room of cloth (data-room="cloth": the membership velvet) darkens the wall round
-   it but never dims the house. Each room, in its own stylesheet, paints no ground of its own under html.house-on. */
+   room's edge is black on black. Each room, in its own stylesheet, paints no ground of its own under html.house-on.
+   (The club's velvet is no room: its band keeps its own straight edges, vip.css.) */
 :root { --room-black: #0e0d0d; }
 .house { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
 .house::before { content: ''; position: absolute; inset: 0; background: var(--room-black); opacity: var(--down, 0); }

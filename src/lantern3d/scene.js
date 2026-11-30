@@ -7,8 +7,9 @@
 // transparencies lit from behind, the film's black base lets a deep red through, the sprocket holes are punched
 // clean through and the light pours out of them and out of the loop's open top as rays into the haze.
 // The loop hangs a little tilted in the dark. As the page scrolls it turns, and the camera rises round it, so it is
-// seen first nearly level, then from above, into the light; a fast scroll sets the film rippling. The pointer tilts
-// the view a little (the loop's near side moves more than its far side) and lifts the frame under it.
+// seen first nearly level, then from above, into the light; a fast scroll sets the film rippling. The pointer moves
+// nothing (2026-12-01, the client: "remove the hover effect on the gallery section"; until then it tilted the view and
+// lifted the frame under it, a line of light round it): it only finds the frame a click would open.
 // start(canvas, { photos, small, still }) -> a handle: set({ turn, p, vel, enter, leave, mx, my }), run(on),
 // resize(), render(), pick(x, y) -> the picture under the point (or -1), hover(i), dispose(). `turn` counts frames
 // (the loop has one frame per picture), `p` 0..1 as the section passes through the screen, `vel` the page's speed
@@ -106,7 +107,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   const RED = new THREE.Color('#ff3b30');
   const filmU = {
     uPics: { value: pics }, uEdge: { value: edge }, uN: { value: N }, uLamp: { value: 0 }, uTime: { value: 0 }, uFlut: { value: 0 },
-    uHover: { value: -1 }, uLift: { value: 0 }, uKey: { value: new THREE.Vector3(-0.5, 0.75, 0.45).normalize() }, uRed: { value: RED },
+    uKey: { value: new THREE.Vector3(-0.5, 0.75, 0.45).normalize() }, uRed: { value: RED },
     uAxis: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3(0, 1, 0) }, uFog: { value: GROUND }, uFogD: { value: 0.045 },
   };
   const filmMat = new THREE.ShaderMaterial({
@@ -130,7 +131,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     fragmentShader: /* glsl */`
       precision highp sampler2DArray;
       uniform sampler2DArray uPics; uniform sampler2D uEdge;
-      uniform float uN, uLamp, uTime, uHover, uLift, uFogD;
+      uniform float uN, uLamp, uTime, uFogD;
       uniform vec3 uKey, uRed, uAxis, uUp, uFog;
       varying vec2 vUv; varying vec3 vN; varying vec3 vW;
       float rbox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
@@ -156,8 +157,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
         vec3 toAxis = uAxis + uUp * dot(vW - uAxis, uUp) - vW;
         float near = 1.0 / (1.0 + 0.04 * dot(toAxis, toAxis));
         float lamp = uLamp * near * (outside ? 1.0 : 0.5);
-        float hov = (1.0 - step(0.5, abs(layer - uHover))) * uLift;
-        vec3 through = tex * lamp * mix(0.3, 1.15, pow(facing, 0.6)) * (1.0 + 0.2 * hov);
+        vec3 through = tex * lamp * mix(0.3, 1.15, pow(facing, 0.6));
         // the base: black, a deep red where the light comes through it
         vec3 base = vec3(0.005, 0.004, 0.004) + uRed * 0.01 * lamp * pow(facing, 0.5);
         vec3 col = mix(base, through, pic);
@@ -174,10 +174,6 @@ export async function start(canvas, { photos, small = false, still = false, onHo
         float spec = (pow(nh, 60.0) * 0.55 + pow(nh, 8.0) * 0.05) * (outside ? 1.0 : 0.2);
         float rim = pow(1.0 - facing, 4.0);
         col += vec3(1.0, 0.96, 0.92) * spec * (1.0 - 0.75 * pic) + uRed * rim * 0.05 * uLamp;
-        // the hovered frame: a line of the needle's light round it
-        float fr = step(0.0, iu.x + 0.03) * step(iu.x, 1.03) * step(0.0, iu.y + 0.022) * step(iu.y, 1.022) * (1.0 - pic);
-        // (kept under the rays' threshold, so the light pass doesn't draw it out across the room)
-        col += uRed * 0.6 * fr * hov;
         // the haze takes what is further away
         float d = length(cameraPosition - vW);
         col = mix(col, uFog, 1.0 - exp(-uFogD * uFogD * d * d));
@@ -360,8 +356,8 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   const ndc = new THREE.Vector2();
   function frame() {
     const s = W / H < 0.9 ? SHOTS.tall : SHOTS.wide;
-    const el = mix(s.el[0], s.el[1], smooth(0, 1, shown.p)) + shown.my * 0.06;
-    const az = shown.mx * 0.1;   // (square on to the frame in front: only the pointer takes the camera round)
+    const el = mix(s.el[0], s.el[1], smooth(0, 1, shown.p));
+    const az = 0;   // (square on to the frame in front: the pointer no longer takes the camera round)
     camera.position.set(Math.sin(az) * Math.cos(el) * s.d, Math.sin(el) * s.d, Math.cos(az) * Math.cos(el) * s.d);
     look.set(0, 0, 0);
     camera.lookAt(look);
@@ -382,7 +378,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   // ---------- state ----------
   const st = { turn: 0, p: 0, vel: 0, enter: 0, leave: 0, mx: 0, my: 0 };
   const shown = { turn: 0, p: 0, vel: 0, mx: 0, my: 0 };
-  let hoverI = -1, lift = 0, running = false, raf = 0, lastT = 0, struck = false, flick = 0, movedAt = -1e9;
+  let hoverI = -1, running = false, raf = 0, lastT = 0, struck = false, flick = 0, movedAt = -1e9;
   let pointer = null;   // where the pointer is over the canvas (CSS px), or null
   const t0 = performance.now();
 
@@ -411,8 +407,6 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     filmU.uLamp.value = on * 1.35;
     filmU.uTime.value = t;
     filmU.uFlut.value = still ? 0 : Math.min(1.3, shown.vel * 0.55);
-    lift += ((hoverI >= 0 ? 1 : 0) - lift) * (1 - Math.exp(-dt * 8));
-    filmU.uLift.value = lift;
     rays.uniforms.uPower.value = on;
     filmPass.uniforms.uTime.value = t;
     filmPass.uniforms.uShift.value = still ? 0 : Math.min(0.02, shown.vel * 0.006);
@@ -424,7 +418,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     // the frame under the pointer, now that the loop and the camera have moved (they go on moving under a still
     // pointer after the page stops)
     const i = pointer ? pickAt(pointer.x, pointer.y) : -1;
-    if (i !== hoverI) { hoverI = i; filmU.uHover.value = i; onHover(i); }
+    if (i !== hoverI) { hoverI = i; onHover(i); }
   }
 
   function render(now = performance.now()) { update(now); if (Q.has('nopost')) renderer.render(scene, camera); else composer.render(); }
@@ -473,8 +467,8 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     render,
     /** The picture whose frame is under the point (CSS px in the canvas), or -1. */
     pick: pickAt,
-    /** Where the pointer is over the canvas (CSS px), or null when it leaves: the frame under it comes up, a line of
-     *  light round it, and onHover(i) says which (-1: none). */
+    /** Where the pointer is over the canvas (CSS px), or null when it leaves: onHover(i) says which frame is under it
+     *  (-1: none), for the cursor; nothing in the room answers it. */
     point(x, y) { pointer = x == null ? null : { x, y }; },
     dispose() {
       this.run(false);

@@ -2,7 +2,7 @@
    The page's dark rooms never meet the concrete in a line (2026-12-01, Gio, of a room's foot fading into the wall:
    "we hate this kind of going from section to section, do something else"). Each room says it is one (data-room:
    the hero's film, the gallery's lantern, the artists' column, the dressing room, the gallery page's walk, the
-   membership page's velvet, the footer's night). Behind the page, over the wall, this lays:
+   footer's night). Behind the page, over the wall, this lays:
      its dark    where the room stands, reaching out over the wall above and below it and dying away there, so the
                  light on the concrete falls off toward a room as light does toward a doorway (--sp: how far)
      the house   the whole wall going down to the rooms' black as they take the screen, as the house lights go down
@@ -25,8 +25,6 @@ if (house && rooms.length) {
   });
   const top: number[] = [];
   const end: number[] = [];
-  // (a room of cloth darkens the wall round it but never dims the house)
-  const cloth = rooms.map((r) => r.dataset.room === 'cloth');
   let vh = 1;
   let sp = 0;
   let queued = false;
@@ -38,7 +36,7 @@ if (house && rooms.length) {
     for (let i = 0; i < rooms.length; i++) {
       if (!(end[i] > top[i])) continue;
       shades[i].style.transform = `translate3d(0, ${(top[i] - y - sp).toFixed(1)}px, 0)`;
-      if (!cloth[i]) cover += Math.max(0, Math.min(end[i], y + vh) - Math.max(top[i], y)) / vh;
+      cover += Math.max(0, Math.min(end[i], y + vh) - Math.max(top[i], y)) / vh;
     }
     // down from a tenth of the screen in rooms to a little over half: by the time a room's edge is near the middle
     // of the screen, the wall round it is the room's own black

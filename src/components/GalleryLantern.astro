@@ -5,8 +5,9 @@
 // up as a loop round the club's needle of light, the gallery's eighteen pictures in its frames, lit from inside like
 // transparencies, the light coming out through the sprocket holes and over the loop's rim as rays in the haze
 // (scene.js says how). The section is a room you look into, edge to edge, the heading row over its dark top. As the
-// page scrolls the loop turns and the camera rises round it; a fast scroll sets the film rippling; the pointer tilts
-// the view and lifts the frame under it, and a click on a frame opens the gallery.
+// page scrolls the loop turns and the camera rises round it; a fast scroll sets the film rippling; a click on a frame
+// opens the gallery. Nothing answers the pointer's passing (2026-12-01, the client: "remove the hover effect on the
+// gallery section"): only the cursor says a frame can be opened.
 // Where there is no graphics card to draw it (or the 3D fails), the same room holds the film in its steel gate
 // (GalleryFilmStrip.astro, take two), so nothing on the page moves either way.
 import { type Lang } from '../data/i18n';
@@ -92,8 +93,8 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(sec);
     new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); } }, { rootMargin: '10% 0px' }).observe(sec);
 
-    /* ---------- the pointer: the view tilts a little after it; the frame under it comes up (the scene keeps finding
-       which as the loop turns on under it); a click on a frame opens the gallery ---------- */
+    /* ---------- the pointer: the scene keeps finding the frame under it as the loop turns on, for the cursor only (no
+       tilt, no frame coming up: the client took the hover away); a click on a frame opens the gallery ---------- */
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
     const at = (e: PointerEvent | MouseEvent) => {
       const r = canvas.getBoundingClientRect();
@@ -101,11 +102,10 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     };
     sec.addEventListener('pointermove', (e) => {
       if (!ctl || !fine.matches) return;
-      const { x, y, w, h } = at(e);
-      ctl.set({ mx: clamp((x / w) * 2 - 1, -1, 1), my: clamp((y / h) * 2 - 1, -1, 1) });
+      const { x, y } = at(e);
       ctl.point(x, y);
     });
-    sec.addEventListener('pointerleave', () => { ctl?.set({ mx: 0, my: 0 }); ctl?.point(null); });
+    sec.addEventListener('pointerleave', () => { ctl?.point(null); });
     canvas.addEventListener('click', (e) => {
       if (!ctl) return;
       const { x, y } = at(e);

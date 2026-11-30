@@ -18,15 +18,20 @@ import { type Lang, ui, tr } from '../data/i18n';
 import { keepShort } from '../data/format';
 import { tiers, vip } from '../data/content';
 import { logoDark } from '../data/art';
+import { LILY_MARK } from '../data/brand';
 import Logo from './Logo.astro';
 import '../styles/vip.css';
 const { lang } = Astro.props as { lang: Lang };
 const finish = ['silver', 'black', 'bordeaux'];
 const hasHead = Astro.slots.has('head');
+// The club's lily over the whole face of each card in clear varnish (spot UV): a tile of two lilies, the second half
+// a step over and down, used as the varnish's mask (vip.css, .vcard-uv). Unseen until light passes over it.
+const uvTile = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 48'><g fill='#fff'><path transform='translate(4 2) scale(.145)' d='${LILY_MARK}'/><path transform='translate(19 26) scale(.145)' d='${LILY_MARK}'/></g></svg>`;
+const uv = `url("data:image/svg+xml,${encodeURIComponent(uvTile)}")`;
 /** The tiers' names: under the section's own heading when it has one, else straight under the page's title. */
 const Title = hasHead ? 'h3' : 'h2';
 ---
-<div class="vfield" data-room="cloth">
+<div class="vfield" style={`--uv: ${uv}`}>
   {/* (the gradients of the logo for light ground, for the steel card: Logo.astro) */}
   <svg class="svg-defs" aria-hidden="true" focusable="false"><defs set:html={logoDark.defs} /></svg>
   {hasHead && <slot name="head" />}
@@ -35,8 +40,10 @@ const Title = hasHead ? 'h3' : 'h2';
       <article class:list={['vtier', `vtier-${finish[i % finish.length]}`]}>
         <div class="vcard" aria-hidden="true">
           <div class="vcard-in">
+            <span class="vcard-uv"></span>
             <Logo class="vcard-logo" tone={finish[i % finish.length] === 'silver' ? 'dark' : 'steel'} />
             <span class="vcard-foot"><span class="vcard-tier">{tr(p.name, lang)}</span><span class="vcard-no">№&nbsp;0001</span></span>
+            <span class="vcard-sheen"></span>
             <span class="vcard-glint"></span>
             <span class="vcard-glare"></span>
           </div>
@@ -137,6 +144,32 @@ const Title = hasHead ? 'h3' : 'h2';
     });
   }
 
+  /** The room's light over the metal as the page moves: each card lies tipped back a little while it is low on the
+   *  screen and comes square as it rises to the middle (--sx), and a soft band of light crosses its face, finding the
+   *  lilies in its varnish as it goes (--sheen, 0% to 100%: vip.css). One write per card a frame, only while the page
+   *  moves and the cards are near the screen. */
+  function light(cards: HTMLElement[]) {
+    const faces = cards.map((c) => c.querySelector<HTMLElement>('.vcard-in'));
+    let queued = 0;
+    const draw = () => {
+      queued = 0;
+      const vh = innerHeight || 1;
+      cards.forEach((card, i) => {
+        const face = faces[i];
+        if (!face) return;
+        const r = card.getBoundingClientRect();
+        if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
+        const k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
+        face.style.setProperty('--sx', `${(k * 8).toFixed(2)}deg`);
+        face.style.setProperty('--sheen', `${((1 - k) * 50).toFixed(1)}%`);
+      });
+    };
+    const ask = () => { if (!queued) queued = requestAnimationFrame(draw); };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    draw();
+  }
+
   /** The entrance, once, as the field arrives. Desktop: the cards are dealt out of one fanned stack on the
    *  middle card. Phones: they rise into the row. Then the words follow and a band of light crosses the metal.
    *  Until this runs, CSS keeps the cards out of sight (html.motion, vip.css); `.vf-ready` hands them over.
@@ -201,6 +234,7 @@ const Title = hasHead ? 'h3' : 'h2';
       };
       meter(field, deck, tiers, shine);
       if (still) return;
+      light(cards);
       if (mouse) tilt(cards);
       if (root.classList.contains('motion')) entrance(deck, cards, pick('.vtier-body'), glints);
     } catch (err) {

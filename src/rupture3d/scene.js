@@ -410,7 +410,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   }
 
   // ---------- state ----------
-  const st = { pos: 0, intro: 0, enter: 0, leave: 0, clear: 0 };
+  const st = { pos: 0, intro: 0, enter: 0, leave: 0, clear: 0, direct: false };
   const shown = { pos: 0 };
   let running = false, raf = 0, lastT = 0, struck = false, flick = 0, opened = 1;
   const t0 = performance.now();
@@ -420,7 +420,8 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     const dt = Math.min(0.1, (now - (lastT || now)) / 1000);
     lastT = now;
     const t = (now - t0) / 1000;
-    const k = still ? 1 : 1 - Math.exp(-dt * 6);
+    // (a slider drives it with its own eased values, `direct`: shown as given; the page's scroll was eased here)
+    const k = still || st.direct ? 1 : 1 - Math.exp(-dt * 6);
     shown.pos += (st.pos - shown.pos) * k;
     if (Math.abs(st.pos - shown.pos) < 1e-4) shown.pos = st.pos;
     const p = still ? Math.round(shown.pos) : shown.pos;
@@ -495,7 +496,11 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
       return nb < na ? b : a;
     });
   };
+  // (every portrait fetched in turn once the room is up, so a jump across the troupe never opens on a dark face)
+  artists.forEach((_, i) => setTimeout(() => want(i), 1200 + i * 250));
   return {
+    /** Drive it: pos (artists, fractional between two), intro, enter, leave (0..1), clear (share of the width the words
+     *  take); `direct: true` shows pos as given, unsmoothed (the slider eases it itself). */
     set(s) { Object.assign(st, s); },
     run(on) {
       running = on;

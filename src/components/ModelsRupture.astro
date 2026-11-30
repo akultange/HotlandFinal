@@ -4,7 +4,14 @@
 // five: "still hate the artist section; we liked the concrete 3D model… do something else using that 3D column". So
 // take three's column is back, in its room, and nothing is pasted on it: a crack of the needle's red runs down it,
 // it splits, its halves part and her portrait stands in its heart, big; between two artists it closes, turns half
-// round and opens again on the next. The section holds still while the page scrolls through it.
+// round and opens again on the next.
+// A slider, one screen tall (2026-12-01, the client: "I love everything, however that needs to be a slider: big
+// buttons, on mobile horizontal scroll plus buttons; the user doesn't need to scroll through everyone to get to the
+// next section"): the page scrolls straight past it. The room comes up as the section arrives (the lamp struck, the
+// camera walking in); the artists change by the two big buttons, by a name in the cast, by the arrow keys, or by
+// sliding the room sideways (a finger, a trackpad, a mouse held down), the column turning under the hand and coming
+// to rest on whoever is nearest. A step to the next is one close, turn and open; a jump across the troupe closes,
+// turns, and opens on her.
 // The words stay on the left: her name, two lines, «Познакомиться» (her story), the troupe as a cast list. A click
 // on her portrait opens her story too. Without a graphics card, her portrait flat in the same place.
 import { type Lang } from '../data/i18n';
@@ -24,9 +31,9 @@ const first = data[0];
 const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2);
 const meet = ru ? 'Познакомиться' : 'Meet her';
 ---
-<section class="sec mco" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}`}>
+<section class="sec mco mco-slider" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}`}>
   <div class="mco-track" data-track>
-    <div class="mco-stage" data-stage>
+    <div class="mco-stage" data-stage data-lenis-prevent-horizontal>
       <canvas class="mco-canvas" data-canvas aria-hidden="true"></canvas>
       <!-- without the 3D: her portrait flat, where her niche would be, the next one beside it -->
       <div class="mco-flat" data-flat aria-hidden="true">
@@ -56,6 +63,15 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
             ))}
           </p>
         </div>
+        <!-- the two big buttons: the one before, the one after (round the troupe, the last leads to the first) -->
+        <div class="mco-arrows">
+          <button type="button" class="btn btn-line mco-arrow" data-prev aria-label={ru ? 'Предыдущая артистка' : 'Previous artist'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>
+          </button>
+          <button type="button" class="btn btn-line mco-arrow" data-next aria-label={ru ? 'Следующая артистка' : 'Next artist'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -69,7 +85,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
   type A = { name: string; lines: [string, string]; src: string };
   type Box = { left: number; top: number; width: number; height: number };
   type Ctl = {
-    set: (s: { pos?: number; intro?: number; enter?: number; leave?: number; clear?: number }) => void;
+    set: (s: { pos?: number; intro?: number; enter?: number; leave?: number; clear?: number; direct?: boolean }) => void;
     run: (on: boolean) => void;
     resize: () => void;
     pick: (x: number, y: number) => number;
@@ -95,52 +111,149 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-    /* ---------- the scroll: how far through the section the page is, and so where the camera is in the file ---------- */
-    // The section's own stretch first (INTRO screens; styles/colonnade.css gives the track the same): the lamp is
-    // struck, the camera comes in and the column opens on the first artist. Then each artist has her stretch: the
-    // column stands open on her for the first part of it (from WALK[1] of the one before); in the rest (WALK[0] to
-    // WALK[1]) it closes, turns half round and opens on the next.
-    const INTRO = 0.6;
-    const WALK = [0.34, 0.88];
-    const posAt = (p: number) => {
-      const r = p * (N - 1);
-      const k = Math.floor(r);
-      return Math.min(N - 1, k + smooth(WALK[0], WALK[1], r - k));
-    };
-    /** The scroll position where artist i stands in the middle of her stretch. */
-    const scrollFor = (i: number) => {
-      const top = track.getBoundingClientRect().top + scrollY;
-      const intro = INTRO * innerHeight;
-      const len = Math.max(1, track.offsetHeight - innerHeight - intro);
-      const r = i === 0 ? 0 : i === N - 1 ? N - 1 : i + (WALK[0] - (1 - WALK[1])) / 2;
-      return top + intro + (r / (N - 1)) * len;
-    };
+    /* ---------- the room, as the section comes and goes ---------- */
+    // The lamp is struck and the camera walks in as the section arrives (its top from the screen's foot to the
+    // screen's top); the light goes down as it leaves. The page never stops here: the section is one screen.
     let ctl: Ctl | null = null;
     let active = -1;
-    let pos = 0;
+    let pos = 0;      // where the column is: an artist's number, between two while it turns from one to the next
+    let cur = 0;      // the artist it is going to, or standing on
+    let into = 0;
+    let dragging = false;
     function measure() {
       const r = track.getBoundingClientRect();
       const vh = innerHeight;
-      const intro = INTRO * vh;
-      const len = Math.max(1, r.height - vh - intro);
-      const p = clamp((-r.top - intro) / len);
-      const enter = clamp((vh - r.top) / vh);
-      const leave = clamp((vh - r.bottom) / vh);
-      pos = posAt(p);
-      if (still) pos = Math.round(pos);
-      const into = clamp(-r.top / intro);
-      ctl?.set({ pos, intro: into, enter, leave });
-      // her words come in as the column opens on her, and go while it closes and turns to the next (with the 3D; without
-      // it they're there from the start, and change in place)
+      into = clamp((vh - r.top) / vh);
+      ctl?.set({ intro: into, enter: into, leave: clamp((vh - r.bottom) / vh) });
+      paint();
+    }
+    const wrapI = (i: number) => ((i % N) + N) % N;
+    /** Her words come in as the column opens on her and go while it closes and turns (with the 3D; without it they're
+     *  there from the start, and change in place); the flat portraits (no 3D) follow her. */
+    function paint() {
       const away = Math.sin(Math.PI * (pos - Math.floor(pos)));
       her.style.opacity = ctl && !still ? String(smooth(0.45, 0.95, into) * (1 - smooth(0.08, 0.5, away))) : '';
-      // the flat portraits (no 3D): hers, and the next one beside it
-      const cur = Math.round(pos);
-      flats.forEach((f, i) => { f.classList.toggle('on', i === cur); f.classList.toggle('next', i === cur + 1); });
-      show(cur);
+      const k = wrapI(Math.round(pos));
+      flats.forEach((f, i) => { f.classList.toggle('on', i === k); f.classList.toggle('next', N > 1 && i === wrapI(k + 1)); });
+      show(k);
+      if (dragging) mark(k);
     }
+    const setPos = (p: number) => { pos = p; ctl?.set({ pos: p, direct: true }); paint(); };
 
-    /* ---------- her words on the left, her name lit in the cast ---------- */
+    /* ---------- the slider: the two buttons, the cast, the arrow keys and the hand all come here ---------- */
+    const STEP = 1.6;   // seconds for one close, turn and open: the lamp's heavy pace, never a flick
+    const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeIn = (t: number) => t * t * t;
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+    let anim = 0;
+    const stop = () => { cancelAnimationFrame(anim); anim = 0; };
+    function tween(to: number, dur: number, ease: (t: number) => number, then?: () => void) {
+      stop();
+      const from = pos;
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const t = clamp((now - t0) / (dur * 1000));
+        setPos(from + (to - from) * ease(t));
+        if (t < 1) anim = requestAnimationFrame(tick);
+        else { anim = 0; then?.(); }
+      };
+      anim = requestAnimationFrame(tick);
+    }
+    /** To artist i. The next or the one before: one close, turn and open. Further: the column closes and turns, and
+     *  while it is shut and side-on (where it looks the same whoever is inside) it is set to the turn before her, then
+     *  opens on her. `dir` says which way to turn (the buttons go round the troupe: after the last, the first). */
+    function goTo(i: number, dir = 0) {
+      const t = wrapI(i);
+      cur = t;
+      mark(t);
+      if (!ctl || still) { stop(); setPos(t); return; }
+      const d = t - pos;
+      if (Math.abs(d) < 1e-3) { stop(); setPos(t); return; }
+      const way = dir || Math.sign(d);
+      if (Math.sign(d) === way && Math.abs(d) <= 1.001) { tween(t, STEP * Math.max(0.5, Math.abs(d)), inOut); return; }
+      const mid = Math.round(pos) + 0.5 * way;
+      tween(mid, STEP * 0.5 * Math.max(0.5, Math.abs(mid - pos) / 0.5), easeIn, () => {
+        setPos(t - 0.5 * way);
+        tween(t, STEP * 0.55, easeOut);
+      });
+    }
+    sec.querySelector('[data-prev]')?.addEventListener('click', () => goTo(cur - 1, -1));
+    sec.querySelector('[data-next]')?.addEventListener('click', () => goTo(cur + 1, 1));
+    cast.forEach((c, i) => c.addEventListener('click', () => goTo(i)));
+    sec.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      if ((e.target as HTMLElement).closest('input, textarea, select')) return;
+      e.preventDefault();
+      goTo(cur + (e.key === 'ArrowRight' ? 1 : -1), e.key === 'ArrowRight' ? 1 : -1);
+    });
+
+    // the hand: the room slid sideways (a finger, a mouse held down) turns the column under it; let go, it comes to
+    // rest on whoever is nearest, or on the next one if it was thrown that way. Up and down stays the page's
+    // (touch-action, colonnade.css).
+    let hold: { x: number; y: number; p: number; id: number; t: number; side: boolean | null } | null = null;
+    let lastX = 0, lastT = 0, speed = 0, swallow = false;
+    const reach = () => stage.clientWidth * (stage.clientWidth < 700 ? 0.7 : 0.42);
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || (e.target as HTMLElement).closest('button, a')) return;
+      swallow = false;
+      hold = { x: e.clientX, y: e.clientY, p: pos, id: e.pointerId, t: performance.now(), side: null };
+      lastX = e.clientX; lastT = hold.t; speed = 0;
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!hold || e.pointerId !== hold.id) return;
+      const dx = e.clientX - hold.x, dy = e.clientY - hold.y;
+      if (hold.side === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        hold.side = Math.abs(dx) > Math.abs(dy);
+        if (!hold.side) { hold = null; return; }
+        stop();
+        hold.p = pos; hold.x = e.clientX;
+        dragging = true;
+        stage.classList.add('is-dragging');
+        try { stage.setPointerCapture(e.pointerId); } catch { /* (not ours to hold) */ }
+      }
+      const now = performance.now();
+      speed = (e.clientX - lastX) / Math.max(1, now - lastT);
+      lastX = e.clientX; lastT = now;
+      setPos(clamp(hold.p - (e.clientX - hold.x) / reach(), -0.4, N - 1 + 0.4));
+    });
+    const release = (e: PointerEvent) => {
+      if (!hold || e.pointerId !== hold.id) return;
+      const was = hold;
+      hold = null;
+      if (!dragging) return;
+      dragging = false;
+      swallow = true;
+      stage.classList.remove('is-dragging');
+      const moved = pos - was.p;
+      // a throw (fast at the end) or a slide past a sixth of the way goes on to the next; less springs back
+      const thrown = Math.abs(speed) > 0.45 ? -Math.sign(speed) : 0;
+      const base = Math.round(was.p);
+      const t = clamp(thrown || Math.abs(moved) > 0.17 ? base + (thrown || Math.sign(moved)) : base, 0, N - 1);
+      cur = t;
+      mark(t);
+      tween(t, STEP * Math.max(0.35, Math.min(1, Math.abs(t - pos))), easeOut);
+    };
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    // a trackpad's sideways swipe turns it the same way; when the swipe stops, it comes to rest
+    let wheelRest = 0;
+    stage.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stop();
+      setPos(clamp(pos + e.deltaX / reach(), -0.3, N - 1 + 0.3));
+      clearTimeout(wheelRest);
+      wheelRest = window.setTimeout(() => {
+        const t = clamp(Math.round(pos), 0, N - 1);
+        cur = t;
+        mark(t);
+        tween(t, STEP * Math.max(0.35, Math.abs(t - pos)), easeOut);
+      }, 160);
+    }, { passive: false });
+
+    /* ---------- her words on the left; her name lit in the cast ---------- */
     function show(i: number) {
       if (i === active) return;
       const first = active < 0;
@@ -151,12 +264,20 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
         linesEl.innerHTML = '';
         a.lines.forEach((l, k) => { const s = document.createElement('span'); s.textContent = l; linesEl.append(s, k ? '' : ' '); });
       };
-      // (with the 3D the words are out of sight by the time the camera is half way, where this happens)
+      // (with the 3D the words are out of sight by the time the column is half way round, where this happens)
       if (first || still || ctl) swap();
       else {
         sec.classList.add('swap');
         setTimeout(() => { swap(); sec.classList.remove('swap'); }, 200);
       }
+      if (first) mark(i);
+      [i, wrapI(i + 1)].forEach((k) => { const img = flats[k]?.querySelector('img'); if (img && !img.getAttribute('src')) img.src = img.dataset.src || ''; });
+    }
+    let marked = -1;
+    function mark(i: number) {
+      if (i === marked) return;
+      const first = marked < 0;
+      marked = i;
       cast.forEach((c, k) => { c.classList.toggle('on', k === i); if (k === i) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
       // (on a phone the cast is one line that scrolls sideways: her name is brought into view)
       const row = cast[i]?.closest<HTMLElement>('.mco-cast');
@@ -164,16 +285,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
         const c = cast[i].getBoundingClientRect(), r = row.getBoundingClientRect();
         row.scrollTo({ left: row.scrollLeft + c.left - r.left - (r.width - c.width) / 2, behavior: first || still ? 'auto' : 'smooth' });
       }
-      [i, i + 1].forEach((k) => { const img = flats[k]?.querySelector('img'); if (img && !img.getAttribute('src')) img.src = img.dataset.src || ''; });
     }
-    const go = (i: number, instant = false) => {
-      const y = scrollFor(i);
-      const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis;
-      const far = Math.abs(i - pos);
-      if (lenis) lenis.scrollTo(y, { duration: instant || still ? 0 : Math.min(2.4, 1 + far * 0.35), immediate: instant || still });
-      else scrollTo({ top: y, behavior: instant || still ? 'auto' : 'smooth' });
-    };
-    cast.forEach((c, i) => c.addEventListener('click', () => go(i)));
 
     /* ---------- her story: her portrait flies out of her niche ---------- */
     const dlg = sec.querySelector<HTMLElement>('[data-mdv]');
@@ -188,7 +300,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     if (dlg && items.length === N) {
       document.body.append(dlg);
       openStory = profile(dlg, items, {
-        jump: (i) => { go(i, true); measure(); },
+        jump: (i) => { stop(); cur = i; mark(i); setPos(i); },
         photo: () => { place(); return from; },
         back: () => nameEl,
         leave: () => {},
@@ -227,6 +339,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
           sec.classList.add('is-3d');
           clearOfWords();
           measure();
+          setPos(pos);
           ctl.run(visible);
         })
         .catch((e) => { console.warn('rupture 3d', e); sec.classList.remove('is-3d'); });
@@ -243,13 +356,13 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
     const at = (e: PointerEvent | MouseEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     stage.addEventListener('pointermove', (e) => {
-      if (!ctl || !fine.matches) return;
+      if (!ctl || !fine.matches || dragging) return;
       const { x, y } = at(e);
       stage.classList.toggle('on-pic', ctl.pick(x, y) >= 0);
     });
     stage.addEventListener('pointerleave', () => stage.classList.remove('on-pic'));
     canvas.addEventListener('click', (e) => {
-      if (!ctl) return;
+      if (!ctl || swallow) { swallow = false; return; }
       const { x, y } = at(e);
       if (ctl.pick(x, y) >= 0) open();
     });

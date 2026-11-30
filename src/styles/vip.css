@@ -4,9 +4,12 @@
    Loaded after global.css (Base.astro). The classes are the component's own (vfield, vdeck, vtier, vcard), so the
    older .mem-card tilt and sweep rules in global.css (Motion) don't reach them; the motion is in the component. */
 
-/* ---------- The field: a plate of blackened steel (the membership page's own field, .cloth) ----------
-   Matte, bead-blasted, the light falling off from the top: one bright edge along its top, a faint one at its foot.
-   On the membership page the section is that steel already, and the field paints nothing of its own. */
+/* ---------- The field: the bordeaux velvet, the section's own ground, edge to edge ----------
+   (2026-12-01, the client of the home page's panel: "make it full width, no paddings, all red bg".) Wherever the cards
+   stand, the section itself is the velvet from one edge of the screen to the other and from its top to its foot (the
+   membership page's .cloth, the home page's #vip), and the field paints nothing of its own: the heading and the cards
+   stand on the page's own column inside it. (Until then: on a computer a panel of velvet set into the page with the
+   concrete round it; on a phone Gio's blackened steel, whose recipe below stays for reference.) */
 :root {
   --steel-field-c: #101114;
   --steel-field:
@@ -17,16 +20,15 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .4 0 0 0 -.19'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --steel-field-size: auto, auto, auto, auto, 180px 180px;
 }
-.vfield {
-  --vf-x: clamp(20px, 3.9vw, 64px);
+.sec:has(> .wrap > .vfield) {
   --muted: #b9a3a5; --fg-2: #d7cccd; --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
-  position: relative; isolation: isolate; overflow: hidden; overflow: clip;
-  padding: clamp(28px, min(3.4vw, 5vh), 52px) var(--vf-x) clamp(30px, min(3.1vw, 4.6vh), 48px);
-  /* (HotlandFinal: the brandbook's bordeaux velvet, the cloth the club's cards and its tag lie on) */
   background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
-  box-shadow: inset 0 0 0 1px rgb(255 200 200 / .08), 0 40px 80px -40px rgb(0 0 0 / .9);
 }
-.cloth .vfield { --vf-x: 0px; padding: 0; background: none; overflow: visible; }
+.vfield {
+  --vf-x: 0px;
+  --muted: #b9a3a5; --fg-2: #d7cccd; --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
+  position: relative; isolation: isolate;
+}
 /* (the page's heading for the cards stands inside the field, over them: MemberCards.astro, slot "head") */
 .vfield > .bighead { margin-bottom: clamp(24px, 3vw, 44px); }
 .vfield > .bh-line { border: 0; padding-bottom: 0; }
@@ -39,21 +41,31 @@
 /* the card: a holder that is dealt (GSAP) and a face inside it that tilts (--rx, --ry). The face is set as a club
    card: the name near its head, a hairline of the red light down its whole height at the L (the brand board's
    card has it so), and along its foot the card's name in small wide capitals and a member's number. A hairline
-   of light runs round its edge, so the black one stands off its dark field. Its corners are the footer's club
-   card's (footers.css, .fv4-card). */
-.vcard { position: relative; aspect-ratio: 1.586; perspective: 900px; }
+   of light runs round its edge, so the black one stands off its dark field.
+   It is a real card (2026-12-01, the client: "cards need their own native border radius, whatever real cards have"):
+   ID-1, the size of every bank and club card, 85.60 by 53.98 mm, its corners rounded 3.18 mm (an eighth of an inch),
+   3.715% of its width, the same on its height whatever shape the card is drawn (--card-ar). And metal, as the club's
+   cards are: a milled edge all round that catches the light along the top and falls into shadow along the foot, and
+   its own thickness showing under it, as a card lying on cloth is seen from a little above. */
+.vcard { --card-ar: 1.586; position: relative; aspect-ratio: var(--card-ar); perspective: 900px; }
 .vcard-in {
   --vc-ink: rgba(230, 231, 233, .56);   /* the card's small print */
+  /* its edge: the chamfer along the top in the light, the milled rim, the chamfer along the foot in shadow, the
+     card's thickness, then its shadow on the cloth */
+  --vc-hi: rgb(255 255 255 / .24); --vc-rim: rgb(255 255 255 / .1); --vc-lo: rgb(0 0 0 / .5); --vc-edge: #2c2d31;
+  --vc-drop: 0 30px 50px -30px rgb(0 0 0 / .95), 0 8px 16px -8px rgb(0 0 0 / .55);
   position: absolute; inset: 0; overflow: hidden; isolation: isolate;
-  border-radius: var(--r-3);
+  border-radius: 3.715% / calc(3.715% * var(--card-ar));
   background: #222 center / cover no-repeat;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform .7s var(--ease-out), box-shadow .5s ease;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .2), 0 34px 54px -32px rgba(0, 0, 0, .95), 0 6px 14px -6px rgba(0, 0, 0, .5);
+  transform: rotateX(calc(var(--rx, 0deg) + var(--sx, 0deg))) rotateY(var(--ry, 0deg));
+  transition: transform .7s var(--ease-out), scale .7s var(--ease-out), box-shadow .5s ease;
+  box-shadow: inset 0 1px 0 var(--vc-hi), inset 0 0 0 1px var(--vc-rim), inset 0 -1px 0 var(--vc-lo), 0 1.5px 0 var(--vc-edge), var(--vc-drop);
 }
+/* under the pointer the card comes up off the cloth toward the hand, its shadow spreading */
 .vcard.tilting .vcard-in {
-  transition: transform .12s linear, box-shadow .3s ease;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .2), 0 46px 74px -30px rgba(0, 0, 0, .95), 0 8px 18px -8px rgba(0, 0, 0, .5);
+  --vc-drop: 0 48px 76px -30px rgb(0 0 0 / .95), 0 14px 24px -10px rgb(0 0 0 / .55);
+  scale: 1.025;
+  transition: transform .12s linear, scale .5s var(--ease-out), box-shadow .3s ease;
 }
 /* the three finishes: brushed steel (the site's plate: light from above falling off evenly, no hot corners),
    black concrete a step above its field, bordeaux lacquer */
@@ -62,7 +74,7 @@
   background-color: #c3c6cb;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, 0) 36%, rgba(0, 0, 0, .14) 100%), var(--brushed);
   background-size: auto, cover;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), inset 0 1px 0 rgba(255, 255, 255, .7), 0 34px 54px -32px rgba(0, 0, 0, .95), 0 6px 14px -6px rgba(0, 0, 0, .5);
+  --vc-hi: rgb(255 255 255 / .82); --vc-rim: rgb(255 255 255 / .3); --vc-lo: rgb(0 0 0 / .22); --vc-edge: #8b8f95;
 }
 .vtier-black .vcard-in {
   background-color: #1d1e21;
@@ -75,7 +87,7 @@
   --vc-ink: rgba(241, 230, 231, .66);
   background-color: #3e0005;
   background-image: linear-gradient(158deg, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, 0) 34%, rgba(0, 0, 0, .46) 100%), radial-gradient(70% 90% at 80% 110%, rgba(159, 13, 20, .5), rgba(159, 13, 20, 0) 70%);
-  box-shadow: inset 0 0 0 1px rgba(214, 220, 224, .34), inset 0 1px 0 rgba(255, 255, 255, .3), 0 34px 54px -32px rgba(0, 0, 0, .95), 0 6px 14px -6px rgba(0, 0, 0, .5);
+  --vc-hi: rgb(255 255 255 / .36); --vc-rim: rgb(214 220 224 / .34); --vc-lo: rgb(0 0 0 / .5); --vc-edge: #2a0408;
 }
 /* the club's logo on the card, whole (Logo.astro): the name across the card a little above its middle, and the sign
    through the L, which at this size (a capital is 3.8% of the card's width) reaches from about a sixth of the
@@ -107,6 +119,23 @@
   mix-blend-mode: soft-light;
 }
 .vcard.tilting .vcard-glare { opacity: 1; }
+/* the room's light passing over the metal as the page moves (MemberCards.astro sets --sheen from 0% to 100% as the
+   card rises up the screen): a soft band, never a mirror's glare */
+.vcard-sheen, .vcard-uv { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.vcard-sheen {
+  z-index: 1; mix-blend-mode: soft-light;
+  background: linear-gradient(112deg, transparent 36%, rgb(255 255 255 / .18) 45%, rgb(255 255 255 / .34) 50%, rgb(255 255 255 / .18) 55%, transparent 64%) var(--sheen, 30%) 0 / 300% 100% no-repeat;
+}
+/* the club's lily over the whole face in clear varnish (spot UV, the tile drawn in MemberCards.astro): under the logo,
+   all but unseen on the metal until the passing light finds it */
+.vcard-uv {
+  mix-blend-mode: soft-light;
+  background:
+    linear-gradient(112deg, transparent 39%, rgb(255 255 255 / .6) 50%, transparent 61%) var(--sheen, 30%) 0 / 300% 100% no-repeat,
+    linear-gradient(rgb(255 255 255 / .025), rgb(255 255 255 / .025));
+  -webkit-mask: var(--uv) 0 0 / 30px 48px repeat; mask: var(--uv) 0 0 / 30px 48px repeat;
+}
+@media (prefers-reduced-motion: reduce) { .vcard-in { transition: none; } }
 
 /* the entrance (MemberCards.astro): out of sight until the component takes over (.vf-ready), and back on
    its own after a few seconds should the component never start */
@@ -162,13 +191,10 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 @media (max-width: 699px) {
   .vdeck { gap: 14px; }
 }
-/* On a phone the steel is the section's own ground, edge to edge and from its top to its foot, not a panel set into
-   it with the page's black round it (2026-11-23, Luka): the field gives its steel to the section, keeps no padding of
-   its own, so its words stand on the page's own left edge, and the row of cards runs out to the screen's edges. (On
-   the membership page the section is the steel already: .cloth.) */
+/* On a phone the velvet is the section's ground as everywhere (until 2026-12-01 it was Luka's steel there), its words
+   on the page's own left edge, and the row of cards runs out to the screen's edges. */
 @media (max-width: 899px) {
-  .sec:not(.cloth):has(> .wrap > .vfield) { background-color: var(--steel-field-c); background-image: var(--steel-field); background-size: var(--steel-field-size); }
-  .vfield, .cloth .vfield { --vf-x: var(--pad); padding: 0; background: none; overflow: visible; }
+  .vfield { --vf-x: var(--pad); }
   .vdeck {
     --vd-card: min(calc(100vw - 2 * var(--pad) - 28px), 336px);
     padding-inline-end: calc(100vw - var(--pad) - var(--vd-card));
@@ -177,7 +203,7 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 /* a wide, low screen (a 720px laptop): the cards a little flatter, so the cards, their lists and their buttons
    all stand on one screen under the header */
 @media (min-width: 1024px) and (max-height: 760px) {
-  .vcard { aspect-ratio: 1.9; }
+  .vcard { --card-ar: 1.9; }
 }
 
 /* ---------- Under the cards: what a member carries in (Gio's strip, kept) ----------
@@ -203,28 +229,7 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
   .mem-note { grid-template-columns: 108px minmax(0, 1fr); gap: 18px; }
 }
 
-/* ---------- In the house lights (global.css, scripts/house.ts) ----------
-   Where the club's cloth runs the page's whole width (the membership page's velvet; on a phone, the home page's
-   steel), it is a room of cloth: the wall round it falls dark (its data-room="cloth"), and its ground comes out of
-   that dark at its top and goes back into it at its foot, never in a line against the concrete. The ground is laid
-   behind the section's things (its ::before), so only the cloth fades, never the cards. On a computer the home page's
-   field is a panel within the page, not a band: no room there. */
-.sec.cloth.mem-suit, .sec:not(.cloth):has(> .wrap > .vfield) {
-  --cf: clamp(56px, 9svh, 110px);
-  --cloth-fade: linear-gradient(180deg, transparent 0, rgb(0 0 0 / .12) calc(var(--cf) * .25), rgb(0 0 0 / .42) calc(var(--cf) * .5), rgb(0 0 0 / .8) calc(var(--cf) * .75), #000 var(--cf), #000 calc(100% - var(--cf)), rgb(0 0 0 / .8) calc(100% - var(--cf) * .75), rgb(0 0 0 / .42) calc(100% - var(--cf) * .5), rgb(0 0 0 / .12) calc(100% - var(--cf) * .25), transparent 100%);
-}
-html.house-on .sec.cloth.mem-suit { position: relative; isolation: isolate; background: none; }
-html.house-on .sec.cloth.mem-suit::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
-  -webkit-mask-image: var(--cloth-fade); mask-image: var(--cloth-fade);
-}
-@media (min-width: 900px) { .vfield { --room: off; } }
-@media (max-width: 899px) {
-  html.house-on .sec:not(.cloth):has(> .wrap > .vfield) { position: relative; isolation: isolate; background: none; }
-  html.house-on .sec:not(.cloth):has(> .wrap > .vfield)::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background-color: var(--steel-field-c); background-image: var(--steel-field); background-size: var(--steel-field-size);
-    -webkit-mask-image: var(--cloth-fade); mask-image: var(--cloth-fade);
-  }
-}
+/* ---------- Its edges ----------
+   The band of velvet starts and ends in a straight line against the concrete: no fade into the dark, no dark round it
+   (2026-12-01, the client: "I don't like gradient separation between sections, card section"; for a day it was a room
+   of cloth in the house lights, its red coming out of a fall of black). The house lights keep to the dark rooms. */
