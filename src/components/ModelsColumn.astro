@@ -1,0 +1,253 @@
+---
+// The artists, take three (data/variants.ts 'models': v3, 2026-11-30; the scene in src/column3d, styles in
+// styles/column.css): the column. Gio: "a 3D concrete column, turning as the page scrolls, and a section on it, the
+// girls or the gallery". So: one square concrete pillar, cast as the 18+ door's slabs are, stands in the dark of the
+// same place (the wall behind with the club's red seam, the wet floor, the haze), and the artists' prints are pasted
+// on its faces, torn from the newspaper as every picture on the site. The section holds still on the screen while
+// the page scrolls on through it (a screen and a little more per artist), and the pillar turns a quarter turn per
+// artist, the next face coming round from the right into the lamp's light. She stands in the light for most of her
+// stretch of the scroll; the pillar turns in between.
+// On the left, as every section's: the heading and its line, and under them every name as a tab (the stage's row
+// of names, on top as the client asked for the stage), the one in the light over a seam of the light; a tab takes
+// the page to her stretch of the scroll. At the foot her number, her name large in the Dial (a button: it opens her
+// story), her two lines in the text face.
+// Under the pointer her print shows her second photograph; a click on it, or on her name, opens her story, full
+// screen (ArtistStory.astro, scripts/story.ts), her portrait flying out of the print; closing it on another artist
+// brings the page to her.
+// Where there is no graphics card to draw it (or the 3D fails), the same section shows her print flat, in the same
+// place, as the site's prints are (cut.css), turning over as the page scrolls.
+import { type Lang } from '../data/i18n';
+import { artists, artistFrames } from '../data/artists';
+import ArtistStory from './ArtistStory.astro';
+import { keepShort } from '../data/format';
+import { tenorWidth } from '../data/tenor';
+import '../styles/column.css';
+
+interface Props { lang: Lang; id?: string }
+const { lang, id = 'models' } = Astro.props;
+const ru = lang === 'ru';
+const n2 = (i: number) => String(i).padStart(2, '0');
+/** What the script and the scene need, in the page's language. */
+const data = artists.map((a, i) => ({ name: a.name[lang], lines: a[lang], src: `/media/${a.photo}.webp`, hot: a.hot ? `/media/${a.hot}.webp` : undefined, frame: artistFrames[i] }));
+const first = data[0];
+// the longest name, in em, as her name is set (Tenor's capitals, spaced .12em: data/tenor.ts), so every name fits
+const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2);
+---
+<section class="sec mcl" id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mcl style={`--mcl-n:${artists.length};--name-len:${nameLen}`}>
+  <div class="mcl-track" data-track>
+    <div class="mcl-stage" data-stage>
+      <canvas class="mcl-canvas" data-canvas aria-hidden="true"></canvas>
+      <!-- without the 3D: her print, flat, where the pillar would stand -->
+      <div class="mcl-flat" data-flat aria-hidden="true">
+        {data.map((a, i) => (
+          <figure class:list={['mcl-print', 'cut', { on: i === 0 }]} data-i={i} style={`--ox:${a.frame.ox};--oy:${a.frame.oy};--az:${a.frame.a.z};--aex:${a.frame.a.x};--aey:${a.frame.a.y}`}>
+            <span class="mcl-print-in"><img src={i === 0 ? a.src : undefined} data-src={a.src} alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          </figure>
+        ))}
+      </div>
+      <!-- (where her print is on the screen: her story's portrait flies out of here) -->
+      <div class="mcl-from" data-from aria-hidden="true"></div>
+
+      <div class="mcl-ui">
+        <div class="wrap mcl-top">
+          <h2 class="t-l" id={`${id}-title`}>{ru ? 'Артистки' : 'Artists'}</h2>
+          <p class="body" set:html={keepShort(ru ? 'Лица HOTLAND. Здесь знакомство, остальное на сцене.' : 'The faces of HOTLAND. You meet them here; the rest is on stage.', lang)} />
+        </div>
+        <div class="wrap mcl-her">
+          <p class="mcl-no" aria-hidden="true"><b data-no>01</b><span>/&nbsp;{n2(artists.length)}</span></p>
+          <button type="button" class="mcl-name" data-name>{first.name}</button>
+          <p class="mcl-lines" data-lines><span>{first.lines[0]}</span> <span>{first.lines[1]}</span></p>
+        </div>
+        <div class="wrap mcl-foot">
+          <div class="mcl-names" data-names role="group" aria-label={ru ? 'Имена артисток' : 'The artists by name'} data-lenis-prevent-horizontal>
+            {data.map((a, i) => (
+              <button type="button" class:list={['mcl-n', { on: i === 0 }]} data-go={i} aria-current={i === 0 ? 'true' : undefined}><span>{a.name}</span><i aria-hidden="true"></i></button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" data-mcl-data is:inline set:html={JSON.stringify(data)} />
+  <ArtistStory lang={lang} />
+</section>
+
+<script>
+  import { profile, type StoryItem } from '../scripts/story';
+
+  type A = { name: string; lines: [string, string]; src: string; hot?: string; frame: unknown };
+  type Ctl = {
+    set: (s: { turn?: number; intro?: number; enter?: number; leave?: number; drift?: number }) => void;
+    run: (on: boolean) => void;
+    resize: () => void;
+    pick: (x: number, y: number) => boolean;
+    front: () => { left: number; top: number; width: number; height: number };
+    hover: (on: boolean) => void;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-mcl]').forEach((sec) => {
+    const track = sec.querySelector<HTMLElement>('[data-track]')!;
+    const stage = sec.querySelector<HTMLElement>('[data-stage]')!;
+    const canvas = sec.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const from = sec.querySelector<HTMLElement>('[data-from]')!;
+    const noEl = sec.querySelector<HTMLElement>('[data-no]')!;
+    const nameEl = sec.querySelector<HTMLButtonElement>('[data-name]')!;
+    const linesEl = sec.querySelector<HTMLElement>('[data-lines]')!;
+    const her = sec.querySelector<HTMLElement>('.mcl-her')!;
+    const tabs = Array.from(sec.querySelectorAll<HTMLButtonElement>('.mcl-n'));
+    const row = sec.querySelector<HTMLElement>('[data-names]')!;
+    const flats = Array.from(sec.querySelectorAll<HTMLElement>('.mcl-print'));
+    const data = JSON.parse(sec.querySelector('[data-mcl-data]')?.textContent || '[]') as A[];
+    const N = data.length;
+    if (!N) return;
+    const root = document.documentElement;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+    /* ---------- the scroll: how far through the section the page is, and so how far the pillar has turned ---------- */
+    // Each artist has her stretch of the pinned scroll; she stands in the light for most of it and the pillar turns
+    // in the stretch's last part (HOLD: the share she stands).
+    const HOLD = 0.58;
+    // the column's own stretch first (in screens; styles/column.css gives the track the same): the camera walks in
+    const INTRO = 0.75;
+    const turnAt = (p: number) => {
+      const r = p * (N - 1);
+      const k = Math.floor(r);
+      return Math.min(N - 1, k + smooth(HOLD * 0.62, 1 - HOLD * 0.38, r - k));
+    };
+    /** The scroll position where artist i stands in the middle of her light. */
+    const scrollFor = (i: number) => {
+      const top = track.getBoundingClientRect().top + scrollY;
+      const intro = INTRO * innerHeight;
+      const len = Math.max(1, track.offsetHeight - innerHeight - intro);
+      const r = i === 0 ? 0 : i === N - 1 ? N - 1 : i + 0.12;
+      return top + intro + (r / (N - 1)) * len;
+    };
+    let ctl: Ctl | null = null;
+    let active = -1;
+    let turn = 0;
+    function measure() {
+      const r = track.getBoundingClientRect();
+      const vh = innerHeight;
+      const intro = INTRO * vh;
+      const len = Math.max(1, r.height - vh - intro);
+      const p = clamp((-r.top - intro) / len);
+      const enter = clamp((vh - r.top) / vh);
+      const leave = clamp((vh - r.bottom) / vh);
+      turn = turnAt(p);
+      const into = clamp(-r.top / intro);
+      ctl?.set({ turn, intro: into, enter, leave, drift: p });
+      // her words come in as the camera arrives at her (with the 3D; without it they're there from the start)
+      her.style.opacity = ctl && !still ? String(smooth(0.55, 0.95, into)) : '';
+      // the flat prints (no 3D): the one nearest turns over to the next
+      flats.forEach((f, i) => f.classList.toggle('on', i === Math.round(turn)));
+      show(Math.round(turn));
+    }
+
+    /* ---------- her words on the left, her tab along the foot ---------- */
+    function show(i: number) {
+      if (i === active) return;
+      const first = active < 0;
+      active = i;
+      const a = data[i];
+      const swap = () => {
+        noEl.textContent = String(i + 1).padStart(2, '0');
+        nameEl.textContent = a.name;
+        linesEl.innerHTML = '';
+        a.lines.forEach((l, k) => { const s = document.createElement('span'); s.textContent = l; linesEl.append(s, k ? '' : ' '); });
+      };
+      if (first || still) swap();
+      else {
+        sec.classList.add('swap');
+        setTimeout(() => { swap(); sec.classList.remove('swap'); }, 180);
+      }
+      tabs.forEach((t, k) => { t.classList.toggle('on', k === i); if (k === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+      const tab = tabs[i];
+      if (tab && row.scrollWidth > row.clientWidth) row.scrollTo({ left: tab.offsetLeft - row.clientWidth / 2 + tab.offsetWidth / 2, behavior: still ? 'auto' : 'smooth' });
+      const img = flats[i]?.querySelector('img');
+      if (img && !img.getAttribute('src')) img.src = img.dataset.src || '';
+    }
+    const go = (i: number, instant = false) => {
+      const y = scrollFor(i);
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis;
+      if (lenis) lenis.scrollTo(y, { duration: instant || still ? 0 : 1.4, immediate: instant || still });
+      else scrollTo({ top: y, behavior: instant || still ? 'auto' : 'smooth' });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+
+    /* ---------- her story: her portrait flies out of the print in the light ---------- */
+    const dlg = sec.querySelector<HTMLElement>('[data-mdv]');
+    const items: StoryItem[] = JSON.parse(sec.querySelector('[data-mdv-data]')?.textContent || '[]');
+    let openStory: (i: number, from?: HTMLElement | null) => void = () => {};
+    const place = () => {
+      const r = ctl ? ctl.front() : (flats[active]?.getBoundingClientRect() ?? null);
+      if (!r) return;
+      const s = stage.getBoundingClientRect();
+      const left = ctl ? r.left : r.left - s.left, top = ctl ? r.top : r.top - s.top;
+      Object.assign(from.style, { left: `${left}px`, top: `${top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    };
+    if (dlg && items.length === N) {
+      document.body.append(dlg);
+      openStory = profile(dlg, items, {
+        jump: (i) => { go(i, true); measure(); },
+        photo: () => { place(); return from; },
+        back: () => nameEl,
+        leave: () => {},
+      });
+    }
+    nameEl.addEventListener('click', () => { place(); openStory(active, from); });
+
+    /* ---------- the 3D, where it can be drawn ---------- */
+    const gl = (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; } })();
+    const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+    let loading = false;
+    function load() {
+      if (loading || !gl || lowData) return;
+      loading = true;
+      const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#ff2d2d';
+      const small = Math.min(innerWidth, innerHeight) < 600;
+      import('../column3d/scene.js')
+        .then((m) => m.start(canvas, { artists: data, lit, small, still }))
+        .then((c: Ctl) => {
+          ctl = c;
+          sec.classList.add('is-3d');
+          measure();
+          ctl.run(visible);
+        })
+        .catch((e) => { console.warn('column 3d', e); sec.classList.remove('is-3d'); });
+    }
+    let visible = false;
+    new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (e.isIntersecting) load();
+      }
+    }, { rootMargin: '150% 0px' }).observe(track);
+    new IntersectionObserver((es) => {
+      for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); }
+    }, { rootMargin: '10% 0px' }).observe(track);
+
+    // the pointer on her print: her second photograph; a click opens her story
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    let over = false;
+    stage.addEventListener('pointermove', (e) => {
+      if (!ctl || !fine.matches) return;
+      const r = canvas.getBoundingClientRect();
+      const on = ctl.pick(e.clientX - r.left, e.clientY - r.top);
+      if (on !== over) { over = on; ctl.hover(on); stage.classList.toggle('on-print', on); }
+    });
+    stage.addEventListener('pointerleave', () => { if (over) { over = false; ctl?.hover(false); stage.classList.remove('on-print'); } });
+    canvas.addEventListener('click', (e) => {
+      if (!ctl) return;
+      const r = canvas.getBoundingClientRect();
+      if (ctl.pick(e.clientX - r.left, e.clientY - r.top)) { place(); openStory(active, from); }
+    });
+
+    let ticking = false;
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; measure(); }); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => { ctl?.resize(); measure(); });
+    measure();
+    sec.classList.add('is-live');
+  });
+</script>

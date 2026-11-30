@@ -1,0 +1,43 @@
+---
+// The club's logo, as the club drew it: HOTLAND in its thin wide capitals, and at the L the glowing sign, a needle of
+// red light with its aura, its white-hot core and the L's foot lit as its spur, and the letters beside it catching
+// the light. Every shape and gradient is the club's own artwork (data/art-steel.ts and data/art.ts, written from the
+// club's SVG files by tools/logo/steel.py and tools/logo/art.py).
+//
+// The picture's box is the capitals' own box, so the logo sits in a line like a word; the sign reaches far above and
+// below it (five capitals each way) and is drawn outside the box. `sign`:
+//   full   the whole sign, where the logo stands free;
+//   short  the needle is whole for two capitals each way and gone by three: in a plate (the header) it breaks
+//          through the plate's edge above and below and dies away just outside it;
+//   tight  the needle stays within about a capital of the name, where other things stand close above and under it;
+//   none   the letters alone (the brandbook's «логотип без свечения»).
+// `tone`: "steel" (the default) is the brandbook's logo (HotLand.pdf, 2026-11-30, every slide): the letters in the
+// brand's steel over a graphite shadow, the sign between the two; it stands on dark concrete and on light alike.
+// The two earlier drawings stay for the places that ask for them: "light" (pale flat letters, the sign's light added
+// to what is behind it) and "dark" (graphite letters for a silver card, a soft red falloff; a page that sets it puts
+// its gradients in once itself, logoDark.defs, and sets it whole: `short` and `tight` are measured for the other two).
+// The gradients of "steel" and "light" are in every page (Base.astro, .svg-defs).
+// `height` is the capitals' height in px (or leave it to CSS: .logo { height }).
+import { logoLight, logoDark } from '../data/art';
+import { logoSteel } from '../data/art-steel';
+interface Props { height?: number; sign?: 'full' | 'short' | 'tight' | 'none'; tone?: 'steel' | 'light' | 'dark'; label?: boolean; class?: string }
+const { height, sign = 'full', tone = 'steel', label = false, class: cls } = Astro.props;
+const L = tone === 'dark' ? logoDark : tone === 'light' ? logoLight : logoSteel;
+const under = 'under' in L ? (L.under as string) : '';
+const W = L.box[2], H = L.foot - L.top;
+const id = tone === 'steel' ? 'hx' : tone === 'light' ? 'hl' : '';
+const mask = id && (sign === 'short' || sign === 'tight') ? `url(#${id}-${sign})` : undefined;
+---
+<svg class:list={['logo', `logo-${tone}`, cls]} viewBox={`0 ${L.top} ${W} ${H}`} style={height ? `height:${height}px` : undefined}
+  role={label ? 'img' : undefined} aria-label={label ? 'HOTLAND' : undefined} aria-hidden={label ? undefined : 'true'} focusable="false">
+  {under && <g class="logo-under" set:html={under} />}
+  {sign !== 'none' && (
+    <g class="logo-sign" mask={mask}>
+      <g class="logo-aura" set:html={L.aura} />
+      <g class="logo-blade" set:html={L.sign} />
+      <g class="logo-core" set:html={L.core} />
+    </g>
+  )}
+  <g class="logo-letters" set:html={L.letters} />
+  {sign !== 'none' && <g class="logo-heat" clip-path={L.clip ? `url(#${L.clip})` : undefined} set:html={L.reflect} />}
+</svg>

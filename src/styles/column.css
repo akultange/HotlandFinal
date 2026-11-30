@@ -1,0 +1,96 @@
+/* =====================================================================
+   The artists' column (ModelsColumn.astro; the scene: src/column3d)
+   The section holds still on the screen, edge to edge, while the page scrolls on through it: the track is a
+   screen tall plus a stretch per artist after the first, and the stage stands in it (sticky). The 3D fills the
+   stage; over it, on the left as every section's: the heading and its line at the top, every name as a tab under
+   them (the stage's row of names, on top as the client asked for the stage on 2026-11-23: the Label's small
+   capitals on one hairline, the one in the light over a seam of the light), kept to the left so it never crosses
+   the pillar; and at the foot her number, her name in the Dial and her two lines, clear of the page's corner. On a
+   phone the pillar stands in the middle and her words under it, above the dock.
+   ===================================================================== */
+.mcl { --mcl-per: 55svh; position: relative; padding: 0; }
+.mcl-track { position: relative; height: calc(100svh + 75svh + (var(--mcl-n, 7) - 1) * var(--mcl-per)); }   /* (75svh: the column's own stretch, INTRO in the script) */
+.mcl-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--leather); isolation: isolate; }
+.mcl-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
+.mcl.is-3d .mcl-canvas { opacity: 1; }
+.mcl-stage.on-print { cursor: pointer; }
+.mcl-from { position: absolute; pointer-events: none; }
+
+/* over the picture: nothing catches the pointer but the words that are buttons (the pillar is under them) */
+.mcl-ui { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-rows: auto auto 1fr auto; pointer-events: none; }
+.mcl-ui button { pointer-events: auto; }
+.mcl-top { padding-top: clamp(96px, 13vh, 150px); }
+.mcl-top .body { max-width: 34ch; margin-top: var(--head-gap); color: var(--ash); }
+.mcl-her { grid-row: 4; align-self: end; padding-bottom: clamp(60px, 9vh, 96px); }
+.mcl-her > * { max-width: min(46%, 560px); transition: opacity .18s ease, translate .18s ease; }
+.mcl.swap .mcl-her > * { opacity: 0; translate: 0 6px; }
+.mcl-no { margin: 0 0 clamp(10px, 1.4vh, 16px); font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--ash); font-variant-numeric: tabular-nums lining-nums; }
+.mcl-no b { color: var(--shirt); font-weight: inherit; margin-right: .5em; }
+.mcl-name {
+  display: block; margin: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  font-family: var(--f-text); font-weight: 400; line-height: 1; letter-spacing: .12em; text-transform: uppercase; color: var(--shirt);
+  /* the brandbook's heading: spaced capitals, held to her column by the longest name (--name-len, ModelsColumn.astro) */
+  font-size: min(clamp(40px, 5.4vw, 88px), calc(min(46vw - var(--pad), 560px) / var(--name-len, 7.4)));
+  text-box: trim-both cap alphabetic; padding: .1em 0;
+}
+.mcl-name:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 6px; }
+@media (hover: hover) { .mcl-name:hover { color: #fff; text-shadow: 0 0 28px color-mix(in srgb, var(--lit) 35%, transparent); } }
+.mcl-lines { margin: clamp(14px, 2vh, 22px) 0 0; font: 400 clamp(19px, 1.75vw, 27px)/1.22 var(--f-text); letter-spacing: -.012em; color: var(--shirt); text-wrap: balance; }
+.mcl-lines > * { display: block; }
+
+/* every name, a tab, under the heading, on the left */
+.mcl-foot { grid-row: 2; padding-top: clamp(18px, 3.4vh, 36px); }
+.mcl-foot .mcl-names { max-width: min(58%, 780px); }
+.mcl-names {
+  --nm-bloom: 12px;
+  display: flex; margin-bottom: calc(-1 * var(--nm-bloom)); padding-bottom: var(--nm-bloom);
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  background: linear-gradient(var(--rule-2), var(--rule-2)) 0 calc(100% - var(--nm-bloom)) / 100% 1px no-repeat;
+}
+.mcl-names::-webkit-scrollbar { display: none; }
+.mcl-n {
+  position: relative; flex: 1 1 0; min-width: max-content; height: 48px; padding: 0 clamp(8px, .9vw, 14px); border: 0; background: none;
+  font: 400 12px/1 var(--f-label); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ash); white-space: nowrap; cursor: pointer; transition: color .3s ease;
+}
+@media (hover: hover) { .mcl-n:not(.on):hover { color: var(--fg); } }
+.mcl-n.on { color: var(--shirt); }
+.mcl-n:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: -6px; }
+.mcl-n i { position: absolute; left: 0; right: 0; bottom: -1px; height: var(--seam); opacity: 0; transition: opacity .3s ease; }
+.mcl-n.on i { opacity: 1; }
+.mcl-n i::before { content: ''; position: absolute; inset: 0; background: var(--lit-core); box-shadow: var(--seam-glow); }
+
+/* without the 3D: her print flat where the pillar would stand, torn as the site's prints are (cut.css) */
+.mcl-flat { position: absolute; inset: 0; }
+.mcl.is-3d .mcl-flat { display: none; }
+.mcl-print {
+  position: absolute; left: 62%; top: 50%; width: min(30vw, 46vh); aspect-ratio: 3 / 4; margin: 0;
+  translate: -50% -52%; rotate: -.8deg; overflow: hidden; background: #e6e3dc;
+  -webkit-mask: var(--tear-2) 0 0 / 100% 100% no-repeat; mask: var(--tear-2) 0 0 / 100% 100% no-repeat;
+  opacity: 0; transition: opacity .5s ease;
+}
+.mcl-print.on { opacity: 1; }
+.mcl-print-in { position: absolute; inset: 0; overflow: hidden; background: #0b0b0c; -webkit-mask: var(--tear-2-in) 0 0 / 100% 100% no-repeat; mask: var(--tear-2-in) 0 0 / 100% 100% no-repeat; }
+.mcl-print img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform-origin: calc(var(--ox, .5) * 100%) calc(var(--oy, .5) * 100%);
+  transform: scale(var(--az, 1)) translate(calc((var(--ox, .5) - var(--aex, .5)) * 100%), calc((var(--oy, .5) - var(--aey, .5)) * 100%));
+}
+
+/* ---------- phones: the pillar in the middle, the names under the heading, her words above the dock ---------- */
+@media (max-width: 899px) {
+  .mcl { --mcl-per: 62svh; }
+  .mcl-ui { grid-template-rows: auto auto 1fr auto; }
+  .mcl-top { padding-top: clamp(76px, 10vh, 100px); }
+  .mcl-top .body { display: none; }
+  .mcl-foot { padding-top: 10px; }
+  .mcl-foot .mcl-names { max-width: none; }
+  .mcl-her { grid-row: 4; padding-bottom: calc(var(--dock, 76px) + 14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(14 13 13 / .82) 42%); padding-top: 40px; }
+  .mcl-her > * { max-width: 100%; }
+  .mcl-name { font-size: min(clamp(32px, 11vw, 56px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4))); }
+  .mcl-lines { font-size: clamp(17px, 4.6vw, 21px); margin-top: 10px; }
+  .mcl-names { --nm-in: 12px; margin-inline: calc(-1 * var(--pad)); padding-inline: calc(var(--pad) - var(--nm-in)) calc(var(--pad) + 60px); scroll-padding-inline: var(--pad); -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade); }
+  .mcl-n { flex: none; height: 44px; padding: 0 var(--nm-in); }
+  .mcl-print { left: 50%; top: 44%; width: min(62vw, 40vh); }
+}
+@media (prefers-reduced-motion: reduce) { .mcl-her > * { transition: none; } .mcl-canvas { transition: none; } }
