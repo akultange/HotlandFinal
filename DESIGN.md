@@ -30,7 +30,7 @@ in the club:
 |---|---|---|
 | The cover: the logo on concrete, the lily small at its foot | The home page's first screen: the wall with the steel logo; as the page moves on, the needle runs the wall's height, the wall breaks and its halves part onto the film | Hero.astro (take v4), hero.css |
 | The entrance with the rupture in the floor | The 18+ door (three dimensions), and About's entrance print | AgeGate.astro, src/door3d; about.astro |
-| The reception: marble, iron lattice, the lily on the desk | About: where the door is | about.astro (.ab-door) |
+| The reception: marble, iron lattice, the lily on the desk | About: where the door is | about.astro (.ab-entry) |
 | Logo with glow, on dark and on light | Header, the first screen, the cards, the footer's card | Logo.astro (tone "steel", tools/logo/steel.py) |
 | Logo without glow | Small sizes (`sign="none"`) | Logo.astro |
 | Graphic element I: the rupture | The first screen's opening, the needle's seams (the current link, the dock, a print under the pointer) | global.css (--seam-glow), hero.css |
