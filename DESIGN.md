@@ -42,13 +42,15 @@ in the club:
 | Cloakroom tag (number 105) | A sent booking: the tag, drawn in steel, with the guest's own number, swinging on its rod over velvet | CloakTag.astro, booking/thanks.astro, Book.astro |
 | Stamp | "Принята", stamped in red on the thanks page; house rule II (no cameras) | booking/thanks.astro, HouseObjects.astro |
 | Envelope with a wax seal | House rule I: the phone sealed till the end of the night | HouseObjects.astro |
-| Business card | The footer's card, lying askew on velvet; membership: the club's card, beside the way to ask for one | FooterCard.astro, footers.css, membership/index.astro |
+| Business card | The footer's card, lying askew on velvet | FooterCard.astro, footers.css |
 | Badge | House rule III (your own manager); careers, beside the application | HouseObjects.astro, careers.astro |
-| Brooch | Membership: the member's sign, beside the dress code | membership/index.astro |
+| Brooch | Not placed: membership keeps its drawings (the card, the cuff), as the club prefers them (2026-11-30) | |
 | Apron with a metal plate | Careers (still to place: the badge stands there now) | |
-| Cocktails: the lily in the ice, the name on the foam | The bar's page, beside the bar list | menu.astro |
-| Concrete table with the lily inlaid | The kitchen's list | menu.astro |
-| Lighter | The entry and the show's list | menu.astro |
+| Cocktails, the concrete table, the lighter | Not placed: the bar's page keeps its drawings (the glass, the cloche, the cigar), as the club prefers them (2026-11-30) | |
+
+Where the site already had a drawing (the line art: the bar's glass, the kitchen's cloche, the cigar, the member's
+card and cuff), the drawing stays: the club prefers them to the brandbook's photographs there (2026-11-30). The
+brandbook's pictures go where there was none.
 
 The torn newspaper frames (the client's call of 2026-11-22) came before the brandbook; they are kept, switched off:
 `<html class="torn">`, or `?torn` in the address (styles/cut.css).
