@@ -24,7 +24,7 @@ import { site } from '../data/site';
 import { type Lang, altPath, ui } from '../data/i18n';
 import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV } from '../data/variants';
 import fonts from '../data/fonts.json';
-import { LILY, WORDMARK, WORDMARK_BOX } from '../data/brand';
+import { LILY, WORDMARK, WORDMARK_BOX, LILY_MARK, LILY_MARK_BOX } from '../data/brand';
 import { logoLight, signGlow, flowerGlow } from '../data/art';
 import { logoSteel } from '../data/art-steel';
 import { FRAMES, posterUrl } from '../door3d/frames.js';
@@ -223,17 +223,17 @@ const sx = (() => {
   <body class:list={{ bare }} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
     <svg class="svg-defs" aria-hidden="true" focusable="false">
       <defs>
-        {/* steel (the emblem, the old wordmark, the gallery's clip) and the name on the wall: once polished
-            gradients, now one flat colour each (2026-11-21, «Между»: no chrome, nothing glossy). The two ids stay,
-            so the parts that still paint with url(#g-metal) and url(#g-steel) keep working: blackened steel's bright
-            edge, and the logo's own pale grey */}
+        {/* steel: the brandbook's (HotLand.pdf, «Фирменные цвета», and the logo's letters, top to bottom: dark at the
+            top, the bright band above the middle, the dark under it, a light edge, dark at the foot). The name on
+            the door's wall (url(#g-steel)) and blackened steel's bright edge (url(#g-metal)) are painted with it.
+            (2026-11-21 to 11-30 both were one flat grey: «Между», no chrome; the brandbook brought the steel back) */}
         <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#9ba0a7" />
-          <stop offset="1" stop-color="#9ba0a7" />
+          <stop offset="0" stop-color="#747c83" /><stop offset=".2" stop-color="#abb2b5" /><stop offset=".4" stop-color="#e2e5e6" />
+          <stop offset=".6" stop-color="#8e979d" /><stop offset=".8" stop-color="#bcc3c7" /><stop offset="1" stop-color="#737e85" />
         </linearGradient>
         <linearGradient id="g-steel" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#b0b1b3" />
-          <stop offset="1" stop-color="#b0b1b3" />
+          <stop offset="0" stop-color="#747c83" /><stop offset=".2" stop-color="#abb2b5" /><stop offset=".4" stop-color="#e2e5e6" />
+          <stop offset=".6" stop-color="#8e979d" /><stop offset=".8" stop-color="#bcc3c7" /><stop offset="1" stop-color="#737e85" />
         </linearGradient>
         {/* the club's logo: the gradients its glowing sign is drawn with (Logo.astro, the door), and the two fades
             that shorten the sign where the whole needle (five capitals each way) has no room. A capital is 47.4 of
@@ -261,6 +261,8 @@ const sx = (() => {
         <mask id="hl-tight" maskUnits="userSpaceOnUse" x="280" y="190" width="150" height="182"><rect x="280" y="190" width="150" height="182" fill="url(#hl-fade-t)" /></mask>
         {/* the lily and the old wordmark, written once and referenced where they show: only the footer's hidden
             version v5 uses them now (FooterNight.astro), so they are in the page only when that version is */}
+        {/* the brandbook's lily (its second graphic element, the club's secret symbol): drawn once, used where it shows */}
+        <symbol id="hl-lily-mark" viewBox={LILY_MARK_BOX}><path d={LILY_MARK} /></symbol>
         {showV('footer', 'v5') && <symbol id="hl-lily" viewBox="0 0 256 256"><path fill-rule="evenodd" d={LILY} /></symbol>}
         {showV('footer', 'v5') && <symbol id="hl-word" viewBox={WORDMARK_BOX}><path fill-rule="evenodd" d={WORDMARK} /></symbol>}
         {/* the red that stays (styles/colour.css): the picture goes grey, except where it is red (red light, red

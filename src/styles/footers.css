@@ -96,16 +96,29 @@
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center;
   gap: 40px clamp(40px, 6vw, 110px); padding: clamp(44px, 4.8vw, 80px) 0;
 }
-.fv4-stage { display: grid; place-items: center; padding: 12px 0; }
+.fv4-stage {
+  /* the card lies on the brandbook's bordeaux velvet, as its own business card does (HotLand.pdf, «Конверты и
+     визитки») */
+  display: grid; place-items: center; padding: clamp(36px, 4.4vw, 64px) clamp(20px, 3vw, 48px);
+  background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
+  box-shadow: inset 0 0 0 1px rgb(255 200 200 / .07);
+}
 /* the card: leather black on the lacquer, the size of a calling card (1.586 to 1), one hairline round it. The logo's
    needle is the only light on it. What is on it is sized by the card's own width (cqw), so it reads the same from a
    phone to the widest screen. */
 .fv4-card {
   container-type: inline-size;
   position: relative; display: grid; grid-template-rows: 1fr auto;
-  width: min(100%, 520px); aspect-ratio: 1.586; padding: clamp(20px, 2.2vw, 32px);
-  background: var(--leather); box-shadow: inset 0 0 0 1px var(--rule-2);
+  width: min(100%, 500px); aspect-ratio: 1.586; padding: clamp(20px, 2.2vw, 32px);
+  /* the club's business card: matte black stock, a light edge along its top, lying a little askew, its shadow on the
+     cloth; it straightens under the pointer */
+  border-radius: 6px;
+  background: radial-gradient(90% 70% at 20% 0%, rgb(255 255 255 / .06), rgb(255 255 255 / 0) 60%), #0e0e0f;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .06), 0 28px 44px -18px rgb(0 0 0 / .85), 0 6px 12px -4px rgb(0 0 0 / .6);
+  rotate: -2.2deg; transition: rotate .7s var(--ease-out);
 }
+@media (hover: hover) { .fv4-stage:hover .fv4-card { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { .fv4-card { transition: none; } }
 /* the logo with its needle kept close to the name (sign="tight": a capital is about 4.4% of the card's inner width
    here), and the motto under it in the text face, quiet, clear of the needle's lower point. What a guest reads on
    the card is at the text face's reading size, 16px, as everywhere on the site (it was set by the card's width
@@ -113,9 +126,10 @@
    address simply takes a line more. */
 .fv4-name { align-self: center; display: grid; justify-items: center; gap: max(20px, 8cqw); padding-top: 5%; }
 .fv4-wm.logo { width: 70%; height: auto; }
-.fv4-tag { font: 400 16px/1.3 var(--f-text); color: var(--ash); }
+.fv4-tag { font: 400 11px/1.3 var(--f-text); letter-spacing: .24em; text-transform: uppercase; color: var(--ash); }
 .fv4-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.fv4-addr { font: 400 16px/1.45 var(--f-text); color: var(--fg-2); }
+.fv4-addr { font: 400 15px/1.5 var(--f-text); color: var(--fg-2); }
+.fv4-addr .nw { white-space: nowrap; }
 /* the way there: a link in the text face, its 1px underline catching the light; a fingertip's height, its words on
    the address's last line */
 .fv4-route { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; margin-bottom: -11px; font: 400 16px/1 var(--f-text); color: var(--fg); }
@@ -128,7 +142,7 @@
 .fv4-nav { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--rule); }
 .fv4-nav a {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; border-bottom: 1px solid var(--rule);
-  font: 500 var(--item)/1.15 var(--f-text); letter-spacing: -.012em; color: var(--fg);
+  font: 400 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg);
 }
 .fv4-nav a::after { content: ''; display: inline-block; vertical-align: middle; flex: none; width: 22px; height: 11px; background: var(--steel-hi); -webkit-mask: var(--arrow) center / 100% 100% no-repeat; mask: var(--arrow) center / 100% 100% no-repeat; transition: translate .45s var(--ease-out); }
 @media (hover: hover) { .fv4-nav a:hover::after { translate: 5px 0; } }

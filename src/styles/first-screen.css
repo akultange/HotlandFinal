@@ -1,6 +1,6 @@
 /* =====================================================================
    The first screen's skeleton, shared by the 18+ door (AgeGate.astro, on every page) and the home page's header
-   (Hero.astro, its take v3).
+   (Hero.astro, its takes v3 and v4).
    The door and the header are one composition in two materials. The door's name stands where the header's does,
    its question where the header's words are, its two buttons where the header's two are. So when the door
    opens, nothing has to travel: the concrete leaves, and each thing is already in its place.
@@ -34,7 +34,7 @@
    the word and below the words. --copy-h is a close guess at the words' height as the door has them (the question, the one line under it
    and the two buttons: 148 to 189px), so the word can be placed before anything is measured; the words themselves
    always sit exactly --hv-gap under the word. */
-.hv3, .gate-in {
+.hv3, .hv4, .gate-in {
   --mw: calc(100cqw - 2 * var(--inl));
   --mh: calc(var(--mw) * var(--wr));
   --copy-h: clamp(160px, 12.5vw, 190px);
@@ -47,12 +47,12 @@
   --nh: var(--nh0);
   --ny: var(--cy);
 }
-.hv3 .hv-copy, .gate-in .hv-copy {
+.hv3 .hv-copy, .hv4 .hv-copy, .gate-in .hv-copy {
   position: absolute; left: var(--inl); right: var(--inl); top: calc(var(--cy) + var(--mh) / 2 + var(--hv-gap));
   justify-items: center; text-align: center;
 }
-.hv3 .hv-lead, .gate-in .hv-lead { max-width: 60ch; text-wrap: balance; text-shadow: 0 1px 20px rgba(0, 0, 0, .6); }
-.hv3 .hv-act, .gate-in .hv-act { justify-content: center; }
+.hv3 .hv-lead, .hv4 .hv-lead, .gate-in .hv-lead { max-width: 60ch; text-wrap: balance; text-shadow: 0 1px 20px rgba(0, 0, 0, .6); }
+.hv3 .hv-act, .hv4 .hv-act, .gate-in .hv-act { justify-content: center; }
 
 /* ---------- The name as the wall carries it ----------
    HOT and LAND in fine steel capitals set wide, one outline per letter (data/wordmark.ts, nameHalves), either side
@@ -102,7 +102,7 @@
    and --mh tall from the top of the screen, the film sharp inside it. The name stands across it at mid-height, and
    the words sit at the foot of the screen, where the gap has frosted over again. */
 @media (max-width: 899px) and (orientation: portrait) {
-  .hv3, .gate-in {
+  .hv3, .hv4, .gate-in {
     /* the words' height: the door's question and the one line under it (their sizes here, each on one line), the buttons' row,
        and the gaps between them */
     --copy-h: calc(clamp(27px, 8.6vw, 42px) * 1.05 + min(17px, 4.6vw) * 1.6 + 78px);
@@ -118,7 +118,7 @@
     --nh: var(--nh0);
     --ny: calc(var(--mh) / 2);
   }
-  .hv3 .hv-copy, .gate-in .hv-copy { top: auto; bottom: var(--hv-pb); }
+  .hv3 .hv-copy, .hv4 .hv-copy, .gate-in .hv-copy { top: auto; bottom: var(--hv-pb); }
   /* The home header has no buttons of its own here (below): the name, the film in the gap and one line of words.
      So its gap runs further down than the door's, to just above that line: the clear window in the frost (--zh,
      hero.css) and the two lights along its edges. The door keeps its two buttons, so the shared --mh and with it
@@ -136,7 +136,7 @@
   .hv-act { margin-top: 2px; }
   /* the word on one line (34% of the height at most), the words centred under it, the free room split two to one
      (--copy-h: a close guess at the words' height on a short screen) */
-  .hv3, .gate-in {
+  .hv3, .hv4, .gate-in {
     --mw: min(calc(100cqw - 2 * var(--inl)), calc(34cqh / var(--wr))); --mh: calc(var(--mw) * var(--wr));
     --copy-h: 116px;
     --cx: 50cqw;

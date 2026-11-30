@@ -15,7 +15,8 @@
 /* the take that isn't chosen (html[data-hero] is set before the first paint) */
 html[data-hero]:not([data-hero="v1"]) .hv1,
 html[data-hero]:not([data-hero="v2"]) .hv2,
-html[data-hero]:not([data-hero="v3"]) .hv3 { display: none; }
+html[data-hero]:not([data-hero="v3"]) .hv3,
+html[data-hero]:not([data-hero="v4"]) :is(.hv4, .hv4-run) { display: none; }
 
 .hv-film { position: absolute; z-index: 0; overflow: clip; background: #000; }
 .hv-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -312,3 +313,87 @@ html[data-hero="v3"] .hx-switch [data-hero-set="v3"] { background: var(--shirt);
   .hv1 { --wh: min(calc((100cqw - 2 * var(--inl)) * var(--wr)), 26cqh); }
   .hv1-name { width: calc(var(--wh) / var(--wr)); }
 }
+
+
+/* ---------- v4: the brandbook's cover, and the wall that opens (HotlandFinal, 2026-11-30) ----------
+   The concrete wall in two halves over the film, each half carrying the whole logo and showing its own side of the
+   break (clip-path), which runs through the L's stem at the middle of the screen: where the 18+ door's joint is,
+   and where its name stood (the logo's size and place are the door's own figures, gate.css: --nh, --ny). The sign
+   is the logo's; the line of light along the break (.hv4-seam) is the needle grown to the wall's height. Hero.astro
+   sets, from the page's progress through the run: --ln (the needle's length), --sa (its light), --o (how far the
+   halves have parted), --ea (their broken edges alight), --ca (the words). */
+.hv4 {
+  position: sticky; top: 0;
+  --ln: 0; --sa: 0; --o: 0; --ea: 0; --ca: 1;
+  /* the logo, as big and where the door's name stands (the door's figures, gate.css), its capitals (--ch) 714 of the
+     name box's 735, its width (--lw) as the club's file has it (544.8 by 34.1), its stem at the screen's middle */
+  --lt: max(12px, 2.4cqh);
+  --lb: calc(var(--cy) + var(--mh) / 2 + var(--hv-gap) - max(10px, 1.6cqh));
+  --nh: min(clamp(20px, 4.3cqw, 96px), calc((50cqw - var(--inl)) * 735 / var(--wl)), calc((var(--lb) - var(--lt)) / 10.06));
+  --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh));
+  --ch: calc(var(--nh) * 714 / 735);
+  --lw: calc(var(--ch) * 544.8 / 34.1);
+  background: #000;
+}
+/* the run the page scrolls through while the wall opens: about a screen */
+.hv4-run { height: 105svh; }
+.hv4-film { position: absolute; inset: 0; z-index: 0; overflow: clip; background: #000; }
+.hv4-film video { object-position: 50% 44%; }
+/* the film comes up out of the dark as the wall opens */
+.hv4-film::after { content: ''; position: absolute; inset: 0; background: #000; opacity: calc(1 - .86 * var(--o)); pointer-events: none; }
+/* over the film, for the words that come back: the header's band and the foot */
+.hv4-shade {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--o);
+  background: linear-gradient(180deg, rgb(0 0 0 / .5) 0, rgb(0 0 0 / 0) 24%), linear-gradient(0deg, rgb(0 0 0 / .78) 0, rgb(0 0 0 / .36) 34%, rgb(0 0 0 / 0) 58%);
+}
+/* the two halves: the whole wall each, cut at the middle, parting by half the screen each */
+.hv4-half { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; will-change: translate; }
+.hv4-l { clip-path: inset(0 50% 0 0); translate: calc(-50.5cqw * var(--o)) 0; }
+.hv4-r { clip-path: inset(0 0 0 50%); translate: calc(50.5cqw * var(--o)) 0; }
+/* the wall: the brandbook's concrete, as its cover has it: a soft light from above on the logo, the corners dark */
+.hv4-wall {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 48% at 50% calc(var(--ny) + 2%), rgb(255 255 255 / .075), rgb(255 255 255 / 0) 72%),
+    radial-gradient(150% 115% at 50% 46%, rgb(0 0 0 / 0) 38%, rgb(0 0 0 / .66) 100%),
+    var(--slab) 50% 0 / cover no-repeat #161616;
+}
+@media (max-width: 899px) { .hv4-wall { background-image: radial-gradient(70% 40% at 50% var(--ny), rgb(255 255 255 / .07), rgb(255 255 255 / 0) 72%), radial-gradient(160% 110% at 50% 44%, rgb(0 0 0 / 0) 36%, rgb(0 0 0 / .66) 100%), url('/img/brand/concrete-m.webp'); } }
+.hv4-logo { position: absolute; left: calc(50cqw - .46292 * var(--lw)); top: calc(var(--ny) - var(--ch) / 2); width: var(--lw); height: var(--ch); }
+.hv4-logo .logo { width: 100%; height: 100%; }
+/* the broken edges, alight: the needle's red, white-hot at the break */
+.hv4-edge { position: absolute; top: 0; bottom: 0; width: clamp(60px, 7cqw, 120px); opacity: var(--ea); }
+.hv4-l .hv4-edge { left: calc(50% - clamp(60px, 7cqw, 120px)); background: linear-gradient(90deg, rgb(159 13 20 / 0), rgb(159 13 20 / .12) 50%, rgb(255 45 45 / .3) 88%, rgb(255 120 104 / .85) 99%, #ffe4de); }
+.hv4-r .hv4-edge { left: 50%; background: linear-gradient(270deg, rgb(159 13 20 / 0), rgb(159 13 20 / .12) 50%, rgb(255 45 45 / .3) 88%, rgb(255 120 104 / .85) 99%, #ffe4de); }
+/* the lily, small, at the foot of the wall's right half, as on the brandbook's cover */
+.hv4-lily { position: absolute; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: .62; }
+/* the needle grown to the wall's height, from the sign's own middle */
+.hv4-seam { position: absolute; z-index: 3; left: 50cqw; top: 0; bottom: 0; width: 0; pointer-events: none; opacity: var(--sa); }
+.hv4-seam i {
+  position: absolute; left: -1px; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, rgb(255 45 45 / 0), #ff8a7e 14%, #ffe4de 40%, #fff1d5 50%, #ffe4de 60%, #ff8a7e 86%, rgb(255 45 45 / 0));
+  box-shadow: 0 0 4px 1px rgb(255 45 45 / .9), 0 0 22px 4px rgb(255 45 45 / .45), 0 0 90px 18px rgb(159 13 20 / .38);
+  transform-origin: 50% calc(var(--ny) + .44 * var(--nh)); scale: 1 calc(.08 + .92 * var(--ln));
+}
+/* the words: over the wall, then over the film (the buttons: from 900px up, first-screen.css) */
+.hv4 .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
+.hv4 .hv-copy { opacity: var(--ca); pointer-events: auto; }
+.hv4 .hv-lead { color: var(--fg); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; line-height: 1.6; text-shadow: none; }
+.hv4 > .vid-toggle { right: var(--inl); bottom: var(--hv-pb); opacity: var(--o); }
+@media (max-width: 899px) and (orientation: portrait) {
+  /* an upright phone: the logo as big as LAND, the longer side, fits between the break and the screen's edge
+     (8.6 capitals), in the middle of the room above the words */
+  .hv4 { --ch: min(26px, calc((50cqw - var(--inl)) / 8.6)); --ny: calc((100cqh - var(--hv-pb) - 60px) * .46); }
+  .hv4-run { height: 90svh; }
+  .hv4-lily { height: 36px; }
+}
+/* the header's own logo stands aside while the wall's is on the screen, and the bar stays clear over it */
+.hdr .hdr-name { transition: opacity .4s ease, visibility .4s; }
+html.cover-on .hdr .hdr-name { opacity: 0; visibility: hidden; }
+html.cover-on .hdr.is-scrolled .hdr-bar { background-color: transparent; }
+/* reduced motion: the wall stays shut, the run is gone; «Смотреть» opens the wall at once, and the film plays */
+.hv4.still { position: relative; }
+html:not(.motion) .hv4-run { display: none; }
+.hv4.still > .vid-toggle { opacity: 1; }
+.hv4.still.open { --o: 1; --ea: 0; }
+.hv4.still.open .hv4-half { visibility: hidden; }

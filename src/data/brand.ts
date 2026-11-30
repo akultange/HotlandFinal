@@ -10,3 +10,8 @@ export const WORDMARK_BOX = '16 16 1036 164';
 /** The wordmark's box from 0: for an <svg> that shows it through <use href="#hl-word"> (Base.astro writes the outline
  *  once per page, in its own box, WORDMARK_BOX). */
 export const WORDMARK_VIEW = `0 0 ${WORDMARK_BOX.split(' ')[2]} ${WORDMARK_BOX.split(' ')[3]}`;
+
+/** The lily as the brandbook draws it («Flower Light», HotLand.pdf 2026-11-30: the club's secret symbol, its second
+ *  graphic element): one outline, viewBox 0 0 48.01 140.99. */
+export const LILY_MARK = '_Слой_2';
+export const LILY_MARK_BOX = '0 0 48.01 140.99';

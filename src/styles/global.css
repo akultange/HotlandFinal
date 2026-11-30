@@ -58,10 +58,11 @@
   --seam-glow: 0 0 3px 0 var(--lit), 0 0 10px 1px color-mix(in srgb, var(--lit) 55%, transparent);
 
   /* ---------- Steel: the brandbook's gradient (the slide «Фирменные цвета»; the logo's letters) ----------
-     In a letter (the wordmark's, a large figure's: .metal, .steel, .t-num) it runs top to bottom as polished steel
-     catches a lamp: a pale band above the middle, the dark under it, a cool edge at the foot. Flat steel (--steel-hi)
+     In a letter (the wordmark's, a large figure's: .metal, .steel, .t-num) it runs top to bottom as the logo's letters
+     have it: a bright band above the middle, the dark under it, a light edge, dark at the foot (lifted a step at
+     both ends, so a figure's top and foot never sink into the ground). Flat steel (--steel-hi)
      wherever a letter is too small to carry it. */
-  --steel-grad: linear-gradient(180deg, #8d979d 0%, #dcdfe0 34%, #c4c9cc 46%, #8e979d 62%, #a7aeb3 82%, #747c83 100%);
+  --steel-grad: linear-gradient(180deg, #8a9399 0%, #b3babd 20%, #e2e5e6 40%, #8e979d 60%, #bcc3c7 80%, #7a8389 100%);
   --steel-grad-x: linear-gradient(90deg, #dcdfe0, #c4c9cc 14%, #acb3b7 28%, #949ca2 42%, #98a1a6 56%, #a7aeb3 70%, #b5bcc1 82%, #8d979d);
 
   /* ---------- Older names, kept where their meaning holds ---------- */
@@ -204,18 +205,21 @@
    cloakroom tag and the business card on velvet. The pile catches the light in long soft folds, the cloth falls
    dark at its edges, and a fine grain is drawn over it (nothing to fetch). Words on it: the white 13:1, the
    quieter rose-steel 6:1. (The class keeps its old name, the cloth's.) */
+:root {
+  /* bordeaux velvet (the brandbook lays the cloakroom tag and the business card on it): the pile catches the light
+     in long soft folds, the cloth falls dark at its edges, a fine grain over it */
+  --velvet:
+    radial-gradient(90% 60% at 28% 0%, rgba(150, 18, 30, .42), transparent 62%),
+    linear-gradient(112deg, transparent 18%, rgba(255, 70, 80, .07) 30%, transparent 42%, rgba(0, 0, 0, .28) 57%, transparent 70%, rgba(255, 70, 80, .055) 83%, transparent 95%),
+    radial-gradient(140% 110% at 50% 45%, transparent 42%, rgba(0, 0, 0, .58)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .8 .4 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --velvet-size: auto, auto, auto, 180px 180px;
+}
 .cloth {
   --bg: var(--wine-2);
   --muted: #b9a3a5; --fg-2: #d7cccd;
   --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
-  --grain-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .8 .4 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-color: var(--wine-2);
-  background-image:
-    radial-gradient(90% 60% at 28% 0%, rgba(150, 18, 30, .42), transparent 62%),
-    linear-gradient(112deg, transparent 18%, rgba(255, 70, 80, .07) 30%, transparent 42%, rgba(0, 0, 0, .28) 57%, transparent 70%, rgba(255, 70, 80, .055) 83%, transparent 95%),
-    radial-gradient(140% 110% at 50% 45%, transparent 42%, rgba(0, 0, 0, .58)),
-    var(--grain-fine);
-  background-size: auto, auto, auto, 180px 180px;
+  background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
   color: var(--fg);
 }
 /* Blackened steel: a plate set apart, matte, with its one bright edge along the top. (.velvet and .plate were the
@@ -718,7 +722,12 @@ a:hover .photo img { transform: scale(1.03); }
 .lily-list { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 14px; color: var(--fg-2); }
 /* (the mark is a short steel dash: red is kept for light, never for ornament) */
 .lily-list li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; }
-.lily-list li::before { content: ''; width: 10px; height: 1px; margin-top: .8em; background: var(--steel-hi); }
+.lily-list li::before {
+  /* the brandbook's lily (its second graphic element) as the mark, in steel */
+  content: ''; width: 7px; height: 19px; margin-top: .08em; justify-self: start;
+  background: var(--steel-grad);
+  -webkit-mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat; mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
+}
 .lily-list.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; width: 100%; }
 @media (max-width: 399px) { .lily-list.two { grid-template-columns: 1fr; } }
 

@@ -19,9 +19,12 @@
 }
 .vfield {
   --vf-x: clamp(20px, 3.9vw, 64px);
+  --muted: #b9a3a5; --fg-2: #d7cccd; --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
   position: relative; isolation: isolate; overflow: hidden; overflow: clip;
   padding: clamp(28px, min(3.4vw, 5vh), 52px) var(--vf-x) clamp(30px, min(3.1vw, 4.6vh), 48px);
-  background-color: var(--steel-field-c); background-image: var(--steel-field); background-size: var(--steel-field-size);
+  /* (HotlandFinal: the brandbook's bordeaux velvet, the cloth the club's cards and its tag lie on) */
+  background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
+  box-shadow: inset 0 0 0 1px rgb(255 200 200 / .08), 0 40px 80px -40px rgb(0 0 0 / .9);
 }
 .cloth .vfield { --vf-x: 0px; padding: 0; background: none; overflow: visible; }
 /* (the page's heading for the cards stands inside the field, over them: MemberCards.astro, slot "head") */
@@ -66,11 +69,13 @@
   background-image: radial-gradient(90% 80% at 8% 0%, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 60%), var(--stone);
   background-size: auto, 900px auto, 320px auto; background-blend-mode: normal, overlay, overlay;
 }
+.vtier-black .vcard-in { background-color: #121212; background-image: radial-gradient(90% 80% at 8% 0%, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 60%), var(--slab); background-size: auto, 140% auto; background-position: 0 0, 30% 40%; }
+/* bordeaux lacquer on bordeaux velvet: the gloss and a steel rim keep it off the cloth */
 .vtier-bordeaux .vcard-in {
-  --vc-ink: rgba(241, 230, 231, .62);
-  background-color: #4a0c19;
-  background-image: linear-gradient(158deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, .42) 100%), var(--brushed);
-  background-size: auto, cover; background-blend-mode: normal, multiply;
+  --vc-ink: rgba(241, 230, 231, .66);
+  background-color: #3e0005;
+  background-image: linear-gradient(158deg, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, 0) 34%, rgba(0, 0, 0, .46) 100%), radial-gradient(70% 90% at 80% 110%, rgba(159, 13, 20, .5), rgba(159, 13, 20, 0) 70%);
+  box-shadow: inset 0 0 0 1px rgba(214, 220, 224, .34), inset 0 1px 0 rgba(255, 255, 255, .3), 0 34px 54px -32px rgba(0, 0, 0, .95), 0 6px 14px -6px rgba(0, 0, 0, .5);
 }
 /* the club's logo on the card, whole (Logo.astro): the name across the card a little above its middle, and the sign
    through the L, which at this size (a capital is 3.8% of the card's width) reaches from about a sixth of the
@@ -81,10 +86,11 @@
 .vcard-logo .logo-letters { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .5)); }
 .vtier-silver .vcard-logo .logo-letters { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .55)); }
 .vtier-black .vcard-logo, .vtier-bordeaux .vcard-logo { --logo-ink: url(#g-steel); }
+.vcard-logo.logo-steel .logo-letters { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)); }
 /* along the foot: which card it is, and a member's number, both quiet, on one baseline */
 .vcard-foot { position: absolute; left: 7.5%; right: 7.5%; bottom: 10%; display: flex; justify-content: space-between; align-items: baseline; color: var(--vc-ink); }
-.vcard-tier { font: 500 10px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; }
-.vcard-no { font: 450 13px/1 var(--display); letter-spacing: .1em; font-variant-numeric: lining-nums tabular-nums; }
+.vcard-tier { font: 400 9px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; }
+.vcard-no { font: 400 12px/1 var(--display); letter-spacing: .12em; font-variant-numeric: lining-nums; }
 /* a band of light crosses each card once as it lands: the band is the card's own background, swept from left to
    right (the component moves background-position), so it never reaches past the card's rounded edge. (Moving a
    band element across instead leaned on the card's clipping, which Safari on the iPhone drops for a tilted card:

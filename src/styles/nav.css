@@ -353,7 +353,7 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
    there): they are shirt white. */
 .mbar {
   position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; grid-template-rows: 62px;
+  display: grid; grid-template-columns: repeat(3, 58px) minmax(0, 1fr); grid-template-rows: 60px;
   padding: 0 max(0px, (100% - 600px) / 2) env(safe-area-inset-bottom);
   background: var(--steel);
   transition: translate .5s var(--ease-out), opacity .3s ease;
@@ -363,25 +363,25 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
   content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: -1px; height: var(--seam); pointer-events: none;
   background: var(--lit-core); box-shadow: var(--seam-glow);
 }
-/* (global.css paints the first link of the old bar crimson; here the first item is "Call", a button) */
+/* the three cells: a line icon each, square, a hairline between them */
 .mbar .mbar-act {
-  position: relative; display: grid; justify-items: center; align-content: center; gap: 8px; min-width: 0; padding: 0 4px;
-  border: 0; border-right: 1px solid rgba(236, 236, 232, .12); border-radius: 0; background: none; box-shadow: none; filter: none;
-  font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
-  color: var(--shirt); white-space: nowrap;
+  position: relative; display: grid; place-items: center; min-width: 0; padding: 0;
+  border: 0; border-right: 1px solid rgba(236, 236, 237, .1); border-radius: 0; background: none; box-shadow: none; filter: none;
+  color: var(--shirt); cursor: pointer;
 }
-.mbar .mbar-act:active { background-color: rgba(236, 236, 232, .08); filter: none; }
-.mbar-act .fic { width: 20px; height: 20px; }
+.mbar .mbar-act:active { background-color: rgba(236, 236, 237, .08); filter: none; }
+.mbar-act .fic { width: 21px; height: 21px; }
 /* (the keyboard's line inside the cell: the cells stand edge to edge) */
 .mbar .mbar-act:focus-visible { outline-offset: -5px; }
-.mbar a.mbar-book { height: auto; padding: 0 18px; font-size: 12px; transition: scale .2s ease; }
+/* "Book": red enamel, the rest of the dock's width, its word centred */
+.mbar a.mbar-book { height: auto; padding: 0 12px; justify-content: center; font-size: 12px; letter-spacing: .16em; transition: scale .2s ease; }
 .mbar a.mbar-book:active { background-color: transparent; }
 .mbar a.mbar-book:focus-visible { outline-offset: -5px; }
-/* the smallest phones: the cuff a little narrower, so every word keeps its cell */
-@media (max-width: 359px) { .mbar a.mbar-book { padding: 0 13px; } }
+/* the smallest phones: the cells a little narrower, the word a little tighter */
+@media (max-width: 359px) { .mbar { grid-template-columns: repeat(3, 52px) minmax(0, 1fr); } .mbar a.mbar-book { letter-spacing: .1em; padding: 0 8px; } }
 @media (min-width: 900px) { .mbar { display: none; } }
 @media (max-width: 899px) {
-  :root { --dock: calc(62px + env(safe-area-inset-bottom)); }
+  :root { --dock: calc(60px + env(safe-area-inset-bottom)); }
   /* room at the end of every page so the dock never covers the last lines */
   body:not(.bare) { padding-bottom: calc(var(--dock) + 14px); }
   /* while you type in a form, the dock steps out of the way */
