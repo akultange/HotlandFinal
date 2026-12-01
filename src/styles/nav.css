@@ -295,13 +295,21 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
   .mnav-top .hdr-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
-.mnav-body { display: grid; gap: 32px; padding: 10px var(--pad) calc(40px + env(safe-area-inset-bottom)); }
+/* The sheet fits the screen (2026-12-01, Luka: "make sure it's not scrollable"): a column the screen's height, the
+   sections at the top, sized by the screen's height as well as its width so the six always fit; the button and what
+   is under it at the foot. (It still scrolls on a phone held sideways, where nothing could fit.) */
+.mnav:not([hidden]) { display: flex; flex-direction: column; }
+.mnav-top { flex: none; }
+.mnav-body {
+  flex: 1 0 auto; display: flex; flex-direction: column; gap: clamp(18px, 3.4svh, 32px);
+  padding: clamp(2px, 1svh, 10px) var(--pad) calc(clamp(14px, 2.6svh, 28px) + env(safe-area-inset-bottom));
+}
 /* the sections in the text face, large, each over a hairline; the page you are on is lit as on a desktop: a seam of
    the light on its line, under the word. --mn-y: a row's air above and below its word (the seam is placed by it) */
-.mnav-links { --mn-y: 13px; display: grid; }
+.mnav-links { --mn-y: clamp(5px, 1.3svh, 13px); display: grid; }
 .mnav-links a {
   display: flex; padding: var(--mn-y) 0; border-bottom: 1px solid var(--rule);
-  font: 500 clamp(28px, 8.2vw, 38px)/1.08 var(--f-text); letter-spacing: .01em;
+  font: 500 clamp(24px, min(8.2vw, 4.6svh), 38px)/1.08 var(--f-text); letter-spacing: .01em;
   color: var(--fg); transition: color .25s ease;
 }
 .mnav-links a span { position: relative; min-width: 0; }
@@ -314,43 +322,29 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
 /* (a phone held sideways: landscape.css sets the rows' air to 4px; the seam follows it) */
 @media (orientation: landscape) and (max-height: 500px) { .mnav-links { --mn-y: 4px; } }
 
-.mnav-info { display: grid; gap: 24px; justify-items: start; }
+/* at the foot: the button; under it the ways to reach the club in one frame of three, the Label's capitals, a
+   hairline between them (a call back, WhatsApp, Telegram); under that the address and the hours in one quiet line */
+.mnav-info { margin-top: auto; display: grid; gap: 14px; justify-items: start; }
 .mnav-book { width: 100%; max-width: 460px; }
+.mnav-reach {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; max-width: 460px;
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+}
+.mnav-reach > * {
+  display: grid; place-items: center; min-height: 46px; padding: 0 6px; border: 0; background: none;
+  font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
+  color: var(--fg); white-space: nowrap; transition: color .2s ease, background-color .2s ease;
+}
+.mnav-reach > * + * { box-shadow: inset 1px 0 0 var(--rule-2); }
+.mnav-reach > *:active { color: var(--shirt); background-color: rgb(255 255 255 / .05); }
+@media (hover: hover) { .mnav-reach > *:hover { color: var(--shirt); background-color: rgb(255 255 255 / .04); } }
+.mnav-visit { margin: 0; font: 400 14px/1.45 var(--f-text); color: var(--fg-2); text-wrap: balance; }
 /* tablets held upright: the same sheet, a size up */
 @media (min-width: 600px) and (min-height: 700px) {
-  .mnav-links { --mn-y: 16px; }
-  .mnav-links a { font-size: clamp(40px, 6.4vw, 56px); }
+  .mnav-links { --mn-y: clamp(10px, 1.6svh, 16px); }
+  .mnav-links a { font-size: clamp(40px, min(6.4vw, 4.6svh), 56px); }
   .mnav-body { gap: 40px; padding-top: 24px; }
 }
-.mnav-visit { display: grid; gap: 2px; font: 400 17px/1.55 var(--f-text); color: var(--fg-2); }
-.mnav-phone { margin-top: 10px; font: 500 22px/1.25 var(--f-text); color: var(--fg); font-variant-numeric: lining-nums; } /* Gio's contact variant */
-/* the ways to reach the club: four plain frames, two to a row (one to a row where two would not fit their words),
-   a line icon in steel and the words in the text face at its reading size, 16px: the longest, «Заказать звонок»,
-   still fits its frame on a 375px phone once the frame's padding tightens under 400px; only under 375px does it
-   step down to 15px. (It was repeat(auto-fit, minmax(168px, 1fr)): with a max-width on the grid a browser sizes it
-   for two columns even where only one fits, so on phones under 378px wide the sheet was wider than the screen.) */
-.mnav-msg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 460px; }
-.mnav-act {
-  display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; padding: 0 12px;
-  border: 1px solid var(--rule-2);
-  font: 400 16px/1 var(--f-text); color: var(--fg); white-space: nowrap; text-align: left;
-  transition: border-color .2s ease, scale .2s ease;
-}
-.mnav-act span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.mnav-act .fic { color: var(--steel-hi); }
-@media (hover: hover) { .mnav-act:hover { border-color: var(--shirt); } }
-.mnav-act:active { scale: .97; border-color: var(--shirt); }
-@media (max-width: 399px) { .mnav-act { gap: 8px; padding: 0 10px; } }
-/* (HotlandFinal: in Tenor's wider letters «Заказать звонок» no longer fits half a phone's width on one line: there
-   the words take two lines rather than lose their end) */
-@media (max-width: 479px) {
-  .mnav-act { height: auto; min-height: 52px; padding-block: 8px; white-space: normal; line-height: 1.2; font-size: 15px; }
-  .mnav-act span { overflow: visible; text-overflow: clip; }
-}
-@media (max-width: 374px) { .mnav-act { font-size: 15px; } }
-@media (max-width: 349px) { .mnav-msg { grid-template-columns: minmax(0, 1fr); } }
-.mnav-careers { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 400 16px/1 var(--f-text); color: var(--fg-2); }
-.mnav-careers span { color: var(--steel-hi); }
 
 /* the sheet drops like a curtain, the links follow one by one, and the two lines of the button turn into a cross;
    closing lifts it away again (Header.astro waits 340ms) */
@@ -367,28 +361,31 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
    «Забронировать» in red enamel, the main action's own button, always at hand on a phone (2026-12-01, the client:
    "only book now, no need for the full footer"). (Until then a band of blackened steel edge to edge with three icon
    cells beside the button; before 2026-11-21 a capsule of frosted glass; for a morning of 2026-12-01 the button
-   floating on its own over the page, which Luka found "off … in the air".) Since then (Luka chose it from four, the
-   same day) the foot of the screen answers its head: a bar of the header's own black fixed to the bottom edge, its
-   hairline along its top as the header's runs along its foot, and the button in it on the page's margins. Nothing
-   floats: the page scrolls between the two bars, as a film runs between the black of a letterbox. It steps out of
-   the way while you type in a form. */
+   floating on its own over the page, which Luka found "off … in the air"; then, chosen from four the same day, a bar
+   of the header's black at the foot with the button in it on the page's margins.) An hour later, seen on his phone
+   (Safari colours its own bar under the page red from the button), Luka: "full red book button will fit more no?".
+   So the bar is the button: red enamel from edge to edge, its words in the middle of its height above the phone's
+   own strip at the foot, its top edge catching the light; a tap strikes the needle along that edge, its spur up into
+   the page. Nothing floats: the page scrolls between the header's black and the red, and the browser's bar below
+   carries the red on. It steps out of the way while you type in a form. */
 .mbar {
   position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
-  display: flex; padding: 10px var(--pad) calc(12px + env(safe-area-inset-bottom));
-  background-color: rgba(5, 5, 6, .985);
-  box-shadow: inset 0 1px 0 var(--nav-rule);
+  display: flex;
   transition: translate .5s var(--ease-out), opacity .3s ease;
 }
 .mbar a.mbar-book {
-  flex: 1; height: 48px; padding: 0 20px; justify-content: center; font-size: 12px; letter-spacing: .22em;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
+  flex: 1; height: calc(56px + env(safe-area-inset-bottom)); padding: 0 20px env(safe-area-inset-bottom);
+  justify-content: center; font-size: 12px; letter-spacing: .22em;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
 }
+/* (its needle along the top edge, where it can be seen: the foot is the phone's own strip) */
+.mbar a.mbar-book::after { bottom: auto; top: 0; translate: -50% -54%; }
 /* (the cells, if they are ever switched back on: MobileBar.astro, CELLS) */
 .mbar .mbar-act { display: grid; place-items: center; width: 54px; border: 0; background: var(--steel); color: var(--shirt); }
 .mbar-act .fic { width: 21px; height: 21px; }
 @media (min-width: 900px) { .mbar { display: none; } }
 @media (max-width: 899px) {
-  :root { --dock: calc(70px + env(safe-area-inset-bottom)); }
+  :root { --dock: calc(56px + env(safe-area-inset-bottom)); }
   /* room at the end of every page so the bar never covers the last lines */
   body:not(.bare) { padding-bottom: var(--dock); }
   /* while you type in a form, the button steps out of the way */

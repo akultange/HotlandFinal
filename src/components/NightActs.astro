@@ -149,11 +149,14 @@ const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-
       pause(true);
       new IntersectionObserver(([e]) => {
         seen = e.isIntersecting;
+        // the first time the stage comes into view, its light comes on from above (styles/night.css, .is-lit; until
+        // 2026-12-01 nothing lit it, and with motion the stage stayed dark: Luka, "this doesn't load")
+        if (seen) stage.classList.add('is-lit');
         pause(!seen || root.matches(':hover'));
         films();
       }, { threshold: 0.4 }).observe(stage);
       root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
       root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(!seen); });
-    }
+    } else stage.classList.add('is-lit');
   });
 </script>

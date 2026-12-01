@@ -16,7 +16,6 @@
 import { type Lang, ui, altPath } from '../data/i18n';
 import { site } from '../data/site';
 import Logo from './Logo.astro';
-import Ic from './FooterIcon.astro';
 interface Props { lang: Lang; solid?: boolean }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -94,21 +93,18 @@ import { show } from '../data/variants';
         </a>
       ))}
     </nav>
+    <!-- (2026-12-01, Luka of what stood under the button, the address, four framed ways to reach us and the
+         vacancies: "feels extra, simplify, and make sure it's not scrollable"): under the button, the ways to reach
+         the club as one frame of three, then where and when in one quiet line; the sheet fits the screen -->
     <div class="mnav-info">
       <a class="btn btn-crimson mnav-book" style="--i:8" href={`/${lang}/booking/`}>{t.bookTable}</a>
-      <div class="mnav-visit" style="--i:9">
-        <p>{site.address[lang]}</p>
-        <p>{ru ? 'Каждую ночь' : 'Every night'} {hours}</p>
-        {show('contact', 'gio') && <a class="mnav-phone" data-v="contact:gio" href={site.phoneHref}>{site.phone}</a>}
+      <div class="mnav-reach" style="--i:9">
+        {show('contact', 'luka') && <button type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : 'Request a call'}>{ru ? 'Звонок' : 'Call back'}</button>}
+        {show('contact', 'gio') && <a data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}>{t.call}</a>}
+        <a href={site.whatsapp} target="_blank" rel="noopener">{t.whatsapp}</a>
+        <a href={site.telegram} target="_blank" rel="noopener">{t.telegram}</a>
       </div>
-      <!-- the ways to reach the club: four plain frames, two to a row, each with its line icon -->
-      <div class="mnav-msg" style="--i:10">
-        {show('contact', 'luka') && <button class="mnav-act" type="button" data-contact="callback" data-v="contact:luka"><Ic name="phone" /><span>{ru ? 'Заказать звонок' : 'Request a call'}</span></button>}
-        {show('contact', 'luka') && <button class="mnav-act" type="button" data-contact="question" data-v="contact:luka"><Ic name="ask" /><span>{ru ? 'Задать вопрос' : 'Ask a question'}</span></button>}
-        <a class="mnav-act" href={site.whatsapp} target="_blank" rel="noopener"><Ic name="whatsapp" /><span>{t.whatsapp}</span></a>
-        <a class="mnav-act" href={site.telegram} target="_blank" rel="noopener"><Ic name="telegram" /><span>{t.telegram}</span></a>
-      </div>
-      <a class="mnav-careers" style="--i:11" href={`/${lang}/careers/`}>{t.footer.careers}<span aria-hidden="true">→</span></a>
+      <p class="mnav-visit" style="--i:10">{site.address[lang]} · {hours}</p>
     </div>
   </div>
 </div>

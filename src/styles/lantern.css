@@ -28,4 +28,16 @@
 /* (the gate's film goes when the lantern is lit, its pictures not fetched a second time) */
 .glt.is-3d .glt-flat { display: none; }
 
+/* Phones (2026-12-01, Luka: "this gallery section trembles and isn't smooth on mobile, and its top side overlaps the
+   text"): the room begins under the heading row instead of behind it (on a phone the row is three times as tall as
+   the dark the room keeps for it, so the loop's top ran through the words and the button), a little taller than
+   wide, the loop whole in it, its top and foot going into the dark; the section is as tall as the two together.
+   (The loop turns by itself there: GalleryLantern.astro.) */
+@media (max-width: 899px) {
+  .gpk-lantern { height: auto; }
+  .gpk-lantern .vx-part { flex: none; }
+  .gpk-lantern .glt { position: relative; display: flex; flex-direction: column; justify-content: center; height: min(124vw, 74svh); margin-top: 6px; }
+  .glt-stage::after { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) { .glt-canvas { transition: none; } }

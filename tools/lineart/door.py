@@ -341,9 +341,12 @@ def main():
     jb_bot, jb_top = cam.proj(np.array([OPEN_X1, 0, 0.0])), cam.proj(np.array([OPEN_X1, OPEN_H, 0.0]))
     gap_poly = [fe_top, jb_top, jb_bot, fe_bot]
     gp = 'M' + 'L'.join(f'{fmt(x)} {fmt(y)}' for x, y in gap_poly) + 'Z'
-    # the spill: the gap's light on the floor, a wedge widening towards us
-    th_l, th_r = cam.proj(np.array([206.0, 0, -WALL_T / 2])), cam.proj(np.array([OPEN_X1, 0, 0.0]))
-    far_l, far_r = cam.proj(np.array([60.0, 0, 1900])), cam.proj(np.array([1150.0, 0, 1900]))
+    # the spill: the gap's light on the floor, a wedge widening towards us. It begins at the gap's own foot (the door's
+    # free edge and the jamb), so the light in the gap runs straight on into it, and it is gone well before the
+    # picture's foot. (2026-12-01, Luka circled where it began: a step lower than the gap and to one side of it, a dark
+    # notch between the two, and it ran on off the picture's foot and was cut there.)
+    th_l, th_r = cam.proj(np.array([edge[0][0], 0, edge[0][2]])), cam.proj(np.array([OPEN_X1, 0, 0.0]))
+    far_l, far_r = cam.proj(np.array([-160.0, 0, 1350])), cam.proj(np.array([980.0, 0, 1350]))
     spill = f'M{fmt(th_l[0])} {fmt(th_l[1])}L{fmt(th_r[0])} {fmt(th_r[1])}L{fmt(far_r[0])} {fmt(far_r[1])}L{fmt(far_l[0])} {fmt(far_l[1])}Z'
     sp_a, sp_b = (th_l + th_r) / 2, (far_l + far_r) / 2
 

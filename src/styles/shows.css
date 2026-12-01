@@ -11,8 +11,9 @@
                      down into the dark at her feet. Every face at one height. Between two numbers the light goes down
                      on one artist and then comes up on the next, as the house lights do between two rooms.
      the hours       the night's two shows on the right, large, in the brand's steel, as a bill prints them.
-   From 900 to 1023px: the programme and the hours on the left, the stage on the right. Phones: the six as a row of
-   names to swipe, the stage, the words, then the two hours side by side. */
+   From 900 to 1023px: the programme and the hours on the left, the stage on the right. Phones: the six as framed
+   cells, two to a row (2026-12-01, Luka of the row of names to swipe: "when I tap on Дуэты it doesn't change… feels
+   like it's not clickable, redesign!"), then the stage, the words, then the two hours side by side. */
 .shw { --shw-rest: 300px; }
 .shw-body {
   --shw-h: clamp(440px, calc(100svh - var(--shw-rest)), 700px);
@@ -83,8 +84,9 @@
   container-type: size;
   -webkit-mask: var(--foot); mask: var(--foot);
 }
-/* the light goes down on one and then comes up on the next */
-.shw-shot { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; }
+/* the light goes down on one and then comes up on the next. (The pictures take no touch: each reaches a little past
+   the stage's top, unseen, and on a phone that reached over the names above it and took their taps.) */
+.shw-shot { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
 .shw-shot.on { opacity: 1; transition: opacity 1s ease .32s; }
 /* Every girl's face at about one height: each number's photo and film keep their 3:4 shape, a little taller than
    the stage, and slide up until her face (--face, where it is in her photo, from ShowTabs.astro) is a fifth of the
@@ -146,18 +148,19 @@ html.motion .shw-stage.is-lit { animation: shw-light 1.7s cubic-bezier(.45, 0, .
   .shw-stage { grid-row: 2; }
   .shw-panels { grid-row: 3; }
   .shw-times { grid-row: 4; align-self: start; margin-top: 26px; }
-  /* the six as a row of names, running to the screen's edges, the chosen one over its needle */
-  .shw-list {
-    display: flex; gap: 22px; margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad) 14px;
-    overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--pad);
-    /* (the row's end padding lets the last tab come clear of the fade at the screen's edge) */
-    padding-inline-end: calc(var(--pad) + 60px);
-    -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade);
+  /* the six as framed cells, two to a row, all in sight: a frame of one hairline round each, as every control in
+     the windows is; the chosen one framed in shirt white over its line of light (which, while the numbers take
+     their turns, fills as the turn runs) */
+  .shw-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-bottom: 22px; }
+  .shw-tab {
+    justify-content: center; min-height: 48px; padding: 0 10px; text-align: center;
+    color: var(--fg-2); box-shadow: inset 0 0 0 1px var(--rule-2);
+    transition: color .35s ease, box-shadow .35s ease, scale .2s ease;
   }
-  .shw-list::-webkit-scrollbar { display: none; }
-  .shw-tab { flex: none; width: auto; min-height: 44px; padding: 6px 2px; }
-  .shw-tab::before { bottom: calc(var(--needle-line-h) / -2 + 4px); }
-  .shw-name { font-size: 15px; letter-spacing: .12em; }
+  .shw-tab[aria-selected="true"] { color: var(--shirt); box-shadow: inset 0 0 0 1px var(--shirt); }
+  .shw-tab:active { scale: .97; }
+  .shw-tab::before { bottom: calc(var(--needle-line-h) / -2); }
+  .shw-name { font-size: clamp(11px, 3.2vw, 13px); letter-spacing: .14em; }
   .shw-photo { height: min(118vw, 58svh); }
   .shw-panels { padding-top: 10px; }
   /* the two hours side by side, under their line */

@@ -10,6 +10,12 @@
 // gallery section"): only the cursor says a frame can be opened.
 // Where there is no graphics card to draw it (or the 3D fails), the same room holds the film in its steel gate
 // (GalleryFilmStrip.astro, take two), so nothing on the page moves either way.
+// Phones and tablets (2026-12-01, Luka: "this gallery section trembles and isn't smooth on mobile"): the loop doesn't
+// follow the page there. A finger's flick sends the page in bursts the scene could only chase a frame behind (and
+// set the film rippling at every flick), so on a touch screen the loop turns by itself while it is in sight, one
+// frame every few seconds, gliding round to stand square in front and resting there, as it settles on a desktop when
+// the page stops; the light still comes up as the section arrives. And a phone's browser bar coming and going no
+// longer rebuilds the scene (only a real change of the room's size does).
 import { type Lang } from '../data/i18n';
 import { galleryPhotos } from '../data/gallery';
 import GalleryFilmStrip from './GalleryFilmStrip.astro';
@@ -48,8 +54,11 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     const photos = JSON.parse(box.querySelector('[data-glt-data]')?.textContent || '[]') as { src: string }[];
     if (!photos.length) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // (a touch screen: no pointer hovering, the page flicked by a finger)
+    const hand = matchMedia('(hover: none)').matches;
     const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     let ctl: Ctl | null = null;
+    let size = [0, 0];   // the room's size when the scene last took it
 
     /* ---------- the scroll: how far the section has come through the screen, so how far the loop has turned ---------- */
     const TURN = 6;                       // frames the loop turns while the section passes through the screen
@@ -57,8 +66,18 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
       const r = place(sec);
       const vh = innerHeight;
       const p = clamp((vh - r.top) / (vh + r.height));
-      ctl?.set({ turn: p * TURN, p, enter: clamp((vh - r.top) / (vh * 0.9)), leave: clamp((vh - r.bottom) / vh) });
+      const enter = clamp((vh - r.top) / (vh * 0.9)), leave = clamp((vh - r.bottom) / vh);
+      // (on a touch screen the page only brings the light up and down: the loop turns by itself, below)
+      if (hand) ctl?.set({ p: 0.5, enter, leave });
+      else ctl?.set({ turn: p * TURN, p, enter, leave });
     }
+    // a touch screen: one frame on every few seconds while the loop is in sight (never with less motion asked for)
+    let frameNo = 0, turning = 0;
+    const turnOn = (on: boolean) => {
+      clearInterval(turning);
+      if (!hand || still || !on) return;
+      turning = window.setInterval(() => { frameNo += 1; ctl?.set({ turn: frameNo }); }, 3600);
+    };
     // the page's speed, in screens a second (it sets the film rippling), back to nothing as soon as the page stops
     let lastY = scrollY, lastT = performance.now(), calm = 0;
     function speed() {
@@ -99,11 +118,13 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
           measure();
           ctl.pace?.(lead ? 1 : 3);
           ctl.run(visible);
+          size = [canvas.clientWidth, canvas.clientHeight];
+          turnOn(visible);
         })
         .catch((e) => { console.warn('lantern 3d', e); box.classList.remove('is-3d'); });
     }
     new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(sec);
-    new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); } }, { rootMargin: '10% 0px' }).observe(sec);
+    new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); turnOn(visible && !!ctl); } }, { rootMargin: '10% 0px' }).observe(sec);
     // (sharing the screen with another room, the one with less of it draws every third frame: scripts/turns.ts)
     let lead = true;
     takeTurns(sec, (l) => { lead = l; ctl?.pace?.(l ? 1 : 3); });
@@ -137,12 +158,18 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) measure(); }, { rootMargin: '100% 0px' }).observe(sec);
     addEventListener('scroll', () => {
       if (!near) return;
-      speed();
+      if (!hand) speed();
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => { ticking = false; measure(); });
     }, { passive: true });
-    addEventListener('resize', () => { ctl?.resize(); measure(); });
+    // (a phone's browser bar coming or going fires a resize, often, while the page scrolls; the scene is rebuilt only
+    // when the room itself has changed size)
+    addEventListener('resize', () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (ctl && (w !== size[0] || h !== size[1])) { size = [w, h]; ctl.resize(); }
+      measure();
+    });
     measure();
   });
 </script>

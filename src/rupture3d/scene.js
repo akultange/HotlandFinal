@@ -455,7 +455,10 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     opened = 1 - smooth(0.02, 0.32, f) + smooth(0.68, 0.98, f);
     // (the column closes, turns and opens as one movement: the turn begins a moment before the halves meet and the
     // opening a moment before the turn ends, 2026-12-01: "the transition must be smoother")
-    const ry = REST + Math.PI * (i0 + smooth(0.26, 0.74, f));
+    // (it turns the way the hand goes: on to the next artist its face toward us moves to the left, as a finger or the
+    // → key slides it; 2026-12-01, Luka: "change the spin direction of this concrete column". It turned the other
+    // way, against the finger.)
+    const ry = REST - Math.PI * (i0 + smooth(0.26, 0.74, f));
     if (ry !== pillar.rotation.y || open !== lastOpen) renderer.shadowMap.needsUpdate = true;
     lastOpen = open;
     pillar.rotation.y = ry;
