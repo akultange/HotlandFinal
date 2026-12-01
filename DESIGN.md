@@ -76,15 +76,34 @@ Everything the site shows is one of two things, and each has one way of being sh
   blend, which cost every frame.) The inner pages follow the same day: the entrance and reception on О нас, the
   hookah lounge on Меню, the roles on Вакансии, a party's own pages, the booking page and the Афиша page's night in
   four acts (NightActs.astro: each act its own scene and film on one stage) are rooms (`.pic-room`, global.css).
+  A picture's floor there is the room's black, never the page's: the photographs' lightening veil (`.photo::after`)
+  takes the room's colour in a room (it had lifted the hookah lounge's black to the page's grey, a box in the dark),
+  and the films are tagged with the sRGB curve, as the pictures are, so an iPhone shows their black as the room's.
 - **A list of the club's rooms** stands beside the rooms drawn, not photographed (2026-12-01, Luka of the hall's
   photograph there: "this media feels off; maybe the same linear illustration"): on Членство, on О нас and in the
   booking window's first step, one drawing from the line-art set for each item, all in one place on one floor; the
   item under the pointer or the keyboard, or the one chosen, brings its drawing up and the pen draws it in again
-  (RoomArt.astro). With no pointer to hover with, they take turns while in sight.
+  (RoomArt.astro). On a phone each room is a card of its own instead (below).
 
-On a phone the foot of the screen answers its head (2026-12-01, chosen by Luka from four): a bar of the header's
-black fixed to the bottom edge, its hairline along its top, «Забронировать» in red enamel in it on the page's margins.
-Nothing floats over the page; it scrolls between the two bars (nav.css, Phone dock).
+**A set on a phone is a row of cards to swipe** (2026-12-01, Luka of the framed cells two to a row: "these buttons
+are disgusting"; of the rooms' drawing taking turns over their list: "no one will get that you need to hover titles"):
+the show's numbers, the parties' scenes, the night's four acts, the club's rooms on Членство and О нас. One item to a
+card, its picture or its drawing over its name (the heading's spaced capitals, over the line of light, struck as the
+card comes to the front) and its words; the next card waits at the screen's edge, standing back in the dark, its words
+not shown; under the row one short hairline for each card, the one in front long and white, each a way to its card.
+A swipe or a tap brings the next; its film plays, or the pen draws its room in, once it is in front (scripts/rail.ts,
+styles/rail.css). Never framed cells, never a list to hover: a computer keeps its own list beside the picture.
+
+On a phone the foot of the screen is the booking (nav.css, Phone dock): one bar of red enamel from edge to edge, and
+Safari carries its red on below it. At its left the call, the phone drawn in white, and between the call and
+«Забронировать» the logo's own L standing as a seam of white light, its spur pointing to the booking (2026-12-01:
+the call had been a square of the header's black, which sat in the red like a hole; Luka: "still feels off, be
+creative"). There are never two ways to book in sight: while the page's own (a red «Забронировать», a room's link)
+is on screen, the bar steps down (Luka: "two book buttons on one screen"); and while you type.
+
+The last screen is the footer, whole, on a phone too (2026-12-01, Luka: "at the last point when you scroll you must
+see the whole footer"): the night on one line, the eight pages in three columns, the ways to reach the club as words
+in a line, the address with its way there, the print, and the name taking what is left (footers.css).
 
 Words on the concrete read in any light (2026-12-01, Luka: "text is not that visible"): the long reading a step
 whiter (`--fg-2`), a soft dark halo round every letter of the page (inherited from `main`, never on buttons or the

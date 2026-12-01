@@ -13,13 +13,21 @@
 // `lazy` (the booking window, which is on every page): the drawings wait in a <template>, out of the page, and are
 // put in place the first time the window opens (2026-12-01, speed: five drawings are some three hundred elements
 // the browser would otherwise style on every page, each time anything on it changed).
+// `items` (the membership page's rooms, О нас's club): on a phone the drawings are a row of cards to swipe instead
+// (scripts/rail.ts, styles/rail.css), each room's drawing over its name, its line and its way to book, and the list
+// beside them stands down (2026-12-01, Luka of the drawing taking turns over the list: "feels like it's not
+// adaptive, no one will get that you need to hover titles to see the illustration change"). The pen draws a room in
+// as its card comes to the front. A computer keeps the drawings in their one place beside the list.
 import LineArt from './LineArt.astro';
 import type { LineArtName } from '../data/lineart';
 import '../styles/roomart.css';
-interface Props { names: LineArtName[]; class?: string; lazy?: boolean }
-const { names, class: cls, lazy = false } = Astro.props;
+import '../styles/rail.css';
+type Item = { name: string; text: string; href?: string; cta?: string; label?: string };
+interface Props { names: LineArtName[]; class?: string; lazy?: boolean; items?: Item[]; /** what the cards are, for a screen reader */ label?: string }
+const { names, class: cls, lazy = false, items, label } = Astro.props;
+const cards = !lazy && !!items?.length;
 ---
-<div class:list={['ra', cls]} data-ra aria-hidden="true">
+<div class:list={['ra', cls, { 'ra-cards rail': cards }]} data-ra data-rail={cards ? '' : undefined} aria-hidden={cards ? undefined : 'true'}>
   {lazy ? (
     <template>
       {names.map((n, i) => (
@@ -28,14 +36,27 @@ const { names, class: cls, lazy = false } = Astro.props;
         </div>
       ))}
     </template>
-  ) : names.map((n, i) => (
+  ) : cards ? names.map((n, i) => (
+    <div class:list={['ra-one rail-card', { on: i === 0 }]} data-ra-one data-rail-card>
+      <div class="ra-pic rail-pic" aria-hidden="true"><LineArt name={n} draw={i === 0} /></div>
+      {items![i] && (
+        <div class="ra-cap rail-cap">
+          <h3 class="rail-name" set:html={items![i].name} />
+          <p class="body" set:html={items![i].text} />
+          {items![i].href && <a class="lnk" href={items![i].href}>{items![i].cta}{items![i].label && <span class="sr-only">: {items![i].label}</span>}</a>}
+        </div>
+      )}
+    </div>
+  )) : names.map((n, i) => (
     <div class:list={['ra-one', { on: i === 0 }]} data-ra-one>
       <LineArt name={n} draw={i === 0} />
     </div>
   ))}
 </div>
+{cards && <div class="rail-dots ra-dots" data-rail-dots role="group" aria-label={label}></div>}
 
 <script>
+  import { rail } from '../scripts/rail';
   const root = document.documentElement;
   const motion = () => root.classList.contains('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A drawing drawn in again (lineart.css: .la-in, then .la-done once the pen and the light are through; a drawing
@@ -93,6 +114,18 @@ const { names, class: cls, lazy = false } = Astro.props;
       if (host.open) opened();
     }
 
+    // a phone with the drawings as cards (`items`): the card that comes to the front is drawn in; nothing takes turns
+    const phone = matchMedia('(max-width: 899px)');
+    const asCards = ra.hasAttribute('data-rail');
+    let cards = false;
+    const toCards = () => {
+      if (cards || !asCards || !phone.matches) return;
+      cards = true;
+      touched = true;
+      const dots = ra.nextElementSibling?.classList.contains('ra-dots') ? ra.nextElementSibling as HTMLElement : null;
+      rail(ra, { dots, settle: (i) => show(i) });
+    };
+
     // in sight or not (for the needle's rest), and with no pointer, the drawings taking turns while they are in sight
     let turn = 0;
     const next = () => {
@@ -104,8 +137,10 @@ const { names, class: cls, lazy = false } = Astro.props;
         next();
       }, needle(ones[on]) ? 6500 : 4600);
     };
-    const turns = !matchMedia('(hover: hover)').matches && ones.length > 1;
+    const turns = !matchMedia('(hover: hover)').matches && ones.length > 1 && !(asCards && phone.matches);
     const watch = () => {
+      toCards();
+      if (asCards) phone.addEventListener('change', toCards);
       new IntersectionObserver(([e]) => {
         inSight = e.isIntersecting;
         rest();

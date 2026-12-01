@@ -188,11 +188,13 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
     grid-auto-columns: var(--vd-card);
     /* only the card peeking in fades, from just past the front card's right edge to the row's end; the card in front
        is never under it (2026-11-23: the site's 60px fade lay over the front card's number) */
-    --vd-front: calc(var(--vf-x) + var(--vd-card));
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--vd-front) + 1px), rgb(0 0 0 / .6) calc(var(--vd-front) + 2px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(var(--vd-front) + 1px), rgb(0 0 0 / .6) calc(var(--vd-front) + 2px), transparent);
     padding-inline-end: calc(100vw - 2 * var(--pad) - var(--vf-x) - var(--vd-card));
   }
+  /* (the card peeking in stands back, a card at a time: until 2026-12-01 a fade held still over the row's right side
+     dimmed whatever passed under it, so a card being swiped across went dark down its right third, Luka: "what is
+     this grey padding when I swap cards") */
+  .vfield.vf-ready .vtier .vcard { transition: opacity .35s ease; }
+  .vfield.vf-ready .vtier:not(.is-front) .vcard { opacity: .5; }
   .vtier { scroll-snap-align: start; }
   /* the next card peeks in as a clean edge of its plate: its words and its small print wait unseen until it is
      the card in front (MemberCards.astro marks it), so nothing is ever sliced mid-word at the screen's edge */

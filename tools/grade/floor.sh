@@ -5,6 +5,12 @@
 # house grade, apply.sh, comes first). Their black was a shade deeper than the room's (the photographs' 7, the films'
 # 0 to 4), which drew the edge of every picture in the dark: now there is none, and nothing has to be blended live.
 # Run from the repository's root, after apply.sh; running it again leaves what is already floored alone.
+# The films are tagged with the sRGB curve, not BT.709's (2026-12-01): an iPhone shows a BT.709 film's black lifted
+# (the hookah lounge's floor of 13 came out at 20 there, a grey box in the dark room: Luka, "visible on mobile
+# only"), while the sRGB tag is shown as the pictures are. Only the tag differs; a film already made is retagged
+# without encoding it again:
+#   ffmpeg -i f.mp4 -map 0 -c copy -bsf:v h264_metadata=transfer_characteristics=13 -color_trc iec61966-2-1 \
+#     -movflags +faststart+write_colr out.mp4
 #   bash tools/grade/floor.sh
 set -euo pipefail
 R=14; G=13; B=13
@@ -34,7 +40,7 @@ for f in $FILMS; do
   ffmpeg -v error -y -i "$f" -an \
     -vf "scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=rgb24,lutrgb=r='max(val,$R)':g='max(val,$G)':b='max(val,$B)',scale=out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p" \
     -c:v libx264 -profile:v high -preset veryfast -crf 21 -pix_fmt yuv420p \
-    -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart "$tmp"
+    -colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1 -color_range tv -movflags +faststart+write_colr "$tmp"
   mv "$tmp" "$f"
   echo "floor $f"
 done

@@ -8,7 +8,9 @@
 // photograph beside the list, torn like every picture on the site, so the rooms are seen as well as named.)
 // (2026-12-01: no photograph any more. Luka: "this media feels off as well, maybe we need the same linear
 // illustration as we have in a few places". Each room is a drawing on the wall beside the list, the one for the room
-// under the pointer or the keyboard, drawn in as it comes: RoomArt.astro.)
+// under the pointer or the keyboard, drawn in as it comes: RoomArt.astro. On a phone each room is a card of its own
+// to swipe, its drawing over its name, its line and the way to book it, and the list stands down: Luka, the same
+// day, "no one will get that you need to hover titles to see the illustration change".)
 import RoomArt from './RoomArt.astro';
 import { type Lang, tr } from '../data/i18n';
 import { zones } from '../data/content';
@@ -23,6 +25,11 @@ const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
 // each room's drawing, in the list's order: a table and its lamp; a guest in his armchair by the stage's light; the
 // door, closed; the singer's microphone in its spotlight; the hookah
 const arts = ['lamp', 'guest', 'door', 'mic', 'hookah'] as const;
+// (a phone's cards: each room's words under its drawing)
+const items = zones.map((z) => ({
+  name: nb(tr(z.title, lang)), text: keepShort(nb(tr(z.text, lang)), lang),
+  href: `/${lang}/booking/?type=${z.book}`, cta: tr(z.cta, lang), label: tr(z.title, lang),
+}));
 ---
 <section class="sec zones" id="zones" aria-labelledby="zones-h" data-ra-host>
   <div class="wrap">
@@ -40,7 +47,7 @@ const arts = ['lamp', 'guest', 'door', 'mic', 'hookah'] as const;
           </li>
         ))}
       </ol>
-      <div class="zones-pic"><RoomArt names={[...arts]} class="zones-art" /></div>
+      <div class="zones-pic"><RoomArt names={[...arts]} class="zones-art" items={items} label={ru ? 'Зоны клуба' : 'The club’s rooms'} /></div>
     </div>
   </div>
 </section>

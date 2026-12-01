@@ -57,6 +57,11 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   .ab-club-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 7vw, 40px); }
   .ab-shot, .ab-rooms { grid-column: 1; }
   .ab-shot.ra { position: relative; top: auto; width: min(80vw, 340px); }
+  /* the club's rooms as a row of cards to swipe, each its drawing over its name and its line (RoomArt.astro,
+     styles/rail.css); the list stands down (2026-12-01, Luka: "no one will get that you need to hover titles") */
+  .ab-shot.ra.rail { width: auto; justify-self: stretch; margin-inline: calc(-1 * var(--pad)); }
+  .ab-club-in > .ra-dots { grid-column: 1; margin-top: calc(-1 * clamp(28px, 7vw, 40px) + 12px); }
+  .ab-rooms { display: none; }
 }
 
 /* ---------- House rules: the programme beside the door (the heading row is every section's .bighead.bh-line) ---------- */

@@ -8,7 +8,10 @@
        heading's capitals; the chosen one white, its two lines open under it, the line of light along its rule;
        while nobody has chosen, that line is the fuse to the next act.
      Desktop: the programme on the left (five parts of twelve), the stage on the right, as tall as the programme.
-     Phones: the stage first (16:10), then the programme. */
+     Phones: a row of cards to swipe (styles/rail.css), one act to a card: its scene filmed upright for a phone (4:5),
+       going into the dark at its edges, then its hour in steel and its name over the line of light, and its two
+       lines; the next act at the screen's edge, a meter under the row. (2026-12-01, Luka, of the stage over a list of
+       the four: "tf is this section on mobile?") */
 .nta-show { display: grid; gap: clamp(28px, 4vw, 72px); align-items: stretch; }
 @media (min-width: 900px) {
   .nta-show { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -24,7 +27,30 @@
   -webkit-mask-composite: source-in; mask-composite: intersect;
   touch-action: pan-y;
 }
-@media (max-width: 899px) { .nta-stage { aspect-ratio: 16 / 10; } }
+/* ---------- Phones: the row of cards (styles/rail.css) ---------- */
+@media (min-width: 900px) { .nta-rail { display: none; } }
+@media (max-width: 899px) {
+  .nta-show { gap: 0; }
+  .nta-stage, .nta-acts { display: none; }
+  .nta-card-pic {
+    aspect-ratio: 4 / 5;
+    -webkit-mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 86%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 86%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .nta-card-pic :is(img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .nta-card-pic video { opacity: 0; transition: opacity .6s ease; }
+  .nta-card.looping video { opacity: 1; }
+  .nta-card .rail-cap { padding-top: 8px; }
+  /* the hour large in the brandbook's steel, the act's name beside it */
+  .nta-card-name { display: flex; align-items: baseline; gap: 14px; }
+  .nta-card-time {
+    flex: none; font: 400 clamp(30px, 9vw, 38px)/1 var(--f-text); letter-spacing: .01em; text-transform: none; font-variant-numeric: lining-nums;
+    color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    padding-block: .09em; margin-block: -.09em;
+  }
+}
 .nta-shot { position: absolute; inset: 0; opacity: 0; scale: 1.04; transition: opacity .5s cubic-bezier(.4, 0, .2, 1) .1s, scale 1.8s var(--ease-out) .1s; }
 .nta-shot.on { opacity: 1; scale: 1; }
 .nta-shot :is(picture, img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }

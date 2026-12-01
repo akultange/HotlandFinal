@@ -655,6 +655,16 @@ a:hover .photo img { transform: scale(1.03); }
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
 }
+/* in a room (the hookah lounge) that fall comes with the room's soft sides and top, as every picture in a room has
+   them (.pic-room, above): the fall alone cut its sides hard, and where an iPhone showed its film's black a shade
+   lighter than the room's, the picture stood in the dark as a grey box (2026-12-01, Luka: "these paddings are
+   visible on mobile only"; the films are tagged so the phone shows their black as the room's now, tools/grade/floor.sh) */
+.pic-room :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) .photo:not(.ph) {
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 80%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 80%, transparent 100%);
+  mask-composite: intersect;
+}
 :is(.photo, .pt-frame, .cw, .ptitle-media, .film-media, .poster-shot) :is(img, video) { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1), scale 1.2s cubic-bezier(.2, .7, .2, 1), opacity .6s ease, filter .9s ease; }
 /* masks: pictures dissolve into the page instead of ending in hard edges */
 .cw { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%); }
@@ -1502,6 +1512,9 @@ html:active-view-transition-type(lang)::view-transition-new(root) { animation: r
    the graphite sections the page colour is laid over in 'lighten', which lifts the darkest pixels to exactly the
    section's colour. */
 .photo:not(.ph)::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--bg, #000); mix-blend-mode: lighten; }
+/* (in a room the floor is the room's black, not the page's: the page's lifted the hookah lounge's dark to a grey a shade
+   over the room's, and its picture stood in the dark as a grey box; 2026-12-01, Luka: "these paddings are visible") */
+.pic-room .photo:not(.ph)::after { background: var(--room-black); }
 /* (the hairline round pictures that stand side by side, and round a party's picture: Photographs, above) */
 :is(.trio, .pa) .photo:not(.ph)::after { box-shadow: inset 0 0 0 1px var(--rule); }
 

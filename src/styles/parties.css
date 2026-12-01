@@ -13,12 +13,12 @@
        words open under it with the way to its page, and along its rule lies the line of light, struck from its
        middle. While nobody has chosen, that line is a fuse: it runs out from the middle over a few seconds and
        the next scene comes (paused out of view, under the pointer, and never with less motion asked for).
-     Desktop: the script on the left (five parts of twelve), the stage on the right as tall as the script. Phones
-       (2026-12-01, Luka: "tf is this section in mobile? it's not adaptive"; on his iPhone the stage had no height at
-       all, and the script was the desktop's list squeezed, its words opening and closing under the names so the page
-       jumped every few seconds): the stage first, 5:4 and given its height outright; under it the four scenes as
-       framed cells, two to a row, as the show's numbers are on a phone; under them the chosen scene's words, the four
-       sharing one place so nothing below moves as they change; then the way to book. */
+     Desktop: the script on the left (five parts of twelve), the stage on the right as tall as the script. Phones: a
+       row of cards to swipe (styles/rail.css), one scene to a card: its table at 5:4, going into the dark at its
+       edges as the stage does, then its name over the line of light, its words and the way to its page; the next
+       scene at the screen's edge; then the way to book. (2026-12-01, Luka: "tf is this section in mobile? it's not
+       adaptive", of the desktop's list squeezed; then "same here", of the four framed cells two to a row that
+       followed, after the show's: "these buttons are disgusting, redesign".) */
 
 /* ---------- The heading row: every section's (the title, its line under it) ---------- */
 .pty-title em { white-space: nowrap; }
@@ -109,29 +109,22 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 .pty-cta { margin-top: clamp(28px, 2.6vw, 40px); }
 @media (min-width: 900px) { .pty-cta { margin-top: auto; padding-top: clamp(28px, 2.6vw, 40px); } }
 
-/* ---------- Phones: the cells, and the words in one place under them ---------- */
+/* ---------- Phones: the row of cards (styles/rail.css) ---------- */
+@media (min-width: 900px) { .pty-rail { display: none; } }
 @media (max-width: 899px) {
-  .pty-show { gap: 18px; }
-  .pty-scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border-top: 0; }
-  /* (the scene's parts take their places in the list's own grid: its cell, its line of light on the cell's foot,
-     its words in the one place under the cells) */
-  .pty-scene { display: contents; }
-  .pty-scene:nth-child(1) > :is(.pty-tab, .pty-fuse) { grid-area: 1 / 1; }
-  .pty-scene:nth-child(2) > :is(.pty-tab, .pty-fuse) { grid-area: 1 / 2; }
-  .pty-scene:nth-child(3) > :is(.pty-tab, .pty-fuse) { grid-area: 2 / 1; }
-  .pty-scene:nth-child(4) > :is(.pty-tab, .pty-fuse) { grid-area: 2 / 2; }
-  .pty-tab {
-    min-height: 48px; padding: 6px 10px; place-items: center; align-content: center; text-align: center;
-    color: var(--fg-2); box-shadow: inset 0 0 0 1px var(--rule-2);
-    transition: color .35s ease, box-shadow .35s ease, scale .2s ease;
+  .pty-show { gap: 0; }
+  .pty-stage, .pty-scenes { display: none; }
+  /* the table set for the scene, its edges going into the room's dark as the stage's do */
+  .pty-card-pic {
+    aspect-ratio: 5 / 4;
+    -webkit-mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent 100%);
+    mask-composite: intersect;
   }
-  .pty-scene.on .pty-tab { color: var(--shirt); box-shadow: inset 0 0 0 1px var(--shirt); }
-  .pty-tab:active { scale: .97; }
-  .pty-name { font-size: clamp(11px, 3.2vw, 13px); letter-spacing: .14em; }
-  .pty-fuse { position: relative; inset: auto; align-self: end; margin-bottom: calc(var(--needle-line-h) / -2); }
-  .pty-words { grid-area: 3 / 1 / 4 / 3; grid-template-rows: 1fr; transition: none; padding-top: 20px; }
-  :is(.pty-scene, .pty-scene.on) .pty-words-in { padding-bottom: 0; }
-  .pty-cta { margin-top: 28px; }
+  .pty-card-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
+  .pty-card .rail-cap { padding-top: 10px; }
+  .pty-cta { margin-top: 30px; }
 }
 
 /* less motion: the settings change at once, the words simply open */

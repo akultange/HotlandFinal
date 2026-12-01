@@ -5,8 +5,14 @@
 // button from the first screen on: on a phone the home header carries no buttons of its own (first-screen.css).
 // Hidden from 900px up. The three cells it had beside the button (call back, WhatsApp, directions) stay below,
 // switched off (CELLS), as the client keeps what it sets aside. Since 2026-12-01 (Luka: "maybe we must have the call
-// button as well, call and book?", chosen from three) one cell is back at the bar's left: a square of the header's
-// black with the phone in steel, which opens «Заказать звонок» (Ask.astro); the red bar fills the rest.
+// button as well, call and book?", chosen from three) one cell is back at the bar's left, which opens «Заказать
+// звонок» (Ask.astro). (It was a square of the header's black, and on the phone it sat in the red like a hole: Safari
+// carries the bar's red on under the page, round the square's foot. Luka: "this call button still feels off, be
+// creative".) Now the bar is one piece of red enamel, the phone drawn in white at its left, and between the phone
+// and «Забронировать» the logo's own L stands as a seam of white light, its spur pointing to the booking (nav.css).
+// The bar steps down while the page's own red «Забронировать» is on screen (the Афиша's head, the closing
+// invitation, a party's, the hookah lounge's), so there are never two at once (Luka: "two book buttons on one
+// screen"), and while you type in a form.
 import { type Lang, ui } from '../data/i18n';
 import { site } from '../data/site';
 import Ic from './FooterIcon.astro';
@@ -56,5 +62,17 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
   if (bar) {
     document.addEventListener('focusin', (e) => bar.classList.toggle('is-typing', typing(e.target)));
     document.addEventListener('focusout', () => setTimeout(() => bar.classList.toggle('is-typing', typing(document.activeElement)), 0));
+  }
+  // While the page's own way to book is on screen above the bar (a red «Забронировать», a room's «Забронировать» on
+  // its card), the bar steps down (nav.css, .is-away), so there are never two (only where the bar is shown: a phone)
+  const own = Array.from(document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk)'))
+    .filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
+  if (bar && own.length && 'IntersectionObserver' in window && matchMedia('(max-width: 899px)').matches) {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      bar.classList.toggle('is-away', seen.size > 0);
+    }, { rootMargin: '0px 0px -76px 0px' });
+    own.forEach((a) => io.observe(a));
   }
 </script>

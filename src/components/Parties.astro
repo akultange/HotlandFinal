@@ -13,13 +13,16 @@
 // and up again on the new setting; under its name come its words and the way to its page, and along its rule the
 // line of light is struck. While nobody has chosen, the scenes follow one another by themselves, the line of
 // light running out along the rule as the fuse of the next one (only in view, never under the pointer, never with
-// less motion asked for). Phones: the stage first, then the four scenes as framed cells, two to a row, the chosen
-// one's words in one place under them, then the way to book (2026-12-01, Luka: "it's not adaptive", parties.css).
+// less motion asked for). Phones: a row of cards to swipe (scripts/rail.ts, styles/rail.css), one scene to a card:
+// the table set for it, its name over the line of light, its words and the way to its page; the next scene waits at
+// the screen's edge, a meter under the row; then the way to book. (2026-12-01, Luka, of the four framed cells two to
+// a row that were there before: "same here", after "these buttons are disgusting, redesign".)
 import { photo } from '../data/images';
 import { parties, occasions, media } from '../data/content';
 import { type Lang, ui, tr } from '../data/i18n';
 import { headClass } from '../data/format';
 import '../styles/parties.css';
+import '../styles/rail.css';
 interface Props {
   lang: Lang;
   /** the section's anchor: "events" on the home page, "occasions" on the VIP page (where the footer's «Праздники» leads) */
@@ -32,6 +35,8 @@ const p = (s: string) => `/${lang}/${s}/`;
 // word never breaks at its hyphen ("шоу-программа").
 const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без)\s/gi, '$1 ') : s).replace(/(\S)-(?=\S)/g, '$1‑');
 const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-width: 899px) 100vw, 58vw')));
+// (a phone's cards, a little narrower than the screen)
+const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-width: 899px) 86vw, 1px')));
 ---
 <!-- PARTIES: the heading row as every section's, then the evening's script beside one stage -->
 <section class="sec pty" id={id} data-pty data-room>
@@ -47,6 +52,20 @@ const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-w
         ))}
         <i class="pty-dark" aria-hidden="true"></i>
       </figure>
+      {/* (a phone's row of cards: the same four scenes, each with its table and its words; hidden on a computer) */}
+      <div class="rail pty-rail" data-rail role="list" aria-label={ru ? 'Сценарии' : 'The scripts'}>
+        {occasions.map((o, i) => (
+          <article class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
+            <div class="rail-pic pty-card-pic"><img src={media(o.img)} {...cardShots[i]} alt={tr(o.alt, lang)} loading="lazy" decoding="async" /></div>
+            <div class="rail-cap">
+              <h3 class="rail-name" id={`pty-${id}-c${i}`}>{tr(o.title, lang)}</h3>
+              <p class="body">{keep(tr(o.text, lang))}</p>
+              <a class="lnk" href={p(`membership/${o.slug}`)}>{ui[lang].more}<span class="sr-only">: {tr(o.title, lang)}</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="rail-dots pty-dots" data-rail-dots role="group" aria-label={ru ? 'Сценарии' : 'The scripts'}></div>
       <div class="pty-script">
         <ol class="pty-scenes" aria-label={ru ? 'Сценарии' : 'The scripts'}>
           {occasions.map((o, i) => (
@@ -71,6 +90,7 @@ const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-w
 </section>
 
 <script>
+  import { rail } from '../scripts/rail';
   // The script and its stage. Choosing a scene (a click, a tap, the keyboard's focus) turns the house lights down on
   // the stage and up on the new setting, opens its words and strikes the line of light along its rule. Until a
   // guest chooses, the scenes follow one another: the line runs out along the rule as a fuse and the next scene
@@ -143,5 +163,9 @@ const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-w
       root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
       root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(!seen); });
     }
+
+    // a phone's row of cards (styles/rail.css)
+    const row = root.querySelector<HTMLElement>('[data-rail]');
+    if (row) rail(row, { dots: root.querySelector<HTMLElement>('.pty-dots') });
   });
 </script>

@@ -148,7 +148,7 @@ const entrySets = await Promise.all([
         </div>
       </div>
       <div class="ab-club-in">
-        <RoomArt class="ab-shot" names={['lamp', 'guest', 'door', 'glass', 'hookah']} />
+        <RoomArt class="ab-shot" names={['lamp', 'guest', 'door', 'glass', 'hookah']} items={rooms.map(([k, v]) => ({ name: k, text: keep(v) }))} label={ru ? 'Залы клуба' : 'The club’s rooms'} />
         <dl class="ab-rooms">
           {rooms.map(([k, v], i) => (
             <div class="ab-room" data-rise data-ra-i={i}>

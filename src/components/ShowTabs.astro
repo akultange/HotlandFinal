@@ -8,14 +8,18 @@
 // the chosen artist standing in the dark, her photograph's black and her film's lifted to the room's own
 // (tools/grade/floor.sh, global.css «A picture in a room»), so she stands in the room itself; on the right the two shows of every night, their
 // hours large, in the brand's steel. Between two numbers the light goes down on one artist and comes up on the next.
-// Phones: the six as framed cells, two to a row, all in sight (2026-12-01, Luka of the row of names to swipe that
-// was there before: "feels like it's not clickable, redesign!"), then the stage, the words, the two hours side by side.
+// Phones: a row of cards to swipe (scripts/rail.ts, styles/rail.css), one number to a card: the artist standing in
+// the dark, her film playing while her card is in front, and under her the number's name over its line of light and
+// its two lines; the next artist waits at the screen's edge, a meter under the row; then the two hours side by side.
+// (2026-12-01, Luka, of the six framed cells two to a row that were there before: "ui ux wise these buttons are
+// disgusting, redesign"; and before them, of a row of names to swipe: "feels like it's not clickable".)
 import { photo } from '../data/images';
 import { type Lang, tr } from '../data/i18n';
 import { acts, cast, media } from '../data/content';
 import { site } from '../data/site';
 import '../styles/shows.css';
 import { keepShort } from '../data/format';
+import '../styles/rail.css';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -36,6 +40,8 @@ const focus: Record<string, number> = {
 const focusOf = (img: string) => (focus[img] !== undefined ? `--face:${focus[img]}` : undefined);
 // (the stage: five of the twelve columns from 1024px, seven under that, the screen's width on a phone)
 const shots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width: 899px) 92vw, (max-width: 1023px) 52vw, min(40vw, 600px)')));
+// (a phone's cards: a little narrower than the screen)
+const cardShots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width: 899px) 86vw, 1px')));
 const [first, second] = site.showTimes;
 ---
 <section class="sec shw" id="show" aria-labelledby="shw-title" data-shw data-room>
@@ -72,6 +78,22 @@ const [first, second] = site.showTimes;
           ))}
         </div>
       </div>
+      {/* (a phone's row of cards: the same six, each with its picture and its words; hidden on a computer) */}
+      <div class="rail shw-rail" data-rail role="list" aria-label={ru ? 'Номера шоу' : 'The numbers'}>
+        {acts.map((a, i) => (
+          <article class="rail-card shw-card" data-rail-card role="listitem" aria-labelledby={`shw-c${i}`} style={focusOf(a.img)}>
+            <div class="rail-pic shw-card-pic">
+              <img src={media(a.img)} {...cardShots[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" />
+              {a.loop && <video muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.loop)}></video>}
+            </div>
+            <div class="rail-cap">
+              <h3 class="rail-name" id={`shw-c${i}`} set:html={nb(tr(a.title, lang))} />
+              <p class="body" set:html={keepShort(nb(tr(a.text, lang)), lang)} />
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="rail-dots shw-dots" data-rail-dots role="group" aria-label={ru ? 'Номера шоу' : 'The numbers'}></div>
       <p class="shw-times">
         <span class="shw-every">{ru ? 'Шоу каждую ночь' : 'The show, every night'}</span>
         <span class="shw-hours">
@@ -85,6 +107,7 @@ const [first, second] = site.showTimes;
 </section>
 
 <script>
+  import { rail } from '../scripts/rail';
   // The tabs: a click (or the arrow keys, Home and End) chooses a number; its picture comes up and its film plays
   // while the picture is on screen. Nothing plays for reduced motion or when the phone asks to save data.
   // On their own the numbers take turns: the chosen one's line of light is a progress bar that fills while the
@@ -165,5 +188,27 @@ const [first, second] = site.showTimes;
         run();
       }, { threshold: 0.35 }).observe(stage);
     } else { manual(); stage.classList.add('is-lit'); }
+
+    // A phone's row of cards (styles/rail.css): the film of the card in front plays while the row is in sight.
+    const row = sec.querySelector<HTMLElement>('[data-rail]');
+    if (row) {
+      const cards = [...row.querySelectorAll<HTMLElement>('[data-rail-card]')];
+      let cardRefused = false;
+      const play = (i: number, inSight: boolean) => cards.forEach((c, k) => {
+        const v = c.querySelector('video');
+        if (!v) return;
+        if (k === i && inSight && !still && !saveData) {
+          if (!v.getAttribute('src')) v.src = v.dataset.src!;
+          v.play()
+            .then(() => { cardRefused = false; c.classList.add('looping'); })
+            .catch((err: DOMException) => { if (err?.name === 'NotAllowedError') cardRefused = true; });
+        } else {
+          v.pause();
+          c.classList.remove('looping');
+        }
+      });
+      const r = rail(row, { dots: sec.querySelector<HTMLElement>('.shw-dots'), settle: play });
+      addEventListener('touchend', () => { if (cardRefused) play(r.front(), r.inSight()); }, { passive: true });
+    }
   });
 </script>

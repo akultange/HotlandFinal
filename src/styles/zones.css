@@ -46,12 +46,14 @@
 .zone:focus-within::after { opacity: 1; scale: 1 1; }
 @media (prefers-reduced-motion: reduce) { .zone::after { transition: none; } }
 
-/* narrower than a laptop: the photograph first, wider, then the list */
+/* narrower than a laptop: the rooms as a row of cards to swipe (RoomArt.astro, styles/rail.css), each its drawing
+   over its name, its line and the way to book it; the list stands down (2026-12-01, Luka of the drawing taking turns
+   over the list: "no one will get that you need to hover titles to see the illustration change") */
 @media (max-width: 899px) {
-  .zones-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 5vw, 40px); }
-  .zones-pic { order: -1; }
-  .zones-pic { position: static; }
-  .zones-art { width: min(80vw, 340px); }
+  .zones-in { grid-template-columns: minmax(0, 1fr); }
+  .zones-list { display: none; }
+  .zones-pic { position: static; min-width: 0; }
+  .zones-art.rail { width: auto; margin-inline: calc(-1 * var(--pad)); }
 }
 /* a phone: the name, its line and the link under one another */
 @media (max-width: 599px) {

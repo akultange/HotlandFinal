@@ -8,18 +8,25 @@
 // own: tools/grade/floor.sh). The acts are the night's programme down the left: the hour large in the brandbook's
 // steel, the act's name in its spaced capitals, its two lines opening under the one chosen, the line of light
 // along its rule. While nobody has chosen, the night plays on by itself: the line runs out as a fuse and the next
-// act comes (in view only, held under the pointer, never with less motion asked for). Phones: the stage first.
+// act comes (in view only, held under the pointer, never with less motion asked for). Phones: a row of cards to
+// swipe (scripts/rail.ts, styles/rail.css), one act to a card: its scene filmed upright for a phone, playing while its
+// card is in front, then its hour in steel and its name over the line of light, and its two lines; the next act waits
+// at the screen's edge, a meter under the row. (2026-12-01, Luka, of the stage over a list of the four: "tf is this
+// section on mobile?")
 import { photo } from '../data/images';
 import { night, media } from '../data/content';
 import { type Lang, tr } from '../data/i18n';
 import { keepShort, headClass } from '../data/format';
 import '../styles/night.css';
+import '../styles/rail.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
 // a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1‑');
 const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-width: 899px) 100vw, 58vw')));
+// (a phone's cards: each act's upright scene, a little narrower than the screen)
+const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone), '(max-width: 899px) 86vw, 1px')));
 ---
 <section class="sec nightly nta" aria-labelledby="nightly-h" data-nta data-room>
   <div class="wrap">
@@ -40,6 +47,22 @@ const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-
         ))}
         <i class="nta-dark" aria-hidden="true"></i>
       </figure>
+      {/* (a phone's row of cards: the same four acts, each with its scene and its words; hidden on a computer) */}
+      <div class="rail nta-rail" data-rail role="list" aria-label={ru ? 'Акты ночи' : 'The acts of the night'}>
+        {night.acts.map((a, i) => (
+          <article class="rail-card nta-card" data-rail-card role="listitem" aria-labelledby={`nta-c${i}`}>
+            <div class="rail-pic nta-card-pic">
+              <img src={media(a.imgPhone)} {...cardShots[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" />
+              <video muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.filmPhone)}></video>
+            </div>
+            <div class="rail-cap">
+              <h3 class="rail-name nta-card-name" id={`nta-c${i}`}><time class="nta-card-time">{a.time}</time><span>{tr(a.title, lang)}</span></h3>
+              <p class="body" set:html={keepShort(nb(tr(a.text, lang)), lang)} />
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="rail-dots nta-dots" data-rail-dots role="group" aria-label={ru ? 'Акты ночи' : 'The acts of the night'}></div>
       <ol class="nta-acts" aria-label={ru ? 'Акты ночи' : 'The acts of the night'}>
         {night.acts.map((a, i) => (
           <li class:list={['nta-act', { on: i === 0 }]} data-nta-act>
@@ -59,6 +82,7 @@ const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-
 </section>
 
 <script>
+  import { rail } from '../scripts/rail';
   // The night and its stage. Choosing an act (a click, a tap, the keyboard's focus) turns the house lights down on the
   // stage and up on the new scene, opens its words and strikes the line of light along its rule; the chosen act's
   // film plays while the stage is on screen. Until a guest chooses, the night plays on: the line runs out along the
@@ -158,5 +182,27 @@ const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-
       root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
       root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(!seen); });
     } else stage.classList.add('is-lit');
+
+    // A phone's row of cards (styles/rail.css): the film of the card in front plays while the row is in sight.
+    const row = root.querySelector<HTMLElement>('[data-rail]');
+    if (row) {
+      const cards = Array.from(row.querySelectorAll<HTMLElement>('[data-rail-card]'));
+      let refused = false;
+      const play = (i: number, inSight: boolean) => cards.forEach((c, k) => {
+        const v = c.querySelector('video');
+        if (!v) return;
+        if (k === i && inSight && !still && !saveData) {
+          if (!v.getAttribute('src')) v.src = v.dataset.src!;
+          v.play()
+            .then(() => { refused = false; c.classList.add('looping'); })
+            .catch((err: DOMException) => { if (err?.name === 'NotAllowedError') refused = true; });
+        } else {
+          v.pause();
+          c.classList.remove('looping');
+        }
+      });
+      const r = rail(row, { dots: root.querySelector<HTMLElement>('.nta-dots'), settle: play });
+      addEventListener('touchend', () => { if (refused) play(r.front(), r.inSight()); }, { passive: true });
+    }
   });
 </script>

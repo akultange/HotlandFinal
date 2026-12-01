@@ -367,29 +367,43 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
    So the bar is the button: red enamel from edge to edge, its words in the middle of its height above the phone's
    own strip at the foot, its top edge catching the light; a tap strikes the needle along that edge, its spur up into
    the page. Nothing floats: the page scrolls between the header's black and the red, and the browser's bar below
-   carries the red on. It steps out of the way while you type in a form. At its left (2026-12-01, Luka:
-   "call and book buttons?", chosen from three) a square of the header's black with the phone drawn in steel: a call
-   back (MobileBar.astro); the red keeps the rest, so booking stays the main thing. */
+   carries the red on. It steps out of the way while you type in a form, and while the page's own red «Забронировать»
+   is on screen (Luka: "two book buttons on one screen"). At its left (2026-12-01, Luka: "call and book buttons?",
+   chosen from three) the call: first a square of the header's black, which on the phone sat in the red like a hole
+   (Safari carries the bar's red on below it, round the square's foot; Luka: "still feels off, be creative"). Now the
+   bar is one piece of enamel: the phone drawn in white at its left, and between the phone and the booking the logo's
+   own L standing as a seam of white light, its spur pointing to «Забронировать»; a tap on the phone lights it. */
 .mbar {
   position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
-  display: flex;
+  display: flex; padding-bottom: env(safe-area-inset-bottom);
+  /* (the enamel is the bar's, under both its parts, down into the phone's own strip: global.css's main button) */
+  background: linear-gradient(180deg, var(--crimson-hi) 0, var(--crimson) 27px, #850a11 56px, #850a11) var(--crimson);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
   transition: translate .5s var(--ease-out), opacity .3s ease;
 }
 .mbar a.mbar-book {
-  flex: 1; height: calc(56px + env(safe-area-inset-bottom)); padding: 0 20px env(safe-area-inset-bottom);
+  flex: 1; height: 56px; padding: 0 20px;
   justify-content: center; font-size: 12px; letter-spacing: .22em;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
+  background: none; box-shadow: none;
 }
 /* (its needle along the top edge, where it can be seen: the foot is the phone's own strip) */
 .mbar a.mbar-book::after { bottom: auto; top: 0; translate: -50% -54%; }
 .mbar-call {
-  flex: none; display: grid; place-items: center; width: 60px; height: calc(56px + env(safe-area-inset-bottom));
-  padding: 0 0 env(safe-area-inset-bottom); border: 0; background: #08080a; color: var(--steel-hi);
-  box-shadow: inset 0 1px 0 var(--nav-rule); -webkit-tap-highlight-color: transparent;
-  transition: color .2s ease, background-color .2s ease;
+  position: relative; flex: none; display: grid; place-items: center; width: 62px; height: 56px; padding: 0;
+  border: 0; background: none; color: var(--shirt); -webkit-tap-highlight-color: transparent;
 }
-.mbar-call .fic { width: 22px; height: 22px; }
-.mbar-call:active { color: var(--shirt); background-color: #131316; }
+.mbar-call .fic { width: 22px; height: 22px; stroke-width: 1.35; transition: scale .3s var(--ease-out); }
+/* the seam: the logo's L upright between the phone and the booking, its spur pointing to «Забронировать», in the white
+   heat of the main button's needle (global.css); at rest a quiet light, flaring as the phone is pressed */
+.mbar-call::after {
+  content: ''; position: absolute; top: 50%; right: -6px; width: 12px; height: 56px; translate: 0 -50%;
+  background: var(--needle) 50% 50% / 100% 100% no-repeat; pointer-events: none;
+  filter: grayscale(1) sepia(.18) brightness(2.8) drop-shadow(0 0 1.5px rgb(255 241 213 / .95)) drop-shadow(0 0 6px rgb(255 190 170 / .4));
+  opacity: .9; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
+}
+.mbar-call:active .fic { scale: .9; }
+.mbar-call:is(:active, :focus-visible)::after { opacity: 1; scale: 1.15 1; filter: grayscale(1) sepia(.18) brightness(3.4) drop-shadow(0 0 2px rgb(255 241 213 / 1)) drop-shadow(0 0 9px rgb(255 200 180 / .6)); transition: opacity .15s var(--ease-on), scale .6s var(--ease-grow); }
+.mbar-call:focus-visible { outline: 1px solid rgb(255 241 213 / .6); outline-offset: -6px; }
 /* (the cells, if they are ever switched back on: MobileBar.astro, CELLS) */
 .mbar .mbar-act { display: grid; place-items: center; width: 54px; border: 0; background: var(--steel); color: var(--shirt); }
 .mbar-act .fic { width: 21px; height: 21px; }
@@ -401,7 +415,7 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
   /* while you type in a form, the button steps out of the way */
   /* (.is-typing: MobileBar.astro, while a field that brings up the keyboard has the focus; it was a :has() on the
      body, which the browser asked of the whole page at every change, 2026-12-01: speed) */
-  .mbar.is-typing {
+  .mbar:is(.is-typing, .is-away) {
     translate: 0 calc(100% + 40px); opacity: 0; pointer-events: none;
   }
 }
