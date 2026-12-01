@@ -392,6 +392,11 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
   color: var(--shirt); background: none; box-shadow: none;
 }
 .mbar a.mbar-book:is(:active, :focus-visible) { background-color: transparent; box-shadow: none; }
+/* «Забронировать» stands at the middle of the screen, under the header's name and the page's own centred lines, not at
+   the middle of what the call leaves it: the book's cell keeps the call's width free at its right (2026-12-01, Luka:
+   "move the book button a little left, it feels not aligned in the centre") */
+.mbar { --mbar-call-w: 62px; }
+.mbar .mbar-call + a.mbar-book { padding: 0 var(--mbar-call-w) 0 0; }
 /* (pressed: the needle's red breathing down from the top edge, and the needle struck along it, its spur up into the
    page: the foot is the phone's own strip) */
 .mbar a.mbar-book::before { background: radial-gradient(70% 150% at 50% 0%, rgb(241 7 23 / .26), rgb(241 7 23 / .07) 55%, transparent 82%); }
@@ -400,7 +405,7 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
   filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
 }
 .mbar-call {
-  position: relative; flex: none; display: grid; place-items: center; width: 62px; height: 56px; padding: 0;
+  position: relative; flex: none; display: grid; place-items: center; width: var(--mbar-call-w); height: 56px; padding: 0;
   border: 0; background: none; color: var(--shirt); -webkit-tap-highlight-color: transparent;
 }
 .mbar-call .fic { width: 22px; height: 22px; stroke-width: 1.35; transition: scale .3s var(--ease-out); }
