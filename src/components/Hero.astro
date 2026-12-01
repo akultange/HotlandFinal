@@ -274,8 +274,14 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   // needs: the upright one on a phone held upright, the wide one anywhere else.
   const phoneCut = matchMedia('(max-width: 899px) and (orientation: portrait)');
   let loaded = document.readyState === 'complete';
-  if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); setTimeout(warm, 300); }, { once: true });
-  else setTimeout(warm, 300);
+  // (2026-12-01, speed: it is made ready only once someone is there, at the first move of a pointer, a touch, a key
+  // or a scroll after the page has loaded. A page left alone, and the speed tests' browser, which never answers the
+  // door, no longer spend four to eight megabytes on a film behind a shut door; the answer itself still fetches it.)
+  const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
+  const someone = () => { presence.forEach((t) => removeEventListener(t, someone)); setTimeout(warm, 300); };
+  const awaitSomeone = () => presence.forEach((t) => addEventListener(t, someone, { passive: true }));
+  if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); awaitSomeone(); }, { once: true });
+  else awaitSomeone();
   // While the 18+ door stands shut the film is made ready behind it (fetched, not played), so that it is already
   // moving when the door opens; v4's behind its wall too. Not on a metered or slow line, where the answer (or the
   // wall's opening) fetches it as before.

@@ -150,13 +150,13 @@ html.lens-in:not(.lens-vt) body::after {
 .gal-reel-track { display: flex; width: max-content; animation: gal-reel 70s linear infinite; }
 .gal-reel img {
   flex: none; height: clamp(170px, 18vw, 290px); aspect-ratio: 3 / 4; margin-right: clamp(10px, 1.1vw, 18px);
-  object-fit: cover; filter: var(--grade) brightness(.46);
+  object-fit: cover; filter: brightness(.46);
   transition: filter .6s ease;
 }
 @keyframes gal-reel { to { translate: -50% 0; } }
 @media (hover: hover) {
   .gal-band:hover .gal-reel-track { animation-play-state: paused; }
-  .gal-band:hover .gal-reel img { filter: var(--grade) brightness(.62); }
+  .gal-band:hover .gal-reel img { filter: brightness(.62); }
 }
 .gal-band .tune { width: clamp(168px, 16vw, 236px); }
 @media (max-width: 699px) {

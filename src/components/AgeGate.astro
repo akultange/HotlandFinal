@@ -229,7 +229,7 @@ const shape = (h: { paths: string[]; width: number }) =>
         // (it will show through the doorway as the light clears), and the scene starts its opening once that work is
         // done (scene.js, open), so a frame held up by it holds up nothing that moves.
         root.classList.add('d3-live');
-        gate.classList.add('out');
+        gate.classList.add('out'); root.classList.add('gate-out');
         begin();
         let over = false;
         const done = () => { if (over) return; over = true; clearTimeout(guard); root.classList.add('age-ok'); d.stop(); door3d = null; };
@@ -251,7 +251,7 @@ const shape = (h: { paths: string[]; width: number }) =>
     }
     // (how much of the answering light the pointer had already raised: the opening carries on from there)
     const glow = parseFloat(getComputedStyle(gate.querySelector('.gate-flare')!).opacity) || 0;
-    gate.classList.add('out');
+    gate.classList.add('out'); root.classList.add('gate-out');
     setTimeout(begin, 250);
     try {
       open(gate, glow);
@@ -276,7 +276,7 @@ const shape = (h: { paths: string[]; width: number }) =>
       return el;
     });
     root.classList.add('d3-split');
-    gate.classList.add('out');
+    gate.classList.add('out'); root.classList.add('gate-out');
     begin();
     const runs = halves.map((el, i) => el.animate(
       [{ transform: 'translate3d(0,0,0) scale(1)' }, { transform: `translate3d(${(i ? 1 : -1) * (W / 2 + 90)}px,0,0) scale(1.07)` }],

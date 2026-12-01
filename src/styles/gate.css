@@ -20,11 +20,14 @@ html.js:not(.age-ok) body:not(.bare) { overflow: hidden; }
    still arriving, the page is not drawn at all (everything is laid out all the same, so the script can measure
    where the header's lines stand). Once the door stands (.door-set, AgeGate.astro) the page is drawn behind it,
    still, so that "Yes" has nothing left to paint; pressed earlier than that, .out shows it at once. */
-html.js:not(.age-ok, .door-set) body:has(> .gate:not(.out)) > :not(.gate, .svg-defs) { visibility: hidden; }
-html.js:not(.age-ok) body:has(> .gate:not(.out)) > :not(.gate, .svg-defs),
-html.js:not(.age-ok) body:has(> .gate:not(.out)) > :not(.gate, .svg-defs) *,
-html.js:not(.age-ok) body:has(> .gate:not(.out)) > :not(.gate, .svg-defs) *::before,
-html.js:not(.age-ok) body:has(> .gate:not(.out)) > :not(.gate, .svg-defs) *::after { animation-play-state: paused !important; }
+/* (keyed on the page's own classes: .has-gate where the door is in the page, Base.astro; .gate-out once it opens,
+   AgeGate.astro. Until 2026-12-01 it asked the body whether it held a door not yet open, with :has(), and the browser
+   asked again, and styled the whole page again, at nearly every change anywhere on it: speed) */
+html.js.has-gate:not(.age-ok, .door-set, .gate-out) body > :not(.gate, .svg-defs) { visibility: hidden; }
+html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .svg-defs),
+html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .svg-defs) *,
+html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .svg-defs) *::before,
+html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .svg-defs) *::after { animation-play-state: paused !important; }
 /* A page change while the door is shut (its language links, its privacy link): the header's parts and the phone's
    dock are pictured on their own by the browser (nav.css names them, so they hold still between pages) and were
    drawn above the door for the length of the change. No names until the door has gone. */

@@ -32,5 +32,4 @@
 /* a page's own picture, under its name: a step quieter */
 :is(.ptitle-media, .film-media) { --grade: saturate(.86) brightness(.94); }
 
-/* the film behind the name plays as graded */
-.hero { --grade: saturate(1); }
+/* (the film behind the name plays as the file is: the page's grade is none, global.css) */

@@ -68,6 +68,8 @@ const sizesOf = (p: GalleryPhoto) =>
 </section>
 
 <script>
+  // (the gallery's page, for its own scroll rule: gallery.css; a class, not a :has() asked of the whole page)
+  document.documentElement.classList.add('gxd-page');
   import { gsap } from 'gsap';
 
   const root = document.documentElement;

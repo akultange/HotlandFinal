@@ -10,14 +10,25 @@
 // Where there is no pointer to hover with (a phone, a tablet), the drawings take turns on their own while they are
 // in sight, one room after another, until an item is touched; with less motion asked for, the first simply stands.
 //   <RoomArt names={['lamp', 'guest', 'door', 'mic', 'hookah']} />
+// `lazy` (the booking window, which is on every page): the drawings wait in a <template>, out of the page, and are
+// put in place the first time the window opens (2026-12-01, speed: five drawings are some three hundred elements
+// the browser would otherwise style on every page, each time anything on it changed).
 import LineArt from './LineArt.astro';
 import type { LineArtName } from '../data/lineart';
 import '../styles/roomart.css';
-interface Props { names: LineArtName[]; class?: string }
-const { names, class: cls } = Astro.props;
+interface Props { names: LineArtName[]; class?: string; lazy?: boolean }
+const { names, class: cls, lazy = false } = Astro.props;
 ---
 <div class:list={['ra', cls]} data-ra aria-hidden="true">
-  {names.map((n, i) => (
+  {lazy ? (
+    <template>
+      {names.map((n, i) => (
+        <div class:list={['ra-one', { on: i === 0 }]} data-ra-one>
+          <LineArt name={n} draw={i === 0} />
+        </div>
+      ))}
+    </template>
+  ) : names.map((n, i) => (
     <div class:list={['ra-one', { on: i === 0 }]} data-ra-one>
       <LineArt name={n} draw={i === 0} />
     </div>
@@ -44,7 +55,7 @@ const { names, class: cls } = Astro.props;
   };
   const needle = (one: HTMLElement) => !!one.querySelector('.la-needle');
 
-  document.querySelectorAll<HTMLElement>('[data-ra]').forEach((ra) => {
+  const setup = (ra: HTMLElement) => {
     const ones = Array.from(ra.querySelectorAll<HTMLElement>('[data-ra-one]'));
     const host = ra.closest<HTMLElement>('[data-ra-host]') || ra.parentElement!;
     const items = Array.from(host.querySelectorAll<HTMLElement>('[data-ra-i]'));
@@ -76,11 +87,10 @@ const { names, class: cls } = Astro.props;
     // a window (the booking's) opens on its choice if one was made for it before it opened, or else on the first,
     // and the pen draws it as the window comes
     if (host instanceof HTMLDialogElement) {
-      new MutationObserver(() => {
-        if (!host.open) return;
-        const c = chosen();
-        requestAnimationFrame(() => show(c >= 0 ? c : 0, true));
-      }).observe(host, { attributes: true, attributeFilter: ['open'] });
+      const opened = () => { const c = chosen(); requestAnimationFrame(() => show(c >= 0 ? c : 0, true)); };
+      new MutationObserver(() => { if (host.open) opened(); }).observe(host, { attributes: true, attributeFilter: ['open'] });
+      // (put in place as the window opened: it opens on it now)
+      if (host.open) opened();
     }
 
     // in sight or not (for the needle's rest), and with no pointer, the drawings taking turns while they are in sight
@@ -106,5 +116,17 @@ const { names, class: cls } = Astro.props;
     const gate = document.getElementById('gate');
     if (gate && !root.classList.contains('age-ok') && !gate.classList.contains('out')) addEventListener('hotland:gate', watch, { once: true });
     else watch();
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-ra]').forEach((ra) => {
+    const tpl = ra.querySelector<HTMLTemplateElement>(':scope > template');
+    if (!tpl) return setup(ra);
+    // (a window's drawings: put in place the first time the window opens)
+    const host = ra.closest<HTMLElement>('[data-ra-host]');
+    const mount = () => { ra.append(tpl.content.cloneNode(true)); tpl.remove(); setup(ra); };
+    if (host instanceof HTMLDialogElement && !host.open) {
+      const mo = new MutationObserver(() => { if (host.open) { mo.disconnect(); mount(); } });
+      mo.observe(host, { attributes: true, attributeFilter: ['open'] });
+    } else mount();
   });
 </script>

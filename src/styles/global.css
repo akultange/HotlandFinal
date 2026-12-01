@@ -149,9 +149,9 @@
   --rule: rgba(236, 236, 237, .12);
   --rule-2: rgba(167, 174, 179, .38); /* a hairline that frames or heads something: steel */
   --emblem: var(--steel-hi);
-  /* the photo grade: the house grade is in each file; the page adds nothing (saturate(1)). The brandbook's own
-     pictures are never graded (.ungraded) */
-  --grade: saturate(1);
+  /* the photo grade: the house grade is in each file; the page adds nothing (none: no filter at all, 2026-12-01,
+     speed). The brandbook's own pictures are never graded (.ungraded) */
+  --grade: none;
   --chalk: rgba(236, 236, 237, .88);
   --chalk-2: rgba(236, 236, 237, .38);
   /* motion: slow and heavy, as the door moves */
@@ -635,14 +635,10 @@ a:hover .photo img { transform: scale(1.03); }
    edge of the page: the header film, page titles, the film band). */
 .photo, .pt-frame, .cw, .ptitle-media, .film-media, .poster-shot { isolation: isolate; background: var(--lacquer); }
 :where(.photo, .pt-frame, .cw, .ptitle-media, .film-media, .poster-shot, .arch, .graded):not(.ungraded, .ungraded *) { filter: var(--grade); }
-:where(:has(> img:not([src$=".svg"], .ungraded), > video:not(.ungraded))):not(.ungraded, .ungraded *) { filter: var(--grade); }
-/* (where a script sets the frame's own filter in its style attribute, which no stylesheet outranks, the picture
-   inside takes the grade instead: the artists' stage dims its portraits that way) */
-:where([style*="filter"]) > :where(img:not([src$=".svg"]), video):not(.ungraded) { filter: var(--grade); }
-/* (a browser without :has() grades the pictures themselves) */
-@supports not selector(:has(a)) {
-  :where(img, video):not(:where(.photo, .pt-frame, .cw, .ptitle-media, .film-media, .poster-shot, .arch, .graded, .ungraded) *, .ungraded, [src$=".svg"]) { filter: var(--grade); }
-}
+/* (2026-12-01, speed: the house grade is in the files and the page's grade is none, so the rules that found every
+   other element holding a picture, whichever it was, are gone: they were matched against every element of the page
+   each time anything changed, and put a filter on hundreds of frames that changed nothing. A part that wants a
+   grade sets --grade on its own frame: colour.css.) */
 /* Photographs are cut hard, as the posters are. (They used to dissolve into the page on every side, and beside the
    square plates they read as soft blobs.) Two exceptions:
    - a picture that is its section's last thing (the home's bar, the hookah lounge, About's right wing): its foot
@@ -1371,10 +1367,10 @@ html.motion .mnav.closing { animation: fade-out .34s ease both; }
    place as the slabs clear them, and the phone's dock comes up. */
 @keyframes hdr-drop { from { opacity: 0; translate: 0 -12px; } }
 @keyframes dock-rise { from { opacity: 0; translate: 0 calc(100% + 24px); } }
-html.motion:has(.gate.out) .hdr-in > * { animation: hdr-drop .9s var(--ease-out) .92s backwards; }
-html.motion:has(.gate.out) .hdr-in > :nth-child(2) { animation-delay: 1s; }
-html.motion:has(.gate.out) .hdr-in > :nth-child(3) { animation-delay: 1.08s; }
-html.motion:has(.gate.out) .mbar { animation: dock-rise 1s var(--ease-out) 1s backwards; }
+html.motion.gate-out .hdr-in > * { animation: hdr-drop .9s var(--ease-out) .92s backwards; }
+html.motion.gate-out .hdr-in > :nth-child(2) { animation-delay: 1s; }
+html.motion.gate-out .hdr-in > :nth-child(3) { animation-delay: 1.08s; }
+html.motion.gate-out .mbar { animation: dock-rise 1s var(--ease-out) 1s backwards; }
 
 /* ---------- Metal cards: tilt under the pointer (motion.ts). The glare that followed it is gone (2026-11-21:
    nothing glossy). ---------- */

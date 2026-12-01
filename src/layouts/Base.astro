@@ -69,7 +69,7 @@ const sx = (() => {
 })();
 ---
 <!doctype html>
-<html lang={lang} data-door={!bare && !gate ? 'none' : undefined}>
+<html lang={lang} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined}>
   <head>
     <meta charset="utf-8" />
     {/* Page changes cross-fade (the rules are in global.css and nav.css). The opt-in stands here, first in the head:
@@ -222,8 +222,25 @@ const sx = (() => {
           for (var i = 0; i < d3frames.length; i++) if (shape <= d3frames[i][0]) { f = d3frames[i]; break; }
           if (!r.classList.contains('d3-seen') && !r.classList.contains('door-still')) add(f[2], 'image', true);
           add(f[1], 'image', true);
+          // (the scene's own files only where a graphics card can draw it: asked once in this tab, the answer kept
+          // (scripts/gpu.ts asks the same way). Without one, or for the speed tests' browser, the two megabytes of the
+          // scene were fetched for nothing, alongside everything the first screen needed: 2026-12-01, speed)
+          var hw = null;
+          try { hw = sessionStorage.getItem('hl-gl'); } catch (e) {}
+          if (hw === null) {
+            hw = '0';
+            try {
+              var g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+              if (g) {
+                var info = g.getExtension('WEBGL_debug_renderer_info');
+                if (!/swiftshader|llvmpipe|software|basic render/i.test(String(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER)))) hw = '1';
+                var lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+              }
+            } catch (e) {}
+            try { sessionStorage.setItem('hl-gl', hw); } catch (e) {}
+          }
           var files = "__DOOR3D_FILES__";
-          if (Array.isArray(files)) files.forEach(function (u) { add(u, /\.js$/.test(u) ? '' : 'image', false); });
+          if ((hw === '1' || /[?&](door|gl)=3d\b/.test(location.search)) && Array.isArray(files)) files.forEach(function (u) { add(u, /\.js$/.test(u) ? '' : 'image', false); });
         }
       </script>
     )}

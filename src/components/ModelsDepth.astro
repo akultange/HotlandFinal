@@ -66,6 +66,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
 
 <script>
   import { profile, type StoryItem } from '../scripts/story';
+  import { hardwareGL } from '../scripts/gpu';
 
   type A = { name: string; lines: [string, string]; src: string; mask?: string };
   type Box = { left: number; top: number; width: number; height: number };
@@ -215,11 +216,8 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     /* ---------- the 3D, where it can be drawn ---------- */
     // (asked once per page and the test context let go at once: each part asking for one of its own and keeping it
     // held a context the 3D then lacked, 2026-12-01)
-    const gl = (() => {
-      const w = window as unknown as { __hlGL?: boolean };
-      if (w.__hlGL !== undefined) return w.__hlGL;
-      try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return (w.__hlGL = !!g); } catch { return (w.__hlGL = false); }
-    })();
+    // (a graphics card behind WebGL2, not a software renderer: scripts/gpu.ts)
+    const gl = hardwareGL();
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
     let loading = false;
     function load() {

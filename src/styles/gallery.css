@@ -30,12 +30,12 @@
   .gx-count a { position: relative; }
   .gx-count a::before { content: ''; position: absolute; inset: -12px -4px; }
 }
-html.motion:is(.age-ok, :has(.gate.out)) .gx-count { animation: rv-up 1.1s var(--ease-out) .55s backwards; }
+html.motion:is(.age-ok, .gate-out) .gx-count { animation: rv-up 1.1s var(--ease-out) .55s backwards; }
 /* where those links land: the walk's stage in place on its first picture, the films' strip in place */
 .gxd.is-3d { scroll-margin-top: 0; }
 .gxf { scroll-margin-top: calc(var(--hdr) + 24px - var(--sec-y)); }
 .gxf.is-strip { scroll-margin-top: calc(-1 * var(--gxf-top)); }
-@media (prefers-reduced-motion: reduce) { html:has(.gxd) { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html.gxd-page { scroll-behavior: auto; } }
 
 /* the photographs show whole, edge to edge, with no fade or shadow into the page (the client: "remove shadow from
    gallery images"); the films stand in frames, like screens, so they read at once as films */

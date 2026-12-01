@@ -47,3 +47,14 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
   )}
   <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>{label}</a>
 </nav>
+
+<script>
+  // While a field that brings up the keyboard has the focus, the bar steps out of the way (nav.css, .is-typing).
+  const bar = document.querySelector<HTMLElement>('.mbar');
+  const typing = (el: EventTarget | null) =>
+    el instanceof HTMLElement && (el.matches('textarea, select, [contenteditable="true"]') || (el instanceof HTMLInputElement && !/^(radio|checkbox|range|submit|button|reset|file|color|image)$/.test(el.type)));
+  if (bar) {
+    document.addEventListener('focusin', (e) => bar.classList.toggle('is-typing', typing(e.target)));
+    document.addEventListener('focusout', () => setTimeout(() => bar.classList.toggle('is-typing', typing(document.activeElement)), 0));
+  }
+</script>

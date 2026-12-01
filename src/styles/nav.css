@@ -399,7 +399,9 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
   /* room at the end of every page so the bar never covers the last lines */
   body:not(.bare) { padding-bottom: var(--dock); }
   /* while you type in a form, the button steps out of the way */
-  body:has(:is(input:not([type="radio"], [type="checkbox"], [type="range"], [type="submit"], [type="button"]), textarea, select):focus) .mbar {
+  /* (.is-typing: MobileBar.astro, while a field that brings up the keyboard has the focus; it was a :has() on the
+     body, which the browser asked of the whole page at every change, 2026-12-01: speed) */
+  .mbar.is-typing {
     translate: 0 calc(100% + 40px); opacity: 0; pointer-events: none;
   }
 }
@@ -426,7 +428,7 @@ html.js:not(.age-ok) .hdr-at { view-transition-name: none; }
 
 /* the line draws itself out from the logo as the 18+ door opens (global.css brings the row's pieces down) */
 @keyframes hdr-line { from { scale: 0 1; } }
-html.motion:has(.gate.out) .hdr-bar::after { animation: hdr-line 1.2s var(--ease-out) .9s backwards; }
+html.motion.gate-out .hdr-bar::after { animation: hdr-line 1.2s var(--ease-out) .9s backwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .hdr-hl { transition: opacity .2s ease; }
