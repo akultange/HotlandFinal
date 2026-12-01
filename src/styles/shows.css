@@ -123,6 +123,9 @@ html.motion .shw-stage.is-lit { animation: shw-light 1.7s cubic-bezier(.45, 0, .
   display: block; font: 400 clamp(56px, 5.6vw, 96px)/1 var(--f-text); letter-spacing: .01em; font-variant-numeric: lining-nums;
   text-box: trim-both cap alphabetic;
   color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  /* (the round figures rise over the cap line and dip under the base: the steel's box reaches past both, given back
+     by the margin, as the posters' days do: posters.css) */
+  padding-block: .09em; margin-block: -.09em;
 }
 @media (min-width: 900px) and (max-width: 1023px) {
   .shw-hours { grid-auto-flow: column; justify-content: start; column-gap: 28px; }

@@ -110,6 +110,11 @@
   font: 400 var(--day)/1 var(--f-text); letter-spacing: .01em; font-variant-numeric: lining-nums;
   text-box: trim-both cap alphabetic;
   color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  /* (the box is trimmed to the figures' cap height, and the steel is painted only inside the box: a round figure,
+     a 2, a 3, a 0, rises a little over the cap line and dips under the base, and lost its top to a flat cut, Luka
+     2026-12-01: "this is cut off". The box reaches past both by a breath of padding, given back by the margin, so
+     the figure stands exactly where it stood and its steel reaches its whole outline.) */
+  padding-block: .09em; margin-block: -.09em;
 }
 .poster-mw {
   grid-row: 1; grid-column: 2; align-self: start;
