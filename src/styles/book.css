@@ -25,10 +25,27 @@ html.bk-lock { overflow: hidden; background: var(--lacquer); } /* (the window's 
    dark suits raising their whisky over the ice bucket, the lamp behind them; the frame keeps the glasses at its
    middle. Its light comes up with the request, a step at a time (its own filter starts with the site's grade:
    global.css, Photos), and is full when the request has gone (and if sending fails, the request is still in hand). */
-.bk .bk-pic img { object-position: 40% 50%; }
-.bk .bk-pic { --bk-light: .6; filter: var(--grade) brightness(var(--bk-light)); transition: filter 1.6s cubic-bezier(.4, 0, .2, 1) .15s; }
-.bk:has(.apl-box[data-step="2"]) .bk-pic { --bk-light: .74; }
-.bk:has(.apl-box:is([data-step="3"], [data-step="fail"])) .bk-pic { --bk-light: .87; }
+/* (2026-12-01, Luka: "this is from the previous version, we can do better with the current branding": the left of
+   the window is the wall now, the concrete in its own fall of light, and on it the choice in hand drawn in steel
+   (RoomArt.astro), drawn in again as the pointer or the keyboard comes to another. Its light still comes up with the
+   request, a step at a time.) */
+.bk .bk-pic {
+  --bk-light: .88;
+  /* (the steps' own ground, apply.css's .apl-box: the wall's stone over the leather, a little darker towards the
+     edges, so the window reads as one wall with the drawing standing at its middle) */
+  background-color: var(--leather);
+  background-image: radial-gradient(84% 68% at 50% 42%, transparent 34%, rgb(0 0 0 / .42) 100%), var(--stone);
+  background-size: 100% 100%, var(--stone-size);
+  background-blend-mode: normal, overlay;
+  filter: brightness(var(--bk-light)); transition: filter 1.6s cubic-bezier(.4, 0, .2, 1) .15s;
+}
+/* (the drawing at the panel's middle: the panel shows only where the window is wide enough, apply.css) */
+@media (min-width: 900px) { .bk .bk-pic { display: grid; place-items: center; } }
+/* (the choices are things in the hand more than rooms: each stands at the place's middle, not on a floor) */
+.bk .bk-art { width: min(76%, 420px); aspect-ratio: 4 / 5; }
+.bk .bk-art .ra-one { align-items: center; }
+.bk:has(.apl-box[data-step="2"]) .bk-pic { --bk-light: .93; }
+.bk:has(.apl-box:is([data-step="3"], [data-step="fail"])) .bk-pic { --bk-light: .97; }
 .bk:has(.apl-box[data-step="done"]) .bk-pic { --bk-light: 1; }
 
 /* ---------- 2: what and which night, then the guests ----------

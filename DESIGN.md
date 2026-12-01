@@ -76,6 +76,11 @@ Everything the site shows is one of two things, and each has one way of being sh
   blend, which cost every frame.) The inner pages follow the same day: the entrance and reception on О нас, the
   hookah lounge on Меню, the roles on Вакансии, a party's own pages, the booking page and the Афиша page's night in
   four acts (NightActs.astro: each act its own scene and film on one stage) are rooms (`.pic-room`, global.css).
+- **A list of the club's rooms** stands beside the rooms drawn, not photographed (2026-12-01, Luka of the hall's
+  photograph there: "this media feels off; maybe the same linear illustration"): on Членство, on О нас and in the
+  booking window's first step, one drawing from the line-art set for each item, all in one place on one floor; the
+  item under the pointer or the keyboard, or the one chosen, brings its drawing up and the pen draws it in again
+  (RoomArt.astro). With no pointer to hover with, they take turns while in sight.
 
 On a phone the foot of the screen answers its head (2026-12-01, chosen by Luka from four): a bar of the header's
 black fixed to the bottom edge, its hairline along its top, «Забронировать» in red enamel in it on the page's margins.

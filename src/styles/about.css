@@ -31,17 +31,32 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
    rule level with the picture's top edge. */
 .ab-club-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
 .ab-shot { grid-column: 1 / span 7; }
+/* (the rooms drawn on the wall since 2026-12-01, RoomArt.astro, held while the list passes) */
+.ab-shot.ra { width: min(100%, 560px); justify-self: center; position: sticky; top: calc(var(--hdr) + 24px); }
 .ab-rooms { grid-column: 9 / span 4; margin: 0; border-bottom: 1px solid var(--rule); }
 @media (max-width: 1099px) { .ab-rooms { grid-column: 8 / span 5; } }
 /* a room: its name in the text face, one line under it; a hairline above each (no serial numbers, 2026-12-01) */
 .ab-room { display: grid; gap: 6px; padding: clamp(14px, 1.5vw, 20px) 0; border-top: 1px solid var(--rule); }
 .ab-room:first-child { border-top-color: var(--rule-2); }
-.ab-room dt { display: flex; align-items: baseline; gap: 14px; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg); }
+.ab-room dt { display: flex; align-items: baseline; gap: 14px; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg); transition: color .3s ease; }
+/* (each room brings its drawing up under the pointer, RoomArt.astro; the room answers as the membership page's rooms
+   do: a line of light along its rule, struck from its middle, and its name in white) */
+.ab-room { position: relative; }
+.ab-room::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h); pointer-events: none;
+  background: var(--needle-line); opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
+}
+@media (hover: hover) {
+  .ab-room:hover::after { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
+  .ab-room:hover dt { color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) { .ab-room::after { transition: none; } }
 .ab-room dd { margin: 0; font: 400 16px/1.5 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 /* phones and tablets: the photograph, then the rooms under it */
 @media (max-width: 899px) {
   .ab-club-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 7vw, 40px); }
   .ab-shot, .ab-rooms { grid-column: 1; }
+  .ab-shot.ra { position: relative; top: auto; width: min(80vw, 340px); }
 }
 
 /* ---------- House rules: the programme beside the door (the heading row is every section's .bighead.bh-line) ---------- */

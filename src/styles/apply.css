@@ -86,9 +86,11 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-step { display: grid; gap: clamp(16px, 1.8vw, 24px); width: 100%; max-width: 720px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .apl-step:not([hidden]) { animation: apl-step .5s var(--ease-out) both; }
 @keyframes apl-step { from { opacity: 0; translate: 0 12px; } }
+/* (the brandbook's heading, as every section's: spaced capitals, 2026-12-01, Luka: "we can do better with the
+   current branding") */
 .apl-h {
   float: none; width: 100%; margin: 0; padding: 0;
-  font: 500 clamp(30px, 3.61vw, 56px)/1.05 var(--f-text); letter-spacing: .01em; text-wrap: balance;
+  font: 400 clamp(26px, 2.7vw, 44px)/1.12 var(--f-text); letter-spacing: var(--track-head); text-transform: uppercase; text-wrap: balance;
 }
 .apl-h:focus { outline: none; }
 .apl-lead { margin: 0; max-width: 46ch; font: 400 17px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }

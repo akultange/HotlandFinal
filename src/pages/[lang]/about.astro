@@ -16,8 +16,8 @@
 // long dashes in the copy.
 import Base from '../../layouts/Base.astro';
 import PageTitle from '../../components/PageTitle.astro';
-import Photo from '../../components/Photo.astro';
 import LineArt from '../../components/LineArt.astro';
+import RoomArt from '../../components/RoomArt.astro';
 import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
 import { type Lang, ui, tr, langPaths } from '../../data/i18n';
@@ -134,7 +134,9 @@ const entrySets = await Promise.all([
   </section>
 
   <!-- THE CLUB: the heading row, then the main room photographed and the club's rooms beside it -->
-  <section class="sec ab-club" id="club" aria-labelledby="club-h">
+  <!-- (the rooms drawn on the wall beside their list since 2026-12-01, the one under the pointer brought up and drawn
+       in: RoomArt.astro; the main room's photograph is gone, Luka: "this media feels off as well") -->
+  <section class="sec ab-club" id="club" aria-labelledby="club-h" data-ra-host>
     <div class="wrap">
       <div class="bighead bh-line">
         <h2 class="t-l" id="club-h" set:html={ru ? 'Частная <em>территория</em>' : 'Strictly <em>private</em>'} />
@@ -146,16 +148,10 @@ const entrySets = await Promise.all([
         </div>
       </div>
       <div class="ab-club-in">
-        <Photo
-          class="ab-shot"
-          src="/media/gallery-20-laser-hall.webp"
-          alt={ru ? 'Зал клуба: лучи лазеров, хрустальные люстры, столы вокруг подиумов' : 'The main room: laser beams, crystal chandeliers, tables round the podiums'}
-          ratio="3 / 2"
-          pos="38% 50%"
-        />
+        <RoomArt class="ab-shot" names={['lamp', 'guest', 'door', 'glass', 'hookah']} />
         <dl class="ab-rooms">
           {rooms.map(([k, v], i) => (
-            <div class="ab-room" data-rise>
+            <div class="ab-room" data-rise data-ra-i={i}>
               <dt>{k}</dt>
               <dd>{keep(v)}</dd>
             </div>

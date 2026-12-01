@@ -21,11 +21,11 @@
 // brandbook's «Номерок», CloakTag.astro), swinging to rest, on every screen (until 2026-11-30 the drawn table and
 // its lamp, lit amber).
 // The window is the job application's (apply.css); styles/book.css has only what the booking adds.
+import RoomArt from './RoomArt.astro';
 import CloakTag from './CloakTag.astro';
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
-import { bookingTypes, bookingFine, events, media } from '../data/content';
-import { photo } from '../data/images';
+import { bookingTypes, bookingFine, events } from '../data/content';
 import { keepShort } from '../data/format';
 
 interface Props { lang: Lang }
@@ -62,18 +62,19 @@ const L = ru
       needContact: 'Please enter your name and phone number.', needConsent: 'Please confirm you’re 18 or over and accept the privacy policy.',
       hello: 'Hello, I’d like to book at HOTLAND:', guestsWord: 'guests',
     };
-// the evening at a table: hands in dark suits, whisky, the ice bucket (a computer's picture; a lazy one: it loads only
-// when the window opens there)
-const pic = await photo(media('party-2-bachelor.webp'), '(min-width: 900px) 42vw, 1px');
+// the left of the window: the choices drawn on the concrete, the one under the pointer or chosen brought up and drawn
+// in (RoomArt.astro; 2026-12-01, Luka: "this is from the previous version, we can do better with the current
+// branding"): a table and its lamp, the club's card, the hookah, the banquet under its cloche, a guest under the
+// show's laser. (Until then a computer's photograph of an evening at a table.)
 const script = {
   needContact: L.needContact, needConsent: L.needConsent, hello: L.hello, guestsWord: L.guestsWord,
   locale: ru ? 'ru-RU' : 'en-GB', path: `/${lang}/booking/`,
 };
 ---
-<dialog class="apl bk" id="book-dlg" aria-labelledby="bk-title" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)} data-nights={JSON.stringify(nights)}>
+<dialog class="apl bk" id="book-dlg" aria-labelledby="bk-title" data-ra-host data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)} data-nights={JSON.stringify(nights)}>
   <h2 class="sr-only" id="bk-title">{L.title}</h2>
   <div class="apl-in">
-    <figure class="apl-pic bk-pic" aria-hidden="true"><img src={media('party-2-bachelor.webp')} {...pic} alt="" loading="lazy" decoding="async" /></figure>
+    <figure class="apl-pic bk-pic" aria-hidden="true"><RoomArt names={['lamp', 'card', 'hookah', 'cloche', 'shoulder']} class="bk-art" /></figure>
     <form class="apl-box" novalidate data-step="1">
       <header class="apl-top">
         <button class="apl-x" type="button" data-bk-close aria-label={L.close}>
@@ -88,8 +89,8 @@ const script = {
           <h3 class="apl-h" id="bk-h1" tabindex="-1">{L.h1}</h3>
           <p class="apl-lead" set:html={keepShort(tr(bookingFine, lang), lang)} />
           <div class="apl-roles">
-            {bookingTypes.map((b) => (
-              <label><input type="radio" name="type" value={b.id} /><span>{tr(b.label, lang)}</span></label>
+            {bookingTypes.map((b, i) => (
+              <label data-ra-i={i}><input type="radio" name="type" value={b.id} /><span>{tr(b.label, lang)}</span></label>
             ))}
           </div>
         </fieldset>

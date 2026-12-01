@@ -6,9 +6,12 @@
 // in the text face; and the link that opens the booking form with its own choice made (`book`), whose words name what
 // you book. The whole row answers to the pointer, and a line of light runs along its rule. (2026-11-22: the hall's
 // photograph beside the list, torn like every picture on the site, so the rooms are seen as well as named.)
-import Photo from './Photo.astro';
+// (2026-12-01: no photograph any more. Luka: "this media feels off as well, maybe we need the same linear
+// illustration as we have in a few places". Each room is a drawing on the wall beside the list, the one for the room
+// under the pointer or the keyboard, drawn in as it comes: RoomArt.astro.)
+import RoomArt from './RoomArt.astro';
 import { type Lang, tr } from '../data/i18n';
-import { zones, media } from '../data/content';
+import { zones } from '../data/content';
 import { keepShort } from '../data/format';
 import '../styles/zones.css';
 
@@ -17,12 +20,11 @@ const { lang } = Astro.props;
 const ru = lang === 'ru';
 // a hyphenated word never breaks at its hyphen ("караоке-зал")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
-const hall = {
-  img: 'gallery-20-laser-hall.webp',
-  alt: { ru: 'Главный зал во время шоу: лазеры, круглые сцены, люстры', en: 'The main room during the show: lasers, round stages, chandeliers' },
-};
+// each room's drawing, in the list's order: a table and its lamp; a guest in his armchair by the stage's light; the
+// door, closed; the singer's microphone in its spotlight; the hookah
+const arts = ['lamp', 'guest', 'door', 'mic', 'hookah'] as const;
 ---
-<section class="sec zones" id="zones" aria-labelledby="zones-h">
+<section class="sec zones" id="zones" aria-labelledby="zones-h" data-ra-host>
   <div class="wrap">
     <div class="bighead bh-line">
       <h2 class="t-l" id="zones-h">{ru ? 'Зоны клуба' : 'The club’s rooms'}</h2>
@@ -30,15 +32,15 @@ const hall = {
     </div>
     <div class="zones-in">
       <ol class="rows zones-list">
-        {zones.map((z) => (
-          <li class="row zone">
+        {zones.map((z, i) => (
+          <li class="row zone" data-ra-i={i}>
             <h3 class="zone-name">{nb(tr(z.title, lang))}</h3>
             <p class="zone-text" set:html={keepShort(nb(tr(z.text, lang)), lang)} />
             <a class="lnk zone-go" href={`/${lang}/booking/?type=${z.book}`}>{tr(z.cta, lang)}<span class="sr-only">: {tr(z.title, lang)}</span></a>
           </li>
         ))}
       </ol>
-      <Photo class="zones-pic" src={media(hall.img)} alt={tr(hall.alt, lang)} pos="56% 50%" />
+      <div class="zones-pic"><RoomArt names={[...arts]} class="zones-art" /></div>
     </div>
   </div>
 </section>

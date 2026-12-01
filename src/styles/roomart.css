@@ -1,0 +1,9 @@
+/* The club's rooms as drawings on the wall (RoomArt.astro). The drawings stand one over another in one square place,
+   each kept whole inside it at its own proportions, all on one floor (the place's foot; a tall one as tall as the
+   place, a wide one as wide); the one for the item in hand is shown, the others are gone; the change is a short
+   crossfade while the pen draws the new one in. On the wall itself: no plate, no frame (2026-12-01). */
+.ra { position: relative; width: 100%; aspect-ratio: 1; }
+.ra-one { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
+.ra-one.on { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.ra-one > .la { width: 100%; height: auto; max-height: 100%; }
+@media (prefers-reduced-motion: reduce) { .ra-one, .ra-one.on { transition: none; } }

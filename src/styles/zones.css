@@ -1,17 +1,20 @@
 /* =====================================================================
-   The club's rooms (Zones.astro, membership page): a plain list beside one photograph of the hall.
+   The club's rooms (Zones.astro, membership page): a plain list beside the rooms drawn on the wall.
    «Между», 2026-11-21. One room to a row, between hairlines: the room's number in the Dial (large, hairline, like the
    figures on a watch), its name and under it its one line in the text face, and the way to book it in the Label at the
    row's end. The whole row is the link; under the pointer (or the keyboard) a line of light runs along its rule, red,
    amber after four, as every line of light does.
-   Where things stand: a wide screen has the list on the left and the hall's photograph on the right (4:5, torn like
-   every picture: cut.css), its top level with the list's; a phone has the photograph first, wider (4:3), then the
-   list, the number on the left and the name, the line and the link under one another beside it.
+   Where things stand: a wide screen has the list on the left and, on the right, the drawing of the room under the
+   pointer (RoomArt.astro: the table and its lamp first), held in place while the list passes; a phone has the
+   drawings first, smaller, taking turns, then the list, the name, the line and the link under one another.
+   (2026-12-01: the hall's photograph beside the list is gone; Luka: "this media feels off".)
    (The doorway, its films, the colour washing the wall and the stage held while the page scrolled are gone.)
    ===================================================================== */
 
 .zones-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 5vw, 96px); align-items: start; }
-.zones-pic .photo { aspect-ratio: 4 / 5; }
+/* the rooms' drawings on the wall beside the list (RoomArt.astro), held while the list scrolls past them */
+.zones-pic { position: sticky; top: calc(var(--hdr) + 24px); }
+.zones-art { width: min(100%, 520px); margin-inline: auto; }
 .zones-list { list-style: none; margin: 0; padding: 0; }
 /* (each room's name, its words under it, the way to book it at the row's end: no serial numbers, 2026-12-01) */
 .zone.row {
@@ -47,7 +50,8 @@
 @media (max-width: 899px) {
   .zones-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 5vw, 40px); }
   .zones-pic { order: -1; }
-  .zones-pic .photo { aspect-ratio: 4 / 3; }
+  .zones-pic { position: static; }
+  .zones-art { width: min(80vw, 340px); }
 }
 /* a phone: the name, its line and the link under one another */
 @media (max-width: 599px) {

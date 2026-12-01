@@ -1,0 +1,110 @@
+---
+// The club's rooms as drawings on the wall (styles in styles/roomart.css), for the lists that name them: the
+// membership page's rooms (Zones.astro), О нас's club, the booking window's first step (Book.astro).
+// (2026-12-01, Luka of the photograph beside such a list: "this media feels off; maybe we need the same linear
+// illustration as we have in a few places".) One drawing from the line-art set for each item of the list, standing
+// in one place, the first one shown (and drawn in the first time it is well in view, as every drawing is:
+// LineArt.astro). When the pointer or the keyboard comes to an item, or a choice is made, its drawing takes the place
+// and the pen draws it in (lineart.css's draw-in, run again). The list says which item is which: data-ra-i on each,
+// inside the element marked data-ra-host.
+// Where there is no pointer to hover with (a phone, a tablet), the drawings take turns on their own while they are
+// in sight, one room after another, until an item is touched; with less motion asked for, the first simply stands.
+//   <RoomArt names={['lamp', 'guest', 'door', 'mic', 'hookah']} />
+import LineArt from './LineArt.astro';
+import type { LineArtName } from '../data/lineart';
+import '../styles/roomart.css';
+interface Props { names: LineArtName[]; class?: string }
+const { names, class: cls } = Astro.props;
+---
+<div class:list={['ra', cls]} data-ra aria-hidden="true">
+  {names.map((n, i) => (
+    <div class:list={['ra-one', { on: i === 0 }]} data-ra-one>
+      <LineArt name={n} draw={i === 0} />
+    </div>
+  ))}
+</div>
+
+<script>
+  const root = document.documentElement;
+  const motion = () => root.classList.contains('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // A drawing drawn in again (lineart.css: .la-in, then .la-done once the pen and the light are through; a drawing
+  // with the club's needle in it lights in turn after the pen, so it is done later), as LineArt.astro draws one.
+  const timers = new WeakMap<SVGSVGElement, number>();
+  const draw = (svg: SVGSVGElement | null) => {
+    if (!svg) return;
+    clearTimeout(timers.get(svg));
+    const box = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+    const px = box && box.width && r.width ? Math.min(r.width / box.width, r.height / box.height) : 0;
+    svg.classList.remove('la-in', 'la-done');
+    if (!motion() || !px) return void svg.classList.add('la-in', 'la-done');
+    svg.style.setProperty('--la-u', (1 / px).toFixed(4));
+    void svg.getBoundingClientRect();
+    svg.classList.add('la-in');
+    timers.set(svg, window.setTimeout(() => svg.classList.add('la-done'), svg.querySelector('.la-needle') ? 4700 : 2300));
+  };
+  const needle = (one: HTMLElement) => !!one.querySelector('.la-needle');
+
+  document.querySelectorAll<HTMLElement>('[data-ra]').forEach((ra) => {
+    const ones = Array.from(ra.querySelectorAll<HTMLElement>('[data-ra-one]'));
+    const host = ra.closest<HTMLElement>('[data-ra-host]') || ra.parentElement!;
+    const items = Array.from(host.querySelectorAll<HTMLElement>('[data-ra-i]'));
+    let on = 0, inSight = false;
+    // (a drawing that is not shown, or not in sight, rests: its needle stops breathing, lineart.css's .la-off)
+    const rest = () => ones.forEach((o, k) => o.querySelector('svg')?.classList.toggle('la-off', k !== on || !inSight));
+    // (the one already shown is drawn again only when asked: when a window opens on it)
+    const show = (i: number, again = false) => {
+      if (!ones[i] || (i === on && !again && ones[i].querySelector('svg')?.classList.contains('la-in'))) return;
+      on = i;
+      ones.forEach((o, k) => o.classList.toggle('on', k === i));
+      rest();
+      draw(ones[i].querySelector('svg'));
+    };
+
+    // the pointer, the keyboard, a choice
+    let touched = false;
+    items.forEach((item) => {
+      const i = Number(item.dataset.raI);
+      item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
+      item.addEventListener('focusin', () => show(i));
+      item.addEventListener('change', () => { touched = true; show(i); });
+      item.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { touched = true; show(i); } });
+    });
+    // where the items are choices (the booking's kinds), the pointer leaving them brings back the one chosen
+    const group = items[0]?.parentElement;
+    const chosen = () => items.findIndex((it) => it.querySelector('input:checked'));
+    group?.addEventListener('pointerleave', () => { const c = chosen(); if (c >= 0) show(c); });
+    // a window (the booking's) opens on its choice if one was made for it before it opened, or else on the first,
+    // and the pen draws it as the window comes
+    if (host instanceof HTMLDialogElement) {
+      new MutationObserver(() => {
+        if (!host.open) return;
+        const c = chosen();
+        requestAnimationFrame(() => show(c >= 0 ? c : 0, true));
+      }).observe(host, { attributes: true, attributeFilter: ['open'] });
+    }
+
+    // in sight or not (for the needle's rest), and with no pointer, the drawings taking turns while they are in sight
+    let turn = 0;
+    const next = () => {
+      clearTimeout(turn);
+      if (touched || !inSight) return;
+      turn = window.setTimeout(() => {
+        if (touched || !inSight) return;
+        show((on + 1) % ones.length);
+        next();
+      }, needle(ones[on]) ? 6500 : 4600);
+    };
+    const turns = !matchMedia('(hover: hover)').matches && ones.length > 1;
+    const watch = () => {
+      new IntersectionObserver(([e]) => {
+        inSight = e.isIntersecting;
+        rest();
+        if (turns && motion()) inSight ? next() : clearTimeout(turn);
+      }, { threshold: 0.5 }).observe(ra);
+    };
+    // (behind the 18+ door nothing starts until the door opens, as LineArt.astro waits)
+    const gate = document.getElementById('gate');
+    if (gate && !root.classList.contains('age-ok') && !gate.classList.contains('out')) addEventListener('hotland:gate', watch, { once: true });
+    else watch();
+  });
+</script>
