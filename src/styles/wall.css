@@ -31,6 +31,17 @@
   --lamp-w: 132lvh;
 }
 @media (max-width: 899px) { :root { --stone: url('/img/wall/stone-m.webp'); } }
+/* A phone sees only the strip's middle, and the lattice's middle column ran down it: a lily behind every card and
+   drawing, read as part of them (2026-12-01, Luka: "that logo of lily on the background feels out of place, move it
+   somewhere else"). On a phone the lilies keep to the screen's edges, as the bullet holes do: one at each edge, half
+   on the screen, the two edges taking turns down the wall, never behind the page's own things (tools/wall: lily.svg
+   is the lattice's lily alone; the two rows close where the strip does, half its length apart) */
+@media (max-width: 899px) {
+  :root {
+    --cast-edge: url('/img/wall/lily.svg') calc(50% - 50vw) 0 / 44px calc(var(--stone-len) / 2) repeat-y,
+                 url('/img/wall/lily.svg') calc(50% + 50vw) calc(var(--stone-len) / 4) / 44px calc(var(--stone-len) / 2) repeat-y;
+  }
+}
 
 .wall {
   position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100lvh; overflow: hidden; pointer-events: none;
@@ -62,6 +73,9 @@
 .wall-lamp-light { position: absolute; inset: 0; background: rgb(255 255 255 / .38); }
 .wall-lamp-hold { position: absolute; inset: 0; transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * -1deg)); will-change: transform; }
 .wall-lamp .wall-cast { top: var(--lamp-rise); background: var(--cast) 50% 0 / var(--cast-size) repeat; }
+@media (max-width: 899px) {
+  .wall-stone::after, .wall-lamp .wall-cast { background: var(--cast-edge); }
+}
 
 /* the room's own light, held still: the brandbook's concrete as its slides show it (bright up and to the left of
    the middle, the right side and the foot going dark: measured off the picture), then the glow from above and the

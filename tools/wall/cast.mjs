@@ -6,7 +6,9 @@
 // shadow, the upper lip's shadow just inside the top edge, the lower lip catching the light.
 // The tile is 0.36 of the stone's width by a third of the stone's length (tools/wall/stone.mjs: 1.1245 of its
 // width), so the lattice closes exactly where the stone's strip meets itself (styles/wall.css sizes it so).
-// Writes public/img/wall/lilies.svg.
+// Writes public/img/wall/lilies.svg, and lily.svg: the same stamp alone, for a phone, where the lilies keep to the
+// screen's edges (styles/wall.css, --cast-edge; 2026-12-01, Luka of the lattice's middle column behind every card:
+// "move it somewhere else").
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -34,3 +36,6 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${TH}
 const out = path.join(root, 'public', 'img', 'wall', 'lilies.svg');
 fs.writeFileSync(out, svg);
 console.log('lilies.svg', TW, 'x', TH, (svg.length / 1024).toFixed(1), 'KB');
+const one = `<svg xmlns="http://www.w3.org/2000/svg" width="${(LW + 12).toFixed(2)}" height="${(LH + 12).toFixed(2)}" viewBox="-6 -6 ${(LW + 12).toFixed(2)} ${(LH + 12).toFixed(2)}">${defs}<use href="#m"/></svg>`;
+fs.writeFileSync(path.join(root, 'public', 'img', 'wall', 'lily.svg'), one);
+console.log('lily.svg', (one.length / 1024).toFixed(1), 'KB');

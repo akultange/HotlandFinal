@@ -143,7 +143,9 @@ The ground was one picture held still behind the page. Now it is a wall in a roo
 - **The stone travels.** The brandbook's concrete, cut into an endless evenly lit strip (tools/wall/stone.mjs), slides
   at about half the page's speed: what is on the page hangs in front of it.
 - **The lily is cast in it.** A wide lattice of the secret symbol pressed into the concrete (tools/wall/cast.mjs):
-  almost nothing in the dark, clear where the light falls. Still never decoration at full volume.
+  almost nothing in the dark, clear where the light falls. Still never decoration at full volume. On a phone the
+  lilies keep to the screen's edges, half on it, the two edges taking turns down the wall: the lattice's middle column
+  ran behind every card and drawing (2026-12-01, Luka: "feels out of place, move it somewhere else").
 - **A lamp swings.** One cone of white light from above the screen crosses the wall from side to side as the page
   scrolls, and the stone in it is lit as stone is (its grain comes up). The room's own light, the glow from above and
   the dark corners, stays as it was.
