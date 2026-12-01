@@ -53,11 +53,12 @@ const schema = {
   <HeroPreload slot="head" />
   <Hero lang={lang} />
 
-  <!-- WHAT'S ON: the weekend's three nights as large posters, full width under the heading. On phones the row
+  <!-- WHAT'S ON: the weekend's three nights as large posters, full width under the heading, thrown on the wall (the
+       house lights half down while they have the screen: data-room, scripts/house.ts). On phones the row
        holds still while the page scrolls on and slides from one poster to the next (PosterCard.astro). Once every
        night on the list has passed (scripts/site.ts), the row gives way to a quiet line (more nights soon, the show
        every night) beside the cigar resting in its ashtray, its smoke rising (LineArt.astro) -->
-  <section class="sec" id="program">
+  <section class="sec" id="program" data-room>
     <div class="wrap">
       <div class="bighead bh-line">
         <h2 class="t-l">{t.nav.program}</h2>

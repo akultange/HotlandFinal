@@ -35,7 +35,7 @@ in the club:
 | The reception: marble, iron lattice, the lily on the desk | About: where the door is | about.astro (.ab-entry) |
 | Logo with glow, on dark and on light | Header, the first screen, the cards, the footer's card | Logo.astro (tone "steel", tools/logo/steel.py) |
 | Logo without glow | Small sizes (`sign="none"`) | Logo.astro |
-| Graphic element I: the rupture | The first screen's opening, the needle's seams (the current link, the dock, a print under the pointer) | global.css (--seam-glow), hero.css |
+| Graphic element I: the rupture | The first screen's opening, the needle's seams (the current link on a desktop, a print under the pointer; not on a phone's header since 2026-12-01: "extra") | global.css (--seam-glow), hero.css |
 | Graphic element II: the lily | Favicon, list marks, the cover's corner, the cloakroom tag | public/favicon.svg, global.css (.lily-list), brand.ts (LILY_MARK) |
 | Steel gradient | The logo, the door's name, large figures (dates, times, prices, numbers) | global.css (--steel-grad, the figures' rule), Base.astro (#g-steel) |
 | Bordeaux, red | Velvet: membership, the footer's card, the tag; red: the one colour of action | global.css (--velvet, .cloth), vip.css, footers.css |
@@ -44,7 +44,7 @@ in the club:
 | Cloakroom tag (number 105) | A sent booking: the tag, drawn in steel, with the guest's own number, swinging on its rod over velvet | CloakTag.astro, booking/thanks.astro, Book.astro |
 | Stamp | "Принята", stamped in red on the thanks page; house rule II (no cameras) | booking/thanks.astro, HouseObjects.astro |
 | Envelope with a wax seal | House rule I: the phone sealed till the end of the night | HouseObjects.astro |
-| Business card | The footer's card, lying askew on velvet (a hidden take now: the footer is the steel grid, FooterGrid.astro) | FooterCard.astro, footers.css |
+| Business card | The footer's card, lying askew on velvet (a hidden take now: the footer is the club's bill over its steel name, FooterGrid.astro: five columns over the letters, the night's hours in the letters' steel and the red button over the red L, 2026-12-01) | FooterCard.astro, footers.css |
 | Badge | House rule III (your own manager); careers, beside the application | HouseObjects.astro, careers.astro |
 | Brooch | Not placed: membership keeps its drawings (the card, the cuff), as the club prefers them (2026-11-30) | |
 | Apron with a metal plate | Careers (still to place: the badge stands there now) | |
@@ -61,14 +61,23 @@ The torn newspaper frames (the client's call of 2026-11-22) came before the bran
 
 Everything the site shows is one of two things, and each has one way of being shown:
 
-- **An object on the wall.** A photograph, a poster, a club object, a film, a drawing: cut clean, a hairline of
-  steel round it (`--edge`), its shadow on the concrete (`--on-wall`). A drawing is drawn on the wall itself, no plate
-  (2026-12-01: "remove the black background, it doesn't fit our branding"), its line pale steel, its only light the
-  needle's red. Velvet lies only under what is precious: the club's cards, its business card, the cloakroom tag.
-- **A room you look into.** The film behind the door, the artists' room with the pillar, the gallery's lantern, the
-  membership velvet on the home page, the dressing room of the casting call, the footer: full-bleed, and it meets the
-  wall through the house lights (scripts/house.ts: the wall goes down to the rooms' black as one takes the screen),
-  never in a hard edge.
+- **An object on the wall.** A club object, a drawing, a photograph that isn't of the night: cut clean, a hairline
+  of steel round it (`--edge`), its shadow on the concrete (`--on-wall`). A drawing is drawn on the wall itself, no
+  plate (2026-12-01: "remove the black background, it doesn't fit our branding"), its line pale steel, its only light
+  the needle's red. Velvet lies only under what is precious: the club's cards, its business card, the cloakroom tag.
+- **A room you look into.** The film behind the door, the Афиша's posters, the artists' room with the pillar, the
+  show, the gallery's lantern, the membership velvet on the home page, the parties' stage, the dressing room of the
+  casting call, the footer: full-bleed, and it meets the wall through the house lights (scripts/house.ts: the wall
+  goes down to the rooms' black as one takes the screen), never in a hard edge. The night's photographs and films
+  are lit figures on black, so they hang in rooms, never on the concrete (2026-12-01, Luka: "black cards on top of
+  concrete … feel off from our branding"): no frame, and their black is the room's own, #0e0d0d, baked into the
+  files (tools/grade/floor.sh), so nowhere is there an edge. (Tried and dropped the same morning: keying them by
+  their own light onto the concrete, which lost every black glove and dark curl, and lifting their black live with a
+  blend, which cost every frame.)
+
+On a phone the foot of the screen answers its head (2026-12-01, chosen by Luka from four): a bar of the header's
+black fixed to the bottom edge, its hairline along its top, «Забронировать» in red enamel in it on the page's margins.
+Nothing floats over the page; it scrolls between the two bars (nav.css, Phone dock).
 
 One ground: the wall's concrete under every section (the footer and the closing card are that concrete a shade
 deeper; the sections that were graphite keep only the client's bullet holes). One gesture for pictures: the light

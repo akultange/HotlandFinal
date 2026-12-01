@@ -1,15 +1,18 @@
 ---
-// «Шоу» on the home page (styles in styles/shows.css): what the artists do, as a programme to choose from.
-// The six kinds of number (pole, show ballet, burlesque, live vocals, aerial, duets) are tabs, each with its serial
-// number in the Label; the chosen one's photograph (a torn print, cut.css, in the colour its own light gives it,
-// colour.css) stands beside the list and plays its film while it is on screen, and its two lines sit under the list.
-// Two parts on the page's twelve columns, one screen tall. Desktop: the list on the left, the picture on the right,
-// the larger part (2026-11-23, the client: the three columns, with the guest under the laser drawn between the list
-// and the picture, were too much and a strange layout; the drawing is gone from here).
-// Phones: the six as a row of framed tabs to swipe, then the picture, then the words.
+// «Шоу» on the home page (styles in styles/shows.css): what the artists do, as the night's programme.
+// (2026-12-01, Luka, of the film in its dark frame: "this section doesnt fit with our branding - complete redesing".)
+// The show is a room (data-room, scripts/house.ts: the wall goes down to the rooms' black round it), and the stage
+// in it has no frame and no box. Three parts on the page's twelve columns, one screen tall, as a theatre bill has
+// them: on the left the programme, the six kinds of number as tabs (pole, show ballet, burlesque, live vocals,
+// aerial, duets: no serial numbers, 2026-12-01) and the chosen one's two lines under them; in the middle the stage,
+// the chosen artist standing in the dark, her photograph's black and her film's lifted to the room's own
+// (tools/grade/floor.sh, global.css «A picture in a room»), so she stands in the room itself; on the right the two shows of every night, their
+// hours large, in the brand's steel. Between two numbers the light goes down on one artist and comes up on the next.
+// Phones: the six as a row of names to swipe, then the stage, then the words, then the two hours side by side.
 import { photo } from '../data/images';
 import { type Lang, tr } from '../data/i18n';
 import { acts, cast, media } from '../data/content';
+import { site } from '../data/site';
 import '../styles/shows.css';
 import { keepShort } from '../data/format';
 
@@ -19,26 +22,22 @@ const ru = lang === 'ru';
 // a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
 /** Where each number's girl has her face in her photo and film, as a share of its height from the top (the burlesque
- *  dancer's eyes above her fan, the aerialist's head in her hoop), and how much closer the narrowest desktop frame
- *  shows her (from 1024px the frame is wide enough without). The frame
- *  then sets every face at one height (styles/shows.css), so the girls don't jump up and down as the numbers take
- *  turns, and no one's eyes are cut off on a phone. */
-const focus: Record<string, { face: number; zoom?: number }> = {
-  'artist-1-pole.webp': { face: 0.335 },
-  'artist-4-show-ballet.webp': { face: 0.42, zoom: 1.2 },
-  'artist-2-burlesque.webp': { face: 0.165, zoom: 1.2 },
-  'artist-5-live-vocal.webp': { face: 0.3 },
-  'artist-3-aerial.webp': { face: 0.41, zoom: 1.2 },
-  'artist-6-duets.webp': { face: 0.265 },
+ *  dancer's eyes above her fan, the aerialist's head in her hoop). The stage then sets every face at one height
+ *  (styles/shows.css), so the girls don't jump up and down as the numbers take turns. */
+const focus: Record<string, number> = {
+  'artist-1-pole.webp': 0.335,
+  'artist-4-show-ballet.webp': 0.42,
+  'artist-2-burlesque.webp': 0.165,
+  'artist-5-live-vocal.webp': 0.3,
+  'artist-3-aerial.webp': 0.41,
+  'artist-6-duets.webp': 0.265,
 };
-const focusOf = (img: string) => {
-  const f = focus[img];
-  return f ? `--face:${f.face};--zoom:${f.zoom ?? 1}` : undefined;
-};
-// (the picture: the screen's width on a phone; seven of the twelve columns from 1024px, six under that)
-const shots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width: 899px) 96vw, (max-width: 1023px) 48vw, min(54vw, 780px)')));
+const focusOf = (img: string) => (focus[img] !== undefined ? `--face:${focus[img]}` : undefined);
+// (the stage: five of the twelve columns from 1024px, seven under that, the screen's width on a phone)
+const shots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width: 899px) 92vw, (max-width: 1023px) 52vw, min(40vw, 600px)')));
+const [first, second] = site.showTimes;
 ---
-<section class="sec shw" id="show" aria-labelledby="shw-title" data-shw>
+<section class="sec shw" id="show" aria-labelledby="shw-title" data-shw data-room>
   <div class="wrap">
     <div class="bighead bh-line">
       <h2 class="t-l" id="shw-title">{ru ? 'Шоу-программа' : 'The show'}</h2>
@@ -50,11 +49,11 @@ const shots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width:
       <div class="shw-list" role="tablist" aria-label={ru ? 'Номера шоу' : 'The numbers'} data-lenis-prevent-horizontal>
         {acts.map((a, i) => (
           <button type="button" role="tab" class="shw-tab" id={`shw-t${i}`} aria-controls={`shw-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-            <span class="shw-name">{tr(a.title, lang)}</span>
+            <span class="shw-name" set:html={nb(tr(a.title, lang))} />
           </button>
         ))}
       </div>
-      {/* (the words right after their tabs, for a screen reader; the picture last, placed by the grid) */}
+      {/* (the words right after their tabs, for a screen reader; the stage and the hours placed by the grid) */}
       <div class="shw-panels">
         {acts.map((a, i) => (
           <div class="shw-panel" role="tabpanel" id={`shw-p${i}`} aria-labelledby={`shw-t${i}`} tabindex="0" hidden={i !== 0}>
@@ -63,7 +62,7 @@ const shots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width:
         ))}
       </div>
       <div class="shw-stage">
-        <div class="photo shw-photo">
+        <div class="shw-photo">
           {acts.map((a, i) => (
             <div class:list={['shw-shot', { on: i === 0 }]} data-i={i} style={focusOf(a.img)}>
               <img src={media(a.img)} {...shots[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" />
@@ -72,6 +71,14 @@ const shots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width:
           ))}
         </div>
       </div>
+      <p class="shw-times">
+        <span class="shw-every">{ru ? 'Шоу каждую ночь' : 'The show, every night'}</span>
+        <span class="shw-hours">
+          <time class="shw-hour">{first}</time>
+          <span class="sr-only">{ru ? ' и ' : ' and '}</span>
+          <time class="shw-hour">{second}</time>
+        </span>
+      </p>
     </div>
   </div>
 </section>
@@ -153,12 +160,15 @@ const shots = await Promise.all(acts.map((a) => photo(media(a.img), '(max-width:
     // a finger on the row of pills (a phone) means the visitor is choosing
     list.addEventListener('pointerdown', manual, { passive: true });
 
+    const stage = sec.querySelector<HTMLElement>('.shw-stage')!;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         inView = entries.some((e) => e.isIntersecting);
+        // the first time the stage comes into view, its light comes on from above (styles/shows.css)
+        if (inView) stage.classList.add('is-lit');
         films();
         run();
-      }, { threshold: 0.35 }).observe(sec.querySelector('.shw-stage')!);
-    } else manual();
+      }, { threshold: 0.35 }).observe(stage);
+    } else { manual(); stage.classList.add('is-lit'); }
   });
 </script>

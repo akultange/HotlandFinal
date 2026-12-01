@@ -5,8 +5,11 @@
 // are photographed as one stage: the same concrete table with the club's lily set in it, the same camera, the same
 // light from above, the same velvet and the same line of red light behind (public/media/party-scene-*.webp, made
 // for this section). Only what stands on the table changes: the cake and its sparkler, the whisky and the cigar, the
-// champagne in its rows, the club's keys. Beside the stage the evening's script: four scenes, numbered as a
-// programme is (I–IV), their names in the heading's capitals. Choosing one turns the house lights down on the stage
+// champagne in its rows, the club's keys. The section is a room (data-room: the wall goes down to the rooms' black
+// round it, 2026-12-01, Luka: "media cards doesnt fit"), and the stage hangs in its dark with no frame, its edges
+// going into the dark (the picture's black lifted to the room's: tools/grade/floor.sh). Beside the stage the
+// evening's script: four scenes, their names in the heading's capitals (no numerals: Gio's rule of the same day,
+// "no numerals beside names anywhere"). Choosing one turns the house lights down on the stage
 // and up again on the new setting; under its name come its words and the way to its page, and along its rule the
 // line of light is struck. While nobody has chosen, the scenes follow one another by themselves, the line of
 // light running out along the rule as the fuse of the next one (only in view, never under the pointer, never with
@@ -27,11 +30,10 @@ const p = (s: string) => `/${lang}/${s}/`;
 // Russian typesetting: a short word stays on the line of the word after it ("на сцену", "и своя"), and a hyphenated
 // word never breaks at its hyphen ("шоу-программа").
 const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без)\s/gi, '$1 ') : s).replace(/(\S)-(?=\S)/g, '$1‑');
-const roman = ['I', 'II', 'III', 'IV'];
 const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-width: 899px) 100vw, 58vw')));
 ---
 <!-- PARTIES: the heading row as every section's, then the evening's script beside one stage -->
-<section class="sec pty" id={id} data-pty>
+<section class="sec pty" id={id} data-pty data-room>
   <div class="wrap">
     <div class="bighead bh-line pty-head">
       <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
@@ -49,7 +51,6 @@ const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-w
           {occasions.map((o, i) => (
             <li class:list={['pty-scene', { on: i === 0 }]} data-pty-scene>
               <button class="pty-tab" type="button" id={`pty-${id}-${o.slug}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`pty-${id}-${o.slug}-words`} data-pty-tab>
-                <span class="pty-num" aria-hidden="true">{roman[i]}</span>
                 <span class="pty-name">{tr(o.title, lang)}</span>
               </button>
               <div class="pty-words" id={`pty-${id}-${o.slug}-words`} inert={i === 0 ? undefined : true}>

@@ -1,19 +1,18 @@
 ---
 // The footer, «Сетка» (styles in styles/footers.css, .ftg): the take shown since 2026-12-01.
 // Luka, that night: "complete redesign of this footer. First of all, in the last spot of scroll everything in the
-// footer must be visible; atm it's cut", with Stripe's developer footer as the reference (a grid marked with
-// crosshairs, small labels after a slash, the links as small bordered tags, and the name huge at the foot, its
-// letters extruded in fine lines and running off the screen). In HOTLAND's own: the last screen is exactly one
-// screen under the header (and over a phone's dock), never more; the grid is the club's printed programme, its
-// rules marked with registration crosses; the labels and tags are the brandbook's spaced capitals; and the name is
-// the logo itself, the brandbook's steel, the needle alight at the L, standing on its own depth: the letters'
-// outlines repeated in steel hairlines, step after step, down off the foot of the screen, the L's in the needle's
-// red, as if its light ran down through it. As the footer comes into view the depth draws out (scripts below).
-//   the grid    the club (what it is, its night, the way to book), the sections and the rest of the site, and how
-//               to reach it and where it is
-//   the print   18+, the legal pages, the year and who made the site
-//   the name    the steel logo on its depth
-// (The other takes stay in the code, hidden: data/variants.ts, 'footer'.)
+// footer must be visible; atm it's cut", with Stripe's developer footer as the reference. Its foot came out as he
+// wanted it and stays as it is: the name, the logo itself in the brandbook's steel, the needle alight at the L,
+// standing on its own depth (the letters' outlines repeated in steel hairlines, step after step, down off the foot
+// of the screen, the L's in the needle's red), drawn out as the footer comes into view (scripts below).
+// Its top (a grid of crosshairs, small labels after a slash, every link a bordered tag) did not: "below this red
+// line footer is perfect, but on top it sucks, complete redesign, leave the bottom part and make the top part fit"
+// (the same morning). So the top is now set as the club's own bill over its sign, in five columns standing over the
+// letters: the sections and the rest of the site on the left; in the middle, over the L, the night itself (every
+// night, its hours large in the same steel as the letters, the two shows, and the red button over the red L); how
+// to reach the club and where it is on the right. Plain words in the brandbook's spaced capitals, no boxes; the
+// line of light struck under a word as the pointer finds it. Then, over a hairline, the print: 18+, the legal
+// pages, the year and who made the site. The last screen is exactly one screen under the header, never more.
 import { type Lang, ui } from '../data/i18n';
 import { site } from '../data/site';
 import { show } from '../data/variants';
@@ -28,7 +27,6 @@ const L = footerLinks(lang);
 const p = (s: string) => `/${lang}/${s}/`;
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' : undefined);
-const hours = `${site.hours[0].open} — ${site.hours[0].close}`;
 const shows = site.showTimes;
 
 // the name: the steel logo's own parts (data/art-steel.ts; its gradients and masks are in every page, Base.astro),
@@ -48,46 +46,49 @@ const H = logoSteel.foot - TOP + DEPTH;
 const ids = { o: `ftg-o-${lang}`, l: `ftg-l-${lang}` };
 ---
 <div class="ftg" data-ftg>
-  <div class="ftg-rule" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
-  <div class="ftg-grid">
-    <div class="ftg-cell ftg-club">
-      <p class="ftg-k">/&nbsp;{ru ? 'Клуб' : 'The club'}</p>
-      <p class="ftg-say">{ru ? 'Мужской клуб в Москве.' : 'A gentlemen’s club in Moscow.'} <span>{ru ? 'Каждую ночь' : 'Every night'} {hours},</span> <span>{ru ? `шоу-программа в ${shows[0]} и ${shows[1]}.` : `the show at ${shows[0]} and ${shows[1]}.`}</span></p>
-      <a class="btn btn-crimson ftg-book" href={p('booking')}>{t.bookTable}</a>
-    </div>
-    <nav class="ftg-cell ftg-nav" aria-label={ru ? 'Разделы' : 'Sections'}>
-      <p class="ftg-k">/&nbsp;{ru ? 'Разделы' : 'Sections'}</p>
-      <ul class="ftg-chips" role="list">
-        {L.sections.map((l) => <li><a class="ftg-chip" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
-      </ul>
-      <p class="ftg-k">/&nbsp;{ru ? 'Ещё' : 'More'}</p>
-      <ul class="ftg-chips" role="list">
-        {L.more.map((l) => <li><a class="ftg-chip" href={l.href}>{l.label}</a></li>)}
+  <div class="ftg-bill">
+    <nav class="ftg-col ftg-nav" aria-label={ru ? 'Разделы' : 'Sections'}>
+      <p class="ftg-k">{ru ? 'Разделы' : 'Sections'}</p>
+      <ul class="ftg-list" role="list">
+        {L.sections.map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
       </ul>
     </nav>
-    <div class="ftg-cell ftg-reach">
-      <p class="ftg-k">/&nbsp;{ru ? 'Связаться' : 'Reach us'}</p>
-      <ul class="ftg-chips" role="list">
-        {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-chip" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button></li>}
-        {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-chip" type="button" data-contact="question">{ru ? 'Задать вопрос' : 'Ask a question'}</button></li>}
-        {show('contact', 'gio') && <li data-v="contact:gio"><a class="ftg-chip" href={site.phoneHref}>{site.phone}</a></li>}
-        <li><a class="ftg-chip" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
-        <li><a class="ftg-chip" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>
-        <li><a class="ftg-chip ftg-mail" href={`mailto:${site.email}`}>{site.email}</a></li>
+    <nav class="ftg-col ftg-more" aria-label={ru ? 'Ещё' : 'More'}>
+      <p class="ftg-k">{ru ? 'Ещё' : 'More'}</p>
+      <ul class="ftg-list" role="list">
+        {L.more.map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
       </ul>
-      <p class="ftg-k">/&nbsp;{ru ? 'Адрес' : 'Address'}</p>
-      <p class="ftg-addr">{site.address[lang]} <a class="ftg-chip" href={site.mapUrl} target="_blank" rel="noopener">{ru ? 'Маршрут' : 'Directions'}</a></p>
+    </nav>
+    <div class="ftg-col ftg-night">
+      <p class="ftg-k">{ru ? 'Каждую ночь' : 'Every night'}</p>
+      <p class="ftg-hours"><time>{site.hours[0].open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{ru ? ' до ' : ' to '}</span><time>{site.hours[0].close}</time></p>
+      <p class="ftg-shows">{ru ? `Шоу-программа в ${shows[0]} и ${shows[1]}` : `The show at ${shows[0]} and ${shows[1]}`}</p>
+      <a class="btn btn-crimson ftg-book" href={p('booking')}>{t.bookTable}</a>
+    </div>
+    <div class="ftg-col ftg-reach">
+      <p class="ftg-k">{ru ? 'Связаться' : 'Reach us'}</p>
+      <ul class="ftg-list" role="list">
+        <li><a class="ftg-a" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a class="ftg-a" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>
+        <li><a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a></li>
+        {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-a" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button></li>}
+        {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-a" type="button" data-contact="question">{ru ? 'Задать вопрос' : 'Ask a question'}</button></li>}
+        {show('contact', 'gio') && <li data-v="contact:gio"><a class="ftg-a" href={site.phoneHref}>{site.phone}</a></li>}
+      </ul>
+    </div>
+    <div class="ftg-col ftg-where">
+      <p class="ftg-k">{ru ? 'Адрес' : 'Address'}</p>
+      <p class="ftg-addr">{site.address[lang]}</p>
+      <a class="ftg-a ftg-route" href={site.mapUrl} target="_blank" rel="noopener">{ru ? 'Маршрут' : 'Directions'}<span aria-hidden="true">→</span></a>
     </div>
   </div>
-  <div class="ftg-rule" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
   <div class="ftg-print">
-    <p class="ftg-adult"><span class="b18">18+</span>{f.adults}</p>
-    <ul class="ftg-chips ftg-legal" role="list">
-      {L.legal.map((l) => <li><a class="ftg-chip" href={l.href}>{l.label}</a></li>)}
+    <p class="ftg-adult"><span class="ftg-18">18+</span>{f.adults}</p>
+    <ul class="ftg-legal" role="list">
+      {L.legal.map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
     </ul>
     <p class="ftg-copy">© {new Date().getFullYear()} {site.name} · {f.credit}</p>
   </div>
-  <div class="ftg-rule" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
   <div class="ftg-name">
     <svg class="ftg-mark" viewBox={`0 ${TOP} ${W} ${H}`} role="img" aria-label="HOTLAND" focusable="false" style={`--steps:${STEPS}`}>
       <defs>

@@ -52,42 +52,49 @@
   .prow.on .posters { position: relative; overflow: hidden; scroll-snap-type: none; grid-auto-columns: min(78vw, (100svh - var(--dock) - 190px) * .8); }
 }
 
-/* ---------- One poster ---------- */
+/* ---------- One poster: the night in the dark ----------
+   (2026-12-01, Luka: "this afisha cards feels off from our branding, i mean that black cards on top of
+   concrete/grey background".) The Афиша is a room now (data-room on its section, scripts/house.ts): the wall goes
+   down to the rooms' black round it, and each night hangs in that dark with no card, no frame and no shadow. Its
+   photograph's black (and its film's) is lifted to the room's own (tools/grade/floor.sh, global.css «A picture in a room»),
+   so nowhere is there a line where the picture stops: the figure stands in the room, the type over her head, and
+   at her feet she goes down into the dark. */
 .poster { min-width: 0; container: poster / inline-size; }
 .poster-link { display: grid; align-content: start; color: var(--fg); -webkit-tap-highlight-color: transparent; }
 .poster-frame {
   /* the type's sizes, in the poster's own width: the day, and the night's name a step under it */
   --day: 24cqw; --name: 10.4cqw;
+  /* (the figure goes down into the dark at her feet) */
+  --foot: linear-gradient(180deg, #000 0, #000 76%, transparent 99%);
   position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; isolation: isolate;
   container-type: inline-size;
-  background-color: var(--lacquer);
-  /* a clean frame: a hairline of steel, drawn over the picture's edge */
-  outline: 1px solid rgb(167 174 179 / .14); outline-offset: -1px;
 }
 
-/* The picture: the photograph and its film, edge to edge. global.css grades .poster-shot with --grade, which
-   colour.css sets by the picture's name (Velvet's and Ritual's red kept, the rest black and white), so the film,
-   playing over its photograph inside it, takes the same treatment. Both show the top of the shot, where every
-   figure's head stands clear of the date, unless content.ts says otherwise (`pos`, set by PosterCard.astro as
-   --ppos); the film's first frame matches its photograph, so the figure stays where she stood when it takes over. */
-.poster-shot { position: absolute; inset: 0; z-index: 0; transition: scale 1.2s var(--ease-out); }
-.poster-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The picture: the photograph and its film. global.css grades .poster-shot with --grade, which colour.css sets by
+   the picture's name (Velvet's and Ritual's red kept, the rest black and white), so the film, playing over its
+   photograph inside it, takes the same treatment. Both show the top of the shot, where every figure's head stands
+   clear of the date, unless content.ts says otherwise (`pos`, set by PosterCard.astro as --ppos); the film's first
+   frame matches its photograph, so the figure stays where she stood when it takes over. */
+.poster-frame .poster-shot {
+  position: absolute; inset: 0; z-index: 0; background: none;
+  -webkit-mask: var(--foot); mask: var(--foot);
+}
+.poster-shot :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .poster-shot :is(img, video) { object-position: var(--ppos, 50% 0%); }
 /* printed, as every photograph on the site is: the fine dot screen of the newspaper (cut.css, --print) */
 .poster-shot > :is(img, video) { -webkit-mask: var(--print); mask: var(--print); }
 /* a night whose shot is framed wider than the rest comes closer and lower (content.ts, `zoom` and `drop`), photo and
-   film alike; the top of the shot, black like the poster, fades into it */
-.poster-shot[style*="--pz"] {
-  transform: translateY(var(--pdy)) scale(var(--pz)); transform-origin: 50% 0;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%); mask-image: linear-gradient(180deg, transparent 0, #000 12%);
-}
-/* the shade: the black of the night deepened under the type, so the hairline reads on any picture (the snow in
-   Courchevel's). Black, never light; it is gone before the figure. (The tear's white fibre is the frame's ::before,
-   cut.css, above it all.) */
+   film alike (the top of the shot, as black as the room, simply stays the room) */
+.poster-shot[style*="--pz"] > :is(img, video) { transform: translateY(var(--pdy)) scale(var(--pz)); transform-origin: 50% 0; }
+/* the shade: the room's dark deepened under the type, so the hairline reads over anything lit in the shot (the snow
+   in Courchevel's). The room's own black, so it is nowhere to be seen but there; gone before the figure. */
 .poster-frame::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / .6) 0, rgb(0 0 0 / .32) 22%, rgb(0 0 0 / 0) 44%);
+  background: linear-gradient(180deg, var(--room-black) 0, rgb(14 13 13 / .62) 22%, rgb(14 13 13 / 0) 44%);
 }
+/* (no dark slid off the picture as it arrives, global.css .rv-shade, a shade deeper than the room: its light simply
+   comes on from the top, below) */
+.poster-frame > .rv-shade { display: none; }
 
 /* The type: one block at the top left, set as the brandbook sets a heading. The day, a large numeral in the brand's
    steel (the gradient in the letter, over the figures' own height: text-box trims the line to it); beside it, level
@@ -120,7 +127,7 @@
 
 /* ---------- Under the poster: the facts in the Label, then one line ---------- */
 .poster-row {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-top: 16px;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-top: 10px;
   font: var(--label-wght) 12px/1.2 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
   font-variant-numeric: tabular-nums lining-nums; color: var(--fg);
 }
@@ -134,6 +141,7 @@
    night's «Прошёл» and «Вы здесь». */
 @container poster (width < 272px) {
   .poster-row { display: contents; }
+  .poster-row::before { display: none; }
   .poster-when { justify-self: start; margin-top: 16px; }
   .poster-line { min-height: 3em; }
   :is(.poster-price, .poster-past, .poster-here) { order: 1; margin-top: 12px; }
@@ -142,9 +150,19 @@
 /* ---------- Response: the film plays (scripts/site.ts), the picture comes a little closer, the name brightens;
    the poster straightens (cut.css) ---------- */
 @media (hover: hover) {
-  .poster-link:hover .poster-shot { scale: 1.035; }
+  .poster-link:hover .poster-shot > :is(img, video) { scale: 1.035; }
   .poster-link:hover .poster-name { color: #fff; }
 }
+/* the foot of the night: a hairline under the throw, and under the mouse the line of light struck along it from its
+   middle (the one gesture for what you press: global.css --needle-line) */
+.poster-row { position: relative; padding-top: 14px; border-top: 1px solid var(--rule); }
+.poster-row::before {
+  content: ''; position: absolute; left: 0; right: 0; top: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
+  background: var(--needle-line); pointer-events: none;
+  transform: scaleX(0); transition: transform .9s var(--ease-grow);
+}
+@media (hover: hover) { .poster-link:hover .poster-row::before { transform: scaleX(1); } }
+.poster-link:focus-visible .poster-row::before { transform: scaleX(1); }
 /* (the keyboard: the red line round the whole card, amber after four, is cut.css's: a line on the torn frame itself
    would be cut away with the tear) */
 
@@ -152,11 +170,19 @@
    (global.css), its picture settles from a slight zoom and the date comes up a beat later. */
 @keyframes poster-settle { from { scale: 1.08; } }
 @keyframes poster-date-in { from { opacity: 0; translate: 0 10%; } }
+/* its light comes on from the top, as every picture's does on this site */
+@keyframes poster-throw { from { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; } }
 html.motion .poster.is-in .poster-shot img { animation: poster-settle 1.8s var(--ease-out) var(--d, 0s) backwards; }
 html.motion .poster.is-in .poster-top { animation: poster-date-in 1s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
+html.motion .poster-frame .poster-shot {
+  -webkit-mask: var(--foot), linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
+  mask: var(--foot), linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+html.motion .poster-frame.is-in .poster-shot { animation: poster-throw 1.6s cubic-bezier(.45, 0, .15, 1) calc(var(--d, 0s) * .6) backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .poster-shot, .poster-name { transition: none; }
-  .poster-link:hover .poster-shot { scale: none; }
+  .poster-shot > :is(img, video), .poster-name, .poster-row::before { transition: none; }
+  .poster-link:hover .poster-shot > :is(img, video) { scale: none; }
 }
 
 /* the night whose page you are on: «Вы здесь» in place of the price */

@@ -256,16 +256,9 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
   .hdr-in { column-gap: 12px; }
   .hdr-name { padding: 0 4px; }
   .hdr, .mnav { --logo-h: 10px; }
-  /* (--half: half the logo and the room round it; --zone: one side of the line, from the column's edge to it) */
-  .hdr-at {
-    --half: calc(var(--logo-h) * 15.96 / 2 + 16px);
-    --zone: calc(50% - var(--half) - var(--pad));
-    display: block; position: absolute; bottom: 0; width: 64px; aspect-ratio: 596.58 / 127.8; translate: 0 46%;
-    left: calc(var(--pad) + var(--zone) * (2 * var(--at) + 1) / 6 - 32px);
-    background: var(--needle-h) 0 0 / 100% 100% no-repeat;
-    filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
-  }
-  .hdr-at-r { left: calc(50% + var(--half) + var(--zone) * (2 * var(--at) - 5) / 6 - 32px); }
+  /* (the current section's seam on the line, standing for the words a phone has no room for: off since 2026-12-01,
+     Luka: "that stepper is extra on mobile version, it's not needed". The header's line stays plain on a phone.) */
+  .hdr-at { display: none; }
 }
 /* smaller phones: the logo a size down; the smallest: the menu's two lines alone, in a square the size of a
    fingertip (the word stays for screen readers), and the logo a size down again, so neither ever meets it */
@@ -371,30 +364,33 @@ html.motion .mnav:not([hidden]) .is-close i::after { animation: nav-x .5s var(--
 html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, .2, 1) both; }
 
 /* ---------- Phone dock ----------
-   One button floating at the foot of the screen (2026-12-01, the client: "only book now, floating, no need for the
-   full footer"): «Забронировать» in red enamel, the main action's own button, a little in from the screen's edges
-   and above its foot, its shadow on the page under it and a breath of its red round it. (Until then a band of
-   blackened steel edge to edge with three icon cells beside the button; before 2026-11-21 a capsule of frosted
-   glass.) It steps out of the way while you type in a form. */
+   «Забронировать» in red enamel, the main action's own button, always at hand on a phone (2026-12-01, the client:
+   "only book now, no need for the full footer"). (Until then a band of blackened steel edge to edge with three icon
+   cells beside the button; before 2026-11-21 a capsule of frosted glass; for a morning of 2026-12-01 the button
+   floating on its own over the page, which Luka found "off … in the air".) Since then (Luka chose it from four, the
+   same day) the foot of the screen answers its head: a bar of the header's own black fixed to the bottom edge, its
+   hairline along its top as the header's runs along its foot, and the button in it on the page's margins. Nothing
+   floats: the page scrolls between the two bars, as a film runs between the black of a letterbox. It steps out of
+   the way while you type in a form. */
 .mbar {
-  position: fixed; z-index: 45; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom));
-  width: min(calc(100% - 2 * var(--pad)), 292px); margin: 0 auto;
-  display: flex;
+  position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
+  display: flex; padding: 10px var(--pad) calc(12px + env(safe-area-inset-bottom));
+  background-color: rgba(5, 5, 6, .985);
+  box-shadow: inset 0 1px 0 var(--nav-rule);
   transition: translate .5s var(--ease-out), opacity .3s ease;
 }
 .mbar a.mbar-book {
-  flex: 1; height: 54px; padding: 0 20px; justify-content: center; font-size: 12px; letter-spacing: .2em;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 1px rgb(255 140 140 / .16), 0 16px 34px rgb(0 0 0 / .62), 0 2px 6px rgb(0 0 0 / .5), 0 0 30px rgb(159 13 20 / .32);
+  flex: 1; height: 48px; padding: 0 20px; justify-content: center; font-size: 12px; letter-spacing: .22em;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
 }
-.mbar a.mbar-book:focus-visible { outline-offset: 4px; }
 /* (the cells, if they are ever switched back on: MobileBar.astro, CELLS) */
 .mbar .mbar-act { display: grid; place-items: center; width: 54px; border: 0; background: var(--steel); color: var(--shirt); }
 .mbar-act .fic { width: 21px; height: 21px; }
 @media (min-width: 900px) { .mbar { display: none; } }
 @media (max-width: 899px) {
-  :root { --dock: calc(68px + env(safe-area-inset-bottom)); }
-  /* room at the end of every page so the button never covers the last lines */
-  body:not(.bare) { padding-bottom: calc(var(--dock) + 14px); }
+  :root { --dock: calc(70px + env(safe-area-inset-bottom)); }
+  /* room at the end of every page so the bar never covers the last lines */
+  body:not(.bare) { padding-bottom: var(--dock); }
   /* while you type in a form, the button steps out of the way */
   body:has(:is(input:not([type="radio"], [type="checkbox"], [type="range"], [type="submit"], [type="button"]), textarea, select):focus) .mbar {
     translate: 0 calc(100% + 40px); opacity: 0; pointer-events: none;
@@ -413,8 +409,7 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
 .hdr-at { view-transition-name: hdr-at; }
 ::view-transition-group(hdr-light), ::view-transition-group(hdr-at) { animation-duration: .45s; animation-timing-function: var(--ease-nav); }
 ::view-transition-old(hdr-light), ::view-transition-new(hdr-light) { height: 100%; }
-/* (global.css gives the dock a dark tint for the length of a change, from the days of its glass: it stays steel) */
-html.vt .mbar { background-color: transparent; }
+/* (the dock is a part of its own in a change, global.css: its black bar stays put while the page changes under it) */
 /* (while the phone menu is open the header lies under it: pictured on its own, it would stand over the sheet for
    the length of the change. The sheet's top row is where the header's row is, so the new page's header simply
    comes in in its place. And while the 18+ door stands, the seam is no part of its own either, as gate.css has it

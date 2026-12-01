@@ -373,57 +373,69 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
   height: max(calc(100svh - var(--hdr) - var(--dock)), 520px);
   padding-top: clamp(14px, 2.2vh, 28px);
 }
-/* a rule of the grid, a cross where each column line meets it */
-.ftg-rule { position: relative; flex: none; display: flex; justify-content: space-between; height: 9px; margin: 0 -4px; }
-.ftg-rule::before { content: ''; position: absolute; left: 4px; right: 4px; top: 4px; height: 1px; background: var(--ftg-line); }
-.ftg-rule i { position: relative; width: 9px; height: 9px; }
-.ftg-rule i::before, .ftg-rule i::after { content: ''; position: absolute; background: var(--steel-hi); opacity: .62; }
-.ftg-rule i::before { left: 0; right: 0; top: 4px; height: 1px; }
-.ftg-rule i::after { top: 0; bottom: 0; left: 4px; width: 1px; }
-
-.ftg-grid {
-  flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-  padding: clamp(18px, 3vh, 36px) 0 clamp(20px, 3.4vh, 40px);
+/* ---------- The bill (2026-12-01, the morning after: Luka, "on top it sucks, complete redesign") ----------
+   Five columns standing over the letters of the name below them: the sections and the rest of the site, then in
+   the middle, over the L, the night (its hours large in the letters' own steel, the two shows, the red button over
+   the red L), then how to reach the club and where it is. Plain words in the brandbook's spaced capitals: no boxes,
+   no crosses, no slashes; under the pointer a word comes up white and the line of light is struck under it from its
+   middle (global.css, --needle-line), as on every button. */
+.ftg-bill {
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--gap); align-items: start;
+  padding: clamp(22px, 4.2vh, 52px) 0 clamp(20px, 3.6vh, 44px);
 }
-.ftg-cell { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(10px, 1.4vh, 14px); padding-right: clamp(16px, 2vw, 36px); }
-.ftg-club { grid-column: 1 / span 2; }
-.ftg-nav { grid-column: 3 / span 2; }
-.ftg-reach { grid-column: 5 / span 2; padding-right: 0; }
-.ftg-k { margin: 0; font: 400 11px/1 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash); }
-.ftg-k:not(:first-child) { margin-top: clamp(6px, 1.2vh, 14px); }
-.ftg-say { margin: 0; max-width: 30ch; font: 400 clamp(19px, 1.5vw, 24px)/1.32 var(--f-text); letter-spacing: .01em; color: var(--fg); text-wrap: pretty; }
-.ftg-say span { color: var(--fg-2); }
-.ftg-book { margin-top: clamp(4px, 1vh, 12px); }
-.ftg-addr { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font: 400 clamp(16px, 1.15vw, 18px)/1.4 var(--f-text); color: var(--fg); }
-
-/* the tags: the brandbook's spaced capitals, small, in a hairline of steel; lit from below under the pointer and
-   where you are (the line of light on the foot: global.css, --needle-line) */
-.ftg-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.ftg-chip {
-  position: relative; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; margin: 0; border: 0;
-  font: 400 11px/1 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; white-space: nowrap;
-  color: var(--fg-2); cursor: pointer; background: rgb(255 255 255 / .02); box-shadow: inset 0 0 0 1px rgb(167 174 179 / .24);
-  transition: color .35s var(--ease-on), box-shadow .35s var(--ease-on), background-color .35s var(--ease-on);
+.ftg-col { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.ftg-where, .ftg-reach { justify-self: end; }
+.ftg-where { align-items: flex-end; text-align: right; }
+.ftg-k {
+  margin: 0 0 clamp(12px, 2vh, 20px); font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth);
+  letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash);
+}
+.ftg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(9px, 1.5vh, 14px); justify-items: start; }
+.ftg-a {
+  position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 2px 0 4px; border: 0; background: none;
+  font: var(--label-wght) 12px/1.25 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
+  white-space: nowrap; color: var(--fg-2); cursor: pointer; text-align: left;
+  transition: color .35s var(--ease-on);
 }
 .ftg-mail { text-transform: none; letter-spacing: .06em; font-size: 13px; }
-.ftg-chip::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2); height: var(--needle-line-h); pointer-events: none;
+.ftg-a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - 1px); height: var(--needle-line-h); pointer-events: none;
   background: var(--needle-line); opacity: 0; transform: scaleX(.04); transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
 }
-.ftg-chip[aria-current] { color: var(--shirt); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .42); }
-.ftg-chip[aria-current]::after { opacity: 1; transform: none; }
+.ftg-a[aria-current] { color: var(--shirt); }
+.ftg-a[aria-current]::after { opacity: 1; transform: none; }
 @media (hover: hover) {
-  .ftg-chip:hover { color: var(--shirt); background-color: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .45); }
-  .ftg-chip:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
+  .ftg-a:hover { color: var(--shirt); }
+  .ftg-a:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
 }
-.ftg-chip:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
+.ftg-a:focus-visible { outline: 1px solid var(--lit); outline-offset: 4px; }
+.ftg-route span { font-family: var(--f-text); letter-spacing: 0; }
 
-/* the print */
+/* the night, over the L: centred on the page as the L is in the name */
+.ftg-night { align-items: center; text-align: center; }
+.ftg-hours {
+  display: flex; align-items: center; gap: clamp(12px, 1.2vw, 18px); margin: 0;
+  font: 400 clamp(38px, 3.5vw, 58px)/1 var(--f-text); letter-spacing: .01em; font-variant-numeric: lining-nums;
+  text-box: trim-both cap alphabetic;
+}
+/* (large figures are steel, as the letters below are: the brandbook's gradient in the figure) */
+.ftg-hours time { color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* (between the two hours, the night: a short line of the needle's light) */
+.ftg-dash { width: clamp(22px, 2.2vw, 36px); height: var(--needle-line-h); background: var(--needle-line); flex: none; }
+.ftg-shows { margin: clamp(12px, 2vh, 18px) 0 0; font: 400 15px/1.4 var(--f-text); color: var(--fg-2); }
+.ftg-book { margin-top: clamp(16px, 2.6vh, 26px); }
+.ftg-addr { margin: 0 0 clamp(10px, 1.6vh, 14px); max-width: 22ch; font: 400 16px/1.45 var(--f-text); color: var(--fg); text-wrap: balance; }
+
+/* ---------- The print: over a hairline, one line ---------- */
 .ftg-print {
   flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 28px;
-  padding: clamp(12px, 1.8vh, 20px) 0;
+  padding: clamp(12px, 1.8vh, 18px) 0; border-top: 1px solid var(--ftg-line); border-bottom: 1px solid var(--ftg-line);
 }
-.ftg-adult { display: inline-flex; align-items: center; margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--fg-2); }
+.ftg-adult { display: inline-flex; align-items: center; gap: 12px; margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--fg-2); }
+.ftg-18 { font: 400 13px/1 var(--f-text); letter-spacing: .04em; color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ftg-legal { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.ftg-legal .ftg-a { font-size: 11px; }
 .ftg-copy { margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--ash); }
 
 /* the name: as wide as the page, standing on its depth; it takes what is left of the screen and its depth runs off
@@ -444,19 +456,18 @@ html:not(.motion) .ftg { --ftg-depth: 1; }
 
 @media (max-width: 899px) {
   .ftg { height: auto; min-height: calc(100svh - var(--hdr) - var(--dock)); padding-top: 8px; }
-  .ftg-grid { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding: 14px 0 14px; }
-  .ftg-cell { grid-column: 1 / -1; padding-right: 0; gap: 9px; }
-  /* (a phone keeps the club's words to the header's button: its own screen is too short for them) */
-  .ftg-club { display: none; }
-  .ftg-chip { height: 29px; padding: 0 10px; font-size: 10.5px; }
-  .ftg-chips { gap: 5px; }
-  /* (a phone reads the sections and the rest of the site as one set of tags) */
-  .ftg-nav > .ftg-k:not(:first-child) { display: none; }
-  .ftg-nav { gap: 7px; }
-  .ftg-k:not(:first-child) { margin-top: 4px; }
-  .ftg-print { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 0; }
+  /* the night first, as wide as the screen; then the four lists two by two (a phone books from its bar, the dock) */
+  .ftg-bill { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 30px; padding: 22px 0 26px; }
+  .ftg-night { grid-column: 1 / -1; order: -1; padding-bottom: 6px; }
+  .ftg-book { display: none; }
+  .ftg-where, .ftg-reach { justify-self: start; }
+  .ftg-where { align-items: flex-start; text-align: left; }
+  .ftg-k { margin-bottom: 12px; }
+  .ftg-list { gap: 12px; }
+  .ftg-a { padding: 4px 0 6px; }
+  .ftg-print { flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 0; }
   .ftg-name { padding-top: 14px; min-height: calc(100vw * .075 + 48px); }
   /* (a phone draws every other step of the depth: the same depth, half the lines to draw) */
   .ftg-step:nth-child(even) { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ftg.is-on { transition: none; } .ftg-chip, .ftg-chip::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ftg.is-on { transition: none; } .ftg-a, .ftg-a::after { transition: none; } }

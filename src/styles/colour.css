@@ -9,8 +9,8 @@
    What a place adds here is only how far forward its pictures stand (--grade, global.css):
    - the film behind the name, and every picture in the guest's way (the gallery, the rooms, the parties, the
      menu's films): as graded, nothing added;
-   - the Афиша's posters: a newspaper's print, the colour a touch flatter and the ink a touch denser (the torn
-     paper and the dot screen are Gio's: cut.css, posters.css);
+   - the Афиша's posters: a newspaper's print, the colour a touch flatter (the torn paper and the dot screen are
+     Gio's: cut.css, posters.css);
    - the artists' stage: the one in front in full colour, the others behind her held back, nearly grey and a
      little darker, so the eye goes where the stage's light is; each comes up to full as she comes to the front;
    - a page's own picture under its giant name (the page titles, the film bands): a step quieter, so the name
@@ -20,8 +20,9 @@
    Line art is never graded.
    ===================================================================== */
 
-/* the posters: printed */
-.poster-shot { --grade: saturate(.88) contrast(1.05); }
+/* the posters: printed (the colour a touch flatter; no denser ink since 2026-12-01: a contrast would push their
+   black back under the room's, global.css «A picture in a room») */
+.poster-shot { --grade: saturate(.88); }
 
 /* the artists' stage: the light follows the one in front */
 .mdl-card .photo { transition: filter .7s ease; }
