@@ -392,11 +392,15 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
   color: var(--shirt); background: none; box-shadow: none;
 }
 .mbar a.mbar-book:is(:active, :focus-visible) { background-color: transparent; box-shadow: none; }
-/* «Забронировать» stands at the middle of the screen, under the header's name and the page's own centred lines, not at
-   the middle of what the call leaves it: the book's cell keeps the call's width free at its right (2026-12-01, Luka:
-   "move the book button a little left, it feels not aligned in the centre") */
+/* «Забронировать» spread across the bar, letter by letter, from just past the seam's spur to the bar's far edge, as
+   the header's name sets out its own letters: the word is the bar's whole width, one long sign, never a small word
+   lost in the middle of it (2026-12-01, Luka: first "move it a little left, it isn't centred", then, centred, "too
+   centred: wider spacing between the letters, from left to right, so it looks creative") */
 .mbar { --mbar-call-w: 62px; }
-.mbar .mbar-call + a.mbar-book { padding: 0 var(--mbar-call-w) 0 0; }
+.mbar .mbar-call + a.mbar-book { padding: 0 24px 0 26px; }
+.mbar-word { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 13px; letter-spacing: 0; }
+.mbar-word > span { display: block; }
+.mbar-word > i { width: .6em; }
 /* (pressed: the needle's red breathing down from the top edge, and the needle struck along it, its spur up into the
    page: the foot is the phone's own strip) */
 .mbar a.mbar-book::before { background: radial-gradient(70% 150% at 50% 0%, rgb(241 7 23 / .26), rgb(241 7 23 / .07) 55%, transparent 82%); }

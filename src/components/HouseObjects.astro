@@ -101,9 +101,13 @@ const items = await Promise.all(objects.map(async (o, i) => ({
   @media (max-width: 1099px) { .hob-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; } }
   /* a phone: a row to swipe, the next object showing at the edge */
   @media (max-width: 699px) {
+    /* (the row scrolls sideways, so it clips above and below: room is kept inside it over and under the objects, as
+       they drift with the page and settle from above, and taken back outside it, so nothing else moves. Without it
+       the tag's hook was cut flat at the row's top as the page scrolled: 2026-12-01, Luka, "when you scroll this
+       picture gets cut off on top") */
     .hob-row {
       grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72vw; gap: 18px;
-      margin: 0 calc(-1 * var(--pad)); padding: 0 calc(var(--pad) + 60px) 4px var(--pad); scroll-padding-inline: var(--pad);
+      margin: -56px calc(-1 * var(--pad)) -28px; padding: 56px calc(var(--pad) + 60px) 32px var(--pad); scroll-padding-inline: var(--pad);
       overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
       -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade);
     }

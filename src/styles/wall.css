@@ -128,6 +128,12 @@
 .wwords-line > span { filter: blur(.5px); }
 .wwords-line > svg { flex: none; height: .82em; width: auto; aspect-ratio: 48.01 / 140.99; fill: currentColor; opacity: .8; }
 
+/* An interlude between two rooms (Interlude.astro): a third of a screen of the house's dark, the needle and its steel at
+   its middle */
+.interlude { position: relative; height: clamp(180px, 30vh, 320px); }
+/* (over the house's own dark, which is behind the page and comes after it: a filler on the open wall stays under it, as
+   the wall does, but this one stands in the dark the house lays, so it is lifted over it) */
+.interlude > .wfill { position: absolute; left: 0; right: 0; top: 50%; z-index: 0; }
 .wmark { --k: 1; --n: 1; --needle-h: clamp(54px, 5.6vw, 88px); }
 .wmark-in {
   position: absolute; left: 50%; top: var(--wf); translate: -50% -50%; width: min(var(--max), 100vw); padding: 0 var(--pad);

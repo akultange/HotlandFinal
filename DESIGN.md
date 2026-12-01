@@ -154,6 +154,10 @@ The ground was one picture held still behind the page. Now it is a wall in a roo
 - **Between sections (the home page)**, taking no room: the needle, small, with a hairline of steel drawing out from
   it to both sides. (The club's line thrown on the wall came off on 2026-12-01: "extra".) The needle is the only red
   on the wall.
+- **Between two rooms that would meet edge to edge** (the gallery's lantern, then the artists' column): an interlude,
+  a third of a screen of the rooms' own black with the same needle and steel at its middle (Interlude.astro). Each
+  room goes down into that black over its last stretch, so the loop sinks into the dark, the seam of light is
+  struck, and the column comes up out of it (2026-12-01, Luka: "this transition feels off … cutty and sharp").
 
 Nothing runs by the clock, nothing follows the pointer; with reduced motion the wall simply stands, lit.
 

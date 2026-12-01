@@ -22,6 +22,12 @@
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, rgb(14 13 13 / .94) 0, rgb(14 13 13 / .86) calc(var(--mco-clear, 30vw) - 90px), rgb(14 13 13 / 0) var(--mco-clear, 30vw));
 }
+/* its top: the column comes up out of the room's own black, the black of the interlude above it (Interlude.astro),
+   instead of being cut off by the section's edge (2026-12-01, Luka: "this transition feels off, cutty and sharp") */
+.mco-stage::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, var(--room-black), rgb(14 13 13 / .6) 40%, rgb(14 13 13 / 0));
+}
 .mco-stage.on-pic { cursor: pointer; }
 .mco-from { position: absolute; pointer-events: none; }
 

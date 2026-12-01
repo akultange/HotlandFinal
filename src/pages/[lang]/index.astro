@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import HeroPreload from '../../components/HeroPreload.astro';
 import Parties from '../../components/Parties.astro';
+import Interlude from '../../components/Interlude.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import ShowTabs from '../../components/ShowTabs.astro';
 import Models from '../../components/Models.astro';
@@ -88,6 +89,9 @@ const schema = {
 
   <!-- THE GALLERY in brief: a strip of its pictures, and the way in (GalleryPeek; its end leads back to the artists) -->
   <GalleryPeek lang={lang} />
+
+  <!-- BETWEEN the gallery's room and the artists': a breath of the dark with the needle at its middle (Interlude.astro) -->
+  <Interlude />
 
   <!-- ARTISTS: the faces of HOTLAND (stand-ins until the club sends photos and names). Four takes (data/variants.ts
        'models'): v1 the row of portraits (Models.astro), v2 the spotlight stage (ModelsStage.astro), v3 the column

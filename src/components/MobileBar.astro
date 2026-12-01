@@ -51,7 +51,9 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
   {show('contact', 'gio') && (
     <a class="mbar-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>
   )}
-  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>{label}</a>
+  {/* (its letters set out across the bar, from the seam's spur to the bar's far edge, as the header's name spreads its
+       own: nav.css) */}
+  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}><span class="mbar-word" aria-hidden="true">{[...label].map((c) => (c === ' ' ? <i></i> : <span>{c}</span>))}</span></a>
 </nav>
 
 <script>

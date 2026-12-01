@@ -22,6 +22,12 @@
 }
 .glt-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(14 13 13 / .7) 0, rgb(14 13 13 / .3) calc(var(--sec-y) + 140px), transparent calc(var(--sec-y) + 240px)); }
 .glt.is-3d .glt-stage { display: block; }
+/* its foot: the room's own black coming up over the loop's last stretch, the black the interlude under it is made of
+   (Interlude.astro), so the gallery doesn't end in an edge (2026-12-01, Luka: "this transition feels off") */
+.glt-stage::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(14 13 13 / 0), rgb(14 13 13 / .55) 55%, var(--room-black));
+}
 .glt-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; }
 .glt.is-3d .glt-canvas { opacity: 1; }
 .glt-stage.on-pic { cursor: pointer; }
