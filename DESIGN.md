@@ -93,7 +93,9 @@ steel figures), and the wall's lamp gentler at its heart (wall.css).
 One ground: the wall's concrete under every section (the footer and the closing card are that concrete a shade
 deeper; the sections that were graphite keep only the client's bullet holes). One gesture for pictures: the light
 comes on from above. One gesture for what you press: the line of light struck along its foot, from its middle, never
-past its edges (buttons, tags, a row, the artists' steel keys).
+past its edges (buttons, tags, a row, the artists' steel keys). On a button its words ride that light (2026-12-01,
+chosen by Luka from three): each letter lifts in a shallow arch as the light passes under it, from the middle out,
+and is set down flat again within two thirds of a second (scripts/wave.ts); never a word held bent.
 
 ## The door and the first screen
 

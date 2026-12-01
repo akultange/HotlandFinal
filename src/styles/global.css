@@ -503,6 +503,23 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
 @media (hover: hover) {
   .lnk:hover { background-image: var(--arrow-shirt); background-position: calc(100% - 13px) 50%; }
 }
+/* The words ride the light (scripts/wave.ts; 2026-12-01, Luka of a button's hover: "if we curve the text in that
+   button and in similar buttons, it will be more creative and interactive"). When the needle strikes, each letter is
+   lifted in a shallow arch as its light passes under it, from the middle outwards (--wv-d: when the light reaches
+   it), tilting with the swell (rising, its top leans away from the middle; falling, back towards it), a breath of the
+   light's glow on it at the top, and set down flat: the word is still again within two thirds of a second. */
+.wv-c { display: inline-block; transform-origin: 50% 90%; }
+:is(.btn, .lnk) { --wv-glow: color-mix(in srgb, var(--needle-red) 70%, transparent); }
+:is(.btn-crimson, .btn-cuff, .hdr-book) { --wv-glow: rgb(255 236 214 / .75); }
+html.motion .wv-on .wv-c { animation: wv-ride .46s cubic-bezier(.3, 0, .25, 1) var(--wv-d, 0ms) both; }
+@keyframes wv-ride {
+  0% { translate: 0 0; rotate: 0deg; }
+  24% { translate: 0 -.2em; rotate: calc(var(--wv-s, 0) * 7deg); }
+  46% { translate: 0 -.34em; rotate: 0deg; text-shadow: 0 0 .55em var(--wv-glow); }
+  72% { translate: 0 -.1em; rotate: calc(var(--wv-s, 0) * -4deg); }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@media (prefers-reduced-motion: reduce) { html.motion .wv-on .wv-c { animation: none; } }
 /* A link in running text (.tl, and every link in a document's text): a 1px underline that catches the red */
 .tl, .prose a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2); transition: text-decoration-color .2s; }
 :is(.tl, .prose a):is(:hover, :focus-visible) { text-decoration-color: var(--lit); }
