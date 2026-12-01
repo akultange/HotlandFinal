@@ -150,3 +150,23 @@ From the brandbook's own swatches and files:
 
 Slow and heavy, like the door. The door's rupture opens from a line; a picture's lamp comes on from above; light
 strikes (catches, falters once, holds); steel catches a passing highlight. Nothing bounces. Everything respects "reduce motion": then the page is simply there.
+
+## Speed (2026-12-01, Luka: PageSpeed 41 on phones, 55 on desktop, "it lags so much")
+
+What the page must not do again, and why:
+
+- **No `:has()` asked of `html` or `body`**, and no rule whose subject is any element at all (`:where(:has(> img))`).
+  The browser re-asks such a rule at nearly every change anywhere on the page and restyles all of it: some 3,000
+  elements, dozens of times while the page loaded. A state the whole page needs is a class on `html`, set by the
+  script that knows it (`has-gate` from Base.astro, `gate-out` from AgeGate.astro, `.mbar.is-typing`).
+- **No filter that changes nothing.** The page's picture grade is `none`; a part that wants a grade sets `--grade`
+  on its own frame (colour.css).
+- **3D only on a graphics card** (scripts/gpu.ts, and the same test in the head for the door's files, kept for the
+  tab): software renderers, PageSpeed's own browser among them, get each room's flat stand-in and fetch nothing of
+  the scene. The rooms draw at most 1.6 million pixels, step down where frames come slow, and compile their shaders
+  before their first frame.
+- **Nothing heavy behind the shut door:** the hero film waits for someone to be there and is held unseen until the
+  door opens; the door's question is in the page in its final frame from the start.
+- **What a window shows waits in a `<template>`** until the window opens (the booking window's drawings).
+- **A picture used as a CSS mask or background loads with the first screen**, wherever it is: give it the class
+  that says it is near (`.hob-obj.is-set`) before it gets the picture.
