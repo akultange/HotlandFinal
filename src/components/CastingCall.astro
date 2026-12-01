@@ -7,7 +7,10 @@
 // pictures lit by the room's own warm light).
 // Over the dark half of the room: the call, the roles (each opens the application with that role already chosen)
 // and the two ways to apply. (2026-11-21, «Между»: the roles' glossy 3D icons, a stiletto, cherries and the like,
-// are gone; a role is its name, a link whose underline catches the light.)
+// are gone; a role is its name, a link whose underline catches the light.) On a phone the roles are a list under
+// its own name, a row to each, and the two ways to apply share one line: the form, and Telegram as its mark alone
+// (2026-12-01, Luka: "ui ux wise this sucks, make it better").
+import Ic from './FooterIcon.astro';
 import { photo } from '../data/images';
 import { type Lang, tr } from '../data/i18n';
 import { careers } from '../data/content';
@@ -41,7 +44,8 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
     <div class="cc-txt">
       <h2 class={headClass(tr(careers.title, lang))} id="cc-h" set:html={tr(careers.title, lang)} />
       <p class="body">{keep(tr(careers.lead, lang))}</p>
-      <ul class="cc-roles" role="list" aria-label={ru ? 'Кого мы ищем' : 'Who we’re looking for'}>
+      <p class="t-label cc-label" id="cc-who">{ru ? 'Кого мы ищем' : 'Who we’re looking for'}</p>
+      <ul class="cc-roles" role="list" aria-labelledby="cc-who">
         {careers.roles.map((r, i) => (
           <li>
             <a class="cc-role" href={`/${lang}/careers/?role=${i}#apply`} data-apply data-apply-role={i}>
@@ -52,7 +56,7 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
       </ul>
       <div class="btns">
         <a class="btn btn-crimson" href={`/${lang}/careers/#apply`} data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
-        <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>
+        <a class="btn btn-line cc-tg" href={site.telegramCasting} target="_blank" rel="noopener"><Ic name="telegram" /><span>{tr(careers.cta, lang)}</span></a>
       </div>
     </div>
   </div>

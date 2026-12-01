@@ -93,6 +93,10 @@ html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
 .cc-role:hover::after, .cc-role:focus-visible::after { translate: 5px 0; background-color: var(--lit); }
 @media (prefers-reduced-motion: reduce) { .cc-role::after { transition: background-color .25s ease; } .cc-role:hover::after, .cc-role:focus-visible::after { translate: none; } }
 .cc-txt .btns { margin-top: 10px; }
+/* (the roles' own name, over them as a list's: shown on a phone, where they are one; everywhere it names the list
+   for a screen reader. Telegram's mark: on a phone, where the button is the mark alone) */
+.cc-label { display: none; }
+.cc-tg .fic { display: none; }
 
 /* ---------- Phones: the room on top, the words under it ---------- */
 @media (max-width: 899px) {
@@ -107,9 +111,24 @@ html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
      photo; under the buttons, the band's own air (--sec-y) and no more */
   .cc-in { min-height: 0; margin-top: -16px; padding-top: 0; padding-bottom: 0; }
   .cc-txt { width: auto; }
-  /* (rows 44px apart: each role's 44px touch area is its own, not shared with the row above) */
-  .cc-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
-  /* the two buttons one width, the wider one's */
-  .cc-txt .btns { display: grid; justify-items: stretch; width: max-content; max-width: 100%; }
+  /* the roles: one list under its own name, a row to each across the column's whole width, the name and at the
+     row's end the steel arrow every way on carries, steel hairlines between them as between the menu's rows. A row
+     is its role's way in: the application opens with that role chosen. Pressed, the arrow steps on in the needle's
+     red. (2026-12-01, Luka: they were two to a row, their arrows at ragged places, «Менеджеры зала» alone under
+     them, and the two buttons under that of an odd width: "ui ux wise this sucks, make it better".) */
+  .cc-label { display: block; margin: 12px 0 -8px; color: var(--ash); }
+  .cc-roles { display: block; margin: 0; border-top: 1px solid var(--rule); }
+  .cc-roles li { border-bottom: 1px solid var(--rule); }
+  .cc-role { display: flex; width: 100%; min-height: 56px; margin: 0; padding: 0; transition: color .25s ease, background-color .25s ease; }
+  .cc-role::after { margin-left: auto; }
+  .cc-role:active { color: #fff; background-color: rgb(255 255 255 / .035); }
+  .cc-role:active::after { translate: 4px 0; background-color: var(--lit); }
+  /* the two ways to apply on one line: the form across the column but for one square at its end, Telegram, its
+     mark alone (its name stays for a screen reader) */
+  .cc-txt .btns { display: flex; flex-wrap: nowrap; width: 100%; gap: 10px; margin-top: 6px; }
+  .cc-txt .btns .btn-crimson { flex: 1; min-width: 0; padding: 0 16px; }
+  .cc-tg { flex: none; width: 52px; padding: 0; }
+  .cc-tg .fic { display: block; width: 21px; height: 21px; color: var(--steel-hi); }
+  .cc-tg span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .cc-dark, .cc-spill { transition: none; } }

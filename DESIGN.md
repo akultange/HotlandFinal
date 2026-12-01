@@ -101,6 +101,13 @@ of the red dot that grew from the middle of the rule: "this loader feels off"). 
 carries the line of light, struck from its middle. A row that answers the pointer without being a link keeps the
 arrow (О нас's rooms: the text cursor over a name looked broken).
 
+The casting call (the dressing room, on the home page, Артистки and О нас) on a phone: under the call and its words,
+the roles are one list under its own name («Кого мы ищем»), a row to each across the column, the name and the steel
+arrow at the row's end, steel hairlines between them; a row opens the application with its role chosen. Under them
+the two ways to apply share one line: «Заполнить анкету» in red across the column, and Telegram as its mark alone in
+a square at the end (2026-12-01, Luka of the roles two to a row with ragged arrows and the two buttons of an odd
+width under them: "ui ux wise this sucks"). A computer keeps them as words over the room's dark half.
+
 Вакансии ends as every page does, with the closing invitation's card: the words and, drawn on the wall beside them,
 the club's door ajar with its red light coming out (2026-12-01: it was a photograph of a sign plate on warm concrete,
 "doesn't fit our branding"); the form's three steps are one line with a point for each, the first lit.
