@@ -352,6 +352,9 @@ html.d3-on .d3-scene { opacity: 1; transition: opacity .6s ease; }
 @keyframes d3-edge { 0% { opacity: .6; } 12% { opacity: 1; filter: brightness(1.6); } 100% { opacity: .85; } }
 html.d3-split .d3-poster, html.d3-split .d3-scene { visibility: hidden; }
 html.d3-split .gate :is(.d3-ask, .gate-foot) { opacity: 0; transition: opacity .2s ease; }
+/* (the frame is in the page from the start, AgeGate.astro; where the door is not a place the script takes the
+   question out of it, so until then it stands unseen) */
+html:not(.d3) .d3-ask { display: none; }
 .d3-ask {
   position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; text-align: center;
   padding: 0 22px calc(max(26px, env(safe-area-inset-bottom)) + 48px); opacity: var(--d3-ui, 1);

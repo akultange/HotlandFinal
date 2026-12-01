@@ -92,19 +92,29 @@ const shape = (h: { paths: string[]; width: number }) =>
         <span class="gate-glint" style={`--m:${shape(nm.land)}`}><i></i></span>
       </span>
     </div>
-    <div class="hv-copy gate-copy">
-      <h2 id="gate-title" class="hero-tag">{t.gate.title}</h2>
-      <p id="gate-text" class="lead hv-lead">{t.gate.text}</p>
-      <div class="hv-act">
-        <button class="btn btn-crimson" type="button" data-gate-yes>{t.gate.yes}</button>
-        <a class="btn btn-line" href={`/${lang}/goodbye/`}>{t.gate.no}</a>
-      </div>
-    </div>
+    {/* (the flat door's place for the question: the script moves it here where the door is not a place) */}
+    <div class="hv-copy gate-copy"></div>
   </div>
   <div class="gate-foot">
     <a href={altPath(path, 'ru')} hreflang="ru" lang="ru" aria-current={lang === 'ru' ? 'true' : undefined}>Рус</a>
     <a href={altPath(path, 'en')} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>Eng</a>
     <a href={`/${lang}/privacy/`}>{t.footer.privacy}</a>
+  </div>
+  {/* The question and its answers, in the scene's own frame (gate.css, The door as a place), as the page arrives.
+      (Until 2026-12-01 the script built this frame and moved the question into it once it ran: the question was then
+      painted a second time, larger, seconds in, and the speed tests' first-screen clock waited for it. Now it is
+      here from the start, and the script moves it to the flat door's place only where the door is not a place.) */}
+  <div class="d3-ask">
+    <div class="d3-q">
+      <h2 id="gate-title" class="hero-tag">{t.gate.title}</h2>
+      <p id="gate-text" class="lead hv-lead">{t.gate.text}</p>
+    </div>
+    <div class="d3-a">
+      <div class="hv-act">
+        <button class="btn btn-crimson" type="button" data-gate-yes>{t.gate.yes}</button>
+        <a class="btn btn-line" href={`/${lang}/goodbye/`}>{t.gate.no}</a>
+      </div>
+    </div>
   </div>
 </div>
 <script>
@@ -115,6 +125,12 @@ const shape = (h: { paths: string[]; width: number }) =>
   const behind = gate && !root.classList.contains('age-ok')
     ? Array.from(document.body.children).filter((el): el is HTMLElement => el !== gate && el instanceof HTMLElement && !el.matches('script, .svg-defs'))
     : [];
+  // (the flat door: the question goes to its place on the door, out of the scene's frame it arrives in)
+  if (gate && !root.classList.contains('d3')) {
+    const ask = gate.querySelector('.d3-ask');
+    const copy = gate.querySelector('.gate-copy');
+    if (ask && copy) { copy.append(...Array.from(ask.querySelectorAll(':scope > .d3-q > *, :scope > .d3-a > *'))); ask.remove(); }
+  }
   behind.forEach((el) => { el.inert = true; });
   if (behind.length && !gate!.contains(document.activeElement)) gate!.focus({ preventScroll: true });
   // The page behind is not drawn while the door arrives (gate.css). Once the whole arrival is over (the band of
@@ -147,16 +163,11 @@ const shape = (h: { paths: string[]; width: number }) =>
   if (gate && behind.length && root.classList.contains('d3')) {
     const want = new URLSearchParams(location.search).get('door');
     const copy = gate.querySelector('.gate-copy')!;
-    const moved = [gate.querySelector('#gate-title')!, gate.querySelector('#gate-text')!, copy.querySelector('.hv-act')!];
-    const ask = document.createElement('div');
+    const moved = [gate.querySelector('#gate-title')!, gate.querySelector('#gate-text')!, gate.querySelector('.hv-act')!];
+    const ask = gate.querySelector<HTMLElement>('.d3-ask')!;
     let canvas: HTMLCanvasElement | null = null;
     // back to the flat door: its pieces are shown again and the question goes back where it was
     const flat = () => { root.classList.remove('d3', 'd3-on', 'd3-live'); copy.append(...moved); ask.remove(); canvas?.remove(); door3d?.stop(); door3d = null; };
-    const q = document.createElement('div'), a = document.createElement('div');
-    q.className = 'd3-q'; q.append(moved[0], moved[1]);
-    a.className = 'd3-a'; a.append(moved[2]);
-    ask.className = 'd3-ask'; ask.append(q, a);
-    gate.append(ask);
     const has = (c: string) => gate.classList.contains(c);
     const shown = () => has('d3-lit-in') || has('d3-dark-in');
     window.setTimeout(() => { if (!shown() && !root.classList.contains('d3-on') && !has('out')) flat(); }, 6000);
