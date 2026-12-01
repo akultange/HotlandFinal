@@ -55,7 +55,9 @@ const requestSteps = [
 
   <!-- 01 What comes with a party: the heading and the four rows on the left; the occasion's photograph on the right,
        its top level with the heading's -->
-  <section class="sec" aria-labelledby="occ-in-h">
+  <!-- (01 to 03 are rooms since 2026-12-01: the photographs hang in the dark, and the velvet comes up out of it as on
+       the home page: global.css «A picture in a room», vip.css) -->
+  <section class="sec pic-room" aria-labelledby="occ-in-h" data-room>
     <div class="wrap">
       <div class="g12">
         <div class="occ-words">
@@ -73,7 +75,7 @@ const requestSteps = [
 
   <!-- 02 Membership: the three cards as on the home page, with the heading row (title, note and the link to the
        membership page) inside the field -->
-  <section class="sec">
+  <section class="sec" data-room>
     <div class="wrap">
       <MemberCards lang={lang}>
         <div slot="head" class="bighead bh-line">
@@ -88,7 +90,7 @@ const requestSteps = [
   </section>
 
   <!-- 03 Three more photographs of such a night, side by side at one height -->
-  <section class="sec-t">
+  <section class="sec-t pic-room" data-room>
     <div class="wrap trio">
       {o.more.map((f, i) => <Photo src={media(f.img)} alt={tr(f.alt, lang)} ratio={ratios[i]} pos={f.pos} />)}
     </div>

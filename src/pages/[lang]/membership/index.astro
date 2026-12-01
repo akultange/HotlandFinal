@@ -42,8 +42,10 @@ const description = ru
     <a class="btn btn-crimson" href={request}>{tr(vip.request, lang)}</a>
   </PageTitle>
 
-  <!-- 01 The cards, on the steel (the section is the plate); at its foot the two things a member carries in -->
-  <section class="sec cloth mem-suit">
+  <!-- 01 The cards on the velvet; at its foot the two things a member carries in. A room in the house lights, as
+       the home page's band is (data-room, vip.css: 2026-12-01, Luka: "this must have transition and effects as we
+       have on the landing page"): the wall goes down as it comes and the velvet comes up out of the dark -->
+  <section class="sec cloth mem-suit" data-room>
     <div class="wrap">
       <MemberCards lang={lang} />
       <div class="mem-notes">

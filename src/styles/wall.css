@@ -58,7 +58,8 @@
   -webkit-mask-image: var(--cone), var(--reach); mask-image: var(--cone), var(--reach);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
-.wall-lamp-light { position: absolute; inset: 0; background: rgb(255 255 255 / .54); }
+/* (gentler since 2026-12-01: where it fell hardest, the words on the stone grew hard to read) */
+.wall-lamp-light { position: absolute; inset: 0; background: rgb(255 255 255 / .38); }
 .wall-lamp-hold { position: absolute; inset: 0; transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * -1deg)); will-change: transform; }
 .wall-lamp .wall-cast { top: var(--lamp-rise); background: var(--cast) 50% 0 / var(--cast-size) repeat; }
 

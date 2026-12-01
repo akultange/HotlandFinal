@@ -1,13 +1,13 @@
 ---
 // The Афиша: the special nights as posters, each with the night's own photograph and film (PosterCard.astro), month
-// by month, as a printed programme has them, then every night's own programme: the four acts by the hour beside a
-// photograph of the show (torn like every picture on the site: Photo.astro, cut.css). Once every night on the list
+// by month, as a printed programme has them, then every night's own programme: the four acts by the hour, each with
+// its own scene and film on one stage (NightActs.astro). Both are rooms (data-room, since 2026-12-01). Once every night on the list
 // has passed, the months give way to a quiet line beside the rocks glass in chalk (the line art, an accent). Styles:
 // styles/posters.css.
 import Base from '../../../layouts/Base.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import PosterCard from '../../../components/PosterCard.astro';
-import Photo from '../../../components/Photo.astro';
+import NightActs from '../../../components/NightActs.astro';
 import LineArt from '../../../components/LineArt.astro';
 import { type Lang, ui, tr, langPaths } from '../../../data/i18n';
 import { events, eventsLead, night, media, type Event } from '../../../data/content';
@@ -49,11 +49,6 @@ const description = ru
 const empty = ru
   ? `Новых особых вечеров пока нет. Шоу-программа каждую ночь в ${shows[0]} и ${shows[1]}.`
   : `No special nights on the list yet. The show runs every night at ${shows[0]} and ${shows[1]}.`;
-// the photograph beside the four acts: the show itself, a singer under the beams with the company behind her
-const stage = {
-  img: 'gallery-22-teal-singer.webp',
-  alt: { ru: 'Шоу: певица у микрофона в лучах прожекторов, за ней артистки', en: 'The show: a singer at the microphone in the spotlights, artists behind her' },
-};
 ---
 <Base lang={lang} title={ru ? 'Афиша' : 'Events'} description={description}>
   <PageTitle
@@ -85,27 +80,6 @@ const stage = {
     </div>
   </section>
 
-  <!-- 02 Every night: the four acts by the hour (the Dial) beside a photograph of the show -->
-  <section class="sec nightly" aria-labelledby="nightly-h">
-    <div class="wrap">
-      <div class="bighead bh-line">
-        <h2 class={headClass(tr(night.title, lang))} id="nightly-h">{tr(night.title, lang)}</h2>
-        <div class="bighead-side"><p class="body" set:html={keepShort(nb(tr(night.lead, lang)), lang)} /></div>
-      </div>
-      <div class="nightly-in">
-        <Photo class="nightly-pic" src={media(stage.img)} alt={tr(stage.alt, lang)} pos="50% 30%" />
-        <ol class="rows nightly-acts">
-          {night.acts.map((a) => (
-            <li class="row nightly-act">
-              <span class="nightly-time">{a.time}</span>
-              <div class="nightly-words">
-                <h3 class="nightly-t">{tr(a.title, lang)}</h3>
-                <p class="nightly-x" set:html={keepShort(nb(tr(a.text, lang)), lang)} />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  </section>
+  <!-- 02 Every night: the four acts by the hour, each with its own scene and film, in a room (NightActs.astro) -->
+  <NightActs lang={lang} />
 </Base>

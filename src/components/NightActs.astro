@@ -1,0 +1,159 @@
+---
+// «Ночь в четырёх актах» on the Афиша page (styles in styles/night.css): every night's programme, by the hour.
+// (2026-12-01, Luka, of the list beside a teal photograph on the concrete: "this feels off".) The night is a room
+// now (data-room, scripts/house.ts), as the posters above it are, and it is told as the parties' evening is
+// (Parties.astro): one stage and the night's four acts beside it. Each act has its own scene, filmed for it (the
+// hostess opening the doors at 22:00, the first show, the second, the bar at dawn), and the stage shows the one
+// chosen, its film playing while it is on screen, its edges going into the room's dark (their black is the room's
+// own: tools/grade/floor.sh). The acts are the night's programme down the left: the hour large in the brandbook's
+// steel, the act's name in its spaced capitals, its two lines opening under the one chosen, the line of light
+// along its rule. While nobody has chosen, the night plays on by itself: the line runs out as a fuse and the next
+// act comes (in view only, held under the pointer, never with less motion asked for). Phones: the stage first.
+import { photo } from '../data/images';
+import { night, media } from '../data/content';
+import { type Lang, tr } from '../data/i18n';
+import { keepShort, headClass } from '../data/format';
+import '../styles/night.css';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ru = lang === 'ru';
+// a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
+const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1‑');
+const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-width: 899px) 100vw, 58vw')));
+---
+<section class="sec nightly nta" aria-labelledby="nightly-h" data-nta data-room>
+  <div class="wrap">
+    <div class="bighead bh-line">
+      <h2 class={headClass(tr(night.title, lang))} id="nightly-h">{tr(night.title, lang)}</h2>
+      <div class="bighead-side"><p class="body" set:html={keepShort(nb(tr(night.lead, lang)), lang)} /></div>
+    </div>
+    <div class="nta-show">
+      <figure class="nta-stage" data-nta-stage>
+        {night.acts.map((a, i) => (
+          <div class:list={['nta-shot', { on: i === 0 }]} data-nta-shot aria-hidden={i === 0 ? undefined : 'true'}>
+            <picture>
+              <source media="(max-width: 699px)" srcset={media(a.imgPhone)} />
+              <img src={media(a.img)} {...shots[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" />
+            </picture>
+            <video muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.film)} data-src-phone={media(a.filmPhone)}></video>
+          </div>
+        ))}
+        <i class="nta-dark" aria-hidden="true"></i>
+      </figure>
+      <ol class="nta-acts" aria-label={ru ? 'Акты ночи' : 'The acts of the night'}>
+        {night.acts.map((a, i) => (
+          <li class:list={['nta-act', { on: i === 0 }]} data-nta-act>
+            <button class="nta-tab" type="button" id={`nta-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`nta-${i}-words`} data-nta-tab>
+              <time class="nta-time">{a.time}</time>
+              <span class="nta-name">{tr(a.title, lang)}</span>
+            </button>
+            <div class="nta-words" id={`nta-${i}-words`} inert={i === 0 ? undefined : true}>
+              <div class="nta-words-in"><p class="body" set:html={keepShort(nb(tr(a.text, lang)), lang)} /></div>
+            </div>
+            <i class="nta-fuse" aria-hidden="true"></i>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  // The night and its stage. Choosing an act (a click, a tap, the keyboard's focus) turns the house lights down on the
+  // stage and up on the new scene, opens its words and strikes the line of light along its rule; the chosen act's
+  // film plays while the stage is on screen. Until a guest chooses, the night plays on: the line runs out along the
+  // rule as a fuse and the next act comes when it reaches the end (in view only, held while the pointer is over the
+  // section, never with less motion asked for). Up and down move between the acts; a swipe across the stage on a
+  // phone moves on or back. No film for less motion or a phone that asks to save data.
+  document.querySelectorAll<HTMLElement>('[data-nta]').forEach((root) => {
+    const acts = Array.from(root.querySelectorAll<HTMLElement>('[data-nta-act]'));
+    const tabs = acts.map((s) => s.querySelector<HTMLButtonElement>('[data-nta-tab]')!);
+    const shots = Array.from(root.querySelectorAll<HTMLElement>('[data-nta-shot]'));
+    const stage = root.querySelector<HTMLElement>('[data-nta-stage]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    const phone = matchMedia('(max-width: 699px)');
+    const motion = document.documentElement.classList.contains('motion') && !still;
+    let on = 0;
+    let held = !motion;          // a guest has chosen (or there is no motion): the night stays where it is
+    let seen = false;
+    let swap = 0;
+    root.classList.toggle('is-held', held);
+
+    // the chosen act's film, while the stage is on screen
+    const films = () => shots.forEach((s, i) => {
+      const v = s.querySelector('video');
+      if (!v) return;
+      if (i === on && seen && !still && !saveData) {
+        const src = (phone.matches ? v.dataset.srcPhone : v.dataset.src) || v.dataset.src!;
+        if (!v.getAttribute('src')) v.src = src;
+        v.play().then(() => s.classList.add('looping')).catch(() => {});
+      } else {
+        v.pause();
+        s.classList.remove('looping');
+      }
+    });
+
+    const place = (n: number) => {
+      shots.forEach((s, i) => {
+        s.classList.toggle('on', i === n);
+        if (i === n) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+      });
+      films();
+    };
+    const show = (n: number, by: 'guest' | 'fuse') => {
+      n = (n + acts.length) % acts.length;
+      if (by === 'guest' && !held) { held = true; root.classList.add('is-held'); }
+      if (n === on) return;
+      on = n;
+      acts.forEach((s, i) => {
+        s.classList.toggle('on', i === n);
+        tabs[i].setAttribute('aria-expanded', String(i === n));
+        s.querySelector('.nta-words')!.toggleAttribute('inert', i !== n);
+      });
+      // the house lights: down on the old scene, the new one comes up under them
+      if (motion) {
+        stage.classList.remove('is-dimming');
+        void stage.offsetWidth;
+        stage.classList.add('is-dimming');
+        clearTimeout(swap);
+        swap = window.setTimeout(() => place(n), 260);
+      } else place(n);
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i, 'guest'));
+      t.addEventListener('focus', () => { if (t.matches(':focus-visible')) show(i, 'guest'); });
+      t.addEventListener('keydown', (e) => {
+        const to = ({ ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 } as Record<string, number>)[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        tabs[(to + tabs.length) % tabs.length].focus();
+      });
+    });
+    // the fuse: when the line has run the length of the rule, the next act
+    acts.forEach((s) => s.querySelector('.nta-fuse')!.addEventListener('animationend', () => { if (!held) show(on + 1, 'fuse'); }));
+    stage.addEventListener('animationend', (e) => { if (e.target === stage.querySelector('.nta-dark')) stage.classList.remove('is-dimming'); });
+
+    // a phone: a swipe across the stage moves on or back
+    let x0 = 0, y0 = 0;
+    stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+    stage.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(on + (dx < 0 ? 1 : -1), 'guest');
+    });
+
+    // in view: the film plays and the fuse burns (the fuse only while the pointer is elsewhere)
+    const pause = (v: boolean) => root.classList.toggle('is-paused', v);
+    if ('IntersectionObserver' in window) {
+      pause(true);
+      new IntersectionObserver(([e]) => {
+        seen = e.isIntersecting;
+        pause(!seen || root.matches(':hover'));
+        films();
+      }, { threshold: 0.4 }).observe(stage);
+      root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
+      root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(!seen); });
+    }
+  });
+</script>

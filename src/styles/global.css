@@ -144,7 +144,7 @@
   --bg: var(--leather);
   --card: var(--graphite);
   --fg: var(--shirt);
-  --fg-2: #c3c7ca;                    /* long reading and leads, a step under the white (10:1 on the ground) */
+  --fg-2: #d3d6d8;                    /* long reading and leads, a step under the white (a step whiter since 2026-12-01: readability on the lit concrete) */
   --muted: var(--ash);
   --rule: rgba(236, 236, 237, .12);
   --rule-2: rgba(167, 174, 179, .38); /* a hairline that frames or heads something: steel */
@@ -320,6 +320,15 @@ main:focus { outline: none; }
 .t-statement em { font-style: normal; color: var(--quiet); }
 .lead { font: 400 var(--lead)/1.7 var(--sans); color: var(--fg-2); max-width: 56ch; }
 .body { font: 400 16px/1.7 var(--sans); color: var(--fg-2); max-width: 56ch; }
+/* Reading on the concrete (2026-12-01, Luka of the house rules on О нас: "text is not that visible, either we need
+   to darken the background or find some new direction"; he chose this one). The page's words carry a soft dark halo
+   of their own, the concrete darkened just round the letters and never a box behind them, so a line reads wherever
+   the wall's lamp happens to light the stone (whose bright heart is gentler now too, wall.css). It is inherited, so
+   it reaches every word of the page; not the buttons (their own enamel and light), and never the steel figures,
+   whose letters are see-through to their gradient and would show the halo through them. In a room it is dark on
+   dark: nothing. */
+main { text-shadow: 0 0 12px rgb(10 10 10 / .55), 0 0 3px rgb(10 10 10 / .42); }
+main :is(.btn, .lnk, button, input, textarea, select, .metal, .steel, .t-num, .fact b, .ev-day, .sched-time, .set-price, .act4-time, .ab-rule-n, .ts-price, .gxd-num, .fv5-t, .cr-steps span, .mdl-now b, .mdv-n b, .gxv-n b, .zn-n, .invite .phone, .poster-day, .shw-hour, .nta-time, .mco-count b, .ftg-hours time, .ftg-18) { text-shadow: none; }
 .t-l + .body { font-size: var(--lead); line-height: 1.7; }
 .small { font-size: 14px; line-height: 1.6; }
 .muted { color: var(--muted); }
@@ -542,8 +551,9 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   --on-wall: 0 30px 56px -30px rgb(0 0 0 / .88), 0 8px 18px -8px rgb(0 0 0 / .5);
   --plate-steel: linear-gradient(180deg, rgb(255 255 255 / .04), rgb(255 255 255 / 0) 28%, rgb(0 0 0 / .26)), #0d0e0f;
 }
-/* (not the Афиша's posters, the show's stage or the parties' scenes, since 2026-12-01: they stand in rooms, below) */
-:is(.photo:not(.ph, .film-band *, .mdl-card *, :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) *), .hob-pic, .ab-entry-ph, .gxd:not(.is-3d) .gxd-ph, .gxf-media) {
+/* (not the Афиша's posters, the show's stage, the parties' scenes or the inner pages' rooms (.pic-room), since
+   2026-12-01: they stand in rooms, below) */
+:is(.photo:not(.ph, .film-band *, .mdl-card *, .pic-room *, :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) *), .hob-pic, .ab-entry-ph:not(.pic-room *), .gxd:not(.is-3d) .gxd-ph, .gxf-media) {
   outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
 }
 /* A picture in a room (2026-12-01, Luka: "black cards on top of concrete/grey background … feel off from our
@@ -556,6 +566,20 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
    (First tries the same morning: keying the pictures by their own light onto the concrete, where a black glove or
    dark hair can't be told from a black ground and went through; then lifting the black live with a blend, which
    cost every frame.) */
+/* The inner pages' sections with the night's photographs are rooms as well (data-room and .pic-room: the entrance
+   and reception on О нас, the hookah lounge on Меню, the roles on Вакансии, a party's own pages, the booking page;
+   the same morning, Luka: "these media cards feel off as well"). Their pictures hang in the dark with no frame, no
+   shadow and no lacquer behind them, every edge going softly into the room's dark, and the dark that slides off a
+   picture as it arrives (.rv-shade) is the room's own black. */
+.pic-room :is(.photo, .ab-entry-ph) {
+  --into-dark: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 90%, transparent 100%);
+  outline: 0; box-shadow: none; background: transparent;
+  -webkit-mask: var(--into-dark); mask: var(--into-dark);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+/* (the bullet holes a graphite section carries at its sides are the wall's, and the wall is down in a room) */
+html.house-on .soot.pic-room { background-image: none; }
+.pic-room :is(.photo, .ab-entry-ph) > .rv-shade::before { background: linear-gradient(180deg, transparent 0 38%, rgb(14 13 13 / .55) 47%, rgb(14 13 13 / .93) 56%, var(--room-black) 62%); }
 /* (a tile one presses, a way to reach the club: the wall's concrete a shade deeper in the same hairline) */
 .ab-way { background: rgb(0 0 0 / .26) !important; box-shadow: inset 0 0 0 1px rgb(167 174 179 / .14) !important; }
 @media (hover: hover) { .ab-way:hover { box-shadow: inset 0 0 0 1px rgb(167 174 179 / .34) !important; } }

@@ -24,7 +24,8 @@
   --muted: #b9a3a5; --fg-2: #d7cccd; --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
   background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
 }
-/* The home page's band is a room in the house lights (data-room, scripts/house.ts; 2026-12-01, Luka: "membership
+/* The velvet band is a room in the house lights (the home page's, and since the same day the membership page's and
+   a party's own pages': Luka, "this must have transition and effects as we have on the landing page") (data-room, scripts/house.ts; 2026-12-01, Luka: "membership
    must have the same transition" as the artists' room going into the show, "atm it's too cut off"). The wall goes
    down to the rooms' black as it comes, and the velvet comes up out of that black over its first stretch and goes
    back into it over its last, so its red is never cut against the concrete. The cloth is painted on a layer of its

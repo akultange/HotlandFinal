@@ -73,11 +73,17 @@ Everything the site shows is one of two things, and each has one way of being sh
   concrete … feel off from our branding"): no frame, and their black is the room's own, #0e0d0d, baked into the
   files (tools/grade/floor.sh), so nowhere is there an edge. (Tried and dropped the same morning: keying them by
   their own light onto the concrete, which lost every black glove and dark curl, and lifting their black live with a
-  blend, which cost every frame.)
+  blend, which cost every frame.) The inner pages follow the same day: the entrance and reception on О нас, the
+  hookah lounge on Меню, the roles on Вакансии, a party's own pages, the booking page and the Афиша page's night in
+  four acts (NightActs.astro: each act its own scene and film on one stage) are rooms (`.pic-room`, global.css).
 
 On a phone the foot of the screen answers its head (2026-12-01, chosen by Luka from four): a bar of the header's
 black fixed to the bottom edge, its hairline along its top, «Забронировать» in red enamel in it on the page's margins.
 Nothing floats over the page; it scrolls between the two bars (nav.css, Phone dock).
+
+Words on the concrete read in any light (2026-12-01, Luka: "text is not that visible"): the long reading a step
+whiter (`--fg-2`), a soft dark halo round every letter of the page (inherited from `main`, never on buttons or the
+steel figures), and the wall's lamp gentler at its heart (wall.css).
 
 One ground: the wall's concrete under every section (the footer and the closing card are that concrete a shade
 deeper; the sections that were graphite keep only the client's bullet holes). One gesture for pictures: the light

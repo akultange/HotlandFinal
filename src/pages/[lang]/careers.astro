@@ -55,7 +55,8 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   </PageTitle>
 
   <!-- 01 The roles -->
-  <section class="sec-t cr-sec">
+  <!-- (a room since 2026-12-01: the roles' photographs hang in the dark, global.css «A picture in a room») -->
+  <section class="sec-t cr-sec pic-room" data-room>
     <div class="wrap">
       <ul class="cr-roles" role="list" aria-label={ru ? 'Кого мы ищем' : 'Who we’re looking for'}>
         {roles.map((r, i) => (

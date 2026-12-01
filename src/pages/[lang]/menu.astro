@@ -212,7 +212,8 @@ const tabs = [
       them back, import it and put <TableSets lang={lang} /> here */}
 
   <!-- Hookah lounge -->
-  <section class="sec soot" id="hookah">
+  <!-- (a room since 2026-12-01: its photograph hangs in the dark, global.css «A picture in a room») -->
+  <section class="sec soot pic-room" id="hookah" data-room>
     <div class="wrap g12" style="align-items: center">
       <div style="grid-column: 1 / span 5">
         <Photo src={media(hookah.shot.img)} loop={hookah.shot.loop && media(hookah.shot.loop)} alt={tr(hookah.shot.alt, lang)} ratio="4/5" />
