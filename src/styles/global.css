@@ -404,7 +404,6 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
      length: a sabre. Now a hairline: red, a short white-hot middle, its glow held within a pixel or two, tapering
      to nothing at its ends) */
   --needle-line: radial-gradient(50% 50% at 50% 50%, #fff 0, var(--lit-core) 5%, color-mix(in srgb, var(--lit) 88%, transparent) 20%, color-mix(in srgb, var(--lit) 34%, transparent) 52%, transparent 100%);
-  --needle-line-warm: radial-gradient(50% 50% at 50% 50%, #fff 0, #fff3e6 8%, rgb(255 226 206 / .85) 24%, rgb(255 190 170 / .3) 56%, transparent 100%);
   --needle-line-h: 5px;
   --ease-on: cubic-bezier(.22, .61, .36, 1);
   --ease-grow: cubic-bezier(.16, 1, .3, 1);
@@ -434,30 +433,35 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 1px rgb(255 140 140 / .16);
 }
 /* the light on the face: a layer of its own over the block's ground and under its words, which only fades (a
-   gradient can't be faded from one to another, a layer can), and stays inside the block. The dark one: a low red
-   rising from its foot. */
+   gradient can't be faded from one to another, a layer can). The dark one: the needle's red, rising from its foot. */
 .btn::before, .lnk::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(62% 105% at 50% 100%, color-mix(in srgb, var(--needle-red) 24%, transparent), color-mix(in srgb, var(--needle-red) 6%, transparent) 58%, transparent 86%);
+  background: radial-gradient(72% 125% at 50% 100%, color-mix(in srgb, var(--needle-red) 32%, transparent), color-mix(in srgb, var(--needle-red) 9%, transparent) 55%, transparent 82%);
   opacity: 0; transition: opacity .45s var(--on);
 }
-/* the main one: its enamel deepens to velvet's bordeaux, and a warm white lies low on it */
+/* the main one: its enamel deepens to velvet's bordeaux, and the needle's white light lies warm on it */
 :is(.btn-crimson, .btn-cuff, .hdr-book)::before {
   background:
-    radial-gradient(70% 118% at 50% 100%, rgb(255 236 214 / .2), rgb(255 150 140 / .06) 55%, transparent 82%),
+    radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .3), rgb(255 150 140 / .1) 50%, transparent 80%),
     linear-gradient(180deg, #960c14, #680810 52%, #4c0309);
 }
-/* the line of light on its foot: the same hairline every lit rule on the site has (--needle-line), struck from the
-   middle out to the block's two corners and never past them. (2026-12-01, Luka: "tf is this hover effect?". Until
-   then the logo's L lay along the foot a fifth wider than the block, and on a row whose link answers for the whole
-   row it spread across the row; it is gone, here and in the rows.) The main one's line is its warm white. */
+/* the needle: the logo's L lying along the block's foot (2026-12-01, the client: "from below"), its line on the
+   foot (54% down the turned artwork), its spur at the middle pointing up into the block, a fifth wider than the block;
+   at rest drawn in to its spur, out of sight */
 .btn::after, .lnk::after {
-  content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2); height: var(--needle-line-h); pointer-events: none;
-  background: var(--needle-line);
-  opacity: 0; transform: scaleX(.04);
+  content: ''; position: absolute; z-index: 2; left: 50%; bottom: 0; width: 120%; aspect-ratio: 596.58 / 127.8;
+  translate: -50% 46%; pointer-events: none;
+  background: var(--needle-h) 0 0 / 100% 100% no-repeat;
+  filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
+  opacity: 0; transform: scaleX(.04); transform-origin: 50.6% 54%;
   transition: opacity .35s var(--on), transform .5s var(--on);
 }
-:is(.btn-crimson, .btn-cuff, .hdr-book)::after { background: var(--needle-line-warm); }
+/* the main one's needle: the same blade in the logo's white-hot core, a warm white round it */
+:is(.btn-crimson, .btn-cuff, .hdr-book)::after {
+  /* (its colours turned to light by their own brightness: the hot middle of the blade white, its dim red aura a faint
+     warm haze, not a white one) */
+  filter: grayscale(1) sepia(.18) brightness(2.5) drop-shadow(0 0 1.5px rgb(255 241 213 / .9)) drop-shadow(0 0 6px rgb(255 190 170 / .32));
+}
 /* lit (the pointer, the keyboard's focus, a tap while pressed): the dark one black, its hairline faint, the words
    white; the main one deepened; the light on the face; the needle grown to its length */
 :is(.btn, .lnk):is(:focus-visible, :active) { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
