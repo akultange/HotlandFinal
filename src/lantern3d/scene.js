@@ -198,7 +198,8 @@ export async function start(canvas, { photos, small = false, still = false, onHo
       void main() { float h = ${(NEEDLE_H / 2).toFixed(3)}; float a = vY > 0.0 ? smoothstep(h, h * 0.45, vY) : 1.0;
         gl_FragColor = vec4(vec3(1.0, 0.945, 0.835) * 4.2 * a * uPower, 1.0); }`,
   }));
-  scene.add(core);
+  // (2026-12-01, Luka: "that light in the centre is extra": the needle and its glow are no longer shown; the loop's
+  // pictures keep their light from within, and the floor its pool, so its uniforms stay)
   // its glow: the logo's gradient, #fff1d5 at the core, #ff6c62, #d46165, #250409 at the edge (always facing the
   // camera round the needle's axis)
   const glowMat = new THREE.ShaderMaterial({
@@ -214,7 +215,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   });
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, NEEDLE_H * 1.25).translate(0, NEEDLE_H * 0.12, 0), glowMat);
   glow.renderOrder = 3;
-  if (!Q.has('noglow')) scene.add(glow);
+  if (Q.has('needle')) { scene.add(core); scene.add(glow); }
 
   // ---------- the haze: dust in the light, brightest near the needle ----------
   const DUST = small ? 500 : 1100;
@@ -236,8 +237,8 @@ export async function start(canvas, { photos, small = false, still = false, onHo
         p.x += sin(t * 6.3 + seed.y * 6.3) * 0.4; p.z += cos(t * 5.0 + seed.w * 6.3) * 0.4;
         p.y = mod(p.y + 3.0 + uTime * 0.03 * (0.3 + seed.w), 6.0) - 3.0;
         float r2 = dot(p.xz, p.xz);
-        float lit = 2.2 / (1.0 + r2 * 0.9) + 0.06;
-        vCol = mix(vec3(1.0, 0.42, 0.36), vec3(1.0, 0.92, 0.84), 1.0 / (1.0 + r2 * 0.6)) * lit * uPower;
+        float lit = 0.32 / (1.0 + r2 * 0.05) + 0.04;
+        vCol = vec3(1.0, 0.93, 0.86) * lit * uPower;
         vA = 0.25 + 0.75 * seed.w;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_PointSize = uPx * (0.8 + 1.6 * seed.y) * 9.0 / max(-mv.z, 1.0);
@@ -256,7 +257,9 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   for (const t of [fm, fr]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
   const floorU = { uTime: needleU.uTime, uPower: needleU.uPower, uFog: { value: new THREE.Vector4(GROUND.r, GROUND.g, GROUND.b, 0.05) } };
   const floor = new Reflector(new THREE.PlaneGeometry(80, 80), {
-    textureWidth: small ? 512 : 1024, textureHeight: small ? 512 : 1024, clipBias: 0.003,
+    // (the floor is barely in sight now the camera stands level, and its ripples break the picture anyway: half the
+    // reflection's pixels, 2026-12-01)
+    textureWidth: small ? 384 : 640, textureHeight: small ? 384 : 640, clipBias: 0.003,
     shader: {
       name: 'WetStone',
       uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uMask: { value: fm }, uRipple: { value: fr }, ...floorU },
@@ -275,9 +278,9 @@ export async function start(canvas, { photos, small = false, still = false, onHo
           vec3 refl = texture2DProj(tDiffuse, uv).rgb;
           float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.2);
           float mirror = mix(0.1, 0.85, fres) * mix(0.35, 1.0, wet) * (1.0 - 0.6 * m.g);
-          // the needle's light on the stone round its foot, and its red in a streak toward us
+          // the lamp's pool on the stone under the loop (white: the needle that threw a red streak here is gone)
           float r2 = dot(vW.xz, vW.xz);
-          vec3 col = vec3(0.006, 0.006, 0.007) * (0.6 + 0.8 * m.b) + vec3(0.06, 0.012, 0.01) * exp(-r2 * 0.18) * uPower + refl * mirror;
+          vec3 col = vec3(0.006, 0.006, 0.007) * (0.6 + 0.8 * m.b) + vec3(0.018, 0.017, 0.016) * exp(-r2 * 0.1) * uPower + refl * mirror;
           float f = 1.0 - exp(-uFog.w * uFog.w * dist * dist);
           gl_FragColor = vec4(mix(col, uFog.rgb, f), 1.0);
         }`,
@@ -289,7 +292,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
 
   // ---------- post: the light's rays, bloom, then the film's own look (edges falling off, grain, a breath of fringe) --
   let W = 1, H = 1;
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: num('msaa', small ? 2 : 4) });
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: num('msaa', 2) });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   // rays: what is brightest (the needle, the light through the holes, over the loop's rim) drawn out away from the
@@ -312,7 +315,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
         gl_FragColor = vec4(base + acc * (1.0 / ${RAYS.toFixed(1)}) * uGain * uPower * vec3(1.0, 0.8, 0.72), 1.0);
       }`,
   });
-  if (!Q.has('norays')) composer.addPass(rays);
+  if (Q.has('rays')) composer.addPass(rays);
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), num('bloom', 0.42), 0.5, 0.92);
   if (!Q.has('nobloom')) composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -346,10 +349,13 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   const SHOTS = {
     // (close since 2026-12-01, the client: "2-3x bigger": the near frames two thirds of the screen tall, the loop
     // larger than the screen, its far side seen across the light above them)
-    wide: { d: num('d', 7.4), fov: num('fov', 30), tx: num('tx', 0.5), ty: num('ty', 0.41), el: [num('el0', 0.08), num('el1', 0.18)] },
-    tall: { d: num('d', 7.2), fov: num('fov', 40), tx: num('tx', 0.5), ty: num('ty', 0.5), el: [num('el0', 0.1), num('el1', 0.2)] },
+    // (2026-12-01, Luka: "something feels off": seen from above, the loop's far side ran in a busy band behind the
+    // heading. Now nearly level the whole way, so the far side stays behind the near frames, and a little lower)
+    wide: { d: num('d', 7.4), fov: num('fov', 30), tx: num('tx', 0.5), ty: num('ty', 0.67), el: [num('el0', 0), num('el1', 0.03)] },
+    tall: { d: num('d', 7.2), fov: num('fov', 40), tx: num('tx', 0.5), ty: num('ty', 0.5), el: [num('el0', 0.035), num('el1', 0.08)] },
   };
-  hang.rotation.set(num('tilt', 0.05), 0, num('roll', -0.035));
+  // (its top leaning a hair away, so from nearly level the far side keeps behind the near frames)
+  hang.rotation.set(num('tilt', -0.02), 0, num('roll', -0.03));
   const look = new THREE.Vector3();
   const lightAt = new THREE.Vector3();
   const ray = new THREE.Raycaster();

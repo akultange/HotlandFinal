@@ -42,3 +42,17 @@ const hall = {
     </div>
   </div>
 </section>
+
+<script>
+  // The whole row answers: a click anywhere on a room's row follows its link (the link itself stays the one thing
+  // the keyboard and a screen reader meet). A selection of the words is left alone.
+  document.querySelectorAll<HTMLElement>('.zone').forEach((row) => {
+    const go = row.querySelector<HTMLAnchorElement>('.zone-go');
+    if (!go) return;
+    row.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a') || String(getSelection() ?? '')) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return void window.open(go.href, '_blank');
+      go.click();
+    });
+  });
+</script>

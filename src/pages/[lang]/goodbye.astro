@@ -54,12 +54,10 @@ const ru = lang === 'ru';
   /* the door is shut: the sign burns low. It comes up while the way back is under the pointer or has the focus */
   .bye .bye-name .logo-sign, .bye .bye-name .logo-heat { opacity: .6; transition: opacity .7s ease; }
   .bye-in:has(.bye-back:hover, .bye-back:focus-visible) .bye-name :is(.logo-sign, .logo-heat) { opacity: 1; }
-  /* the door, drawn, on a plate of black stock torn out all round, as a cutting is (cut.css tears .ab-plate; the
-     fourth tear, torn on every side, is this page's and the 404's): lacquer, with a mat of air round the drawing */
+  /* the door, drawn, drawn on the wall itself, as every drawing is (2026-12-01: no plate) */
   .bye .bye-door {
     --tear: var(--tear-4); --tear-in: var(--tear-4-in); --cut-lean: -.6deg;
-    width: min(100%, 560px); margin: calc(1.6 * var(--cap) + clamp(16px, 2.4vh, 28px)) 0 0; padding: clamp(18px, 2.6vw, 36px);
-    background: var(--lacquer);
+    width: min(100%, 560px); margin: calc(1.6 * var(--cap) + clamp(16px, 2.4vh, 28px)) 0 0; padding: 0;
   }
   /* the title: the Dial, as every page's name is (a hairline at 200 under 900px, so it holds on a phone's screen) */
   .bye-h {

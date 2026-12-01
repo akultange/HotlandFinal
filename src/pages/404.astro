@@ -34,8 +34,7 @@ import LineArt from '../components/LineArt.astro';
   .thanks-lost .stack { gap: clamp(20px, 2vw, 28px); }
   .thanks-lost .lost-door {
     --tear: var(--tear-4); --tear-in: var(--tear-4-in); --cut-lean: -.6deg;
-    width: min(100%, 560px); margin: 0 0 clamp(4px, 1vw, 12px); padding: clamp(18px, 2.6vw, 36px);
-    background: var(--lacquer);
+    width: min(100%, 560px); margin: 0 0 clamp(4px, 1vw, 12px); padding: 0;
   }
   /* (the Dial's own space is narrow: the three words stand a little further apart, so they never read as one) */
   .thanks-lost .t-xl { text-wrap: balance; font-size: min(clamp(40px, 6.4vw, 96px), calc((100vw - 2 * var(--pad)) / 6.4)); line-height: 1.12; }

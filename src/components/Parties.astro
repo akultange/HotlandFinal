@@ -1,9 +1,16 @@
 ---
-// Parties: the four occasions as tall photo panels side by side (styles in styles/parties.css). The same section
-// on the home page and on the VIP page; only its anchor differs (`id`).
-// Desktop: one panel is open wide, the others are narrow strips. Pointing at a strip, tapping it or tabbing to it
-// opens it; its name, its words and the link to its page sit under it, never on the photo. Each panel is a
-// button (aria-expanded) that controls the words under it. Phones: a row of cards to swipe, each with its words.
+// Parties: «Ваш праздник, ваш сценарий» (styles in styles/parties.css). The same section on the home page and on
+// the VIP page; only its anchor differs (`id`).
+// 2026-12-01, Luka: "complete redesign of this section, it feels off". One table, four scenes. The four occasions
+// are photographed as one stage: the same concrete table with the club's lily set in it, the same camera, the same
+// light from above, the same velvet and the same line of red light behind (public/media/party-scene-*.webp, made
+// for this section). Only what stands on the table changes: the cake and its sparkler, the whisky and the cigar, the
+// champagne in its rows, the club's keys. Beside the stage the evening's script: four scenes, numbered as a
+// programme is (I–IV), their names in the heading's capitals. Choosing one turns the house lights down on the stage
+// and up again on the new setting; under its name come its words and the way to its page, and along its rule the
+// line of light is struck. While nobody has chosen, the scenes follow one another by themselves, the line of
+// light running out along the rule as the fuse of the next one (only in view, never under the pointer, never with
+// less motion asked for). Phones: the stage first, then the script.
 import { photo } from '../data/images';
 import { parties, occasions, media } from '../data/content';
 import { type Lang, ui, tr } from '../data/i18n';
@@ -19,119 +26,120 @@ const ru = lang === 'ru';
 const p = (s: string) => `/${lang}/${s}/`;
 // Russian typesetting: a short word stays on the line of the word after it ("на сцену", "и своя"), and a hyphenated
 // word never breaks at its hyphen ("шоу-программа").
-const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без)\s/gi, '$1\u00a0') : s).replace(/(\S)-(?=\S)/g, '$1\u2011');
-// where each picture sits in its panel: the cake, the raised glasses, the candelabra, the spotlit curtain
-const pos: Record<string, string> = { birthday: '50% 66%', bachelor: '50% 40%', corporate: '50% 48%', hire: '50% 50%' };
-const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-width: 899px) 80vw, 30vw')));
+const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без)\s/gi, '$1 ') : s).replace(/(\S)-(?=\S)/g, '$1‑');
+const roman = ['I', 'II', 'III', 'IV'];
+const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-width: 899px) 100vw, 58vw')));
 ---
-<!-- PARTIES: the heading row as every section's (the title, its line), then four occasions as photo panels (the one
-     you point at opens wide, its words under it), and the request button after them -->
-<section class="sec pty" id={id}>
-  <div class="wrap pty-in">
+<!-- PARTIES: the heading row as every section's, then the evening's script beside one stage -->
+<section class="sec pty" id={id} data-pty>
+  <div class="wrap">
     <div class="bighead bh-line pty-head">
       <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
       <div class="bighead-side"><p class="body pty-lead">{keep(tr(parties.lead, lang))}</p></div>
     </div>
-    <div class="pa" data-pa data-lenis-prevent-horizontal>
-      {occasions.map((o, i) => (
-        <div class:list={['pa-item', { 'is-open': i === 0 }]} data-pa-item>
-          <button class="pa-btn" type="button" id={`pty-${o.slug}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`pty-${o.slug}-words`} data-pa-btn>
-            <span class="photo pa-shot"><img src={media(o.img)} {...shots[i]} alt="" loading="lazy" decoding="async" style={`object-position:${pos[o.slug]}`} /></span>
-            <span class="pa-name">{tr(o.title, lang)}</span>
-          </button>
-          <div class="pa-cap" id={`pty-${o.slug}-words`}>
-            <p class="body">{keep(tr(o.text, lang))}</p>
-            <a class="lnk pa-more" href={p(`membership/${o.slug}`)}>{ui[lang].more}<span class="sr-only">: {tr(o.title, lang)}</span></a>
-          </div>
-        </div>
-      ))}
+    <div class="pty-show">
+      <figure class="pty-stage" data-pty-stage>
+        {occasions.map((o, i) => (
+          <img class:list={['pty-shot', { on: i === 0 }]} src={media(o.img)} {...shots[i]} alt={tr(o.alt, lang)} aria-hidden={i === 0 ? undefined : 'true'} loading="lazy" decoding="async" data-pty-shot />
+        ))}
+        <i class="pty-dark" aria-hidden="true"></i>
+      </figure>
+      <div class="pty-script">
+        <ol class="pty-scenes" aria-label={ru ? 'Сценарии' : 'The scripts'}>
+          {occasions.map((o, i) => (
+            <li class:list={['pty-scene', { on: i === 0 }]} data-pty-scene>
+              <button class="pty-tab" type="button" id={`pty-${id}-${o.slug}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`pty-${id}-${o.slug}-words`} data-pty-tab>
+                <span class="pty-num" aria-hidden="true">{roman[i]}</span>
+                <span class="pty-name">{tr(o.title, lang)}</span>
+              </button>
+              <div class="pty-words" id={`pty-${id}-${o.slug}-words`} inert={i === 0 ? undefined : true}>
+                <div class="pty-words-in">
+                  <p class="body">{keep(tr(o.text, lang))}</p>
+                  <a class="lnk pty-more" href={p(`membership/${o.slug}`)}>{ui[lang].more}<span class="sr-only">: {tr(o.title, lang)}</span></a>
+                </div>
+              </div>
+              <i class="pty-fuse" aria-hidden="true"></i>
+            </li>
+          ))}
+        </ol>
+        <div class="btns pty-cta"><a class="btn btn-crimson" href={`${p('booking')}?type=event`}>{tr(parties.cta, lang)}</a></div>
+      </div>
     </div>
-    <div class="btns pty-cta"><a class="btn btn-crimson" href={`${p('booking')}?type=event`}>{tr(parties.cta, lang)}</a></div>
   </div>
 </section>
 
-
 <script>
-  // Parties: the panel you point at (after a moment, so a pass across doesn't flicker), tap or tab to opens
-  // wide; the others narrow to strips. The last one opened stays open. With motion, the four wait side by
-  // side at the same width and the first one opens as they come into view. Phones: every card shows its
-  // words, and tapping a card that peeks in from the side brings it into view.
-  const root = document.querySelector<HTMLElement>('[data-pa]');
-  if (root) {
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-pa-item]'));
-    const btns = items.map((it) => it.querySelector<HTMLButtonElement>('[data-pa-btn]')!);
-    const desk = matchMedia('(min-width: 900px)');
+  // The script and its stage. Choosing a scene (a click, a tap, the keyboard's focus) turns the house lights down on
+  // the stage and up on the new setting, opens its words and strikes the line of light along its rule. Until a
+  // guest chooses, the scenes follow one another: the line runs out along the rule as a fuse and the next scene
+  // comes when it reaches the end (in view only, held while the pointer is over the section, never with less
+  // motion asked for). Up and down move between the scenes; a swipe across the stage on a phone moves on or back.
+  document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) => {
+    const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-scene]'));
+    const tabs = scenes.map((s) => s.querySelector<HTMLButtonElement>('[data-pty-tab]')!);
+    const shots = Array.from(root.querySelectorAll<HTMLImageElement>('[data-pty-shot]'));
+    const stage = root.querySelector<HTMLElement>('[data-pty-stage]')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    let open = 0;
-    let touched = false;
-    let timer = 0;
+    const motion = document.documentElement.classList.contains('motion') && !still.matches;
+    let on = 0;
+    let held = !motion;          // a guest has chosen (or there is no motion): the scenes stay where they are
+    let seen = false;
+    let swap = 0;
+    root.classList.toggle('is-held', held);
 
-    const set = (n: number) => {
-      // the words that appear stay where they will rest: a panel opened from a strip on its left grows
-      // from its right edge, so its words are pinned to that edge while it opens
-      items.forEach((it, i) => it.classList.toggle('from-l', i === n && open >= 0 && open < n));
-      open = n;
-      root.classList.toggle('is-idle', n < 0);
-      items.forEach((it, i) => {
-        it.classList.toggle('is-open', i === n);
-        btns[i].setAttribute('aria-expanded', String(!desk.matches || i === n));
+    const show = (n: number, by: 'guest' | 'fuse') => {
+      n = (n + scenes.length) % scenes.length;
+      if (by === 'guest' && !held) { held = true; root.classList.add('is-held'); }
+      if (n === on) return;
+      on = n;
+      scenes.forEach((s, i) => {
+        s.classList.toggle('on', i === n);
+        tabs[i].setAttribute('aria-expanded', String(i === n));
+        s.querySelector('.pty-words')!.toggleAttribute('inert', i !== n);
       });
+      // the house lights: down on the old setting, the new one comes up under them
+      if (motion) {
+        stage.classList.remove('is-dimming');
+        void stage.offsetWidth;
+        stage.classList.add('is-dimming');
+        clearTimeout(swap);
+        swap = window.setTimeout(() => place(n), 260);
+      } else place(n);
     };
-    const choose = (n: number) => {
-      touched = true;
-      clearTimeout(timer);
-      if (n !== open) set(n);
-    };
+    const place = (n: number) => shots.forEach((img, i) => {
+      img.classList.toggle('on', i === n);
+      if (i === n) img.removeAttribute('aria-hidden'); else img.setAttribute('aria-hidden', 'true');
+    });
 
-    items.forEach((it, i) => {
-      it.addEventListener('pointerenter', (e) => {
-        clearTimeout(timer);
-        if (e.pointerType !== 'mouse' || !desk.matches || i === open) return;
-        timer = window.setTimeout(() => choose(i), 110);
-      });
-      it.addEventListener('pointerleave', () => clearTimeout(timer));
-      btns[i].addEventListener('focus', () => { if (desk.matches) choose(i); });
-      btns[i].addEventListener('click', () => {
-        if (desk.matches) return choose(i);
-        // phones: the picture of a card in view leads to its page (styles); a card at the edge comes into view
-        it.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
-      });
-      // the side arrows, Home and End move between the panels (up and down still scroll the page)
-      btns[i].addEventListener('keydown', (e) => {
-        const to = ({ ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: items.length - 1 } as Record<string, number>)[e.key];
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i, 'guest'));
+      t.addEventListener('focus', () => { if (t.matches(':focus-visible')) show(i, 'guest'); });
+      t.addEventListener('keydown', (e) => {
+        const to = ({ ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 } as Record<string, number>)[e.key];
         if (to === undefined) return;
         e.preventDefault();
-        btns[(to + items.length) % items.length].focus();
+        tabs[(to + tabs.length) % tabs.length].focus();
       });
     });
-    desk.addEventListener('change', () => set(open < 0 ? 0 : open));
-    set(0);
+    // the fuse: when the line has run the length of the rule, the next scene
+    scenes.forEach((s) => s.querySelector('.pty-fuse')!.addEventListener('animationend', () => { if (!held) show(on + 1, 'fuse'); }));
+    stage.addEventListener('animationend', (e) => { if (e.target === stage.querySelector('.pty-dark')) stage.classList.remove('is-dimming'); });
 
-    // Desktop: the panels take the height the screen has left once the heading, the names and the words are
-    // in, so the section always fits one screen however the words wrap (styles/parties.css has a close guess
-    // for when this doesn't run).
-    const sec = root.closest('section');
-    const shot = root.querySelector<HTMLElement>('.pa-shot');
-    const fit = () => {
-      if (!sec || !shot) return;
-      if (!desk.matches) return root.style.removeProperty('--h');
-      const h = shot.offsetHeight;
-      const want = Math.round(Math.min(600, Math.max(300, document.documentElement.clientHeight - (sec.offsetHeight - h) - 14)));
-      if (Math.abs(want - h) > 1) root.style.setProperty('--h', `${want}px`);
-    };
-    if ('ResizeObserver' in window && sec) new ResizeObserver(fit).observe(sec);
-    addEventListener('resize', fit);
-    fit();
+    // a phone: a swipe across the stage moves on or back
+    let x0 = 0, y0 = 0;
+    stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+    stage.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(on + (dx < 0 ? 1 : -1), 'guest');
+    });
 
-    const motion = document.documentElement.classList.contains('motion') && !still.matches;
-    if (motion && desk.matches && 'IntersectionObserver' in window && root.getBoundingClientRect().top > innerHeight * 0.5) {
-      set(-1);
-      const io = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        window.setTimeout(() => { if (!touched) set(0); }, 800);
-      }, { threshold: 0.5 });
-      io.observe(root);
+    // the fuse burns only while the stage is in view and the pointer is elsewhere
+    const pause = (v: boolean) => root.classList.toggle('is-paused', v);
+    if (!held && 'IntersectionObserver' in window) {
+      pause(true);
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; pause(!seen || root.matches(':hover')); }, { threshold: 0.45 }).observe(stage);
+      root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
+      root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(!seen); });
     }
-  }
+  });
 </script>

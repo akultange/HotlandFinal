@@ -28,7 +28,7 @@ const BULBS: [number, number, number][] = [
 ];
 const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 100vw');
 ---
-<section class="cc" data-room id="casting" aria-labelledby="cc-h" data-cast>
+<section class="cc" data-room id="casting" aria-labelledby="cc-h" data-cc-room>
   <div class="cc-room" aria-hidden="true">
     <div class="cc-stage">
       <img src="/media/casting-room.webp" {...room} alt="" width="2048" height="1152" loading="lazy" decoding="async" />
@@ -59,8 +59,10 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
 </section>
 
 <script>
-  // The lights come on once, when the room comes into view (straight away with reduced motion).
-  const room = document.querySelector<HTMLElement>('[data-cast]');
+  // The lights come on once, when the room comes into view (straight away with reduced motion). (Its hook is its own:
+  // until 2026-12-01 it was [data-cast], which the artists' troupe line above it also carries, so the watch fell on
+  // that line and the room never lit: Luka, "why doesn't the dressing room light on scroll as we had?")
+  const room = document.querySelector<HTMLElement>('[data-cc-room]');
   if (room) {
     const lit = () => room.classList.add('lit');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) lit();

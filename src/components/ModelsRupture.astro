@@ -63,12 +63,15 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
             ))}
           </p>
         </div>
-        <!-- the two big buttons: the one before, the one after (round the troupe, the last leads to the first) -->
-        <div class="mco-arrows">
-          <button type="button" class="btn btn-line mco-arrow" data-prev aria-label={ru ? 'Предыдущая артистка' : 'Previous artist'}>
+        <!-- the switcher (2026-12-01, Luka: "feels off… make it fit our branding, more stunning, everyone must see it's
+             a button they can press"): two keys of the logo's steel, the one before and the one after (round the
+             troupe: after the last, the first), and between them which of the troupe she is -->
+        <div class="mco-arrows" role="group" aria-label={ru ? 'Артистки' : 'Artists'}>
+          <button type="button" class="mco-key mco-key-prev" data-prev aria-label={ru ? 'Предыдущая артистка' : 'Previous artist'}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>
           </button>
-          <button type="button" class="btn btn-line mco-arrow" data-next aria-label={ru ? 'Следующая артистка' : 'Next artist'}>
+          <p class="mco-count" aria-hidden="true"><b data-count>01</b><span>/&nbsp;{String(artists.length).padStart(2, '0')}</span></p>
+          <button type="button" class="mco-key mco-key-next" data-next aria-label={ru ? 'Следующая артистка' : 'Next artist'}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
           </button>
         </div>
@@ -102,6 +105,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     const linesEl = sec.querySelector<HTMLElement>('[data-lines]')!;
     const meetEl = sec.querySelector<HTMLButtonElement>('[data-meet]')!;
     const cast = Array.from(sec.querySelectorAll<HTMLButtonElement>('.mco-c'));
+    const count = sec.querySelector<HTMLElement>('[data-count]');
     const flats = Array.from(sec.querySelectorAll<HTMLElement>('.mco-pic'));
     const data = JSON.parse(sec.querySelector('[data-mco-data]')?.textContent || '[]') as A[];
     const N = data.length;
@@ -279,6 +283,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
       const first = marked < 0;
       marked = i;
       cast.forEach((c, k) => { c.classList.toggle('on', k === i); if (k === i) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
+      if (count) count.textContent = String(i + 1).padStart(2, '0');
       // (on a phone the cast is one line that scrolls sideways: her name is brought into view)
       const row = cast[i]?.closest<HTMLElement>('.mco-cast');
       if (row && row.scrollWidth > row.clientWidth + 2) {
@@ -324,7 +329,13 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     document.fonts?.ready.then(() => { clearOfWords(); measure(); });
 
     /* ---------- the 3D, where it can be drawn ---------- */
-    const gl = (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; } })();
+    // (asked once per page and the test context let go at once: each part asking for one of its own and keeping it
+    // held a context the 3D then lacked, 2026-12-01)
+    const gl = (() => {
+      const w = window as unknown as { __hlGL?: boolean };
+      if (w.__hlGL !== undefined) return w.__hlGL;
+      try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return (w.__hlGL = !!g); } catch { return (w.__hlGL = false); }
+    })();
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
     let loading = false;
     function load() {

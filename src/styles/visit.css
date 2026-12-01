@@ -20,12 +20,12 @@
 .vs-facts { grid-column: 1; }
 .vs-btns { grid-column: 2; }
 
-/* ---------- The drawing: the band, on its torn plate, and the line under it ---------- */
+/* ---------- The drawing: the car drawn on the wall itself (no plate since 2026-12-01), and the line under it ---------- */
 /* (a band this long is torn along its long edges and cut straight at its ends: cut.css's third tear, whatever the
    plate's place among its neighbours) */
 figure.vs-fig .vs-plate {
   --tear: var(--tear-3); --tear-in: var(--tear-3-in); --cut-lean: -.25deg;
-  padding: clamp(18px, 3.4vw, 56px) clamp(18px, 6vw, 112px); background: var(--lacquer);
+  padding: clamp(8px, 1.6vw, 24px) 0;
 }
 /* (the line about the side entrance: a caption, the quiet words a step under the facts' answers) */
 .vs-cap { max-width: 60ch; margin-top: 14px; font: 400 16px/1.5 var(--f-text); color: var(--ash); text-wrap: pretty; }
@@ -67,7 +67,7 @@ figure.vs-fig .vs-plate {
   .vs-wrap { grid-template-columns: minmax(0, 1fr); }
   .vs-wrap > * { grid-column: 1 !important; }
   .vs-fig { margin-top: 26px; }
-  figure.vs-fig .vs-plate { padding: clamp(14px, 4vw, 28px); }
+  figure.vs-fig .vs-plate { padding: clamp(6px, 2vw, 14px) 0; }
   .vs-car { width: 100%; }
   .vs-facts { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
   .vs-fact {

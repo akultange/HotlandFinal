@@ -14,9 +14,11 @@ the concrete table. The brandbook calls it the club's secret symbol.
 
 So the site works with two moves and nothing else:
 
-1. **The rupture reveals.** Nothing on the site simply fades in. It is uncovered through a slit of light that opens:
-   the door at the start, the first screen, the pictures, the move from page to page. Always the same gesture, always
-   the same red at its edge.
+1. **The rupture is the club's own.** The door at the start, the first screen and the artists' column open from a
+   crack of red light. The pictures do not (2026-12-01, Luka: the two red lines that split every picture open were
+   "bad"): a picture hangs on the wall in the dark and its lamp comes on, the dark sliding down off it from its top
+   edge; a page change is the house lights going down and coming up. The red stays where it means something: the
+   logo's L, the door, the line struck along a button's foot or a chosen row.
 2. **The lily rewards attention.** Never decoration at full volume. It is the site's sign for "yours": the favicon,
    the seal on a sent request, the mark on a list, the one thing that glows when you find it at the foot of the page.
 
@@ -42,7 +44,7 @@ in the club:
 | Cloakroom tag (number 105) | A sent booking: the tag, drawn in steel, with the guest's own number, swinging on its rod over velvet | CloakTag.astro, booking/thanks.astro, Book.astro |
 | Stamp | "Принята", stamped in red on the thanks page; house rule II (no cameras) | booking/thanks.astro, HouseObjects.astro |
 | Envelope with a wax seal | House rule I: the phone sealed till the end of the night | HouseObjects.astro |
-| Business card | The footer's card, lying askew on velvet | FooterCard.astro, footers.css |
+| Business card | The footer's card, lying askew on velvet (a hidden take now: the footer is the steel grid, FooterGrid.astro) | FooterCard.astro, footers.css |
 | Badge | House rule III (your own manager); careers, beside the application | HouseObjects.astro, careers.astro |
 | Brooch | Not placed: membership keeps its drawings (the card, the cuff), as the club prefers them (2026-11-30) | |
 | Apron with a metal plate | Careers (still to place: the badge stands there now) | |
@@ -60,15 +62,18 @@ The torn newspaper frames (the client's call of 2026-11-22) came before the bran
 Everything the site shows is one of two things, and each has one way of being shown:
 
 - **An object on the wall.** A photograph, a poster, a club object, a film, a drawing: cut clean, a hairline of
-  steel round it (`--edge`), its shadow on the concrete (`--on-wall`). A drawing is an engraving on a plate of
-  blackened steel (`--plate-steel`), its line pale steel, its only light the needle's red. Velvet lies only under
-  what is precious: the club's cards, its business card, the cloakroom tag.
-- **A room you look into.** The film behind the door, the artists' room with the pillar, the dressing room of the
-  casting call, a detail page's band: full-bleed, and it meets the wall softly (a fade), never in a hard edge.
+  steel round it (`--edge`), its shadow on the concrete (`--on-wall`). A drawing is drawn on the wall itself, no plate
+  (2026-12-01: "remove the black background, it doesn't fit our branding"), its line pale steel, its only light the
+  needle's red. Velvet lies only under what is precious: the club's cards, its business card, the cloakroom tag.
+- **A room you look into.** The film behind the door, the artists' room with the pillar, the gallery's lantern, the
+  membership velvet on the home page, the dressing room of the casting call, the footer: full-bleed, and it meets the
+  wall through the house lights (scripts/house.ts: the wall goes down to the rooms' black as one takes the screen),
+  never in a hard edge.
 
 One ground: the wall's concrete under every section (the footer and the closing card are that concrete a shade
-deeper; the sections that were graphite keep only the client's bullet holes). One gesture: every object opens from a
-line of the needle's light down its middle, the rupture, as the door does and as a page change does.
+deeper; the sections that were graphite keep only the client's bullet holes). One gesture for pictures: the light
+comes on from above. One gesture for what you press: the line of light struck along its foot, from its middle, never
+past its edges (buttons, tags, a row, the artists' steel keys).
 
 ## The door and the first screen
 
@@ -89,9 +94,9 @@ The ground was one picture held still behind the page. Now it is a wall in a roo
 - **A lamp swings.** One cone of white light from above the screen crosses the wall from side to side as the page
   scrolls, and the stone in it is lit as stone is (its grain comes up). The room's own light, the glow from above and
   the dark corners, stays as it was.
-- **Between sections (the home page)**, taking no room: the club's line, «Только между нами», thrown on the wall in
-  light and sliding as the page passes; and the needle, small, with a hairline of steel drawing out from it to both
-  sides. Never two of a kind in a row. The needle is the only red on the wall.
+- **Between sections (the home page)**, taking no room: the needle, small, with a hairline of steel drawing out from
+  it to both sides. (The club's line thrown on the wall came off on 2026-12-01: "extra".) The needle is the only red
+  on the wall.
 
 Nothing runs by the clock, nothing follows the pointer; with reduced motion the wall simply stands, lit.
 
@@ -121,5 +126,5 @@ From the brandbook's own swatches and files:
 
 ## Motion
 
-Slow and heavy, like the door. A rupture opens from a line; light strikes (catches, falters once, holds); steel
-catches a passing highlight. Nothing bounces. Everything respects "reduce motion": then the page is simply there.
+Slow and heavy, like the door. The door's rupture opens from a line; a picture's lamp comes on from above; light
+strikes (catches, falters once, holds); steel catches a passing highlight. Nothing bounces. Everything respects "reduce motion": then the page is simply there.

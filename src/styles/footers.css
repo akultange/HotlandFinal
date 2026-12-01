@@ -15,8 +15,8 @@
    it; at his right a side table with a dome lamp lit amber and a glass of whisky (lit at any hour: the table is
    yours). When the card comes into view the pen draws it, then the needle is struck, then the lamp comes on
    (lineart.css). (Before it, the same day: the man standing by his table.)
-   It hangs as the drawings on the site's other pages hang (about.css, .ab-plate: the chair, the door, the car): an
-   architect's sheet, lacquer inside one hairline, a fine mark in each corner, in the shirt white of the drawing's
+   It is drawn on the wall itself, as every drawing on the site now is (2026-12-01: no black plate), with only a fine
+   mark at each corner of its place, as the footer's grid marks its rules, in the shirt white of the drawing's
    own details (45%), painted, two hairlines a corner. The scene fills the sheet, with only a narrow mat of air round
    it, so it carries its half of the card (a small drawing in a large black frame reads as a placeholder); on a
    phone the sheet stands above the words, the drawing its full width. Before it stood the table and its lamp alone
@@ -34,8 +34,7 @@
     linear-gradient(var(--mark), var(--mark)) 0 100% / var(--arm) 1px no-repeat,
     linear-gradient(var(--mark), var(--mark)) 0 100% / 1px var(--arm) no-repeat,
     linear-gradient(var(--mark), var(--mark)) 100% 100% / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 100% / 1px var(--arm) no-repeat,
-    var(--plate-steel);
+    linear-gradient(var(--mark), var(--mark)) 100% 100% / 1px var(--arm) no-repeat;
 }
 .cta-guest { width: 100%; height: 100%; }
 @media (max-width: 899px) {
@@ -359,3 +358,105 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
   .fty-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .fty-index a, .fty-index a::before, .fty-index a::after { transition: none; } }
+
+/* ---------- «Сетка» (FooterGrid.astro, the take shown since 2026-12-01) ----------
+   Luka: "complete redesign of this footer; in the last spot of scroll everything in the footer must be visible",
+   after Stripe's developer footer. The last screen is one screen: under the header, over a phone's dock, its grid
+   and its print in their natural height and the name taking what is left, its depth running off the screen's foot
+   (the only thing allowed to be cut). The grid: six columns between rules marked with registration crosses where a
+   column meets them; in it the labels after a slash, the links as small tags of hairline steel lit from below as
+   every button is, the page you are on lit. The name: the steel logo on its depth (FooterGrid.astro). */
+@property --ftg-depth { syntax: '<number>'; inherits: true; initial-value: 0; }
+.ftg {
+  --ftg-line: rgb(167 174 179 / .16);
+  display: flex; flex-direction: column;
+  height: max(calc(100svh - var(--hdr) - var(--dock)), 520px);
+  padding-top: clamp(14px, 2.2vh, 28px);
+}
+/* a rule of the grid, a cross where each column line meets it */
+.ftg-rule { position: relative; flex: none; display: flex; justify-content: space-between; height: 9px; margin: 0 -4px; }
+.ftg-rule::before { content: ''; position: absolute; left: 4px; right: 4px; top: 4px; height: 1px; background: var(--ftg-line); }
+.ftg-rule i { position: relative; width: 9px; height: 9px; }
+.ftg-rule i::before, .ftg-rule i::after { content: ''; position: absolute; background: var(--steel-hi); opacity: .62; }
+.ftg-rule i::before { left: 0; right: 0; top: 4px; height: 1px; }
+.ftg-rule i::after { top: 0; bottom: 0; left: 4px; width: 1px; }
+
+.ftg-grid {
+  flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: clamp(18px, 3vh, 36px) 0 clamp(20px, 3.4vh, 40px);
+}
+.ftg-cell { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(10px, 1.4vh, 14px); padding-right: clamp(16px, 2vw, 36px); }
+.ftg-club { grid-column: 1 / span 2; }
+.ftg-nav { grid-column: 3 / span 2; }
+.ftg-reach { grid-column: 5 / span 2; padding-right: 0; }
+.ftg-k { margin: 0; font: 400 11px/1 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash); }
+.ftg-k:not(:first-child) { margin-top: clamp(6px, 1.2vh, 14px); }
+.ftg-say { margin: 0; max-width: 30ch; font: 400 clamp(19px, 1.5vw, 24px)/1.32 var(--f-text); letter-spacing: .01em; color: var(--fg); text-wrap: pretty; }
+.ftg-say span { color: var(--fg-2); }
+.ftg-book { margin-top: clamp(4px, 1vh, 12px); }
+.ftg-addr { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font: 400 clamp(16px, 1.15vw, 18px)/1.4 var(--f-text); color: var(--fg); }
+
+/* the tags: the brandbook's spaced capitals, small, in a hairline of steel; lit from below under the pointer and
+   where you are (the line of light on the foot: global.css, --needle-line) */
+.ftg-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ftg-chip {
+  position: relative; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; margin: 0; border: 0;
+  font: 400 11px/1 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; white-space: nowrap;
+  color: var(--fg-2); cursor: pointer; background: rgb(255 255 255 / .02); box-shadow: inset 0 0 0 1px rgb(167 174 179 / .24);
+  transition: color .35s var(--ease-on), box-shadow .35s var(--ease-on), background-color .35s var(--ease-on);
+}
+.ftg-mail { text-transform: none; letter-spacing: .06em; font-size: 13px; }
+.ftg-chip::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2); height: var(--needle-line-h); pointer-events: none;
+  background: var(--needle-line); opacity: 0; transform: scaleX(.04); transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+}
+.ftg-chip[aria-current] { color: var(--shirt); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .42); }
+.ftg-chip[aria-current]::after { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .ftg-chip:hover { color: var(--shirt); background-color: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .45); }
+  .ftg-chip:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
+}
+.ftg-chip:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
+
+/* the print */
+.ftg-print {
+  flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 28px;
+  padding: clamp(12px, 1.8vh, 20px) 0;
+}
+.ftg-adult { display: inline-flex; align-items: center; margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--fg-2); }
+.ftg-copy { margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--ash); }
+
+/* the name: as wide as the page, standing on its depth; it takes what is left of the screen and its depth runs off
+   the foot of it */
+.ftg-name { position: relative; flex: 1 1 auto; min-height: calc(min(100vw, var(--max)) * .075 + 24px); overflow: hidden; padding-top: clamp(16px, 3vh, 40px); }
+.ftg-mark { display: block; width: 100%; height: auto; overflow: visible; }
+.ftg-depth { fill: none; }
+.ftg-step {
+  stroke: #b9c0c4; stroke-width: 1px; stroke-opacity: var(--a); vector-effect: non-scaling-stroke;
+  transform: translateY(calc(var(--k) * var(--ftg-step, 2.2px) * var(--ftg-depth)));
+}
+.ftg-step use { vector-effect: non-scaling-stroke; }
+.ftg-step :is(path, polygon) { vector-effect: non-scaling-stroke; }
+.ftg-step-l { stroke: var(--light); stroke-opacity: calc(var(--a) * 1.35); }
+.ftg { --ftg-depth: 0; }
+.ftg.is-on { --ftg-depth: 1; transition: --ftg-depth 2.2s cubic-bezier(.16, 1, .3, 1) .15s; }
+html:not(.motion) .ftg { --ftg-depth: 1; }
+
+@media (max-width: 899px) {
+  .ftg { height: auto; min-height: calc(100svh - var(--hdr) - var(--dock)); padding-top: 8px; }
+  .ftg-grid { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding: 14px 0 14px; }
+  .ftg-cell { grid-column: 1 / -1; padding-right: 0; gap: 9px; }
+  /* (a phone keeps the club's words to the header's button: its own screen is too short for them) */
+  .ftg-club { display: none; }
+  .ftg-chip { height: 29px; padding: 0 10px; font-size: 10.5px; }
+  .ftg-chips { gap: 5px; }
+  /* (a phone reads the sections and the rest of the site as one set of tags) */
+  .ftg-nav > .ftg-k:not(:first-child) { display: none; }
+  .ftg-nav { gap: 7px; }
+  .ftg-k:not(:first-child) { margin-top: 4px; }
+  .ftg-print { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 0; }
+  .ftg-name { padding-top: 14px; min-height: calc(100vw * .075 + 48px); }
+  /* (a phone draws every other step of the depth: the same depth, half the lines to draw) */
+  .ftg-step:nth-child(even) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ftg.is-on { transition: none; } .ftg-chip, .ftg-chip::after { transition: none; } }

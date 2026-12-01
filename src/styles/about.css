@@ -9,10 +9,9 @@
      to reach us;
    - the casting call, as on the home page (CastingCall.astro, styles in casting.css);
    - then the footer's own closing invitation.
-   Every section keeps the site's air above and below (.sec, --sec-y). A drawing stands on a plate of black stock,
-   torn out as the photographs are (cut.css tears .ab-plate and leans it a little): lacquer, the deepest black, with
-   a mat of air round the drawing, so its lines stand on a ground of their own and not on the concrete's grain (the
-   light in it, amber or red, fades out before the plate's edge). No words on a drawing or a photograph.
+   Every section keeps the site's air above and below (.sec, --sec-y). A drawing is drawn on the wall itself (until
+   2026-12-01 it stood on a plate of black stock, torn out as the photographs are): its pale steel lines on the
+   concrete, its light fading out before its own edge. No words on a drawing or a photograph.
    The door in an arch (components/ClubDoor.astro) is on no page at the moment; its styles stay at the end.
    ===================================================================== */
 
@@ -20,10 +19,11 @@
    animation itself is global.css: html.motion .is-in) */
 html.motion [data-rise]:not(.is-in) { opacity: 0; }
 
-/* A drawing's plate: lacquer, torn (cut.css), with a mat of air round the drawing. The same plate holds every
-   drawing on the other pages that are mine (Visit's car, the 404's door, the page after "No"). The drawing inside
-   is as wide as the plate allows and keeps its own proportions (LineArt.astro). */
-.ab-plate { margin: 0; padding: clamp(22px, 3.8vw, 60px); background: var(--lacquer); }
+/* A drawing's place: no plate since 2026-12-01 (Luka: "remove black background here, it doesn't fit our branding"):
+   the lines are drawn on the wall itself. (Until then: lacquer, torn by cut.css, with a mat of air round it.) The
+   same for every drawing of this kind (Visit's car, the 404's door, the page after "No"). The drawing is as wide as
+   its place allows and keeps its own proportions (LineArt.astro). */
+.ab-plate { margin: 0; padding: 0; background: none; }
 .ab-art { width: 100%; }
 
 /* ---------- The club: the main room, and the rooms beside it ----------

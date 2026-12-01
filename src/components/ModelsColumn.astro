@@ -199,7 +199,13 @@ const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2
     nameEl.addEventListener('click', () => { place(); openStory(active, from); });
 
     /* ---------- the 3D, where it can be drawn ---------- */
-    const gl = (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; } })();
+    // (asked once per page and the test context let go at once: each part asking for one of its own and keeping it
+    // held a context the 3D then lacked, 2026-12-01)
+    const gl = (() => {
+      const w = window as unknown as { __hlGL?: boolean };
+      if (w.__hlGL !== undefined) return w.__hlGL;
+      try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return (w.__hlGL = !!g); } catch { return (w.__hlGL = false); }
+    })();
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
     let loading = false;
     function load() {

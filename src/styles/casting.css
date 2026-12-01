@@ -12,6 +12,9 @@
    ===================================================================== */
 
 .cc { position: relative; isolation: isolate; overflow: clip; margin-block: var(--sec-y); }
+/* (the mirror's bulbs are lamps in the photograph, not the brand's line of light: they burn the warm white of a
+   dressing room's bulbs, as they did before the one light became red) */
+.cc { --bulb: #ffc178; --bulb-core: #fff2dc; }
 /* (the room is a band of its own, edge to edge, so the air every section has above and below it, --sec-y, is
    kept outside it: the black between it and the sections around is the same as between any two sections. On a
    computer the room's foot sinks into black over its last fifth, and the first stretch of that already reads as
@@ -35,7 +38,7 @@
 /* the light the mirror throws into the room: the room's amber (graded with the room, as the bulbs are) */
 .cc-spill {
   position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0; transition: opacity 2s ease 1.1s;
-  background: radial-gradient(34% 50% at 76% 30%, color-mix(in srgb, var(--amber-core) 20%, transparent) 0%, transparent 72%);
+  background: radial-gradient(34% 50% at 76% 30%, color-mix(in srgb, var(--bulb) 22%, transparent) 0%, transparent 72%);
 }
 .cc.lit .cc-spill { opacity: 1; }
 /* each bulb's glow, over the bulb in the photo: a point of light, white-hot in its middle, the room's amber round
@@ -43,7 +46,7 @@
 .cc-bulb {
   position: absolute; left: var(--x); top: var(--y);
   width: calc(var(--s) * 2.4%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, .95) 0%, color-mix(in srgb, var(--amber-core) 60%, transparent) 32%, color-mix(in srgb, var(--amber) 18%, transparent) 64%, transparent 100%);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .95) 0%, color-mix(in srgb, var(--bulb-core) 62%, transparent) 30%, color-mix(in srgb, var(--bulb) 22%, transparent) 62%, transparent 100%);
   mix-blend-mode: screen; opacity: 0; pointer-events: none;
 }
 .cc.lit .cc-bulb { opacity: 1; }

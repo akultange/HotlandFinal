@@ -24,10 +24,10 @@
 .zone-name { grid-area: name; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg); transition: color .3s ease; }
 .zone-text { grid-area: text; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); max-width: 40ch; text-wrap: pretty; }
 .zone-go { grid-area: go; justify-self: end; align-self: center; white-space: nowrap; }
-/* the link answers for its whole row (its touch area is the row, on any pointer) */
-.zones .zone .zone-go { position: static; }
-.zones .zone .zone-go::before { content: ''; position: absolute; inset: 0; z-index: 1; }
-/* the needle along the row's rule, struck from its middle (global.css, --needle-line) */
+/* the whole row answers the pointer (Zones.astro forwards a click on the row to its link); the link keeps its own
+   box, so its light stays on it (2026-12-01: the row-wide link carried the button's light across the whole row) */
+@media (hover: hover) { .zone { cursor: pointer; } }
+/* the line of light along the row's rule, struck from its middle (global.css, --needle-line) */
 .zone::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h); pointer-events: none;
   background: var(--needle-line); opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
@@ -35,8 +35,10 @@
 @media (hover: hover) {
   .zone:hover::after { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
   .zone:hover .zone-name { color: #fff; }
-  .zone:hover .zone-go { background-size: 100% 1px, 100% 1px; }
-  .zone:hover .zone-go::after { translate: 5px 0; }
+  /* the row's link lit as if pointed at: the same black, the same line on its foot */
+  .zone:hover .zone-go { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); background-image: var(--arrow-shirt); background-position: calc(100% - 13px) 50%; }
+  .zone:hover .zone-go::before { opacity: 1; }
+  .zone:hover .zone-go::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
 }
 .zone:focus-within::after { opacity: 1; scale: 1 1; }
 @media (prefers-reduced-motion: reduce) { .zone::after { transition: none; } }

@@ -14,7 +14,7 @@
    Each piece lies at its own slight tilt, pinned up rather than ruled, and straightens under the pointer.
    Which pictures: the shared frame (.photo: Photo.astro and every part that uses it), the artists' portraits
    (.pt-frame, which keep their fall into the page at the foot) and the gallery's prints in the flat view
-   (.gxd-ph), the Афиша's posters (.poster-frame) and the plates drawings stand on (.ab-plate, .mem-plate). Not:
+   (.gxd-ph) and the Афиша's posters (.poster-frame); the drawings stand on no plate (2026-12-01). Not:
    the big pictures that fade into the page (page titles, the film band), the booking's table sets
    (they dissolve into their room), the gallery in 3D, the models' stage, a placeholder.
    The tears are drawn by tools/cut/tear.mjs: `node tools/cut/tear.mjs` prints the block of --tear-N below.
@@ -49,19 +49,19 @@ html.torn {
 
 /* the six tears take turns, each with its own tilt (by the place of the piece's box, or of the box it stands
    alone in) */
-html.torn :nth-child(6n+2) > :is(.photo, .pt-frame, .poster-frame, .ab-plate, .mem-plate),
+html.torn :nth-child(6n+2) > :is(.photo, .pt-frame, .poster-frame),
 html.torn :nth-child(6n+2) > :only-child > :is(.photo, .pt-frame, .poster-frame),
 html.torn .gxd-item:nth-child(6n+2) .gxd-ph { --tear: var(--tear-2); --tear-in: var(--tear-2-in); --cut-lean: .5deg; }
-html.torn :nth-child(6n+3) > :is(.photo, .pt-frame, .poster-frame, .ab-plate, .mem-plate),
+html.torn :nth-child(6n+3) > :is(.photo, .pt-frame, .poster-frame),
 html.torn :nth-child(6n+3) > :only-child > :is(.photo, .pt-frame, .poster-frame),
 html.torn .gxd-item:nth-child(6n+3) .gxd-ph { --tear: var(--tear-3); --tear-in: var(--tear-3-in); --cut-lean: -.3deg; }
-html.torn :nth-child(6n+4) > :is(.photo, .pt-frame, .poster-frame, .ab-plate, .mem-plate),
+html.torn :nth-child(6n+4) > :is(.photo, .pt-frame, .poster-frame),
 html.torn :nth-child(6n+4) > :only-child > :is(.photo, .pt-frame, .poster-frame),
 html.torn .gxd-item:nth-child(6n+4) .gxd-ph { --tear: var(--tear-4); --tear-in: var(--tear-4-in); --cut-lean: .9deg; }
-html.torn :nth-child(6n+5) > :is(.photo, .pt-frame, .poster-frame, .ab-plate, .mem-plate),
+html.torn :nth-child(6n+5) > :is(.photo, .pt-frame, .poster-frame),
 html.torn :nth-child(6n+5) > :only-child > :is(.photo, .pt-frame, .poster-frame),
 html.torn .gxd-item:nth-child(6n+5) .gxd-ph { --tear: var(--tear-5); --tear-in: var(--tear-5-in); --cut-lean: -1deg; }
-html.torn :nth-child(6n+6) > :is(.photo, .pt-frame, .poster-frame, .ab-plate, .mem-plate),
+html.torn :nth-child(6n+6) > :is(.photo, .pt-frame, .poster-frame),
 html.torn :nth-child(6n+6) > :only-child > :is(.photo, .pt-frame, .poster-frame),
 html.torn .gxd-item:nth-child(6n+6) .gxd-ph { --tear: var(--tear-6); --tear-in: var(--tear-6-in); --cut-lean: .4deg; }
 
@@ -73,10 +73,8 @@ html.torn .gxd:not(.is-3d) .gxd-ph {
   -webkit-mask: var(--tear) 0 0 / 100% 100% no-repeat;
   mask: var(--tear) 0 0 / 100% 100% no-repeat;
 }
-/* the posters and the plates the drawings stand on: black stock, torn, the same white fibre at the tear */
-html.torn .poster-frame,
-html.torn .ab-plate,
-html.torn .mem-plate {
+/* the posters: black stock, torn, the same white fibre at the tear (the drawings stand on no plate now) */
+html.torn .poster-frame {
   position: relative;
   -webkit-mask: var(--tear) 0 0 / 100% 100% no-repeat;
   mask: var(--tear) 0 0 / 100% 100% no-repeat;
@@ -102,9 +100,7 @@ html.torn :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) .photo:n
 html.torn .photo:not(.ph, .film-band *, .mdl-card *)::before,
 html.torn .pt-frame::before,
 html.torn .gxd:not(.is-3d) .gxd-ph::before,
-html.torn .poster-frame::before,
-html.torn .ab-plate::before,
-html.torn .mem-plate::before {
+html.torn .poster-frame::before {
   content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: var(--paper);
   -webkit-mask: var(--tear) 0 0 / 100% 100% no-repeat, var(--tear-in) 0 0 / 100% 100% no-repeat;
@@ -120,11 +116,11 @@ html.torn :is(.photo:not(.ph, .film-band *, .mdl-card *), .pt-frame, .gxd:not(.i
 }
 
 /* pinned up, not ruled: each piece lies at its own slight tilt, and straightens as the pointer comes to it */
-html.torn :is(.photo:not(.ph, .film-band *, .mdl-card *), .pt-frame, .gxd:not(.is-3d) .gxd-ph, .poster-frame, .ab-plate, .mem-plate) {
+html.torn :is(.photo:not(.ph, .film-band *, .mdl-card *), .pt-frame, .gxd:not(.is-3d) .gxd-ph, .poster-frame) {
   rotate: var(--cut-lean);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html.torn :is(.photo:not(.ph, .film-band *, .mdl-card *), .pt-frame, .gxd:not(.is-3d) .gxd-ph, .poster-frame, .ab-plate, .mem-plate) { transition: rotate .6s var(--ease-out); }
+  html.torn :is(.photo:not(.ph, .film-band *, .mdl-card *), .pt-frame, .gxd:not(.is-3d) .gxd-ph, .poster-frame) { transition: rotate .6s var(--ease-out); }
   html.torn :is(a, button, .fig):hover > :is(.photo, .pt-frame, .poster-frame),
 html.torn :is(a, button):hover > .gxd-ph,
 html.torn .gxd-item:hover .gxd-ph { rotate: 0deg; }

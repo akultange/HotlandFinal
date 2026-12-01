@@ -1,0 +1,143 @@
+---
+// The footer, «Сетка» (styles in styles/footers.css, .ftg): the take shown since 2026-12-01.
+// Luka, that night: "complete redesign of this footer. First of all, in the last spot of scroll everything in the
+// footer must be visible; atm it's cut", with Stripe's developer footer as the reference (a grid marked with
+// crosshairs, small labels after a slash, the links as small bordered tags, and the name huge at the foot, its
+// letters extruded in fine lines and running off the screen). In HOTLAND's own: the last screen is exactly one
+// screen under the header (and over a phone's dock), never more; the grid is the club's printed programme, its
+// rules marked with registration crosses; the labels and tags are the brandbook's spaced capitals; and the name is
+// the logo itself, the brandbook's steel, the needle alight at the L, standing on its own depth: the letters'
+// outlines repeated in steel hairlines, step after step, down off the foot of the screen, the L's in the needle's
+// red, as if its light ran down through it. As the footer comes into view the depth draws out (scripts below).
+//   the grid    the club (what it is, its night, the way to book), the sections and the rest of the site, and how
+//               to reach it and where it is
+//   the print   18+, the legal pages, the year and who made the site
+//   the name    the steel logo on its depth
+// (The other takes stay in the code, hidden: data/variants.ts, 'footer'.)
+import { type Lang, ui } from '../data/i18n';
+import { site } from '../data/site';
+import { show } from '../data/variants';
+import { footerLinks } from '../data/footer';
+import { logoSteel } from '../data/art-steel';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ru = lang === 'ru';
+const t = ui[lang];
+const f = t.footer;
+const L = footerLinks(lang);
+const p = (s: string) => `/${lang}/${s}/`;
+const here = Astro.url.pathname;
+const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' : undefined);
+const hours = `${site.hours[0].open} — ${site.hours[0].close}`;
+const shows = site.showTimes;
+
+// the name: the steel logo's own parts (data/art-steel.ts; its gradients and masks are in every page, Base.astro),
+// and its letters' outlines for the depth, the L's apart (the needle's)
+const W = logoSteel.box[2];
+const outlines = [...logoSteel.letters.matchAll(/<(path|polygon)\b[^>]*?(?:d|points)="([^"]+)"[^>]*?stroke="[^"]+"[^>]*\/>/g)].map((m) => {
+  const xs = (m[2].match(/-?\d*\.?\d+/g) ?? []).map(Number);
+  const isL = m[1] === 'polygon' && xs[0] > 250 && xs[0] < 290;
+  return { el: m[1] === 'path' ? `<path d="${m[2]}"/>` : `<polygon points="${m[2]}"/>`, isL };
+});
+const letters = outlines.filter((o) => !o.isL).map((o) => o.el).join('');
+const ell = outlines.filter((o) => o.isL).map((o) => o.el).join('');
+const STEPS = 56;                       // how many times the outline repeats down its depth
+const TOP = logoSteel.top - 3;          // the box: the letters, a breath above them, and the depth under them
+const DEPTH = 132;                      // (in the logo's units; the script stretches it to run off the screen)
+const H = logoSteel.foot - TOP + DEPTH;
+const ids = { o: `ftg-o-${lang}`, l: `ftg-l-${lang}` };
+---
+<div class="ftg" data-ftg>
+  <div class="ftg-rule" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
+  <div class="ftg-grid">
+    <div class="ftg-cell ftg-club">
+      <p class="ftg-k">/&nbsp;{ru ? 'Клуб' : 'The club'}</p>
+      <p class="ftg-say">{ru ? 'Мужской клуб в Москве.' : 'A gentlemen’s club in Moscow.'} <span>{ru ? 'Каждую ночь' : 'Every night'} {hours},</span> <span>{ru ? `шоу-программа в ${shows[0]} и ${shows[1]}.` : `the show at ${shows[0]} and ${shows[1]}.`}</span></p>
+      <a class="btn btn-crimson ftg-book" href={p('booking')}>{t.bookTable}</a>
+    </div>
+    <nav class="ftg-cell ftg-nav" aria-label={ru ? 'Разделы' : 'Sections'}>
+      <p class="ftg-k">/&nbsp;{ru ? 'Разделы' : 'Sections'}</p>
+      <ul class="ftg-chips" role="list">
+        {L.sections.map((l) => <li><a class="ftg-chip" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
+      </ul>
+      <p class="ftg-k">/&nbsp;{ru ? 'Ещё' : 'More'}</p>
+      <ul class="ftg-chips" role="list">
+        {L.more.map((l) => <li><a class="ftg-chip" href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="ftg-cell ftg-reach">
+      <p class="ftg-k">/&nbsp;{ru ? 'Связаться' : 'Reach us'}</p>
+      <ul class="ftg-chips" role="list">
+        {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-chip" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button></li>}
+        {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-chip" type="button" data-contact="question">{ru ? 'Задать вопрос' : 'Ask a question'}</button></li>}
+        {show('contact', 'gio') && <li data-v="contact:gio"><a class="ftg-chip" href={site.phoneHref}>{site.phone}</a></li>}
+        <li><a class="ftg-chip" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a class="ftg-chip" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>
+        <li><a class="ftg-chip ftg-mail" href={`mailto:${site.email}`}>{site.email}</a></li>
+      </ul>
+      <p class="ftg-k">/&nbsp;{ru ? 'Адрес' : 'Address'}</p>
+      <p class="ftg-addr">{site.address[lang]} <a class="ftg-chip" href={site.mapUrl} target="_blank" rel="noopener">{ru ? 'Маршрут' : 'Directions'}</a></p>
+    </div>
+  </div>
+  <div class="ftg-rule" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
+  <div class="ftg-print">
+    <p class="ftg-adult"><span class="b18">18+</span>{f.adults}</p>
+    <ul class="ftg-chips ftg-legal" role="list">
+      {L.legal.map((l) => <li><a class="ftg-chip" href={l.href}>{l.label}</a></li>)}
+    </ul>
+    <p class="ftg-copy">© {new Date().getFullYear()} {site.name} · {f.credit}</p>
+  </div>
+  <div class="ftg-rule" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
+  <div class="ftg-name">
+    <svg class="ftg-mark" viewBox={`0 ${TOP} ${W} ${H}`} role="img" aria-label="HOTLAND" focusable="false" style={`--steps:${STEPS}`}>
+      <defs>
+        <g id={ids.o} set:html={letters} />
+        <g id={ids.l} set:html={ell} />
+      </defs>
+      <g class="ftg-depth" aria-hidden="true">
+        {Array.from({ length: STEPS }, (_, i) => STEPS - i).map((k) => (
+          <g class="ftg-step" style={`--k:${k};--a:${(0.6 * Math.pow(1 - k / (STEPS + 1), 1.6) + 0.03).toFixed(3)}`}>
+            <use href={`#${ids.o}`} />
+            <use class="ftg-step-l" href={`#${ids.l}`} />
+          </g>
+        ))}
+      </g>
+      <g class="ftg-face">
+        <g class="logo-sign" mask="url(#hx-tight)">
+          <g class="logo-aura" set:html={logoSteel.aura} />
+          <g class="logo-blade" set:html={logoSteel.sign} />
+          <g class="logo-core" set:html={logoSteel.core} />
+        </g>
+        <g class="logo-letters" set:html={logoSteel.letters} />
+        <g class="logo-heat" set:html={logoSteel.reflect} />
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+  // The name's depth: long enough to run off the foot of the screen whatever its height (each step measured from
+  // the room the name has under its letters), and drawn out as the footer comes into view (once; with less motion
+  // asked for it is simply there).
+  document.querySelectorAll<HTMLElement>('[data-ftg]').forEach((ft) => {
+    const band = ft.querySelector<HTMLElement>('.ftg-name');
+    const mark = ft.querySelector<SVGSVGElement>('.ftg-mark');
+    const steps = Number(mark?.style.getPropertyValue('--steps')) || 56;
+    const fit = () => {
+      if (!band || !mark) return;
+      const unit = mark.clientWidth / mark.viewBox.baseVal.width;          // a unit of the logo, in px
+      if (!unit) return;
+      const face = 37 * unit + parseFloat(getComputedStyle(band).paddingTop);
+      const room = Math.max(band.clientHeight - face, 40 * unit);
+      ft.style.setProperty('--ftg-step', `${((room * 1.12) / steps / unit).toFixed(3)}px`);
+    };
+    fit();
+    if ('ResizeObserver' in window && band) new ResizeObserver(fit).observe(band);
+    const on = () => ft.classList.add('is-on');
+    if (!document.documentElement.classList.contains('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return on();
+    const name = ft.querySelector('.ftg-name');
+    if (!name) return on();
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { on(); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(name);
+  });
+</script>

@@ -342,7 +342,7 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
    toward a doorway; and as the rooms take the screen the whole wall goes down to that black (--down), the house
    lights dimmed for the show, coming up as they leave. The black is the rooms' own (the 3D rooms' ground), so a
    room's edge is black on black. Each room, in its own stylesheet, paints no ground of its own under html.house-on.
-   (The club's velvet is no room: its band keeps its own straight edges, vip.css.) */
+   (The club's velvet on the home page is a room too, since 2026-12-01: its cloth comes up out of the dark, vip.css.) */
 :root { --room-black: #0e0d0d; }
 .house { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
 .house::before { content: ''; position: absolute; inset: 0; background: var(--room-black); opacity: var(--down, 0); }
@@ -400,8 +400,12 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   /* the needle laid along a rule (a row's hover, a chosen row, a list's current name: 2026-12-01, every line of light
      lit as the buttons and the header are): the logo's light on its side, white-hot at its middle and red toward its
      ends, its glow round it; struck from its middle outwards, never drawn from the left */
-  --needle-line: radial-gradient(50% 50% at 50% 50%, #fff 0, var(--lit-core) 16%, color-mix(in srgb, var(--lit) 72%, transparent) 36%, color-mix(in srgb, var(--lit) 22%, transparent) 64%, transparent 100%);
-  --needle-line-h: 9px;
+  /* (2026-12-01, Luka on the rooms' rows: "tf is this hover effect?". It was a 9 px blade, white for a quarter of its
+     length: a sabre. Now a hairline: red, a short white-hot middle, its glow held within a pixel or two, tapering
+     to nothing at its ends) */
+  --needle-line: radial-gradient(50% 50% at 50% 50%, #fff 0, var(--lit-core) 5%, color-mix(in srgb, var(--lit) 88%, transparent) 20%, color-mix(in srgb, var(--lit) 34%, transparent) 52%, transparent 100%);
+  --needle-line-warm: radial-gradient(50% 50% at 50% 50%, #fff 0, #fff3e6 8%, rgb(255 226 206 / .85) 24%, rgb(255 190 170 / .3) 56%, transparent 100%);
+  --needle-line-h: 5px;
   --ease-on: cubic-bezier(.22, .61, .36, 1);
   --ease-grow: cubic-bezier(.16, 1, .3, 1);
 }
@@ -430,35 +434,30 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 1px rgb(255 140 140 / .16);
 }
 /* the light on the face: a layer of its own over the block's ground and under its words, which only fades (a
-   gradient can't be faded from one to another, a layer can). The dark one: the needle's red, rising from its foot. */
+   gradient can't be faded from one to another, a layer can), and stays inside the block. The dark one: a low red
+   rising from its foot. */
 .btn::before, .lnk::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(72% 125% at 50% 100%, color-mix(in srgb, var(--needle-red) 32%, transparent), color-mix(in srgb, var(--needle-red) 9%, transparent) 55%, transparent 82%);
+  background: radial-gradient(62% 105% at 50% 100%, color-mix(in srgb, var(--needle-red) 24%, transparent), color-mix(in srgb, var(--needle-red) 6%, transparent) 58%, transparent 86%);
   opacity: 0; transition: opacity .45s var(--on);
 }
-/* the main one: its enamel deepens to velvet's bordeaux, and the needle's white light lies warm on it */
+/* the main one: its enamel deepens to velvet's bordeaux, and a warm white lies low on it */
 :is(.btn-crimson, .btn-cuff, .hdr-book)::before {
   background:
-    radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .3), rgb(255 150 140 / .1) 50%, transparent 80%),
+    radial-gradient(70% 118% at 50% 100%, rgb(255 236 214 / .2), rgb(255 150 140 / .06) 55%, transparent 82%),
     linear-gradient(180deg, #960c14, #680810 52%, #4c0309);
 }
-/* the needle: the logo's L lying along the block's foot (2026-12-01, the client: "from below"), its line on the
-   foot (54% down the turned artwork), its spur at the middle pointing up into the block, a fifth wider than the block;
-   at rest drawn in to its spur, out of sight */
+/* the line of light on its foot: the same hairline every lit rule on the site has (--needle-line), struck from the
+   middle out to the block's two corners and never past them. (2026-12-01, Luka: "tf is this hover effect?". Until
+   then the logo's L lay along the foot a fifth wider than the block, and on a row whose link answers for the whole
+   row it spread across the row; it is gone, here and in the rows.) The main one's line is its warm white. */
 .btn::after, .lnk::after {
-  content: ''; position: absolute; z-index: 2; left: 50%; bottom: 0; width: 120%; aspect-ratio: 596.58 / 127.8;
-  translate: -50% 46%; pointer-events: none;
-  background: var(--needle-h) 0 0 / 100% 100% no-repeat;
-  filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
-  opacity: 0; transform: scaleX(.04); transform-origin: 50.6% 54%;
+  content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2); height: var(--needle-line-h); pointer-events: none;
+  background: var(--needle-line);
+  opacity: 0; transform: scaleX(.04);
   transition: opacity .35s var(--on), transform .5s var(--on);
 }
-/* the main one's needle: the same blade in the logo's white-hot core, a warm white round it */
-:is(.btn-crimson, .btn-cuff, .hdr-book)::after {
-  /* (its colours turned to light by their own brightness: the hot middle of the blade white, its dim red aura a faint
-     warm haze, not a white one) */
-  filter: grayscale(1) sepia(.18) brightness(2.5) drop-shadow(0 0 1.5px rgb(255 241 213 / .9)) drop-shadow(0 0 6px rgb(255 190 170 / .32));
-}
+:is(.btn-crimson, .btn-cuff, .hdr-book)::after { background: var(--needle-line-warm); }
 /* lit (the pointer, the keyboard's focus, a tap while pressed): the dark one black, its hairline faint, the words
    white; the main one deepened; the light on the face; the needle grown to its length */
 :is(.btn, .lnk):is(:focus-visible, :active) { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
@@ -530,8 +529,8 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
 
 /* ---------- One language (HotlandFinal; Gio's note, 2026-11-30: "nine styles mixed: make them click") ----------
    Everything the site shows is an object on the concrete wall, lit from above. A picture (a photograph, a poster, an
-   object, a film) is cut clean, a hairline of steel round it, its shadow on the wall. A drawing is an engraving on a
-   plate of blackened steel: the same hairline, the same shadow. Velvet lies only under what is precious (the club's
+   object, a film) is cut clean, a hairline of steel round it, its shadow on the wall. A drawing is drawn on the wall
+   itself, in pale steel, with no plate (2026-12-01). Velvet lies only under what is precious (the club's
    cards, its business card, the cloakroom tag). One gesture opens them all, the brandbook's rupture (Motion: the
    picture opens from a line of light down its middle). */
 :root {
@@ -545,8 +544,9 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
 /* (a tile one presses, a way to reach the club: the wall's concrete a shade deeper in the same hairline) */
 .ab-way { background: rgb(0 0 0 / .26) !important; box-shadow: inset 0 0 0 1px rgb(167 174 179 / .14) !important; }
 @media (hover: hover) { .ab-way:hover { box-shadow: inset 0 0 0 1px rgb(167 174 179 / .34) !important; } }
-:is(.ab-plate, .cta-art) { position: relative; outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
-.ab-plate { background: var(--plate-steel); }
+/* a drawing is drawn on the wall itself, in pale steel lines, its light its own: no plate, no frame (2026-12-01, Luka
+   on the About page's drawings: "remove black background here, it doesn't fit our branding") */
+:is(.ab-plate, .cta-art) { position: relative; background: none; }
 
 /* ---------- Frames: hard edges, big ---------- */
 .arch, .photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; }
@@ -1223,7 +1223,7 @@ html.motion .sign.lit .sign-light {
 
 /* Text, rows and cards rise into view. This list is the only one: scripts/motion.ts gets it from here
    (astro.config.mjs), so keep it on one line, in this form. */
-html.motion :where(.ptitle-sub, .lead, .body, .lnk, .btns, .t-m, .t-s, .note, .promise-q, .steps-inline, .extras, .filter, .prose > *, .mcard-head, .mcard-foot, .ptitle-act, .has-ic h2, .poster, .hd-ic, .set, .mem, .dl > div, .rows > .row, .ngrid > div, .tile, .artists > *, .lookbook > *, .offer, .occ-list > li, .fact, .ft-cols > div, .ft-bottom, .faq details, .week tbody tr, .field, .consent, .choice, .invite, .msec-head, .zz-txt, .cc-roles):not(.is-in, .hero *, .gate *, .mnav *, dialog *, .zn *) { opacity: 0; }
+html.motion :where(.ptitle-sub, .lead, .body, .lnk, .btns, .t-m, .t-s, .note, .promise-q, .steps-inline, .extras, .filter, .prose > *, .mcard-head, .mcard-foot, .ptitle-act, .has-ic h2, .poster, .hd-ic, .set, .mem, .dl > div, .rows > .row, .ngrid > div, .tile, .artists > *, .lookbook > *, .offer, .occ-list > li, .fact, .ft-cols > div, .ft-bottom, .faq details, .week tbody tr, .field, .consent, .choice, .invite, .msec-head, .zz-txt, .cc-roles):not(.is-in, .hero *, .gate *, .mnav *, dialog *, .zn *, .pty-words *) { opacity: 0; }
 html.motion .is-in { animation: rv-up 1.1s var(--ease-out) var(--d, 0s) backwards; }
 /* (arriving from the other language, what is on screen is simply there: scripts/motion.ts marks it .is-now) */
 html.motion .is-now, html.motion .is-now > img, html.motion .is-now .ic3d, html.motion .is-now .dots, html.motion .is-now .mem-card::before { animation: none !important; }
@@ -1234,28 +1234,28 @@ html.motion .has-ic h2.is-in .ic3d { animation: rv-pop 1.1s var(--ease-back) cal
 html.motion .hd-ic.is-in { animation: rv-pop 1.2s var(--ease-back) calc(var(--d, 0s) + .2s) backwards; }
 html.motion .mrow.is-in .dots { transform-origin: 0 50%; animation: rv-draw 1.2s var(--ease-out) calc(var(--d, 0s) + .2s) backwards; }
 
-/* The one gesture (HotlandFinal: the brandbook's rupture, as the first screen's wall opens). Every picture and every
-   drawing's plate waits shut on a line down its middle; as it comes into view the line is struck (a hair of the
-   needle's light), splits in two, and the two lines ride the opening edges out to the frame's sides, where they go
-   out; the picture settles from a slight zoom. Each as it comes (no waiting its turn after the words beside it),
-   pictures side by side a beat apart. The two lines are an element of their own (.rv-seam, scripts/motion.ts adds
-   it as the picture opens and takes it away after). The list is scripts/motion.ts's FRAMES. */
-html.motion :where(.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .ab-plate, .cta-art):not(.is-in, .reel *, .hero *, .gate *, .mnav *, dialog *) { clip-path: inset(0 50% 0 50%); }
-html.motion :where(.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .ab-plate, .cta-art).is-in { animation: rv-rupture 1.15s var(--ease-heavy) calc(var(--d, 0s) * .6) backwards; }
+/* The one gesture: the light comes on (2026-12-01, Luka on the rupture that stood here: "that two red lines reveal
+   is bad af… swap it, everywhere"). Every picture hangs on the wall in the dark until it comes into view; then its
+   lamp above is switched on: the dark slides down off it from its top edge, softly, as the pool of a spotlight
+   spreads down a wall, and the picture settles from a slight lean in. No line, no red: the light is white and
+   comes from above, as it does on every object on the wall (and as the house lights do between two rooms, and
+   between the parties' scenes). Each as it comes, pictures side by side a beat apart. The dark is an element of its
+   own (.rv-shade, scripts/motion.ts adds it as the picture arrives and takes it away after); the list is
+   scripts/motion.ts's FRAMES. A drawing has its own entrance, the pen (lineart.css), and is not on the list. */
+html.motion :where(.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .pty-stage):not(.is-in, .reel *, .hero *, .gate *, .mnav *, dialog *) { opacity: 0; }
+html.motion :where(.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .pty-stage).is-in { animation: rv-fade .45s var(--ease-out) calc(var(--d, 0s) * .6) backwards; }
 html.motion :where(.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph).is-in > img,
 html.motion .poster-frame.is-in .poster-shot > img,
-html.motion .reel-item.is-in .pt-frame > img { animation: rv-zoom 1.6s var(--ease-out) calc(var(--d, 0s) * .6) backwards; }
-@keyframes rv-rupture { from { clip-path: inset(0 calc(50% - 1px) 0 calc(50% - 1px)); } to { clip-path: inset(0 0 0 0); } }
-.rv-seam { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
-.rv-seam::before, .rv-seam::after {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px;
-  background: var(--light-core); box-shadow: var(--seam-glow);
-  animation: rv-seam-l 1.15s var(--ease-heavy) var(--rd, 0s) both, rv-seam-out 1.15s linear var(--rd, 0s) both;
+html.motion .reel-item.is-in .pt-frame > img { animation: rv-settle 1.9s var(--ease-out) calc(var(--d, 0s) * .6) backwards; }
+@keyframes rv-settle { from { scale: 1.07; } }
+.rv-shade { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
+.rv-shade::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 250%;
+  background: linear-gradient(180deg, transparent 0 38%, rgb(7 7 7 / .55) 47%, rgb(7 7 7 / .93) 56%, #070707 62%);
+  translate: 0 -60%;
+  animation: rv-light 1.45s cubic-bezier(.45, 0, .15, 1) var(--rd, 0s) both;
 }
-.rv-seam::after { animation-name: rv-seam-r, rv-seam-out; }
-@keyframes rv-seam-l { from { left: 50%; } to { left: 0%; } }
-@keyframes rv-seam-r { from { left: 50%; } to { left: 100%; } }
-@keyframes rv-seam-out { 0%, 62% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rv-light { to { translate: 0 0; } }
 /* the footer masthead opens left to right */
 html.motion .ft .mast:not(.is-in) { clip-path: inset(0 100% 0 0); }
 html.motion .ft .mast.is-in { animation: rv-open 1.8s var(--ease-io) backwards; }
@@ -1402,24 +1402,16 @@ html.vt .mbar { -webkit-backdrop-filter: none; backdrop-filter: none; background
    the new one is there a third of a second later) */
 ::view-transition-old(root) { animation: fade-out .18s ease-in both; }
 ::view-transition-new(root) { animation: rv-fade .34s var(--ease-out) both; }
-/* The door's seam («Между», 2026-11-21). The old page goes dark in a blink; in the middle of the dark a seam of light
-   comes up and the new page opens from it, a slit widening to the screen's edges as the door opens (600 ms, slow,
-   fast, slow, as a heavy door moves). The slit's edges carry the light, red, amber after 04:00 (--lit): the shadow the
-   pair of pictures casts, so it shows only on the dark outside the new page. It comes up once the old page has gone
-   (over the old page it would tint it) and fades as the slit reaches the edges. The header's parts and the phone's
-   dock are pictured on their own (nav.css, above) and hold still over it. Switching language keeps its soft
+/* The change of page (2026-12-01; it was the door's seam, a slit opening from a red-edged line of light, and went
+   with the rupture): the house lights. The old page goes dark in a blink, and the new one comes up out of the dark
+   as a room does when its lights are brought up, a third of a second later fully lit. The header's parts and the
+   phone's dock are pictured on their own (nav.css, above) and hold still over it. Switching language keeps its soft
    cross-fade (below) and the gallery's lens its own opening (tune.css). (Only with motion allowed: for anyone else
    there is no change to animate, Base.astro.) */
 @keyframes vt-dark { to { opacity: 0; } }
-@keyframes vt-seam { from { clip-path: inset(0 calc(50% - 1px)); } to { clip-path: inset(0 0); } }
-@keyframes vt-seam-light {
-  0%, 15% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
-  28%, 80% { filter: drop-shadow(0 0 1px var(--lit-core)) drop-shadow(0 0 9px var(--lit)); }
-  100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
-}
-html:not(:active-view-transition-type(lang, lens))::view-transition-old(root) { mix-blend-mode: normal; animation: vt-dark .1s ease-in both; }
-html:not(:active-view-transition-type(lang, lens))::view-transition-new(root) { mix-blend-mode: normal; animation: vt-seam .6s cubic-bezier(.65, 0, .35, 1) both; }
-html:not(:active-view-transition-type(lang, lens))::view-transition-image-pair(root) { animation: vt-seam-light .6s linear both; }
+@keyframes vt-up { from { opacity: 0; filter: brightness(.35); } 55% { opacity: 1; } }
+html:not(:active-view-transition-type(lang, lens))::view-transition-old(root) { mix-blend-mode: normal; animation: vt-dark .14s ease-in both; }
+html:not(:active-view-transition-type(lang, lens))::view-transition-new(root) { mix-blend-mode: normal; animation: vt-up .62s cubic-bezier(.22, .61, .36, 1) .06s both; }
 /* switching language (Base.astro): the page stays where it was and only its words change, a soft cross-fade with no
    dip through black */
 html:active-view-transition-type(lang)::view-transition-old(root) { animation: fade-out .3s ease both; }

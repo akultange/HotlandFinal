@@ -24,6 +24,20 @@
   --muted: #b9a3a5; --fg-2: #d7cccd; --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
   background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
 }
+/* The home page's band is a room in the house lights (data-room, scripts/house.ts; 2026-12-01, Luka: "membership
+   must have the same transition" as the artists' room going into the show, "atm it's too cut off"). The wall goes
+   down to the rooms' black as it comes, and the velvet comes up out of that black over its first stretch and goes
+   back into it over its last, so its red is never cut against the concrete. The cloth is painted on a layer of its
+   own under the cards, so only the cloth fades, never a card or a word. Without the script the band keeps its
+   straight edges. */
+html.house-on .sec[data-room]:has(> .wrap > .vfield) { position: relative; isolation: isolate; background: none; }
+html.house-on .sec[data-room]:has(> .wrap > .vfield)::before {
+  --vf-fade: clamp(140px, 24vh, 260px);
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
+  -webkit-mask: linear-gradient(180deg, transparent, rgb(0 0 0 / .3) calc(var(--vf-fade) * .35), rgb(0 0 0 / .75) calc(var(--vf-fade) * .7), #000 var(--vf-fade), #000 calc(100% - var(--vf-fade)), rgb(0 0 0 / .75) calc(100% - var(--vf-fade) * .7), rgb(0 0 0 / .3) calc(100% - var(--vf-fade) * .35), transparent);
+          mask: linear-gradient(180deg, transparent, rgb(0 0 0 / .3) calc(var(--vf-fade) * .35), rgb(0 0 0 / .75) calc(var(--vf-fade) * .7), #000 var(--vf-fade), #000 calc(100% - var(--vf-fade)), rgb(0 0 0 / .75) calc(100% - var(--vf-fade) * .7), rgb(0 0 0 / .3) calc(100% - var(--vf-fade) * .35), transparent);
+}
 .vfield {
   --vf-x: 0px;
   --muted: #b9a3a5; --fg-2: #d7cccd; --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
@@ -230,6 +244,6 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 }
 
 /* ---------- Its edges ----------
-   The band of velvet starts and ends in a straight line against the concrete: no fade into the dark, no dark round it
-   (2026-12-01, the client: "I don't like gradient separation between sections, card section"; for a day it was a room
-   of cloth in the house lights, its red coming out of a fall of black). The house lights keep to the dark rooms. */
+   The membership page's band starts and ends in a straight line (the client, 2026-12-01: "I don't like gradient
+   separation between sections, card section"). The home page's band is a room in the house lights since the same
+   night (Luka: "membership must have the same transition"): its velvet comes out of the dark (above). */

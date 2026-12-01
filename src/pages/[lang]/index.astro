@@ -18,7 +18,6 @@ import CastingCall from '../../components/CastingCall.astro';
 import HouseObjects from '../../components/HouseObjects.astro';
 import GalleryPeek from '../../components/GalleryPeek.astro';
 import LineArt from '../../components/LineArt.astro';
-import WallWords from '../../components/WallWords.astro';
 import WallMark from '../../components/WallMark.astro';
 import { type Lang, tr, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
@@ -33,8 +32,6 @@ const p = (s: string) => `/${lang}/${s}/`;
 // (the facts the copy quotes come from site.ts: the hours and the two shows)
 const hours = [site.hours[0].open, site.hours[0].close];
 const shows = site.showTimes;
-// the club's own line, thrown on the wall between sections (WallWords.astro)
-const line = ru ? 'Только между нами' : site.tagline;
 
 const schema = {
   '@context': 'https://schema.org',
@@ -85,11 +82,8 @@ const schema = {
 
   <!-- The page's first screens, in the client's order: the hero, the posters, the gallery, the artists; the rest after -->
 
-  <!-- ON THE WALL between sections (styles/wall.css, Fillers; 2026-12-01, Gio: "too static, needs fillers, on-scroll
-       animations"): the club's line in light, sliding as the page scrolls, and the lily with its steel drawing out.
-       They take no room; never two of a kind in a row. Here, above the gallery's room, the line (lifted: the open
-       wall is only above the meeting line, the room's dark begins on it) -->
-  <WallWords text={line} lift="calc(var(--sec-y) * -.42)" />
+  <!-- (ON THE WALL between sections, styles/wall.css, Fillers: the lily with its steel drawing out. The club's line
+       thrown on the wall, «Только между нами», came off on 2026-12-01: Luka, "it's extra") -->
 
   <!-- THE GALLERY in brief: a strip of its pictures, and the way in (GalleryPeek; its end leads back to the artists) -->
   <GalleryPeek lang={lang} />
@@ -116,7 +110,9 @@ const schema = {
   <WallMark lift="calc(var(--sec-y) * -.5)" />
 
   <!-- MEMBERSHIP: the club's three cards -->
-  <section class="sec" id="vip">
+  <!-- (a room in the house lights since 2026-12-01, Luka: "membership must have the same transition" as the artists'
+       room into the show: the velvet comes up out of the dark and goes back into it, vip.css) -->
+  <section class="sec" id="vip" data-room>
     <div class="wrap">
       <MemberCards lang={lang}>
         <div slot="head" class="bighead bh-line">
@@ -129,8 +125,6 @@ const schema = {
       </MemberCards>
     </div>
   </section>
-
-  <WallWords text={line} to="right" lift="calc(var(--sec-y) * .5)" />
 
   <!-- THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseObjects.astro) -->
   <HouseObjects lang={lang} />

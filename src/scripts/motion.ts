@@ -32,22 +32,24 @@ const arriving = root.classList.contains('lang-in');
 /** Things that rise into view: the list in global.css (Motion), handed over by astro.config.mjs. */
 declare const __RISE__: string;
 const RISE = __RISE__;
-/** Pictures and drawings' plates that open as the rupture does (global.css, Motion: the one gesture). */
-const FRAMES = '.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .ab-plate, .cta-art';
-/** The rupture's two lines of light, riding the opening edges out (global.css, .rv-seam): added as the picture opens
- *  and taken away once it is open. */
-function seam(el: HTMLElement, delay: number) {
+/** Pictures whose light comes on as they arrive (global.css, Motion: the one gesture). The drawings draw themselves
+ *  (lineart.css) and are not here. */
+const FRAMES = '.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .pty-stage';
+/** The dark that slides down off a picture as its lamp comes on (global.css, .rv-shade): added as the picture
+ *  arrives and taken away once it is lit. */
+function shade(el: HTMLElement, delay: number) {
   if (getComputedStyle(el).position === 'static') return;
   const i = document.createElement('i');
-  i.className = 'rv-seam';
+  i.className = 'rv-shade';
   i.setAttribute('aria-hidden', 'true');
   i.style.setProperty('--rd', `${delay.toFixed(2)}s`);
   el.appendChild(i);
-  setTimeout(() => i.remove(), (delay + 1.3) * 1000);
+  setTimeout(() => i.remove(), (delay + 1.6) * 1000);
 }
 /** Parts with an entrance of their own, or none: the windows (dialogs) bring their steps in themselves, and the
- *  club's zones open under the reader's hand. (The same list ends the two :not(…) in global.css, Motion.) */
-const OWN = '.hero, .gate, .mnav, dialog, .zn';
+ *  club's zones open under the reader's hand, and a party's words open with their scene. (The same list ends the two
+ *  :not(…) in global.css, Motion.) */
+const OWN = '.hero, .gate, .mnav, dialog, .zn, .pty-words';
 
 /** Run one part; if it fails, show the page as it is rather than leave anything hidden. */
 function safely(part: () => void) {
@@ -114,7 +116,7 @@ function reveals(): () => void {
         const d = base + Math.min(i, 8) * 0.08;
         el.style.setProperty('--d', `${d}s`);
         el.classList.add('is-in');
-        if (el.matches(FRAMES)) seam(el, d * 0.6);
+        if (el.matches(FRAMES)) shade(el, d * 0.6);
         if (el.classList.contains('fact') && !el.closest('.facts-sm')) countUp(el, d); // an event's times and prices stay still
       });
   };
