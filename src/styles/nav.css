@@ -368,42 +368,67 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
    own strip at the foot, its top edge catching the light; a tap strikes the needle along that edge, its spur up into
    the page. Nothing floats: the page scrolls between the header's black and the red, and the browser's bar below
    carries the red on. It steps out of the way while you type in a form, and while the page's own red «Забронировать»
-   is on screen (Luka: "two book buttons on one screen"). At its left (2026-12-01, Luka: "call and book buttons?",
-   chosen from three) the call: first a square of the header's black, which on the phone sat in the red like a hole
-   (Safari carries the bar's red on below it, round the square's foot; Luka: "still feels off, be creative"). Now the
-   bar is one piece of enamel: the phone drawn in white at its left, and between the phone and the booking the logo's
-   own L standing as a seam of white light, its spur pointing to «Забронировать»; a tap on the phone lights it. */
+   is on screen (Luka: "two book buttons on one screen"). At its left the call, the phone drawn in white, and between
+   the call and the booking the logo's own L standing as a seam of light, its spur pointing to «Забронировать» (the
+   call was first a square of the header's black, which sat in the red like a hole: "still feels off, be creative").
+   Later the same morning, Luka: "this red footer screams too much: either like the header, or the grey concrete".
+   So the bar is the header's twin at the foot: the same black, its hairline along its top as the header's runs along
+   its foot, «Забронировать» in the header's white capitals, and the one red the logo's L, glowing between the call
+   and the booking as it glows in the header's name; a tap breathes the needle's red down from the top edge and
+   strikes the needle along it. Safari carries the black on below it. The concrete (?dock=stone) and the red enamel
+   (?dock=red) stay a word away while he chooses (Base.astro keeps the choice). */
 .mbar {
   position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
   display: flex; padding-bottom: env(safe-area-inset-bottom);
-  /* (the enamel is the bar's, under both its parts, down into the phone's own strip: global.css's main button) */
-  background: linear-gradient(180deg, var(--crimson-hi) 0, var(--crimson) 27px, #850a11 56px, #850a11) var(--crimson);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
+  /* (the header's black, quite solid: the page's words passing under it never show through, as they did faintly at
+     the header's .985) */
+  background: #050506;
+  box-shadow: inset 0 1px 0 var(--nav-rule);
   transition: translate .5s var(--ease-out), opacity .3s ease;
 }
 .mbar a.mbar-book {
   flex: 1; height: 56px; padding: 0 20px;
   justify-content: center; font-size: 12px; letter-spacing: .22em;
-  background: none; box-shadow: none;
+  color: var(--shirt); background: none; box-shadow: none;
 }
-/* (its needle along the top edge, where it can be seen: the foot is the phone's own strip) */
-.mbar a.mbar-book::after { bottom: auto; top: 0; translate: -50% -54%; }
+.mbar a.mbar-book:is(:active, :focus-visible) { background-color: transparent; box-shadow: none; }
+/* (pressed: the needle's red breathing down from the top edge, and the needle struck along it, its spur up into the
+   page: the foot is the phone's own strip) */
+.mbar a.mbar-book::before { background: radial-gradient(70% 150% at 50% 0%, rgb(241 7 23 / .26), rgb(241 7 23 / .07) 55%, transparent 82%); }
+.mbar a.mbar-book::after {
+  bottom: auto; top: 0; translate: -50% -54%;
+  filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
+}
 .mbar-call {
   position: relative; flex: none; display: grid; place-items: center; width: 62px; height: 56px; padding: 0;
   border: 0; background: none; color: var(--shirt); -webkit-tap-highlight-color: transparent;
 }
 .mbar-call .fic { width: 22px; height: 22px; stroke-width: 1.35; transition: scale .3s var(--ease-out); }
-/* the seam: the logo's L upright between the phone and the booking, its spur pointing to «Забронировать», in the white
-   heat of the main button's needle (global.css); at rest a quiet light, flaring as the phone is pressed */
+/* the seam: the logo's L upright between the phone and the booking, its spur pointing to «Забронировать», in its own
+   red as the header's name carries it; quieter at rest, flaring as the phone is pressed */
 .mbar-call::after {
   content: ''; position: absolute; top: 50%; right: -6px; width: 12px; height: 56px; translate: 0 -50%;
   background: var(--needle) 50% 50% / 100% 100% no-repeat; pointer-events: none;
-  filter: grayscale(1) sepia(.18) brightness(2.8) drop-shadow(0 0 1.5px rgb(255 241 213 / .95)) drop-shadow(0 0 6px rgb(255 190 170 / .4));
+  filter: brightness(1.25) drop-shadow(0 0 2px rgb(255 40 48 / .8)) drop-shadow(0 0 7px rgb(241 7 23 / .45));
   opacity: .9; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
 }
 .mbar-call:active .fic { scale: .9; }
-.mbar-call:is(:active, :focus-visible)::after { opacity: 1; scale: 1.15 1; filter: grayscale(1) sepia(.18) brightness(3.4) drop-shadow(0 0 2px rgb(255 241 213 / 1)) drop-shadow(0 0 9px rgb(255 200 180 / .6)); transition: opacity .15s var(--ease-on), scale .6s var(--ease-grow); }
-.mbar-call:focus-visible { outline: 1px solid rgb(255 241 213 / .6); outline-offset: -6px; }
+.mbar-call:is(:active, :focus-visible)::after { opacity: 1; scale: 1.15 1; filter: brightness(1.6) drop-shadow(0 0 2.5px rgb(255 60 64 / 1)) drop-shadow(0 0 10px rgb(241 7 23 / .7)); transition: opacity .15s var(--ease-on), scale .6s var(--ease-grow); }
+.mbar-call:focus-visible { outline: 1px solid rgb(236 236 232 / .5); outline-offset: -6px; }
+/* the wall's concrete under it (?dock=stone): the phone's stone, a shade darker toward its foot, its top edge catching
+   the light, a little shadow cast up onto the page */
+html[data-dock="stone"] .mbar {
+  background: linear-gradient(180deg, rgb(255 255 255 / .04), rgb(0 0 0 / .34)), var(--stone) 50% 24% / 1200px auto #262628;
+  box-shadow: inset 0 1px 0 rgb(236 236 232 / .16), 0 -16px 30px -14px rgb(0 0 0 / .6);
+}
+/* the red enamel (?dock=red), as it was this morning: the main button's own red from edge to edge, its needles white */
+html[data-dock="red"] .mbar {
+  background: linear-gradient(180deg, var(--crimson-hi) 0, var(--crimson) 27px, #850a11 56px, #850a11) var(--crimson);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
+}
+html[data-dock="red"] .mbar-call::after { filter: grayscale(1) sepia(.18) brightness(2.8) drop-shadow(0 0 1.5px rgb(255 241 213 / .95)) drop-shadow(0 0 6px rgb(255 190 170 / .4)); }
+html[data-dock="red"] .mbar a.mbar-book::after { filter: grayscale(1) sepia(.18) brightness(2.5) drop-shadow(0 0 1.5px rgb(255 241 213 / .9)) drop-shadow(0 0 6px rgb(255 190 170 / .32)); }
+html[data-dock="red"] .mbar a.mbar-book::before { background: radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .3), rgb(255 150 140 / .1) 50%, transparent 80%), linear-gradient(180deg, #960c14, #680810 52%, #4c0309); }
 /* (the cells, if they are ever switched back on: MobileBar.astro, CELLS) */
 .mbar .mbar-act { display: grid; place-items: center; width: 54px; border: 0; background: var(--steel); color: var(--shirt); }
 .mbar-act .fic { width: 21px; height: 21px; }

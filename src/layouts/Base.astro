@@ -119,6 +119,15 @@ const sx = (() => {
           if (tq !== null) sessionStorage.setItem('hl-torn', tq === '0' ? '' : '1');
           if (sessionStorage.getItem('hl-torn')) r.classList.add('torn');
         } catch (e) {}
+        // The phone's bar at the foot, in the looks being chosen (nav.css, Phone dock): the header's black, or the
+        // wall's concrete with ?dock=stone, or the red enamel with ?dock=red; ?dock=black back to the first. Kept for
+        // this browser, so a choice holds from page to page.
+        try {
+          var dq = new URLSearchParams(location.search).get('dock');
+          if (dq !== null) localStorage.setItem('hl-dock', dq);
+          var dk = localStorage.getItem('hl-dock');
+          if (dk === 'stone' || dk === 'red') r.setAttribute('data-dock', dk);
+        } catch (e) {}
         // The 18+ question comes on every visit: a new tab, a link opened from a messenger, or coming back after half an
         // hour away (a visit, as analytics count one); moving between pages within a visit doesn't ask again. The
         // answer lives in this tab only (AgeGate.astro) with the time of the last page seen. (It used to be kept for

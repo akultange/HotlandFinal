@@ -105,11 +105,13 @@ arrow (О нас's rooms: the text cursor over a name looked broken).
 the club's door ajar with its red light coming out (2026-12-01: it was a photograph of a sign plate on warm concrete,
 "doesn't fit our branding"); the form's three steps are one line with a point for each, the first lit.
 
-On a phone the foot of the screen is the booking (nav.css, Phone dock): one bar of red enamel from edge to edge, and
-Safari carries its red on below it. At its left the call, the phone drawn in white, and between the call and
-«Забронировать» the logo's own L standing as a seam of white light, its spur pointing to the booking (2026-12-01:
-the call had been a square of the header's black, which sat in the red like a hole; Luka: "still feels off, be
-creative"). There are never two ways to book in sight: while the page's own (a red «Забронировать», a room's link)
+On a phone the foot of the screen is the booking (nav.css, Phone dock): the header's twin, the same black edge to
+edge with its hairline along the top, «Забронировать» in the header's white capitals, and Safari carries the black
+on below it (2026-12-01, Luka of the red enamel it was for a morning: "this red footer screams too much; like the
+header, or the grey concrete"; the concrete is ?dock=stone, the red ?dock=red, while he chooses). At its left the
+call, the phone drawn in white, and between the call and «Забронировать» the logo's own L standing as a seam of its
+red light, its spur pointing to the booking, as the L glows in the header's name (the call had been a square of
+black in the red bar, which sat in it like a hole; Luka: "still feels off, be creative"). There are never two ways to book in sight: while the page's own (a red «Забронировать», a room's link)
 is on screen, or its own main action in red, the bar steps down (Luka: "two book buttons on one screen"); and while
 you type.
 
