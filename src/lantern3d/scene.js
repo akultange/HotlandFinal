@@ -42,7 +42,10 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
   const R = (N * 19 * MM) / (2 * Math.PI);  // the loop's radius: one frame per picture all the way round
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, 1.5));
+  // (2026-12-01: about two and a half million pixels at most, whatever the screen: a large or dense display draws no
+  // more than a laptop does)
+  const budget = () => (Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.5e6 / Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1)))));
+  renderer.setPixelRatio(budget());
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
 
@@ -428,14 +431,22 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   }
 
   function render(now = performance.now()) { update(now); if (Q.has('nopost')) renderer.render(scene, camera); else composer.render(); }
+  // (when the page and the loop have stopped, only the haze and the grain drift: every other frame is enough, so the
+  // page's own scrolling keeps the rest of the machine; anything that moves brings it back to every frame)
+  let busyUntil = 0, sig = '', every = 1, count = 0;
   const loop = (now) => {
     raf = 0;
     if (!running) return;
-    render(now);
+    const s2 = `${st.turn.toFixed(3)}|${st.p.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}|${shown.turn.toFixed(3)}|${shown.vel.toFixed(2)}|${flick > 0}`;
+    if (s2 !== sig) { sig = s2; busyUntil = now + 500; }
+    // (every frame while it moves; every other one when still; every third while another room has the screen)
+    const n = Math.max(every, now > busyUntil ? 2 : 1);
+    if (++count % n === 0) render(now);
     raf = requestAnimationFrame(loop);
   };
   function resize() {
     W = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
+    renderer.setPixelRatio(budget());
     renderer.setSize(W, H, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(W, H);
@@ -464,6 +475,8 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     /** Drive it: turn (frames), p (0..1 through the screen), vel, enter and leave (0..1), mx and my (-1..1). */
     set(s) { if ((s.turn !== undefined && s.turn !== st.turn) || (s.vel && Math.abs(s.vel) > 0.01)) movedAt = performance.now(); Object.assign(st, s); },
     /** Draw only while it can be seen. */
+    /** Draw every frame (1), or every n-th while another room has more of the screen (scripts/turns.ts). */
+    pace(n) { every = Math.max(1, n | 0); },
     run(on) {
       running = on;
       if (on && !raf) { lastT = 0; raf = requestAnimationFrame(loop); }

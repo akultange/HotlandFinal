@@ -84,12 +84,15 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
 
 <script>
   import { profile, type StoryItem } from '../scripts/story';
+  import { takeTurns } from '../scripts/turns';
+  import { box as pageBox } from '../scripts/place';
 
   type A = { name: string; lines: [string, string]; src: string };
   type Box = { left: number; top: number; width: number; height: number };
   type Ctl = {
     set: (s: { pos?: number; intro?: number; enter?: number; leave?: number; clear?: number; direct?: boolean }) => void;
     run: (on: boolean) => void;
+    pace?: (n: number) => void;
     resize: () => void;
     pick: (x: number, y: number) => number;
     front: () => Box;
@@ -125,7 +128,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     let into = 0;
     let dragging = false;
     function measure() {
-      const r = track.getBoundingClientRect();
+      const r = pageBox(track);
       const vh = innerHeight;
       into = clamp((vh - r.top) / vh);
       ctl?.set({ intro: into, enter: into, leave: clamp((vh - r.bottom) / vh) });
@@ -145,8 +148,11 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     const setPos = (p: number) => { pos = p; ctl?.set({ pos: p, direct: true }); paint(); };
 
     /* ---------- the slider: the two buttons, the cast, the arrow keys and the hand all come here ---------- */
-    const STEP = 1.6;   // seconds for one close, turn and open: the lamp's heavy pace, never a flick
-    const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    // (2026-12-01, Luka: "when I press next, the transition must be smoother". The cubic it was eased with gave the
+    // half turn in its middle three times the average speed: a whip. A sine eases the ends as gently and turns at
+    // half that speed, and the movement is a little longer, so the close, the turn and the opening run as one.)
+    const STEP = 1.85;  // seconds for one close, turn and open: the lamp's heavy pace, never a flick
+    const inOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
     const easeIn = (t: number) => t * t * t;
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
     let anim = 0;
@@ -351,6 +357,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
           clearOfWords();
           measure();
           setPos(pos);
+          ctl.pace?.(lead ? 1 : 3);
           ctl.run(visible);
         })
         .catch((e) => { console.warn('rupture 3d', e); sec.classList.remove('is-3d'); });
@@ -362,6 +369,9 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     new IntersectionObserver((es) => {
       for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); }
     }, { rootMargin: '10% 0px' }).observe(track);
+    // (sharing the screen with another room, the one with less of it draws every third frame: scripts/turns.ts)
+    let lead = true;
+    takeTurns(track, (l) => { lead = l; ctl?.pace?.(l ? 1 : 3); });
 
     // the pointer: on her portrait the cursor says it opens, and a click opens her story
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -378,9 +388,11 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
       if (ctl.pick(x, y) >= 0) open();
     });
 
-    let ticking = false;
+    // (only while the section is near the screen: away from it a scroll asks nothing of it, 2026-12-01)
+    let ticking = false, near = false;
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) measure(); }, { rootMargin: '100% 0px' }).observe(sec);
     const onScroll = () => {
-      if (ticking) return;
+      if (!near || ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;

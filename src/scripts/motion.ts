@@ -14,6 +14,7 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { pageY } from './place';
 import { SplitText } from 'gsap/SplitText';
 // (the smooth scrolling is fetched only with a mouse or trackpad, the only place it runs: smooth() below)
 import type Lenis from 'lenis';
@@ -38,7 +39,6 @@ const FRAMES = '.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-e
 /** The dark that slides down off a picture as its lamp comes on (global.css, .rv-shade): added as the picture
  *  arrives and taken away once it is lit. */
 function shade(el: HTMLElement, delay: number) {
-  if (getComputedStyle(el).position === 'static') return;
   const i = document.createElement('i');
   i.className = 'rv-shade';
   i.setAttribute('aria-hidden', 'true');
@@ -112,11 +112,15 @@ function reveals(): () => void {
         return;
       }
       first = false;
-      now.sort(order).forEach((el, i) => {
+      // (what can carry the dark is read for all of them before any is changed: reading one after another's change made
+      // the browser work out the whole page's style again for each picture, 2026-12-01)
+      const sorted = now.sort(order);
+      const lit = sorted.map((el) => el.matches(FRAMES) && getComputedStyle(el).position !== 'static');
+      sorted.forEach((el, i) => {
         const d = base + Math.min(i, 8) * 0.08;
         el.style.setProperty('--d', `${d}s`);
         el.classList.add('is-in');
-        if (el.matches(FRAMES)) shade(el, d * 0.6);
+        if (lit[i]) shade(el, d * 0.6);
         if (el.classList.contains('fact') && !el.closest('.facts-sm')) countUp(el, d); // an event's times and prices stay still
       });
   };
@@ -186,14 +190,18 @@ function headlines(ahead: boolean) {
   };
   const near = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && now(e.target as HTMLElement)), { rootMargin: '100% 0px' });
   later.forEach((h) => near.observe(h));
-  if (!ahead) return;
-  const idle = (fn: (d?: IdleDeadline) => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 60));
+  // (2026-12-01, "everything faster, smoother": with no door the rest were split only as each came near, so every
+  // heading's measuring landed in the middle of a scroll. Now they are split in the page's idle moments from a
+  // couple of seconds after it opens, one at a time and only when a frame has room to spare; one the reader reaches
+  // first is still split as it comes near.)
+  const idle = (fn: (d?: IdleDeadline) => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: ahead ? 1200 : 4000 }) : setTimeout(fn, 60));
   const step = (d?: IdleDeadline) => {
     let n = 0;
-    while (later.length && (d ? d.timeRemaining() > 6 || (d.didTimeout && n < 2) : n < 2)) { now(later.shift()!); n++; }
+    while (later.length && (d ? d.timeRemaining() > (ahead ? 6 : 12) || (d.didTimeout && n < 1) : n < 1)) { now(later.shift()!); n++; }
     if (later.length) idle(step);
   };
-  idle(step);
+  if (ahead) idle(step);
+  else setTimeout(() => idle(step), 2200);
 }
 // A heading that is out of sight when the page opens (the version of a part not chosen on a preview build) would
 // be measured at no width at all and split a word to a line, and stay that way. Split it when it first shows.
@@ -458,7 +466,7 @@ function header() {
   const show = () => root.classList.remove('hdr-hide');
   const update = () => {
     queued = false;
-    const y = Math.max(0, scrollY);
+    const y = Math.max(0, pageY());
     if (Math.abs(y - last) < 8) return;
     const keyboard = hdr.querySelector(':focus-visible');
     root.classList.toggle('hdr-hide', y > last && y > 160 && !menuOpen && !keyboard);

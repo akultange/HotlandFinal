@@ -48,10 +48,16 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   const N = artists.length;
   const Q = new URLSearchParams(location.search);
   const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
-  const MSAA = num('msaa', small ? 2 : 4), REFL = num('refl', small ? 512 : 1024);
+  const MSAA = num('msaa', small ? 2 : 4), REFL = num('refl', small ? 512 : 768);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, 1.5));
+  // (2026-12-01, Luka: "everything must be faster, smoother": the canvas is held to about two and a half million
+  // pixels whatever the screen, so a large or dense display draws no more than a laptop does)
+  const budget = () => (Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.5e6 / Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1)))));
+  renderer.setPixelRatio(budget());
   renderer.shadowMap.enabled = true;
+  // (the lamp's shadow is drawn again only when the column moves: still, it is the same picture every frame)
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
 
@@ -147,11 +153,28 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   // ---------- her portrait in the column's heart: one face toward each side of the opening ----------
   const blank = new THREE.DataTexture(new Uint8Array([8, 8, 9, 255]), 1, 1); blank.needsUpdate = true;
   const pics = artists.map(() => ({ tex: null, loading: false }));
+  blank.colorSpace = THREE.SRGBColorSpace;
+  // (2026-12-01, Luka: "when I press next, the transition must be smoother": a portrait went up to the graphics card
+  // the first time its face turned toward us, in the middle of the turn, and the frame stalled there. Now each one
+  // is cut to the size it is seen at and sent up as soon as it arrives, long before its turn.)
+  const PIC_W = small ? 640 : 1024;
   async function want(i) {
     const p = pics[i];
     if (!p || p.tex || p.loading) return;
     p.loading = true;
-    try { p.tex = await tex(artists[i].src, { srgb: true }); } catch { /* (no picture: the dark stays) */ }
+    try {
+      const t = await tex(artists[i].src, { srgb: true });
+      const im = t.image;
+      if (im && im.width > PIC_W) {
+        const c = document.createElement('canvas');
+        c.width = PIC_W; c.height = Math.round((im.height * PIC_W) / im.width);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        t.image = c;
+        t.needsUpdate = true;
+      }
+      renderer.initTexture(t);
+      p.tex = t;
+    } catch { /* (no picture: the dark stays) */ }
   }
   const steel = new THREE.MeshStandardMaterial({ color: 0x2c2f32, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.8 });
   const faces = [1, -1].map((s) => {
@@ -412,7 +435,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   // ---------- state ----------
   const st = { pos: 0, intro: 0, enter: 0, leave: 0, clear: 0, direct: false };
   const shown = { pos: 0 };
-  let running = false, raf = 0, lastT = 0, struck = false, flick = 0, opened = 1;
+  let running = false, raf = 0, lastT = 0, struck = false, flick = 0, opened = 1, lastOpen = -1;
   const t0 = performance.now();
   const camDir = new THREE.Vector3();
 
@@ -428,9 +451,14 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     const i0 = Math.floor(p), f = p - i0;
     // open with her; between two artists closed and turned half round; open again with the next. During the
     // column's own stretch it opens as the camera arrives
-    const open = (1 - smooth(0.02, 0.3, f) + smooth(0.7, 0.98, f)) * smooth(0.45, 0.9, st.intro);
-    opened = 1 - smooth(0.02, 0.3, f) + smooth(0.7, 0.98, f);
-    pillar.rotation.y = REST + Math.PI * (i0 + smooth(0.3, 0.7, f));
+    const open = (1 - smooth(0.02, 0.32, f) + smooth(0.68, 0.98, f)) * smooth(0.45, 0.9, st.intro);
+    opened = 1 - smooth(0.02, 0.32, f) + smooth(0.68, 0.98, f);
+    // (the column closes, turns and opens as one movement: the turn begins a moment before the halves meet and the
+    // opening a moment before the turn ends, 2026-12-01: "the transition must be smoother")
+    const ry = REST + Math.PI * (i0 + smooth(0.26, 0.74, f));
+    if (ry !== pillar.rotation.y || open !== lastOpen) renderer.shadowMap.needsUpdate = true;
+    lastOpen = open;
+    pillar.rotation.y = ry;
     for (const h of halves) h.position.x = h.userData.sgn * (open * GAP) / 2;
     // each face of the opening carries the artist nearest the turn that brings it toward us
     for (let d = -1; d <= 2; d++) if (i0 + d >= 0 && i0 + d < N) want(i0 + d);
@@ -438,7 +466,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
       const side = fc.s > 0 ? 0 : 1;
       const i = Math.max(0, Math.min(N - 1, side + 2 * Math.round((p - side) / 2)));
       const tx = pics[i].tex || blank;
-      if (fc.shows !== i || fc.mat.map !== tx) { fc.shows = i; fc.mat.map = tx; fc.mat.needsUpdate = true; }
+      if (fc.shows !== i || fc.mat.map !== tx) { fc.shows = i; fc.mat.map = tx; }
     }
     // the lights: the seam glows up as the section comes; the lamp is struck once it is here; the crack glows from
     // the start and burns brighter as it opens; the light inside comes with the opening
@@ -469,9 +497,21 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   }
 
   function render(now = performance.now()) { update(now); composer.render(); }
-  const loop = (now) => { raf = 0; if (!running) return; render(now); raf = requestAnimationFrame(loop); };
+  // (when nothing has moved for a moment, only the haze and the grain drift: every other frame is enough, and the
+  // page's own scrolling keeps the rest of the machine; anything that moves brings it back to every frame)
+  let busyUntil = 0, sig = '', every = 1, count = 0;
+  const loop = (now) => {
+    raf = 0; if (!running) return;
+    const s2 = `${st.pos.toFixed(4)}|${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}|${shown.pos.toFixed(4)}|${flick > 0}`;
+    if (s2 !== sig) { sig = s2; busyUntil = now + 500; }
+    // (every frame while it moves; every other one when still; every third while another room has the screen)
+    const n = Math.max(every, now > busyUntil ? 2 : 1);
+    if (++count % n === 0) render(now);
+    raf = requestAnimationFrame(loop);
+  };
   function resize() {
     W = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
+    renderer.setPixelRatio(budget());
     renderer.setSize(W, H, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(W, H);
@@ -502,6 +542,8 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     /** Drive it: pos (artists, fractional between two), intro, enter, leave (0..1), clear (share of the width the words
      *  take); `direct: true` shows pos as given, unsmoothed (the slider eases it itself). */
     set(s) { Object.assign(st, s); },
+    /** Draw every frame (1), or every n-th while another room has more of the screen (scripts/turns.ts). */
+    pace(n) { every = Math.max(1, n | 0); },
     run(on) {
       running = on;
       if (on && !raf) { lastT = 0; raf = requestAnimationFrame(loop); }

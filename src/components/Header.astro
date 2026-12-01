@@ -114,13 +114,17 @@ import { show } from '../data/variants';
 </div>
 
 <script>
+  import { pageY } from '../scripts/place';
   const root = document.documentElement;
 
   // 1. The bar: clear over the top of the page, smoked once the page moves under it.
   const hdr = document.getElementById('hdr');
   if (hdr) {
     let queued = false;
-    const tint = () => { queued = false; hdr.classList.toggle('is-scrolled', scrollY > 2); };
+    // (the scroll from the smooth scroller, and the class touched only when it changes: reading scrollY and setting
+    // the class on every frame laid the page out again each time, 2026-12-01)
+    let was: boolean | null = null;
+    const tint = () => { queued = false; const now = pageY() > 2; if (now !== was) { was = now; hdr.classList.toggle('is-scrolled', now); } };
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(tint); } }, { passive: true });
     tint();
   }

@@ -65,6 +65,7 @@ const Title = hasHead ? 'h3' : 'h2';
 
 <script>
   import { gsap } from 'gsap';
+  import { box as place } from '../scripts/place';
 
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,21 +151,24 @@ const Title = hasHead ? 'h3' : 'h2';
    *  moves and the cards are near the screen. */
   function light(cards: HTMLElement[]) {
     const faces = cards.map((c) => c.querySelector<HTMLElement>('.vcard-in'));
-    let queued = 0;
+    // (all three measured before any is written, and only while they are near the screen: 2026-12-01)
+    let queued = 0, near = true;
     const draw = () => {
       queued = 0;
       const vh = innerHeight || 1;
-      cards.forEach((card, i) => {
+      const rs = cards.map((card) => place(card));
+      rs.forEach((r, i) => {
         const face = faces[i];
-        if (!face) return;
-        const r = card.getBoundingClientRect();
-        if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
+        if (!face || r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
         const k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
         face.style.setProperty('--sx', `${(k * 8).toFixed(2)}deg`);
         face.style.setProperty('--sheen', `${((1 - k) * 50).toFixed(1)}%`);
       });
     };
-    const ask = () => { if (!queued) queued = requestAnimationFrame(draw); };
+    const ask = () => { if (near && !queued) queued = requestAnimationFrame(draw); };
+    if ('IntersectionObserver' in window && cards[0]?.parentElement) {
+      new IntersectionObserver(([e]) => { near = e.isIntersecting; ask(); }, { rootMargin: '50% 0px' }).observe(cards[0].parentElement);
+    }
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask);
     draw();

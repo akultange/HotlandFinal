@@ -12,6 +12,7 @@
   <div class="wall-shade"></div>
 </div>
 <script>
+  import { pageY } from '../scripts/place';
   // The wall moves with the page (styles/wall.css):
   //   --wy    how far the stone has slid up, in px: a part of the page's scroll (DEPTH), taken round the strip's
   //           own length (the strip meets itself, so the wall never ends)
@@ -33,7 +34,7 @@
     };
     const draw = () => {
       queued = false;
-      const y = Math.max(0, scrollY);
+      const y = Math.max(0, pageY());
       wall.style.setProperty('--wy', ((y * DEPTH) % len).toFixed(1));
       wall.style.setProperty('--lamp', (SWING * Math.sin(START + (y / vh) * ((2 * Math.PI) / TURN))).toFixed(2));
     };

@@ -29,9 +29,13 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
 </div>
 
 <script>
+  import { takeTurns } from '../scripts/turns';
+  import { box as place, pageY } from '../scripts/place';
+
   type Ctl = {
     set: (s: { turn?: number; p?: number; vel?: number; enter?: number; leave?: number; mx?: number; my?: number }) => void;
     run: (on: boolean) => void;
+    pace?: (n: number) => void;
     resize: () => void;
     pick: (x: number, y: number) => number;
     point: (x: number | null, y?: number) => void;
@@ -50,7 +54,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     /* ---------- the scroll: how far the section has come through the screen, so how far the loop has turned ---------- */
     const TURN = 6;                       // frames the loop turns while the section passes through the screen
     function measure() {
-      const r = sec.getBoundingClientRect();
+      const r = place(sec);
       const vh = innerHeight;
       const p = clamp((vh - r.top) / (vh + r.height));
       ctl?.set({ turn: p * TURN, p, enter: clamp((vh - r.top) / (vh * 0.9)), leave: clamp((vh - r.bottom) / vh) });
@@ -60,8 +64,9 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     function speed() {
       const now = performance.now();
       const dt = Math.max(16, now - lastT);
-      const vel = clamp((scrollY - lastY) / innerHeight / (dt / 1000), -4, 4);
-      lastY = scrollY; lastT = now;
+      const y = pageY();
+      const vel = clamp((y - lastY) / innerHeight / (dt / 1000), -4, 4);
+      lastY = y; lastT = now;
       ctl?.set({ vel });
       clearTimeout(calm);
       calm = window.setTimeout(() => ctl?.set({ vel: 0 }), 110);
@@ -92,12 +97,16 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
           // (the room is shown only now, so the scene takes its size now)
           ctl.resize();
           measure();
+          ctl.pace?.(lead ? 1 : 3);
           ctl.run(visible);
         })
         .catch((e) => { console.warn('lantern 3d', e); box.classList.remove('is-3d'); });
     }
     new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(sec);
     new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); } }, { rootMargin: '10% 0px' }).observe(sec);
+    // (sharing the screen with another room, the one with less of it draws every third frame: scripts/turns.ts)
+    let lead = true;
+    takeTurns(sec, (l) => { lead = l; ctl?.pace?.(l ? 1 : 3); });
 
     /* ---------- the pointer: the scene keeps finding the frame under it as the loop turns on, for the cursor only (no
        tilt, no frame coming up: the client took the hover away); a click on a frame opens the gallery ---------- */
@@ -123,8 +132,11 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
       if (href) location.href = href;
     });
 
-    let ticking = false;
+    // (only while the section is near the screen: away from it a scroll asks nothing of it, 2026-12-01)
+    let ticking = false, near = false;
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) measure(); }, { rootMargin: '100% 0px' }).observe(sec);
     addEventListener('scroll', () => {
+      if (!near) return;
       speed();
       if (ticking) return;
       ticking = true;

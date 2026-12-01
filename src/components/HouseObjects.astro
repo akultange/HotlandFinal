@@ -114,6 +114,7 @@ const items = await Promise.all(objects.map(async (o, i) => ({
 </style>
 
 <script>
+  import { box as place } from '../scripts/place';
   // The objects settle as the section comes into view, drift at their own pace as the page scrolls, and under the
   // pointer tilt toward it (with the glint and the shadow following). Nothing of this for anyone who asks for less
   // motion: they simply lie there.
@@ -125,19 +126,24 @@ const items = await Promise.all(objects.map(async (o, i) => ({
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-set'); io.unobserve(e.target); } }), { threshold: 0.25 });
     objs.forEach((o) => io.observe(o));
     // the drift: each its own pace, by how far it is from the middle of the screen
-    let ticking = false;
+    // (2026-12-01, "everything faster, smoother": the four were measured and written one after another on every frame of
+    // every scroll, wherever the page was, each reading after the last one's write and so laying the page out again.
+    // Now each one's pace is read once, all four are measured before any is moved, and only while the section is near
+    // the screen.)
+    let ticking = false, near = false;
+    const pace = objs.map((o) => Number(getComputedStyle(o).getPropertyValue('--drift')) || 0);
     const drift = () => {
       ticking = false;
       const mid = innerHeight / 2;
-      for (const o of objs) {
-        const r = o.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+      const rs = objs.map((o) => place(o));
+      rs.forEach((r, i) => {
+        if (r.bottom < -200 || r.top > innerHeight + 200) return;
         const k = (r.top + r.height / 2 - mid) / innerHeight;
-        o.style.setProperty('--py', `${(k * Number(getComputedStyle(o).getPropertyValue('--drift') || 0)).toFixed(1)}px`);
-      }
+        objs[i].style.setProperty('--py', `${(k * pace[i]).toFixed(1)}px`);
+      });
     };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
-    drift();
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near && !ticking) { ticking = true; requestAnimationFrame(drift); } }, { rootMargin: '30% 0px' }).observe(sec);
+    addEventListener('scroll', () => { if (near && !ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
     // the tilt toward the pointer
     for (const o of objs) {
       const place = o.querySelector<HTMLElement>('.hob-place')!;

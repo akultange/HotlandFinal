@@ -1,3 +1,4 @@
+import { pageY } from './place';
 /* ---------- The house lights (global.css, «The house lights») ----------
    The page's dark rooms never meet the concrete in a line (2026-12-01, Gio, of a room's foot fading into the wall:
    "we hate this kind of going from section to section, do something else"). Each room says it is one (data-room:
@@ -31,7 +32,7 @@ if (house && rooms.length) {
 
   const draw = () => {
     queued = false;
-    const y = scrollY;
+    const y = pageY();
     let cover = 0;
     for (let i = 0; i < rooms.length; i++) {
       if (!(end[i] > top[i])) continue;
