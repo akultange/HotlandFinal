@@ -4,7 +4,9 @@
 // enamel, which opens the booking where you are (Book.astro), on the booking page too. It is the page's one booking
 // button from the first screen on: on a phone the home header carries no buttons of its own (first-screen.css).
 // Hidden from 900px up. The three cells it had beside the button (call back, WhatsApp, directions) stay below,
-// switched off (CELLS), as the client keeps what it sets aside.
+// switched off (CELLS), as the client keeps what it sets aside. Since 2026-12-01 (Luka: "maybe we must have the call
+// button as well, call and book?", chosen from three) one cell is back at the bar's left: a square of the header's
+// black with the phone in steel, which opens «Заказать звонок» (Ask.astro); the red bar fills the rest.
 import { type Lang, ui } from '../data/i18n';
 import { site } from '../data/site';
 import Ic from './FooterIcon.astro';
@@ -37,5 +39,11 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
     <span class="sr-only">{t.directions}</span>
   </a>
   </>}
+  {show('contact', 'luka') && (
+    <button class="mbar-call" type="button" data-contact="callback" data-v="contact:luka" aria-label={lang === 'ru' ? 'Заказать звонок' : 'Request a call'}><Ic name="phone" /></button>
+  )}
+  {show('contact', 'gio') && (
+    <a class="mbar-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>
+  )}
   <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>{label}</a>
 </nav>

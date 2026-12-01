@@ -367,7 +367,9 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
    So the bar is the button: red enamel from edge to edge, its words in the middle of its height above the phone's
    own strip at the foot, its top edge catching the light; a tap strikes the needle along that edge, its spur up into
    the page. Nothing floats: the page scrolls between the header's black and the red, and the browser's bar below
-   carries the red on. It steps out of the way while you type in a form. */
+   carries the red on. It steps out of the way while you type in a form. At its left (2026-12-01, Luka:
+   "call and book buttons?", chosen from three) a square of the header's black with the phone drawn in steel: a call
+   back (MobileBar.astro); the red keeps the rest, so booking stays the main thing. */
 .mbar {
   position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
   display: flex;
@@ -380,6 +382,14 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
 }
 /* (its needle along the top edge, where it can be seen: the foot is the phone's own strip) */
 .mbar a.mbar-book::after { bottom: auto; top: 0; translate: -50% -54%; }
+.mbar-call {
+  flex: none; display: grid; place-items: center; width: 60px; height: calc(56px + env(safe-area-inset-bottom));
+  padding: 0 0 env(safe-area-inset-bottom); border: 0; background: #08080a; color: var(--steel-hi);
+  box-shadow: inset 0 1px 0 var(--nav-rule); -webkit-tap-highlight-color: transparent;
+  transition: color .2s ease, background-color .2s ease;
+}
+.mbar-call .fic { width: 22px; height: 22px; }
+.mbar-call:active { color: var(--shirt); background-color: #131316; }
 /* (the cells, if they are ever switched back on: MobileBar.astro, CELLS) */
 .mbar .mbar-act { display: grid; place-items: center; width: 54px; border: 0; background: var(--steel); color: var(--shirt); }
 .mbar-act .fic { width: 21px; height: 21px; }
