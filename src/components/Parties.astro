@@ -12,7 +12,7 @@
 // "no numerals beside names anywhere"). Choosing one turns the house lights down on the stage
 // and up again on the new setting; under its name come its words and the way to its page, and along its rule the
 // line of light is struck. While nobody has chosen, the scenes follow one another by themselves, the line of
-// light running out along the rule as the fuse of the next one (only in view, never under the pointer, never with
+// light running out along the rule as the fuse of the next one (only in view, never with
 // less motion asked for). Phones: a row of cards to swipe (scripts/rail.ts, styles/rail.css), one scene to a card:
 // the table set for it, its name over the line of light, its words and the way to its page; the next scene waits at
 // the screen's edge, a meter under the row; then the way to book. (2026-12-01, Luka, of the four framed cells two to
@@ -94,7 +94,7 @@ const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(m
   // The script and its stage. Choosing a scene (a click, a tap, the keyboard's focus) turns the house lights down on
   // the stage and up on the new setting, opens its words and strikes the line of light along its rule. Until a
   // guest chooses, the scenes follow one another: the line runs out along the rule as a fuse and the next scene
-  // comes when it reaches the end (in view only, held while the pointer is over the section, never with less
+  // comes when it reaches the end (in view only, never with less
   // motion asked for). Up and down move between the scenes; a swipe across the stage on a phone moves on or back.
   document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) => {
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-scene]'));
@@ -155,13 +155,13 @@ const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(m
       if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(on + (dx < 0 ? 1 : -1), 'guest');
     });
 
-    // the fuse burns only while the stage is in view and the pointer is elsewhere
+    // the fuse burns while the stage is in view, wherever the pointer is (until 2026-12-01 it held while the pointer
+    // was anywhere over the section, which on a computer is nearly always: Luka, "if I have the mouse somewhere inside
+    // the view this loader stops"); a choice of the guest's stops it for good
     const pause = (v: boolean) => root.classList.toggle('is-paused', v);
     if (!held && 'IntersectionObserver' in window) {
       pause(true);
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; pause(!seen || root.matches(':hover')); }, { threshold: 0.45 }).observe(stage);
-      root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
-      root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(!seen); });
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; pause(!seen); }, { threshold: 0.45 }).observe(stage);
     }
 
     // a phone's row of cards (styles/rail.css)

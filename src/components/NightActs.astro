@@ -8,7 +8,7 @@
 // own: tools/grade/floor.sh). The acts are the night's programme down the left: the hour large in the brandbook's
 // steel, the act's name in its spaced capitals, its two lines opening under the one chosen, the line of light
 // along its rule. While nobody has chosen, the night plays on by itself: the line runs out as a fuse and the next
-// act comes (in view only, held under the pointer, never with less motion asked for). Phones: a row of cards to
+// act comes (in view only, never with less motion asked for). Phones: a row of cards to
 // swipe (scripts/rail.ts, styles/rail.css), one act to a card: its scene filmed upright for a phone, playing while its
 // card is in front, then its hour in steel and its name over the line of light, and its two lines; the next act waits
 // at the screen's edge, a meter under the row. (2026-12-01, Luka, of the stage over a list of the four: "tf is this
@@ -86,8 +86,7 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
   // The night and its stage. Choosing an act (a click, a tap, the keyboard's focus) turns the house lights down on the
   // stage and up on the new scene, opens its words and strikes the line of light along its rule; the chosen act's
   // film plays while the stage is on screen. Until a guest chooses, the night plays on: the line runs out along the
-  // rule as a fuse and the next act comes when it reaches the end (in view only, held while the pointer is over the
-  // section, never with less motion asked for). Up and down move between the acts; a swipe across the stage on a
+  // rule as a fuse and the next act comes when it reaches the end (in view only, never with less motion asked for). Up and down move between the acts; a swipe across the stage on a
   // phone moves on or back. No film for less motion or a phone that asks to save data.
   document.querySelectorAll<HTMLElement>('[data-nta]').forEach((root) => {
     const acts = Array.from(root.querySelectorAll<HTMLElement>('[data-nta-act]'));
@@ -167,7 +166,9 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
       if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(on + (dx < 0 ? 1 : -1), 'guest');
     });
 
-    // in view: the film plays and the fuse burns (the fuse only while the pointer is elsewhere)
+    // in view: the film plays and the fuse burns, wherever the pointer is (it used to hold while the pointer was over the
+    // section, which on a computer is nearly always: Luka, "if I have the mouse somewhere inside the view this loader
+    // stops"); a choice of the guest's stops it for good
     const pause = (v: boolean) => root.classList.toggle('is-paused', v);
     if ('IntersectionObserver' in window) {
       pause(true);
@@ -176,11 +177,9 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
         // the first time the stage comes into view, its light comes on from above (styles/night.css, .is-lit; until
         // 2026-12-01 nothing lit it, and with motion the stage stayed dark: Luka, "this doesn't load")
         if (seen) stage.classList.add('is-lit');
-        pause(!seen || root.matches(':hover'));
+        pause(!seen);
         films();
       }, { threshold: 0.4 }).observe(stage);
-      root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
-      root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(!seen); });
     } else stage.classList.add('is-lit');
 
     // A phone's row of cards (styles/rail.css): the film of the card in front plays while the row is in sight.
