@@ -328,6 +328,9 @@ main:focus { outline: none; }
    whose letters are see-through to their gradient and would show the halo through them. In a room it is dark on
    dark: nothing. */
 main { text-shadow: 0 0 12px rgb(10 10 10 / .55), 0 0 3px rgb(10 10 10 / .42); }
+/* (in a room it would be dark on dark, so it is not drawn there at all: a blurred shadow round every letter costs
+   each time the words are painted, 2026-12-01, speed) */
+main [data-room] { text-shadow: none; }
 main :is(.btn, .lnk, button, input, textarea, select, .metal, .steel, .t-num, .fact b, .ev-day, .sched-time, .set-price, .act4-time, .ab-rule-n, .ts-price, .gxd-num, .fv5-t, .cr-steps span, .mdl-now b, .mdv-n b, .gxv-n b, .zn-n, .invite .phone, .poster-day, .shw-hour, .nta-time, .mco-count b, .ftg-hours time, .ftg-18) { text-shadow: none; }
 .t-l + .body { font-size: var(--lead); line-height: 1.7; }
 .small { font-size: 14px; line-height: 1.6; }
@@ -354,7 +357,7 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
    (The club's velvet on the home page is a room too, since 2026-12-01: its cloth comes up out of the dark, vip.css.) */
 :root { --room-black: #0e0d0d; }
 .house { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
-.house::before { content: ''; position: absolute; inset: 0; background: var(--room-black); opacity: var(--down, 0); }
+.house::before { content: ''; position: absolute; inset: 0; background: var(--room-black); opacity: var(--down, 0); will-change: opacity; }
 .house-room {
   position: absolute; left: 0; top: 0; width: 100%; will-change: transform;
   background: linear-gradient(180deg,

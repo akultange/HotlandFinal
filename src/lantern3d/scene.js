@@ -44,7 +44,10 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   // (2026-12-01: about two and a half million pixels at most, whatever the screen: a large or dense display draws no
   // more than a laptop does)
-  const budget = () => (Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.5e6 / Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1)))));
+  // (2026-12-01, speed: at most 1.6 million pixels and 1.25 to the CSS pixel, the room's haze, grain and bloom don't
+  // ask for more; and fewer where the graphics card can't keep up: quality, lowered by the loop below)
+  let quality = 1;
+  const budget = () => (Q.has('dpr') ? +Q.get('dpr') : quality * Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(1.6e6 / Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1)))));
   renderer.setPixelRatio(budget());
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -433,7 +436,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   function render(now = performance.now()) { update(now); if (Q.has('nopost')) renderer.render(scene, camera); else composer.render(); }
   // (when the page and the loop have stopped, only the haze and the grain drift: every other frame is enough, so the
   // page's own scrolling keeps the rest of the machine; anything that moves brings it back to every frame)
-  let busyUntil = 0, sig = '', every = 1, count = 0;
+  let busyUntil = 0, sig = '', every = 1, count = 0, lastNow = 0, slowSum = 0, slowN = 0;
   const loop = (now) => {
     raf = 0;
     if (!running) return;
@@ -442,6 +445,16 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     // (every frame while it moves; every other one when still; every third while another room has the screen)
     const n = Math.max(every, now > busyUntil ? 2 : 1);
     if (++count % n === 0) render(now);
+    // (where the frames come slower than about forty a second while it moves, it draws with fewer pixels, a step
+    // at a time, never under 0.55 of its budget; the measure starts again after each step)
+    if (n === 1 && !Q.has('dpr')) {
+      if (lastNow && now - lastNow < 250) { slowSum += now - lastNow; slowN++; }
+      if (slowN >= 45) {
+        if (slowSum / slowN > 25 && quality > 0.56) { quality = Math.max(0.55, quality * 0.85); resize(); }
+        slowSum = 0; slowN = 0;
+      }
+    }
+    lastNow = now;
     raf = requestAnimationFrame(loop);
   };
   function resize() {
@@ -455,6 +468,9 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     dustU.uPx.value = renderer.getPixelRatio() * H / 800;
     frame();
   }
+  // (the scene's shaders compiled before its first frame, in parallel where the browser can: a room no longer
+  // stalls the page's scrolling the moment it first draws; 2026-12-01, speed)
+  try { await renderer.compileAsync(scene, camera); } catch { /* compiled at the first frame instead */ }
   resize();
   render();
 
