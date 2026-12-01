@@ -392,15 +392,18 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
   color: var(--shirt); background: none; box-shadow: none;
 }
 .mbar a.mbar-book:is(:active, :focus-visible) { background-color: transparent; box-shadow: none; }
-/* «Забронировать» spread across the bar, letter by letter, from just past the seam's spur to the bar's far edge, as
-   the header's name sets out its own letters: the word is the bar's whole width, one long sign, never a small word
-   lost in the middle of it (2026-12-01, Luka: first "move it a little left, it isn't centred", then, centred, "too
-   centred: wider spacing between the letters, from left to right, so it looks creative") */
+/* «Забронировать» set out letter by letter, widely spaced, as the header's name sets out its own letters: one long
+   sign across most of the bar, never a small word lost in the middle of it, with the same air either side of it
+   between the seam and the bar's far edge. The spacing is the type's own (.7em), so it is the same on every phone
+   (2026-12-01, Luka: first "move it a little left, it isn't centred", then, centred, "too centred: wider spacing
+   between the letters, from left to right, so it looks creative", then, spread from the seam to the far edge at
+   about 1em, "the padding is a little too much") */
 .mbar { --mbar-call-w: 62px; }
-.mbar .mbar-call + a.mbar-book { padding: 0 24px 0 26px; }
-.mbar-word { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 13px; letter-spacing: 0; }
+.mbar .mbar-call + a.mbar-book { padding: 0 20px; }
+.mbar-word { display: flex; align-items: center; justify-content: center; gap: .7em; width: 100%; font-size: 13px; letter-spacing: 0; }
 .mbar-word > span { display: block; }
-.mbar-word > i { width: .6em; }
+/* (a space: the gaps on its two sides and a little more, as a word space is in spaced capitals) */
+.mbar-word > i { width: .25em; }
 /* (pressed: the needle's red breathing down from the top edge, and the needle struck along it, its spur up into the
    page: the foot is the phone's own strip) */
 .mbar a.mbar-book::before { background: radial-gradient(70% 150% at 50% 0%, rgb(241 7 23 / .26), rgb(241 7 23 / .07) 55%, transparent 82%); }
