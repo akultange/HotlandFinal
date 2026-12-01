@@ -32,6 +32,10 @@
 /* ---------- The stage ---------- */
 .pty-stage {
   --into-dark: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%), linear-gradient(180deg, transparent 0, #000 11%, #000 84%, transparent 100%);
+  /* (the four settings are laid in it: it is their frame. Without it they were laid out against the page, some seven
+     thousand pixels above the screen, and as pictures that wait to be seen they never came: 2026-12-01, Luka of the
+     empty stage on his computer, "still doesn't load") */
+  position: relative;
   margin: 0; overflow: hidden;
   -webkit-mask: var(--into-dark); mask: var(--into-dark);
   -webkit-mask-composite: source-in; mask-composite: intersect;
@@ -94,17 +98,25 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 .pty-scene.on .pty-words { grid-template-rows: 1fr; }
 .pty-scene.on .pty-words-in { opacity: 1; padding-bottom: clamp(22px, 2vw, 30px); transition: opacity .6s var(--ease-out) .18s, padding-bottom .6s var(--ease-out); }
 
-/* the line of light along the chosen scene's rule (global.css, --needle-line), struck from its middle; while the
-   scenes follow one another by themselves it is the fuse, running out from the middle to the ends */
+/* the line of light along the chosen scene's rule (global.css, --needle-line), struck from its middle once a guest has
+   chosen; while the scenes follow one another by themselves, the time to the next one: a point of light running
+   along the rule from left to right, the rule lit behind it (global.css, run-light; 2026-12-01, Luka of the red dot
+   that grew from the middle: "this loader feels off, complete redesign") */
 .pty-fuse {
   position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
   background: var(--needle-line); pointer-events: none; opacity: 0; transform: scaleX(.04);
   transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
 }
 .pty-scene.on .pty-fuse { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
-.pty:not(.is-held) .pty-scene.on .pty-fuse { animation: pty-fuse 6.5s linear both; }
+.pty:not(.is-held) .pty-scene.on .pty-fuse {
+  height: 11px; bottom: -6px; transform: none; transition: opacity .3s var(--ease-on);
+  background:
+    radial-gradient(7px 1.6px at var(--run) 50%, #fff 0, #fff 30%, rgb(255 226 214 / .8) 60%, transparent 100%),
+    radial-gradient(30px 4.6px at var(--run) 50%, rgb(241 7 23 / .55) 0, rgb(241 7 23 / .16) 55%, transparent 100%),
+    linear-gradient(90deg, rgb(236 236 237 / .03) 0, rgb(236 236 237 / .52) var(--run), transparent var(--run)) 0 50% / 100% 1px no-repeat;
+  animation: run-light 6.5s linear both;
+}
 .pty.is-paused .pty-scene.on .pty-fuse { animation-play-state: paused; }
-@keyframes pty-fuse { from { transform: scaleX(.04); } to { transform: none; } }
 
 .pty-cta { margin-top: clamp(28px, 2.6vw, 40px); }
 @media (min-width: 900px) { .pty-cta { margin-top: auto; padding-top: clamp(28px, 2.6vw, 40px); } }

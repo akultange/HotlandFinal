@@ -420,6 +420,17 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   --ease-on: cubic-bezier(.22, .61, .36, 1);
   --ease-grow: cubic-bezier(.16, 1, .3, 1);
 }
+/* The night taking its turns (the show's numbers, the parties' scenes, the night's four acts, on a computer): while
+   nobody has chosen, the chosen one's rule is the time left before the next. A point of light runs along it from
+   left to right, white-hot, the needle's red round it, and the rule is lit behind it, coming up out of the dark from
+   where it set out: a fuse burning toward the next. When it reaches the end, the next one comes. (2026-12-01, Luka
+   of the line of light that grew from the middle of the rule and began as a red dot: "this loader feels off,
+   complete redesign!" A line struck from its middle is a thing lit; time runs one way, so the timer reads left to
+   right.) Each part draws it on its own element, where --run runs (the gradients must read --run there: a custom
+   property holding them would be worked out once, at the root): the point white-hot at --run, the red round it, and
+   the rule lit up to it; animation: run-light <its time> linear both. */
+@property --run { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes run-light { from { --run: 0%; } to { --run: 100%; } }
 .btn, .lnk {
   /* the lamp's own pace: on over about half a second, the needle's growth slowing as it reaches its length; off a
      little quicker (the same curves, run back) */

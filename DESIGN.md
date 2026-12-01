@@ -94,12 +94,24 @@ not shown; under the row one short hairline for each card, the one in front long
 A swipe or a tap brings the next; its film plays, or the pen draws its room in, once it is in front (scripts/rail.ts,
 styles/rail.css). Never framed cells, never a list to hover: a computer keeps its own list beside the picture.
 
+Where a computer's list takes its turns by itself (the show's numbers, the parties' scenes, the night's acts), the
+time to the next is a point of light running along the chosen one's rule from left to right, white-hot with the
+needle's red round it, the rule lit behind it: a fuse burning toward the next (global.css, run-light; 2026-12-01, Luka
+of the red dot that grew from the middle of the rule: "this loader feels off"). Once a guest chooses, the rule simply
+carries the line of light, struck from its middle. A row that answers the pointer without being a link keeps the
+arrow (О нас's rooms: the text cursor over a name looked broken).
+
+Вакансии ends as every page does, with the closing invitation's card: the words and, drawn on the wall beside them,
+the club's door ajar with its red light coming out (2026-12-01: it was a photograph of a sign plate on warm concrete,
+"doesn't fit our branding"); the form's three steps are one line with a point for each, the first lit.
+
 On a phone the foot of the screen is the booking (nav.css, Phone dock): one bar of red enamel from edge to edge, and
 Safari carries its red on below it. At its left the call, the phone drawn in white, and between the call and
 «Забронировать» the logo's own L standing as a seam of white light, its spur pointing to the booking (2026-12-01:
 the call had been a square of the header's black, which sat in the red like a hole; Luka: "still feels off, be
 creative"). There are never two ways to book in sight: while the page's own (a red «Забронировать», a room's link)
-is on screen, the bar steps down (Luka: "two book buttons on one screen"); and while you type.
+is on screen, or its own main action in red, the bar steps down (Luka: "two book buttons on one screen"); and while
+you type.
 
 The last screen is the footer, whole, on a phone too (2026-12-01, Luka: "at the last point when you scroll you must
 see the whole footer"): the night on one line, the eight pages in three columns, the ways to reach the club as words

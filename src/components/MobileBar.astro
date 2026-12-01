@@ -64,8 +64,9 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
     document.addEventListener('focusout', () => setTimeout(() => bar.classList.toggle('is-typing', typing(document.activeElement)), 0));
   }
   // While the page's own way to book is on screen above the bar (a red «Забронировать», a room's «Забронировать» on
-  // its card), the bar steps down (nav.css, .is-away), so there are never two (only where the bar is shown: a phone)
-  const own = Array.from(document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk)'))
+  // its card), or its own main action in red (Вакансии's «Заполнить анкету»), the bar steps down (nav.css, .is-away),
+  // so there are never two at once (only where the bar is shown: a phone)
+  const own = Array.from(document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk), .btn-crimson'))
     .filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
   if (bar && own.length && 'IntersectionObserver' in window && matchMedia('(max-width: 899px)').matches) {
     const seen = new Set<Element>();

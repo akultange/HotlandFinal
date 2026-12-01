@@ -110,9 +110,18 @@
   transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
 }
 .nta-act.on .nta-fuse { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
-.nta:not(.is-held) .nta-act.on .nta-fuse { animation: nta-fuse 7.5s linear both; }
+/* while the night plays on by itself: the time to the next act, a point of light running along the rule from left to
+   right, the rule lit behind it (global.css, run-light; 2026-12-01, Luka of the red dot that grew from the middle:
+   "this loader feels off") */
+.nta:not(.is-held) .nta-act.on .nta-fuse {
+  height: 11px; bottom: -6px; transform: none; transition: opacity .3s var(--ease-on);
+  background:
+    radial-gradient(7px 1.6px at var(--run) 50%, #fff 0, #fff 30%, rgb(255 226 214 / .8) 60%, transparent 100%),
+    radial-gradient(30px 4.6px at var(--run) 50%, rgb(241 7 23 / .55) 0, rgb(241 7 23 / .16) 55%, transparent 100%),
+    linear-gradient(90deg, rgb(236 236 237 / .03) 0, rgb(236 236 237 / .52) var(--run), transparent var(--run)) 0 50% / 100% 1px no-repeat;
+  animation: run-light 7.5s linear both;
+}
 .nta.is-paused .nta-act.on .nta-fuse { animation-play-state: paused; }
-@keyframes nta-fuse { from { transform: scaleX(.04); } to { transform: none; } }
 
 /* its light comes on from above as it arrives (as the parties' stage does) */
 @keyframes nta-on { from { -webkit-mask-position: 0 0, 0 0, 0 100%; mask-position: 0 0, 0 0, 0 100%; } }

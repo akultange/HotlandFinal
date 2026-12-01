@@ -3,9 +3,12 @@
 //   1. the title, what this is and the two ways to apply (the form, Telegram);
 //   2. the five roles, each a card with a picture of that work in the club, straight under the title so they are
 //      on the first screen. A card opens the application with its role already chosen (Apply.astro);
-//   3. how applying goes, as one card like the closing invitation on the other pages (global.css, .cta-card):
-//      the three steps, when the club answers, the two ways to apply again, and beside them the dressing room's
-//      mirror with its free chair (the picture the casting call on the home page is set in).
+//   3. how applying goes, as the closing invitation is on the other pages (global.css, .cta-card): the three steps as
+//      one way through the form, when the club answers, the two ways to apply again, and beside them, drawn on the
+//      wall as the invitation's guest is, the club's door ajar with its red light coming out under it (LineArt
+//      "door"). (2026-12-01, Luka: "this section needs a complete redesign, it doesn't fit our branding": it was a
+//      photograph of a sign plate on warm concrete, and the three steps were names over hairlines that read as empty
+//      fields of a form.)
 // (It was a list of five thin lines beside one small dark picture, and under it a second, bare block that
 // repeated the title's two buttons.)
 import Base from '../../layouts/Base.astro';
@@ -14,6 +17,7 @@ import { site } from '../../data/site';
 import { photo } from '../../data/images';
 import { type Lang, ui, tr, langPaths } from '../../data/i18n';
 import { careers, media } from '../../data/content';
+import LineArt from '../../components/LineArt.astro';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -38,8 +42,6 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   src: media(shots[i].img),
   set: await photo(media(shots[i].img), '(min-width: 900px) min(19vw, 260px), (min-width: 600px) 46vw, 92vw'),
 })));
-// (HotlandFinal: beside the application, the club's own staff badge from its brandbook: the one the new team will wear)
-const room = await photo('/media/brand-badge.webp', '(min-width: 900px) min(54vw, 760px), 100vw');
 const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : ['The role', 'How to reach you', 'A few words about you'];
 ---
 <Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} closing={false}>
@@ -72,7 +74,8 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
     </div>
   </section>
 
-  <!-- 02 Applying: the full-screen dialog (Apply.astro), three short steps; the second way is Telegram -->
+  <!-- 02 Applying: the full-screen dialog (Apply.astro), three short steps; the second way is Telegram. The closing
+       invitation's card, with the club's door ajar drawn on the wall beside the words -->
   <section class="sec" id="apply">
     <div class="wrap">
       <div class="cta-card cr-apply">
@@ -82,8 +85,8 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
             <p class="lead">{ru ? 'Три коротких шага. Ответим в течение двух дней.' : 'Three short steps. We reply within two days.'}</p>
           </div>
           <div class="cta-act">
-            <ol class="cr-steps" role="list">
-              {steps.map((s) => <li>{s}</li>)}
+            <ol class="cr-steps" role="list" aria-label={ru ? 'Анкета: три шага' : 'The form: three steps'}>
+              {steps.map((s) => <li><span>{s}</span></li>)}
             </ol>
             <div class="btns">
               <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
@@ -91,7 +94,7 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
             </div>
           </div>
         </div>
-        <div class="photo cta-shot ungraded" aria-hidden="true"><img class="ungraded" src="/media/brand-badge.webp" {...room} alt="" loading="lazy" decoding="async" /></div>
+        <div class="cta-art cr-art"><LineArt name="door" class="cta-guest cr-door" /></div>
       </div>
     </div>
   </section>
@@ -132,19 +135,42 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
 
   /* ---------- Applying ----------
      The invitation's card (global.css, .cta-card) with this page's words: the title a step smaller than the
-     invitation's (its first word is longer), the three steps as a short ruled row (in order, unnumbered), the two
-     buttons. */
+     invitation's (its first word is longer), the three steps as one way through the form, the two buttons; and
+     beside them on the wall, as the invitation's guest is drawn (footers.css, .cta-art), the club's door ajar. */
   /* (the card's title is a section's heading here, not the page's name: the Dial at a section heading's size and
      weight, global.css .t-l, and its two halves on one line, never a word to a line) */
   .cr-apply .cta-h { font-size: var(--dial-head); font-weight: var(--dial-head-wght); }
   .cr-apply .cta-h :global(em) { display: inline; }
   .cr-apply-head { display: grid; gap: clamp(12px, 1.6cqw, 20px); }
   .cr-apply-head .lead { max-width: 30ch; text-wrap: pretty; }
-  .cr-steps { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(10px, 1.6cqw, 20px); }
-  .cr-steps li { display: grid; align-content: start; gap: 10px; padding-top: 14px; border-top: 1px solid var(--rule-2); font: 400 16px/1.35 var(--f-text); color: var(--fg); }
-  /* (the dressing room: the mirror and its bulbs stand in the picture's right half, the free chair to their left) */
-  .cr-apply .cta-shot img { object-position: 46% 52%; transform: none; }
-  @media (max-width: 899px) {
-    .cr-apply .cta-shot img { object-position: 46% 52%; }
+  /* the three steps as one way: a hairline of steel with a point on it for each step, the first one white and lit
+     (where you begin), the way lit from it (the line of light, global.css --needle-line, its white heat at the
+     start); each step's name under its point in the Label's spaced capitals. In order, unnumbered (Gio's rule: no
+     numerals beside names). They say what the form asks; they are not fields to fill. */
+  .cr-steps {
+    --dot: 7px;
+    position: relative; list-style: none; margin: 0 0 clamp(6px, 1cqw, 12px); padding: 0; width: 100%;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(10px, 1.6cqw, 20px);
   }
+  .cr-steps::before {
+    content: ''; position: absolute; left: 0; right: 0; top: calc(var(--dot) / 2 - .5px); height: 1px;
+    background: linear-gradient(90deg, var(--rule-2), var(--rule-2) 70%, transparent);
+  }
+  .cr-steps::after {
+    content: ''; position: absolute; left: 0; width: 72%; top: calc(var(--dot) / 2 - 2.5px); height: 5px; pointer-events: none;
+    background: radial-gradient(60% 50% at 0% 50%, rgb(255 255 255 / .9), var(--lit-core) 8%, color-mix(in srgb, var(--lit) 70%, transparent) 26%, color-mix(in srgb, var(--lit) 22%, transparent) 60%, transparent 100%);
+  }
+  .cr-steps li { position: relative; padding-top: calc(var(--dot) + 16px); min-width: 0; }
+  .cr-steps li::before {
+    content: ''; position: absolute; left: 0; top: 0; width: var(--dot); height: var(--dot); border-radius: 50%;
+    background: var(--steel-hi); box-shadow: 0 0 0 3px rgb(14 13 13 / .55);
+  }
+  .cr-steps li:first-child::before { background: var(--shirt); box-shadow: 0 0 0 3px rgb(14 13 13 / .55), 0 0 9px 1px rgb(255 214 200 / .55); }
+  .cr-steps span {
+    display: block; font: var(--label-wght) 11px/1.45 var(--f-label); font-stretch: var(--label-wdth);
+    letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2); text-wrap: balance;
+  }
+  .cr-steps li:first-child span { color: var(--shirt); }
+  /* (the door on the wall, as large as the invitation's guest, a little in from the marks at its corners) */
+  .cr-door { max-width: 640px; }
 </style>

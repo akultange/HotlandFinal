@@ -47,6 +47,10 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   background: var(--needle-line); opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
 }
 @media (hover: hover) {
+  /* (the pointer stays the arrow over a room: the row answers the pointer, but it is not words to select, and the
+     text cursor over its name looked broken; 2026-12-01, Luka: "on hover this mouse looks disgusting, it must not
+     change") */
+  .ab-room { cursor: default; }
   .ab-room:hover::after { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
   .ab-room:hover dt { color: #fff; }
 }

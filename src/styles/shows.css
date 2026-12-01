@@ -57,14 +57,21 @@
   .shw-tab:not([aria-selected="true"]):hover { color: var(--fg-2); }
 }
 .shw-tab:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 4px; }
-/* Taking turns (ShowTabs.astro adds .auto, and .run while the section is on screen): the chosen number's needle
-   grows from its middle to its full length in --shw-dur, and when it is full the next number comes up. It waits,
-   half filled, while the section is off screen. Once the visitor presses a tab the classes go and the line simply
-   marks the chosen number again. */
+/* Taking turns (ShowTabs.astro adds .auto, and .run while the section is on screen): under the chosen number a point
+   of light runs from left to right in --shw-dur, the line lit behind it (global.css, run-light), and when it reaches
+   the end the next number comes up. It waits where it is while the section is off screen. Once the visitor presses a
+   tab the classes go and the line simply marks the chosen number again, struck from its middle. (Until 2026-12-01
+   the needle itself grew from the middle as the timer; Luka: "this loader feels off".) */
 .shw { --shw-dur: 7s; }
-.shw.auto .shw-tab[aria-selected="true"]::before { transition: none; animation: shw-fill var(--shw-dur) linear both paused; }
+.shw.auto .shw-tab[aria-selected="true"]::before {
+  height: 11px; bottom: -3.5px; transform: none; transition: none;
+  background:
+    radial-gradient(7px 1.6px at var(--run) 50%, #fff 0, #fff 30%, rgb(255 226 214 / .8) 60%, transparent 100%),
+    radial-gradient(30px 4.6px at var(--run) 50%, rgb(241 7 23 / .55) 0, rgb(241 7 23 / .16) 55%, transparent 100%),
+    linear-gradient(90deg, rgb(236 236 237 / .03) 0, rgb(236 236 237 / .52) var(--run), transparent var(--run)) 0 50% / 100% 1px no-repeat;
+  animation: run-light var(--shw-dur) linear both paused;
+}
 .shw.auto.run .shw-tab[aria-selected="true"]::before { animation-play-state: running; }
-@keyframes shw-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* the six texts share one cell, so the block is as tall as the longest of them whichever one shows: the section
    keeps its height when the tabs take their turns */

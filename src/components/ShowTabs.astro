@@ -172,7 +172,7 @@ const [first, second] = site.showTimes;
       });
       // the line is full: on to the next number (after the last, the first again)
       t.addEventListener('animationend', (e) => {
-        if (auto && e.animationName === 'shw-fill') select((i + 1) % tabs.length);
+        if (auto && e.animationName === 'run-light') select((i + 1) % tabs.length);
       });
     });
     // a finger on the cells (a phone) means the visitor is choosing
