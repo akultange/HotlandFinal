@@ -1,5 +1,6 @@
 {
-  // The Cloudflare worker (index.ts), checked on its own with the Workers runtime's types: npm run check
+  // The Cloudflare workers (index.ts, the site's; cms.ts, the CMS's), checked on their own with the Workers runtime's
+  // types: npm run check
   "compilerOptions": {
     "target": "es2022",
     "module": "es2022",
@@ -10,5 +11,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["index.ts"]
+  "include": ["index.ts", "cms.ts", "cms-core.ts"]
 }

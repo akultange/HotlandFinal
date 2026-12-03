@@ -12,6 +12,7 @@
     "build:prod": "astro build",
     "deploy": "npm run build:preview && wrangler deploy",
     "check": "astro check && tsc -p worker",
+    "deploy:cms": "wrangler deploy -c wrangler.cms.jsonc",
     "deploy:mezhdu": "SITE_URL=${SITE_URL:-https://hotland-mezhdu.club-site.workers.dev} PUBLIC_NOINDEX=1 PUBLIC_SITE_SWITCH=1 astro build && wrangler deploy -c wrangler.mezhdu.jsonc"
   },
   "dependencies": {

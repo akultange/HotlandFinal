@@ -59,6 +59,42 @@ new photo in `public/media/` gets its copies on the next build.
   - Settled: the posters lead to the booking form (Luka's), so the night pages are gone. The VIP zones are Luka's keyhole.
   - Settled, others kept: the footer is «the last page» (`FooterType.astro`, 'type', since 2026-12-01; the client: "redesign the footer completely: remove the card, more into typography"): the sections as an index in big spaced capitals, the current page lit from below; the address, the night and the ways to reach the club set as type; HOTLAND in the brandbook's steel as wide as the page, the needle alight, the club's line under it; the small print and the lily. v4, the calling card (chosen 2026-11-12), is kept hidden. v5, Luka's 3D sign and Gio's steel stay in the code and the preview switch in case the client goes back; switching back is the `def` line.
 
+## CMS: the nights (/cms)
+
+A page of its own at `/cms/` (not linked from the site, never indexed) edits what the club changes most: the nights
+(dates, prices, titles and texts, the poster's photo and film). The artists are not in it (the client, 2026-12-03:
+"remove artists"); they stay in `src/data/artists.ts`. No accounts: a PIN, **1234** unless set otherwise. It speaks
+Russian or English (the switch at the top).
+
+- **How it works for the club:** the nights appear as the site shows them, a grid of posters. A tap opens one in its
+  own editor; its «Save» puts it on the site at once (there is no separate publish step). The nights sort themselves
+  by date: the coming ones in date order, the past ones (no longer on the site) folded under them, each one copyable
+  into a new night («Duplicate»). Texts are written in one language; the other's fields may stay empty and take the
+  first's text (shown in them in grey). A night's photo is framed by dragging it on its poster.
+
+- **Where it lives:** `src/data/cms/events.json` (the site reads it: `content.ts`), and new photos and films in
+  `public/media/cms-*.webp|jpg|mp4`. Editing that file by hand works too.
+- **On your machine:** `npm run dev`, open `http://localhost:4321/cms/` (or the port shown); saving writes those files
+  straight into the project (`tools/cms/cms.mjs`). Commit and push them as any change.
+- **Online:** the page talks to a small Cloudflare Worker of its own, `hotland-cms` (`worker/cms.ts`,
+  `wrangler.cms.jsonc`), which commits each publish to this repository; GitHub Pages then rebuilds the site in about
+  two minutes (the Cloudflare and Timeweb copies get it with their next deploy). One-time setup:
+  1. A GitHub token that may write this repository's contents (a fine-grained token on the repository's owner with
+     «Contents: Read and write», or a classic token with `repo` from an account with push access).
+  2. `npx wrangler secret put GITHUB_TOKEN -c wrangler.cms.jsonc` (paste it), and to change the PIN,
+     `npx wrangler secret put CMS_PIN -c wrangler.cms.jsonc`.
+  3. `npm run deploy:cms`. It answers at `https://hotland-cms.club-site.workers.dev/api/cms` (the address the page
+     uses unless `PUBLIC_CMS_API` is set at build time). The copies allowed to call it are `CMS_ORIGINS` in
+     `wrangler.cms.jsonc`; add the club's own domain there when it has one.
+- **The rules** (`worker/cms-core.ts`, the same for both): both languages for every text (the page fills an empty
+  one from the other before it sends); a photo for every night; only the CMS's own file names, checked to be
+  the picture or film they claim, up to 8 MB a photo and 30 MB a film; a night's address name (slug) made from its
+  title. Each save sends the whole content; two people saving at the same moment: the later save wins. Photos a save
+  no longer names stay in `public/media` (nothing is deleted from the repository). A PIN session lasts 12 hours; the Worker allows
+  five tries at the PIN a minute from one address. 1234 is easy to guess: set `CMS_PIN` before the site is public.
+- **Photos** are made smaller in the browser (2000 px on the long side) and sent as
+  WebP; Safari can't write WebP, so its photos go as JPEG and every build (and the dev server) makes their `.webp`.
+
 ## Hosting in Russia: Timeweb
 
 Cloudflare is slow in Russia without a VPN, so the copy the club looks at lives on Timeweb's regular hosting:

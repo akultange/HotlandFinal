@@ -1,0 +1,21 @@
+{
+  // HOTLAND CMS: the small Cloudflare Worker behind the site's /cms page (worker/cms.ts). It keeps no data: it reads
+  // the nights from the GitHub repository below and saves the page's changes back there as one
+  // commit, and the site is built again from it (GitHub Pages within a couple of minutes).
+  // Once: `npx wrangler secret put GITHUB_TOKEN -c wrangler.cms.jsonc` (a token that may write this repository's
+  // contents) and, to change the PIN from 1234, `npx wrangler secret put CMS_PIN -c wrangler.cms.jsonc`.
+  // Then `npm run deploy:cms`. It answers at https://hotland-cms.<the account's workers.dev name>.workers.dev/api/cms.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hotland-cms",
+  "main": "worker/cms.ts",
+  "compatibility_date": "2026-11-03",
+  "observability": { "enabled": true },
+  "vars": {
+    "CMS_REPO": "akultange/HotlandFinal",
+    "CMS_BRANCH": "main",
+    // the copies of the site whose /cms page may call it (with the club's own domain, add it here)
+    "CMS_ORIGINS": "https://akultange.github.io,https://hotland.club-site.workers.dev,https://cp482107.tw1.ru,http://localhost:4321,http://localhost:4331"
+  },
+  // tries at the PIN from one address: 5 a minute
+  "ratelimits": [{ "name": "LOGIN", "namespace_id": "1703", "simple": { "limit": 5, "period": 60 } }]
+}

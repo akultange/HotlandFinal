@@ -1,0 +1,147 @@
+{
+  "coming": [
+    {
+      "slug": "courchevel",
+      "date": "2026-12-11",
+      "entry": 3000,
+      "zoom": 1.2,
+      "drop": 18,
+      "title": {
+        "ru": "Courchevel",
+        "en": "Courchevel"
+      },
+      "text": {
+        "ru": "Альпийская ночь: белый мех и ледяное шампанское до утра.",
+        "en": "An Alpine night: white fur and iced champagne until morning."
+      },
+      "img": "poster-2-courchevel.webp",
+      "loop": "poster-2-courchevel-loop.mp4",
+      "alt": {
+        "ru": "Courchevel: блондинка в белом меху и кристаллах, бокал шампанского, падает снег",
+        "en": "Courchevel: a blonde in white fur and crystals, a glass of champagne, falling snow"
+      }
+    },
+    {
+      "slug": "velvet",
+      "date": "2026-12-12",
+      "entry": 3000,
+      "title": {
+        "ru": "Velvet",
+        "en": "Velvet"
+      },
+      "text": {
+        "ru": "Бархат и красный свет. Дресс-код: красная деталь.",
+        "en": "Velvet and red light. Dress code: a touch of red."
+      },
+      "dress": {
+        "ru": "Красный",
+        "en": "Red"
+      },
+      "img": "poster-1-velvet.webp",
+      "loop": "poster-1-velvet-loop.mp4",
+      "alt": {
+        "ru": "Velvet: артистка в бархатном корсете и длинных перчатках на фоне багрового занавеса",
+        "en": "Velvet: an artist in a velvet corset and opera gloves before a crimson curtain"
+      }
+    },
+    {
+      "slug": "ritual",
+      "date": "2026-12-13",
+      "entry": 3500,
+      "title": {
+        "ru": "Ritual",
+        "en": "Ritual"
+      },
+      "text": {
+        "ru": "Фирменная ночь HOTLAND: свечи и маски. О ней потом не рассказывают.",
+        "en": "HOTLAND’s signature night: candles and masks. Nobody talks about it afterwards."
+      },
+      "img": "poster-3-ritual.webp",
+      "loop": "poster-3-ritual-loop.mp4",
+      "alt": {
+        "ru": "Ritual: девушка в кружевной маске среди чёрных свечей и багрового воска",
+        "en": "Ritual: a woman in a lace mask among black candles and crimson wax"
+      }
+    }
+  ],
+  "past": [
+    {
+      "slug": "silver",
+      "date": "2026-11-07",
+      "entry": 3000,
+      "title": {
+        "ru": "Silver",
+        "en": "Silver"
+      },
+      "text": {
+        "ru": "Серебро, блёстки и шампанское: ночь, когда сверкал весь зал.",
+        "en": "Silver, sequins and champagne: the night the whole room sparkled."
+      },
+      "img": "poster-4-new-year.webp",
+      "loop": "poster-4-new-year-loop.mp4",
+      "alt": {
+        "ru": "Silver: артистка в серебряном платье с бокалом шампанского, вокруг летят блёстки",
+        "en": "Silver: an artist in a silver dress with a glass of champagne, sequins flying"
+      }
+    },
+    {
+      "slug": "neon",
+      "date": "2026-10-31",
+      "entry": 3000,
+      "zoom": 1.15,
+      "drop": -14,
+      "pos": "50% 100%",
+      "title": {
+        "ru": "Neon",
+        "en": "Neon"
+      },
+      "text": {
+        "ru": "Неон, цилиндры и перья: Хеллоуин по‑нашему.",
+        "en": "Neon, top hats and feathers: Halloween, our way."
+      },
+      "img": "gallery-14-top-hat.webp",
+      "alt": {
+        "ru": "Neon: артистка в цилиндре и розовых рукавах под неоновым кольцом",
+        "en": "Neon: an artist in a top hat and pink sleeves under a neon ring"
+      }
+    },
+    {
+      "slug": "pink",
+      "date": "2026-10-24",
+      "entry": 3000,
+      "title": {
+        "ru": "Pink",
+        "en": "Pink"
+      },
+      "text": {
+        "ru": "Розовое шампанское башней и красные перчатки. Самая сладкая ночь осени.",
+        "en": "Pink champagne in a tower and red satin gloves. The sweetest night of the autumn."
+      },
+      "img": "gallery-15-pink-champagne.webp",
+      "alt": {
+        "ru": "Pink: башня из бокалов с розовым шампанским, рука в красной атласной перчатке",
+        "en": "Pink: a tower of glasses of pink champagne, a hand in a red satin glove"
+      }
+    },
+    {
+      "slug": "blue",
+      "date": "2026-10-17",
+      "entry": 3000,
+      "zoom": 1.6,
+      "drop": -17,
+      "title": {
+        "ru": "Blue",
+        "en": "Blue"
+      },
+      "text": {
+        "ru": "Синий свет и живой джаз: грустил в ту ночь только саксофон.",
+        "en": "Blue light and live jazz: only the saxophone had the blues."
+      },
+      "img": "gallery-22-teal-singer.webp",
+      "alt": {
+        "ru": "Blue: певица в чёрном платье с блёстками у микрофона в бирюзовых лучах, за ней артистки",
+        "en": "Blue: a singer in a glittering black gown at the microphone in teal beams, artists behind her"
+      }
+    }
+  ]
+}

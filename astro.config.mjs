@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import assets from './tools/build/assets.mjs';
+import cms from './tools/cms/cms.mjs';
 
 // The site's address (canonical links, the sitemap, link previews) comes from SITE_URL: the build scripts in
 // package.json set it for the preview and for Timeweb. A build without it stops, rather than quietly publishing
@@ -19,8 +20,9 @@ export default defineConfig({
   site: process.env.SITE_URL || 'http://localhost:4321',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
-  // after the build: smaller copies of the pictures, fingerprints in their addresses, script preloads
-  integrations: [assets()],
+  // after the build: smaller copies of the pictures, fingerprints in their addresses, script preloads; and the CMS
+  // (/cms): on `npm run dev` it saves into the project itself, and before a build its JPEG uploads get their WebP
+  integrations: [cms(), assets()],
   // a page's own small stylesheet goes inside the page (one request fewer before the first paint); the big shared
   // one stays a file, kept by the browser from page to page
   vite: { build: { assetsInlineLimit: 12 * 1024 }, define: { __RISE__: JSON.stringify(RISE.replace(/\s+/g, ' ').trim()) } },
