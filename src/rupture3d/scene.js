@@ -54,8 +54,17 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   // pixels whatever the screen, so a large or dense display draws no more than a laptop does)
   // (2026-12-01, speed: at most 1.6 million pixels and 1.25 to the CSS pixel, the room's haze, grain and bloom don't
   // ask for more; and fewer where the graphics card can't keep up: quality, lowered by the loop below)
-  let quality = 1;
-  const budget = () => (Q.has('dpr') ? +Q.get('dpr') : quality * Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(1.6e6 / Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1)))));
+  // (2026-12-03, Gio: "images are bad quality on the artist section". Held to that budget all the time, her portrait
+  // on a sharp screen was drawn with about a third of the screen's pixels and stretched. So it is the budget while the
+  // page scrolls the room; once the page has stood still for half a second the room is drawn at the screen's own
+  // sharpness, up to 2 to the CSS pixel and about five million pixels in all, turns included, unless this graphics
+  // card has already been too slow (quality under 1). The first frame of a scroll goes back to the light budget.)
+  let quality = 1, sharp = false, sharpOk = true;
+  const budget = () => {
+    if (Q.has('dpr')) return +Q.get('dpr');
+    const dpr = devicePixelRatio || 1, area = Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1));
+    return sharp ? Math.min(dpr, 2, Math.sqrt(5.2e6 / area)) : quality * Math.min(dpr, 1.25, Math.sqrt(1.6e6 / area));
+  };
   renderer.setPixelRatio(budget());
   renderer.shadowMap.enabled = true;
   // (the lamp's shadow is drawn again only when the column moves: still, it is the same picture every frame)
@@ -190,7 +199,9 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uLight = u.uLight;
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform float uLight;')
-        .replace('#include <map_fragment>', `#include <map_fragment>\ndiffuseColor.rgb *= mix(0.03, 1.0, uLight);`);
+        // (read from the portrait's own full-size copy, not blended with its smaller ones: drawn a little smaller
+        // than her photo, as it mostly is, she stays sharp; 2026-12-03, "images are bad quality")
+        .replace('#include <map_fragment>', `${THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.7 )')}\ndiffuseColor.rgb *= mix(0.03, 1.0, uLight);`);
     };
     mat.customProgramCacheKey = () => 'heart';
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat);
@@ -505,24 +516,36 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   function render(now = performance.now()) { update(now); composer.render(); }
   // (when nothing has moved for a moment, only the haze and the grain drift: every other frame is enough, and the
   // page's own scrolling keeps the rest of the machine; anything that moves brings it back to every frame)
-  let busyUntil = 0, sig = '', every = 1, count = 0, lastNow = 0, slowSum = 0, slowN = 0;
+  let busyUntil = 0, sig = '', every = 1, count = 0, lastNow = 0, slowSum = 0, slowN = 0, scrollSig = '', scrolledAt = 0;
   const loop = (now) => {
     raf = 0; if (!running) return;
     const s2 = `${st.pos.toFixed(4)}|${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}|${shown.pos.toFixed(4)}|${flick > 0}`;
     if (s2 !== sig) { sig = s2; busyUntil = now + 500; }
+    // (sharp once the page has stood still for half a second; light from the first frame it scrolls the room. Its
+    // size changed, the canvas is drawn at once: a resized canvas is blank until it is)
+    const s3 = `${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}`;
+    if (s3 !== scrollSig) { scrollSig = s3; scrolledAt = now; }
+    const want = sharpOk && quality === 1 && now - scrolledAt > 500;
     // (every frame while it moves; every other one when still; every third while another room has the screen)
     const n = Math.max(every, now > busyUntil ? 2 : 1);
-    if (++count % n === 0) render(now);
+    const switched = want !== sharp;
+    if (switched) { sharp = want; resize(); render(now); slowSum = 0; slowN = 0; }
+    else if (++count % n === 0) render(now);
     // (where the frames come slower than about forty a second while it moves, it draws with fewer pixels, a step
-    // at a time, never under 0.55 of its budget; the measure starts again after each step)
-    if (n === 1 && !Q.has('dpr')) {
+    // at a time, never under 0.55 of its budget; the measure starts again after each step. Drawn sharp, slow frames
+    // only end the sharp drawing for this visit: the light budget is measured on its own frames. The frame after a
+    // change of size isn't counted)
+    if (n === 1 && !Q.has('dpr') && !switched) {
       if (lastNow && now - lastNow < 250) { slowSum += now - lastNow; slowN++; }
       if (slowN >= 45) {
-        if (slowSum / slowN > 25 && quality > 0.56) { quality = Math.max(0.55, quality * 0.85); resize(); }
+        if (slowSum / slowN > 25) {
+          if (sharp) sharpOk = false;
+          else if (quality > 0.56) { quality = Math.max(0.55, quality * 0.85); resize(); }
+        }
         slowSum = 0; slowN = 0;
       }
     }
-    lastNow = now;
+    lastNow = switched ? 0 : now;
     raf = requestAnimationFrame(loop);
   };
   function resize() {
