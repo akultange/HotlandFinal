@@ -6,6 +6,8 @@ import Parties from '../../components/Parties.astro';
 import Interlude from '../../components/Interlude.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import ShowTabs from '../../components/ShowTabs.astro';
+import Corridor from '../../components/Corridor.astro';
+import PrivateDoors from '../../components/PrivateDoors.astro';
 import Models from '../../components/Models.astro';
 import ModelsStage from '../../components/ModelsStage.astro';
 import ModelsColumn from '../../components/ModelsColumn.astro';
@@ -110,6 +112,11 @@ const schema = {
 
   <!-- THE SHOW: what the artists do, the six kinds of number as tabs, the chosen one's film beside them (ShowTabs) -->
   <ShowTabs lang={lang} />
+
+  <!-- THE CORRIDOR (2026-12-05): walked in 3D from the show to the private rooms, its light taking the screen at the
+       end (Corridor.astro), and THE PRIVATE ROOMS' DOORS, opened by the page one after another (PrivateDoors.astro) -->
+  <Corridor lang={lang} />
+  <PrivateDoors lang={lang} />
 
   <!-- (membership paints its own ground edge to edge, on every screen since 2026-12-01: the wall is open only above it, and below it) -->
   <WallMark lift="calc(var(--sec-y) * -.5)" />

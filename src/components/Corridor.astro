@@ -1,0 +1,108 @@
+---
+// THE CORRIDOR (2026-12-05, Gio: "move those sections to the main site, make them 10x better"): the club's concept,
+// slide 10, "a passage into a seamless space, a portal between worlds", walked. The section holds the screen while the
+// page goes on (three screens long); in it a corridor of the club's stone in 3D (src/corridor3d/scene.js): first a
+// tall slit of light in a black wall, the logo's own shape, then over the threshold the logo's red slit set into its
+// walls one after another, a polished floor mirroring them, warm pools from the ceiling, and at its end a ceiling of
+// white light falling through the haze. The words come in on the way and go before the light; at the end the light
+// takes the screen, two dark leaves close over it down to one red slit, and the slit goes out: the dark the private
+// rooms' doors stand in (PrivateDoors.astro).
+// Without a graphics card, or where less motion is asked for, the concept's own picture of it stands in: drawing
+// nearer as the page goes on, or still.
+import { type Lang, tr } from '../data/i18n';
+import { photo } from '../data/images';
+import { media } from '../data/content';
+import { corridor } from '../data/rooms';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const set = await photo(media(corridor.img), '100vw');
+---
+<section class="corr" id="corridor" data-corr data-room aria-label={tr(corridor.title, lang)}>
+  <div class="corr-pin">
+    <figure class="corr-flat"><img src={media(corridor.img)} {...set} alt={tr(corridor.alt, lang)} width="1320" height="1629" loading="lazy" decoding="async" /></figure>
+    <canvas class="corr-gl" aria-hidden="true"></canvas>
+    <div class="corr-words">
+      <div class="wrap">
+        <h2 class="t-l">{tr(corridor.title, lang)}</h2>
+        <p class="body">{tr(corridor.lead, lang)}</p>
+      </div>
+    </div>
+    <i class="corr-light" aria-hidden="true"></i>
+    <div class="corr-shut" aria-hidden="true"><i class="corr-leaf l"></i><i class="corr-leaf r"></i><i class="corr-seam"></i></div>
+  </div>
+</section>
+
+<style is:global>
+  .corr { position: relative; height: 100svh; background: var(--room-black); }
+  html.motion .corr { height: 340svh; }
+  .corr-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .corr-flat { position: absolute; inset: 0; margin: 0; transition: opacity 1.4s ease; }
+  .corr-flat img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transform-origin: 50% 46%; will-change: transform; }
+  .corr-flat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--room-black), transparent 20%, transparent 58%, var(--room-black)), radial-gradient(75% 60% at 50% 50%, transparent 40%, rgb(14 13 13 / .72)); }
+  .corr-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
+  .corr.is-3d .corr-gl { opacity: 1; }
+  .corr.is-3d .corr-flat { opacity: 0; }
+  .corr-words { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(48px, 12svh, 130px); pointer-events: none; }
+  .corr-words .wrap { display: grid; gap: 18px; justify-items: start; }
+  .corr-words .t-l { max-width: 13em; text-shadow: 0 2px 30px rgb(0 0 0 / .6); }
+  .corr-words .body { max-width: 40ch; text-shadow: 0 1px 16px rgb(0 0 0 / .7); }
+  html.motion .corr-words { opacity: 0; }
+  .corr-light { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(90% 80% at 50% 28%, #fff, #f2f5ff 42%, #dde4f2); }
+  /* the end: two dark leaves close over the light, down to the logo's red slit, which goes out */
+  .corr-shut { position: absolute; inset: 0; z-index: 4; pointer-events: none; --s: 0; --g: 0; --gs: 1; --rim: 0; --sh: 0; }
+  .corr-leaf { position: absolute; top: 0; bottom: 0; width: 50.4%; background: var(--room-black); will-change: transform; }
+  .corr-leaf.l { left: 0; transform: translate3d(calc((var(--s) - 1) * 101%), 0, 0); box-shadow: inset -1px 0 0 rgb(255 255 255 / var(--rim)), 18px 0 50px rgb(0 0 0 / var(--sh)); }
+  .corr-leaf.r { right: 0; transform: translate3d(calc((1 - var(--s)) * 101%), 0, 0); box-shadow: inset 1px 0 0 rgb(255 255 255 / var(--rim)), -18px 0 50px rgb(0 0 0 / var(--sh)); }
+  .corr-seam { position: absolute; left: 50%; top: 50%; width: 2px; height: min(52svh, 520px); margin: max(-26svh, -260px) 0 0 -1px; background: linear-gradient(transparent, #ff3a4c 14%, #ffd7da 50%, #ff3a4c 86%, transparent); box-shadow: 0 0 14px 2px rgb(255 35 56 / .8), 0 0 70px 14px rgb(255 35 56 / .32); opacity: var(--g); transform: scaleY(var(--gs)); }
+</style>
+
+<script>
+  import { hardwareGL } from '../scripts/gpu';
+  const sec = document.querySelector<HTMLElement>('[data-corr]');
+  if (sec && document.documentElement.classList.contains('motion')) {
+    const canvas = sec.querySelector<HTMLCanvasElement>('.corr-gl')!;
+    const words = sec.querySelector<HTMLElement>('.corr-words')!;
+    const light = sec.querySelector<HTMLElement>('.corr-light')!;
+    const shut = sec.querySelector<HTMLElement>('.corr-shut')!;
+    const flat = sec.querySelector<HTMLElement>('.corr-flat img')!;
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+    type Ctl = { set(p: number): void; run(on: boolean): void; resize(): void };
+    let ctl: Ctl | null = null;
+    let loading = false, visible = false, queued = false;
+    // where the walk is: 0 at the corridor's mouth, 1 under the light
+    const apply = () => {
+      queued = false;
+      const r = sec.getBoundingClientRect();
+      const p = clamp(-r.top / Math.max(1, sec.offsetHeight - innerHeight));
+      ctl?.set(p);
+      if (!ctl) flat.style.transform = `scale(${(1.02 + 0.46 * p).toFixed(4)})`;
+      words.style.opacity = (smooth(0.08, 0.2, p) * (1 - smooth(0.56, 0.68, p))).toFixed(3);
+      light.style.opacity = smooth(0.76, 0.87, p).toFixed(3);
+      // (the leaves close; as the gap narrows to a line it turns the logo's red, then the slit draws in and goes out)
+      shut.style.setProperty('--s', smooth(0.86, 0.95, p).toFixed(4));
+      shut.style.setProperty('--g', (smooth(0.91, 0.945, p) * (1 - smooth(0.97, 0.995, p))).toFixed(3));
+      shut.style.setProperty('--gs', (1 - 0.85 * smooth(0.955, 0.995, p)).toFixed(3));
+      shut.style.setProperty('--rim', (0.3 * smooth(0.8, 0.88, p) * (1 - smooth(0.93, 0.975, p))).toFixed(3));
+      // (their shadows on the light, gone as they meet: closed, they are one black)
+      shut.style.setProperty('--sh', (0.5 * (1 - smooth(0.935, 0.965, p))).toFixed(3));
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(apply); } }, { passive: true });
+    addEventListener('resize', () => { ctl?.resize(); apply(); });
+    apply();
+    // the 3D, where a graphics card can draw it, fetched as the corridor nears
+    const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !ctl && !loading && !lowData && hardwareGL()) {
+        loading = true;
+        import('../corridor3d/scene.js')
+          .then((m) => m.start(canvas, { small: Math.min(innerWidth, innerHeight) < 600 }))
+          .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); })
+          .catch((err) => console.warn('corridor 3d', err));
+      }
+      ctl?.run(visible);
+    }, { rootMargin: '60% 0px' }).observe(sec);
+  }
+</script>
