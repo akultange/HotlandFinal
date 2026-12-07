@@ -51,7 +51,7 @@ const vias = ['WhatsApp', 'Telegram', f.call];
 // The consent's sentence is i18n's; only the policy's own name in it is the link, so a tap on the rest ticks the box
 // (were the sentence ever reworded without that name, its last two words would be the link). «18 лет» stays together.
 const [, consentA, consentLink, consentB] =
-  f.consent.match(/^(.*?)(политику конфиденциальности|the privacy policy)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
+  f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
 const unit = (t: string) => t.replace(/(\d) (?=\p{L})/gu, '$1\u00a0');
 // (the picture covers a panel as tall as the screen, so a 16:9 photograph is drawn 178vh wide, whatever the panel's
 // width: its copy is chosen by that, not by the panel's own width, which "auto" would measure; a phone shows none)
@@ -105,7 +105,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
           <div class="field full"><label for="apl-about">{L.about}</label><textarea id="apl-about" name="about" rows="5" maxlength="800" placeholder={L.aboutPh}></textarea></div>
           <p class="apl-hint">{L.tg} <a href={site.telegramCasting} target="_blank" rel="noopener">{L.tgLink}</a></p>
           <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-          <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/privacy/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
+          <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
         </fieldset>
 
         <!-- sent -->

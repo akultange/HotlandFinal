@@ -1,7 +1,11 @@
 // Anonymous measurement: page views and taps on booking, call, WhatsApp, Telegram and directions.
-// Sent to our own /api/event, which writes them to Workers Logs. No cookies, no personal data.
+// Sent to our own /api/event, which writes them to Workers Logs. No cookies, no personal data. (And, once a visitor
+// has accepted Yandex Metrica in the cookie card, each tap is also a Metrica goal of the same name.)
 export function track(e: string): void {
   try {
+    // (where the visitor has accepted Yandex Metrica, the same tap is also a goal there, by the same name: consent.ts)
+    const w = window as unknown as { ym?: (...args: unknown[]) => void; __hlYm?: number };
+    if (e !== 'view' && w.ym && w.__hlYm) w.ym(w.__hlYm, 'reachGoal', e);
     const body = JSON.stringify({
       e,
       p: location.pathname,

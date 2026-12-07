@@ -372,7 +372,7 @@ function handleForm(string $kind): void
     reply(['ok' => false, 'error' => $result], $result === 'not-configured' ? 503 : 502);
 }
 
-const EVENTS = ['view', 'book', 'call', 'whatsapp', 'telegram', 'route', 'booking_open', 'booking_sent', 'booking_failed', 'booking_whatsapp', 'careers_open', 'careers_sent', 'careers_failed', 'callback_open', 'question_open', 'callback_sent', 'question_sent', 'contact_failed'];
+const EVENTS = ['view', 'book', 'call', 'whatsapp', 'telegram', 'route', 'booking_open', 'booking_sent', 'booking_failed', 'booking_whatsapp', 'careers_open', 'careers_sent', 'careers_failed', 'callback_open', 'question_open', 'callback_sent', 'question_sent', 'contact_failed', 'consent_yes', 'consent_no'];
 
 function handleEvent(): void
 {

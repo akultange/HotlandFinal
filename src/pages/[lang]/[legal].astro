@@ -1,54 +1,45 @@
 ---
-// Privacy, cookies and booking terms. PLACEHOLDER structure: the text must come from a lawyer. Each page says so under
-// its name, and each part says it is still to be written; nothing here makes a legal promise.
+// The legal pages (2026-12-08): the privacy policy, the cookie policy, the terms of use, and the consent to the
+// processing of personal data that the forms ask for, in a document of its own (152-ФЗ since 1 September 2025). Their
+// text, and why it says what it says: data/legal.ts. Under each page's name, the date of its edition (site.ts).
 import Base from '../../layouts/Base.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import { type Lang, langs } from '../../data/i18n';
 import { site } from '../../data/site';
-
-const pages = {
-  privacy: {
-    ru: { title: 'Политика конфиденциальности', description: 'Какие данные собирает HOTLAND, зачем и как долго их хранит. Черновик: окончательный текст должен подготовить юрист.', parts: ['Какие данные мы собираем', 'Зачем мы их используем', 'Сколько мы их храним', 'Ваши права', 'Контакты'] },
-    en: { title: 'Privacy policy', description: 'What data HOTLAND collects, why, and how long it is kept. A draft: the final text must be written by a lawyer.', parts: ['What data we collect', 'Why we use it', 'How long we keep it', 'Your rights', 'Contact'] },
-  },
-  cookies: {
-    ru: { title: 'Политика cookies', description: 'Какие cookies использует сайт HOTLAND и как от них отказаться. Черновик: окончательный текст должен подготовить юрист.', parts: ['Что такое cookies', 'Какие cookies мы используем', 'Как отказаться'] },
-    en: { title: 'Cookie policy', description: 'Which cookies the HOTLAND site uses and how to opt out. A draft: the final text must be written by a lawyer.', parts: ['What cookies are', 'Which cookies we use', 'How to opt out'] },
-  },
-  terms: {
-    ru: { title: 'Условия брони', description: 'Условия брони в HOTLAND: подтверждение, отмена и неявка, депозит для групп, возраст и документы. Черновик: окончательный текст должен подготовить юрист.', parts: ['Подтверждение брони', 'Отмена и неявка', 'Депозит для групп', 'Возраст и документы', 'Право отказать во входе'] },
-    en: { title: 'Booking terms', description: 'HOTLAND booking terms: confirmation, cancellations and no-shows, group deposits, age and ID. A draft: the final text must be written by a lawyer.', parts: ['Booking confirmation', 'Cancellations and no-shows', 'Group deposits', 'Age and ID', 'Right to refuse entry'] },
-  },
-} as const;
-type Key = keyof typeof pages;
+import { LEGAL, legalDoc, type LegalKey } from '../../data/legal';
 
 export function getStaticPaths() {
-  // getStaticPaths can't see variables defined in this file, so the list is repeated here.
-  return langs.flatMap((lang) => ['privacy', 'cookies', 'terms'].map((legal) => ({ params: { lang, legal } })));
+  return langs.flatMap((lang) => LEGAL.map((legal) => ({ params: { lang, legal } })));
 }
 const lang = Astro.params.lang as Lang;
-const page = pages[Astro.params.legal as Key][lang];
+const doc = legalDoc(Astro.params.legal as LegalKey, lang);
 const ru = lang === 'ru';
-// The page's name is every page's (PageTitle.astro: the Dial, sized so its longest word fits the screen). The Dial's
-// letters are narrow enough that «конфиденциальности», the longest word on the site, stays whole at a size as large
-// as any page's on a phone (about 120px at 390px wide), so nothing here sets it smaller or breaks it.
+// [words](href) in the text becomes a link; the rest is plain text, escaped. A link out of the site opens in a new
+// tab; «настройки cookie» (#cookie-settings) brings the cookie card back where the reader is (scripts/consent.ts).
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const md = (s: string) =>
+  esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t: string, h: string) => `<a href="${h}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`);
+// The page's name is every page's (PageTitle.astro: sized so its longest word fits the screen; «конфиденциальности»,
+// the longest word on the site, stays whole on a phone).
 // (a document ends with its text: no closing «Ваш стол уже ждёт» under it; and it opens without the 18+ door, which
 // links to the privacy policy: the policy has to be readable before the question is answered)
 ---
-<Base lang={lang} title={page.title} description={page.description} closing={false} gate={false}>
+<Base lang={lang} title={doc.title} description={doc.description} closing={false} gate={false}>
   <PageTitle
-    crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: page.title }]}
-    title={page.title}
+    crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: doc.title }]}
+    title={doc.title}
     label={ru ? 'Документ' : 'Document'}
-    lead={ru ? 'Это черновик. Окончательный текст должен подготовить юрист.' : 'This is a draft. The final text must be written by a lawyer.'}
+    lead={`${ru ? 'Редакция от' : 'Version of'} ${site.legal.edition[lang]}`}
   />
   <section class="sec-t legal">
     <div class="wrap">
       <div class="prose">
-        {page.parts.map((h) => (
+        {doc.parts.map((part) => (
           <Fragment>
-            <h2>{h}</h2>
-            <p>{ru ? 'Раздел заполнит юрист.' : 'To be completed by a lawyer.'}</p>
+            <h2>{part.h}</h2>
+            {part.body.map((b) => (typeof b === 'string'
+              ? <p set:html={md(b)} />
+              : <ul class="legal-list">{b.map((li) => <li set:html={md(li)} />)}</ul>))}
           </Fragment>
         ))}
         <p class="label legal-sign">{site.name} · {site.email}</p>
@@ -58,8 +49,8 @@ const ru = lang === 'ru';
 </Base>
 
 <style is:global>
-  /* (the name's two words stand a little apart, so the capitals of two lines never touch; and, on one line, the
-     Dial's narrow space is widened a touch, so «Политика конфиденциальности» never reads as one word) */
+  /* (the name's words stand a little apart, so the capitals of two lines never touch; and, on one line, the Dial's
+     narrow space is widened a touch, so «Политика конфиденциальности» never reads as one word) */
   main:has(> .legal) .ptitle-name { line-height: .86; word-spacing: .1em; }
   /* the first part's heading gets the air every part's heading has above it (the text's own 18px and the heading's
      24px), not the closer gap a page's first line of content keeps under the page's name */
@@ -68,5 +59,12 @@ const ru = lang === 'ru';
      two lines breaks them evenly, never leaving one word alone */
   .legal .prose { max-width: 640px; }
   .legal .prose h2 { text-wrap: balance; }
+  /* a list inside a part: the text's own colour, each line after a short steel dash, a little closer than paragraphs */
+  .legal-list { list-style: none; padding: 0; display: grid; gap: 10px; color: var(--fg-2); }
+  .legal-list li { position: relative; padding-left: 22px; text-wrap: pretty; }
+  .legal-list li::before { content: ''; position: absolute; left: 0; top: .8em; width: 10px; height: 1px; background: var(--rule-2); }
+  .legal .prose p { text-wrap: pretty; }
+  /* (a long address in the text, an e-mail or a link, breaks rather than run off a phone's screen) */
+  .legal .prose :is(p, li) { overflow-wrap: anywhere; }
   .legal-sign { margin-top: 32px; font-size: 16px; }
 </style>

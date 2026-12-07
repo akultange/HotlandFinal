@@ -22,6 +22,7 @@ import SiteSwitch from '../components/SiteSwitch.astro';
 import Ask from '../components/Ask.astro';
 import Apply from '../components/Apply.astro';
 import Book from '../components/Book.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 import { site } from '../data/site';
 import { type Lang, altPath, ui } from '../data/i18n';
 import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV } from '../data/variants';
@@ -324,6 +325,8 @@ const sx = (() => {
     {!bare && <Ask lang={lang} />}
     {!bare && <Apply lang={lang} />}
     {!bare && <Book lang={lang} />}
+    {/* the cookie card: after the 18+ door, never over it (scripts/consent.ts) */}
+    {!bare && <CookieConsent lang={lang} />}
     <script>import '../scripts/site';</script>
     <script>import '../scripts/wave';</script>
     <script>import '../scripts/house';</script>

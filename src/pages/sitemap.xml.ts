@@ -5,7 +5,7 @@ import { occasions } from '../data/content';
 
 const paths = [
   '', 'about/', 'program/', 'membership/',
-  ...occasions.map((o) => `membership/${o.slug}/`), 'menu/', 'gallery/', 'booking/', 'careers/', 'privacy/', 'cookies/', 'terms/',
+  ...occasions.map((o) => `membership/${o.slug}/`), 'menu/', 'gallery/', 'booking/', 'careers/', 'privacy/', 'cookies/', 'terms/', 'consent/',
 ];
 
 export const GET: APIRoute = ({ site }) => {

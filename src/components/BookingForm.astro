@@ -19,7 +19,7 @@ const nights = Object.fromEntries(events.map((e) => [e.date, tr(e.title, lang)])
 const occ = Object.entries(f.occasions);
 // (only the policy's own name in the consent's sentence is the link, as in the dialog: Book.astro)
 const [, consentA, consentLink, consentB] =
-  f.consent.match(/^(.*?)(политику конфиденциальности|the privacy policy)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
+  f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
 import { show } from '../data/variants';
 ---
 <form class="form" id="book-form" data-booking data-thanks={`/${lang}/booking/thanks/`} data-sending={f.sending} data-wa={site.whatsapp} data-nights={JSON.stringify(nights)} novalidate>
@@ -51,7 +51,7 @@ import { show } from '../data/variants';
     <div class="field full"><label for="bf-wishes">{f.wishes}</label><textarea id="bf-wishes" name="wishes"></textarea></div>
   </div>
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-  <label class="consent"><input type="checkbox" name="consent" required /><span>{consentA}<a href={`/${lang}/privacy/`}>{consentLink}</a>{consentB}</span></label>
+  <label class="consent"><input type="checkbox" name="consent" required /><span>{consentA}<a href={`/${lang}/consent/`}>{consentLink}</a>{consentB}</span></label>
   <div class="btns">
     <button class="btn btn-crimson" type="submit">{f.submit}</button>
   </div>

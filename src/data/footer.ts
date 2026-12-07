@@ -26,6 +26,8 @@ export function footerLinks(lang: Lang) {
       { label: f.terms, href: p('terms') },
       { label: f.privacy, href: p('privacy') },
       { label: f.cookies, href: p('cookies') },
+      // (not a page: the cookie card again, to change the answer; scripts/consent.ts catches the link)
+      { label: f.cookieSettings, href: '#cookie-settings' },
     ] as FLink[],
   };
 }
