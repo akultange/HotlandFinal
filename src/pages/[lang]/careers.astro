@@ -368,36 +368,30 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   }
 
   /* ---------- The first screen (a computer) ----------
-     The title is the whole first screen: its name where every page's is, its lead and the two ways to apply at the
-     screen's foot, and under them, the needle and its steel drawn out across the wall (the filler's, Interlude.astro)
-     as the seam the page opens on. The cast starts under it, whole, as the page scrolls. (2026-12-09, Luka: landing,
-     the cast showed cut off under the title with the mirror half in view, "split sections"; "it feels off, I want it
-     smoother; don't touch the cast at all".) */
+     The title is the whole first screen, so the page never opens on the cast cut in half; and as the page scrolls it
+     goes down into the dark, as the house lights do, while the cast comes up under it, whole. Its name, lead and
+     buttons stay where every page has them. Behind them, the casting call's own dressing room (casting-room.webp,
+     the same room the casting call on the other pages and the form show): the empty mirror and its bulbs at the
+     right, the dark of the room under the words at the left, the floor going down into black. (2026-12-09, Luka:
+     landing, the cast showed cut off under the title, "split sections", "it feels off, I want it smoother; don't
+     touch this section at all"; then of the title alone with the needle as a divider under it: "worse".) A plain
+     variant with no picture, the words in the middle of the screen, is kept while it is chosen (on the dev server,
+     ?hero=quiet). */
   @media (min-width: 1000px) {
     :global(.ptitle:has(+ .cr-sec)) {
-      --needle-h: clamp(54px, 5.6vw, 88px);
-      position: relative; min-height: 100svh; display: flex; flex-direction: column;
+      position: relative; isolation: isolate; min-height: 100svh;
+      background:
+        linear-gradient(90deg, rgb(8 7 7 / .92), rgb(8 7 7 / .7) 34%, rgb(8 7 7 / .12) 62%, rgb(8 7 7 / 0) 80%),
+        linear-gradient(180deg, rgb(8 7 7 / .7), rgb(8 7 7 / 0) 24%, rgb(8 7 7 / 0) 58%, var(--room-black) 98%),
+        #0b0a0a url('/media/casting-room.webp') 72% 44% / cover no-repeat;
     }
-    :global(.ptitle:has(+ .cr-sec) > .ptitle-in) { flex: 1; align-content: space-between; padding-bottom: calc(var(--needle-h) + clamp(40px, 6svh, 72px)); }
-    /* (the steel: a hairline bright at the needle and dying away towards the page's edge, its shadow under it) */
-    :global(.ptitle:has(+ .cr-sec))::before {
-      content: ''; position: absolute; left: 50%; bottom: calc(var(--needle-h) / 2 + 14px); width: min(var(--max), 100vw); height: 1px; translate: -50% 0;
-      background: linear-gradient(90deg, rgb(167 174 179 / 0) 4%, rgb(167 174 179 / .2) 22%, rgb(210 214 216 / .62) 50%, rgb(167 174 179 / .2) 78%, rgb(167 174 179 / 0) 96%);
-      box-shadow: 0 1px 0 rgb(0 0 0 / .5); pointer-events: none;
+    :global(html.cr-quiet .ptitle:has(+ .cr-sec)) { background: none; display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(var(--hdr) * .5); }
+    /* (going down into the dark as the page scrolls past it) */
+    @supports (animation-timeline: view()) {
+      :global(html.motion .ptitle:has(+ .cr-sec)) { animation: cr-house-down linear both; animation-timeline: view(); animation-range: exit 0% exit 90%; }
     }
-    /* (the needle: the logo's own light, a sliver pointed at both ends, white-hot in its middle) */
-    :global(.ptitle:has(+ .cr-sec))::after {
-      content: ''; position: absolute; left: 50%; bottom: 14px; width: 3px; height: var(--needle-h); translate: -50% 0; pointer-events: none;
-      background: linear-gradient(180deg, var(--lit), var(--lit-core) 38%, #fff 50%, var(--lit-core) 62%, var(--lit));
-      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-      filter: drop-shadow(0 0 3px var(--lit)) drop-shadow(0 0 11px color-mix(in srgb, var(--lit) 62%, transparent));
-    }
-    /* (drawn as the page opens: the needle grows from its middle, then the steel runs out from it both ways) */
-    :global(html.motion .ptitle:has(+ .cr-sec))::after { animation: cr-needle .7s cubic-bezier(.2, .7, .2, 1) .5s both; }
-    :global(html.motion .ptitle:has(+ .cr-sec))::before { animation: cr-steel 1.5s cubic-bezier(.2, .7, .2, 1) .8s both; }
   }
-  @keyframes cr-needle { from { scale: 1 0; } to { scale: 1 1; } }
-  @keyframes cr-steel { from { scale: 0 1; opacity: 0; } 20% { opacity: 1; } to { scale: 1 1; } }
+  @keyframes cr-house-down { to { opacity: .08; } }
 
   /* ---------- Applying ----------
      The invitation's card (global.css, .cta-card) with this page's words: the title a step smaller than the
@@ -440,6 +434,11 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   /* (the door on the wall, as large as the invitation's guest, a little in from the marks at its corners) */
   .cr-door { max-width: 640px; }
 </style>
+
+<script>
+  // (on the dev server: ?hero=quiet shows the first screen without its picture, while it is chosen)
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('hero') === 'quiet') document.documentElement.classList.add('cr-quiet');
+</script>
 
 <script>
   // The mirror (a computer): once the cast is in view the first role opens in it, then each in turn; a row pointed at
