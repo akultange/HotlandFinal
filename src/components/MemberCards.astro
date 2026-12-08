@@ -70,6 +70,18 @@ const Title = hasHead ? 'h3' : 'h2';
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // The cards' finishes are pictures (the brushed steel, the brandbook's concrete: a quarter of a megabyte between
+  // them), and a picture laid on as a background is fetched with the first screen wherever it is on the page: so the
+  // field is marked near (vip.css) only as the cards come within a screen and a half (2026-12-08, Luka: "fast on
+  // phones as well")
+  document.querySelectorAll<HTMLElement>('.vfield').forEach((field) => {
+    if (!('IntersectionObserver' in window)) return field.classList.add('is-near');
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { field.classList.add('is-near'); io.disconnect(); }
+    }, { rootMargin: '150% 0px' });
+    io.observe(field);
+  });
   
   /** After the 18+ question, once the page has loaded and its web fonts are in (never waiting long for either),
    *  so the cards are dealt where they end up and never behind the curtain. */

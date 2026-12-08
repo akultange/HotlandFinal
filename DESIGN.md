@@ -224,4 +224,13 @@ What the page must not do again, and why:
   door opens; the door's question is in the page in its final frame from the start.
 - **What a window shows waits in a `<template>`** until the window opens (the booking window's drawings).
 - **A picture used as a CSS mask or background loads with the first screen**, wherever it is: give it the class
-  that says it is near (`.hob-obj.is-set`) before it gets the picture.
+  that says it is near (`.hob-obj.is-set`) before it gets the picture. The membership cards' finishes (the brushed
+  steel and the brandbook's concrete, a quarter of a megabyte) come once the cards are a screen and a half away
+  (`.vfield.is-near`, MemberCards.astro).
+- **The wall's stone waits behind the shut door** (`html.wall-go`, set by AgeGate.astro once the page has loaded,
+  or the door opening): the door is all a first visit sees, and the door's pictures and words have the line to
+  themselves (2026-12-08, Luka: "fast on phones as well").
+- **A phone gets only the middle of the wall's strip** (stone-p.avif, 480px across or less): the strip is never
+  narrower than 1200px and a phone sees its middle, so it gets those pixels of the 2x strip and nothing to the
+  sides, 200 KB where the whole strip was 500 (tools/wall/stone.mjs, wall.css). Re-render the stone and this file
+  is re-cut with it.

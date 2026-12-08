@@ -192,11 +192,20 @@ const save = async (name, img, q) => {
 // Retina screen) the strip 2880 wide, as AVIF (a third lighter than WebP for the same grain: quality 45 keeps 98 % of
 // it, measured); for one pixel to one, 1920 wide, as AVIF and as WebP (WebP is also what a browser gets that cannot
 // choose by type); and the old phone strip, 1100 wide, made from the 1920 one, for a phone that cannot choose at all.
+// A phone sees only the middle of the strip (it is never narrower than 1200 page pixels, and a phone is at most 480 of
+// them across), so a phone gets only that: the 2x strip's own pixels, its middle two fifths across, its whole length
+// (stone-p.avif; wall.css lays it in the middle of the strip at two fifths of its width). The fifth item is that share.
+// (2026-12-08, Luka of the 2x strip every phone fetched: "optimise it so it's fast on phones as well")
 const report = [];
 const drawn = new Map(); // (each width drawn once, whatever it is saved as)
-for (const [name, w, q, from = w] of OPT.files ?? [['stone@2x.avif', 2880, 45], ['stone.avif', 1920, 45], ['stone.webp', 1920, 72], ['stone-m.webp', 1100, 72, 1920]]) {
+for (const [name, w, q, from = w, keep = 1] of OPT.files ?? [['stone@2x.avif', 2880, 45], ['stone.avif', 1920, 45], ['stone.webp', 1920, 72], ['stone-m.webp', 1100, 72, 1920], ['stone-p.avif', 2880, 45, 2880, 0.4]]) {
   if (!drawn.has(from)) drawn.set(from, render(from));
-  const img = drawn.get(from).clone();
-  report.push(await save(name, from === w ? img : img.resize({ width: w }), q));
+  let img = drawn.get(from).clone();
+  if (from !== w) img = sharp(await img.resize({ width: w }).raw().toBuffer(), { raw: { width: w, height: Math.round(SH * w / CW), channels: 1 } });
+  if (keep < 1) {
+    const cw = Math.round(w * keep), left = Math.round((w - cw) / 2);
+    img = img.extract({ left, top: 0, width: cw, height: Math.round(SH * w / CW) });
+  }
+  report.push(await save(name, img, q));
 }
 console.log('mid tone', mid.toFixed(1), '|', report.join(' | '));

@@ -43,6 +43,18 @@
 @supports (background-image: image-set(url('/img/wall/stone.avif') type('image/avif') 1x)) {
   :root { --stone: image-set(url('/img/wall/stone@2x.avif') type('image/avif') 2x, url('/img/wall/stone.avif') type('image/avif') 1x, url('/img/wall/stone.webp') type('image/webp') 1x); }
 }
+/* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.wall-go, AgeGate.astro)
+   or the door opens, so the door's own pictures and words have the line to themselves (2026-12-08) */
+html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: none; }
+/* A phone (480px across or less) sees only the middle of the strip, which is never narrower than 1200px: so it gets
+   only that middle, the same pixels as the 2x strip, two fifths of its width (stone-p.avif, stone.mjs), laid in the
+   middle of the strip at two fifths of its width: the same stone at the same sharpness, 200 KB where the whole strip
+   was 500, on the first screen of every phone (2026-12-08, Luka: "optimise it so it's fast on phones as well") */
+@media (max-width: 480px) {
+  @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
+    :root { --stone: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x); }
+  }
+}
 /* A phone sees only the strip's middle, and the lattice's middle column ran down it: a lily behind every card and
    drawing, read as part of them (2026-12-01, Luka: "that logo of lily on the background feels out of place, move it
    somewhere else"). On a phone the lilies keep to the screen's edges, as the bullet holes do: one at each edge, half
@@ -66,6 +78,12 @@
   transform: translate3d(0, calc(var(--wy, 0) * -1px), 0); will-change: transform;
 }
 .wall-stone { background: var(--stone) 0 0 / 100% auto repeat-y; }
+/* (a phone's middle strip, stone-p.avif above: laid in the middle of the strip at two fifths of its width) */
+@media (max-width: 480px) {
+  @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
+    .wall-stone { background-position: 50% 0; background-size: 40% auto; }
+  }
+}
 /* (in the dark the lily is only just there: a stamp you find when you look. Half as strong since 2026-12-05: on the
    almost black stone the light along its rim stood out twice as much as it did on the grey) */
 .wall-stone::after { content: ''; position: absolute; inset: 0; background: var(--cast) 50% 0 / var(--cast-size) repeat; opacity: .1; }

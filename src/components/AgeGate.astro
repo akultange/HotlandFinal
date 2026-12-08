@@ -122,6 +122,14 @@ const shape = (h: { paths: string[]; width: number }) =>
   // question; nothing changes on screen) and the question has the focus.
   const root = document.documentElement;
   const gate = document.getElementById('gate');
+  // Behind the shut door the wall is not seen, so its stone (on a phone the first screen's heaviest picture) is not
+  // fetched with the door: it comes once the page has loaded, while the question is still asked, or as the door opens
+  // (wall.css, .wall-go; 2026-12-08, Luka: "fast on phones as well")
+  if (gate && !root.classList.contains('age-ok')) {
+    const go = () => root.classList.add('wall-go');
+    const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 300));
+    if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
+  }
   const behind = gate && !root.classList.contains('age-ok')
     ? Array.from(document.body.children).filter((el): el is HTMLElement => el !== gate && el instanceof HTMLElement && !el.matches('script, .svg-defs'))
     : [];
