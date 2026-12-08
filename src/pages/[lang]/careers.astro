@@ -118,7 +118,7 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
      prices), and under the name, a line of what the role is. Pointed at, a point of light runs along the leader to
      the arrow (the loader's fuse, global.css run-light) and the arrow turns the needle's red. No numbers (Gio's rule). */
   .sec-t.cr-sec { padding-bottom: 0; }
-  .cr-cast-label { margin: clamp(6px, 1.2vw, 16px) 0 clamp(14px, 1.6vw, 22px); color: var(--ash); }
+  .cr-cast-label { margin: clamp(6px, 1vw, 14px) 0 clamp(12px, 1.2vw, 18px); color: var(--ash); }
   .cr-cast { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
   .cr-cast > li { border-bottom: 1px solid var(--rule); }
   .cr-row {
@@ -160,6 +160,18 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   .cr-row:focus-visible .cr-face img { filter: none; }
   .cr-row:focus-visible .cr-go i, .cr-row:active .cr-go i { background-color: var(--lit); translate: 5px 0; }
   .cr-row:active .cr-face img { filter: none; }
+  /* A computer's screen wide enough: the cast in two columns, as a programme sets a long cast, so the five roles are
+     all on the first screen under the title, and a row's leader is never a long walk from the name to its way in
+     (2026-12-09, Luka, of one column across the screen: four rows of the five under the fold, the leaders 800px
+     long). In each column the rows read down, the hairlines over and under them. */
+  @media (min-width: 1200px) {
+    .cr-cast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: clamp(44px, 4.4vw, 84px); border-top: 0; }
+    .cr-cast > li:nth-child(3n + 1) { border-top: 1px solid var(--rule); }
+    .cr-row { --face: clamp(62px, 4.6vw, 84px); padding: clamp(11px, 1vw, 16px) 0; column-gap: clamp(18px, 1.6vw, 28px); }
+    .cr-name { font-size: clamp(26px, 2.15vw, 38px); }
+    .cr-who { gap: 6px; }
+    .cr-line { font-size: clamp(13.5px, .98vw, 15px); line-height: 1.5; max-width: 44ch; }
+  }
   /* (the leaders draw in as the rows rise, as the menu's do) */
   :global(html.motion) .cr-cast > li:global(.is-in) .cr-dots { transform-origin: 0 50%; animation: rv-draw 1.2s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
   @media (max-width: 899px) {
