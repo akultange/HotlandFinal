@@ -389,6 +389,15 @@ export const careers = {
     { ru: 'Бармены', en: 'Bartenders' },
     { ru: 'Менеджеры зала', en: 'Floor managers' },
   ] as L[],
+  // each role in a line, as a theatre's programme gives its cast (careers.astro, «Действующие лица»): what the role is
+  // in the club, never a promise of pay or hours (those the club says in person)
+  lines: [
+    { ru: 'Сцена, свет и зал, который смотрит только на вас. Пилон, бурлеск, шоу-балет, акробатика, живой вокал.', en: 'The stage, the light and a room that watches only you. Pole, burlesque, show ballet, acrobatics, live vocals.' },
+    { ru: 'Первая, кого гость видит у двери. Встречает, провожает к столу и помнит каждого по имени.', en: 'The first face a guest sees at the door. Welcomes, seats, and remembers every name.' },
+    { ru: 'Знают меню и гостей. Рядом, когда нужно, и незаметны, когда нет.', en: 'Know the menu and the guests. There when needed, unseen when not.' },
+    { ru: 'Коктейли, которые запоминают, и разговоры, которые остаются за стойкой.', en: 'Drinks people remember, and conversations that stay at the bar.' },
+    { ru: 'Держат вечер: брони, столы, гости и всё, что остаётся между нами.', en: 'Run the night: bookings, tables, guests, and everything that stays between us.' },
+  ] as L[],
   cta: { ru: 'Telegram', en: 'Telegram' } as L,
   shot: { img: 'careers.webp', alt: { ru: 'Гримёрка: зеркало в лампах, багровая помада, серебряный гребень, веер из перьев, в зеркале никого', en: 'Dressing room: a bulb-lit mirror, crimson lipstick, a silver comb, a feather fan; the mirror is empty' } } as Shot,
 };

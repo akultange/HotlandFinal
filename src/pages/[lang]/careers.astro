@@ -1,8 +1,11 @@
 ---
 // Careers: the page the casting call leads to. Three parts, no more:
 //   1. the title, what this is and the two ways to apply (the form, Telegram);
-//   2. the five roles, each a card with a picture of that work in the club, straight under the title so they are
-//      on the first screen. A card opens the application with its role already chosen (Apply.astro);
+//   2. the five roles as a theatre's programme gives its cast («Действующие лица»): a row to each, the role's face
+//      in its little frame, its name in the headings' serif, a dotted leader to «Откликнуться» as the menu runs to
+//      its prices, and under the name a line of what the role is. A row opens the application with its role
+//      already chosen (Apply.astro). (2026-12-09, Luka: "we can make it better / cooler / modest": they were five
+//      picture cards with a name and a link under each, two to a row on a phone, saying nothing of the work);
 //   3. how applying goes, as the closing invitation is on the other pages (global.css, .cta-card): the three steps as
 //      one way through the form, when the club answers, the two ways to apply again, and beside them, drawn on the
 //      wall as the invitation's guest is, the club's door ajar with its red light coming out under it (LineArt
@@ -38,9 +41,10 @@ const shots = [
 ];
 const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   name: tr(r, lang),
+  line: tr(careers.lines[i], lang),
   shot: shots[i],
   src: media(shots[i].img),
-  set: await photo(media(shots[i].img), '(min-width: 900px) min(19vw, 260px), (min-width: 600px) 46vw, 92vw'),
+  set: await photo(media(shots[i].img), '(min-width: 900px) 104px, 72px'),
 })));
 const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : ['The role', 'How to reach you', 'A few words about you'];
 ---
@@ -56,17 +60,23 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
     <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>
   </PageTitle>
 
-  <!-- 01 The roles -->
-  <!-- (a room since 2026-12-01: the roles' photographs hang in the dark, global.css «A picture in a room») -->
-  <section class="sec-t cr-sec pic-room" data-room>
+  <!-- 01 The roles: the cast, as a theatre's programme lists it (a room: the house lights go down over it) -->
+  <section class="sec-t cr-sec" data-room>
     <div class="wrap">
-      <ul class="cr-roles" role="list" aria-label={ru ? 'Кого мы ищем' : 'Who we’re looking for'}>
+      <p class="t-label cr-cast-label" id="cr-cast">{ru ? 'Действующие лица' : 'The cast'}</p>
+      <ul class="cr-cast" role="list" aria-labelledby="cr-cast">
         {roles.map((r, i) => (
           <li>
-            <a class="cr-role" href="#apply" data-apply data-apply-role={i}>
-              <span class="photo cr-shot" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}><img src={r.src} {...r.set} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></span>
-              <span class="cr-k">{r.name}</span>
-              <span class="cr-go">{ru ? 'Откликнуться' : 'Apply'}<i aria-hidden="true">→</i></span>
+            <a class="cr-row" href="#apply" data-apply data-apply-role={i}>
+              <span class="photo cr-face" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}><img src={r.src} {...r.set} alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" /></span>
+              <span class="cr-who">
+                <span class="cr-head">
+                  <span class="cr-name">{r.name}</span>
+                  <span class="cr-dots" aria-hidden="true"></span>
+                  <span class="cr-go"><span class="cr-go-w">{ru ? 'Откликнуться' : 'Apply'}</span><i aria-hidden="true"></i></span>
+                </span>
+                <span class="cr-line">{r.line}</span>
+              </span>
             </a>
           </li>
         ))}
@@ -101,36 +111,65 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
 </Base>
 
 <style>
-  /* ---------- The roles ----------
-     Five cards in one row, each a picture with its name and the way in under it (no numbers); the whole card is
-     the link. Under 900px: two to a row, and the fifth, the hall, a wide card across both. */
-  /* (the cards start a little further under the title's buttons than a section's first line does, and the card
-     about applying follows one section's air under them, not two: the two belong together) */
+  /* ---------- The roles: the cast ----------
+     A theatre's programme: «Действующие лица» over the list, then a row to each role between hairlines of steel.
+     In a row: the role's face in a small frame (the light comes on in it as the row is pointed at), the name in the
+     headings' serif, a dotted leader running to «Откликнуться» and its arrow (as the menu's leaders run to the
+     prices), and under the name, a line of what the role is. Pointed at, a point of light runs along the leader to
+     the arrow (the loader's fuse, global.css run-light) and the arrow turns the needle's red. No numbers (Gio's rule). */
   .sec-t.cr-sec { padding-bottom: 0; }
-  .cr-roles { list-style: none; margin: clamp(10px, 1.7vw, 26px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 22px); }
-  .cr-role { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: 6px 10px; color: var(--fg); -webkit-tap-highlight-color: transparent; }
-  .cr-shot.photo { grid-column: 1 / -1; aspect-ratio: 3 / 4; margin-bottom: 8px; }
-  /* (the hairline round pictures that stand side by side, global.css: three of the five are dark to their edges,
-     and without it their cards had no shape beside the two bright ones) */
-  .cr-shot.photo::after { box-shadow: inset 0 0 0 1px var(--rule); }
-  /* (drawn larger than its frame around the part that matters: --at, --zoom, set per picture above) */
-  .cr-shot img { object-position: var(--at, 50% 50%); transform-origin: var(--at, 50% 50%); transform: scale(var(--zoom, 1)); }
-  /* (a role's way in is a control: the Label, the arrow in steel) */
-  .cr-k { font: 500 var(--item-s)/1.25 var(--f-text); text-wrap: balance; } /* (a name in a small card: the text face's item-s) */
-  .cr-go { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; font: var(--label-wght) 12px/1.2 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2); transition: color .3s ease, gap .3s var(--ease-out); }
-  .cr-go i { font: 400 14px/1 var(--f-text); font-style: normal; letter-spacing: 0; color: var(--steel-hi); }
-  @media (hover: hover) {
-    .cr-role:hover .cr-go { color: var(--fg); gap: 10px; }
-    .cr-role:hover .cr-shot img { transform: scale(calc(var(--zoom, 1) * 1.04)); }
+  .cr-cast-label { margin: clamp(6px, 1.2vw, 16px) 0 clamp(14px, 1.6vw, 22px); color: var(--ash); }
+  .cr-cast { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .cr-cast > li { border-bottom: 1px solid var(--rule); }
+  .cr-row {
+    --face: clamp(76px, 7.2vw, 104px);
+    display: grid; grid-template-columns: var(--face) minmax(0, 1fr); align-items: center; column-gap: clamp(18px, 2.6vw, 40px);
+    padding: clamp(16px, 1.9vw, 26px) 0; color: var(--fg); -webkit-tap-highlight-color: transparent;
   }
-  .cr-role:active .cr-shot { scale: .985; }
-  .cr-shot.photo { transition: scale .25s var(--ease-out); }
+  .cr-face.photo { width: var(--face); aspect-ratio: 3 / 4; }
+  .cr-face.photo::after { box-shadow: inset 0 0 0 1px var(--rule); }
+  .cr-face img {
+    object-position: var(--at, 50% 50%); transform-origin: var(--at, 50% 50%); transform: scale(var(--zoom, 1));
+    filter: brightness(.78) saturate(.86); transition: filter .6s var(--ease-out), transform 1.2s var(--ease-out);
+  }
+  .cr-who { display: grid; gap: clamp(6px, .7vw, 10px); min-width: 0; }
+  .cr-head { display: flex; align-items: baseline; gap: clamp(12px, 1.4vw, 20px); min-width: 0; }
+  .cr-name { font: 400 clamp(26px, 2.7vw, 44px)/1.05 var(--title); letter-spacing: -.005em; white-space: nowrap; transition: color .3s ease; }
+  :global(html[data-v-font="duo"]) .cr-name { font-family: var(--f-serif); }
+  .cr-dots { position: relative; flex: 1; min-width: 28px; height: 0; border-bottom: 1px dotted var(--rule-2); translate: 0 -.3em; }
+  /* (the point of light along it, once, as the row is pointed at: the trail behind it the needle's red) */
+  .cr-dots::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; opacity: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent calc(var(--run) - 34%), color-mix(in srgb, var(--lit) 75%, transparent) calc(var(--run) - 2%), #fff var(--run), transparent calc(var(--run) + .6%));
+  }
+  .cr-go {
+    display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; color: var(--fg-2);
+    font: var(--label-wght) 12px/1.2 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
+    transition: color .3s ease;
+  }
+  /* (the arrow every way on carries, in steel; the needle's red when the row is pointed at) */
+  .cr-go i { width: 26px; height: 12px; flex: none; background-color: var(--steel-hi); -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; transition: background-color .3s ease, translate .4s var(--ease-out); }
+  .cr-line { max-width: 52ch; font: 400 clamp(14px, 1.05vw, 16px)/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+  @media (hover: hover) {
+    .cr-row:hover .cr-face img { filter: none; transform: scale(calc(var(--zoom, 1) * 1.04)); }
+    .cr-row:hover .cr-name, .cr-row:hover .cr-go { color: var(--shirt); }
+    .cr-row:hover .cr-dots::after { opacity: 1; animation: run-light .9s cubic-bezier(.3, .6, .3, 1) both; }
+    .cr-row:hover .cr-go i { background-color: var(--lit); translate: 5px 0; }
+  }
+  .cr-row:focus-visible { outline: 1px solid var(--lit); outline-offset: 6px; }
+  .cr-row:focus-visible .cr-face img { filter: none; }
+  .cr-row:focus-visible .cr-go i, .cr-row:active .cr-go i { background-color: var(--lit); translate: 5px 0; }
+  .cr-row:active .cr-face img { filter: none; }
+  /* (the leaders draw in as the rows rise, as the menu's do) */
+  :global(html.motion) .cr-cast > li:global(.is-in) .cr-dots { transform-origin: 0 50%; animation: rv-draw 1.2s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
   @media (max-width: 899px) {
-    .cr-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
-    .cr-roles li:last-child { grid-column: 1 / -1; }
-    .cr-roles li:last-child .cr-shot.photo { aspect-ratio: 16 / 9; }
-    .cr-k { font-size: 17px; }
-    .cr-go { min-height: 24px; }
+    .cr-row { --face: 68px; column-gap: 16px; padding: 14px 0; align-items: start; }
+    .cr-name { font-size: 24px; }
+    .cr-head { gap: 10px; }
+    .cr-dots { min-width: 14px; }
+    /* (a phone: the arrow alone at the row's end; the row's own name says what it opens) */
+    .cr-go-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .cr-line { font-size: 14px; line-height: 1.5; }
   }
 
   /* ---------- Applying ----------
