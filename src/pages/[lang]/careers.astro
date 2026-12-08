@@ -160,17 +160,30 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   .cr-row:focus-visible .cr-face img { filter: none; }
   .cr-row:focus-visible .cr-go i, .cr-row:active .cr-go i { background-color: var(--lit); translate: 5px 0; }
   .cr-row:active .cr-face img { filter: none; }
-  /* A computer's screen wide enough: the cast in two columns, as a programme sets a long cast, so the five roles are
-     all on the first screen under the title, and a row's leader is never a long walk from the name to its way in
-     (2026-12-09, Luka, of one column across the screen: four rows of the five under the fold, the leaders 800px
-     long). In each column the rows read down, the hairlines over and under them. */
-  @media (min-width: 1200px) {
-    .cr-cast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: clamp(44px, 4.4vw, 84px); border-top: 0; }
-    .cr-cast > li:nth-child(3n + 1) { border-top: 1px solid var(--rule); }
-    .cr-row { --face: clamp(62px, 4.6vw, 84px); padding: clamp(11px, 1vw, 16px) 0; column-gap: clamp(18px, 1.6vw, 28px); }
-    .cr-name { font-size: clamp(26px, 2.15vw, 38px); }
-    .cr-who { gap: 6px; }
-    .cr-line { font-size: clamp(13.5px, .98vw, 15px); line-height: 1.5; max-width: 44ch; }
+  /* A computer's screen (1000px and more): one list still, each row set across the page as a programme's table is,
+     the face, the name, its line in the middle, and «Откликнуться» at the row's end, so the width is filled by what
+     the role is rather than by a dotted leader 800px long, and the five rows stand as one even block, never three
+     beside two (2026-12-09, Luka of the two columns: "still feels disgusting, 3 on the left, 2 on the right").
+     Pointed at, the point of light runs along the row's own hairline to the arrow. */
+  @media (min-width: 1000px) {
+    .cr-row {
+      --face: clamp(58px, 4.4vw, 76px);
+      position: relative;
+      grid-template-columns: var(--face) minmax(190px, 25%) minmax(0, 1fr) auto;
+      column-gap: clamp(22px, 2.6vw, 48px); padding: clamp(12px, 1.1vw, 18px) 0;
+    }
+    .cr-who, .cr-head { display: contents; }
+    .cr-name { grid-column: 2; grid-row: 1; font-size: clamp(28px, 2.3vw, 40px); white-space: normal; text-wrap: balance; }
+    .cr-line { grid-column: 3; grid-row: 1; max-width: 54ch; font-size: clamp(14px, 1vw, 16px); }
+    .cr-go { grid-column: 4; grid-row: 1; justify-self: end; }
+    .cr-dots { display: none; }
+    .cr-row::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; opacity: 0; pointer-events: none;
+      background: linear-gradient(90deg, transparent calc(var(--run) - 30%), color-mix(in srgb, var(--lit) 75%, transparent) calc(var(--run) - 1.5%), #fff var(--run), transparent calc(var(--run) + .4%));
+    }
+  }
+  @media (min-width: 1000px) and (hover: hover) {
+    .cr-row:hover::after { opacity: 1; animation: run-light 1.1s cubic-bezier(.3, .6, .3, 1) both; }
   }
   /* (the leaders draw in as the rows rise, as the menu's do) */
   :global(html.motion) .cr-cast > li:global(.is-in) .cr-dots { transform-origin: 0 50%; animation: rv-draw 1.2s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
