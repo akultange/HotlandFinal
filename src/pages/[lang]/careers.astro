@@ -367,6 +367,38 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
     .cr-line { font-size: 14px; line-height: 1.5; }
   }
 
+  /* ---------- The first screen (a computer) ----------
+     The title is the whole first screen: its name where every page's is, its lead and the two ways to apply at the
+     screen's foot, and under them, the needle and its steel drawn out across the wall (the filler's, Interlude.astro)
+     as the seam the page opens on. The cast starts under it, whole, as the page scrolls. (2026-12-09, Luka: landing,
+     the cast showed cut off under the title with the mirror half in view, "split sections"; "it feels off, I want it
+     smoother; don't touch the cast at all".) */
+  @media (min-width: 1000px) {
+    :global(.ptitle:has(+ .cr-sec)) {
+      --needle-h: clamp(54px, 5.6vw, 88px);
+      position: relative; min-height: 100svh; display: flex; flex-direction: column;
+    }
+    :global(.ptitle:has(+ .cr-sec) > .ptitle-in) { flex: 1; align-content: space-between; padding-bottom: calc(var(--needle-h) + clamp(40px, 6svh, 72px)); }
+    /* (the steel: a hairline bright at the needle and dying away towards the page's edge, its shadow under it) */
+    :global(.ptitle:has(+ .cr-sec))::before {
+      content: ''; position: absolute; left: 50%; bottom: calc(var(--needle-h) / 2 + 14px); width: min(var(--max), 100vw); height: 1px; translate: -50% 0;
+      background: linear-gradient(90deg, rgb(167 174 179 / 0) 4%, rgb(167 174 179 / .2) 22%, rgb(210 214 216 / .62) 50%, rgb(167 174 179 / .2) 78%, rgb(167 174 179 / 0) 96%);
+      box-shadow: 0 1px 0 rgb(0 0 0 / .5); pointer-events: none;
+    }
+    /* (the needle: the logo's own light, a sliver pointed at both ends, white-hot in its middle) */
+    :global(.ptitle:has(+ .cr-sec))::after {
+      content: ''; position: absolute; left: 50%; bottom: 14px; width: 3px; height: var(--needle-h); translate: -50% 0; pointer-events: none;
+      background: linear-gradient(180deg, var(--lit), var(--lit-core) 38%, #fff 50%, var(--lit-core) 62%, var(--lit));
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+      filter: drop-shadow(0 0 3px var(--lit)) drop-shadow(0 0 11px color-mix(in srgb, var(--lit) 62%, transparent));
+    }
+    /* (drawn as the page opens: the needle grows from its middle, then the steel runs out from it both ways) */
+    :global(html.motion .ptitle:has(+ .cr-sec))::after { animation: cr-needle .7s cubic-bezier(.2, .7, .2, 1) .5s both; }
+    :global(html.motion .ptitle:has(+ .cr-sec))::before { animation: cr-steel 1.5s cubic-bezier(.2, .7, .2, 1) .8s both; }
+  }
+  @keyframes cr-needle { from { scale: 1 0; } to { scale: 1 1; } }
+  @keyframes cr-steel { from { scale: 0 1; opacity: 0; } 20% { opacity: 1; } to { scale: 1 1; } }
+
   /* ---------- Applying ----------
      The invitation's card (global.css, .cta-card) with this page's words: the title a step smaller than the
      invitation's (its first word is longer), the three steps as one way through the form, the two buttons; and
