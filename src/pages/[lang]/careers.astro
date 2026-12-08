@@ -368,24 +368,14 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   }
 
   /* ---------- The first screen (a computer) ----------
-     The title is the whole first screen, so the page never opens on the cast cut in half; and as the page scrolls it
-     goes down into the dark, as the house lights do, while the cast comes up under it, whole. Its name, lead and
-     buttons stay where every page has them. Behind them, the casting call's own dressing room (casting-room.webp,
-     the same room the casting call on the other pages and the form show): the empty mirror and its bulbs at the
-     right, the dark of the room under the words at the left, the floor going down into black. (2026-12-09, Luka:
-     landing, the cast showed cut off under the title, "split sections", "it feels off, I want it smoother; don't
-     touch this section at all"; then of the title alone with the needle as a divider under it: "worse".) A plain
-     variant with no picture, the words in the middle of the screen, is kept while it is chosen (on the dev server,
-     ?hero=quiet). */
+     The title is the whole first screen, so the page never opens on the cast cut in half: its name, line, lead and
+     buttons in the middle of the screen on the plain wall; as the page scrolls it goes down into the dark, as the
+     house lights do, while the cast comes up under it, whole. (2026-12-09, Luka: landing, the cast showed cut off
+     under the title, "split sections", "it feels off, I want it smoother; don't touch this section at all"; of the
+     title with the needle as a divider under it: "worse"; of the title over the casting call's dressing room against
+     this one, plain: "B".) */
   @media (min-width: 1000px) {
-    :global(.ptitle:has(+ .cr-sec)) {
-      position: relative; isolation: isolate; min-height: 100svh;
-      background:
-        linear-gradient(90deg, rgb(8 7 7 / .92), rgb(8 7 7 / .7) 34%, rgb(8 7 7 / .12) 62%, rgb(8 7 7 / 0) 80%),
-        linear-gradient(180deg, rgb(8 7 7 / .7), rgb(8 7 7 / 0) 24%, rgb(8 7 7 / 0) 58%, var(--room-black) 98%),
-        #0b0a0a url('/media/casting-room.webp') 72% 44% / cover no-repeat;
-    }
-    :global(html.cr-quiet .ptitle:has(+ .cr-sec)) { background: none; display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(var(--hdr) * .5); }
+    :global(.ptitle:has(+ .cr-sec)) { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(var(--hdr) * .5); }
     /* (going down into the dark as the page scrolls past it) */
     @supports (animation-timeline: view()) {
       :global(html.motion .ptitle:has(+ .cr-sec)) { animation: cr-house-down linear both; animation-timeline: view(); animation-range: exit 0% exit 90%; }
@@ -434,11 +424,6 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   /* (the door on the wall, as large as the invitation's guest, a little in from the marks at its corners) */
   .cr-door { max-width: 640px; }
 </style>
-
-<script>
-  // (on the dev server: ?hero=quiet shows the first screen without its picture, while it is chosen)
-  if (import.meta.env.DEV && new URLSearchParams(location.search).get('hero') === 'quiet') document.documentElement.classList.add('cr-quiet');
-</script>
 
 <script>
   // The mirror (a computer): once the cast is in view the first role opens in it, then each in turn; a row pointed at
