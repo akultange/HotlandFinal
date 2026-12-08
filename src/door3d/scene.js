@@ -237,11 +237,19 @@ async function build() {
   // ---- the club's flower, twice: dark steel, taller than two men, on a plinth either side of the door and turned
   // a little towards it, so the joint's light lies on its face
   const FLOWER_H = 3.9, PLINTH = 0.8, fk = FLOWER_H / 140.99;
-  const lilyGeo = upright(new THREE.ExtrudeGeometry(shapes([FLOWER.d]), { depth: 5, bevelEnabled: true, bevelThickness: 1.1, bevelSize: 0.9, bevelOffset: -0.9, bevelSegments: 3, curveSegments: 18 }), fk);
+  // (a plate of steel, its edge a fine bevel, and the pair a mirror of each other about the door, as flanking pieces
+  // are. 2026-12-09, Luka of the left flower's right leaf: "this is a bug on the loader, go check and fix it". The
+  // flower was cut thick, 5 deep with a bevel of 0.9 set back 0.9, so where a leaf turned its edge towards us the
+  // plate's side showed as a black band, and the joint's red, caught on the bevel at the back, ran beside the leaf as
+  // a loose red line; and the left flower, the same way round as the right, turned that leaf's bend to the joint so
+  // the red broke off along it. Cut thinner with a finer bevel, the side all but goes and the red lies on the leaf's
+  // own edge; turned about, the left flower meets the light as the right one does, and the red runs unbroken.)
+  const lilyGeo = upright(new THREE.ExtrudeGeometry(shapes([FLOWER.d]), { depth: 2, bevelEnabled: true, bevelThickness: 0.7, bevelSize: 0.45, bevelOffset: -0.45, bevelSegments: 3, curveSegments: 18 }), fk);
   const flowers = [-1, 1].map((s) => {
     const g = new THREE.Group();
     const lily = new THREE.Mesh(lilyGeo, stone);
-    lily.position.set(-24 * fk, GROUND + PLINTH + FLOWER_H, -2.5 * fk);
+    lily.position.set(-24 * fk, GROUND + PLINTH + FLOWER_H, -1 * fk);
+    if (s < 0) { lily.scale.x = -1; lily.position.x = 24 * fk; }
     lily.castShadow = lily.receiveShadow = true;
     const plinth = block(-0.6, 0.6, GROUND, GROUND + PLINTH, -0.4, 0.4, wallMat);
     g.add(lily, plinth);
