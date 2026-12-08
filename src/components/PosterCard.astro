@@ -19,6 +19,7 @@ import { media, type Event } from '../data/content';
 import { site, price } from '../data/site';
 import { fullDate, keepShort } from '../data/format';
 import { tenorWidth } from '../data/tenor';
+import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/posters.css';
 /** here: this is the night whose page you are on (its card says so instead of the price).
  *  past: a night that has been: its picture dimmed and still (no film), the date and the name in ash, «Прошёл»
@@ -36,6 +37,8 @@ const loc = ru ? 'ru-RU' : 'en-GB';
  *  size on every poster; only a name too long for the poster's width comes down to fit it: --len, its width in em,
  *  measured sign by sign in the font (data/tenor.ts). */
 const len = Math.max(tenorWidth(title, 0.12), 1).toFixed(3);
+// (and in each face on trial: data/faces.ts, styles/type.css)
+const lens = TRIALS.map((v) => `;--len-${v}:${Math.max(trialWidth(v, 'name', title), 1).toFixed(3)}`).join('');
 
 /** One short line for under the poster: as many whole sentences of the night's text as fit (Velvet's dress code
  *  comes with its first sentence), or, when even the first runs long, the words before its colon or dash. A past
@@ -81,7 +84,7 @@ const loop = !past && e.loop ? media(e.loop) : undefined;
 ---
 <article class:list={['poster', { 'is-here': here, 'is-past': past }]} data-event-date={past ? undefined : e.date}>
   <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/?type=ticket&date=${e.date}`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : 'Photos of the night'}: ${title}, ${fullDate(e.date, lang)}` : `${ru ? 'Забронировать вечер' : 'Book the night'}: ${title}, ${fullDate(e.date, lang)}, ${doors}. ${t.entry} ${entry}`} aria-describedby={lineId}>
-    <span class="poster-frame" style={`--len:${len}`}>
+    <span class="poster-frame" style={`--len:${len}${lens}`}>
       <span class="poster-shot" data-loop={loop} style={shotStyle}><img src={src} {...shot} alt={tr(e.alt, lang)} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
       <span class="poster-top" aria-hidden="true">
         <span class="poster-day">{day}</span>

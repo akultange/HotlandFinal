@@ -13,14 +13,25 @@
 // keys either side, brings the next, and the gate that arrives in the middle folds open as the one leaving closes.
 // A tap (a click) opens a gate all the way, and closes it again. Nothing waits for a pointer to hover. Without motion
 // the gates stand closed, the rooms seen through them, and a tap opens one all the way.
+// Since 2026-12-08 the cabins open on the show, not on the rooms (Gio: "we don't want that section about rooms: more
+// about services, that just hint about rooms… and privacy"; data/rooms.ts): behind each gate one of the six numbers,
+// its artist standing in the cabin's light, her film playing once her gate is open (one at a time: the gate opened
+// last, or the one in the middle on a phone, and any opened all the way by a tap); under it the number's name and
+// its line. The title stays the doors' own; the lead is the show's, the hint that the rest is told in person, and the
+// two hours of every night. The «Шоу-программа» section that told the same was taken off the home page.
 import { type Lang, tr } from '../data/i18n';
 import { photo } from '../data/images';
-import { media } from '../data/content';
+import { media, acts, cast } from '../data/content';
 import { privateRooms as R } from '../data/rooms';
+import { site } from '../data/site';
+import { keepShort } from '../data/format';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const sets = await Promise.all(R.rooms.map((r) => photo(media(r.img), '(min-width: 900px) 24vw, 74vw')));
+// a hyphenated word never breaks at its hyphen ("шоу-балет")
+const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1‑');
+const sets = await Promise.all(acts.map((a) => photo(media(a.img), '(min-width: 900px) 15vw, 74vw')));
+const [first, second] = site.showTimes;
 // One half of the folding gate: K bays of crossed straps, T tiers high, between upright bars, a rail along its top
 // and its foot, and a rivet where each pair of straps crosses. Drawn in a box K wide and T high that the page
 // squeezes as the gate folds (preserveAspectRatio none) while the strokes keep their width (non-scaling-stroke): only
@@ -39,17 +50,23 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
       <div class="bighead bh-line drs-head">
         <h2 class="t-l">{tr(R.title, lang)}</h2>
         <div class="bighead-side">
-          <p class="body">{tr(R.lead, lang)}</p>
-          <a class="lnk" href={`/${lang}/membership/`}>{tr(R.more, lang)}</a>
+          <p class="body" set:html={keepShort(nb(`${tr(cast.lead, lang)} ${tr(R.rest, lang)}`), lang)} />
+          <p class="drs-times">
+            <span class="drs-every">{tr(R.every, lang)}</span>
+            <time>{first}</time><span class="sr-only"> {tr(R.and, lang)} </span><i class="drs-dot" aria-hidden="true"></i><time>{second}</time>
+          </p>
         </div>
       </div>
       <div class="drs-stage">
         <div class="drs-rail" data-drs-rail>
-        <div class="drs-track">
-          {R.rooms.map((r, i) => (
+        <div class="drs-track" style={`--n:${acts.length}`}>
+          {acts.map((a, i) => (
             <article class="drs-door" data-door>
-              <button class="drs-way" type="button" aria-pressed="false" aria-label={`${tr(R.open, lang)}: ${tr(r.name, lang)}`}>
-                <span class="drs-room"><img src={media(r.img)} {...sets[i]} alt={tr(r.alt, lang)} loading="lazy" decoding="async" draggable="false" /></span>
+              <button class="drs-way" type="button" aria-pressed="false" aria-label={`${tr(R.open, lang)}: ${tr(a.title, lang)}`}>
+                <span class="drs-room">
+                  <img src={media(a.img)} {...sets[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" draggable="false" />
+                  {a.loop && <video class="drs-film" muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.loop)}></video>}
+                </span>
                 <span class="drs-flood" aria-hidden="true"></span>
                 <span class="drs-gates" aria-hidden="true">
                   {['l', 'r'].map((side) => (
@@ -66,8 +83,8 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
                 <span class="drs-call" aria-hidden="true"></span>
               </button>
               <span class="drs-floor" aria-hidden="true"></span>
-              <h3 class="drs-name">{tr(r.name, lang)}</h3>
-              <p class="drs-hint">{tr(r.hint, lang)}</p>
+              <h3 class="drs-name" set:html={nb(tr(a.title, lang))} />
+              <p class="drs-hint" set:html={keepShort(nb(tr(a.text, lang)), lang)} />
             </article>
           ))}
         </div>
@@ -89,18 +106,27 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
   html.motion .drs { height: 280svh; padding-block: 0; }
   html.motion .drs-pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: clamp(70px, 10svh, 110px) 0 clamp(20px, 4svh, 44px); overflow: hidden; }
   .drs-head { margin-bottom: clamp(22px, 3.4svh, 44px); }
-  .drs-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(26px, 2.6vw, 44px); }
+  /* the show's two hours under the lead, in the label's spaced capitals, a spark of the needle between them */
+  .drs-times { display: flex; flex-wrap: wrap; align-items: center; gap: .55em 1em; margin: 0; font: var(--label-wght, 400) 12px/1.3 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; font-variant-numeric: tabular-nums lining-nums; color: var(--fg); }
+  .drs-every { color: var(--fg-2); margin-right: .4em; }
+  .drs-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--light-core); box-shadow: 0 0 6px 1px var(--light); }
+  .drs-track { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: clamp(20px, 2vw, 36px); }
   .drs-door { --o: 0; position: relative; display: grid; gap: 12px; align-content: start; transition: --o .35s cubic-bezier(.2, .7, .2, 1); }
   .drs-door.is-open { transition-duration: 1.2s; }
 
   /* the cabin: its doorway in a bronze frame, the room beyond it, the grille over it, the gate across it */
   .drs-way {
-    position: relative; display: block; width: 100%; aspect-ratio: 10 / 16.5; max-height: 54svh; margin: 0 auto; padding: 0; border: 0;
+    /* (six to a row since 2026-12-08: on a short screen the cabins give up height, never the names and lines under
+       them, which would fall out of the pinned screen) */
+    position: relative; display: block; width: 100%; aspect-ratio: 10 / 16.5; max-height: max(180px, min(54svh, 100svh - 460px)); margin: 0 auto; padding: 0; border: 0;
     background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .drs-way:focus-visible { outline: 1px solid var(--lit); outline-offset: 12px; }
   .drs-room { position: absolute; inset: 0; display: block; overflow: hidden; background: #050403; }
-  .drs-room img { width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1 + var(--o) * .045)); filter: brightness(calc(.46 + var(--o) * .66)) saturate(calc(.72 + var(--o) * .38)); }
+  .drs-room :is(img, video) { width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1 + var(--o) * .045)); filter: brightness(calc(.46 + var(--o) * .66)) saturate(calc(.72 + var(--o) * .38)); }
+  /* her film, over her photograph: it comes up once it is playing, and goes back to the photograph when it stops */
+  .drs-film { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+  .drs-film.on { opacity: 1; }
   /* the cabin's own light: amber, from its ceiling, coming up as the gate opens */
   .drs-flood { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: calc(.3 + var(--o) * .7); background: radial-gradient(85% 46% at 50% 8%, rgb(255 188 118 / .42), transparent 72%), linear-gradient(transparent 74%, rgb(255 170 100 / .12)); }
   /* the folding gate, in bronze, its two halves meeting in the middle and folding back to either side */
@@ -208,26 +234,54 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
     // first door opens as it does)
     let cur = 0, seen = false, queued = false;
     const step = () => (n > 1 ? doors[1].offsetLeft - doors[0].offsetLeft : rail.clientWidth) || 1;
+    // the films: one at a time plays, the gate opened last (or the one in the middle on a phone), and any gate opened
+    // all the way by a tap; none without motion, when the phone asks to save data, or while the doors are off screen
+    const films = doors.map((d) => d.querySelector<HTMLVideoElement>('video.drs-film'));
+    const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    let inView = false, lead = -1;
+    const play = () => films.forEach((v, i) => {
+      if (!v) return;
+      if (motion && !saveData && inView && (i === lead || full.has(i))) {
+        if (!v.getAttribute('src')) v.src = v.dataset.src!;
+        if (v.paused) v.play().catch(() => {});
+      } else if (!v.paused) v.pause();
+    });
+    films.forEach((v) => {
+      v?.addEventListener('playing', () => v.classList.add('on'));
+      v?.addEventListener('pause', () => v.classList.remove('on'));
+    });
+    // (a computer opens the row one after another over the section's scroll, however many there are; four used to
+    // start .15 apart, more start closer, so the last is open before the section goes)
+    const lag = n > 1 ? Math.min(0.15, 0.53 / (n - 1)) : 0;
     const apply = () => {
       queued = false;
       if (phone()) {
         cur = clamp(Math.round(rail.scrollLeft / step()), 0, n - 1);
         doors.forEach((_, i) => { if (i !== cur) shut(i); set(i, motion && i === cur && seen ? 0.72 : 0); });
+        lead = seen ? cur : -1;
+        play();
         return;
       }
-      if (!motion) { doors.forEach((_, i) => set(i, 0)); return; }
-      // a computer: the four in a row, opening one after another as the page goes on
+      if (!motion) { doors.forEach((_, i) => set(i, 0)); lead = -1; play(); return; }
+      // a computer: the row, opening one after another as the page goes on
       const r = sec.getBoundingClientRect();
       const p = clamp(-r.top / Math.max(1, sec.offsetHeight - innerHeight));
-      doors.forEach((_, i) => set(i, 0.7 * ease(clamp((p - 0.08 - i * 0.15) / 0.36))));
+      lead = -1;
+      doors.forEach((_, i) => {
+        const o = 0.7 * ease(clamp((p - 0.08 - i * lag) / 0.36));
+        if (o >= 0.45) lead = i;
+        set(i, o);
+      });
+      play();
     };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(apply); } };
     addEventListener('scroll', () => { if (!phone()) queue(); }, { passive: true });
     rail.addEventListener('scroll', () => { if (phone()) queue(); }, { passive: true });
     addEventListener('resize', queue);
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; setTimeout(queue, 220); } }, { threshold: 0.6 }).observe(rail);
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; play(); }).observe(sec);
     apply();
-    // the keys go round the rooms (after the last, the first)
+    // the keys go round the numbers (after the last, the first)
     const go = (i: number) => rail.scrollTo({ left: ((i + n) % n) * step(), behavior: motion ? 'smooth' : 'auto' });
     sec.querySelector('[data-prev]')?.addEventListener('click', () => go(cur - 1));
     sec.querySelector('[data-next]')?.addEventListener('click', () => go(cur + 1));

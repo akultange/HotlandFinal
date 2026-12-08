@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -52,6 +52,15 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // liked the concrete 3D model… do something else using that 3D column": take three's column, split by a crack of red
   // light, its halves parting on her portrait in its heart, closing and turning half round to the next. Shown now.
   models: { label: 'Artists', opts: [['row', 'v1 · row'], ['stage', 'v2 · spotlight'], ['column', 'v3 · column'], ['colonnade', 'v4 · colonnade'], ['depth', 'v5 · depth'], ['rupture', 'v6 · column opened']], def: 'rupture', settled: true },
+  // the type of the whole site (2026-12-08, the art director's notes: "one technical face used everywhere, no
+  // hierarchy: the text weighs as much as the headings, and the figures are a serif's"). manrope: Manrope alone, the
+  // order made by size, weight and spacing; duo: Cormorant Garamond for the large headings, Manrope for the rest
+  // (figures included); tenor: the brandbook's Tenor Sans, as it was. Nothing in the markup changes, only the
+  // stylesheet (styles/type.css); the switch floats at the foot of every page (FontSwitch.astro).
+  // Settled on duo (2026-12-08, Gio: "cormorant + manrope is the good version, we will 90% go with that, but keep
+  // the switcher and just hide it"): the other two stay in type.css and the switch in the code; flip `settled` off
+  // to bring the switch back.
+  font: { label: 'Font', opts: [['manrope', 'Manrope'], ['duo', 'Cormorant + Manrope'], ['tenor', 'Tenor · before']], def: 'duo', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

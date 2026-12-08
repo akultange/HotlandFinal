@@ -327,7 +327,8 @@ main:focus { outline: none; }
    it reaches every word of the page; not the buttons (their own enamel and light), and never the steel figures,
    whose letters are see-through to their gradient and would show the halo through them. In a room it is dark on
    dark: nothing. */
-main { text-shadow: 0 0 12px rgb(10 10 10 / .55), 0 0 3px rgb(10 10 10 / .42); }
+/* (darker since 2026-12-08, Gio: "bad contrast fonts": close round each stroke a near black, and a wider dark under it) */
+main { text-shadow: 0 0 3px rgb(0 0 0 / .72), 0 0 14px rgb(0 0 0 / .62); }
 /* (in a room it would be dark on dark, so it is not drawn there at all: a blurred shadow round every letter costs
    each time the words are painted, 2026-12-01, speed) */
 main [data-room] { text-shadow: none; }

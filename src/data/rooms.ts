@@ -13,18 +13,26 @@ export const corridor = {
   alt: { ru: 'Тёмный коридор, в конце которого светится потолок; человек идёт к свету', en: 'A dark corridor ending in a ceiling of light; a man walks towards it' } as L,
 };
 
+// Since 2026-12-08 the doors open on the show's numbers, not on the rooms (Gio: "we don't want that section about
+// rooms: more about services, that just hint about rooms… and privacy"; and the «Шоу-программа» section left the home
+// page, "no need for two contents on the same thing"). The title stays; the lead is the show's own (content.ts,
+// cast.lead) followed by `rest`, the old lead's hint that the rest is told in person; the hours under it are the
+// show's. The rooms (and the old lead) are kept here, not shown.
 export const privateRooms = {
   title: { ru: 'За этими дверями — то, о чём не говорят вслух', en: 'Behind these doors: what is never said out loud' } as L,
   lead: {
     ru: 'Комнаты, у каждой свой сюжет. Мы покажем только свет из-за двери, остальное консьерж расскажет лично.',
     en: 'Rooms, each with a story of its own. We show only the light behind the door; the concierge tells the rest in person.',
   } as L,
+  rest: { ru: 'Остальное менеджер расскажет лично.', en: 'Your manager tells you the rest in person.' } as L,
+  every: { ru: 'Шоу каждую ночь', en: 'The show, every night' } as L,
+  and: { ru: 'и', en: 'and' } as L,
   more: { ru: 'О членстве', en: 'About membership' } as L,
   open: { ru: 'Открыть', en: 'Open' } as L,
   close: { ru: 'Закрыть', en: 'Close' } as L,
-  prev: { ru: 'Предыдущая комната', en: 'Previous room' } as L,
-  next: { ru: 'Следующая комната', en: 'Next room' } as L,
-  group: { ru: 'Комнаты', en: 'The rooms' } as L,
+  prev: { ru: 'Предыдущий номер', en: 'Previous act' } as L,
+  next: { ru: 'Следующий номер', en: 'Next act' } as L,
+  group: { ru: 'Номера шоу', en: 'The acts' } as L,
   rooms: [
     { img: 'room-reading.webp', name: { ru: 'Читальная', en: 'The reading room' } as L, hint: { ru: 'Книги, которые не выдают в библиотеке.', en: 'Books no library will lend you.' } as L, alt: { ru: 'Читальная: низкая кровать, книги в нишах, свет как вода на стенах', en: 'The reading room: a low bed, books in niches, light like water on the walls' } as L },
     { img: 'room-window.webp', name: { ru: 'Окно', en: 'The window' } as L, hint: { ru: 'Пролом в стене, и за ним душ.', en: 'A breach in the wall, and a shower beyond it.' } as L, alt: { ru: 'Комната «Окно»: красный свет под потолком, кровать и каменный пролом в стене', en: 'The window room: red light under the ceiling, a bed and a stone breach in the wall' } as L },

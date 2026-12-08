@@ -6,7 +6,7 @@
    ===================================================================== */
 
 .la {
-  --la-line: #d3d8db;   /* (steel's pale band: the drawings are engravings on steel now, HotlandFinal) */
+  --la-line: #e3e7e9;   /* (steel's pale band: the drawings are engravings on steel now, HotlandFinal; a step brighter since 2026-12-08) */
   --la-red: var(--light, #ff2d2d);
   --la-core: var(--light-core, #ffe4de);
   /* (each drawing's light fades out before its edge; nothing is drawn outside its box) */
@@ -16,12 +16,20 @@
    (a width, a max-height) always wins, whichever stylesheet comes first */
 :where(.la) { display: block; width: 100%; height: auto; }
 
-/* The line: the contour at 1.25 px; details at 0.75 px, 45 %; reflections and construction at 0.5 px, 25 %.
-   Round ends and joins, and no line grows thicker when the drawing does. */
+/* The line: the contour at 1.5 px; details at 1 px, 60 %; reflections and construction at 0.75 px, 35 %. Round ends
+   and joins, and no line grows thicker when the drawing does. (A step heavier since 2026-12-08, with the band of black
+   below, Gio: "the line art needs rework to be better seen": as hairlines, 1.25, 0.75 and 0.5 px, they went under
+   the stone's grain once the grain was sharp.) */
 .la .la-s { fill: none; stroke: var(--la-line); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.la .la-1 { stroke-width: 1.25px; }
-.la .la-2 { stroke-width: .75px; stroke-opacity: .45; }
-.la .la-3 { stroke-width: .5px; stroke-opacity: .25; }
+.la .la-1 { stroke-width: 1.5px; }
+.la .la-2 { stroke-width: 1px; stroke-opacity: .6; }
+.la .la-3 { stroke-width: .75px; stroke-opacity: .35; }
+/* Under each contour and detail, a band of black three times as wide (LineArt.astro, .la-case): the stone's grain never
+   runs up to a line, which reads cut into the stone, not laid over its noise. (Not under the reflections: they are
+   faint on purpose. Not under a line with a style of its own: the smoke, which fades as it rises.) */
+.la .la-case .la-s { stroke: #000; stroke-opacity: .72; }
+.la .la-case .la-1 { stroke-width: 5px; }
+.la .la-case .la-2 { stroke-width: 3.5px; stroke-opacity: .5; }
 /* lines of light (a seam, a meniscus, the edge of a lamp's shade) bring their own colour and width */
 .la .la-g { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
@@ -39,9 +47,11 @@
    units); once done (.la-done) it is a fixed hairline again. */
 html.motion .la[data-draw]:not(.la-in) > :not(defs) { opacity: 0; }
 html.motion .la.la-in:not(.la-done) .la-s { vector-effect: none; stroke-dasharray: 1 1; animation: la-pen 1.25s cubic-bezier(.5, 0, .2, 1) both; }
-html.motion .la.la-in:not(.la-done) .la-1 { stroke-width: calc(1.25px * var(--la-u, 1)); }
-html.motion .la.la-in:not(.la-done) .la-2 { stroke-width: calc(.75px * var(--la-u, 1)); animation-delay: .14s; }
-html.motion .la.la-in:not(.la-done) .la-3 { stroke-width: calc(.5px * var(--la-u, 1)); animation-delay: .28s; }
+html.motion .la.la-in:not(.la-done) .la-1 { stroke-width: calc(1.5px * var(--la-u, 1)); }
+html.motion .la.la-in:not(.la-done) .la-2 { stroke-width: calc(1px * var(--la-u, 1)); animation-delay: .14s; }
+html.motion .la.la-in:not(.la-done) .la-3 { stroke-width: calc(.75px * var(--la-u, 1)); animation-delay: .28s; }
+html.motion .la.la-in:not(.la-done) .la-case .la-1 { stroke-width: calc(5px * var(--la-u, 1)); }
+html.motion .la.la-in:not(.la-done) .la-case .la-2 { stroke-width: calc(3.5px * var(--la-u, 1)); }
 html.motion .la.la-in:not(.la-done) :is(.la-shade, .la-light) { animation: la-up .9s ease-out .95s both; }
 @keyframes la-pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes la-up { from { opacity: 0; } }

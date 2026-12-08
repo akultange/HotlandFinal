@@ -216,23 +216,29 @@ export async function start(canvas, { small = false } = {}) {
   composer.addPass(film);
 
   // ---------- walking ----------
-  let p = 0, shown = 0, running = false, raf = 0;
+  // (on a phone, 2026-12-05, Gio: "on mobile the tunnel starts kinda late … goes away too slow": the guest stands
+  // nearer the threshold, so the corridor fills more of a tall screen from the first frame; sets off at the first
+  // scroll instead of easing in; and the light takes the screen sooner, as the section's end does, Corridor.astro)
+  const from = small ? 5 : Z0;
+  const walk = small ? (t) => 1 - Math.pow(1 - t, 1.5) : inOut;
+  const [nearA, nearB, expA, expB] = small ? [0.45, 0.93, 0.8, 0.93] : [0.5, 1, 0.78, 1];
+  let p = 0, shown = 0, running = false, raf = 0, placed = false;
   const t0 = performance.now();
   function update(now) {
     shown += (p - shown) * 0.14;
     if (Math.abs(p - shown) < 1e-4) shown = p;
-    const z = mix(Z0, -L + 7.4, inOut(shown));
+    const z = mix(from, -L + 7.4, walk(shown));
     // (a guest's eyes, the step's slight rise and fall, a breath of sway)
     camera.position.set(Math.sin(z * 0.33) * 0.045, 1.62 + Math.sin(z * 2.1) * 0.011, z);
     camera.lookAt(0, 1.5, z - 9);
-    const near = smooth(0.5, 1, shown);
+    const near = smooth(nearA, nearB, shown);
     boxMat.color.setRGB(0.92, 0.95, 1).multiplyScalar(2.3 + near * 4.5);
     portal.intensity = 110 + near * 300;
     coneU.uPower.value = 0.45 + near * 1.0;
     coneU.uTime.value = (now - t0) / 1000;
     film.uniforms.uTime.value = coneU.uTime.value;
     floor.material.uniforms.uPortal.value = 1 + near * 2.5;
-    renderer.toneMappingExposure = 1 + smooth(0.78, 1, shown) * 1.6;
+    renderer.toneMappingExposure = 1 + smooth(expA, expB, shown) * 1.6;
   }
   function render(now = performance.now()) { update(now); composer.render(); }
   const loop = (now) => { raf = 0; if (!running) return; render(now); raf = requestAnimationFrame(loop); };
@@ -252,7 +258,9 @@ export async function start(canvas, { small = false } = {}) {
   render();
 
   return {
-    set(v) { p = clamp(v); },
+    // (the first place it is given is taken at once: should the 3D come late, it opens where the guest already is,
+    // not by flying down the corridor from its mouth)
+    set(v) { p = clamp(v); if (!placed) { placed = true; shown = p; } },
     run(on) {
       running = !!on;
       if (running && !raf) raf = requestAnimationFrame(loop);

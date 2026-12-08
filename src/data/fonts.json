@@ -1,5 +1,14 @@
 {
   "tenor-sans-cyr": "/fonts/tenor-sans-cyr.90e60659.woff2",
   "tenor-sans-lat": "/fonts/tenor-sans-lat.1dcd5601.woff2",
-  "tenor-sans-latx": "/fonts/tenor-sans-latx.76648a39.woff2"
+  "tenor-sans-latx": "/fonts/tenor-sans-latx.76648a39.woff2",
+  "manrope-cyr": "/fonts/manrope-cyr.626cc9ca.woff2",
+  "manrope-lat": "/fonts/manrope-lat.498cf824.woff2",
+  "manrope-latx": "/fonts/manrope-latx.90cc97b4.woff2",
+  "cormorant-cyr": "/fonts/cormorant-cyr.ac78c6c2.woff2",
+  "cormorant-lat": "/fonts/cormorant-lat.74db058f.woff2",
+  "cormorant-latx": "/fonts/cormorant-latx.a9e49ee5.woff2",
+  "cormorant-cyr-i": "/fonts/cormorant-cyr-i.4f12a1a0.woff2",
+  "cormorant-lat-i": "/fonts/cormorant-lat-i.52ea38a7.woff2",
+  "cormorant-latx-i": "/fonts/cormorant-latx-i.a3b94a5a.woff2"
 }

@@ -36,6 +36,10 @@ const set = await photo(media(corridor.img), '100vw');
 <style is:global>
   .corr { position: relative; height: 100svh; background: var(--room-black); }
   html.motion .corr { height: 340svh; }
+  /* (a phone's, its shorter side under 600px as the script and scene.js have it: shorter, the walk brisker, the end
+     quicker; and the private rooms' doors, after it, ride up over its last black, theirs the same, so their heading
+     comes up as the slit goes out instead of after a black screen) */
+  @media (max-width: 599px), (max-height: 599px) { html.motion .corr { height: 260svh; margin-bottom: -16svh; } }
   .corr-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
   .corr-flat { position: absolute; inset: 0; margin: 0; transition: opacity 1.4s ease; }
   .corr-flat img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transform-origin: 50% 46%; will-change: transform; }
@@ -71,6 +75,15 @@ const set = await photo(media(corridor.img), '100vw');
     type Ctl = { set(p: number): void; run(on: boolean): void; resize(): void };
     let ctl: Ctl | null = null;
     let loading = false, visible = false, queued = false;
+    // the walk's moments, as shares of it: the words [in … in, out … out], the light coming, the leaves closing (as the
+    // gap narrows to a line it turns the logo's red: the slit's glow [in … in, out … out], then it draws in and goes
+    // out), the leaves' rim on the light [in … in, out … out], their shadows on it going (closed, they are one black).
+    // A phone's, its shorter side under 600px (scene.js the same), come sooner and pass quicker, 2026-12-05, Gio: "on
+    // mobile the tunnel starts kinda late … goes away too slow, too much emptiness"
+    const DESK = { words: [0.08, 0.2, 0.56, 0.68], light: [0.76, 0.87], shut: [0.86, 0.95], glow: [0.91, 0.945, 0.97, 0.995], draw: [0.955, 0.995], rim: [0.8, 0.88, 0.93, 0.975], shade: [0.935, 0.965] };
+    const PHONE = { words: [0.04, 0.12, 0.52, 0.62], light: [0.84, 0.885], shut: [0.87, 0.91], glow: [0.9, 0.915, 0.945, 0.97], draw: [0.92, 0.97], rim: [0.84, 0.87, 0.89, 0.91], shade: [0.895, 0.91] };
+    const phone = () => Math.min(innerWidth, innerHeight) < 600;
+    let T = phone() ? PHONE : DESK;
     // where the walk is: 0 at the corridor's mouth, 1 under the light
     const apply = () => {
       queued = false;
@@ -78,31 +91,32 @@ const set = await photo(media(corridor.img), '100vw');
       const p = clamp(-r.top / Math.max(1, sec.offsetHeight - innerHeight));
       ctl?.set(p);
       if (!ctl) flat.style.transform = `scale(${(1.02 + 0.46 * p).toFixed(4)})`;
-      words.style.opacity = (smooth(0.08, 0.2, p) * (1 - smooth(0.56, 0.68, p))).toFixed(3);
-      light.style.opacity = smooth(0.76, 0.87, p).toFixed(3);
-      // (the leaves close; as the gap narrows to a line it turns the logo's red, then the slit draws in and goes out)
-      shut.style.setProperty('--s', smooth(0.86, 0.95, p).toFixed(4));
-      shut.style.setProperty('--g', (smooth(0.91, 0.945, p) * (1 - smooth(0.97, 0.995, p))).toFixed(3));
-      shut.style.setProperty('--gs', (1 - 0.85 * smooth(0.955, 0.995, p)).toFixed(3));
-      shut.style.setProperty('--rim', (0.3 * smooth(0.8, 0.88, p) * (1 - smooth(0.93, 0.975, p))).toFixed(3));
-      // (their shadows on the light, gone as they meet: closed, they are one black)
-      shut.style.setProperty('--sh', (0.5 * (1 - smooth(0.935, 0.965, p))).toFixed(3));
+      const [w, g, m] = [T.words, T.glow, T.rim];
+      words.style.opacity = (smooth(w[0], w[1], p) * (1 - smooth(w[2], w[3], p))).toFixed(3);
+      light.style.opacity = smooth(T.light[0], T.light[1], p).toFixed(3);
+      shut.style.setProperty('--s', smooth(T.shut[0], T.shut[1], p).toFixed(4));
+      shut.style.setProperty('--g', (smooth(g[0], g[1], p) * (1 - smooth(g[2], g[3], p))).toFixed(3));
+      shut.style.setProperty('--gs', (1 - 0.85 * smooth(T.draw[0], T.draw[1], p)).toFixed(3));
+      shut.style.setProperty('--rim', (0.3 * smooth(m[0], m[1], p) * (1 - smooth(m[2], m[3], p))).toFixed(3));
+      shut.style.setProperty('--sh', (0.5 * (1 - smooth(T.shade[0], T.shade[1], p))).toFixed(3));
     };
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(apply); } }, { passive: true });
-    addEventListener('resize', () => { ctl?.resize(); apply(); });
+    addEventListener('resize', () => { T = phone() ? PHONE : DESK; ctl?.resize(); apply(); });
     apply();
-    // the 3D, where a graphics card can draw it, fetched as the corridor nears
+    // the 3D, where a graphics card can draw it: fetched and set up while the corridor is still three screens off, so
+    // its first frame is in place as the corridor comes in (with the 0.6 of a screen it had, a phone was still
+    // fetching it when the walk began, and the picture gave way to the 3D halfway down), and drawn only while the
+    // corridor is on the screen or nearly
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !ctl && !loading && !lowData && hardwareGL()) {
-        loading = true;
-        import('../corridor3d/scene.js')
-          .then((m) => m.start(canvas, { small: Math.min(innerWidth, innerHeight) < 600 }))
-          .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); })
-          .catch((err) => console.warn('corridor 3d', err));
-      }
-      ctl?.run(visible);
-    }, { rootMargin: '60% 0px' }).observe(sec);
+    const load = () => {
+      if (ctl || loading || lowData || !hardwareGL()) return;
+      loading = true;
+      import('../corridor3d/scene.js')
+        .then((m) => m.start(canvas, { small: phone() }))
+        .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); })
+        .catch((err) => console.warn('corridor 3d', err));
+    };
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '300% 0px' }).observe(sec);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; ctl?.run(visible); }, { rootMargin: '25% 0px' }).observe(sec);
   }
 </script>

@@ -35,6 +35,8 @@ const weights = [[1, art.lines.contour], [2, art.lines.detail], [3, art.lines.hi
   role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false">
   {art.defs && <defs set:html={own(art.defs)} />}
   {art.shade && <g class="la-shade" set:html={own(art.shade)} />}
+  {/* (each contour and detail on a band of black of its own first, under the light, so the stone's grain keeps off the line: lineart.css) */}
+  <g class="la-case">{weights.slice(0, 2).map(([w, lines]) => lines.filter((l) => !l[2]).map(([d, length]) => <path class={`la-s la-${w}`} d={d} pathLength={length} />))}</g>
   {art.light && <g class="la-light" set:html={own(art.light)} />}
   {weights.map(([w, lines]) => lines.map(([d, length, style]) => <path class={`la-s la-${w}`} d={d} pathLength={length} style={own(style)} />))}
 </svg>

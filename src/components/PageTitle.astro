@@ -9,6 +9,7 @@
 // `crumbs` and `label` are accepted but not shown.
 import { keepShort } from '../data/format';
 import { tenorWidth } from '../data/tenor';
+import { TRIALS, trialWidth } from '../data/faces';
 interface Props {
   crumbs?: { href?: string; label: string }[];
   title: string;
@@ -39,6 +40,13 @@ const longest = Math.max(...plain.split(/[ \t\n\r\f\v–-]+/).filter(Boolean).ma
 const whole = plain.trim().split(/\s+/).length <= 3 ? tenorWidth(plain.trim().replace(/\s+/g, ' ').replace(/\u00a0/g, ' '), T) : 0;
 const fit = Math.max(2.4, longest, whole).toFixed(2);
 const fitM = Math.max(2.4, longest).toFixed(2);
+// the same two widths in each face on trial (data/faces.ts; styles/type.css picks the one shown)
+const trialFits = TRIALS.map((v) => {
+  const w = (s: string) => trialWidth(v, 'page', s.replace(/ /g, ' '));
+  const l = Math.max(...plain.split(/[ \t\n\r\f\v–-]+/).filter(Boolean).map(w));
+  const all = plain.trim().split(/\s+/).length <= 3 ? w(plain.trim().replace(/\s+/g, ' ')) : 0;
+  return `;--fit-${v}:${Math.max(2.4, l, all).toFixed(2)};--fit-${v}-m:${Math.max(2.4, l).toFixed(2)}`;
+}).join('');
 const showBand = band && img;
 // The lead is plain text. In Russian a short word stays on the line of the word after it ("не обязательно").
 const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), /[а-яё]/i.test(lead) ? 'ru' : 'en');
@@ -46,7 +54,7 @@ const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&l
 <section class:list={['ptitle', { 'has-band': showBand }]}>
   <div class="wrap ptitle-in">
     <h1 class="ptitle-h">
-      <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fitM}`} set:html={title} />
+      <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fitM}${trialFits}`} set:html={title} />
       {sub && <span class="ptitle-sub" set:html={sub} />}
     </h1>
     {(lead || hasActions) && (

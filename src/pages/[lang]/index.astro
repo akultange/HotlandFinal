@@ -5,7 +5,6 @@ import HeroPreload from '../../components/HeroPreload.astro';
 import Parties from '../../components/Parties.astro';
 import Interlude from '../../components/Interlude.astro';
 import PosterCard from '../../components/PosterCard.astro';
-import ShowTabs from '../../components/ShowTabs.astro';
 import Corridor from '../../components/Corridor.astro';
 import PrivateDoors from '../../components/PrivateDoors.astro';
 import Models from '../../components/Models.astro';
@@ -110,11 +109,10 @@ const schema = {
     {show('models', 'rupture') && <div class="vx-part" data-v="models:rupture"><ModelsRupture lang={lang} id="models" /></div>}
   </div>
 
-  <!-- THE SHOW: what the artists do, the six kinds of number as tabs, the chosen one's film beside them (ShowTabs) -->
-  <ShowTabs lang={lang} />
-
-  <!-- THE CORRIDOR (2026-12-05): walked in 3D from the show to the private rooms, its light taking the screen at the
-       end (Corridor.astro), and THE PRIVATE ROOMS' DOORS, opened by the page one after another (PrivateDoors.astro) -->
+  <!-- THE CORRIDOR (2026-12-05): walked in 3D from the artists to the private rooms, its light taking the screen at the
+       end (Corridor.astro), and THE DOORS, opened by the page one after another (PrivateDoors.astro). Since 2026-12-08
+       the doors open on the show's six numbers, and THE SHOW's own section (ShowTabs.astro, the numbers as tabs) is no
+       longer on the page (Gio: "no need for two contents on the same thing"); the component stays in the code -->
   <Corridor lang={lang} />
   <PrivateDoors lang={lang} />
 

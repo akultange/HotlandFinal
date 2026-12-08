@@ -19,6 +19,7 @@ import { artists } from '../data/artists';
 import ArtistStory from './ArtistStory.astro';
 import { keepShort } from '../data/format';
 import { tenorWidth } from '../data/tenor';
+import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/colonnade.css';
 
 interface Props { lang: Lang; id?: string }
@@ -29,9 +30,11 @@ const data = artists.map((a) => ({ name: a.name[lang], lines: a[lang], src: `/me
 const first = data[0];
 // the longest name, in em, as her name is set (Tenor's capitals, spaced .12em: data/tenor.ts), so every name fits
 const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2);
+// (and in each face on trial: data/faces.ts, styles/type.css)
+const nameLens = TRIALS.map((v) => `;--name-len-${v}:${Math.max(...data.map((a) => trialWidth(v, 'name', a.name))).toFixed(2)}`).join('');
 const meet = ru ? 'Познакомиться' : 'Meet her';
 ---
-<section class="sec mco mco-slider" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}`}>
+<section class="sec mco mco-slider" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}${nameLens}`}>
   <div class="mco-track" data-track>
     <div class="mco-stage" data-stage data-lenis-prevent-horizontal>
       <canvas class="mco-canvas" data-canvas aria-hidden="true"></canvas>

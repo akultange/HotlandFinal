@@ -151,6 +151,15 @@ The ground was one picture held still behind the page. Now it is a wall in a roo
 
 - **The stone travels.** The brandbook's concrete, cut into an endless evenly lit strip (tools/wall/stone.mjs), slides
   at about half the page's speed: what is on the page hangs in front of it.
+- **Black, lit as black stone is lit** (2026-12-05, Gio: "almost black concrete, not a grey one, it feels more
+  premium", then "darker more, black concrete like this", the art director's graphite basalt). Black is not a darker
+  grey: the basalt is black in its hollows and graphite where the light catches it. A strip only taken down in tone
+  (to about 24 of 255, from about 61) still read as a grey veil without one black in it. So the strip's grain is read
+  as relief and lit from above (tools/wall/stone.mjs): broad faces turned to the light or away, fine grain on them,
+  the hollows at 0, the faces up to about 40, the whole at about 14. The 18+ door went the same way: its 3D concrete
+  at 0.06 of its colour, its relief twice as deep and a little sheen, so the lamp shows the grain as graphite and the
+  pores as black (src/door3d/scene.js, `DARK`; `?d3k=` tries another); its posters drawn again from it; the flat
+  door's light at a little over a quarter of what it was, the goodbye page's likewise.
 - **The lily is cast in it.** A wide lattice of the secret symbol pressed into the concrete (tools/wall/cast.mjs):
   almost nothing in the dark, clear where the light falls. Still never decoration at full volume. On a phone the
   lilies keep to the screen's edges, half on it, the two edges taking turns down the wall: the lattice's middle column
@@ -185,7 +194,7 @@ From the brandbook's own swatches and files:
 
 | | |
 |---|---|
-| Concrete | #0d0d0d to #2d2d2d, and the texture itself |
+| Concrete | #0d0d0d to #2d2d2d, and the texture itself; on the page, black lit as stone (#000 in the hollows, about #282828 on the faces, 2026-12-05) |
 | Text | #ececed |
 | Steel | gradient #dcdfe0 · #c4c9cc · #acb3b7 · #949ca2 · #a7aeb3 · #b5bcc1 · #8d979d; flat #a7aeb3 for quiet text |
 | Bordeaux | #3e0005 |

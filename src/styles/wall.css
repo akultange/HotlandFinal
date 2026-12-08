@@ -4,7 +4,13 @@
    Until now the brandbook's concrete was one picture held still behind the page (global.css, body::before): the page
    slid over a photograph. Now it is a wall in a room:
      the stone      the same concrete as an endless strip, evenly lit (tools/wall/stone.mjs), travelling as the page
-                    scrolls, slower than the page: what is on the page hangs in front of it
+                    scrolls, slower than the page: what is on the page hangs in front of it. Black since 2026-12-05,
+                    and lit as black stone is lit, its grain read as relief: black in the hollows, graphite on the
+                    faces (Gio: "almost black concrete, not a grey one", then "darker more, black concrete like
+                    this", the art director's graphite basalt). High contrast since 2026-12-08: the ground truly
+                    black, the light caught only by the grain, in crisp points ("not grey like we have now"). The same day, sharp and a
+                    quarter darker: drawn at the screen's own pixel, a sand of its own on the lit faces ("it looks
+                    bad quality, like it needs upscaling"; "a bit darker, the words don't read"; stone.mjs)
      what is cast   the club's lily pressed into the concrete in a wide lattice (tools/wall/cast.mjs): the brandbook's
                     secret symbol, faint in the dark, clear where the light falls
      the lamp       one cone of light from above the screen, swinging slowly from side to side as the page scrolls
@@ -31,6 +37,12 @@
   --lamp-w: 132lvh;
 }
 @media (max-width: 899px) { :root { --stone: url('/img/wall/stone-m.webp'); } }
+/* The stone at the screen's own pixel (2026-12-08, stone.mjs): a screen of two pixels or more to the page's one (every
+   phone, a Retina screen) gets the strip drawn 2880 wide, any other the 1920 one; AVIF where it can be had. A browser
+   that cannot choose by type keeps the plain WebP above (and a phone its 1100 strip) */
+@supports (background-image: image-set(url('/img/wall/stone.avif') type('image/avif') 1x)) {
+  :root { --stone: image-set(url('/img/wall/stone@2x.avif') type('image/avif') 2x, url('/img/wall/stone.avif') type('image/avif') 1x, url('/img/wall/stone.webp') type('image/webp') 1x); }
+}
 /* A phone sees only the strip's middle, and the lattice's middle column ran down it: a lily behind every card and
    drawing, read as part of them (2026-12-01, Luka: "that logo of lily on the background feels out of place, move it
    somewhere else"). On a phone the lilies keep to the screen's edges, as the bullet holes do: one at each edge, half
@@ -54,8 +66,9 @@
   transform: translate3d(0, calc(var(--wy, 0) * -1px), 0); will-change: transform;
 }
 .wall-stone { background: var(--stone) 0 0 / 100% auto repeat-y; }
-/* (in the dark the lily is only just there: a stamp you find when you look) */
-.wall-stone::after { content: ''; position: absolute; inset: 0; background: var(--cast) 50% 0 / var(--cast-size) repeat; opacity: .2; }
+/* (in the dark the lily is only just there: a stamp you find when you look. Half as strong since 2026-12-05: on the
+   almost black stone the light along its rim stood out twice as much as it did on the grey) */
+.wall-stone::after { content: ''; position: absolute; inset: 0; background: var(--cast) 50% 0 / var(--cast-size) repeat; opacity: .1; }
 
 /* the lamp: a cone from a point above the screen, turned about that point by --lamp degrees. The cone is the mask
    (soft at its sides, dying away with distance); inside it, light, and the lattice lit. Its child is turned back by
@@ -83,15 +96,21 @@
 .wall-shade {
   position: absolute; inset: 0;
   background:
-    radial-gradient(120% 80% at 50% -8%, rgb(255 255 255 / .055), transparent 58%),
     radial-gradient(150% 120% at 50% 42%, transparent 46%, rgb(0 0 0 / .6) 100%),
     linear-gradient(180deg, transparent 52%, rgb(0 0 0 / .3) 100%),
     radial-gradient(92% 96% at 34% 30%, transparent 30%, rgb(0 0 0 / .2) 58%, rgb(0 0 0 / .52) 100%);
 }
+/* the glow from above, as light falls: over the stone (overlay) it brightens what the stone's grain has caught and
+   leaves its black black. (Until 2026-12-08 it was laid on in white, a veil over the top of every screen that greyed
+   the black under it: Gio, "high contrast, almost black, not grey like we have now") */
+.wall-shade::before {
+  content: ''; position: absolute; inset: 0; mix-blend-mode: overlay;
+  background: radial-gradient(120% 80% at 50% -8%, rgb(255 255 255 / .3), transparent 58%);
+}
 @media (max-width: 899px) {
+  .wall-shade::before { background: radial-gradient(120% 60% at 50% -6%, rgb(255 255 255 / .28), transparent 58%); }
   .wall-shade {
     background:
-      radial-gradient(120% 60% at 50% -6%, rgb(255 255 255 / .05), transparent 58%),
       radial-gradient(160% 110% at 50% 40%, transparent 44%, rgb(0 0 0 / .6) 100%),
       linear-gradient(180deg, transparent 56%, rgb(0 0 0 / .28) 100%),
       radial-gradient(120% 90% at 42% 30%, transparent 34%, rgb(0 0 0 / .4) 100%);

@@ -96,16 +96,25 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     const c = document.createElement('canvas');
     c.width = fw * N; c.height = bh * 2;
     const x = c.getContext('2d');
-    x.fillStyle = '#fff';
-    x.textBaseline = 'middle';
-    x.font = `400 ${Math.round(bh * 0.72)}px "Tenor Sans", "Helvetica Neue", Arial, sans-serif`;
-    for (let i = 0; i < N; i++) {
-      x.fillText(String(i + 1).padStart(2, '0'), i * fw + fw * 0.44, bh * 1.5);
-      x.fillText('▸', i * fw + fw * 0.08, bh * 1.5);
-      if (i % 4 === 1) { x.save(); x.letterSpacing = '2px'; x.fillText('HOTLAND 400', i * fw + fw * 0.12, bh * 0.5); x.restore(); }
-    }
+    // in the page's label face and weight (the type on trial may have changed them: styles/type.css), drawn again
+    // once that face has arrived
+    const css = getComputedStyle(document.documentElement);
+    const font = `${css.getPropertyValue('--label-wght').trim() || 400} ${Math.round(bh * 0.72)}px ${css.getPropertyValue('--f-label').trim() || '"Tenor Sans", "Helvetica Neue", Arial, sans-serif'}`;
+    const draw = () => {
+      x.clearRect(0, 0, c.width, c.height);
+      x.fillStyle = '#fff';
+      x.textBaseline = 'middle';
+      x.font = font;
+      for (let i = 0; i < N; i++) {
+        x.fillText(String(i + 1).padStart(2, '0'), i * fw + fw * 0.44, bh * 1.5);
+        x.fillText('▸', i * fw + fw * 0.08, bh * 1.5);
+        if (i % 4 === 1) { x.save(); x.letterSpacing = '2px'; x.fillText('HOTLAND 400', i * fw + fw * 0.12, bh * 0.5); x.restore(); }
+      }
+    };
+    draw();
     const t = new THREE.CanvasTexture(c);
     t.anisotropy = aniso;
+    document.fonts?.load(font, 'HOTLAND 0123456789').then(() => { draw(); t.needsUpdate = true; }, () => {});
     return t;
   })();
 

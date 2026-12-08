@@ -12,6 +12,7 @@ import '../styles/apply.css';
 import '../styles/book.css';
 import '../styles/tune.css';
 import '../styles/footers.css';
+import '../styles/type.css';
 import '../styles/landscape.css';
 import Header from '../components/Header.astro';
 import Wall from '../components/Wall.astro';
@@ -23,9 +24,10 @@ import Ask from '../components/Ask.astro';
 import Apply from '../components/Apply.astro';
 import Book from '../components/Book.astro';
 import CookieConsent from '../components/CookieConsent.astro';
+import FontSwitch from '../components/FontSwitch.astro';
 import { site } from '../data/site';
 import { type Lang, altPath, ui } from '../data/i18n';
-import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV } from '../data/variants';
+import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV, def as defV } from '../data/variants';
 import fonts from '../data/fonts.json';
 import { LILY, WORDMARK, WORDMARK_BOX, LILY_MARK, LILY_MARK_BOX } from '../data/brand';
 import { logoLight, signGlow, flowerGlow } from '../data/art';
@@ -59,7 +61,12 @@ const abs = (p: string) => new URL(p, Astro.site).href;
 // The face the first screen needs (styles/fonts.css: Tenor Sans, the brandbook's one face), fetched alongside the
 // page instead of after its stylesheet: the page's own letters, and Latin, where the digits, the spaces and the
 // signs are (two small files, about 20 KB each).
-const preload = lang === 'ru' ? [fonts['tenor-sans-cyr'], fonts['tenor-sans-lat']] : [fonts['tenor-sans-lat']];
+// (The type on trial, data/variants.ts 'font': the version a production build shows is on <html> from the start, and
+// the faces it needs are the ones fetched early; in dev and preview builds the switch may choose another before the
+// first paint, whose faces then come with the stylesheet.)
+const fontV = defV('font');
+const faces = fontV === 'tenor' ? ['tenor-sans'] : fontV === 'duo' ? ['manrope', 'cormorant'] : ['manrope'];
+const preload = faces.flatMap((f) => (lang === 'ru' ? [`${f}-cyr`, `${f}-lat`] : [`${f}-lat`])).map((k) => fonts[k as keyof typeof fonts]);
 // The steel logo's two fades (Logo.astro, sign "short" and "tight"), measured as the light logo's are below, in
 // capitals: "short" whole to 2 capitals from the name's middle and gone by 3.16; "tight" whole to 1.245, gone by 1.79.
 // Across, they cover the sign's glow round the L's stem.
@@ -70,7 +77,7 @@ const sx = (() => {
 })();
 ---
 <!doctype html>
-<html lang={lang} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined}>
+<html lang={lang} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} data-v-font={fontV}>
   <head>
     <meta charset="utf-8" />
     {/* Page changes cross-fade (the rules are in global.css and nav.css). The opt-in stands here, first in the head:
@@ -322,6 +329,7 @@ const sx = (() => {
     {!bare && <Footer lang={lang} cta={closing} />}
     {!bare && <MobileBar lang={lang} />}
     <SiteSwitch />
+    <FontSwitch />
     {!bare && <Ask lang={lang} />}
     {!bare && <Apply lang={lang} />}
     {!bare && <Book lang={lang} />}

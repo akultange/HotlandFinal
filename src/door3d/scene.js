@@ -158,12 +158,21 @@ async function build() {
   pm.dispose();
 
   // ---- concrete, steel, black stone
-  const concrete = (map, normalMap, orm, ns = 1.7) => new THREE.MeshStandardMaterial({ map, normalMap, aoMap: orm, roughnessMap: orm, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(ns, ns), color: 0xffffff, envMap: env, envMapIntensity: 0.2 });
+  // (the concrete is black, cast black and lit as black stone is lit: Gio, 2026-12-05, "almost black concrete, not a
+  // grey one, it feels more premium", then "darker more, black concrete like this", the art director's graphite
+  // basalt. Black is not a darker grey: the basalt is black in its hollows and graphite where the light catches it.
+  // So the cast's colour is taken down to DARK of itself, nearly nothing (it was 0.2 that morning, and read as a dark
+  // maroon veil); its relief is twice as deep as it was (the normals at 3.4 and 3.0, from 1.7 and 1.5); and it has a
+  // little sheen (roughness at 0.72 of the cast's own), so where the lamp falls the grain shows as graphite and the
+  // pores and joints as black, and the slab's own colour hardly counts at all. The red of the joint and the steel are
+  // as they were. ?d3k= tries another DARK.)
+  const DARK = Q.has('d3k') ? +Q.get('d3k') : 0.06;
+  const concrete = (map, normalMap, orm, ns = 3.4) => new THREE.MeshStandardMaterial({ map, normalMap, aoMap: orm, roughnessMap: orm, roughness: 0.72, metalness: 0, normalScale: new THREE.Vector2(ns, ns), color: new THREE.Color().setScalar(DARK), envMap: env, envMapIntensity: 0.2 });
   const slabMatL = concrete(sc, sn, so);
   const turned = (t) => { const c = t.clone(); c.center.set(0.5, 0.5); c.rotation = Math.PI; c.needsUpdate = true; return c; };
-  const slabMatR = concrete(turned(sc), turned(sn), turned(so), -1.7);       // the same cast, turned end for end
-  const wallMat = concrete(wc, wn, wo, 1.5);
-  wallMat.color.set(0xd2d4d8);
+  const slabMatR = concrete(turned(sc), turned(sn), turned(so), -3.4);       // the same cast, turned end for end
+  const wallMat = concrete(wc, wn, wo, 3.0);
+  wallMat.color.set(0xd2d4d8).multiplyScalar(DARK);
   const steel = new THREE.MeshStandardMaterial({ color: 0xd6d9df, metalness: 1, roughness: 0.34, envMap: env, envMapIntensity: 0 });
   const stone = new THREE.MeshStandardMaterial({ color: 0xb4b7c0, metalness: 1, roughness: 0.4, envMap: env, envMapIntensity: 0 });
 
@@ -192,7 +201,9 @@ async function build() {
         ${PROFILE}
         void main() {
           float d = ${R ? 'vUv.x' : '(1.0 - vUv.x)'} * ${GLOW_W.toFixed(2)};                 // metres from the joint
-          float g = (0.85 * exp(-d / 0.16) + 0.36 * exp(-d / 0.62) + 0.085 * exp(-d / 1.7)) * smoothstep(${GLOW_W.toFixed(2)}, ${(GLOW_W * 0.6).toFixed(2)}, d);
+          // (the glare at the edge as it was; what the stone gives back further out is less, as the stone is darker:
+          // black concrete, the red keeping close to the joint rather than washing the whole door)
+          float g = (0.85 * exp(-d / 0.16) + ${Math.sqrt(DARK).toFixed(3)} * (0.36 * exp(-d / 0.62) + 0.085 * exp(-d / 1.7))) * smoothstep(${GLOW_W.toFixed(2)}, ${(GLOW_W * 0.6).toFixed(2)}, d);
           float y = vUv.y, j = jointAt(y) * jointLit(y, uExtent, uShade);
           float grain = texture2D(uMap, vec2(1.0 - d / ${SLAB_W.toFixed(2)}, ${R ? '1.0 - y' : 'y'})).r;
           gl_FragColor = vec4(vec3(1.0, 0.04, 0.075) * g * j * (0.35 + 1.5 * grain) * uPower, 1.0);

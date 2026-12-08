@@ -1,0 +1,176 @@
+/* =====================================================================================================================
+   The type on trial (2026-12-08). The art director's notes (Левоника): one "technical" face used for everything, and
+   no hierarchy: the text weighs as much as the headings, and the figures are a serif's (Tenor's 1 stands on a foot).
+   Two answers, chosen by html[data-v-font] (data/variants.ts 'font', the switch at the foot of every page:
+   FontSwitch.astro). Only this sheet changes; the markup is the same for all three.
+
+     manrope   Manrope alone, the order made by size, weight and spacing:
+                 a page's name   very large ExtraLight capitals, close-spaced: the wordmark's own thin capitals
+                 a heading       SemiBold capitals, spaced; its quiet second half Light
+                 an item         SemiBold, as written
+                 a lead          Light, a size up
+                 the text        Regular
+                 a label         SemiBold small capitals, spaced wide
+                 figures         ExtraLight lining figures (no foot under the 1)
+     duo       Cormorant Garamond for the large headings (a page's name, a section's heading, a night's and an
+               artist's name, the lists of numbers and occasions), as written, its quiet half in its own italic;
+               Manrope for everything else, the figures included, exactly as in manrope.
+     tenor     the brandbook's Tenor Sans, the site as it was: nothing here applies.
+
+   The names sized to fit their column (a page's name, a night's, an artist's) carry their width in each face
+   (PageTitle.astro, PosterCard.astro, ModelsRupture.astro, gallery.astro: data/faces.ts); the face shown takes its own
+   here. A rule here wins over a part's own by the html[data-v-font] in front of it, whatever the order of the sheets.
+   ===================================================================================================================== */
+
+/* ---------- Both: Manrope for the words, the labels and the figures ---------- */
+html:is([data-v-font="manrope"], [data-v-font="duo"]) {
+  --f-text: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+  --f-flex: var(--f-text);
+  --f-label: var(--f-text);
+  --sans: var(--f-text);
+  --display: var(--f-text);
+  --title: var(--f-text);
+  --f-serif: 'Cormorant Garamond', 'Iowan Old Style', 'Times New Roman', serif;
+  --label-wght: 600;
+  --label-track: .16em;
+  --dial-wght: 200;
+  --dial-num-s-wght: 200;
+  --dial-head-wght: 600;
+  --track-head: .06em;
+  --track-display: .04em;
+  /* the weights, by role */
+  --w-label: 600;
+  --w-item: 600;
+  --w-lead: 300;
+  --w-num: 200;
+}
+
+/* the words: Regular, as written (the body and every part that names --f-text at 400 follow the tokens) */
+html:is([data-v-font="manrope"], [data-v-font="duo"]) body { letter-spacing: 0; }
+
+/* the leads: a size up from the text, and Light, so a line under a heading reads as its echo, not its rival */
+html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.lead, .t-s, .t-l + .body, .bighead-side .body, .apl-lead, .mco-lines, .shw-panel .body, .gxf-lead, .gnext-kick, .bye-line, .cc-txt .body, .mdv-text, .mcl-lines, .mst-lines, .pty-lead) {
+  font-weight: var(--w-lead);
+}
+html:is([data-v-font="manrope"], [data-v-font="duo"]) .ptitle-sub { font-weight: var(--w-lead); letter-spacing: -.005em; }
+
+/* the labels: small SemiBold capitals, spaced wide (most parts take --label-wght; these named 400 themselves) */
+html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.t-label, .n, .btn, .lnk, .poster-mw, .mco-tip, .mco-count, .ab-entry-k, .fv4-tag, .gfs-no, .gfs-count, :is(.hv4, .hv5) .hv-lead, .skip) {
+  font-weight: var(--w-label);
+}
+
+/* an item: SemiBold, as written, a breath tighter (where a part asked for 500, the brandbook's one weight had
+   drawn it at 400) */
+html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.t-m, .card-title, .ev-title, .pt-name, .mgroup-h, .bm-panel-h, .ab-room dt, .ab-rule-t, .ab-way-k, .ab-door-cap, .ask-h, .cc-role, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .zone-name, .vs-addr, .visit-addr, .fv5-addr, .fv4-nav a, .fv5-nav a, .occ-list a, .promise-q, .act4-title, .week td:first-child, .week .theme, .steps-inline, .extras .x, .faq summary, .cr-k, .hero-tag, .apl-roles span, .choice-tiles span, .mem-v, .fty-v, .apl-chosen b, .form-night b, .vs-fact dd b, .ft-cols h4) {
+  font-weight: var(--w-item); letter-spacing: -.01em;
+}
+html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.t-m, .hero-tag) em { font-weight: 300; }
+
+/* figures: ExtraLight lining figures, the same width each (a date, an hour, a price, a count) */
+html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.poster-day, .shw-hour, .ftg-hours, .ev-day, .fact b, .sched-time, .set-price, .act4-time, .ts-price, .gxv-n b, .mdl-now b, .mco-count b, .nta-time, .nta-card-time, .fv5-t, .invite .phone, .bk-count input, .gxd-num, .zn-n, .ab-rule-n) {
+  font-weight: var(--w-num); letter-spacing: -.01em; font-variant-numeric: lining-nums tabular-nums;
+}
+html:is([data-v-font="manrope"], [data-v-font="duo"]) .ftg-hours { font-size: clamp(42px, 4vw, 66px); }
+html:is([data-v-font="manrope"], [data-v-font="duo"]) .cloak-tag-no { font-weight: 300; }
+
+/* the small capitals that name an object or a door, and the hour's act: SemiBold capitals in both */
+html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.hob-name, .drs-name, .nta-name, .rail-name) {
+  font-weight: 600; letter-spacing: .1em;
+}
+
+/* ===================================================================================================================
+   manrope: the headings in Manrope too
+   =================================================================================================================== */
+/* a page's name: very large and ExtraLight, close-spaced capitals (as the wordmark is drawn) */
+html[data-v-font="manrope"] :is(.t-xxl, .t-xl) { font-weight: 200; letter-spacing: .04em; line-height: .96; }
+html[data-v-font="manrope"] .t-xxl { font-size: clamp(48px, 8.4vw, 140px); }
+html[data-v-font="manrope"] .t-xl { font-size: clamp(44px, 7.2vw, 124px); }
+html[data-v-font="manrope"] .ptitle-name {
+  --fit: var(--fit-manrope, 6) !important; --fit-m: var(--fit-manrope-m, 6) !important;
+  font-size: min(clamp(48px, 8.6vw, 140px), var(--fit-size));
+}
+html[data-v-font="manrope"] :is(.t-xxl, .t-xl) em { font-weight: 200; }
+/* a section's heading: SemiBold capitals, a clear step up from what it heads; its quieter half Light */
+html[data-v-font="manrope"] .t-l:not(.long) {
+  font-size: clamp(32px, 4.2vw, 68px); font-weight: 600; letter-spacing: .05em; line-height: 1.02;
+}
+html[data-v-font="manrope"] .t-l:not(.long) em { font-weight: 300; }
+html[data-v-font="manrope"] .t-l.long { font-weight: 300; letter-spacing: -.01em; }
+/* the other headings set as a section's: a dialog's, the casting card's, the goodbye page's, a month on the Афиша */
+html[data-v-font="manrope"] :is(.apl-h, .cta-card .cta-h, .afisha-mname, .t-dial) { font-weight: 600; letter-spacing: .05em; }
+html[data-v-font="manrope"] .bye-h { font-weight: 200; letter-spacing: .06em; }
+/* a night's name on its poster and an artist's name: Light capitals, the voice of the figures over them and of the
+   wordmark, so the one heavy line on the screen stays the section's heading; held to their width in this face */
+html[data-v-font="manrope"] .poster-frame { --len: var(--len-manrope, 1) !important; }
+html[data-v-font="manrope"] .poster-name { font-weight: 300; letter-spacing: .06em; }
+html[data-v-font="manrope"] .mco { --name-len: var(--name-len-manrope, 7.4) !important; }
+html[data-v-font="manrope"] .mco-name { font-weight: 300; letter-spacing: .06em; }
+/* the lists of numbers (Шоу) and occasions (Праздники): Regular capitals, a step under the heading over them */
+html[data-v-font="manrope"] :is(.shw-name, .pty-name) { font-weight: 400; letter-spacing: .1em; }
+/* the slogan over the wall, and the footer's page index: ExtraLight capitals, as a page's name */
+html[data-v-font="manrope"] .wwords-line { font-weight: 200; letter-spacing: .04em; }
+html[data-v-font="manrope"] .fty-index a { font-weight: 200; letter-spacing: .04em; }
+/* the menu on a phone: the pages as items */
+html[data-v-font="manrope"] .mnav-links a { font-weight: 300; letter-spacing: -.01em; }
+
+/* ===================================================================================================================
+   duo: the large headings in Cormorant Garamond, as written; its quiet half in italic
+   =================================================================================================================== */
+html[data-v-font="duo"] :is(.t-xxl, .t-xl, .t-l:not(.long), .apl-h, .cta-card .cta-h, .afisha-mname, .t-dial, .bye-h, .poster-name, .mco-name, .shw-name, .pty-name, .wwords-line, .fty-index a, .mnav-links a, .ask-h, .hero-tag) {
+  font-family: var(--f-serif); text-transform: none; font-variant-numeric: lining-nums;
+}
+/* a page's name: Light, very large (the serif's small x-height wants a size more than the sans) */
+html[data-v-font="duo"] :is(.t-xxl, .t-xl) { font-weight: 300; letter-spacing: -.012em; line-height: .92; }
+html[data-v-font="duo"] .t-xxl { font-size: clamp(58px, 10.4vw, 176px); }
+html[data-v-font="duo"] .t-xl { font-size: clamp(54px, 9vw, 156px); }
+html[data-v-font="duo"] .ptitle-name {
+  --fit: var(--fit-duo, 5) !important; --fit-m: var(--fit-duo-m, 5) !important;
+  font-size: min(clamp(60px, 10.6vw, 176px), var(--fit-size));
+}
+/* a section's heading: Regular, large, as written */
+html[data-v-font="duo"] .t-l:not(.long) {
+  font-size: clamp(40px, 4.8vw, 80px); font-weight: 400; letter-spacing: -.01em; line-height: 1;
+}
+html[data-v-font="duo"] .t-l.long { font-family: var(--f-serif); font-weight: 400; font-size: clamp(32px, 3.4vw, 52px); letter-spacing: -.005em; line-height: 1.1; }
+/* the quiet half: the serif's italic, in ash (the brandbook's way of saying it more quietly, now with a voice) */
+/* (a step lighter than ash, as the Dial's quiet half is: strokes this fine in ash went under the lit stone, 2026-12-08,
+   Gio: "bad contrast fonts") */
+html[data-v-font="duo"] { --quiet-dial: #b9bfc3; }
+html[data-v-font="duo"] :is(.t-xxl, .t-xl, .t-l, .apl-h, .cta-card .cta-h, .ask-h, .hero-tag) em { font-style: italic; font-weight: inherit; color: var(--quiet-dial); }
+/* the headings set as a section's */
+html[data-v-font="duo"] :is(.apl-h, .cta-card .cta-h, .afisha-mname) { font-weight: 400; letter-spacing: -.005em; }
+html[data-v-font="duo"] .apl-h { font-size: clamp(34px, 3.4vw, 54px); line-height: 1.02; }
+html[data-v-font="duo"] .cta-card .cta-h { letter-spacing: -.005em; line-height: 1.02; }
+html[data-v-font="duo"] .afisha-mname { font-size: clamp(40px, 4.8vw, 80px); line-height: .9; text-transform: capitalize; }
+html[data-v-font="duo"] .bye-h { font-weight: 300; letter-spacing: -.01em; font-size: clamp(46px, 6.6vw, 104px); line-height: 1; }
+html[data-v-font="duo"] .ask-h { font-weight: 500; font-size: clamp(30px, 3vw, 40px); letter-spacing: -.005em; }
+html[data-v-font="duo"] .hero-tag { font-weight: 400; letter-spacing: -.01em; }
+/* a night's name and an artist's name: Regular, as written, a size up, held to their width in this face */
+html[data-v-font="duo"] .poster-frame { --len: var(--len-duo, 1) !important; }
+html[data-v-font="duo"] .poster-name { font-weight: 400; letter-spacing: 0; font-size: min(calc(var(--name) * 1.32), 86cqw / var(--len, 1)); }
+html[data-v-font="duo"] .mco { --name-len: var(--name-len-duo, 6) !important; }
+html[data-v-font="duo"] .mco-name { font-weight: 400; letter-spacing: -.005em; font-size: min(clamp(46px, 4.6vw, 80px), calc(var(--mco-col) / var(--name-len, 6))); }
+@media (max-width: 899px) {
+  html[data-v-font="duo"] .mco-name { font-size: min(clamp(40px, 12vw, 60px), calc((100vw - 2 * var(--pad)) / var(--name-len, 6))); }
+}
+/* the lists of numbers and occasions: a programme's lines, Regular, a size up */
+html[data-v-font="duo"] .shw-name { font-weight: 400; letter-spacing: 0; font-size: clamp(25px, 2.15vw, 33px); line-height: 1.04; }
+html[data-v-font="duo"] .pty-name { font-weight: 400; letter-spacing: 0; font-size: clamp(28px, 2.5vw, 40px); line-height: 1.04; }
+/* the slogan over the wall: Light italic */
+html[data-v-font="duo"] .wwords-line { font-weight: 300; font-style: italic; letter-spacing: -.01em; }
+html[data-v-font="duo"] .fty-index a { font-weight: 300; letter-spacing: -.01em; }
+/* the menu on a phone: the pages in the serif */
+html[data-v-font="duo"] .mnav-links a { font-weight: 400; letter-spacing: -.005em; font-size: clamp(30px, min(10vw, 5.6svh), 46px); }
+@media (min-width: 600px) and (min-height: 700px) {
+  html[data-v-font="duo"] .mnav-links a { font-size: clamp(48px, min(7.6vw, 5.6svh), 66px); }
+}
+
+/* ---------- a phone held sideways: the headings a step down, as landscape.css has them ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html[data-v-font="manrope"] .t-xl { font-size: clamp(34px, 11svh, 54px); }
+  html[data-v-font="manrope"] .t-xxl { font-size: clamp(38px, 13svh, 62px); }
+  html[data-v-font="manrope"] .t-l:not(.long) { font-size: clamp(24px, 7svh, 32px); }
+  html[data-v-font="duo"] .t-xl { font-size: clamp(40px, 13svh, 64px); }
+  html[data-v-font="duo"] .t-xxl { font-size: clamp(44px, 15svh, 72px); }
+  html[data-v-font="duo"] .t-l:not(.long) { font-size: clamp(30px, 9svh, 40px); }
+}
