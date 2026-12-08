@@ -44,25 +44,23 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   line: tr(careers.lines[i], lang),
   shot: shots[i],
   src: media(shots[i].img),
-  mirror: await photo(media(shots[i].img), '(min-width: 1000px) 34vw, (min-width: 520px) 400px, 86vw'),
+  card: await photo(media(shots[i].img), '(min-width: 1000px) 1px, (min-width: 600px) 46vw, 92vw'),
+  mirror: await photo(media(shots[i].img), '(min-width: 1000px) min(36vw, 600px), 1px'),
 })));
-// The mirror: a deep opening in a slab of the club's concrete, measured in hundredths of the slab's width. The
-// concrete stands C round the opening (FOOT under it, where the role's name is mounted); the opening goes DEEP into
-// it, lined with steel, and at its back a black gasket, F wide, holds the glass. On a computer the glass is 4 by 5;
-// on a phone, where the mirror stays under the header while the cast scrolls under it, it is 5 by 4 and the concrete
-// thinner, so it leaves room for the rows.
-const F = 1.2;
-const geo = (C: number, FOOT: number, DEEP: number, tall: number) => {
-  const OW = 100 - 2 * C, OH = (OW - 2 * F) * tall + 2 * F;
-  return { C, FOOT, DEEP, OW, OH, BH: C + OH + FOOT };
-};
+// The mirror (a computer): a deep opening in a slab of the club's concrete, measured in hundredths of the slab's
+// width. The concrete stands C round the opening (FOOT under it, where the role's name is mounted); the opening goes
+// DEEP into it, lined with steel, and at its back a black gasket, F wide, holds glass of 4 by 5. (The slab's height,
+// BH, is 125.4 of its width: the page's style sizes the mirror to the screen's height with it.)
+const C = 9, FOOT = 15, DEEP = 21, F = 1.2;
+const OW = 100 - 2 * C, OH = ((OW - 2 * F) * 5) / 4 + 2 * F, BH = C + OH + FOOT;
 const r3 = (v: number) => +v.toFixed(3);
-const slab = Object.entries({ d: geo(9, 15, 21, 5 / 4), m: geo(6, 11, 13, 4 / 5) })
-  .flatMap(([k, g]) => Object.entries(g).map(([n, v]) => `--${n.toLowerCase()}-${k}:${r3(v)}`))
-  .concat(`--f:${F}`).join(';');
+const slab = `--c:${C};--foot:${FOOT};--deep:${DEEP};--f:${F};--ow:${r3(OW)};--oh:${r3(OH)};--bh:${r3(BH)}`;
 const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : ['The role', 'How to reach you', 'A few words about you'];
 ---
 <Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} closing={false}>
+  <!-- the title and the cast are one block: on a computer the mirror stands at its right from the first screen, and
+       stays in view (under the header) while the cast scrolls by, until the cast ends -->
+  <div class="cr-top cr-stage" data-cr-stage>
   <PageTitle
     crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.footer.careers }]}
     title={t.footer.careers}
@@ -74,52 +72,71 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
     <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>
   </PageTitle>
 
-  <!-- 01 The roles: the cast, as a theatre's programme lists it (a room: the house lights go down over it) -->
-  <section class="sec-t cr-sec" data-room>
+  <!-- 01 The roles (a room: the house lights go down over it). Under 1000px: the five cards, each a picture with its
+       name and the way in, as they have been. On a computer: the cast, as a theatre's programme lists it. -->
+  <section class="sec-t cr-sec pic-room" data-room>
     <div class="wrap">
-      <p class="t-label cr-cast-label" id="cr-cast">{ru ? 'Действующие лица' : 'The cast'}</p>
-      <div class="cr-stage" data-cr-stage>
-      <ul class="cr-cast" role="list" aria-labelledby="cr-cast">
+      <ul class="cr-roles" role="list" aria-label={ru ? 'Кого мы ищем' : 'Who we’re looking for'}>
         {roles.map((r, i) => (
           <li>
-            <a class="cr-row" href="#apply" data-apply data-apply-role={i}>
-              <span class="cr-who">
-                <span class="cr-head">
-                  <span class="cr-name">{r.name}</span>
-                  <span class="cr-dots" aria-hidden="true"></span>
-                  <span class="cr-go"><span class="cr-go-w">{ru ? 'Откликнуться' : 'Apply'}</span><i aria-hidden="true"></i></span>
-                </span>
-                <span class="cr-line">{r.line}</span>
-              </span>
+            <a class="cr-role" href="#apply" data-apply data-apply-role={i}>
+              <span class="photo cr-shot" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}><img src={r.src} {...r.card} alt="" loading="lazy" decoding="async" /></span>
+              <span class="cr-k">{r.name}</span>
+              <span class="cr-card-go">{ru ? 'Откликнуться' : 'Apply'}<i aria-hidden="true">→</i></span>
             </a>
           </li>
         ))}
       </ul>
-      <!-- a computer: the mirror at the back of a deep opening in a slab of concrete, beside the cast; dark until
-           the cast is in view, then the role pointed at (or, left alone, each in turn) opens in it from a line of
-           light, as the door does -->
-      <div class="cr-hold">
-      <figure class="cr-mirror" aria-hidden="true" style={slab}>
-        <span class="cr-block">
-          <span class="cr-jamb t"></span><span class="cr-jamb b"></span><span class="cr-jamb l"></span><span class="cr-jamb r"></span>
-          <span class="cr-back">
-            <span class="cr-glass">
-              {roles.map((r, i) => i === 0
-                ? <img class="cr-refl" src={r.src} {...r.mirror} alt="" loading="lazy" decoding="async" style={`object-position:${r.shot.at}`} />
-                : <img class="cr-refl" data-src={r.src} data-srcset={r.mirror.srcset} sizes={r.mirror.sizes} alt="" decoding="async" style={`object-position:${r.shot.at}`} />)}
-              <i class="cr-rip"></i>
-              <span class="cr-sheen"></span>
-            </span>
-          </span>
-          <span class="cr-slab">
-            <span class="cr-sign">{roles.map((r) => <span class="cr-sign-w">{r.name}</span>)}</span>
-          </span>
-        </span>
-      </figure>
-      </div>
+      <div class="cr-desk">
+        <p class="t-label cr-cast-label" id="cr-cast">{ru ? 'Действующие лица' : 'The cast'}</p>
+        <ul class="cr-cast" role="list" aria-labelledby="cr-cast">
+          {roles.map((r, i) => (
+            <li>
+              <a class="cr-row" href="#apply" data-apply data-apply-role={i}>
+                <span class="cr-who">
+                  <span class="cr-head">
+                    <span class="cr-name">{r.name}</span>
+                    <span class="cr-dots" aria-hidden="true"></span>
+                    <span class="cr-go"><span class="cr-go-w">{ru ? 'Откликнуться' : 'Apply'}</span><i aria-hidden="true"></i></span>
+                  </span>
+                  <span class="cr-line">{r.line}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
+
+  <!-- a computer: the mirror at the back of a deep opening in a slab of concrete; the role pointed at (or, left alone,
+       each in turn) opens in it from a line of light, as the door does -->
+  <div class="cr-side" aria-hidden="true">
+    <div class="wrap">
+      <div class="cr-hold">
+        <figure class="cr-mirror" style={slab}>
+          <span class="cr-block">
+            <span class="cr-slab">
+              <span class="cr-sign">{roles.map((r) => <span class="cr-sign-w">{r.name}</span>)}</span>
+            </span>
+            <span class="cr-hole">
+            <span class="cr-back">
+              <span class="cr-glass">
+                {roles.map((r, i) => i === 0
+                  ? <img class="cr-refl" src={r.src} {...r.mirror} alt="" loading="lazy" decoding="async" style={`object-position:${r.shot.at}`} />
+                  : <img class="cr-refl" data-src={r.src} data-srcset={r.mirror.srcset} sizes={r.mirror.sizes} alt="" decoding="async" style={`object-position:${r.shot.at}`} />)}
+                <i class="cr-rip"></i>
+                <span class="cr-sheen"></span>
+              </span>
+            </span>
+            <span class="cr-jamb t"></span><span class="cr-jamb b"></span><span class="cr-jamb l"></span><span class="cr-jamb r"></span>
+            </span>
+          </span>
+        </figure>
+      </div>
+    </div>
+  </div>
+  </div>
 
   <!-- 02 Applying: the full-screen dialog (Apply.astro), three short steps; the second way is Telegram. The closing
        invitation's card, with the club's door ajar drawn on the wall beside the words -->
@@ -148,13 +165,38 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
 </Base>
 
 <style>
-  /* ---------- The roles: the cast ----------
-     A theatre's programme: «Действующие лица» over the list, then a row to each role between hairlines of steel.
-     In a row: the name in the headings' serif, a dotted leader running to «Откликнуться» and its arrow (as the
-     menu's leaders run to the prices), and under the name, a line of what the role is. The faces are not in the
-     rows: they are seen in the mirror beside the list (under 1000px, above it), each in turn. Pointed at, a point of light runs along the leader to
-     the arrow (the loader's fuse, global.css run-light) and the arrow turns the needle's red. No numbers (Gio's rule). */
+  /* ---------- The roles ----------
+     Under 1000px, the five cards as they have been: each a picture with its name and the way in under it, two to a
+     row and the fifth, the hall, a wide card across both; the whole card is the link. (2026-12-09, Luka, of the
+     phone: "leave it as it is on live".) On a computer, a theatre's programme: «Действующие лица» over the list,
+     then a row to each role between hairlines of steel: the name in the headings' serif, a dotted leader running to
+     «Откликнуться» and its arrow (as the menu's leaders run to the prices), and under the name, a line of what the
+     role is. Pointed at, a point of light runs along the leader to the arrow (the loader's fuse, global.css
+     run-light) and the arrow turns the needle's red; the faces are seen in the mirror at the right. No numbers
+     (Gio's rule). */
   .sec-t.cr-sec { padding-bottom: 0; }
+  .cr-roles { list-style: none; margin: clamp(10px, 1.7vw, 26px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .cr-roles li:last-child { grid-column: 1 / -1; }
+  .cr-role { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: 6px 10px; color: var(--fg); -webkit-tap-highlight-color: transparent; }
+  .cr-shot.photo { grid-column: 1 / -1; aspect-ratio: 3 / 4; margin-bottom: 8px; transition: scale .25s var(--ease-out); }
+  .cr-roles li:last-child .cr-shot.photo { aspect-ratio: 16 / 9; }
+  /* (the hairline round pictures that stand side by side, global.css: three of the five are dark to their edges) */
+  .cr-shot.photo::after { box-shadow: inset 0 0 0 1px var(--rule); }
+  /* (drawn larger than its frame around the part that matters: --at, --zoom, set per picture above) */
+  .cr-shot img { object-position: var(--at, 50% 50%); transform-origin: var(--at, 50% 50%); transform: scale(var(--zoom, 1)); }
+  .cr-k { font: 500 17px/1.25 var(--f-text); text-wrap: balance; }
+  .cr-card-go { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 24px; margin-top: 2px; font: var(--label-wght) 12px/1.2 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2); transition: color .3s ease, gap .3s var(--ease-out); }
+  .cr-card-go i { font: 400 14px/1 var(--f-text); font-style: normal; letter-spacing: 0; color: var(--steel-hi); }
+  @media (hover: hover) {
+    .cr-role:hover .cr-card-go { color: var(--fg); gap: 10px; }
+    .cr-role:hover .cr-shot img { transform: scale(calc(var(--zoom, 1) * 1.04)); }
+  }
+  .cr-role:active .cr-shot { scale: .985; }
+  .cr-desk, .cr-side { display: none; }
+  @media (min-width: 1000px) {
+    .cr-roles { display: none; }
+    .cr-desk, .cr-side { display: block; }
+  }
   .cr-cast-label { margin: clamp(6px, 1vw, 14px) 0 clamp(12px, 1.2vw, 18px); color: var(--ash); }
   .cr-cast { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
   .cr-cast > li { border-bottom: 1px solid var(--rule); }
@@ -191,65 +233,56 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   .cr-row.is-on .cr-name, .cr-row.is-on .cr-go { color: var(--shirt); }
   .cr-row.is-on .cr-dots::after { opacity: 1; animation: run-light 1.1s cubic-bezier(.3, .6, .3, 1) both; }
   .cr-row.is-on .cr-go i { background-color: var(--lit); translate: 5px 0; }
-  /* The cast and the mirror: the list, set as type alone, and the casting call's mirror, set in the club's concrete,
-     empty («в зеркале никого») until the cast comes into view; then a role opens in it, each in turn, the row it
-     belongs to lit. On a computer the mirror stands at the right of the list, and a row pointed at (or reached with
-     the keyboard) is the one seen, and holds it; under 1000px it stands under the header while the list scrolls
-     under it, and the role in it is the one being read.
-     (2026-12-09, Luka: the photographs in a row "read like a reel", the list "cleaner", something at the level of
-     the home page's gates wanted but not the gates: "no, I don't like lifts". On a phone, of the list with small
-     faces against the old grid of photographs: "are you sure yours is better?"; then of the mirror simply put over
-     the list: "you see the artists' picture in it, scroll, and see the list... come on". So the mirror goes with the
-     reading.) */
-  .cr-stage { display: grid; }
-  /* (a phone: the mirror stands under the header while the cast scrolls under it, and the role in it is the row
-     just under it, the one being read; the rows after it a shade down. The header tucked away, it rises with it.) */
-  @media (max-width: 999px) {
-    .cr-hold {
-      position: sticky; top: var(--hdr); z-index: 3; order: -1;
-      margin: 0 calc(-1 * var(--pad)); padding: 6px var(--pad) 26px;
-      background: linear-gradient(var(--room-black) calc(100% - 26px), rgb(14 13 13 / 0));
-      transition: translate .4s var(--ease-out);
-    }
-    :global(html.hdr-hide) .cr-hold.is-stuck { translate: 0 calc(-1 * var(--hdr)); }
-    .cr-mirror { width: min(100%, 460px); margin: 0 auto; }
-    .cr-row { transition: opacity .45s ease; }
-    .cr-stage.is-lit .cr-row:not(.is-on) { opacity: .42; }
-  }
+  /* The title, the cast and the mirror (a computer). The title and the cast are one block, and the casting call's
+     mirror, set in the club's concrete, stands at its right from the first screen, level with the title, as large as
+     the screen's height allows; as the page scrolls it stays in view a little under the header's place until the
+     cast has gone by. The title's two buttons go under its lead, and the title and the cast keep to the
+     left of the mirror, the cast a full step under the title. In the mirror a role opens, each in turn, the row it
+     belongs to lit; a row pointed at (or reached with the keyboard) is the one seen, and holds it. (2026-12-09, Luka:
+     the photographs in a row "read like a reel", the list "cleaner", something at the level of the home page's gates
+     wanted but not the gates: "no, I don't like lifts"; then of the first screen, the title over the cast with the
+     mirror cut off at its foot: "split sections".) */
   @media (min-width: 1000px) {
-    .cr-stage { grid-template-columns: minmax(0, 1fr) minmax(360px, 38%); gap: clamp(48px, 6vw, 110px); align-items: center; }
+    .cr-top {
+      --mtop: calc(var(--hdr) + clamp(28px, 4vw, 64px));
+      --mw: min(36vw, 600px, calc((100svh - var(--mtop) - 28px) / 1.254));
+      --mgap: clamp(48px, 5vw, 96px);
+      position: relative;
+    }
+    .cr-top :global(.ptitle-in), .cr-sec > .wrap { padding-right: calc(var(--pad) + var(--mw) + var(--mgap)); }
+    .cr-top :global(.ptitle-foot) { grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 2.2vw, 32px); }
+    .cr-top :global(.ptitle) + .sec-t.cr-sec.cr-sec { padding-top: clamp(64px, 7vw, 120px); }
+    .cr-side { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .cr-side > .wrap { height: 100%; display: flex; justify-content: flex-end; align-items: flex-start; padding-top: var(--mtop); }
+    .cr-hold { position: sticky; top: calc(var(--hdr) + 24px); width: var(--mw); pointer-events: auto; }
     .cr-row { padding: clamp(14px, 1.3vw, 20px) 0; }
     .cr-name { font-size: clamp(30px, 2.5vw, 44px); }
     .cr-line { max-width: 56ch; }
   }
 
   /* The mirror: at the back of a deep opening in a slab of the club's concrete (the brandbook's, the door's wall),
-     lit from above. The opening is built in depth (its four sides are planes going back into the slab), so it is
-     seen as an eye at the middle of the screen would see it (on a computer, from the cast's side: the far side of
-     the opening), the depth shifting as the page scrolls past it and, on a computer, following the pointer. At its back a frame of blackened steel
-     and the glass. Under the opening, on the concrete, the role seen, in steel letters as the club's name is on the
-     door. A role does not fade in: it opens from a line of light down the middle of the glass, the line parting to
-     its edges as the door's halves do, throwing red on the opening's sides and dying back to an ember. (Luka,
-     2026-12-09: lacquer with bulbs, then a chessboard, "sucks"; "something metallic or concrete, brutal, stunning,
-     and in our branding".) */
+     lit from above. The opening is drawn in depth as an eye at the middle of the screen would see it (from the
+     cast's side: the far side of the opening), following the pointer over the title and the cast: the back of the
+     opening is the opening drawn smaller toward the eye (--k, as a 21-deep opening is at 190 from the eye), and its
+     four sides are the bands between the two, each cut to its shape. (It was built in true 3D first; Chrome left
+     parts of the planes undrawn as the mirror went off the screen's top.) At its back a black gasket and the glass.
+     Under the opening, on the concrete, the role seen, in steel letters as the club's name is on the door. A role does
+     not fade in: it opens from a line of light down the middle of the glass, the line parting to its edges as the
+     door's halves do, throwing red on the opening's sides and dying back to an ember. (Luka, 2026-12-09: lacquer with
+     bulbs, then a chessboard, "sucks"; "something metallic or concrete, brutal, stunning, and in our branding".) */
+  @property --ex { syntax: '<number>'; inherits: true; initial-value: 50; }
+  @property --ey { syntax: '<number>'; inherits: true; initial-value: 50; }
   .cr-mirror {
-    --u: 1cqw;
-    --ox: 50%; --oy: 50%;
-    --c: var(--c-d); --foot: var(--foot-d); --deep: var(--deep-d); --ow: var(--ow-d); --oh: var(--oh-d); --bh: var(--bh-d);
+    --u: 1cqw; --k: .9;
     display: block; position: relative; container-type: inline-size; aspect-ratio: 100 / var(--bh);
     box-shadow: 0 0 0 1px #050505, 0 50px 90px -40px rgb(0 0 0 / .9);
-    perspective: calc(var(--u) * 190); perspective-origin: var(--ox) var(--oy);
-    transition: perspective-origin 1.1s cubic-bezier(.2, .7, .2, 1);
+    transition: --ex 1.1s cubic-bezier(.2, .7, .2, 1), --ey 1.1s cubic-bezier(.2, .7, .2, 1);
   }
-  @media (max-width: 999px) { .cr-mirror { --c: var(--c-m); --foot: var(--foot-m); --deep: var(--deep-m); --ow: var(--ow-m); --oh: var(--oh-m); --bh: var(--bh-m); } }
-  .cr-block { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+  .cr-block { position: absolute; inset: 0; display: block; }
   .cr-block > * { position: absolute; display: block; }
-  /* the concrete: the wall's texture dyed down to the door's grey; the slab's face lit from above, falling off */
-  .cr-slab { background: #161719 url('/img/brand/concrete-m.webp') 42% 30% / auto 118%; background-blend-mode: screen; }
+  /* the concrete: the brand's own, lit from above and falling off */
   .cr-slab {
-    inset: 0; padding: calc(var(--c) * var(--u)) calc(var(--c) * var(--u)) calc(var(--foot) * var(--u));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    inset: 0; background: #161719 url('/img/brand/concrete-m.webp') 42% 30% / auto 118%; background-blend-mode: screen;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 -1px 0 rgb(0 0 0 / .6);
   }
   .cr-slab::before {
@@ -265,36 +298,40 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
     background: radial-gradient(60% 46% at 50% 44%, rgb(255 40 40 / .38), rgb(255 40 40 / .1) 60%, transparent 80%);
   }
   .cr-mirror.rupt .cr-slab::after { animation: cr-bloom 2.2s cubic-bezier(.2, .6, .2, 1) both; }
-  /* (the opening is lined with blackened steel, brushed: in the shade above, the sill catching the light from
-     above, the sides between; the light of the glass at the back thrown red along it, the steel's front edge
-     bright where it meets the concrete) */
+  /* the opening, and the depth in it: the back's edges (--bx1, --bx2 across, --by1, --by2 down, as shares of the
+     opening) and each side's depth (--dt, --db, --dl, --dr) */
+  .cr-hole {
+    left: calc(var(--c) * var(--u)); top: calc(var(--c) * var(--u)); width: calc(var(--ow) * var(--u)); height: calc(var(--oh) * var(--u));
+    overflow: hidden; background: #0b0b0c; box-shadow: 0 0 0 1px rgb(0 0 0 / .7);
+    --bx1: calc(var(--ex) * (1 - var(--k)) * 1%); --bx2: calc(var(--bx1) + var(--k) * 100%);
+    --by1: calc(var(--ey) * (1 - var(--k)) * 1%); --by2: calc(var(--by1) + var(--k) * 100%);
+    --dt: max(1px, var(--by1)); --db: max(1px, 100% - var(--by2)); --dl: max(1px, var(--bx1)); --dr: max(1px, 100% - var(--bx2));
+  }
+  .cr-hole > * { position: absolute; inset: 0; display: block; }
+  /* (the back: a black gasket, and in it the glass, drawn smaller toward the eye) */
+  .cr-back {
+    padding: calc(var(--f) * var(--u)); background: #0b0b0c; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06);
+    transform-origin: calc(var(--ex) * 1%) calc(var(--ey) * 1%); transform: scale(var(--k));
+  }
+  /* (the sides: lined with blackened steel, brushed: in the shade above, the sill catching the light from above, the
+     sides between; the light of the glass at the back thrown red along them, the steel's front edge bright where it
+     meets the concrete) */
   .cr-jamb { background: #3b3e42 url('/img/metal/brushed.webp') 0 0 / calc(var(--u) * 160) auto; background-blend-mode: multiply; }
-  .cr-jamb::before, .cr-jamb::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
-  .cr-jamb.t { left: calc(var(--c) * var(--u)); top: calc(var(--c) * var(--u)); width: calc(var(--ow) * var(--u)); height: calc(var(--deep) * var(--u)); transform-origin: 50% 0; transform: rotateX(-90deg); }
-  .cr-jamb.b { left: calc(var(--c) * var(--u)); top: calc((var(--c) + var(--oh) - var(--deep)) * var(--u)); width: calc(var(--ow) * var(--u)); height: calc(var(--deep) * var(--u)); transform-origin: 50% 100%; transform: rotateX(90deg); }
-  .cr-jamb.l { left: calc(var(--c) * var(--u)); top: calc(var(--c) * var(--u)); width: calc(var(--deep) * var(--u)); height: calc(var(--oh) * var(--u)); transform-origin: 0 50%; transform: rotateY(90deg); }
-  .cr-jamb.r { left: calc((var(--c) + var(--ow) - var(--deep)) * var(--u)); top: calc(var(--c) * var(--u)); width: calc(var(--deep) * var(--u)); height: calc(var(--oh) * var(--u)); transform-origin: 100% 50%; transform: rotateY(-90deg); }
-  .cr-jamb.t::before { background: linear-gradient(180deg, rgb(255 255 255 / .35) 0 1px, rgb(0 0 0 / .62) 1px, rgb(0 0 0 / .4)); }
-  .cr-jamb.b::before { background: linear-gradient(0deg, rgb(255 255 255 / .5) 0 1px, rgb(255 255 255 / .16) 1px, rgb(255 255 255 / .02) 70%, rgb(0 0 0 / .2)); }
-  .cr-jamb.l::before { background: linear-gradient(90deg, rgb(255 255 255 / .3) 0 1px, rgb(0 0 0 / .3) 1px, rgb(0 0 0 / .45)); }
-  .cr-jamb.r::before { background: linear-gradient(270deg, rgb(255 255 255 / .3) 0 1px, rgb(255 255 255 / .05) 1px, rgb(0 0 0 / .35)); }
-  .cr-jamb.t::after { background: linear-gradient(0deg, rgb(255 90 80 / .95) 0 1px, rgb(255 40 40 / .75) 1px, rgb(255 40 40 / .18) 55%, transparent 92%); }
-  .cr-jamb.b::after { background: linear-gradient(180deg, rgb(255 90 80 / .95) 0 1px, rgb(255 40 40 / .7) 1px, rgb(255 40 40 / .16) 55%, transparent 92%); }
-  .cr-jamb.l::after { background: linear-gradient(270deg, rgb(255 90 80 / .95) 0 1px, rgb(255 40 40 / .72) 1px, rgb(255 40 40 / .17) 55%, transparent 92%); }
-  .cr-jamb.r::after { background: linear-gradient(90deg, rgb(255 90 80 / .95) 0 1px, rgb(255 40 40 / .72) 1px, rgb(255 40 40 / .17) 55%, transparent 92%); }
+  .cr-jamb::before, .cr-jamb::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-repeat: no-repeat; }
+  .cr-jamb.t { clip-path: polygon(0 0, 100% 0, var(--bx2) var(--by1), var(--bx1) var(--by1)); }
+  .cr-jamb.b { clip-path: polygon(0 100%, 100% 100%, var(--bx2) var(--by2), var(--bx1) var(--by2)); }
+  .cr-jamb.l { clip-path: polygon(0 0, var(--bx1) var(--by1), var(--bx1) var(--by2), 0 100%); }
+  .cr-jamb.r { clip-path: polygon(100% 0, var(--bx2) var(--by1), var(--bx2) var(--by2), 100% 100%); }
+  .cr-jamb.t::before { background-image: linear-gradient(180deg, rgb(255 255 255 / .35) 0 1px, rgb(0 0 0 / .62) 1px, rgb(0 0 0 / .4)); background-size: 100% var(--dt); background-position: 0 0; }
+  .cr-jamb.b::before { background-image: linear-gradient(0deg, rgb(255 255 255 / .5) 0 1px, rgb(255 255 255 / .16) 1px, rgb(255 255 255 / .02) 70%, rgb(0 0 0 / .2)); background-size: 100% var(--db); background-position: 0 100%; }
+  .cr-jamb.l::before { background-image: linear-gradient(90deg, rgb(255 255 255 / .3) 0 1px, rgb(0 0 0 / .3) 1px, rgb(0 0 0 / .45)); background-size: var(--dl) 100%; background-position: 0 0; }
+  .cr-jamb.r::before { background-image: linear-gradient(270deg, rgb(255 255 255 / .3) 0 1px, rgb(255 255 255 / .05) 1px, rgb(0 0 0 / .35)); background-size: var(--dr) 100%; background-position: 100% 0; }
+  .cr-jamb.t::after { background-image: linear-gradient(0deg, rgb(255 90 80 / .95) 0 1px, rgb(255 40 40 / .75) 1px, rgb(255 40 40 / .18) 55%, transparent 92%); background-size: 100% var(--dt); background-position: 0 0; }
+  .cr-jamb.b::after { background-image: linear-gradient(180deg, rgb(255 90 80 / .95) 0 1px, rgb(255 40 40 / .7) 1px, rgb(255 40 40 / .16) 55%, transparent 92%); background-size: 100% var(--db); background-position: 0 100%; }
+  .cr-jamb.l::after { background-image: linear-gradient(270deg, rgb(255 90 80 / .95) 0 1px, rgb(255 40 40 / .72) 1px, rgb(255 40 40 / .17) 55%, transparent 92%); background-size: var(--dl) 100%; background-position: 0 0; }
+  .cr-jamb.r::after { background-image: linear-gradient(90deg, rgb(255 90 80 / .95) 0 1px, rgb(255 40 40 / .72) 1px, rgb(255 40 40 / .17) 55%, transparent 92%); background-size: var(--dr) 100%; background-position: 100% 0; }
   .cr-jamb::after { mix-blend-mode: screen; opacity: calc(var(--ember) * .55); }
   .cr-mirror.rupt .cr-jamb::after { animation: cr-flare 2.2s cubic-bezier(.2, .6, .2, 1) both; }
-  /* the back: a black gasket, and in it the glass */
-  .cr-back {
-    left: calc(var(--c) * var(--u)); top: calc(var(--c) * var(--u)); width: calc(var(--ow) * var(--u)); height: calc(var(--oh) * var(--u));
-    padding: calc(var(--f) * var(--u)); transform: translateZ(calc(var(--deep) * var(--u) * -1));
-    background: #0b0b0c;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06);
-  }
-  .cr-back::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: none;
-  }
   .cr-glass {
     position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #050404;
     box-shadow: 0 0 0 1px #000, 0 0 0 2px rgb(196 202 206 / .32), 0 0 calc(var(--u) * 5) calc(var(--u) * .8) rgb(255 40 40 / calc(var(--ember) * .3));
@@ -344,15 +381,6 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   @media (prefers-reduced-motion: reduce) { .cr-sign-w, .cr-sign-w.on, .cr-mirror { transition: none; } }
   /* (the leaders draw in as the rows rise, as the menu's do) */
   :global(html.motion) .cr-cast > li:global(.is-in) .cr-dots { transform-origin: 0 50%; animation: rv-draw 1.2s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
-  @media (max-width: 899px) {
-    .cr-row { padding: 14px 0; align-items: start; }
-    .cr-name { font-size: 24px; }
-    .cr-head { gap: 10px; }
-    .cr-dots { min-width: 14px; }
-    /* (a phone: the arrow alone at the row's end; the row's own name says what it opens) */
-    .cr-go-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .cr-line { font-size: 14px; line-height: 1.5; }
-  }
 
   /* ---------- Applying ----------
      The invitation's card (global.css, .cta-card) with this page's words: the title a step smaller than the
@@ -397,23 +425,26 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
 </style>
 
 <script>
-  // The mirror. On a computer: once the cast is in view the first role opens in it, then each in turn, and a row
-  // pointed at or reached with the keyboard is the one seen, for as long as it is held. On a phone the mirror stays
-  // under the header while the cast scrolls under it, and the role in it is the row just under it, the one being
-  // read. A role opens from a line of light down the glass (the class rupt, set again each time). The photographs
-  // after the first are fetched as their turn nears, or all at once when the pointer comes over the cast. The
+  // The mirror (a computer; under 1000px it is not shown and nothing here runs). Once it is in view the first role
+  // opens in it, then each in turn; a row pointed at or reached with the keyboard is the one seen, for as long as it
+  // is held. A role opens from a line of light down the glass (the class rupt, set again each time). The photographs
+  // after the first are fetched as their turn nears, or all at once when the pointer comes over the page's top. The
   // opening is seen from the middle of the screen, or from the pointer. Without motion the role changes without the
   // line, nothing changes by itself, and the opening is seen straight on.
   const stage = document.querySelector<HTMLElement>('[data-cr-stage]');
   const mirror = stage?.querySelector<HTMLElement>('.cr-mirror');
   const hold = stage?.querySelector<HTMLElement>('.cr-hold');
-  if (stage && mirror && hold) {
+  const hole = stage?.querySelector<HTMLElement>('.cr-hole');
+  const desk = matchMedia('(min-width: 1000px)');
+  let started = false;
+  const start = () => {
+    if (started || !stage || !mirror || !hold || !hole || !desk.matches) return;
+    started = true;
     const rows = Array.from(stage.querySelectorAll<HTMLElement>('.cr-row'));
     const refl = Array.from(stage.querySelectorAll<HTMLImageElement>('.cr-refl'));
     const words = Array.from(stage.querySelectorAll<HTMLElement>('.cr-sign-w'));
     const motion = document.documentElement.classList.contains('motion');
     const pointer = matchMedia('(hover: hover)').matches;
-    const phone = matchMedia('(max-width: 999px)');
     const n = rows.length;
     const fetchIt = (k: number) => {
       const im = refl[(k + n) % n];
@@ -422,33 +453,27 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
       im.src = im.dataset.src;
       delete im.dataset.src;
     };
-    let cur = -1, timer = 0, held = false, lit = false;
+    let cur = -1, timer = 0, held = false;
     const show = (i: number) => {
       if (i === cur) return;
       const prev = cur;
       cur = i;
-      fetchIt(i); fetchIt(i + 1); fetchIt(i - 1);
+      fetchIt(i); fetchIt(i + 1);
       refl.forEach((im, k) => { im.classList.toggle('on', k === i); im.classList.toggle('was', k === prev); });
       words.forEach((w, k) => w.classList.toggle('on', k === i));
       rows.forEach((r, k) => r.classList.toggle('is-on', k === i));
       if (motion) { mirror.classList.remove('rupt'); void mirror.offsetWidth; mirror.classList.add('rupt'); }
     };
-    // (a phone: the row being read is the first one whose foot is still well below the mirror)
-    const reading = () => {
-      const edge = hold.getBoundingClientRect().bottom;
-      const k = rows.findIndex((r) => r.getBoundingClientRect().bottom > edge + 56);
-      return k < 0 ? n - 1 : k;
-    };
     const next = () => {
       clearTimeout(timer);
-      if (!motion || held || phone.matches) return;
+      if (!motion || held || !desk.matches) return;
       timer = window.setTimeout(() => { show((cur + 1) % n); next(); }, 4200);
     };
     if (pointer) {
       stage.addEventListener('pointerenter', () => refl.forEach((_, k) => fetchIt(k)), { once: true });
       rows.forEach((r, i) => {
-        const take = () => { if (phone.matches) return; held = true; clearTimeout(timer); show(i); };
-        const free = () => { if (phone.matches) return; held = false; next(); };
+        const take = () => { held = true; clearTimeout(timer); show(i); };
+        const free = () => { held = false; next(); };
         r.addEventListener('pointerenter', take);
         r.addEventListener('pointerleave', free);
         r.addEventListener('focus', take);
@@ -458,24 +483,20 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
     let raf = 0, px = -1, py = -1;
     const frame = () => {
       raf = 0;
-      const b = mirror.getBoundingClientRect();
+      if (!desk.matches) return;
+      const b = hole.getBoundingClientRect();
       if (b.bottom < -innerHeight || b.top > innerHeight * 2) return;
-      if (phone.matches) {
-        hold.classList.toggle('is-stuck', hold.getBoundingClientRect().top <= parseFloat(getComputedStyle(hold).top) + 1);
-        if (lit) show(reading());
-      }
       if (!motion) return;
-      // (the eye: the middle of the screen, or the pointer over the cast)
+      // (the eye: the middle of the screen, or the pointer; where it stands against the opening, in hundredths)
       const ex = px < 0 ? innerWidth / 2 : px, ey = py < 0 ? innerHeight / 2 : py;
-      const x = Math.min(1.25, Math.max(-0.7, (ex - b.left) / b.width));
-      const y = Math.min(1.3, Math.max(-0.3, (ey - b.top) / b.height));
-      mirror.style.setProperty('--ox', `${(x * 100).toFixed(1)}%`);
-      mirror.style.setProperty('--oy', `${(y * 100).toFixed(1)}%`);
+      const x = Math.min(170, Math.max(-70, ((ex - b.left) / b.width) * 100));
+      const y = Math.min(150, Math.max(-50, ((ey - b.top) / b.height) * 100));
+      mirror.style.setProperty('--ex', x.toFixed(1));
+      mirror.style.setProperty('--ey', y.toFixed(1));
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask);
-    phone.addEventListener('change', () => { ask(); next(); });
     if (pointer) {
       stage.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; ask(); });
       stage.addEventListener('pointerleave', () => { px = py = -1; ask(); });
@@ -483,12 +504,14 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
     ask();
     const lightUp = () => {
       stage.classList.add('is-lit');
-      window.setTimeout(() => { lit = true; if (cur < 0) show(phone.matches ? reading() : 0); next(); }, motion ? 500 : 0);
+      window.setTimeout(() => { if (cur < 0) show(0); next(); }, motion ? 700 : 0);
     };
     if (!motion || !('IntersectionObserver' in window)) lightUp();
     else {
-      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { lightUp(); io.disconnect(); } }, { threshold: 0.25 });
-      io.observe(stage);
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { lightUp(); io.disconnect(); } }, { threshold: 0.4 });
+      io.observe(mirror);
     }
-  }
+  };
+  start();
+  desk.addEventListener('change', start);
 </script>
