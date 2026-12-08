@@ -44,8 +44,18 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   line: tr(careers.lines[i], lang),
   shot: shots[i],
   src: media(shots[i].img),
-  set: await photo(media(shots[i].img), '(min-width: 900px) 104px, 72px'),
+  set: await photo(media(shots[i].img), '(min-width: 1000px) 1px, 72px'),
+  mirror: await photo(media(shots[i].img), '(min-width: 1000px) 34vw, 1px'),
 })));
+// The dressing room's mirror on a computer: its bulbs, five down each side and four along the top (each with its
+// place in the order they come on: down the left, across the top, down the right)
+const bulbs = [
+  ...[0, 1, 2, 3, 4].map((j) => ({ side: 'l', at: 12 + j * 19, k: 4 - j })),
+  ...[0, 1, 2, 3].map((j) => ({ side: 't', at: 20 + j * 20, k: 5 + j })),
+  ...[0, 1, 2, 3, 4].map((j) => ({ side: 'r', at: 12 + j * 19, k: 9 + j })),
+];
+const bulbAt = (b: { side: string; at: number }) =>
+  b.side === 't' ? `left:${b.at}%;top:calc(var(--bw) / -2)` : `top:${b.at}%;left:${b.side === 'l' ? 'calc(var(--bw) / -2)' : 'calc(100% + var(--bw) / 2)'}`;
 const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : ['The role', 'How to reach you', 'A few words about you'];
 ---
 <Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} closing={false}>
@@ -64,11 +74,12 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   <section class="sec-t cr-sec" data-room>
     <div class="wrap">
       <p class="t-label cr-cast-label" id="cr-cast">{ru ? 'Действующие лица' : 'The cast'}</p>
+      <div class="cr-stage" data-cr-stage>
       <ul class="cr-cast" role="list" aria-labelledby="cr-cast">
         {roles.map((r, i) => (
           <li>
             <a class="cr-row" href="#apply" data-apply data-apply-role={i}>
-              <span class="photo cr-face" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}><img src={r.src} {...r.set} alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" /></span>
+              <span class="photo cr-face" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}><img src={r.src} {...r.set} alt="" loading="lazy" decoding="async" /></span>
               <span class="cr-who">
                 <span class="cr-head">
                   <span class="cr-name">{r.name}</span>
@@ -81,6 +92,16 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
           </li>
         ))}
       </ul>
+      <!-- a computer: the dressing room's mirror beside the cast, empty until its bulbs come on, then the role pointed at
+           (or, left alone, each in turn) seen in it -->
+      <figure class="cr-mirror" aria-hidden="true">
+        <span class="cr-glass">
+          {roles.map((r) => <img class="cr-refl" src={r.src} {...r.mirror} alt="" loading="lazy" decoding="async" style={`object-position:${r.shot.at}`} />)}
+          <span class="cr-sheen"></span>
+        </span>
+        {bulbs.map((b) => <i class="cr-bulb" style={`${bulbAt(b)};--k:${b.k}`}></i>)}
+      </figure>
+      </div>
     </div>
   </section>
 
@@ -160,31 +181,64 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   .cr-row:focus-visible .cr-face img { filter: none; }
   .cr-row:focus-visible .cr-go i, .cr-row:active .cr-go i { background-color: var(--lit); translate: 5px 0; }
   .cr-row:active .cr-face img { filter: none; }
-  /* A computer's screen (1000px and more): one list still, each row set across the page as a programme's table is,
-     the face, the name, its line in the middle, and «Откликнуться» at the row's end, so the width is filled by what
-     the role is rather than by a dotted leader 800px long, and the five rows stand as one even block, never three
-     beside two (2026-12-09, Luka of the two columns: "still feels disgusting, 3 on the left, 2 on the right").
-     Pointed at, the point of light runs along the row's own hairline to the arrow. */
+  /* A computer (1000px and more): the dressing room. The cast is the list at the left, set as type alone (no little
+     faces), and at the right the casting call's mirror, framed in black lacquer with its bulbs round it, empty: «в
+     зеркале никого». As the cast comes into view its bulbs come on one after another, and then a role is seen in it,
+     each in turn, the row it belongs to lit (its name white, the point of light run along its leader, the arrow red);
+     a row pointed at (or reached with the keyboard) is the one seen, and holds it. (2026-12-09, Luka: the photographs
+     in a row "read like a reel", the list "cleaner", and he asked for something at the level of the home page's gates;
+     the gates themselves, borrowed, were not it: "no, I don't like lifts".) */
+  .cr-mirror { display: none; }
   @media (min-width: 1000px) {
-    .cr-row {
-      --face: clamp(58px, 4.4vw, 76px);
-      position: relative;
-      grid-template-columns: var(--face) minmax(190px, 25%) minmax(0, 1fr) auto;
-      column-gap: clamp(22px, 2.6vw, 48px); padding: clamp(12px, 1.1vw, 18px) 0;
+    .cr-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 33%); gap: clamp(48px, 6vw, 110px); align-items: center; }
+    .cr-row { grid-template-columns: minmax(0, 1fr); padding: clamp(14px, 1.3vw, 20px) 0; }
+    .cr-face { display: none; }
+    .cr-name { font-size: clamp(30px, 2.5vw, 44px); }
+    .cr-line { max-width: 56ch; }
+    .cr-row.is-on .cr-name, .cr-row.is-on .cr-go { color: var(--shirt); }
+    .cr-row.is-on .cr-dots::after { opacity: 1; animation: run-light 1.1s cubic-bezier(.3, .6, .3, 1) both; }
+    .cr-row.is-on .cr-go i { background-color: var(--lit); translate: 5px 0; }
+
+    /* the mirror: a portrait of glass in a black lacquer frame, its bulbs on the frame */
+    .cr-mirror {
+      --bw: clamp(22px, 1.9vw, 30px);
+      display: block; position: relative; isolation: isolate; margin: var(--bw); aspect-ratio: 4 / 5;
     }
-    .cr-who, .cr-head { display: contents; }
-    .cr-name { grid-column: 2; grid-row: 1; font-size: clamp(28px, 2.3vw, 40px); white-space: normal; text-wrap: balance; }
-    .cr-line { grid-column: 3; grid-row: 1; max-width: 54ch; font-size: clamp(14px, 1vw, 16px); }
-    .cr-go { grid-column: 4; grid-row: 1; justify-self: end; }
-    .cr-dots { display: none; }
-    .cr-row::after {
-      content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; opacity: 0; pointer-events: none;
-      background: linear-gradient(90deg, transparent calc(var(--run) - 30%), color-mix(in srgb, var(--lit) 75%, transparent) calc(var(--run) - 1.5%), #fff var(--run), transparent calc(var(--run) + .4%));
+    /* (the frame: black lacquer, its face catching a little of the room's light from the top left, a fine edge of
+       steel where it meets the glass and a lit edge outside; the bulbs' warmth on it once they are on) */
+    .cr-mirror::before {
+      content: ''; position: absolute; inset: calc(var(--bw) * -1); z-index: -1; pointer-events: none;
+      background: linear-gradient(150deg, #24211e, #0c0b0a 34%, #141210 62%, #090807);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .14), inset 0 0 50px rgb(255 190 130 / 0), 0 50px 90px -30px rgb(0 0 0 / .95);
+      transition: box-shadow 1.2s ease;
+    }
+    .cr-stage.is-lit .cr-mirror::before { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .14), inset 0 0 50px rgb(255 190 130 / .14), 0 50px 90px -30px rgb(0 0 0 / .95), 0 0 120px -20px rgb(255 180 110 / .12); }
+    .cr-glass { position: absolute; inset: 0; overflow: hidden; background: #060505; box-shadow: 0 0 0 1px rgb(167 174 179 / .3), 0 0 0 3px #050404; }
+    /* (what it shows: a role, as a mirror gives it back, a shade dimmer than the room, coming up as it changes) */
+    .cr-refl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.035; filter: brightness(.82) saturate(.9); transition: opacity .9s ease, scale 2.4s cubic-bezier(.2, .7, .2, 1); }
+    .cr-refl.on { opacity: 1; scale: 1; }
+    /* (the glass itself: a sheen across it from the top left, its edges darker, and the bulbs' warm light on it) */
+    .cr-sheen {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(128deg, rgb(255 255 255 / .09), rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / .04)),
+        radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / .55));
+      box-shadow: inset 0 0 70px rgb(255 196 130 / 0); transition: box-shadow 1.2s ease;
+    }
+    .cr-stage.is-lit .cr-sheen { box-shadow: inset 0 0 70px rgb(255 196 130 / .16); }
+    /* a bulb: smoky glass in its socket, off; on, white at its heart and warm round it, one after another */
+    .cr-bulb {
+      position: absolute; width: clamp(12px, 1vw, 16px); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none;
+      background: radial-gradient(circle at 42% 36%, #5d5852, #26231f 62%, #12100e);
+      box-shadow: 0 0 0 2px #070605, inset 0 0 0 1px rgb(0 0 0 / .5);
+      transition: background .35s ease calc(var(--k) * 75ms), box-shadow .5s ease calc(var(--k) * 75ms);
+    }
+    .cr-stage.is-lit .cr-bulb {
+      background: radial-gradient(circle at 45% 40%, #fff, #fff1d8 34%, #f4c486 70%, #a8743a);
+      box-shadow: 0 0 0 2px #070605, 0 0 9px 3px rgb(255 216 168 / .55), 0 0 30px 9px rgb(255 186 120 / .16);
     }
   }
-  @media (min-width: 1000px) and (hover: hover) {
-    .cr-row:hover::after { opacity: 1; animation: run-light 1.1s cubic-bezier(.3, .6, .3, 1) both; }
-  }
+  @media (prefers-reduced-motion: reduce) { .cr-bulb, .cr-refl { transition: none; } }
   /* (the leaders draw in as the rows rise, as the menu's do) */
   :global(html.motion) .cr-cast > li:global(.is-in) .cr-dots { transform-origin: 0 50%; animation: rv-draw 1.2s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
   @media (max-width: 899px) {
@@ -238,3 +292,45 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   /* (the door on the wall, as large as the invitation's guest, a little in from the marks at its corners) */
   .cr-door { max-width: 640px; }
 </style>
+
+<script>
+  // The mirror (a computer): its bulbs come on once the cast is in view, then the roles are seen in it each in turn;
+  // a row pointed at or reached with the keyboard is the one seen, for as long as it is held. Without motion the
+  // bulbs are on from the start and the first role is shown, and nothing changes by itself.
+  const stage = document.querySelector<HTMLElement>('[data-cr-stage]');
+  if (stage) {
+    const rows = Array.from(stage.querySelectorAll<HTMLElement>('.cr-row'));
+    const refl = Array.from(stage.querySelectorAll<HTMLImageElement>('.cr-refl'));
+    const motion = document.documentElement.classList.contains('motion');
+    const desk = matchMedia('(min-width: 1000px)');
+    let cur = -1, timer = 0, held = false;
+    const show = (i: number) => {
+      if (i === cur) return;
+      cur = i;
+      refl.forEach((im, k) => im.classList.toggle('on', k === i));
+      rows.forEach((r, k) => r.classList.toggle('is-on', k === i));
+    };
+    const next = () => {
+      clearTimeout(timer);
+      if (!motion || held || !desk.matches) return;
+      timer = window.setTimeout(() => { show((cur + 1) % rows.length); next(); }, 3400);
+    };
+    rows.forEach((r, i) => {
+      const hold = () => { if (!desk.matches) return; held = true; clearTimeout(timer); show(i); };
+      const free = () => { held = false; next(); };
+      r.addEventListener('pointerenter', hold);
+      r.addEventListener('pointerleave', free);
+      r.addEventListener('focus', hold);
+      r.addEventListener('blur', free);
+    });
+    const lightUp = () => {
+      stage.classList.add('is-lit');
+      window.setTimeout(() => { if (cur < 0) show(0); next(); }, motion ? 1200 : 0);
+    };
+    if (!motion || !('IntersectionObserver' in window)) lightUp();
+    else {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { lightUp(); io.disconnect(); } }, { threshold: 0.35 });
+      io.observe(stage);
+    }
+  }
+</script>
