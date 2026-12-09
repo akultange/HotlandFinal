@@ -4,8 +4,8 @@
 // The visitor first sees a picture of all this: a poster (tools/door3d/posters.mjs renders them from this scene, one
 // per shape of window, ./frames.js; AgeGate.astro shows the right one at once, and the first time strikes the light on
 // it). The scene takes the poster's place unseen once it is ready: framed as the poster is shown, lit as it is, at the
-// same moment of its own time. Then it lives: the haze drifts, dust turns in the light, the bass is felt behind the
-// door, now and then someone passes behind the joint, the picture leans with the pointer.
+// same moment of its own time. Then it lives: the haze drifts, dust turns in the light, the light in the joint breathes
+// as a lit room's does, now and then someone crosses the room behind the joint, the picture leans with the pointer.
 // "Yes" (open): the light surges in the joint, the slabs come loose and slide into the wall, and the club is behind
 // them: the page itself, which is drawn behind this canvas and shows through the doorway (the doorway is a hole in the
 // picture). At first it is hidden by the light pouring out; the light clears from the middle as we go in, and we go
@@ -603,56 +603,45 @@ function stand(yb, yt, fov) {
 // ---------- the story, as functions of time ----------
 const story = { t0: 0, yes: -1, done: null };
 const view = { par: new THREE.Vector2(), aim: new THREE.Vector2(), v: null, footY: 0, w: 1280, h: 800 };
-/** the bass behind the door, felt and not heard: a beat every 0.47 s, every fourth one harder */
-const bass = (t) => { const b = t / 0.4688, f = b - Math.floor(b), n = Math.floor(b); return Math.exp(-f * 5.5) * (n % 4 === 0 ? 1 : 0.42); };
-/** The night inside. Until 2026-12-09 a shadow crossed the foot of the light every two seconds or so (someone passing
- *  inside), and only that: it read as a fault ("sometimes that black frame appears, in every few seconds, atm it feels
- *  like a bug ... turn off for a nanosecond that red light, so it feels like inside something is cooking, like an
- *  event ... an alive area from behind those walls"). Now something happens behind the door every five to twelve
- *  seconds, one of:
- *    walk    someone walks past the gap: their legs, one and then the other, and their body cross the light at the
- *            floor; now and then a second one after them
- *    cut     the lights inside cut out on a drop, for a blink, and come back hot; now and then twice
- *    strobe  a strobe: six flashes
- *    drop    the bass comes up for a few bars, the light swelling on each beat
+/** The night inside. Until 2026-12-09 a shadow crossed the foot of the light every two seconds or so, and only that:
+ *  it read as a fault ("sometimes that black frame appears, in every few seconds, atm it feels like a bug"). For a day
+ *  after it, the light cut out, strobed and swelled on a bass felt behind the door, and that made it a techno club
+ *  ("now it feels like there is some kind of electronic club behind those doors ... we need a solid one, it's a
+ *  prestigious gentlemen's club"). So the light holds now: warm and steady, breathing a little as a room's lamps do,
+ *  and about every ten seconds something happens behind the door, unhurried, one of:
+ *    walk    someone crosses the room past the gap at a walk: one leg and the other cross the light at the floor, and
+ *            their body, a pace or two from the gap, so never all of it; now and then a second, a step behind
+ *    warm    a door inside opens on to the lit room: the light in the gap rises a little over two seconds, and settles
  *  Each is a function of the scene's own clock, so a poster, ?d3debug and the scene all agree. */
-const CUE = 8.6;                                 // a cue somewhere in each 8.6 seconds
+const CUE = 10.5;                                // something in each ten and a half seconds
 const cueOf = (k) => {
   const r = hash(k * 2.91 + 1.7);
-  return { at: k * CUE + 0.6 + hash(k * 1.37 + 0.5) * 5.4, kind: r < 0.34 ? 'walk' : r < 0.62 ? 'cut' : r < 0.78 ? 'strobe' : 'drop', a: hash(k * 4.13 + 2.2), b: hash(k * 6.71 + 3.9) };
+  return { at: k * CUE + 0.8 + hash(k * 1.37 + 0.5) * 6.2, kind: r < 0.64 ? 'walk' : 'warm', a: hash(k * 4.13 + 2.2), b: hash(k * 6.71 + 3.9) };
 };
 const bump = (x, a, b) => (x > a && x < b ? Math.sin(Math.PI * (x - a) / (b - a)) ** 2 : 0);
-/** One walker crossing behind the gap, d seconds after they reach it: a leg, the other leg, and between them the
- *  body (depth: how much of the light they hide, as they pass nearer or further from it). */
+/** One person crossing behind the gap at a walk, d seconds after they reach it: a leg, the other leg, and over both
+ *  the body (depth: how much of the light they hide). */
 const walker = (d, depth, n) => {
-  n.legs = Math.max(n.legs, depth * Math.max(bump(d, 0.02, 0.2), bump(d, 0.2, 0.38)));
-  n.body = Math.max(n.body, depth * bump(d, 0.03, 0.4));
+  n.legs = Math.max(n.legs, depth * Math.max(bump(d, 0.04, 0.5), bump(d, 0.42, 0.9)));
+  n.body = Math.max(n.body, depth * bump(d, 0.08, 0.86));
 };
-/** What the night inside does at time t: legs and body (the walk's shadow), dark (1: the light out), hot (more light
- *  than usual), beat (how deep the bass goes). */
-// (the first comes soon after the scene does, so that whoever is still reading the question sees one: the lights cut)
-const FIRST = { at: POSTER_T + 4.2, kind: 'cut', a: 0.5, b: 0.7 };
+/** the room's lamps, breathing: slow, and a little uneven, as light in a lived-in room is (-1 to 1) */
+const breath = (t) => 0.7 * Math.sin(2 * Math.PI * t / 6.4) + 0.3 * Math.sin(2 * Math.PI * t / 2.9 + 1.3);
+/** What the night inside does at time t: legs and body (the walk's shadow), warm (the light risen, a share). */
+// (the first comes soon after the scene does, so that whoever is still reading the question sees someone inside)
+const FIRST = { at: POSTER_T + 3.8, kind: 'walk', a: 0.6, b: 0.3 };
 const night = (t) => {
-  const n = { legs: 0, body: 0, dark: 0, hot: 0, beat: 0.09 };
+  const n = { legs: 0, body: 0, warm: 0 };
   const ks = [Math.floor(t / CUE) - 1, Math.floor(t / CUE)];
   for (const c of [FIRST, ...ks.map(cueOf)]) {
     const d = t - c.at;
-    if (c !== FIRST && c.at < FIRST.at + 4) continue;
-    if (d < 0 || d > 4.5) continue;
+    if (c !== FIRST && c.at < FIRST.at + 5) continue;
+    if (d < 0 || d > 7) continue;
     if (c.kind === 'walk') {
-      walker(d, 0.78 + 0.2 * c.a, n);
-      if (c.b > 0.55) walker(d - 0.62 - 0.5 * c.a, 0.6 + 0.3 * c.b, n);
-    } else if (c.kind === 'cut') {
-      // out at once, for about a tenth of a second; back hot, the heat falling away over half a second
-      const twice = c.b > 0.6, out = d < 0.11 || (twice && d > 0.27 && d < 0.33);
-      if (out) n.dark = 1;
-      else n.hot = Math.max(n.hot, 0.45 * Math.exp(-Math.max(d - (twice ? 0.33 : 0.11), 0) * 4.5));
-    } else if (c.kind === 'strobe') {
-      if (d < 0.78) { const f = (d / 0.13) % 1; if (f < 0.42) n.hot = Math.max(n.hot, 0.55); else n.dark = Math.max(n.dark, 0.88); }
+      walker(d, 0.5 + 0.16 * c.a, n);
+      if (c.b > 0.62) walker(d - 1.05 - 0.4 * c.a, 0.42 + 0.14 * c.b, n);
     } else {
-      const up = bump(d, 0, 4.2);
-      n.beat = Math.max(n.beat, 0.09 + 0.34 * up);
-      n.hot = Math.max(n.hot, 0.08 * up);
+      n.warm = Math.max(n.warm, 0.13 * smooth(0, 2, d) * (1 - smooth(2.2, 6.4, d)));
     }
   }
   return n;
@@ -688,7 +677,7 @@ const T = {
 function update(t) {
   const L = t - POSTER_T;                                           // since the scene came alive
   const o = story.yes < 0 ? -1 : t - story.yes;                     // since "yes"
-  // what a poster leaves out comes in slowly once the scene has taken its place: grain, the bass, people passing
+  // what a poster leaves out comes in slowly once the scene has taken its place: grain, its breath, people passing
   const live = POSTER ? 0 : smooth(0, 2.5, L);
   const keyOn = POSTER === 'dark' ? 0 : 1;
   const opening = o >= 0;
@@ -703,11 +692,10 @@ function update(t) {
   const night_ = night(t), quiet = opening ? 0 : smooth(2.4, 3.6, L) * live;
   LIGHT.shade.value = night_.legs * quiet;
   LIGHT.body.value = night_.body * quiet;
-  const life = (1 - 0.95 * night_.dark * quiet) * (1 + night_.hot * quiet);
   LIGHT.open.value = open;
   const gap = GAP + open * 2 * TRAVEL;
   LIGHT.gap.value = gap;
-  const power = LIGHT.power.value = (1 + mix(0.09, night_.beat, quiet) * bass(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear) * life;
+  const power = LIGHT.power.value = (1 + 0.03 * breath(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear) * (1 + night_.warm * quiet);
 
   const { door, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, spill, steel, stone } = parts;
   door.L.position.x = -gap / 2; door.R.position.x = gap / 2;
