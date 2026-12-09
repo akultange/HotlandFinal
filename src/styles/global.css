@@ -1300,7 +1300,7 @@ html.motion .sign.lit .sign-light {
 
 /* Text, rows and cards rise into view. This list is the only one: scripts/motion.ts gets it from here
    (astro.config.mjs), so keep it on one line, in this form. */
-html.motion :where(.ptitle-sub, .lead, .body, .lnk, .btns, .t-m, .t-s, .note, .promise-q, .steps-inline, .extras, .filter, .prose > *, .mcard-head, .mcard-foot, .ptitle-act, .has-ic h2, .poster, .hd-ic, .set, .mem, .dl > div, .rows > .row, .ngrid > div, .tile, .artists > *, .lookbook > *, .offer, .occ-list > li, .fact, .ft-cols > div, .ft-bottom, .faq details, .week tbody tr, .field, .consent, .choice, .invite, .msec-head, .zz-txt, .cc-label, .cc-roles):not(.is-in, .hero *, .gate *, .mnav *, dialog *, .zn *, .pty-words *) { opacity: 0; }
+html.motion :where(.ptitle-sub, .lead, .body, .lnk, .btns, .t-m, .t-s, .note, .promise-q, .steps-inline, .extras, .filter, .prose > *, .mcard-head, .mcard-foot, .ptitle-act, .has-ic h2, .poster, .hd-ic, .set, .mem, .dl > div, .rows > .row, .ngrid > div, .tile, .artists > *, .lookbook > *, .offer, .occ-list > li, .fact, .ft-cols > div, .ft-bottom, .faq details, .week tbody tr, .field, .consent, .choice, .invite, .msec-head, .zz-txt, .cc-label, .cc-roles, .cr-cast > li, .cr-cast-label):not(.is-in, .hero *, .gate *, .mnav *, dialog *, .zn *, .pty-words *) { opacity: 0; }
 html.motion .is-in { animation: rv-up 1.1s var(--ease-out) var(--d, 0s) backwards; }
 /* (arriving from the other language, what is on screen is simply there: scripts/motion.ts marks it .is-now) */
 html.motion .is-now, html.motion .is-now > img, html.motion .is-now .ic3d, html.motion .is-now .dots, html.motion .is-now .mem-card::before { animation: none !important; }
