@@ -2,7 +2,6 @@
 import { track, linkEvent } from './track';
 import { clubHour, pinnedHour } from '../data/hero';
 import { site } from '../data/site';
-import { whenQuiet, flung } from './quiet';
 
 // 1. Count the page view and every tap on a booking, call, messenger or directions link.
 track('view');
@@ -117,26 +116,6 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     host.addEventListener('pointerenter', () => play(frame));
     host.addEventListener('pointerleave', () => pause(frame));
   });
-  // Each film is fetched and readied before the pointer comes (2026-12-09, Luka, of the Афиша's posters: "on first
-  // mouse hover, when image goes to video ... it feels buggy"). On a first hover the film was only then made and
-  // fetched: it came in late, and at the zoom its photo had already eased into, the two out of step. Now, as a photo
-  // with a film comes near, its film is made at the next quiet moment (scripts/quiet.ts) and waits, paused on its
-  // first frame, under the photo; a hover only plays it, and the photo and the film ease in together.
-  if ('IntersectionObserver' in window) {
-    const ready = (frame: HTMLElement) => new Promise<void>((done) => {
-      const film = filmIn(frame);
-      if (film.readyState >= 2) { done(); return; }
-      const ok = () => { film.removeEventListener('loadeddata', ok); done(); };
-      film.addEventListener('loadeddata', ok);
-      setTimeout(ok, 4000);
-    });
-    const soon = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      soon.unobserve(e.target);
-      whenQuiet(() => ready(e.target as HTMLElement));
-    }), { rootMargin: '40% 0px' });
-    document.querySelectorAll<HTMLElement>('[data-loop]:not([data-autoloop])').forEach((frame) => soon.observe(frame));
-  }
 }
 
 // 4b. Arriving at a part of a page (/ru/#models: the way back from the gallery). The browser lands on it at once,
@@ -221,34 +200,6 @@ if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').mat
     if (current) stop(current);
     current = best;
     if (current) start(current);
-    tidy();
-  };
-  // A film once made kept its place, paused, for the rest of the page: by the foot of the home page a phone held a
-  // dozen of them, each with its decoder. Those left more than two screens behind (or ahead) are let go; coming
-  // back, a film is made again from the browser's own copy of the file.
-  const tidy = () => {
-    const keep = new Set<HTMLElement | null | undefined>([current, current ? frames[frames.indexOf(current) + 1] : null]);
-    frames.forEach((f) => {
-      if (keep.has(f)) return;
-      const film = f.querySelector<HTMLVideoElement>('video.loop');
-      if (!film) return;
-      const r = f.getBoundingClientRect();
-      if (r.bottom > -2 * innerHeight && r.top < 3 * innerHeight) return;
-      film.pause();
-      film.removeAttribute('src');
-      film.load();
-      film.remove();
-    });
-  };
-  // A hard flick down the page passes a dozen photos in a second, and each, as it crossed the middle of the screen,
-  // had its film made and started, and the next one's fetched. Now a film that has left the screen stops at once,
-  // and the next is chosen when the page is no longer being flung (scripts/quiet.ts).
-  let later = 0;
-  const choose = () => {
-    clearTimeout(later);
-    if (current && !share.has(current)) { stop(current); current = null; }
-    if (flung()) { later = window.setTimeout(choose, 140); return; }
-    pick();
   };
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
@@ -259,7 +210,7 @@ if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').mat
       const i = e.intersectionRect;
       share.set(f, (i.width / Math.min(b.width, root.width)) * (i.height / Math.min(b.height, root.height)));
     });
-    choose();
+    pick();
   }, { threshold: Array.from({ length: 21 }, (_, k) => k / 20), rootMargin: `0px 0px -${DOCK}px 0px` });
   frames.forEach((frame) => io.observe(frame));
   // in Low Power Mode the iPhone starts films only from a touch: the next touch starts the one in view

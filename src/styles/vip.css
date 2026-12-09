@@ -39,9 +39,6 @@ html.house-on .sec[data-room]:has(> .wrap > .vfield)::before {
   -webkit-mask: linear-gradient(180deg, transparent, rgb(0 0 0 / .3) calc(var(--vf-fade) * .35), rgb(0 0 0 / .75) calc(var(--vf-fade) * .7), #000 var(--vf-fade), #000 calc(100% - var(--vf-fade)), rgb(0 0 0 / .75) calc(100% - var(--vf-fade) * .7), rgb(0 0 0 / .3) calc(100% - var(--vf-fade) * .35), transparent);
           mask: linear-gradient(180deg, transparent, rgb(0 0 0 / .3) calc(var(--vf-fade) * .35), rgb(0 0 0 / .75) calc(var(--vf-fade) * .7), #000 var(--vf-fade), #000 calc(100% - var(--vf-fade)), rgb(0 0 0 / .75) calc(100% - var(--vf-fade) * .7), rgb(0 0 0 / .3) calc(100% - var(--vf-fade) * .35), transparent);
 }
-/* the finishes' pictures, only once the cards are near (MemberCards.astro): until then the cards are their colours */
-.vfield { --vf-brushed: none; --vf-slab: none; }
-.vfield.is-near { --vf-brushed: var(--brushed); --vf-slab: var(--slab); }
 .vfield {
   --vf-x: 0px;
   --muted: #b9a3a5; --fg-2: #d7cccd; --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
@@ -90,7 +87,7 @@ html.house-on .sec[data-room]:has(> .wrap > .vfield)::before {
 .vtier-silver .vcard-in {
   --vc-ink: rgba(22, 20, 20, .66);
   background-color: #c3c6cb;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, 0) 36%, rgba(0, 0, 0, .14) 100%), var(--vf-brushed);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, 0) 36%, rgba(0, 0, 0, .14) 100%), var(--brushed);
   background-size: auto, cover;
   --vc-hi: rgb(255 255 255 / .82); --vc-rim: rgb(255 255 255 / .3); --vc-lo: rgb(0 0 0 / .22); --vc-edge: #8b8f95;
 }
@@ -99,7 +96,7 @@ html.house-on .sec[data-room]:has(> .wrap > .vfield)::before {
   background-image: radial-gradient(90% 80% at 8% 0%, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 60%), var(--stone);
   background-size: auto, 900px auto, 320px auto; background-blend-mode: normal, overlay, overlay;
 }
-.vtier-black .vcard-in { background-color: #121212; background-image: radial-gradient(90% 80% at 8% 0%, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 60%), var(--vf-slab); background-size: auto, 140% auto; background-position: 0 0, 30% 40%; }
+.vtier-black .vcard-in { background-color: #121212; background-image: radial-gradient(90% 80% at 8% 0%, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 60%), var(--slab); background-size: auto, 140% auto; background-position: 0 0, 30% 40%; }
 /* bordeaux lacquer on bordeaux velvet: the gloss and a steel rim keep it off the cloth */
 .vtier-bordeaux .vcard-in {
   --vc-ink: rgba(241, 230, 231, .66);

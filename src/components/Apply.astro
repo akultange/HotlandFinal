@@ -322,9 +322,8 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
     });
 
     // arriving at /careers/#apply (a shared link, or a link followed without scripts): it opens straight away, with
-    // the role from ?role= if there is one (not on a document read before the 18+ question is answered: such a page
-    // has no door of its own, html.door-unasked, Base.astro, and the address would have opened the form there)
-    if (location.hash === '#apply' && !root.classList.contains('door-unasked')) {
+    // the role from ?role= if there is one
+    if (location.hash === '#apply') {
       const q = new URLSearchParams(location.search).get('role');
       const go = () => open(q && /^\d+$/.test(q) ? Number(q) : undefined);
       // (once the 18+ question is answered)

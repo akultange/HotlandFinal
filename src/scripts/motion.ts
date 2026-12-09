@@ -15,7 +15,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { pageY } from './place';
-import { flying } from './quiet';
 import { SplitText } from 'gsap/SplitText';
 // (the smooth scrolling is fetched only with a mouse or trackpad, the only place it runs: smooth() below)
 import type Lenis from 'lenis';
@@ -99,7 +98,6 @@ function reveals(): () => void {
     watched.set(watch, [...(watched.get(watch) || []), el]);
   });
   let first = true; // the first screen waits a moment for its headline
-  const touch = matchMedia('(hover: none)').matches;
   const seen: IntersectionObserverCallback = (entries, by) => {
       const now = entries.filter((e) => e.isIntersecting).flatMap((e) => {
         by.unobserve(e.target);
@@ -114,13 +112,6 @@ function reveals(): () => void {
         return;
       }
       first = false;
-      // (a touch screen flicked hard: what flies past is simply there, as the page's speed leaves nothing of an
-      // entrance to see, and some seventy of them at once, each on a layer of its own while it runs, were part of
-      // what made an iPhone give up and load the page again, 2026-12-09)
-      if (touch && flying()) {
-        now.forEach((el) => el.classList.add('is-in', 'is-now'));
-        return;
-      }
       // (what can carry the dark is read for all of them before any is changed: reading one after another's change made
       // the browser work out the whole page's style again for each picture, 2026-12-01)
       const sorted = now.sort(order);
@@ -465,42 +456,20 @@ function restOnTouch() {
   later();
 }
 
-/* ---------- Header: tucks away on the way down, comes back on the way up ----------
-   Over the home page's hero it stays: there's nothing there for it to cover, and the hero's logo flies up into it
-   on the way down (Hero.astro, the dock). It tucks away once the hero has gone under it. */
+/* ---------- Header: tucks away on the way down, comes back on the way up ---------- */
 function header() {
   const hdr = document.getElementById('hdr');
   if (!hdr) return;
   let last = scrollY;
   let queued = false;
   let menuOpen = false;
-  const hero = document.querySelector<HTMLElement>('.hero');
-  let from = 160;
-  const measure = () => { from = hero ? Math.max(160, hero.offsetTop + hero.offsetHeight - hdr.offsetHeight) : 160; };
-  measure();
-  addEventListener('resize', measure);
-  addEventListener('load', measure);
   const show = () => root.classList.remove('hdr-hide');
-  // The reading line along the header's edge is a scroll-driven animation where the browser has one (global.css),
-  // except in Apple's: there it is drawn here, one write as the page moves. (2026-12-09: with that animation on the
-  // page, Safari 26 on an iPhone 17 Pro killed the home page a few seconds into a hard flick.)
-  const drawn = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()') && CSS.supports('font: -apple-system-body');
-  let reach = 1;
-  const span = () => { reach = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
-  const line = () => hdr.style.setProperty('--read', Math.min(1, Math.max(0, pageY() / reach)).toFixed(4));
-  if (drawn) {
-    span(); line();
-    addEventListener('resize', () => { span(); line(); });
-    addEventListener('load', () => { span(); line(); });
-    if ('ResizeObserver' in window) new ResizeObserver(span).observe(document.body);
-  }
   const update = () => {
     queued = false;
-    if (drawn) line();
     const y = Math.max(0, pageY());
     if (Math.abs(y - last) < 8) return;
     const keyboard = hdr.querySelector(':focus-visible');
-    root.classList.toggle('hdr-hide', y > last && y > from && !menuOpen && !keyboard);
+    root.classList.toggle('hdr-hide', y > last && y > 160 && !menuOpen && !keyboard);
     last = y;
   };
   addEventListener('scroll', () => {

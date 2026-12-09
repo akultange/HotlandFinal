@@ -90,17 +90,6 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
   import { hardwareGL } from '../scripts/gpu';
   import { takeTurns } from '../scripts/turns';
   import { box as pageBox } from '../scripts/place';
-  import { whenQuiet, whenCalm, gap } from '../scripts/quiet';
-  import { ahead } from '../scripts/ahead';
-  import pillarC from '../column3d/assets/pillar-c.webp?url';
-  import pillarN from '../column3d/assets/pillar-n.webp?url';
-  import pillarO from '../column3d/assets/pillar-o.webp?url';
-  import floorM from '../door3d/assets/floor-m.webp?url';
-  import floorR from '../door3d/assets/floor-r.webp?url';
-  import hazeT from '../door3d/assets/haze.webp?url';
-  import wallC from '../door3d/assets/wall-c.webp?url';
-  import wallN from '../door3d/assets/wall-n.webp?url';
-  import wallO from '../door3d/assets/wall-o.webp?url';
 
   type A = { name: string; lines: [string, string]; src: string };
   type Box = { left: number; top: number; width: number; height: number };
@@ -356,16 +345,12 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     const gl = hardwareGL();
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
     let loading = false;
-    // (its shaders compiling hold the page for a moment: set up at a quiet moment while it is still three screens
-    // off, scripts/quiet.ts (a screen and a half until 2026-12-09: from a phone's first screen it was out of reach,
-    // and a visitor who went straight down met its flat stand-in); and, should the page come within a screen of it
-    // first, as soon as the page is not being flung, if it is still that near then)
     function load() {
       if (loading || !gl || lowData) return;
       loading = true;
       const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#ff2d2d';
       const small = Math.min(innerWidth, innerHeight) < 600;
-      return import('../rupture3d/scene.js')
+      import('../rupture3d/scene.js')
         .then((m) => m.start(canvas, { artists: data, lit, small, still }))
         .then((c: Ctl) => {
           ctl = c;
@@ -379,18 +364,9 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
         .catch((e) => { console.warn('rupture 3d', e); sec.classList.remove('is-3d'); });
     }
     let visible = false;
-    let around = false;
     new IntersectionObserver((es) => {
-      for (const e of es) { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around, gap(track)); }
-    }, { rootMargin: '300% 0px' }).observe(track);
-    // (a screen ahead, not half: a steady scroll was there before the room was, 2026-12-09)
-    let close = false;
-    new IntersectionObserver((es) => {
-      for (const e of es) { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close, gap(track)); }
-    }, { rootMargin: '100% 0px' }).observe(track);
-    // (what it will send to the graphics card, fetched ahead once the 18+ door is answered: scripts/ahead.ts; the
-    // same files as src/rupture3d/scene.js asks for)
-    if (gl && !lowData) ahead([...data.map((a) => a.src), pillarC, pillarN, pillarO, floorM, floorR, hazeT, wallC, wallN, wallO], 'answered');
+      for (const e of es) if (e.isIntersecting) load();
+    }, { rootMargin: '150% 0px' }).observe(track);
     new IntersectionObserver((es) => {
       for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); }
     }, { rootMargin: '10% 0px' }).observe(track);

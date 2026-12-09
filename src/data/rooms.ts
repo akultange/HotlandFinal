@@ -1,6 +1,6 @@
 // The corridor and the private rooms' doors on the home page (Corridor.astro, PrivateDoors.astro), after the club's
 // concept (slide 10, the corridor as a portal between worlds; the private rooms as vintage lifts) and the art director's
-// note: a hint of the private zones, never every room at once. The lifts' pictures are the concept's own renders (public/media).
+// note: a hint of the private zones, never every room at once. Their pictures are the concept's own renders (public/media).
 import type { L } from './i18n';
 
 export const corridor = {
@@ -9,12 +9,8 @@ export const corridor = {
     ru: 'Несколько шагов в темноте к свету, и город остаётся по ту сторону.',
     en: 'A few steps through the dark towards the light, and the city stays on the other side.',
   } as L,
-  // (stills of the site's own corridor, src/corridor3d, taken a fifth of the way along: one for an upright screen,
-  // one for a wide one. Until 2026-12-09 the concept's render of a man walking to the light stood here; on a phone it
-  // showed whenever the 3D had not started yet, and Luka: "we dont have that frame in tunnel section")
-  img: 'corridor-walk.webp',
-  wide: 'corridor-walk-wide.webp',
-  alt: { ru: 'Тёмный коридор с красными световыми щелями в стенах; в конце светится потолок', en: 'A dark corridor with red slits of light in its walls, ending in a ceiling of light' } as L,
+  img: 'corridor.webp',
+  alt: { ru: 'Тёмный коридор, в конце которого светится потолок; человек идёт к свету', en: 'A dark corridor ending in a ceiling of light; a man walks towards it' } as L,
 };
 
 // Since 2026-12-08 the doors open on the show's numbers, not on the rooms (Gio: "we don't want that section about
