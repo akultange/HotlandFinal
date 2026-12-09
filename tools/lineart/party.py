@@ -1,21 +1,32 @@
-"""The occasions' stage (Parties.astro, «Ваш праздник, ваш сценарий»): four drawings of one table in the club, in place
-of the photographs (party-scene-*.webp) whose line of red light behind the booth Luka did not want (2026-12-09: "I don't
-like these images because of that red line; instead of regenerating all four, line art like in other parts of the
-site, but more complex and more realistic, not just illustration vibes").
+"""The occasions' stage (Parties.astro, «Ваш праздник, ваш сценарий»): four drawings, in place of the photographs
+(party-scene-*.webp) whose line of red light behind the booth Luka did not want (2026-12-09: "I don't like these images
+because of that red line; instead of regenerating all four, line art like in other parts of the site, but more complex
+and more realistic, not just illustration vibes").
 
-One stage, four settings, as the photographs had it: the round concrete table with the club's lily set in brass near
-its edge, under a spot from above; behind it the curved booth in channel-tufted velvet, the two tables beside it in the
-half dark, the curtain at the back. What stands on the table changes:
+Each occasion in a room of its own, in the same hand, the same black and the same kinds of light (the same day, Luka:
+"on next ones i dont like that we have same atmosphere same background, brainstorm and make other s look kinda
+different but cool and consistent"); in each, the club's red in one place and the lily set in what stands nearest:
 
-    birthday    the black glazed cake on its board, the sparkler burning in it, two coupes of champagne
-    bachelor    two cut-crystal tumblers of whisky with their ice, the cigar on its ashtray, the steel lighter
-    corporate   the ice bucket with the magnum, nine coupes round it
-    hire        the club's key on its ring with the steel lily, one coupe
+    birthday    the booth: the round concrete table under its spot, the curved booth in channel-tufted velvet behind
+                it in its red light, the side tables in the half dark; on the table the black glazed cake with the
+                sparkler burning in it, two coupes of champagne
+    bachelor    the bar (ROOMS['bar']): black marble, the back bar's shelves of bottles lit amber from beneath, three
+                pendants low over it, a line of the club's red under its fluted front; on the counter two cut-crystal
+                tumblers of whisky with their ice, the cigar on its ashtray, the steel lighter
+    corporate   the banquet (ROOMS['banquet']): the end of a long table of black lacquer down the hall, high-backed
+                velvet chairs down both sides, candles in silver sticks on a runner of the club's red, a chandelier in
+                white and gold, the host's chair at the head against panelling in a wash of red; at the near end the
+                ice bucket with the magnum, nine coupes round it
+    hire        the stage (ROOMS['stage']): the club's own table, as in the booth, before the main stage, a round
+                platform with the pole in the one spot, the curtain of red velvet drawn open on the dark, small
+                tables with candles in the half dark; on the table the club's key on its ring with the steel lily, one
+                coupe
 
 Unlike the rest of the set (one parallel camera), these are drawn through a lens: a 50 mm view from a standing eye a
-couple of metres off, so the booth and the far tables fall back as a room does. Built in 3D and drawn by engine.py's
-draughtsman, taught perspective here (the eye is a point: a form's outline is where it turns from the eye, and a line
-is hidden when anything solid stands between it and the eye). Glass hides nothing: its lines are drawn front and back.
+couple of metres off (the banquet's a longer lens, from further down the hall), so the rooms fall back as rooms do.
+Built in 3D and drawn by engine.py's draughtsman, taught perspective here (the eye is a point: a form's outline is
+where it turns from the eye, and a line is hidden when anything solid stands between it and the eye). Glass hides
+nothing: its lines are drawn front and back.
 
     python3 tools/lineart/party.py birthday      public/media/party-line-1-birthday.svg (and a preview, /tmp/party-birthday.svg)
     (bachelor, corporate, hire likewise: party-line-2-bachelor, -3-corporate, -4-club)
@@ -27,7 +38,7 @@ import numpy as np
 
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from engine import (Field, Line, Placed, Scene, circle3, fmt, group, join_segments, path, plen, preview_svg, rot, sd_round_box, sd_round_cone,
-                    smax, smin, smooth, ts)
+                    chaikin, resample, smax, smin, smooth, ts)
 
 BOX = (960, 540)
 
@@ -175,6 +186,19 @@ CURTAIN_Z = -3000.0
 SPOT = np.array([0.0, 3800.0, -60.0])        # the spot over the table
 
 lens = Lens(eye=[0, 1390, 2280], target=[0, 840, -140], vfov=27.0, W=BOX[0], H=BOX[1], shift=(0, 22))
+# The room a drawing is made in (2026-12-09, Luka, of the four drawings: "I like this line art, but on the next ones I
+# don't like that we have the same atmosphere, the same background ... make the others look different but cool and
+# consistent"): the birthday keeps the booth; the bachelor party stands at the bar, the corporate night at the long
+# table, the whole club before the empty stage. Each has its lens (the same eye, a little more of the room above for
+# the rooms with something tall at their back) and its own light; the line, its weights and its lights' manner are the
+# same in all four. use() sets the room before a drawing is built: stage_scene, light_sources and compose read it.
+ROOM = 'booth'
+LENSES = {'booth': lens}
+
+
+def use(room):
+    global lens, ROOM
+    ROOM, lens = room, LENSES[room]
 
 
 def table(p, c=np.zeros(3), R=TABLE_R, foot=True):
@@ -419,8 +443,10 @@ def roll_edge(ln):
 
 
 def stage_scene(objs=(), solids=()):
-    """The stage with what stands on its table (objs: (name, Field) pairs; solids: meshes that hide but draw no
+    """The room with what stands on its table (objs: (name, Field) pairs; solids: meshes that hide but draw no
     outline of their own): the scene that hides lines, the fields by name, and every line so far."""
+    if ROOM != 'booth':
+        return ROOMS[ROOM]['scene'](objs, solids)
     F = stage_fields() + list(objs)
     sc = LensScene(lens)
     for _, f in F:
@@ -443,7 +469,12 @@ def stage_scene(objs=(), solids=()):
 
 
 def light_sources(**more):
-    """The spot over the table, the candles on the side tables, and whatever burns on the table."""
+    """The spot over the table, the candles on the side tables, and whatever burns on the table (in the booth; the
+    other rooms have lights of their own, ROOMS)."""
+    if ROOM != 'booth':
+        srcs = ROOMS[ROOM]['lights']()
+        srcs.update(more)
+        return srcs
     srcs = {'spot': (SPOT, 4200.0, 0.3)}
     for i, c in enumerate(CANDLES):
         srcs[f'candle{i}'] = (c + [0, 56, 0], 520.0, 0.12)
@@ -1035,6 +1066,7 @@ def smoke(rng, start):
 
 
 def bachelor():
+    use('bar')
     objs = [('ashtray', Field(ashtray, ASH + [-ASH_R - 6, -2, -ASH_R - 6], ASH + [ASH_R + 6, ASH_H + 4, ASH_R + 6], 1.8, 'ashtray'))]
     foot, head, ax = cigar_axis()
     lo, hi = np.minimum(foot, head) - 16, np.maximum(foot, head) + 16
@@ -1336,6 +1368,7 @@ def ice_lines(P):
 
 
 def corporate():
+    use('banquet')
     mag = Placed(Field(magnum_local, [-62, -2, -62], [62, 404, 62], 2.0, 'magnum'), MAGNUM_R, MAGNUM_O)
     objs = [('bucket', Field(bucket, BUCKET + [-170, -2, -140], BUCKET + [170, BK_TOP + 4, 140], 1.6, 'bucket')),
             ('magnum', mag),
@@ -1565,6 +1598,7 @@ def split_ring(p):
 
 
 def hire():
+    use('stage')
     ends = np.array([KEY_BOW, KEY_BOW + KEY_DIR * KEY_LEN])
     lo, hi = ends.min(0) - 70, ends.max(0) + 70
     lo[1] = max(lo[1], TOP_Y - 2)
@@ -1670,6 +1704,946 @@ def lily_lines(center=np.array([0.0, TOP_Y + 0.4, 468.0]), length=128.0):
     return [Line(p3, 2, np.repeat([[0, 1.0, 0]], len(p3), 0), 'lily')]
 
 
+# ---------- the bar: the bachelor party's room ----------
+# A long bar of black marble, its front fluted, a line of the club's red under its lip; behind it the bartender's
+# aisle and the back bar: a low cabinet and over it glass shelves of bottles against smoked mirror between brass
+# uprights, each shelf lit amber from beneath, so the bottles glow; three pendants low over the counter, the middle one
+# over what stands on it. The counter's top stands where the table's did (TOP_Y), so what stands on it stands as it did.
+
+BAR_X = 4800.0                                  # half its length: it runs out of the picture both ways
+BAR_BACK, BAR_LIP = -430.0, 330.0               # the top's back edge and its front lip
+BAR_T = 70.0                                    # the slab's thickness
+APRON_Z = 286.0                                 # the fluted front, set in under the lip
+FLUTE = 46.0                                    # a flute's width
+CAB_Z0, CAB_Z1, CAB_Y = -1660.0, -1290.0, 810.0 # the back cabinet: its back, its front, its top
+WALL_Z = -1700.0                                # the back wall: smoked mirror between brass uprights
+SHELF_Y = (1160.0, 1510.0, 1860.0)              # the glass shelves over the cabinet
+SHELF_D = 250.0
+UPRIGHTS = (-2700.0, -1350.0, 0.0, 1350.0, 2700.0)
+PENDANTS = (-940.0, 0.0, 940.0)
+PEND_Z, PEND_Y = -150.0, 1300.0                 # their rims
+PEND_PROF = [(0, 150.0), (5, 149.0), (34, 138.0), (78, 106.0), (116, 64.0), (138, 32.0), (150, 15.0), (166, 11.0)]
+BAR_YAW = 22.0                                  # the bar turned from square to us, its far end to the right
+BAR_R = rot([0, 1, 0], BAR_YAW)                 # local (the bar's own axes) to the room: world = local @ BAR_R.T
+to_room = lambda q: np.asarray(q, float) @ BAR_R.T
+to_bar = lambda p: np.asarray(p, float) @ BAR_R
+LENSES['bar'] = Lens(eye=[0, 1390, 2280], target=[0, 905, -140], vfov=27.0, W=BOX[0], H=BOX[1], shift=(0, 22))
+
+# a bottle's profile (height, radius), foot up: whisky, wine, cognac, gin, decanter, champagne, liqueur
+BOTTLES = {
+    'whisky': [(0, 40.0), (3, 42.0), (196, 42.0), (214, 38.0), (232, 20.0), (244, 15.0), (292, 15.0), (296, 17.0), (304, 17.0)],
+    'wine': [(0, 37.0), (2, 38.0), (196, 38.0), (222, 32.0), (240, 17.0), (252, 14.0), (306, 14.0), (310, 15.5), (316, 15.5)],
+    'cognac': [(0, 56.0), (4, 60.0), (92, 66.0), (124, 60.0), (146, 30.0), (156, 18.0), (196, 17.0), (200, 19.0), (210, 19.0)],
+    'gin': [(0, 41.0), (2, 42.0), (226, 42.0), (240, 34.0), (254, 19.0), (296, 18.0), (300, 20.0), (306, 20.0)],
+    'decanter': [(0, 58.0), (8, 63.0), (74, 70.0), (112, 62.0), (134, 30.0), (150, 24.0), (178, 24.0), (184, 34.0), (196, 34.0), (202, 22.0)],
+    'champagne': [(0, 46.0), (3, 47.0), (164, 47.0), (206, 30.0), (238, 17.0), (300, 15.0), (304, 17.0), (312, 17.0)],
+    'liqueur': [(0, 46.0), (4, 48.0), (150, 44.0), (176, 30.0), (196, 17.0), (232, 16.0), (236, 18.0), (244, 18.0)],
+}
+
+
+def bar_rows(seed=5):
+    """What stands on the back bar: (kind, centre) for every bottle, a row on the cabinet top and on each shelf, kinds
+    and gaps varied as a bar's are, none hiding another."""
+    rng = np.random.default_rng(seed)
+    kinds = list(BOTTLES)
+    out = []
+    for y, z, x0, x1 in [(CAB_Y, -1430.0, -3900, 3900)] + [(y + 10.0, WALL_Z + SHELF_D * .52, -3500, 3500) for y in SHELF_Y]:
+        x = x0 + rng.uniform(0, 120)
+        while x < x1:
+            k = kinds[rng.integers(len(kinds))]
+            r = max(r for _, r in BOTTLES[k])
+            x += r
+            out.append((k, np.array([x, y, z + rng.uniform(-20, 20)])))
+            x += r + rng.uniform(60, 220) + (rng.uniform(300, 640) if rng.uniform() < .14 else 0)
+    return out
+
+
+BAR_BOTTLES = bar_rows()
+
+
+def bar_solids():
+    """The counter, the back cabinet and the shelves: they hide what stands behind them; their edges are drawn as
+    lines of their own (bar_lines), crisper than a mesh's outline."""
+    def counter(p):
+        top = sd_round_box(p, np.array([0, TOP_Y - BAR_T / 2, (BAR_BACK + BAR_LIP) / 2]), np.array([BAR_X, BAR_T / 2, (BAR_LIP - BAR_BACK) / 2]), 16)
+        apron = sd_round_box(p, np.array([0, (TOP_Y - BAR_T) / 2, APRON_Z - 40]), np.array([BAR_X, (TOP_Y - BAR_T) / 2 + 1, 40]), 3)
+        return np.minimum(top, apron)
+
+    def cabinet(p):
+        return sd_round_box(p, np.array([0, CAB_Y / 2, (CAB_Z0 + CAB_Z1) / 2]), np.array([BAR_X, CAB_Y / 2, (CAB_Z1 - CAB_Z0) / 2]), 6)
+
+    def shelves(p):
+        d = np.full(len(p), 1e9)
+        for y in SHELF_Y:
+            d = np.minimum(d, sd_round_box(p, np.array([0, y, WALL_Z + SHELF_D / 2]), np.array([3700, 9, SHELF_D / 2]), 3))
+        return d
+    def turned(f, lo, hi, step, name):
+        # a field in the bar's axes, meshed there and its mesh turned into the room
+        m = Field(f, lo, hi, step, name).mesh().copy()
+        m.vertices = to_room(m.vertices)
+        return m
+    out = [turned(counter, [-BAR_X - 10, -4, BAR_BACK - 10], [BAR_X + 10, TOP_Y + 4, BAR_LIP + 10], 14.0, 'counter'),
+           turned(cabinet, [-BAR_X - 10, -4, CAB_Z0 - 10], [BAR_X + 10, CAB_Y + 4, CAB_Z1 + 10], 16.0, 'cabinet'),
+           turned(shelves, [-3720, SHELF_Y[0] - 14, WALL_Z - 4], [3720, SHELF_Y[-1] + 14, WALL_Z + SHELF_D + 4], 6.0, 'shelves')]
+    # the bottles, as solids too: a lower bottle's neck stands in front of nothing, but the counter's objects stand in
+    # front of the bottles, and the bottles in front of the mirror
+    for k, c in BAR_BOTTLES:
+        prof = np.array(BOTTLES[k])
+
+        def f(p, c=c, prof=prof):
+            q = p - c
+            r = np.interp(q[:, 1], prof[:, 0], prof[:, 1], left=0, right=0)
+            d = np.hypot(q[:, 0], q[:, 2]) - r
+            return np.maximum(d, np.maximum(-q[:, 1], q[:, 1] - prof[-1, 0]))
+        R = prof[:, 1].max()
+        out.append(turned(f, c + [-R - 6, -2, -R - 6], c + [R + 6, prof[-1, 0] + 2, R + 6], 6.0, 'bottle'))
+    # the pendants' shades (open below: a shell), in front of the back bar
+    prof = np.array(PEND_PROF)
+    for x in PENDANTS:
+        c = np.array([x, PEND_Y, PEND_Z])
+
+        def f(p, c=c, prof=prof):
+            q = p - c
+            r = np.interp(q[:, 1], prof[:, 0], prof[:, 1], left=-1, right=-1)
+            d = np.abs(np.hypot(q[:, 0], q[:, 2]) - r) - 2.5
+            return np.maximum(d, np.maximum(-q[:, 1], q[:, 1] - prof[-1, 0]))
+        R = prof[:, 1].max()
+        out.append(turned(f, c + [-R - 8, -2, -R - 8], c + [R + 8, prof[-1, 0] + 2, R + 8], 4.0, 'shade'))
+    return out
+
+
+def bottle_lines(k, c, eye):
+    g = Revolved(c, BOTTLES[k], n=360)
+    out = [Line(side, 2, None, 'bottle') for side in g.outline(eye)]
+    # the foot's front, the shoulder's turn, and the label's two edges
+    prof = np.array(BOTTLES[k])
+    face = lambda y, kk=1.0: [p for p in g.ring(y, k=kk, n=120) if (p - c) @ (eye - c) * np.array([1, 0, 1]).sum() >= 0]
+    def front(y, kk=1.0):
+        ring = g.ring(y, k=kk, n=160)
+        d = (eye - c) * [1, 0, 1]
+        keep = (ring - c) @ d >= 0
+        return ring[keep]
+    out.append(Line(front(2.0), 3, None, 'bottle-foot'))
+    body = prof[np.argmax(prof[:, 1]), 0]
+    for y in (body * .32, body * .72):
+        q = front(y, 1.004)
+        if len(q) > 2:
+            out.append(Line(q, 3, None, 'bottle-label'))
+    return out
+
+
+def bar_lines(P):
+    out = []
+    eye = to_bar(lens.eye)                      # (the eye, in the bar's axes: the round things' outlines face it)
+    # the counter: its back edge, the lip (its top edge and its underside), the fluted front under it
+    xs = np.linspace(-BAR_X, BAR_X, 600)
+    line = lambda y, z, w, tag, n=None: Line(np.stack([xs, np.full_like(xs, y), np.full_like(xs, z)], -1), w, None if n is None else np.repeat([n], len(xs), 0), tag)
+    out.append(line(TOP_Y, BAR_BACK + 2, 1, 'bar-back'))
+    out.append(line(TOP_Y - 3, BAR_LIP - 6, 1, 'bar-lip', [0, .7, .7]))
+    out.append(line(TOP_Y - BAR_T + 4, BAR_LIP - 2, 2, 'bar-lip-under'))
+    out.append(line(TOP_Y - BAR_T - 2, APRON_Z + 1, 2, 'bar-brass'))
+    for x in np.arange(-BAR_X + FLUTE / 2, BAR_X, FLUTE):
+        ys = np.linspace(20, TOP_Y - BAR_T - 6, 40)
+        out.append(Line(np.stack([np.full_like(ys, x), ys, np.full_like(ys, APRON_Z + 1)], -1), 3, np.repeat([[0, 0, 1.0]], len(ys), 0), 'flute'))
+    # the marble: its veins, wandering, a few of them crossing the top
+    rng = np.random.default_rng(23)
+    for _ in range(16):
+        x, z = rng.uniform(-2600, 2600), rng.uniform(BAR_BACK + 30, BAR_LIP - 40)
+        h = rng.uniform(-.6, .6) + (math.pi if rng.uniform() < .5 else 0)
+        pts = [[x, TOP_Y + .3, z]]
+        for _ in range(int(rng.uniform(14, 40))):
+            h += rng.normal(0, .22)
+            x, z = x + math.cos(h) * 34, min(max(z + math.sin(h) * 14, BAR_BACK + 10), BAR_LIP - 14)
+            pts.append([x, TOP_Y + .3, z])
+        out.append(Line(np.array(pts), 3, None, 'vein'))
+    # the back cabinet: the top's front edge, its doors
+    out.append(line(CAB_Y, CAB_Z1 + 1, 1, 'cab-top'))
+    out.append(line(CAB_Y - 26, CAB_Z1 + 1, 3, 'cab-rail'))
+    for x in np.arange(-3600, 3601, 600):
+        ys = np.linspace(40, CAB_Y - 40, 30)
+        out.append(Line(np.stack([np.full_like(ys, x), ys, np.full_like(ys, CAB_Z1 + 1)], -1), 2, None, 'cab-door'))
+    # the shelves: the glass's front edge, top and under it
+    for y in SHELF_Y:
+        sx = np.linspace(-3700, 3700, 400)
+        for dy, w in ((9, 2), (-9, 3)):
+            out.append(Line(np.stack([sx, np.full_like(sx, y + dy), np.full_like(sx, WALL_Z + SHELF_D)], -1), w, None, 'shelf'))
+    # the wall: brass uprights between the mirror's panels
+    for x in UPRIGHTS:
+        ys = np.linspace(CAB_Y, 3200, 60)
+        for dx in (-22, 22):
+            out.append(Line(np.stack([np.full_like(ys, x + dx), ys, np.full_like(ys, WALL_Z + 1)], -1), 2, None, 'upright'))
+    # the bottles
+    for k, c in BAR_BOTTLES:
+        out += bottle_lines(k, c, eye)
+    # the pendants: the cord, the shade, its rim
+    for x in PENDANTS:
+        c = np.array([x, PEND_Y, PEND_Z])
+        # (on the shell's outside: its middle, inside the solid, would be hidden by it)
+        g = Revolved(c, [(y, r + 3.2) for y, r in PEND_PROF], n=200)
+        out += [Line(side, 1, None, 'pendant') for side in g.outline(eye)]
+        out.append(Line(circle3(c + [0, .2, 0], PEND_PROF[0][1] + 3.2, n=220), 1, None, 'pendant-rim'))
+        out.append(Line(circle3(c + [0, 34, 0], PEND_PROF[2][1] + 3.6, n=200), 3, None, 'pendant-band'))
+        ys = np.linspace(PEND_Y + PEND_PROF[-1][0], 4200, 40)
+        out.append(Line(np.stack([np.full_like(ys, x), ys, np.full_like(ys, PEND_Z)], -1), 2, None, 'cord'))
+    for ln in out:
+        ln.p = to_room(ln.p)
+        if ln.n is not None:
+            ln.n = to_room(ln.n)
+    return out
+
+
+def bar_scene(objs=(), solids=()):
+    F = list(objs)
+    sc = LensScene(lens)
+    for _, f in F:
+        sc.solid(f.mesh())
+    for m in list(solids) + bar_solids():
+        sc.solid(m)
+    sc.build()
+    P = dict(F)
+    lines = []
+    for n, f in F:
+        lines += field_lines(f, lens, 1, min_len=4, tag=n)
+    lines += bar_lines(P)
+    lines += lily_lines(np.array([0.0, TOP_Y + 0.4, 236.0]), 112.0)
+    return sc, P, lines
+
+
+def bar_light_sources():
+    srcs = {'spot': (to_room([0.0, PEND_Y - 30, PEND_Z]), 2400.0, 0.3)}
+    for i, x in enumerate(PENDANTS):
+        if x:
+            srcs[f'pend{i}'] = (to_room([x, PEND_Y - 30, PEND_Z]), 1500.0, 0.25)
+    return srcs
+
+
+def bar_light(lit):
+    """The bar's own light: the back bar's amber (the glow over each shelf from the light beneath it, the bottles lit
+    through), the pendants' cones and pools on the marble, their gleam in it, and the club's red under the lip."""
+    P2 = lambda q: lens.proj(to_room(q))
+    defs = ('<linearGradient id="{id}-shelfglow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb35c" stop-opacity=".18"/>'
+            '<stop offset=".35" stop-color="#ff9a3c" stop-opacity=".12"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></linearGradient>'
+            '<linearGradient id="{id}-bottle" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffbf6a" stop-opacity=".24"/>'
+            '<stop offset=".4" stop-color="#e0893a" stop-opacity=".09"/><stop offset="1" stop-color="#e0893a" stop-opacity="0"/></linearGradient>'
+            '<linearGradient id="{id}-lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--la-red)" stop-opacity=".3"/>'
+            '<stop offset=".25" style="stop-color:var(--la-red)" stop-opacity=".1"/><stop offset=".6" style="stop-color:var(--la-red)" stop-opacity=".025"/><stop offset="1" style="stop-color:var(--la-red)" stop-opacity="0"/></linearGradient>'
+            '<radialGradient id="{id}-mirror" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffb060" stop-opacity=".07"/>'
+            '<stop offset=".6" stop-color="#ff9a3c" stop-opacity=".05"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>')
+    # (the back bar's light goes into the dark round the drinks as the booth's does round its table: the same room)
+    cx, cy = P2(np.array([[0.0, 1150.0, WALL_Z]]))[0]
+    defs += (f'<mask id="{{id}}-bb" maskUnits="userSpaceOnUse" x="0" y="0" width="{BOX[0]}" height="{BOX[1]}">'
+             f'<radialGradient id="{{id}}-bbg" gradientUnits="userSpaceOnUse" cx="{fmt(cx)}" cy="{fmt(cy)}" r="{fmt(BOX[0] * .56)}" '
+             f'gradientTransform="translate({fmt(cx)} {fmt(cy)}) scale(1 .62) translate({fmt(-cx)} {fmt(-cy)})">'
+             '<stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".8"/>'
+             '<stop offset="1" stop-color="#fff" stop-opacity=".12"/></radialGradient>'
+             f'<rect width="{BOX[0]}" height="{BOX[1]}" fill="url(#{{id}}-bbg)"/></mask>')
+    light, shade = '', ''
+    # the mirror behind the bottles, warm with their light
+    quad = lambda x0, x1, y0, y1, z: P2(np.array([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]]))
+    light += f'<path d="{path(quad(-4200, 4200, CAB_Y, 2500, WALL_Z), closed=True)}" fill="url(#{{id}}-mirror)"/>'
+    # each shelf's light: a band of amber rising up the mirror from the light under the glass, and its line
+    for y in (CAB_Y,) + SHELF_Y:
+        z = WALL_Z + 2
+        light += f'<path d="{path(quad(-4200, 4200, y, y + 240, z), closed=True)}" fill="url(#{{id}}-shelfglow)"/>'
+        zz = CAB_Z1 + 2 if y == CAB_Y else WALL_Z + SHELF_D
+        yy = y + 4 if y == CAB_Y else y - 12
+        q = P2(np.stack([np.linspace(-3700, 3700, 80), np.full(80, yy), np.full(80, zz)], -1))
+        light += f'<path class="la-g" d="{path(q)}" stroke="#ffc07a" stroke-width="1.1" stroke-opacity=".7"/>'
+    # the bottles, lit through: amber from the foot, and a bright edge where the light comes round them
+    for k, c in BAR_BOTTLES:
+        g = Revolved(c, BOTTLES[k], n=160)
+        sides = g.outline(to_bar(lens.eye))
+        if len(sides) < 2:
+            continue
+        poly = np.vstack([P2(sides[0]), P2(sides[1])[::-1]])
+        y0, y1 = P2(c[None])[0][1], P2((c + [0, BOTTLES[k][-1][0], 0])[None])[0][1]
+        light += f'<path d="{path(poly, closed=True)}" fill="url(#{{id}}-bottle)"/>'
+        q = P2(sides[0])
+        light += f'<path class="la-g" d="{path(q[:int(len(q) * .45)])}" stroke="#ffd08a" stroke-width=".7" stroke-opacity=".4"/>'
+    light = f'<g mask="url(#{{id}}-bb)">{light}</g>'
+    # the red under the lip, falling down the flutes
+    light += f'<path d="{path(quad(-BAR_X, BAR_X, TOP_Y - BAR_T - 300, TOP_Y - BAR_T - 4, APRON_Z + 2), closed=True)}" fill="url(#{{id}}-lip)"/>'
+    q = P2(np.stack([np.linspace(-BAR_X, BAR_X, 120), np.full(120, TOP_Y - BAR_T - 5), np.full(120, APRON_Z + 6)], -1))
+    light += f'<path class="la-g" d="{path(q)}" stroke-width="1.2" stroke-opacity=".85" style="stroke:var(--la-red)"/>'
+    # the pendants: each its cone down to the marble and its pool on it, its lamp a glow at the rim
+    under = ''
+    for i, x in enumerate(PENDANTS):
+        main = x == 0
+        rim = P2(circle3([x, PEND_Y, PEND_Z], PEND_PROF[0][1] * .92, n=120))
+        pool = P2(circle3([x, TOP_Y, PEND_Z + 40], 540 if main else 380, n=160))
+        pc = pool.mean(0)
+        rx, ry = (pool[:, 0].max() - pool[:, 0].min()) / 2, (pool[:, 1].max() - pool[:, 1].min()) / 2
+        l, r = rim[:, 0].min(), rim[:, 0].max()
+        ry0 = rim[:, 1].mean()
+        under += (f'<path d="M{fmt(l)} {fmt(ry0)}L{fmt(r)} {fmt(ry0)}L{fmt(pc[0] + rx * .9)} {fmt(pc[1])}L{fmt(pc[0] - rx * .9)} {fmt(pc[1])}Z" '
+                  f'fill="url(#{{id}}-cone)" filter="url(#{{id}}-blur)" opacity="{1 if main else .6}"/>'
+                  f'<ellipse cx="{fmt(pc[0])}" cy="{fmt(pc[1])}" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#{{id}}-pool)" opacity="{1 if main else .65}"/>')
+        bulb = P2(np.array([[x, PEND_Y + 6, PEND_Z]]))[0]
+        under += f'<ellipse cx="{fmt(bulb[0])}" cy="{fmt(bulb[1])}" rx="{fmt((r - l) * .55)}" ry="{fmt((r - l) * .12)}" fill="url(#{{id}}-glow)"/>'
+        # its gleam in the polished marble, a little nearer us than the lamp
+        gl = P2(np.array([[x, TOP_Y + .5, PEND_Z + 260]]))[0]
+        under += f'<ellipse cx="{fmt(gl[0])}" cy="{fmt(gl[1])}" rx="{fmt((r - l) * .5)}" ry="{fmt((r - l) * .07)}" fill="url(#{{id}}-glint)" opacity=".5"/>'
+        if not main:
+            light += strokes(lit.get(f'pend{i}', []), '#ffd9a6', .6, 1.0, .25, .6)
+    # dust in the middle cone
+    drng = np.random.default_rng(7)
+    motes = []
+    for _ in range(40):
+        h = drng.uniform(0.05, 0.95)
+        y = TOP_Y + 80 + h * (PEND_Y - TOP_Y - 120)
+        rad = 60 + 420 * (1 - h)
+        a_, r_ = drng.uniform(0, 2 * math.pi), rad * math.sqrt(drng.uniform())
+        q = P2(np.array([[r_ * math.cos(a_), y, PEND_Z + r_ * math.sin(a_)]]))[0]
+        motes.append((f'M{fmt(q[0])} {fmt(q[1])}h0', f'stroke="#ffe8c8" stroke-width=".9" stroke-opacity="{.4 if drng.uniform() > .5 else .22}"'))
+    light += '<!--under-->' + under + grouped(motes)
+    return light, shade, defs
+
+
+ROOMS = {'bar': {'scene': bar_scene, 'lights': bar_light_sources, 'light': bar_light}}
+
+
+# ---------- the banquet: the corporate night's room ----------
+# A long table of black lacquer down the hall, a runner of the club's red velvet along it with a fine gold border, the
+# places laid at it; high-backed chairs in velvet down both sides and the host's chair at its head, against the far
+# wall's panelling in a wash of red; two chandeliers in white and gold over it, candles in silver sticks in pairs
+# down the runner. At the near end, under a third chandelier over us (the spot), the bucket and its coupes. The top
+# stands where the round table's did (TOP_Y), so what stands on it stands as it did.
+
+BQ_X = 700.0                                    # the table's half width
+BQ_NEAR, BQ_FAR = 700.0, -7400.0                # its ends
+BQ_T = 56.0                                     # the top's thickness
+CH_Z = tuple(300.0 - 840.0 * i for i in range(9))    # the chairs' middles, down each side
+CH_IN = BQ_X + 110.0                            # each back's inner face (the velvet), out from the table's edge
+CH_T, CH_HW, CH_TOP, CH_R = 64.0, 265.0, 1420.0, 150.0
+HEAD_Z = BQ_FAR - 140.0                         # the host's chair: its back's inner face, at the table's head
+HEAD_HW, HEAD_TOP, HEAD_R = 330.0, 1700.0, 220.0
+HALL_Z = -8800.0                                # the far wall
+CHAND_Z = (-4300.0,)                            # the chandelier over the table
+CHAND_Y = 2150.0                                # the level of its arms' cups
+CANDLE_Z = (-1240.0, -2920.0, -4600.0, -6280.0)
+CANDLE_X = 300.0
+RUNNER_X = 215.0
+LENSES['banquet'] = Lens(eye=[240, 1300, 4400], target=[60, 1203, -3000], vfov=20.0, W=BOX[0], H=BOX[1])
+
+# a chandelier's body round its upright (y from the arms' cups), its arms out to the cups, the candles in them
+CHAND_PROF = [(-250, 0), (-238, 9), (-205, 20), (-160, 36), (-110, 54), (-75, 63), (-45, 60), (-25, 46), (-10, 24), (10, 16),
+              (60, 14), (110, 15), (128, 24), (146, 15), (200, 12), (250, 20), (285, 30), (312, 22), (335, 10), (380, 7)]
+CHAND_ARM = 412.0
+CANDLESTICK = [(0, 58), (4, 58), (8, 52), (14, 36), (22, 22), (30, 15), (60, 12), (70, 18), (78, 12), (150, 10), (160, 16),
+               (168, 10), (215, 11), (222, 20), (228, 28), (234, 30), (238, 24), (242, 14)]
+WINE = [(0, 38), (1.5, 38.5), (3, 37), (4.5, 28), (6.5, 12), (9, 6), (14, 4.5), (85, 4.0), (92, 5.5), (96, 10), (100, 18),
+        (106, 27), (116, 36), (130, 42.5), (148, 44.5), (166, 43), (184, 39.5), (205, 35.5)]
+
+
+def sd_panel(u, v, cu, cv, hu, hv, r_top, r_bot):
+    """A rectangle in (u, v), its top corners rounded by r_top and its bottom ones by r_bot."""
+    qu = np.abs(u - cu)
+    dv = v - cv
+    r = np.where(dv > 0, r_top, r_bot)
+    a, b = qu - hu + r, np.abs(dv) - hv + r
+    return np.minimum(np.maximum(a, b), 0) + np.hypot(np.maximum(a, 0), np.maximum(b, 0)) - r
+
+
+def rrect_pts(u0, u1, v0, v1, r, n=28):
+    """The outline of a panel with its top corners rounded: up its left side, over its top, down its right."""
+    pts = [(u0, v0)]
+    pts += [(u0 + r + r * math.cos(a), v1 - r + r * math.sin(a)) for a in np.linspace(math.pi, math.pi / 2, n)]
+    pts += [(u1 - r + r * math.cos(a), v1 - r + r * math.sin(a)) for a in np.linspace(math.pi / 2, 0, n)]
+    pts.append((u1, v0))
+    return resample(np.array(pts, float), 12.0)[0]
+
+
+def panel_top(u, hw, top, r):
+    """How high a rounded-top panel stands at u (its middle at 0)."""
+    k = np.abs(u) - (hw - r)
+    return np.where(k > 0, top - r + np.sqrt(np.maximum(r * r - k * k, 0)), top)
+
+
+CHAIRS = [(s, z) for z in CH_Z for s in (-1, 1)]
+
+
+def banquet_solids():
+    """The table, the chairs, the host's chair, the chandeliers' bodies: they hide what stands behind them; their
+    edges are drawn as lines of their own (banquet_lines)."""
+    def table(p):
+        top = sd_round_box(p, np.array([0, TOP_Y - BQ_T / 2, (BQ_NEAR + BQ_FAR) / 2]), np.array([BQ_X, BQ_T / 2, (BQ_NEAR - BQ_FAR) / 2]), 6)
+        apron = sd_round_box(p, np.array([0, TOP_Y - BQ_T - 55, (BQ_NEAR + BQ_FAR) / 2]), np.array([BQ_X - 50, 56, (BQ_NEAR - BQ_FAR) / 2 - 50]), 3)
+        return np.minimum(top, apron)
+    out = [Field(table, [-BQ_X - 10, TOP_Y - BQ_T - 120, BQ_FAR - 10], [BQ_X + 10, TOP_Y + 6, BQ_NEAR + 10], 12.0, 'table').mesh()]
+    for s, cz in CHAIRS:
+        xc = s * (CH_IN + CH_T / 2)
+
+        def back(p, xc=xc, cz=cz):
+            d2 = sd_panel(p[:, 2], p[:, 1], cz, CH_TOP / 2, CH_HW - 8, CH_TOP / 2 - 8, CH_R - 8, 2.0)
+            dx = np.abs(p[:, 0] - xc) - (CH_T / 2 - 8)
+            return np.minimum(np.maximum(d2, dx), 0) + np.hypot(np.maximum(d2, 0), np.maximum(dx, 0)) - 8
+        out.append(Field(back, [xc - CH_T / 2 - 6, -4, cz - CH_HW - 6], [xc + CH_T / 2 + 6, CH_TOP + 6, cz + CH_HW + 6], 10.0, 'chair').mesh())
+    zc = HEAD_Z - CH_T / 2
+
+    def head(p):
+        d2 = sd_panel(p[:, 0], p[:, 1], 0.0, HEAD_TOP / 2, HEAD_HW - 8, HEAD_TOP / 2 - 8, HEAD_R - 8, 2.0)
+        dz = np.abs(p[:, 2] - zc) - (CH_T / 2 - 8)
+        return np.minimum(np.maximum(d2, dz), 0) + np.hypot(np.maximum(d2, 0), np.maximum(dz, 0)) - 8
+    out.append(Field(head, [-HEAD_HW - 6, -4, zc - CH_T / 2 - 6], [HEAD_HW + 6, HEAD_TOP + 6, zc + CH_T / 2 + 6], 10.0, 'head').mesh())
+    prof = np.array(CHAND_PROF)
+    for cz in CHAND_Z:
+        c = np.array([0.0, CHAND_Y, cz])
+
+        def f(p, c=c):
+            q = p - c
+            r = np.interp(q[:, 1], prof[:, 0], prof[:, 1], left=0, right=0)
+            return np.maximum(np.hypot(q[:, 0], q[:, 2]) - r, np.maximum(prof[0, 0] - q[:, 1], q[:, 1] - prof[-1, 0]))
+        R = prof[:, 1].max()
+        out.append(Field(f, c + [-R - 6, prof[0, 0] - 4, -R - 6], c + [R + 6, prof[-1, 0] + 4, R + 6], 5.0, 'chandelier').mesh())
+    return out
+
+
+CHAND_TIERS = (                                 # (arms, their start, curve, end in (r, y), the cup's (r, y), its pan, its candle)
+    (8, 22.5, ((58.0, -50), (150.0, -178), (336.0, -178), (CHAND_ARM, -28)), (CHAND_ARM, 0.0), 42.0, 92.0),
+    (6, 0.0, ((22.0, 150), (80.0, 70), (196.0, 74), (232.0, 150)), (232.0, 170.0), 30.0, 70.0))
+
+
+def arm_curve(c, phi, ctrl, cup, n=40):
+    """One arm of a chandelier: out of its body, down and out in a curve, and up into its cup."""
+    t = np.linspace(0, 1, n)[:, None]
+    P0, P1, P2, P3 = (np.array(q) for q in ctrl)
+    b = (1 - t) ** 3 * P0 + 3 * (1 - t) ** 2 * t * P1 + 3 * (1 - t) * t ** 2 * P2 + t ** 3 * P3
+    b = np.vstack([b, [[cup[0], cup[1] - 4.0]]])
+    return c + np.stack([b[:, 0] * math.cos(phi), b[:, 1], b[:, 0] * math.sin(phi)], -1)
+
+
+def chandelier_lines(c):
+    out = []
+    eye = lens.eye
+    g = Revolved(c, CHAND_PROF, n=500)
+    out += [Line(side, 1, None, 'chandelier') for side in g.outline(eye)]
+    out.append(Line(np.array([c + [0, 335, 0], c + [0, 380, 0]]), 1, None, 'chandelier'))
+    for y, w in ((-75, 3), (-45, 2), (128, 3), (285, 3)):
+        out.append(Line(g.ring(y, k=1.02), w, None, 'chandelier-ring'))
+    # its chain up into the dark
+    out.append(Line(np.array([c + [0, 380, 0], c + [0, 3400, 0]]), 2, None, 'chain'))
+    cups, lower = [], []
+    for tier, (n, a0, ctrl, cp, pan, hc) in enumerate(CHAND_TIERS):
+        for k in range(n):
+            phi = math.radians(a0 + 360 / n * k)
+            out.append(Line(arm_curve(c, phi, ctrl, cp), 1 if tier == 0 else 2, None, 'arm'))
+            cup = c + [cp[0] * math.cos(phi), cp[1], cp[0] * math.sin(phi)]
+            cups.append((cup, hc))
+            if tier == 0:
+                lower.append(cup)
+            out.append(Line(circle3(cup, pan, n=60), 2, None, 'bobeche'))
+            out.append(Line(circle3(cup + [0, 6, 0], pan * .72, n=48), 3, None, 'bobeche-in'))
+            sleeve = Revolved(cup + [0, 6, 0], [(0, 13), (hc, 13), (hc + 3, 10)], n=60)
+            out += [Line(sd, 2, None, 'sleeve') for sd in sleeve.outline(eye)]
+            # drops of crystal hung from the pan's rim
+            for da in ((-50, 0, 50) if tier == 0 else (0,)):
+                a = phi + math.radians(da)
+                top = cup + [pan * math.cos(a), -2, pan * math.sin(a)]
+                ln = 88 if tier == 0 else 60
+                tip, mid = top + [0, -ln, 0], top + [0, -ln * .52, 0]
+                sd_ = np.cross(lens.dirs(mid[None])[0], [0, 1.0, 0]); sd_ /= np.linalg.norm(sd_)
+                out.append(Line(np.array([top, mid]), 3, None, 'crystal'))
+                out.append(Line(np.array([mid, mid + sd_ * 8 + [0, -16, 0], tip, mid - sd_ * 8 + [0, -16, 0], mid]), 3, None, 'crystal'))
+    # its crown: a ring at the top, drops all round it
+    out.append(Line(circle3(c + [0, 318, 0], 96.0, n=120), 2, None, 'crown'))
+    for k in range(12):
+        a = math.radians(15 + 30 * k)
+        top = c + [96 * math.cos(a), 316, 96 * math.sin(a)]
+        out.append(Line(np.array([top, top + [0, -44, 0]]), 3, None, 'crystal'))
+    # swags of crystal from cup to cup
+    cups_ = lower
+    for k in range(8):
+        a, b = cups_[k], cups_[(k + 1) % 8]
+        t = np.linspace(0, 1, 30)[:, None]
+        pts = a + (b - a) * t + np.array([0, -1.0, 0]) * (70 * 4 * t * (1 - t)) + [0, -10, 0]
+        out.append(Line(pts, 3, None, 'swag'))
+    # the drops under the bowl
+    for k in range(6):
+        a = math.radians(60 * k)
+        top = c + [26 * math.cos(a), -200, 26 * math.sin(a)]
+        out.append(Line(np.array([top, top + [0, -70, 0]]), 3, None, 'crystal'))
+    return out, cups
+
+
+def candlestick_lines(c):
+    out = []
+    eye = lens.eye
+    g = Revolved(c, CANDLESTICK, n=400)
+    out += [Line(side, 1, None, 'stick') for side in g.outline(eye)]
+    for y, w in ((1.0, 1), (8.0, 2), (70.0, 3), (160.0, 3), (234.0, 2)):
+        out.append(Line(g.ring(y), w, None, 'stick-ring'))
+    cd = Revolved(c + [0, 242, 0], [(0, 11), (238, 10.5), (244, 8.5)], n=200)
+    out += [Line(side, 1, None, 'candle') for side in cd.outline(eye)]
+    out.append(Line(cd.ring(243.0), 2, None, 'candle-top'))
+    out.append(Line(np.array([c + [0, 486, 0], c + [1.5, 498, 0]]), 2, None, 'wick'))
+    return out
+
+
+def banquet_lines(P):
+    out = []
+    eye = lens.eye
+    T = TOP_Y + .8
+    zs = np.linspace(BQ_NEAR, BQ_FAR, 400)
+    # the table: its top's edges, the slab's lower edges, the apron's foot
+    out.append(Line(np.array([[-BQ_X, T, BQ_NEAR + .8], [BQ_X, T, BQ_NEAR + .8]]), 1, np.array([[0, .7, .7]] * 2), 'table-edge'))
+    for s in (-1, 1):
+        out.append(Line(np.stack([np.full_like(zs, s * (BQ_X + .8)), np.full_like(zs, T), zs], -1), 1,
+                        np.repeat([[s * .7, .7, 0]], len(zs), 0), 'table-edge'))
+        out.append(Line(np.stack([np.full_like(zs, s * (BQ_X + .8)), np.full_like(zs, TOP_Y - BQ_T - .8), zs], -1), 2, None, 'table-under'))
+        out.append(Line(np.stack([np.full_like(zs, s * (BQ_X - 50 + .8)), np.full_like(zs, TOP_Y - BQ_T - 111), zs], -1), 2, None, 'apron'))
+    out.append(Line(np.array([[-BQ_X, TOP_Y - BQ_T - .8, BQ_NEAR + .8], [BQ_X, TOP_Y - BQ_T - .8, BQ_NEAR + .8]]), 2, None, 'table-under'))
+    out.append(Line(np.array([[-BQ_X, T, BQ_FAR - .8], [BQ_X, T, BQ_FAR - .8]]), 1, None, 'table-edge'))
+    # the runner: down the table, over its near end; a fine border of gold inside its edges
+    for s in (-1, 1):
+        for x, w, tag in ((s * RUNNER_X, 2, 'runner'), (s * (RUNNER_X - 22), 3, 'runner-trim')):
+            run = np.stack([np.full_like(zs, x), np.full_like(zs, TOP_Y + 2.5), zs + np.where(zs > 0, 3.5, 0)], -1)
+            drop = np.array([[x, TOP_Y + 2.5, BQ_NEAR + 3.5], [x, TOP_Y - 300, BQ_NEAR + 3.5]])
+            out.append(Line(np.vstack([drop[::-1], run]), w, None, tag))
+    out.append(Line(np.array([[-RUNNER_X, TOP_Y - 300, BQ_NEAR + 3.5], [RUNNER_X, TOP_Y - 300, BQ_NEAR + 3.5]]), 2, None, 'runner'))
+    out.append(Line(np.array([[-RUNNER_X + 22, TOP_Y - 278, BQ_NEAR + 3.6], [RUNNER_X - 22, TOP_Y - 278, BQ_NEAR + 3.6]]), 3, None, 'runner-trim'))
+    # the side chairs: the velvet's outline and its channels, and the back's other face where its thickness shows
+    for s, cz in CHAIRS:
+        n_in = np.array([-s, 0.0, 0.0])
+        o = rrect_pts(-CH_HW, CH_HW, 0.0, CH_TOP, CH_R)
+        out.append(Line(np.stack([np.full(len(o), s * (CH_IN - .8)), o[:, 1], cz + o[:, 0]], -1), 2, np.repeat([n_in], len(o), 0), 'chair'))
+        out.append(Line(np.stack([np.full(len(o), s * (CH_IN + CH_T + .8)), o[:, 1], cz + o[:, 0]], -1), 2, None, 'chair-back'))
+        for k in range(1, 4):
+            u = -CH_HW + 2 * CH_HW * k / 4
+            v1 = float(panel_top(np.array([u]), CH_HW, CH_TOP, CH_R)[0]) - 70
+            vs = np.linspace(560.0, v1, 40)
+            out.append(Line(np.stack([np.full_like(vs, s * (CH_IN - .8)), vs, np.full_like(vs, cz + u)], -1), 3,
+                            np.repeat([n_in], len(vs), 0), 'channel'))
+        us = np.linspace(-CH_HW + 20, CH_HW - 20, 30)
+        out.append(Line(np.stack([np.full_like(us, s * (CH_IN - .8)), np.full_like(us, 500.0), cz + us], -1), 3, None, 'welt'))
+    # the host's chair
+    o = rrect_pts(-HEAD_HW, HEAD_HW, 0.0, HEAD_TOP, HEAD_R)
+    out.append(Line(np.stack([o[:, 0], o[:, 1], np.full(len(o), HEAD_Z + .8)], -1), 1, np.repeat([[0, 0, 1.0]], len(o), 0), 'head'))
+    for k in range(1, 8):
+        u = -HEAD_HW + 2 * HEAD_HW * k / 8
+        v1 = float(panel_top(np.array([u]), HEAD_HW, HEAD_TOP, HEAD_R)[0]) - 80
+        vs = np.linspace(560.0, v1, 40)
+        out.append(Line(np.stack([np.full_like(vs, u), vs, np.full_like(vs, HEAD_Z + .8)], -1), 2, np.repeat([[0, 0, 1.0]], len(vs), 0), 'channel'))
+    # the far wall's panelling: a dado and tall panels over it, each with its moulding
+    for i in range(-3, 3):
+        x0, x1 = i * 1100 + 60, (i + 1) * 1100 - 60
+        for y0, y1 in ((140.0, 860.0), (1020.0, 3400.0)):
+            for d, w in ((0.0, 3), (55.0, 3)):
+                q = np.array([[x0 + d, y0 + d], [x1 - d, y0 + d], [x1 - d, y1 - d], [x0 + d, y1 - d], [x0 + d, y0 + d]])
+                out.append(Line(resample(np.stack([q[:, 0], q[:, 1], np.full(len(q), HALL_Z)], -1), 40.0)[0], w, None, 'panel'))
+    xs = np.linspace(-3300, 3300, 60)
+    out.append(Line(np.stack([xs, np.full_like(xs, 950.0), np.full_like(xs, HALL_Z + 30)], -1), 2, None, 'dado'))
+    # the chandeliers, the candles, the places laid
+    for cz in CHAND_Z:
+        ln, _ = chandelier_lines(np.array([0.0, CHAND_Y, cz]))
+        out += ln
+    for z in CANDLE_Z:
+        for s in (-1, 1):
+            out += candlestick_lines(np.array([s * CANDLE_X, TOP_Y + 2.5, z]))
+    for s, cz in CHAIRS:
+        if cz > -500:
+            continue
+        pc = np.array([s * 470.0, TOP_Y, cz])
+        for r, dy, w in ((160.0, 1.2, 2), (148.0, 5.0, 3), (98.0, 9.0, 3)):
+            out.append(Line(circle3(pc + [0, dy, 0], r, n=120), w, None, 'plate'))
+    return out
+
+
+def banquet_scene(objs=(), solids=()):
+    F = list(objs)
+    sc = LensScene(lens)
+    for _, f in F:
+        sc.solid(f.mesh())
+    for m in list(solids) + banquet_solids():
+        sc.solid(m)
+    sc.build()
+    P = dict(F)
+    lines = []
+    for n, f in F:
+        lines += field_lines(f, lens, 1, min_len=4, tag=n)
+    lines += banquet_lines(P)
+    lines += lily_lines(np.array([0.0, TOP_Y + 0.4, 520.0]), 112.0)
+    return sc, P, lines
+
+
+def banquet_light_sources():
+    srcs = {'spot': (np.array([0.0, 2650.0, 420.0]), 4200.0, 0.3)}
+    for i, z in enumerate(CHAND_Z):
+        srcs[f'ch{i}'] = (np.array([0.0, CHAND_Y + 60, z]), 2900.0, 0.22)
+    for i, z in enumerate(CANDLE_Z):
+        for j, s in enumerate((-1, 1)):
+            srcs[f'cd{i}{j}'] = (np.array([s * CANDLE_X, TOP_Y + 2.5 + 512, z]), 760.0, 0.14)
+    return srcs
+
+
+def banquet_light(lit):
+    """The hall's light: the chandeliers in white and gold (their glow, their candles, a glint in each crystal, their
+    pools on the lacquer and their gleam in it), the candles down the runner, the runner's red, the red wash on the
+    far wall behind the host's chair, and the spot over us falling on the near end."""
+    P2 = lens.proj
+    defs = ('<radialGradient id="{id}-halo"><stop offset="0" stop-color="#fff6e2" stop-opacity=".28"/><stop offset=".25" stop-color="#f4dfb0" stop-opacity=".12"/>'
+            '<stop offset=".6" stop-color="#e9c98a" stop-opacity=".04"/><stop offset="1" stop-color="#e9c98a" stop-opacity="0"/></radialGradient>'
+            '<radialGradient id="{id}-bulb"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".2" stop-color="#fff0cf" stop-opacity=".6"/>'
+            '<stop offset=".55" stop-color="#f2d197" stop-opacity=".14"/><stop offset="1" stop-color="#f2d197" stop-opacity="0"/></radialGradient>'
+            '<radialGradient id="{id}-wpool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff1d6" stop-opacity=".2"/>'
+            '<stop offset=".5" stop-color="#f0d9a8" stop-opacity=".08"/><stop offset="1" stop-color="#f0d9a8" stop-opacity="0"/></radialGradient>'
+            '<linearGradient id="{id}-runner" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--la-red)" stop-opacity=".26"/>'
+            '<stop offset=".6" style="stop-color:var(--la-red)" stop-opacity=".14"/><stop offset="1" style="stop-color:var(--la-red)" stop-opacity=".05"/></linearGradient>')
+    light, shade, under = '', '', ''
+    # the far wall's red, behind the host's chair, and its rim of it round the chair's back
+    c = P2(np.array([[0.0, 1500.0, HALL_Z + 10]]))[0]
+    rx = abs(P2(np.array([[2400.0, 1500.0, HALL_Z + 10]]))[0][0] - c[0])
+    light += f'<ellipse cx="{fmt(c[0])}" cy="{fmt(c[1])}" rx="{fmt(rx)}" ry="{fmt(rx * .9)}" fill="url(#{{id}}-back)"/>'
+    o = rrect_pts(-HEAD_HW, HEAD_HW, 300.0, HEAD_TOP, HEAD_R)
+    q = P2(np.stack([o[:, 0] * 1.004, o[:, 1] + 2, np.full(len(o), HEAD_Z - CH_T - 2)], -1))
+    light += f'<path class="la-g" d="{path(q[1:-1])}" stroke-width="1.2" stroke-opacity=".7" style="stroke:var(--la-red)"/>'
+    # the runner's velvet, the light along it
+    poly = P2(np.array([[-RUNNER_X, TOP_Y + 2.5, BQ_NEAR + 3], [RUNNER_X, TOP_Y + 2.5, BQ_NEAR + 3],
+                        [RUNNER_X, TOP_Y + 2.5, BQ_FAR], [-RUNNER_X, TOP_Y + 2.5, BQ_FAR]]))
+    under += f'<path d="{path(poly, closed=True)}" fill="url(#{{id}}-runner)"/>'
+    poly = P2(np.array([[-RUNNER_X, TOP_Y + 2.5, BQ_NEAR + 3.5], [RUNNER_X, TOP_Y + 2.5, BQ_NEAR + 3.5],
+                        [RUNNER_X, TOP_Y - 300, BQ_NEAR + 3.5], [-RUNNER_X, TOP_Y - 300, BQ_NEAR + 3.5]]))
+    under += f'<path d="{path(poly, closed=True)}" style="fill:var(--la-red)" fill-opacity=".16"/>'
+    # the spot over us: its pool round the bucket, a little dust in its light
+    pool = P2(circle3([-14.0, TOP_Y, 40.0], 820.0, n=160))
+    pc = pool.mean(0)
+    rx, ry = (pool[:, 0].max() - pool[:, 0].min()) / 2, (pool[:, 1].max() - pool[:, 1].min()) / 2
+    under += f'<ellipse cx="{fmt(pc[0])}" cy="{fmt(pc[1])}" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#{{id}}-pool)"/>'
+    # the chandeliers
+    glints = []
+    for i, cz in enumerate(CHAND_Z):
+        cc = np.array([0.0, CHAND_Y, cz])
+        _, cups = chandelier_lines(cc)
+        h = P2(cc[None] + [0, 40, 0])[0]
+        R = abs(P2((cc + [CHAND_ARM, 0, 0])[None])[0][0] - P2(cc[None])[0][0])
+        light += f'<ellipse cx="{fmt(h[0])}" cy="{fmt(h[1])}" rx="{fmt(R * 2.1)}" ry="{fmt(R * 1.6)}" fill="url(#{{id}}-halo)"/>'
+        for cup, hc in cups:
+            b = P2((cup + [0, hc + 20, 0])[None])[0]
+            rr = max(R * .085, 3.2) * (1 if hc > 80 else .85)
+            light += (f'<circle cx="{fmt(b[0])}" cy="{fmt(b[1])}" r="{fmt(rr * 2.6)}" fill="url(#{{id}}-bulb)"/>'
+                      f'<path d="M{fmt(b[0])} {fmt(b[1] - rr)}c{fmt(rr * .5)} {fmt(rr * .6)} {fmt(rr * .5)} {fmt(rr * 1.3)} 0 {fmt(rr * 1.6)}'
+                      f'c{fmt(-rr * .5)} {fmt(-rr * .3)} {fmt(-rr * .5)} {fmt(-rr)} 0 {fmt(-rr * 1.6)}z" fill="#fffaf0" fill-opacity=".9"/>')
+        rng = np.random.default_rng(20 + i)
+        for cup, hc in cups[:8]:
+            for da in (-50, 0, 50):
+                if rng.uniform() < .55:
+                    phi = math.atan2(cup[2] - cz, cup[0])
+                    a = phi + math.radians(da)
+                    t = P2((cup + [42 * math.cos(a), -70, 42 * math.sin(a)])[None])[0]
+                    glints.append((f'M{fmt(t[0])} {fmt(t[1])}h0', f'stroke="#ffffff" stroke-width="{1.6 if rng.uniform() < .4 else 1}" stroke-opacity=".85"'))
+        # its pool on the lacquer, and its gleam in it
+        pool = P2(circle3([0.0, TOP_Y, cz], 1150.0, n=160))
+        pc = pool.mean(0)
+        rx, ry = (pool[:, 0].max() - pool[:, 0].min()) / 2, (pool[:, 1].max() - pool[:, 1].min()) / 2
+        under += f'<ellipse cx="{fmt(pc[0])}" cy="{fmt(pc[1])}" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#{{id}}-wpool)"/>'
+        gl = P2(np.array([[0.0, TOP_Y + .5, cz + 1500]]))[0]
+        under += f'<ellipse cx="{fmt(gl[0])}" cy="{fmt(gl[1])}" rx="{fmt(R * .9)}" ry="{fmt(R * .06)}" fill="url(#{{id}}-glint)" opacity=".35"/>'
+        light += strokes(lit.get(f'ch{i}', []), '#f6e7c3', .6, 1.0, .25, .65)
+    light += grouped(glints)
+    # the candles down the runner
+    for i, z in enumerate(CANDLE_Z):
+        for j, s in enumerate((-1, 1)):
+            f = P2(np.array([[s * CANDLE_X + 1.5, TOP_Y + 2.5 + 512, z]]))[0]
+            sz = max(4.0, 1100.0 / np.linalg.norm(np.array([s * CANDLE_X, TOP_Y + 514, z]) - lens.eye) * 9)
+            light += (f'<circle cx="{fmt(f[0])}" cy="{fmt(f[1])}" r="{fmt(sz * 3.4)}" fill="url(#{{id}}-candle)"/>'
+                      f'<path d="M{fmt(f[0])} {fmt(f[1] - sz)}c{fmt(sz * .3)} {fmt(sz * .4)} {fmt(sz * .38)} {fmt(sz * .75)} {fmt(sz * .22)} {fmt(sz * 1.0)}'
+                      f'c{fmt(-sz * .12)} {fmt(sz * .2)} {fmt(-sz * .36)} {fmt(sz * .22)} {fmt(-sz * .48)} {fmt(sz * .03)}'
+                      f'c{fmt(-sz * .14)} {fmt(-sz * .26)} {fmt(-sz * .07)} {fmt(-sz * .6)} {fmt(sz * .26)} {fmt(-sz * 1.03)}z" fill="#fff2d6"/>')
+            light += strokes(lit.get(f'cd{i}{j}', []), '#ffc884', .6, 1.0, .3, .75)
+            # its flame in the lacquer, where the table's top shows it to us
+            F3 = np.array([s * CANDLE_X + 1.5, TOP_Y + 2.5 + 512, z])
+            M = F3 * [1, -1, 1] + [0, 2 * TOP_Y, 0]
+            t = (lens.eye[1] - TOP_Y) / (lens.eye[1] - M[1])
+            hit = lens.eye + t * (M - lens.eye)
+            if abs(hit[0]) < BQ_X - 20 and BQ_FAR + 20 < hit[2] < BQ_NEAR - 20:
+                m = P2(M[None])[0]
+                under += f'<ellipse cx="{fmt(m[0])}" cy="{fmt(m[1])}" rx="{fmt(sz * 1.3)}" ry="{fmt(sz * 4.2)}" fill="url(#{{id}}-candle)" opacity=".4"/>'
+    # (all of it under what stands on the near end: the bucket's black, the magnum's, the coupes)
+    light = under + light + '<!--under-->'
+    return light, shade, defs
+
+
+ROOMS['banquet'] = {'scene': banquet_scene, 'lights': banquet_light_sources, 'light': banquet_light}
+
+
+# ---------- the stage: the whole club's room ----------
+# The club's own table as it stands in the booth (the same concrete, the lily set in it), the tables either side with
+# their candles; beyond, the main stage: a round platform with a line of the club's red under its lip, the pole at
+# its middle in the one spot, and behind it the curtain of red velvet drawn open on the dark of the backstage, tied
+# back, falling to the floor in folds.
+
+PODIUM = np.array([-1450.0, 0.0, -4300.0])      # the round stage's middle, on the floor
+POD_R, POD_Y, POD_LIP = 900.0, 480.0, 40.0      # its radius, its floor's height, the lip's thickness
+POLE_R, POLE_TOP = 22.0, 5000.0
+CUR_Z, CUR_TOP = -6200.0, 5400.0                # the curtain, and where it hangs from
+GAP_C = -1870.0                                 # the opening's middle: behind the pole, as the eye sees it
+TIE_Y = 950.0                                   # the tie-backs
+LENSES['stage'] = Lens(eye=[0, 1390, 2280], target=[0, 960, -140], vfov=27.0, W=BOX[0], H=BOX[1])
+# the room beyond the club's table on the other side: small tables in the dark, a candle on each
+ROOM_TABLES = [np.array([1300.0, 0, -2900.0]), np.array([2300.0, 0, -4600.0]), np.array([700.0, 0, -5500.0])]
+ROOM_R = 300.0
+CLUB_CANDLES = CANDLES + [c + [90.0, TOP_Y, 60.0] for c in ROOM_TABLES]
+
+
+def cocktail(p, c):
+    """A small table in the room: a thin round top on a slim column, a flat round foot."""
+    q = p - c
+    top = sd_cyl(q, np.array([0, TOP_Y - 18, 0]), ROOM_R, 18, 5)
+    col = sd_cyl(q, np.array([0, TOP_Y / 2, 0]), 30, TOP_Y / 2 - 10, 0)
+    foot = sd_cyl(q, np.array([0, 7.0, 0]), 190, 7, 3)
+    return np.minimum(np.minimum(top, col), foot)
+
+
+def curtain_folds():
+    """The curtain's folds, both halves: (points, side, u, k) with u across the half from its inner edge (0) out,
+    k the fold's own phase. Each half is drawn open from the middle and tied back: nearly closed at the top, pulled
+    out to the tie, and from the tie falling out again to the floor, gathered in at the tie."""
+    out = []
+    rng = np.random.default_rng(17)
+    ys = np.linspace(0.0, 3400.0, 120)
+    for side in (-1, 1):
+        above = np.clip((ys - TIE_Y) / (CUR_TOP - TIE_Y), 0, 1)
+        below = np.clip((TIE_Y - ys) / TIE_Y, 0, 1)
+        x_in = GAP_C + side * np.where(ys >= TIE_Y, 760 - 640 * above ** .8, 760 - 120 * below ** 1.5)
+        W = np.where(ys >= TIE_Y, 1000 + 4200 * above ** .75, 1000 + 320 * below ** 1.4)
+        n = 40
+        for k in range(n):
+            u = (k + rng.uniform(-.28, .28)) / (n - 1) if k else 0.0
+            ph, amp = rng.uniform(0, 6), rng.uniform(6, 22)
+            wob = np.sin(ys / 640 + ph) * amp * (0 if k == 0 else 1)
+            x = x_in + side * (W * u ** 1.15 + wob)
+            out.append((np.stack([x, ys, np.full_like(ys, CUR_Z + 30 * math.sin(k * 1.7))], -1), side, u, k))
+    return out
+
+
+def club_solids():
+    """The round stage and its pole: they hide what stands behind them."""
+    def podium(p):
+        top = sd_cyl(p, PODIUM + [0, POD_Y - POD_LIP / 2, 0], POD_R, POD_LIP / 2, 6)
+        body = sd_cyl(p, PODIUM + [0, (POD_Y - POD_LIP) / 2, 0], POD_R - 34, (POD_Y - POD_LIP) / 2 + 1, 2)
+        return np.minimum(top, body)
+    return [Field(podium, PODIUM + [-POD_R - 12, -4, -POD_R - 12], PODIUM + [POD_R + 12, POD_Y + 6, POD_R + 12], 18.0, 'podium').mesh()]
+
+
+def club_table_lines():
+    """The club's table as the booth's (stage_lines): its rims, its edge as an engraver would cut it, the concrete's
+    pits and hairlines, the collar under the slab; and the side tables' rims."""
+    out = []
+    rim = circle3([0, TOP_Y - 1.5, 0], TABLE_R - 2, n=720)
+    nrm = rim - [0, TOP_Y, 0]
+    nrm = nrm / np.linalg.norm(nrm, axis=1, keepdims=True) * 0.55 + [0, 0.83, 0]
+    out.append(Line(rim, 1, nrm, 'table-rim'))
+    out.append(Line(circle3([0, TOP_Y - TABLE_T + 2, 0], TABLE_R - 2, n=720), 2, None, 'table-foot'))
+    for c in SIDE_TABLES:
+        out.append(Line(circle3(c + [0, TOP_Y - 1.5, 0], SIDE_R - 2, n=480), 2, None, 'side-rim'))
+    for f in (0.42, 0.74):
+        out.append(Line(circle3([0, TOP_Y - TABLE_T * f, 0], TABLE_R + 0.6, n=720), 3, None, 'edge'))
+    rng = np.random.default_rng(31)
+    for _ in range(80):
+        a, r = rng.uniform(0, 2 * math.pi), TABLE_R * math.sqrt(rng.uniform(0.02, 0.97))
+        c = np.array([r * math.cos(a), TOP_Y + 0.3, r * math.sin(a)])
+        out.append(Line(circle3(c, rng.uniform(1.4, 3.4), n=7), 3, None, 'pit'))
+    for _ in range(4):
+        a, r = rng.uniform(0, 2 * math.pi), TABLE_R * math.sqrt(rng.uniform(0.2, 0.9))
+        c = np.array([r * math.cos(a), TOP_Y + 0.3, r * math.sin(a)])
+        pts = [c]
+        h = rng.uniform(0, 2 * math.pi)
+        for k in range(8):
+            h += rng.normal(0, .35)
+            pts.append(pts[-1] + [math.cos(h) * 11, 0, math.sin(h) * 11])
+        out.append(Line(np.array(pts), 3, None, 'hairline'))
+    out.append(Line(circle3([0, TOP_Y - TABLE_T - 26, 0], 86, n=240), 2, None, 'collar'))
+    return out
+
+
+def club_lines():
+    out = []
+    eye = lens.eye
+    # the round stage: the rim of its top, the lip's underside, where it stands on the floor
+    a = np.linspace(0, 2 * math.pi, 720)
+    ring = lambda r, y: PODIUM + np.stack([r * np.cos(a), np.full_like(a, y), r * np.sin(a)], -1)
+    nrm = np.stack([np.cos(a) * .6, np.full_like(a, .8), np.sin(a) * .6], -1)
+    out.append(Line(ring(POD_R + .8, POD_Y + .6), 1, nrm, 'podium-rim'))
+    out.append(Line(ring(POD_R + .8, POD_Y - POD_LIP - .6), 2, None, 'podium-lip'))
+    out.append(Line(ring(POD_R - 34 + .8, 1.0), 2, None, 'podium-foot'))
+    # its sides as the eye sees them: the lip's ends, and the drum under it down to the floor
+    body = Revolved(PODIUM, [(0, POD_R - 34 + .8), (POD_Y - POD_LIP - 1, POD_R - 34 + .8)], n=120)
+    lip = Revolved(PODIUM, [(POD_Y - POD_LIP, POD_R + .8), (POD_Y, POD_R + .8)], n=30)
+    out += [Line(sd, 1, None, 'podium-side') for sd in body.outline(eye) + lip.outline(eye)]
+    rf = POD_R - 34 + 1.5
+    for a_ in np.arange(0, 2 * math.pi, 78.0 / rf):
+        d = np.array([math.cos(a_), 0, math.sin(a_)])
+        if d @ (eye - PODIUM) < 0:
+            continue
+        ys = np.linspace(12, POD_Y - POD_LIP - 8, 12)
+        out.append(Line(PODIUM + np.outer(ys, [0, 1.0, 0]) + d * rf, 3, np.repeat([d], len(ys), 0), 'flute'))
+    # the pole: its sides, its flange on the stage
+    c = PODIUM + [0, POD_Y, 0]
+    g = Revolved(c, [(0, POLE_R), (POLE_TOP - POD_Y, POLE_R)], n=200)
+    out += [Line(sd, 1, None, 'pole') for sd in g.outline(eye)]
+    fl = Revolved(c, [(0, 120), (6, 120), (9, 104), (16, 46), (28, 30), (34, POLE_R + 1)], n=200)
+    out += [Line(sd, 2, None, 'flange') for sd in fl.outline(eye)]
+    out.append(Line(fl.ring(1.0), 2, None, 'flange'))
+    out.append(Line(fl.ring(6.0), 3, None, 'flange'))
+    # the curtain: its folds in hairline, its inner edges in the detail's weight, the tie-backs and their tassels
+    for pts, side, u, k in curtain_folds():
+        out.append(Line(pts, 2 if k == 0 else 3, None, 'fold'))
+    for side in (-1, 1):
+        x0 = GAP_C + side * 760
+        cord = np.array([[x0 - side * 30, TIE_Y + 40, CUR_Z + 60], [x0 + side * 250, TIE_Y - 30, CUR_Z + 90],
+                         [x0 + side * 700, TIE_Y - 10, CUR_Z + 70], [x0 + side * 1100, TIE_Y + 30, CUR_Z + 40]])
+        cord = chaikin(cord, 3)
+        out.append(Line(cord, 2, None, 'tie'))
+        t0 = cord[len(cord) // 3]
+        out.append(Line(np.array([t0, t0 + [0, -180, 0]]), 2, None, 'tassel'))
+        tas = Revolved(t0 + [0, -380, 0], [(0, 0), (20, 34), (120, 40), (170, 22), (200, 8)], n=120)
+        out += [Line(sd, 2, None, 'tassel') for sd in tas.outline(eye)]
+    return out
+
+
+def club_scene(objs=(), solids=()):
+    F = [('table', Field(table, [-TABLE_R - 20, -4, -TABLE_R - 20], [TABLE_R + 20, TOP_Y + 6, TABLE_R + 20], 7.0, 'table'))]
+    for i, c in enumerate(SIDE_TABLES):
+        F.append((f'side{i}', Field(lambda p, c=c: table(p, c, SIDE_R, False), c + [-SIDE_R - 20, 300, -SIDE_R - 20],
+                                    c + [SIDE_R + 20, TOP_Y + 6, SIDE_R + 20], 9.0, f'side{i}')))
+    for i, c in enumerate(ROOM_TABLES):
+        F.append((f'room{i}', Field(lambda p, c=c: cocktail(p, c), c + [-ROOM_R - 20, -4, -ROOM_R - 20],
+                                    c + [ROOM_R + 20, TOP_Y + 6, ROOM_R + 20], 9.0, f'room{i}')))
+    F += list(objs)
+    sc = LensScene(lens)
+    for _, f in F:
+        sc.solid(f.mesh())
+    for m in list(solids) + club_solids():
+        sc.solid(m)
+    sc.build()
+    P = dict(F)
+    lines = []
+    for n, f in F:
+        # (the room's own tables in the half dark: in the detail's weight)
+        lines += field_lines(f, lens, 2 if n.startswith('room') else 1, min_len=4, tag=n)
+    lines += club_table_lines()
+    lines += club_lines()
+    for c in ROOM_TABLES:
+        lines.append(Line(circle3(c + [0, TOP_Y - 1.5, 0], ROOM_R - 2, n=360), 3, None, 'side-rim'))
+    for c in CLUB_CANDLES:
+        lines += candle_lines(c)
+    lines += lily_lines()
+    return sc, P, lines
+
+
+def club_light_sources():
+    srcs = {'spot': (SPOT, 4200.0, 0.3), 'pole': (PODIUM + [0, 4600, 0], 4600.0, 0.25)}
+    for i, c in enumerate(CLUB_CANDLES):
+        srcs[f'candle{i}'] = (c + [0, 56, 0], 520.0, 0.12)
+    return srcs
+
+
+def silhouette(c, R, col):
+    """A table as the eye sees it, filled: its slab and its column (for masking off the light behind it)."""
+    top = np.vstack([lens.proj(circle3(c + [0, TOP_Y, 0], R + 2, n=160)), lens.proj(circle3(c + [0, TOP_Y - TABLE_T - 2, 0], R + 2, n=160))])
+    d = f'<path d="{path(convex_hull(top), closed=True)}" fill="#000"/>'
+    q = lens.proj(np.array([c + [-col, TOP_Y - TABLE_T, 0], c + [col, TOP_Y - TABLE_T, 0], c + [col, 0, 0], c + [-col, 0, 0]]))
+    return d + f'<path d="{path(q, closed=True)}" fill="#000"/>'
+
+
+def club_light(lit):
+    """The room's light: behind the table, the stage (its spot down the pole and its pool round it, the pole's chrome,
+    the club's red under the lip and up the curtain's folds); and the table's own spot, as in the booth."""
+    P2 = lens.proj
+    defs = ('<linearGradient id="{id}-led" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--la-red)" stop-opacity=".3"/>'
+            '<stop offset=".35" style="stop-color:var(--la-red)" stop-opacity=".08"/><stop offset="1" style="stop-color:var(--la-red)" stop-opacity="0"/></linearGradient>'
+            '<linearGradient id="{id}-shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1d8" stop-opacity=".04"/>'
+            '<stop offset=".45" stop-color="#fff1d8" stop-opacity=".12"/><stop offset="1" stop-color="#ffe6c0" stop-opacity=".07"/></linearGradient>'
+            '<radialGradient id="{id}-floorred" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--la-red)" stop-opacity=".08"/>'
+            '<stop offset=".6" style="stop-color:var(--la-red)" stop-opacity=".025"/><stop offset="1" style="stop-color:var(--la-red)" stop-opacity="0"/></radialGradient>')
+    defs += (f'<mask id="{{id}}-mtab" maskUnits="userSpaceOnUse" x="0" y="0" width="{BOX[0]}" height="{BOX[1]}">'
+             f'<rect width="{BOX[0]}" height="{BOX[1]}" fill="#fff"/>{silhouette(np.zeros(3), TABLE_R, 80)}'
+             + ''.join(silhouette(c, SIDE_R, 60) for c in SIDE_TABLES) + ''.join(silhouette(c, ROOM_R, 60) for c in ROOM_TABLES) + '</mask>')
+    back = ''
+    # the curtain's red: up each fold, strongest low down and in towards the opening, where the stage's light reaches
+    items = []
+    for pts, side, u, k in curtain_folds():
+        q = P2(pts)
+        hgt = pts[:, 1]
+        near = math.exp(-u * 3.2)
+        for lo_, hi_, o in ((0, 700, .62), (700, 1500, .4), (1500, 2600, .22)):
+            sel = (hgt >= lo_) & (hgt <= hi_)
+            if sel.sum() < 3:
+                continue
+            oo = round(o * (.35 + .65 * near) * 12) / 12
+            if oo < .05:
+                continue
+            items.append((path(q[sel], .15), f'stroke-width="{.9 if k == 0 else .7}" stroke-opacity="{oo:.2f}" style="stroke:var(--la-red)"'))
+    back += grouped(items)
+    # the floor's red before the stage, from the line under its lip
+    fc = P2((PODIUM + [0, 1, POD_R * .55])[None])[0]
+    rr = abs(P2((PODIUM + [POD_R * 1.5, 1, POD_R * .55])[None])[0][0] - fc[0])
+    back += f'<ellipse cx="{fmt(fc[0])}" cy="{fmt(fc[1])}" rx="{fmt(rr)}" ry="{fmt(rr * .2)}" fill="url(#{{id}}-floorred)"/>'
+    # the line of red under the lip, the front of it that faces us, and its light down the stage's side
+    a = np.linspace(0, 2 * math.pi, 400)
+    P3 = PODIUM + np.stack([(POD_R - 30) * np.cos(a), np.full_like(a, POD_Y - POD_LIP - 4), (POD_R - 30) * np.sin(a)], -1)
+    faces = np.sum(np.stack([np.cos(a), 0 * a, np.sin(a)], -1) * (lens.eye - P3), 1) > 0
+    for run in runs_of(faces):
+        if len(run) < 4:
+            continue
+        q = P2(P3[run])
+        back += f'<path class="la-g" d="{path(q)}" stroke-width="1.5" stroke-opacity=".9" style="stroke:var(--la-red)"/>'
+        lo_ = P2((P3[run] * [1, 0, 1]) + [0, POD_Y - POD_LIP - 230, 0])
+        band = np.vstack([q, lo_[::-1]])
+        back += f'<path d="{path(band, closed=True)}" fill="url(#{{id}}-led)"/>'
+    # the stage's spot: its light down round the pole, its pool on the stage, dust in it
+    top_y = 1390 + 6600 * math.tan(math.radians(4.5))
+    cl, cr = P2(np.array([PODIUM + [-470, top_y, 0], PODIUM + [470, top_y, 0]]))
+    pool = P2(circle3(PODIUM + [0, POD_Y + 1, 0], 700.0, n=160))
+    pc = pool.mean(0)
+    rx, ry = (pool[:, 0].max() - pool[:, 0].min()) / 2, (pool[:, 1].max() - pool[:, 1].min()) / 2
+    back += (f'<path d="M{fmt(cl[0])} {fmt(cl[1])}L{fmt(cr[0])} {fmt(cr[1])}L{fmt(pc[0] + rx * .95)} {fmt(pc[1])}L{fmt(pc[0] - rx * .95)} {fmt(pc[1])}Z" '
+             f'fill="url(#{{id}}-shaft)" filter="url(#{{id}}-blur)"/>'
+             f'<ellipse cx="{fmt(pc[0])}" cy="{fmt(pc[1])}" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#{{id}}-pool)"/>')
+    drng = np.random.default_rng(5)
+    motes = []
+    for _ in range(34):
+        y = POD_Y + 80 + drng.uniform() * 2400
+        r_ = 640 * math.sqrt(drng.uniform())
+        a_ = drng.uniform(0, 2 * math.pi)
+        q = P2((PODIUM + [r_ * math.cos(a_), y, r_ * math.sin(a_)])[None])[0]
+        motes.append((f'M{fmt(q[0])} {fmt(q[1])}h0', f'stroke="#ffe8c8" stroke-width=".9" stroke-opacity="{.4 if drng.uniform() > .5 else .22}"'))
+    back += grouped(motes)
+    # the pole's chrome: the spot down it in a bright line, the red up its other side
+    c = PODIUM + [0, POD_Y, 0]
+    sdir = np.cross(lens.dirs(c[None])[0], [0, 1.0, 0]); sdir /= np.linalg.norm(sdir)
+    ys = np.linspace(40, 2600, 40)
+    for off, col, w, o in ((-.42, '#ffffff', 1.1, .8), (.62, 'var(--la-red)', .9, .6)):
+        q = P2(c + np.outer(ys, [0, 1.0, 0]) + sdir * POLE_R * off + lens.dirs(c[None])[0] * POLE_R * .8)
+        back += f'<path class="la-g" d="{path(q)}" stroke-width="{w}" stroke-opacity="{o}" style="stroke:{col}"/>'
+    back += strokes(lit.get('pole', []), '#fff1dc', .6, 1.0, .25, .65)
+    light = f'<g mask="url(#{{id}}-mtab)">{back}</g>'
+    # the table's own spot, as in the booth: its cone down out of the dark, its pool on the table, dust in it
+    pool = lens.proj(circle3([0, TOP_Y, -20], TABLE_R * 0.86, n=200))
+    pc = pool.mean(0)
+    rx, ry = (pool[:, 0].max() - pool[:, 0].min()) / 2, (pool[:, 1].max() - pool[:, 1].min()) / 2
+    top_l, top_r = lens.proj(np.array([[-150, 3000, -60], [150, 3000, -60]]))
+    cone = (f'<path d="M{fmt(top_l[0])} {fmt(top_l[1])}L{fmt(top_r[0])} {fmt(top_r[1])}L{fmt(pc[0] + rx * .92)} {fmt(pc[1])}'
+            f'L{fmt(pc[0] - rx * .92)} {fmt(pc[1])}Z" fill="url(#{{id}}-cone)" filter="url(#{{id}}-blur)" opacity=".6"/>')
+    pool_s = f'<ellipse cx="{fmt(pc[0])}" cy="{fmt(pc[1])}" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#{{id}}-pool)"/>'
+    drng = np.random.default_rng(7)
+    motes = []
+    for _ in range(46):
+        h = drng.uniform(0.05, 0.95)
+        y = TOP_Y + 120 + h * 2200
+        rad = 150 + (TABLE_R * 0.8 - 150) * (1 - h)
+        a_, r_ = drng.uniform(0, 2 * math.pi), rad * math.sqrt(drng.uniform())
+        q = lens.proj(np.array([[r_ * math.cos(a_), y, -60 + r_ * math.sin(a_)]]))[0]
+        o = drng.uniform(.15, .5)
+        motes.append((f'M{fmt(q[0])} {fmt(q[1])}h0', f'stroke="#ffe8c8" stroke-width="{1.2 if drng.uniform() > .5 else .8}" stroke-opacity="{.4 if o > .32 else .22}"'))
+    candles = ''.join(candle_light(c) for c in CLUB_CANDLES)
+    cstr = ''.join(strokes(lit.get(f'candle{i}', []), '#ffc884', .6, 1.0, .3, .8) for i in range(len(CLUB_CANDLES)))
+    light += '<!--under-->' + cone + pool_s + grouped(motes) + candles + cstr
+    return light, '', defs
+
+
+ROOMS['stage'] = {'scene': club_scene, 'lights': club_light_sources, 'light': club_light}
+
+
 # ---------- the drawing ----------
 
 def compose(name, W, lit, extra):
@@ -1697,49 +2671,53 @@ def compose(name, W, lit, extra):
             '<stop offset=".45" stop-color="#ff4a2a" stop-opacity=".12"/><stop offset="1" stop-color="#ff4a2a" stop-opacity="0"/></radialGradient>'
             '<radialGradient id="{id}-back" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--la-red)" stop-opacity=".2"/>'
             '<stop offset=".5" style="stop-color:var(--la-red)" stop-opacity=".07"/><stop offset="1" style="stop-color:var(--la-red)" stop-opacity="0"/></radialGradient>')
-    # the spot: its cone down out of the dark, its pool on the table
-    pool = lens.proj(circle3([0, TOP_Y, -20], TABLE_R * 0.86, n=200))
-    pc = pool.mean(0)
-    rx, ry = (pool[:, 0].max() - pool[:, 0].min()) / 2, (pool[:, 1].max() - pool[:, 1].min()) / 2
-    top_l, top_r = lens.proj(np.array([[-150, 3000, -60], [150, 3000, -60]]))
-    cone = (f'<path d="M{fmt(top_l[0])} {fmt(top_l[1])}L{fmt(top_r[0])} {fmt(top_r[1])}L{fmt(pc[0] + rx * .92)} {fmt(pc[1])}'
-            f'L{fmt(pc[0] - rx * .92)} {fmt(pc[1])}Z" fill="url(#{{id}}-cone)" filter="url(#{{id}}-blur)"/>')
-    pool_s = f'<ellipse cx="{fmt(pc[0])}" cy="{fmt(pc[1])}" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#{{id}}-pool)"/>'
-    drng = np.random.default_rng(7)
-    motes = []
-    for _ in range(46):
-        h = drng.uniform(0.05, 0.95)
-        y = TOP_Y + 120 + h * 2200
-        rad = 150 + (TABLE_R * 0.8 - 150) * (1 - h)
-        a, r = drng.uniform(0, 2 * math.pi), rad * math.sqrt(drng.uniform())
-        q = lens.proj(np.array([[r * math.cos(a), y, -60 + r * math.sin(a)]]))[0]
-        sz, o = drng.uniform(.35, .9), drng.uniform(.15, .5)
-        motes.append((f'M{fmt(q[0])} {fmt(q[1])}h0', f'stroke="#ffe8c8" stroke-width="{1.2 if sz > .6 else .8}" stroke-opacity="{.4 if o > .32 else .22}"'))
-    dust = grouped(motes)
-    shade = ''
-    # the booth's red: a light along the top of its back, falling on the curtain behind and washing down the velvet
-    # (masked off where the table stands in front of it)
-    th = np.linspace(-BOOTH_A, BOOTH_A, 160)
-    top = lens.proj(np.stack([BOOTH_C[0] + BOOTH_R * np.sin(th), back_top_y(th * BACK_RM, 60), BOOTH_C[2] - BOOTH_R * np.cos(th)], -1))
-    seat = lens.proj(np.stack([BOOTH_C[0] + (BOOTH_R - SEAT_D) * np.sin(th[::-1]), np.full_like(th, SEAT_Y), BOOTH_C[2] - (BOOTH_R - SEAT_D) * np.cos(th[::-1])], -1))
-    face = 'M' + 'L'.join(f'{fmt(x)} {fmt(y)}' for x, y in np.vstack([top, seat])) + 'Z'
-    tb = lens.proj(circle3([0, TOP_Y, 0], TABLE_R, n=180))
-    table_d = 'M' + 'L'.join(f'{fmt(x)} {fmt(y)}' for x, y in tb) + 'Z'
-    bx0, by0, bx1, by1 = top[:, 0].min() - 40, top[:, 1].min() - 160, top[:, 0].max() + 40, seat[:, 1].max() + 30
-    defs += (f'<mask id="{{id}}-mt" maskUnits="userSpaceOnUse" x="0" y="0" width="{BOX[0]}" height="{BOX[1]}">'
-             f'<rect width="{BOX[0]}" height="{BOX[1]}" fill="#fff"/><path d="{table_d}" fill="#000"/></mask>')
-    wash = (f'<g mask="url(#{{id}}-mt)"><ellipse cx="{fmt((bx0 + bx1) / 2)}" cy="{fmt(top[:, 1].min() + 2)}" rx="{fmt((bx1 - bx0) * .46)}" ry="{fmt(120)}" fill="url(#{{id}}-back)"/>'
-            f'<path d="{face}" fill="url(#{{id}}-wash)"/></g>')
-    items = []
-    for seg, k, tag in lit.get('velvet', []):
-        w = {'seam': .8, 'crest': 1.0, 'shoulder': .6, 'welt': 1.0, 'seat-joint': .8, 'piping': 1.0, 'piping-low': .7, 'roll-edge': .9}[tag]
-        o = (.16 + .62 * k) * {'shoulder': .75, 'piping-low': .5}.get(tag, 1)
-        o = round(o * 12) / 12
-        items.append((path(seg, .15), f'stroke-width="{w:.1f}" stroke-opacity="{o:.2f}" style="stroke:var(--la-red)"'))
-    velvet = grouped(items)
-    candles = ''.join(candle_light(c) for c in CANDLES)
-    cstr = ''.join(strokes(lit.get(f'candle{i}', []), '#ffc884', .6, 1.0, .3, .8) for i in range(len(CANDLES)))
-    light = wash + velvet + '<!--under-->' + cone + pool_s + dust + candles + cstr
+    if ROOM == 'booth':
+        # the spot: its cone down out of the dark, its pool on the table
+        pool = lens.proj(circle3([0, TOP_Y, -20], TABLE_R * 0.86, n=200))
+        pc = pool.mean(0)
+        rx, ry = (pool[:, 0].max() - pool[:, 0].min()) / 2, (pool[:, 1].max() - pool[:, 1].min()) / 2
+        top_l, top_r = lens.proj(np.array([[-150, 3000, -60], [150, 3000, -60]]))
+        cone = (f'<path d="M{fmt(top_l[0])} {fmt(top_l[1])}L{fmt(top_r[0])} {fmt(top_r[1])}L{fmt(pc[0] + rx * .92)} {fmt(pc[1])}'
+                f'L{fmt(pc[0] - rx * .92)} {fmt(pc[1])}Z" fill="url(#{{id}}-cone)" filter="url(#{{id}}-blur)"/>')
+        pool_s = f'<ellipse cx="{fmt(pc[0])}" cy="{fmt(pc[1])}" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#{{id}}-pool)"/>'
+        drng = np.random.default_rng(7)
+        motes = []
+        for _ in range(46):
+            h = drng.uniform(0.05, 0.95)
+            y = TOP_Y + 120 + h * 2200
+            rad = 150 + (TABLE_R * 0.8 - 150) * (1 - h)
+            a, r = drng.uniform(0, 2 * math.pi), rad * math.sqrt(drng.uniform())
+            q = lens.proj(np.array([[r * math.cos(a), y, -60 + r * math.sin(a)]]))[0]
+            sz, o = drng.uniform(.35, .9), drng.uniform(.15, .5)
+            motes.append((f'M{fmt(q[0])} {fmt(q[1])}h0', f'stroke="#ffe8c8" stroke-width="{1.2 if sz > .6 else .8}" stroke-opacity="{.4 if o > .32 else .22}"'))
+        dust = grouped(motes)
+        shade = ''
+        # the booth's red: a light along the top of its back, falling on the curtain behind and washing down the velvet
+        # (masked off where the table stands in front of it)
+        th = np.linspace(-BOOTH_A, BOOTH_A, 160)
+        top = lens.proj(np.stack([BOOTH_C[0] + BOOTH_R * np.sin(th), back_top_y(th * BACK_RM, 60), BOOTH_C[2] - BOOTH_R * np.cos(th)], -1))
+        seat = lens.proj(np.stack([BOOTH_C[0] + (BOOTH_R - SEAT_D) * np.sin(th[::-1]), np.full_like(th, SEAT_Y), BOOTH_C[2] - (BOOTH_R - SEAT_D) * np.cos(th[::-1])], -1))
+        face = 'M' + 'L'.join(f'{fmt(x)} {fmt(y)}' for x, y in np.vstack([top, seat])) + 'Z'
+        tb = lens.proj(circle3([0, TOP_Y, 0], TABLE_R, n=180))
+        table_d = 'M' + 'L'.join(f'{fmt(x)} {fmt(y)}' for x, y in tb) + 'Z'
+        bx0, by0, bx1, by1 = top[:, 0].min() - 40, top[:, 1].min() - 160, top[:, 0].max() + 40, seat[:, 1].max() + 30
+        defs += (f'<mask id="{{id}}-mt" maskUnits="userSpaceOnUse" x="0" y="0" width="{BOX[0]}" height="{BOX[1]}">'
+                 f'<rect width="{BOX[0]}" height="{BOX[1]}" fill="#fff"/><path d="{table_d}" fill="#000"/></mask>')
+        wash = (f'<g mask="url(#{{id}}-mt)"><ellipse cx="{fmt((bx0 + bx1) / 2)}" cy="{fmt(top[:, 1].min() + 2)}" rx="{fmt((bx1 - bx0) * .46)}" ry="{fmt(120)}" fill="url(#{{id}}-back)"/>'
+                f'<path d="{face}" fill="url(#{{id}}-wash)"/></g>')
+        items = []
+        for seg, k, tag in lit.get('velvet', []):
+            w = {'seam': .8, 'crest': 1.0, 'shoulder': .6, 'welt': 1.0, 'seat-joint': .8, 'piping': 1.0, 'piping-low': .7, 'roll-edge': .9}[tag]
+            o = (.16 + .62 * k) * {'shoulder': .75, 'piping-low': .5}.get(tag, 1)
+            o = round(o * 12) / 12
+            items.append((path(seg, .15), f'stroke-width="{w:.1f}" stroke-opacity="{o:.2f}" style="stroke:var(--la-red)"'))
+        velvet = grouped(items)
+        candles = ''.join(candle_light(c) for c in CANDLES)
+        cstr = ''.join(strokes(lit.get(f'candle{i}', []), '#ffc884', .6, 1.0, .3, .8) for i in range(len(CANDLES)))
+        light = wash + velvet + '<!--under-->' + cone + pool_s + dust + candles + cstr
+    else:
+        light, shade, more = ROOMS[ROOM]['light'](lit)
+        defs += more
     amber = strokes(lit.get('spot', []), '#ffd9a6', .7, 1.15, .3, .8)
     light += amber
     res = LIGHTS[name](lit, extra)
@@ -1760,18 +2738,26 @@ LIGHTS = {'birthday': birthday_light, 'bachelor': bachelor_light, 'corporate': c
 ALTS = {
     'birthday': ('День рождения: чёрный торт с бенгальским огнём и два бокала шампанского на бетонном столе с лилией, за ним бархатный диван в красном свете',
                  'Birthday: a black cake with a sparkler and two coupes of champagne on the concrete table with the lily, the velvet booth behind it in red light'),
-    'bachelor': ('Мальчишник: два хрустальных бокала виски со льдом, сигара дымится в каменной пепельнице, рядом стальная зажигалка',
-                 'Bachelor party: two cut-crystal tumblers of whisky on ice, a cigar smoking in its stone ashtray, a steel lighter beside it'),
-    'corporate': ('Корпоратив: магнум шампанского во льду в стальном ведре и девять бокалов вокруг него на бетонном столе',
-                  'Corporate night: a magnum of champagne on ice in a steel bucket and nine coupes round it on the concrete table'),
-    'hire': ('Клуб целиком: ключ от клуба висит на стальной лилии, рядом бокал на пустом бетонном столе',
-             'The whole club: the club’s key hanging on a steel lily, a coupe beside it on the empty concrete table'),
+    'bachelor': ('Мальчишник: два хрустальных бокала виски со льдом, сигара дымится в каменной пепельнице, рядом стальная зажигалка, на мраморной стойке бара; за ней полки с бутылками в янтарном свете',
+                 'Bachelor party: two cut-crystal tumblers of whisky on ice, a cigar smoking in its stone ashtray and a steel lighter on the marble bar, the shelves of bottles glowing amber behind it'),
+    'corporate': ('Корпоратив: магнум шампанского во льду в стальном ведре и девять бокалов на краю длинного банкетного стола; вдоль него кресла с высокими спинками и свечи на красной дорожке, над ним люстра, во главе стола кресло хозяина',
+                  'Corporate night: a magnum of champagne on ice in a steel bucket and nine coupes at the end of a long banquet table, high-backed chairs down both sides, candles along its red runner, a chandelier above and the host’s chair at its head'),
+    'hire': ('Клуб целиком: ключ от клуба висит на стальной лилии, рядом бокал на бетонном столе; за ним круглая сцена с пилоном в луче света, раздвинутый красный бархатный занавес, столики со свечами в полумраке',
+             'The whole club: the club’s key hanging on a steel lily, a coupe beside it on the concrete table; beyond, the round stage with its pole in a single spotlight, the red velvet curtain drawn open, small tables with candles in the half dark'),
 }
 NOTES = {
     'birthday': 'the black glazed cake with the sparkler burning in it, two coupes; the gold leaf, the drips',
     'bachelor': 'two cut-crystal tumblers of whisky, a big clear cube of ice in each; the cigar in its rest on the stone ashtray, its smoke rising into the spot; the steel lighter',
     'corporate': 'the steel bucket, drops standing on it, the magnum in its foil leaning in the ice; nine coupes round it',
     'hire': 'the club\'s lily in steel on a round base, the club\'s key hung on it by its ring; one coupe',
+}
+
+
+ROOM_NOTES = {
+    'booth': "the round concrete table under the spot, the club's lily set in brass in it, the curved velvet booth behind in its red light, the side tables with their candles in the half dark",
+    'bar': "the black marble bar, the back bar's bottles lit amber, three pendants over it, the club's red under its fluted front",
+    'banquet': "the end of a long banquet table, velvet chairs down it, candles on its red runner, a chandelier, the host's chair at its head",
+    'stage': "the club's table before the round stage, the pole in its spot, the red curtain drawn open, small tables in the half dark",
 }
 
 
@@ -1832,8 +2818,7 @@ if __name__ == '__main__':
     assert "'" not in defs + shade + light
     ru, en = ALTS[which]
     with open(f'/tmp/party-{which}.ts', 'w') as out:
-        out.write(f"""  // The occasions' stage (Parties.astro), {which}: the round concrete table under the spot, the club's lily set in
-  // brass in it, the curved velvet booth behind in its red light, the side tables with their candles in the half dark;
+        out.write(f"""  // The occasions' stage (Parties.astro), {which}: {ROOM_NOTES[ROOM]};
   // on the table {NOTES[which]}. Drawn through a lens. (tools/lineart/party.py {which})
   'party-{which}': {{
     box: [{BOX[0]}, {BOX[1]}],
