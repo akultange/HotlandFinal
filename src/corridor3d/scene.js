@@ -267,6 +267,6 @@ export async function start(canvas, { small = false } = {}) {
       if (!running && raf) { cancelAnimationFrame(raf); raf = 0; }
     },
     resize,
-    dispose() { running = false; cancelAnimationFrame(raf); composer.dispose(); renderer.dispose(); },
+    dispose() { running = false; cancelAnimationFrame(raf); composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); },
   };
 }

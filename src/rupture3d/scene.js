@@ -616,7 +616,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     dispose() {
       this.run(false);
       for (const p of pics) p.tex?.dispose();
-      composer.dispose(); renderer.dispose();
+      composer.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }
