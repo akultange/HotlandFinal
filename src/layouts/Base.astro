@@ -86,14 +86,15 @@ const sx = (() => {
     {/* FOR NOW (2026-12-09): finding why an iPhone loads the home page again after a hard flick. Nothing here runs
         unless the address carries ?x=… or ?diag. ?x=wall,house,… leaves named parts of the page out for that visit
         (wall, house, wc, foot, film, 3d, svg, fx, sda; all; and finer: lamp, blend, mask, filt), so the part at fault can
-        be found on the phone itself;
+        be found on the phone itself; ?ballast=js|layer|churn|gpu takes memory on purpose until the page dies, to read off how
+        much room it had;
         and a small box says how the visit before this one ended: where the page was, and whether the browser said
         goodbye to it (a page the system kills is not told). Kept in this browser only, sent nowhere. To be taken
         out when the cause is known. */}
     <script is:inline>
       (function () {
-        var q = location.search, m = q.match(/[?&]x=([a-z0-9,]+)/);
-        if (!m && !/[?&]diag\b/.test(q)) return;
+        var q = location.search, m = q.match(/[?&]x=([a-z0-9,]+)/), fill = q.match(/[?&]ballast=(js|layer|churn|gpu)/);
+        if (!m && !fill && !/[?&]diag\b/.test(q)) return;
         var r = document.documentElement, on = m ? m[1].split(',') : [], i;
         if (on.indexOf('all') >= 0) on = ['wall', 'house', 'wc', 'foot', 'film', '3d', 'svg', 'fx', 'sda'];
         var has = function (k) { return on.indexOf(k) >= 0; };
@@ -115,17 +116,17 @@ const sx = (() => {
         var K = 'hl-bb', before = null, t0 = Date.now(), nav = '';
         try { before = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
         try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
-        var rec = { x: on.join(',') || 'none', y: 0, top: 0, at: '', s: 0, v: 0, d: 0, lost: 0, bye: 0, t: 0, gap: 0, worst: 0, n: before && before.n ? before.n + 1 : 1 };
+        var rec = { x: on.join(',') || 'none', y: 0, top: 0, at: '', s: 0, v: 0, d: 0, lost: 0, bye: 0, t: 0, gap: 0, worst: 0, b: 0, bk: fill ? fill[1] : '', bn: '', n: before && before.n ? before.n + 1 : 1 };
         var born = Date.now() - Math.round(performance.now());
         var save = function () { rec.t = Date.now(); try { localStorage.setItem(K, JSON.stringify(rec)); } catch (e) {} };
         var box = null;
         var told = function (b) {
           if (!b) return 'no visit before this one';
-          return (b.bye ? 'ended normally' : 'KILLED (no goodbye)') + ' at y=' + b.y + ' (' + b.at + '), ' + b.s + ' s after load, deepest y=' + b.top + ', films ' + b.v + ', 3D ' + b.d + ', 3D lost ' + b.lost + ', last frame gap ' + (b.gap || 0) + ' ms, worst ' + (b.worst || 0) + ' ms, silent ' + (b.t ? Math.round((born - b.t) / 100) / 10 : '?') + ' s before this load, x=' + b.x;
+          return (b.bye ? 'ended normally' : 'KILLED (no goodbye)') + ' at y=' + b.y + ' (' + b.at + '), ' + b.s + ' s after load, deepest y=' + b.top + ', films ' + b.v + ', 3D ' + b.d + ', 3D lost ' + b.lost + ', last frame gap ' + (b.gap || 0) + ' ms, worst ' + (b.worst || 0) + ' ms, silent ' + (b.t ? Math.round((born - b.t) / 100) / 10 : '?') + ' s before this load, x=' + b.x + (b.bk ? ', BALLAST ' + b.bk + ' reached ' + b.b + ' MB' + (b.bn ? ' (' + b.bn + ')' : '') : '');
         };
         var show = function () {
           if (!box) { if (!document.body) return; box = document.createElement('div'); box.id = 'hl-bb'; document.body.appendChild(box); }
-          box.textContent = 'TEST x=' + rec.x + '  visit ' + rec.n + (nav ? ' (' + nav + ')' : '') + '\nBEFORE: ' + told(before) + '\nNOW: y=' + rec.y + ' (' + rec.at + ') ' + rec.s + ' s, films ' + rec.v + ', 3D ' + rec.d + ', lost ' + rec.lost + ', gap ' + rec.gap + '/' + rec.worst + ' ms, ' + innerWidth + 'x' + innerHeight + '@' + (window.devicePixelRatio || 1);
+          box.textContent = 'TEST x=' + rec.x + '  visit ' + rec.n + (nav ? ' (' + nav + ')' : '') + '\nBEFORE: ' + told(before) + '\nNOW: y=' + rec.y + ' (' + rec.at + ') ' + rec.s + ' s, films ' + rec.v + ', 3D ' + rec.d + ', lost ' + rec.lost + ', gap ' + rec.gap + '/' + rec.worst + ' ms, ' + innerWidth + 'x' + innerHeight + '@' + (window.devicePixelRatio || 1) + (rec.bk ? '\nBALLAST ' + rec.bk + ': ' + rec.b + ' MB' + (rec.bn ? ' (' + rec.bn + ')' : '') : '');
         };
         var tick = function () {
           rec.y = Math.round(window.scrollY); if (rec.y > rec.top) rec.top = rec.y;
@@ -143,6 +144,41 @@ const sx = (() => {
         document.addEventListener('webglcontextlost', function () { rec.lost++; save(); }, true);
         addEventListener('pagehide', function () { rec.bye = 1; save(); });
         document.addEventListener('DOMContentLoaded', tick);
+        // ?ballast=js|layer|gpu: memory taken on purpose, a little more every moment, until the browser gives up on
+        // the page or 6 GB is reached; the box keeps the figure, so the next load says how much the page could take.
+        // js: plain memory (numbers that can't be squeezed); layer: full-screen layers stacked over the page, each
+        // with its own surface; churn: such layers redrawn on every frame; gpu: textures on the graphics card.
+        if (fill) {
+          var kind = fill[1], kept = [], CAP = 6000, seed = 88172645, gl = null, host = null, noise = null;
+          var more = function () {
+            if (rec.b >= CAP) { rec.bn = 'cap reached, not killed'; save(); show(); return; }
+            if (r.classList.contains('has-gate') && !r.classList.contains('age-ok')) { setTimeout(more, 500); return; }
+            try {
+              if (kind === 'js') {
+                var a = new Uint32Array(16 * 1024 * 1024);
+                for (var j = 0; j < a.length; j++) { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; a[j] = seed; }
+                kept.push(a); rec.b += 64;
+              } else if (kind === 'layer' || kind === 'churn') {
+                if (!host) { host = document.createElement('div'); host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none'; document.body.appendChild(host); }
+                var d = document.createElement('div');
+                d.style.cssText = 'position:absolute;inset:0;will-change:transform;opacity:.004;background:repeating-linear-gradient(' + (kept.length * 7 % 180) + 'deg,#fff 0 3px,#f00 3px 7px,#00f 7px 12px)';
+                host.appendChild(d); kept.push(d);
+                rec.b = Math.round(kept.length * innerWidth * innerHeight * Math.pow(window.devicePixelRatio || 1, 2) * 4 / 1048576);
+              } else {
+                if (!gl) { var c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); noise = new Uint8Array(2048 * 2048 * 4); for (var k = 0; k < noise.length; k++) { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; noise[k] = seed & 255; } }
+                if (!gl || gl.isContextLost()) { rec.bn = 'graphics context lost'; save(); show(); return; }
+                var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 2048, 2048, 0, gl.RGBA, gl.UNSIGNED_BYTE, noise);
+                gl.finish(); kept.push(t); rec.b += 16;
+              }
+            } catch (e) { rec.bn = 'refused: ' + String(e && e.name || e).slice(0, 24); save(); show(); return; }
+            save(); show();
+            setTimeout(more, kind === 'js' ? 250 : kind === 'layer' ? 160 : kind === 'churn' ? 400 : 120);
+          };
+          // (churn: the same layers, each drawn again on every frame, as a page's are while it is flung)
+          if (kind === 'churn') (function turn(n) { for (var i = 0; i < kept.length; i++) kept[i].style.backgroundPosition = (Math.round(n / 16) % 24) + 'px 0'; requestAnimationFrame(turn); })(0);
+          addEventListener('load', function () { setTimeout(more, 2500); });
+        }
       })();
     </script>
     {/* (interactive-widget: when the phone's keyboard opens, the page's own height shrinks with it, so a window's
