@@ -15,10 +15,11 @@
 // the gates stand closed, the rooms seen through them, and a tap opens one all the way.
 // Since 2026-12-08 the cabins open on the show, not on the rooms (Gio: "we don't want that section about rooms: more
 // about services, that just hint about rooms… and privacy"; data/rooms.ts): behind each gate one of the six numbers,
-// its artist standing in the cabin's light, her film playing once her gate is open (one at a time: the gate opened
-// last, or the one in the middle on a phone, and any opened all the way by a tap); under it the number's name and
-// its line. The title stays the doors' own; the lead is the show's, the hint that the rest is told in person, and the
-// two hours of every night. The «Шоу-программа» section that told the same was taken off the home page.
+// its artist standing in the cabin's light, her film playing once her gate is open (on a computer every gate standing
+// open, so with the row open the whole show plays at once; on a phone the one in the middle; and any opened all the way
+// by a tap); under it the number's name and its line. The title stays the doors' own; the lead is the show's, the hint
+// that the rest is told in person, and the two hours of every night. Since 2026-12-09 she stands in a real cabin
+// (.drs-room). The «Шоу-программа» section that told the same was taken off the home page.
 import { type Lang, tr } from '../data/i18n';
 import { photo } from '../data/images';
 import { media, acts, cast } from '../data/content';
@@ -30,7 +31,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 // a hyphenated word never breaks at its hyphen ("шоу-балет")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1‑');
-const sets = await Promise.all(acts.map((a) => photo(media(a.img), '(min-width: 900px) 15vw, 74vw')));
+const sets = await Promise.all(acts.map((a) => photo(media(a.lift?.img ?? a.img), '(min-width: 900px) 15vw, 74vw')));
 const [first, second] = site.showTimes;
 // One half of the folding gate: K bays of crossed straps, T tiers high, between upright bars, a rail along its top
 // and its foot, and a rivet where each pair of straps crosses. Drawn in a box K wide and T high that the page
@@ -64,8 +65,8 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
             <article class="drs-door" data-door>
               <button class="drs-way" type="button" aria-pressed="false" aria-label={`${tr(R.open, lang)}: ${tr(a.title, lang)}`}>
                 <span class="drs-room">
-                  <img src={media(a.img)} {...sets[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" draggable="false" />
-                  {a.loop && <video class="drs-film" muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.loop)}></video>}
+                  <img src={media(a.lift?.img ?? a.img)} {...sets[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" draggable="false" />
+                  {(a.lift?.loop ?? a.loop) && <video class="drs-film" muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.lift?.loop ?? a.loop!)}></video>}
                 </span>
                 <span class="drs-flood" aria-hidden="true"></span>
                 <span class="drs-gates" aria-hidden="true">
@@ -78,7 +79,7 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
                     </svg>
                   ))}
                 </span>
-                <span class="drs-grille" aria-hidden="true"><i class="drs-lamp"></i></span>
+                <span class="drs-grille" aria-hidden="true"><i class="drs-dial"><i class="drs-needle"></i></i><i class="drs-lamp"></i></span>
                 <span class="drs-frame" aria-hidden="true"></span>
                 <span class="drs-call" aria-hidden="true"></span>
               </button>
@@ -123,7 +124,13 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
   }
   .drs-way:focus-visible { outline: 1px solid var(--lit); outline-offset: 12px; }
   .drs-room { position: absolute; inset: 0; display: block; overflow: hidden; background: #050403; }
-  .drs-room :is(img, video) { width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1 + var(--o) * .045)); filter: brightness(calc(.46 + var(--o) * .66)) saturate(calc(.72 + var(--o) * .38)); }
+  /* the cabin she stands in (2026-12-09, Luka: "I like the lift idea but that content kinda doesn't fit": her
+     photograph's black was a studio's, not a lift's). Her photograph and her film are laid into one photographed lift
+     cabin (tools/lifts: walnut walls, brass rails at a hip's height, a smoked mirror at its back, an amber lamp in its
+     coffered ceiling, a black marble floor): cut out of her black, her own red light on its walls, her shadow on its
+     mirror. The six cabins are one cabin (every other one flipped, so the six are not one picture six times): the one
+     building's lifts, each with its number in it. Its light comes up as the gate opens. */
+  .drs-room :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1 + var(--o) * .045)); filter: brightness(calc(.46 + var(--o) * .66)) saturate(calc(.72 + var(--o) * .38)); }
   /* her film, over her photograph: it comes up once it is playing, and goes back to the photograph when it stops */
   .drs-film { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
   .drs-film.on { opacity: 1; }
@@ -151,7 +158,18 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
     box-shadow: inset 0 -1px 0 rgb(255 214 160 / .4), inset 0 -3px 0 #3d2a18, inset 0 -4px 0 #0a0705;
     filter: brightness(calc(.62 + var(--o) * .5));
   }
-  .drs-lamp { position: absolute; left: 50%; top: 50%; width: 16%; height: 2px; translate: -50% -50%; border-radius: 1px; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 14px 2px var(--light); opacity: calc(var(--o) * 1.5 - .25); }
+  /* the floor dial in the grille's middle, as an old lift's: a half-round of brass, its marks (marks, no numbers), and
+     its needle sweeping across them as the cabin comes, upright and lit when it is here */
+  .drs-dial {
+    position: absolute; left: 50%; bottom: 14%; width: 30%; max-width: 46px; aspect-ratio: 2 / 1; translate: -50% 0; border-radius: 999px 999px 0 0; overflow: hidden;
+    background:
+      repeating-conic-gradient(from -90deg at 50% 100%, rgb(255 226 178 / .75) 0 1.2deg, transparent 1.2deg 18deg) 50% 100% / 100% 200% no-repeat,
+      radial-gradient(circle at 50% 100%, #0c0805 0 54%, #9c7442 56% 62%, #4e361d 64% 92%, #c79b5f 94%, #3a2715 100%);
+    box-shadow: 0 1px 0 rgb(0 0 0 / .8);
+  }
+  .drs-dial::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 50% 100%, #0c0805 0 52%, transparent 53%); }
+  .drs-needle { position: absolute; z-index: 1; left: 50%; bottom: 0; width: 1.5px; height: 86%; translate: -50% 0; transform-origin: 50% 100%; background: linear-gradient(#ffe7c2, #c98a4a); rotate: calc(-78deg + min(var(--o) / .7, 1) * 78deg); box-shadow: 0 0 3px rgb(255 190 120 / .6); }
+  .drs-lamp { position: absolute; left: 50%; bottom: 10%; width: 5px; height: 5px; translate: -50% 50%; border-radius: 50%; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 12px 2px var(--light); opacity: calc(var(--o) * 1.6 - .5); }
   /* the frame: bronze, its outer edge and its inner edge catching the light, a groove where it meets the cabin */
   .drs-frame {
     position: absolute; inset: -7px; pointer-events: none; border: 7px solid transparent;
@@ -238,10 +256,13 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
     // all the way by a tap; none without motion, when the phone asks to save data, or while the doors are off screen
     const films = doors.map((d) => d.querySelector<HTMLVideoElement>('video.drs-film'));
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    // (a computer: every door standing open plays its film, so that with the row open the whole show is on at once:
+    // 2026-12-09, Luka, of five photographs and one film playing, "maybe all of them must play")
     let inView = false, lead = -1;
+    const opened = new Set<number>();
     const play = () => films.forEach((v, i) => {
       if (!v) return;
-      if (motion && !saveData && inView && (i === lead || full.has(i))) {
+      if (motion && !saveData && inView && (i === lead || opened.has(i) || full.has(i))) {
         if (!v.getAttribute('src')) v.src = v.dataset.src!;
         if (v.paused) v.play().catch(() => {});
       } else if (!v.paused) v.pause();
@@ -256,20 +277,22 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
     const apply = () => {
       queued = false;
       if (phone()) {
+        opened.clear();
         cur = clamp(Math.round(rail.scrollLeft / step()), 0, n - 1);
         doors.forEach((_, i) => { if (i !== cur) shut(i); set(i, motion && i === cur && seen ? 0.72 : 0); });
         lead = seen ? cur : -1;
         play();
         return;
       }
-      if (!motion) { doors.forEach((_, i) => set(i, 0)); lead = -1; play(); return; }
+      if (!motion) { doors.forEach((_, i) => set(i, 0)); lead = -1; opened.clear(); play(); return; }
       // a computer: the row, opening one after another as the page goes on
       const r = sec.getBoundingClientRect();
       const p = clamp(-r.top / Math.max(1, sec.offsetHeight - innerHeight));
       lead = -1;
+      opened.clear();
       doors.forEach((_, i) => {
         const o = 0.7 * ease(clamp((p - 0.08 - i * lag) / 0.36));
-        if (o >= 0.45) lead = i;
+        if (o >= 0.45) { lead = i; opened.add(i); }
         set(i, o);
       });
       play();

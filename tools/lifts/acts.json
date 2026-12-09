@@ -1,0 +1,10 @@
+{
+  "_all": {"plate_zoom": 1.0, "plate_cy": 0.5, "plate_gain": 0.7, "s": 0.95, "edge": 0.08, "edge_top": 0.06,
+           "spill": 0.7, "spill_blur": 40, "wrap": 0.3, "shadow": 0.85, "shadow_blur": 18, "hold": 0.92, "hold_blur": 24},
+  "artist-1-pole": {"s": 0.97, "holds": [[0.4, 0.88, 0.16, 0.14]]},
+  "artist-4-show-ballet": {"s": 0.93, "holds": [[0.5, 0.2, 0.44, 0.22], [0.5, 0.75, 0.4, 0.3]]},
+  "artist-2-burlesque": {"s": 0.95, "holds": [[0.42, 0.12, 0.12, 0.08], [0.45, 0.36, 0.3, 0.22], [0.45, 0.8, 0.36, 0.3]]},
+  "artist-5-live-vocal": {"s": 0.95},
+  "artist-3-aerial": {"s": 0.95},
+  "artist-6-duets": {"s": 0.95}
+}
