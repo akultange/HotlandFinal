@@ -2,6 +2,7 @@
 import { track, linkEvent } from './track';
 import { clubHour, pinnedHour } from '../data/hero';
 import { site } from '../data/site';
+import { whenQuiet } from './quiet';
 
 // 1. Count the page view and every tap on a booking, call, messenger or directions link.
 track('view');
@@ -116,6 +117,26 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     host.addEventListener('pointerenter', () => play(frame));
     host.addEventListener('pointerleave', () => pause(frame));
   });
+  // Each film is fetched and readied before the pointer comes (2026-12-09, Luka, of the Афиша's posters: "on first
+  // mouse hover, when image goes to video ... it feels buggy"). On a first hover the film was only then made and
+  // fetched: it came in late, and at the zoom its photo had already eased into, the two out of step. Now, as a photo
+  // with a film comes near, its film is made at the next quiet moment (scripts/quiet.ts) and waits, paused on its
+  // first frame, under the photo; a hover only plays it, and the photo and the film ease in together.
+  if ('IntersectionObserver' in window) {
+    const ready = (frame: HTMLElement) => new Promise<void>((done) => {
+      const film = filmIn(frame);
+      if (film.readyState >= 2) { done(); return; }
+      const ok = () => { film.removeEventListener('loadeddata', ok); done(); };
+      film.addEventListener('loadeddata', ok);
+      setTimeout(ok, 4000);
+    });
+    const soon = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      soon.unobserve(e.target);
+      whenQuiet(() => ready(e.target as HTMLElement));
+    }), { rootMargin: '40% 0px' });
+    document.querySelectorAll<HTMLElement>('[data-loop]:not([data-autoloop])').forEach((frame) => soon.observe(frame));
+  }
 }
 
 // 4b. Arriving at a part of a page (/ru/#models: the way back from the gallery). The browser lands on it at once,
