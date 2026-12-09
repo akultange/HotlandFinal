@@ -68,7 +68,7 @@ const wide = await photo(media(corridor.wide), '100vw');
 
 <script>
   import { hardwareGL } from '../scripts/gpu';
-  import { whenQuiet, whenCalm } from '../scripts/quiet';
+  import { whenQuiet, whenCalm, room, alone, gone, watch } from '../scripts/quiet';
   import { box } from '../scripts/place';
   const sec = document.querySelector<HTMLElement>('[data-corr]');
   if (sec && document.documentElement.classList.contains('motion')) {
@@ -127,18 +127,21 @@ const wide = await photo(media(corridor.wide), '100vw');
     const load = () => {
       if (ctl || loading || lowData || !hardwareGL()) return;
       loading = true;
+      if (mine) alone(mine);
       return import('../corridor3d/scene.js')
         .then((m) => m.start(canvas, { small: phone() }))
-        .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); if (far) drop(); })
+        .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); if (far) drop(); else if (mine) gone(mine); })
         .catch((err) => console.warn('corridor 3d', err));
     };
-    // A touch screen (a phone) holds what it has to: the corridor is made ready a screen and a half off, not three,
-    // and once it is two screens behind or ahead its scene is let go, the graphics memory with it, and the picture
-    // stands in its place again; the scene is made again when the page comes back. (2026-12-09: the three rooms kept
-    // some 260 to 340 MB of graphics memory to the page's last screen, and an iPhone gave up on the page.)
+    // A touch screen (a phone) holds what it has to, and runs one 3D room at a time (scripts/quiet.ts has the day's
+    // note): the corridor is not made ready ahead there; it starts once it takes a fifth of the screen and the page is
+    // not being flung, and it is let go, its graphics memory with it, a screen away, or off the screen if another
+    // room runs, or when another room starts and it is not on the screen. Its still stands in its place meanwhile.
     const hand = matchMedia('(hover: none)').matches;
+    let shown = false, onScreen = false;
+    const mine = hand ? room({ seen: () => onScreen, on: () => Boolean(ctl) || loading, drop }) : null;
     let around = false;
-    new IntersectionObserver(([e]) => { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); }, { rootMargin: hand ? '150% 0px' : '300% 0px' }).observe(sec);
+    if (!hand) new IntersectionObserver(([e]) => { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); }, { rootMargin: '300% 0px' }).observe(sec);
     let far = false;
     function drop() {
       if (!ctl) return;
@@ -152,9 +155,14 @@ const wide = await photo(media(corridor.wide), '100vw');
       canvas.replaceWith(fresh); canvas = fresh;
       apply();
     }
-    if (hand) new IntersectionObserver(([e]) => { far = !e.isIntersecting; if (far) drop(); }, { rootMargin: '200% 0px' }).observe(sec);
+    if (hand) new IntersectionObserver(([e]) => { far = !e.isIntersecting; if (far) drop(); }, { rootMargin: '100% 0px' }).observe(sec);
+    if (mine) watch(sec, (part, any) => {
+      shown = part >= 0.2; onScreen = any;
+      if (shown && !ctl && !loading) whenCalm(load, () => shown);
+      if (!any) gone(mine);
+    });
     let close = false;
-    new IntersectionObserver(([e]) => { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); }, { rootMargin: '100% 0px' }).observe(sec);
+    if (!hand) new IntersectionObserver(([e]) => { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); }, { rootMargin: '100% 0px' }).observe(sec);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; ctl?.run(visible); }, { rootMargin: '25% 0px' }).observe(sec);
   }
 </script>

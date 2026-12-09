@@ -90,7 +90,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
   import { hardwareGL } from '../scripts/gpu';
   import { takeTurns } from '../scripts/turns';
   import { box as pageBox } from '../scripts/place';
-  import { whenQuiet, whenCalm } from '../scripts/quiet';
+  import { whenQuiet, whenCalm, room, alone, gone, watch } from '../scripts/quiet';
 
   type A = { name: string; lines: [string, string]; src: string };
   type Box = { left: number; top: number; width: number; height: number };
@@ -352,6 +352,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     function load() {
       if (loading || !gl || lowData) return;
       loading = true;
+      if (mine) alone(mine);
       const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#ff2d2d';
       const small = Math.min(innerWidth, innerHeight) < 600;
       return import('../rupture3d/scene.js')
@@ -364,22 +365,25 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
           setPos(pos);
           ctl.pace?.(lead ? 1 : 3);
           ctl.run(visible);
-          if (far) drop();
+          if (far) drop(); else if (mine) gone(mine);
         })
         .catch((e) => { console.warn('rupture 3d', e); sec.classList.remove('is-3d'); });
     }
     let visible = false;
+    // (a touch screen runs one 3D room at a time, scripts/quiet.ts: there the column is not made ready ahead; it
+    // starts once it takes a fifth of the screen, and is let go a screen away, or off the screen while another room
+    // runs, or when another starts and it is not on the screen. The flat column stands in its place meanwhile.)
+    const hand = matchMedia('(hover: none)').matches;
+    let shown = false, onScreen = false;
+    const mine = hand ? room({ seen: () => onScreen, on: () => Boolean(ctl) || loading, drop }) : null;
     let around = false;
-    new IntersectionObserver((es) => {
+    if (!hand) new IntersectionObserver((es) => {
       for (const e of es) { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); }
     }, { rootMargin: '150% 0px' }).observe(track);
     let close = false;
-    new IntersectionObserver((es) => {
+    if (!hand) new IntersectionObserver((es) => {
       for (const e of es) { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); }
     }, { rootMargin: '50% 0px' }).observe(track);
-    // A touch screen (a phone) holds what it has to: two screens behind or ahead, the scene is let go, the graphics
-    // memory with it (its portraits alone are some 100 MB there), and the flat column stands in its place again; it
-    // is made again when the page comes back (Corridor.astro has the day's note).
     function drop() {
       if (!ctl) return;
       const c = ctl as Ctl & { dispose?: () => void };
@@ -391,9 +395,14 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
       canvas.replaceWith(fresh); canvas = fresh;
       clearOfWords(); measure();
     }
-    if (matchMedia('(hover: none)').matches) new IntersectionObserver((es) => {
+    if (hand) new IntersectionObserver((es) => {
       for (const e of es) { far = !e.isIntersecting; if (far) drop(); }
-    }, { rootMargin: '200% 0px' }).observe(track);
+    }, { rootMargin: '100% 0px' }).observe(track);
+    if (mine) watch(track, (part, any) => {
+      shown = part >= 0.2; onScreen = any;
+      if (shown && !ctl && !loading) whenCalm(load, () => shown);
+      if (!any) gone(mine);
+    });
     new IntersectionObserver((es) => {
       for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); }
     }, { rootMargin: '10% 0px' }).observe(track);
