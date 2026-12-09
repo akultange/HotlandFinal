@@ -122,22 +122,25 @@ function upright(geo, k) {
 const QUAD_VS = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
 // ---------- the look of the light in the joint, shared by everything that shows it ----------
-const LIGHT = { power: { value: 0 }, glow: { value: 0 }, extent: { value: 1 }, shade: { value: 0 }, open: { value: 0 }, time: { value: 0 }, gap: { value: GAP }, foot: { value: 0.33 } };
+const LIGHT = { power: { value: 0 }, glow: { value: 0 }, extent: { value: 1 }, shade: { value: 0 }, body: { value: 0 }, open: { value: 0 }, time: { value: 0 }, gap: { value: GAP }, foot: { value: 0.33 } };
 const SQ = 'float sq(float v) { return v * v; }';
 const PROFILE = /* glsl */`
   ${SQ}
   uniform float uFoot;                 // the height the name stands at, as a share of the door's
+  uniform float uBody;                 // the body of whoever walks past inside (uShade: their legs)
   // how bright the joint is at a height (0 at the threshold, 1 at the door's top): hottest where the sign stands
   float jointAt(float y) {
     float core = exp(-sq((y - uFoot) / 0.16));
     float body = smoothstep(0.0, 0.02, y) * (1.0 - 0.72 * smoothstep(0.62, 1.0, y));
     return (0.34 + 0.66 * core) * body;
   }
-  // how far the light has run from the sign's foot (extent 0..1), and the shadow of whoever passes inside
+  // how far the light has run from the sign's foot (extent 0..1), and the shadow of whoever walks past inside,
+  // between the light and the gap: their legs up to a hip's height (0.9 m of the door's 13), their body up to a
+  // head's (1.8 m)
   float jointLit(float y, float extent, float shade) {
     float reach = smoothstep(0.0, 0.05, extent * 1.05 - abs(y - uFoot) / 0.78);
-    float low = 1.0 - smoothstep(0.105, 0.155, y);
-    return reach * (1.0 - shade * low * 0.9);
+    float hip = smoothstep(0.062, 0.075, y), head = 1.0 - smoothstep(0.128, 0.142, y);
+    return reach * (1.0 - 0.94 * (shade * (1.0 - hip) + uBody * hip * head));
   }`;
 
 async function build() {
@@ -194,7 +197,7 @@ async function build() {
   for (const side of ['L', 'R']) {
     const R = side === 'R';
     const card = new THREE.Mesh(new THREE.PlaneGeometry(GLOW_W, SLAB_H), new THREE.ShaderMaterial({
-      uniforms: { uPower: LIGHT.glow, uExtent: LIGHT.extent, uShade: LIGHT.shade, uFoot: LIGHT.foot, uMap: { value: sc } },
+      uniforms: { uPower: LIGHT.glow, uExtent: LIGHT.extent, uShade: LIGHT.shade, uBody: LIGHT.body, uFoot: LIGHT.foot, uMap: { value: sc } },
       vertexShader: QUAD_VS,
       fragmentShader: /* glsl */`
         uniform float uPower, uExtent, uShade; uniform sampler2D uMap; varying vec2 vUv;
@@ -261,7 +264,7 @@ async function build() {
 
   // ---- the light in the joint: a sheet in the gap itself while the door is shut
   const slit = new THREE.Mesh(new THREE.PlaneGeometry(1, SLAB_H), new THREE.ShaderMaterial({
-    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uShade: LIGHT.shade, uFoot: LIGHT.foot, uFade: { value: 1 } },
+    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uShade: LIGHT.shade, uBody: LIGHT.body, uFoot: LIGHT.foot, uFade: { value: 1 } },
     vertexShader: QUAD_VS,
     fragmentShader: /* glsl */`
       uniform float uPower, uExtent, uShade, uFade; varying vec2 vUv;
@@ -354,7 +357,7 @@ async function build() {
   fanGeo.setIndex(fidx);
   fanGeo.computeVertexNormals();
   const fan = new THREE.Mesh(fanGeo, new THREE.ShaderMaterial({
-    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uShade: LIGHT.shade, uOpen: LIGHT.open, uTime: LIGHT.time, uGap: LIGHT.gap, uFoot: LIGHT.foot, uHaze: { value: hz }, uNear: { value: 1 } },
+    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uShade: LIGHT.shade, uBody: LIGHT.body, uOpen: LIGHT.open, uTime: LIGHT.time, uGap: LIGHT.gap, uFoot: LIGHT.foot, uHaze: { value: hz }, uNear: { value: 1 } },
     vertexShader: /* glsl */`
       attribute float seed, side; uniform float uGap; varying vec2 vUv; varying float vSeed; varying vec3 vView, vNrm;
       void main() {
@@ -600,10 +603,60 @@ function stand(yb, yt, fov) {
 // ---------- the story, as functions of time ----------
 const story = { t0: 0, yes: -1, done: null };
 const view = { par: new THREE.Vector2(), aim: new THREE.Vector2(), v: null, footY: 0, w: 1280, h: 800 };
-/** the shadow of someone passing behind the gap: now and then, for a third of a second */
-const passing = (t) => { let s = 0; for (let k = Math.floor(t / 1.9) - 1; k <= Math.floor(t / 1.9) + 1; k++) { const at = k * 1.9 + hash(k * 3.1) * 1.2, d = (t - at) / (0.26 + hash(k * 5.3) * 0.2); if (d > 0 && d < 1) s = Math.max(s, Math.sin(d * Math.PI) ** 2 * (0.55 + 0.45 * hash(k * 7.7))); } return s; };
 /** the bass behind the door, felt and not heard: a beat every 0.47 s, every fourth one harder */
 const bass = (t) => { const b = t / 0.4688, f = b - Math.floor(b), n = Math.floor(b); return Math.exp(-f * 5.5) * (n % 4 === 0 ? 1 : 0.42); };
+/** The night inside. Until 2026-12-09 a shadow crossed the foot of the light every two seconds or so (someone passing
+ *  inside), and only that: it read as a fault ("sometimes that black frame appears, in every few seconds, atm it feels
+ *  like a bug ... turn off for a nanosecond that red light, so it feels like inside something is cooking, like an
+ *  event ... an alive area from behind those walls"). Now something happens behind the door every five to twelve
+ *  seconds, one of:
+ *    walk    someone walks past the gap: their legs, one and then the other, and their body cross the light at the
+ *            floor; now and then a second one after them
+ *    cut     the lights inside cut out on a drop, for a blink, and come back hot; now and then twice
+ *    strobe  a strobe: six flashes
+ *    drop    the bass comes up for a few bars, the light swelling on each beat
+ *  Each is a function of the scene's own clock, so a poster, ?d3debug and the scene all agree. */
+const CUE = 8.6;                                 // a cue somewhere in each 8.6 seconds
+const cueOf = (k) => {
+  const r = hash(k * 2.91 + 1.7);
+  return { at: k * CUE + 0.6 + hash(k * 1.37 + 0.5) * 5.4, kind: r < 0.34 ? 'walk' : r < 0.62 ? 'cut' : r < 0.78 ? 'strobe' : 'drop', a: hash(k * 4.13 + 2.2), b: hash(k * 6.71 + 3.9) };
+};
+const bump = (x, a, b) => (x > a && x < b ? Math.sin(Math.PI * (x - a) / (b - a)) ** 2 : 0);
+/** One walker crossing behind the gap, d seconds after they reach it: a leg, the other leg, and between them the
+ *  body (depth: how much of the light they hide, as they pass nearer or further from it). */
+const walker = (d, depth, n) => {
+  n.legs = Math.max(n.legs, depth * Math.max(bump(d, 0.02, 0.2), bump(d, 0.2, 0.38)));
+  n.body = Math.max(n.body, depth * bump(d, 0.03, 0.4));
+};
+/** What the night inside does at time t: legs and body (the walk's shadow), dark (1: the light out), hot (more light
+ *  than usual), beat (how deep the bass goes). */
+// (the first comes soon after the scene does, so that whoever is still reading the question sees one: the lights cut)
+const FIRST = { at: POSTER_T + 4.2, kind: 'cut', a: 0.5, b: 0.7 };
+const night = (t) => {
+  const n = { legs: 0, body: 0, dark: 0, hot: 0, beat: 0.09 };
+  const ks = [Math.floor(t / CUE) - 1, Math.floor(t / CUE)];
+  for (const c of [FIRST, ...ks.map(cueOf)]) {
+    const d = t - c.at;
+    if (c !== FIRST && c.at < FIRST.at + 4) continue;
+    if (d < 0 || d > 4.5) continue;
+    if (c.kind === 'walk') {
+      walker(d, 0.78 + 0.2 * c.a, n);
+      if (c.b > 0.55) walker(d - 0.62 - 0.5 * c.a, 0.6 + 0.3 * c.b, n);
+    } else if (c.kind === 'cut') {
+      // out at once, for about a tenth of a second; back hot, the heat falling away over half a second
+      const twice = c.b > 0.6, out = d < 0.11 || (twice && d > 0.27 && d < 0.33);
+      if (out) n.dark = 1;
+      else n.hot = Math.max(n.hot, 0.45 * Math.exp(-Math.max(d - (twice ? 0.33 : 0.11), 0) * 4.5));
+    } else if (c.kind === 'strobe') {
+      if (d < 0.78) { const f = (d / 0.13) % 1; if (f < 0.42) n.hot = Math.max(n.hot, 0.55); else n.dark = Math.max(n.dark, 0.88); }
+    } else {
+      const up = bump(d, 0, 4.2);
+      n.beat = Math.max(n.beat, 0.09 + 0.34 * up);
+      n.hot = Math.max(n.hot, 0.08 * up);
+    }
+  }
+  return n;
+};
 
 let parts, fx;
 
@@ -646,11 +699,15 @@ function update(t) {
   const rush = easeIn(go, 2.6);
   const clear = opening ? easeInOut(clamp((o - T.clear[0]) / T.clear[1])) : 0;
   LIGHT.time.value = t;
-  LIGHT.shade.value = opening ? 0 : passing(t) * smooth(2.4, 3.6, L) * live;
+  // the night inside: quiet for the scene's first seconds, and over once "yes" is said
+  const night_ = night(t), quiet = opening ? 0 : smooth(2.4, 3.6, L) * live;
+  LIGHT.shade.value = night_.legs * quiet;
+  LIGHT.body.value = night_.body * quiet;
+  const life = (1 - 0.95 * night_.dark * quiet) * (1 + night_.hot * quiet);
   LIGHT.open.value = open;
   const gap = GAP + open * 2 * TRAVEL;
   LIGHT.gap.value = gap;
-  const power = LIGHT.power.value = (1 + 0.09 * bass(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear);
+  const power = LIGHT.power.value = (1 + mix(0.09, night_.beat, quiet) * bass(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear) * life;
 
   const { door, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, spill, steel, stone } = parts;
   door.L.position.x = -gap / 2; door.R.position.x = gap / 2;
