@@ -39,6 +39,7 @@ import numpy as np
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from engine import (Field, Line, Placed, Scene, circle3, fmt, group, join_segments, path, plen, preview_svg, rot, sd_round_box, sd_round_cone,
                     chaikin, resample, smax, smin, smooth, ts)
+from clip import clip_svg
 
 BOX = (960, 540)
 
@@ -2835,7 +2836,8 @@ if __name__ == '__main__':
 """)
     here = __file__.rsplit('/', 1)[0]
     with open(f'{here}/../../public/media/{FILES[which]}', 'w') as f:
-        f.write(standalone(which, C, D, H, defs, shade, light))
+        # (cut at the sheet's frame: a line that runs past the camera comes out thousands of units long, clip.py)
+        f.write(clip_svg(standalone(which, C, D, H, defs, shade, light)))
     open(f'/tmp/party-{which}.svg', 'w').write(preview_svg(BOX, [(1, [C]), (2, [D]), (3, [H])],
                                                            extra_back=f'<g>{shade}</g><g>{light}</g>'.replace('{id}', 'pv'),
                                                            defs=defs.replace('{id}', 'pv'), width=1600))

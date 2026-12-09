@@ -63,7 +63,7 @@ const set = await photo(media(corridor.img), '100vw');
 
 <script>
   import { hardwareGL } from '../scripts/gpu';
-  import { whenQuiet } from '../scripts/quiet';
+  import { whenQuiet, whenCalm } from '../scripts/quiet';
   import { box } from '../scripts/place';
   const sec = document.querySelector<HTMLElement>('[data-corr]');
   if (sec && document.documentElement.classList.contains('motion')) {
@@ -116,8 +116,9 @@ const set = await photo(media(corridor.img), '100vw');
     // corridor is on the screen or nearly
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
     // Its shaders compiling hold the page for a moment (on a Windows computer most of a second), so it is set up at
-    // a quiet moment while it is still three screens off (scripts/quiet.ts), and at once only if the page comes
-    // within a screen of it first.
+    // a quiet moment while it is still three screens off (scripts/quiet.ts); and, should the page come within a
+    // screen of it first, as soon as the page is not being flung, if the corridor is still that near then (a hard
+    // flick past it on a phone starts nothing).
     const load = () => {
       if (ctl || loading || lowData || !hardwareGL()) return;
       loading = true;
@@ -126,9 +127,10 @@ const set = await photo(media(corridor.img), '100vw');
         .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); })
         .catch((err) => console.warn('corridor 3d', err));
     };
-    let asked = false;
-    new IntersectionObserver(([e]) => { if (e.isIntersecting && !asked) { asked = true; whenQuiet(load); } }, { rootMargin: '300% 0px' }).observe(sec);
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '100% 0px' }).observe(sec);
+    let around = false;
+    new IntersectionObserver(([e]) => { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); }, { rootMargin: '300% 0px' }).observe(sec);
+    let close = false;
+    new IntersectionObserver(([e]) => { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); }, { rootMargin: '100% 0px' }).observe(sec);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; ctl?.run(visible); }, { rootMargin: '25% 0px' }).observe(sec);
   }
 </script>

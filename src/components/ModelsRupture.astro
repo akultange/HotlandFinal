@@ -90,7 +90,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
   import { hardwareGL } from '../scripts/gpu';
   import { takeTurns } from '../scripts/turns';
   import { box as pageBox } from '../scripts/place';
-  import { whenQuiet } from '../scripts/quiet';
+  import { whenQuiet, whenCalm } from '../scripts/quiet';
 
   type A = { name: string; lines: [string, string]; src: string };
   type Box = { left: number; top: number; width: number; height: number };
@@ -347,7 +347,8 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
     let loading = false;
     // (its shaders compiling hold the page for a moment: set up at a quiet moment while it is still a screen and a
-    // half off, scripts/quiet.ts, and at once only if the page comes within half a screen of it first)
+    // half off, scripts/quiet.ts; and, should the page come within half a screen of it first, as soon as the page is
+    // not being flung, if it is still that near then)
     function load() {
       if (loading || !gl || lowData) return;
       loading = true;
@@ -367,12 +368,13 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
         .catch((e) => { console.warn('rupture 3d', e); sec.classList.remove('is-3d'); });
     }
     let visible = false;
-    let asked = false;
+    let around = false;
     new IntersectionObserver((es) => {
-      for (const e of es) if (e.isIntersecting && !asked) { asked = true; whenQuiet(load); }
+      for (const e of es) { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); }
     }, { rootMargin: '150% 0px' }).observe(track);
+    let close = false;
     new IntersectionObserver((es) => {
-      for (const e of es) if (e.isIntersecting) load();
+      for (const e of es) { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); }
     }, { rootMargin: '50% 0px' }).observe(track);
     new IntersectionObserver((es) => {
       for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); }

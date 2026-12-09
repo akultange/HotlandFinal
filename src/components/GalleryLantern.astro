@@ -38,6 +38,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
 <script>
   import { takeTurns } from '../scripts/turns';
   import { hardwareGL } from '../scripts/gpu';
+  import { whenQuiet, whenCalm } from '../scripts/quiet';
   import { box as place, pageY } from '../scripts/place';
 
   type Ctl = {
@@ -105,7 +106,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
       loading = true;
       const small = Math.min(innerWidth, innerHeight) < 600;
       // (the film's edge print is set in the site's own face: wait for it)
-      (document.fonts?.ready ?? Promise.resolve())
+      return (document.fonts?.ready ?? Promise.resolve())
         .then(() => import('../lantern3d/scene.js'))
         .then((m) => m.start(canvas, { photos, small, still, onHover: (i: number) => stage.classList.toggle('on-pic', i >= 0) }))
         .then((c: Ctl) => {
@@ -121,7 +122,13 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
         })
         .catch((e) => { console.warn('lantern 3d', e); box.classList.remove('is-3d'); });
     }
-    new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(sec);
+    // Set up at a quiet moment while it is still a screen and a half off (scripts/quiet.ts: one heavy start at a
+    // time, none behind the 18+ door or in the page's first moments; on a phone this room is that near from the
+    // home page's first screen, and was started under the door); and, should the page come within half a screen of
+    // it first, as soon as the page is not being flung, if it is still that near then.
+    let around = false, close = false;
+    new IntersectionObserver((es) => { for (const e of es) { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); } }, { rootMargin: '150% 0px' }).observe(sec);
+    new IntersectionObserver((es) => { for (const e of es) { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); } }, { rootMargin: '50% 0px' }).observe(sec);
     new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); } }, { rootMargin: '10% 0px' }).observe(sec);
     // (sharing the screen with another room, the one with less of it draws every third frame: scripts/turns.ts)
     let lead = true;
