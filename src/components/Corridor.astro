@@ -72,7 +72,7 @@ const wide = await photo(media(corridor.wide), '100vw');
   import { box } from '../scripts/place';
   const sec = document.querySelector<HTMLElement>('[data-corr]');
   if (sec && document.documentElement.classList.contains('motion')) {
-    const canvas = sec.querySelector<HTMLCanvasElement>('.corr-gl')!;
+    let canvas = sec.querySelector<HTMLCanvasElement>('.corr-gl')!;
     const words = sec.querySelector<HTMLElement>('.corr-words')!;
     const light = sec.querySelector<HTMLElement>('.corr-light')!;
     const shut = sec.querySelector<HTMLElement>('.corr-shut')!;
@@ -129,11 +129,30 @@ const wide = await photo(media(corridor.wide), '100vw');
       loading = true;
       return import('../corridor3d/scene.js')
         .then((m) => m.start(canvas, { small: phone() }))
-        .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); })
+        .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); if (far) drop(); })
         .catch((err) => console.warn('corridor 3d', err));
     };
+    // A touch screen (a phone) holds what it has to: the corridor is made ready a screen and a half off, not three,
+    // and once it is two screens behind or ahead its scene is let go, the graphics memory with it, and the picture
+    // stands in its place again; the scene is made again when the page comes back. (2026-12-09: the three rooms kept
+    // some 260 to 340 MB of graphics memory to the page's last screen, and an iPhone gave up on the page.)
+    const hand = matchMedia('(hover: none)').matches;
     let around = false;
-    new IntersectionObserver(([e]) => { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); }, { rootMargin: '300% 0px' }).observe(sec);
+    new IntersectionObserver(([e]) => { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); }, { rootMargin: hand ? '150% 0px' : '300% 0px' }).observe(sec);
+    let far = false;
+    function drop() {
+      if (!ctl) return;
+      const c = ctl as Ctl & { dispose?: () => void };
+      ctl = null; loading = false;
+      // (a canvas that has lost its context can't be given another: a new one takes its place; the old one is made a
+      // single pixel first, so that its drawing buffer goes back now and not when the browser next tidies up)
+      const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+      try { c.run(false); canvas.width = canvas.height = 1; c.dispose?.(); } catch { /* it is gone either way */ }
+      sec.classList.remove('is-3d');
+      canvas.replaceWith(fresh); canvas = fresh;
+      apply();
+    }
+    if (hand) new IntersectionObserver(([e]) => { far = !e.isIntersecting; if (far) drop(); }, { rootMargin: '200% 0px' }).observe(sec);
     let close = false;
     new IntersectionObserver(([e]) => { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); }, { rootMargin: '100% 0px' }).observe(sec);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; ctl?.run(visible); }, { rootMargin: '25% 0px' }).observe(sec);

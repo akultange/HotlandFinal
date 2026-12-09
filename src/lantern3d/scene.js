@@ -517,7 +517,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     dispose() {
       this.run(false);
       pics.dispose(); edge.dispose();
-      composer.dispose(); renderer.dispose();
+      composer.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }
