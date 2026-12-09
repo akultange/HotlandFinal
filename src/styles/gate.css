@@ -364,6 +364,12 @@ html:not(.d3) .d3-ask { display: none; }
   position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; text-align: center;
   padding: 0 22px calc(max(26px, env(safe-area-inset-bottom)) + 48px); opacity: var(--d3-ui, 1);
 }
+/* (the block lets a tap through where it is empty: on a phone it stands over the small links at the foot, the
+   languages and the privacy page, and took their taps, its shade over them too; they stand over it now, seen and
+   working. 2026-12-09, Luka: "on mobile the ru, eng and privacy buttons don't work at all") */
+.d3-ask { pointer-events: none; }
+.d3-ask > * { pointer-events: auto; }
+html.d3 .gate-foot { z-index: 4; }
 .d3-ask::before { content: ''; position: absolute; z-index: -1; inset: -80px 0 0; background: linear-gradient(180deg, rgba(2, 2, 3, 0) 0%, rgba(2, 2, 3, .46) 45%, rgba(2, 2, 3, .78) 100%); pointer-events: none; }
 .d3-ask .hero-tag { margin: 0; font-size: clamp(27px, 8.2vw, 40px); text-wrap: balance; text-shadow: 0 1px 18px rgba(2, 2, 3, .7); }
 .d3-ask .hv-lead { margin: 8px 0 0; max-width: none; font-size: 15px; text-shadow: 0 1px 18px rgba(2, 2, 3, .7); }
@@ -372,7 +378,10 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 @media (min-width: 700px) and (min-aspect-ratio: 5/4) {
   .d3-ask { grid-template-columns: 1fr 1fr; column-gap: clamp(48px, 8vw, 132px); align-items: center; padding: 0 20px clamp(26px, 6.4vh, 70px); }
   .d3-ask::before { inset: -90px 0 0; background: linear-gradient(180deg, rgba(2, 2, 3, 0) 0%, rgba(2, 2, 3, .2) 55%, rgba(2, 2, 3, .4) 100%); }
-  .d3-q { justify-self: end; text-align: right; }
+  /* (the question and its line centred on each other, the pair standing against the middle: set flush right, a line
+     shorter than its question sat off to the right under it, as the English one does; 2026-12-09, Luka: "it doesn't
+     have to be aligned, but now it's too far right") */
+  .d3-q { justify-self: end; text-align: center; }
   .d3-a { justify-self: start; }
   .d3-ask .hero-tag { font-size: clamp(26px, 2.7vw, 46px); }
   .d3-ask .hv-lead { margin-top: 7px; font-size: clamp(14px, 1.1vw, 16px); }
