@@ -51,13 +51,17 @@ const wide = await photo(media(corridor.wide), '100vw');
   .corr-flat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--room-black), transparent 20%, transparent 58%, var(--room-black)), radial-gradient(75% 60% at 50% 50%, transparent 40%, rgb(14 13 13 / .72)); }
   .corr-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
   .corr.is-3d .corr-gl { opacity: 1; }
-  .corr.is-3d .corr-flat { opacity: 0; }
+  /* (and, once it has faded, not there at all: until 2026-12-09 it stayed under the tunnel at no opacity, its picture
+     and its shading each still a surface the size of the screen that nothing could see) */
+  .corr.is-3d .corr-flat { opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 0s 1.4s; }
   .corr-words { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(48px, 12svh, 130px); pointer-events: none; }
   .corr-words .wrap { display: grid; gap: 18px; justify-items: start; }
   .corr-words .t-l { max-width: 13em; text-shadow: 0 2px 30px rgb(0 0 0 / .6); }
   .corr-words .body { max-width: 40ch; text-shadow: 0 1px 16px rgb(0 0 0 / .7); }
   html.motion .corr-words { opacity: 0; }
-  .corr-light { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(90% 80% at 50% 28%, #fff, #f2f5ff 42%, #dde4f2); }
+  /* (the light is one soft gradient: drawn at a third of the screen and laid over it three times as large, it is the
+     same light from a ninth of the surface, 2026-12-09; WebKit draws a layer at its own size whatever it is scaled to) */
+  .corr-light { position: absolute; left: 0; top: 0; width: calc(100% / 3); height: calc(100% / 3); transform: scale(3); transform-origin: 0 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(90% 80% at 50% 28%, #fff, #f2f5ff 42%, #dde4f2); }
   /* the end: two dark leaves close over the light, down to the logo's red slit, which goes out */
   .corr-shut { position: absolute; inset: 0; z-index: 4; pointer-events: none; --s: 0; --g: 0; --gs: 1; --rim: 0; --sh: 0; }
   .corr-leaf { position: absolute; top: 0; bottom: 0; width: 50.4%; background: var(--room-black); will-change: transform; }

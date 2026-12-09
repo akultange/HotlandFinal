@@ -74,6 +74,8 @@ if (house && rooms.length) {
       }
     });
     strip.style.height = `${length}px`;
+    // (8px wide, stretched to the page's width: global.css)
+    strip.style.transform = `scaleX(${(document.documentElement.clientWidth / 8).toFixed(4)})`;
     draw();
   };
   let pending = false;

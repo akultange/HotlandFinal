@@ -122,7 +122,7 @@ const sx = (() => {
         var box = null;
         var told = function (b) {
           if (!b) return 'no visit before this one';
-          return (b.bye ? 'ended normally' : 'KILLED (no goodbye)') + ' at y=' + b.y + ' (' + b.at + '), ' + b.s + ' s after load, deepest y=' + b.top + ', films ' + b.v + ', 3D ' + b.d + ', 3D lost ' + b.lost + ', last frame gap ' + (b.gap || 0) + ' ms, worst ' + (b.worst || 0) + ' ms, silent ' + (b.t ? Math.round((born - b.t) / 100) / 10 : '?') + ' s before this load, x=' + b.x + (b.bk ? ', BALLAST ' + b.bk + ' reached ' + b.b + ' MB' + (b.bn ? ' (' + b.bn + ')' : '') : '');
+          return (b.bye ? 'ended normally' : nav === 'back_forward' ? 'KILLED (no goodbye; Safari brought the tab back)' : 'no goodbye, but this load is not a restored tab: the tab was left, not killed') + ' at y=' + b.y + ' (' + b.at + '), ' + b.s + ' s after load, deepest y=' + b.top + ', films ' + b.v + ', 3D ' + b.d + ', 3D lost ' + b.lost + ', last frame gap ' + (b.gap || 0) + ' ms, worst ' + (b.worst || 0) + ' ms, silent ' + (b.t ? Math.round((born - b.t) / 100) / 10 : '?') + ' s before this load, x=' + b.x + (b.bk ? ', BALLAST ' + b.bk + ' reached ' + b.b + ' MB' + (b.bn ? ' (' + b.bn + ')' : '') : '');
         };
         var show = function () {
           if (!box) { if (!document.body) return; box = document.createElement('div'); box.id = 'hl-bb'; document.body.appendChild(box); }
@@ -162,6 +162,7 @@ const sx = (() => {
                 if (!host) { host = document.createElement('div'); host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none'; document.body.appendChild(host); }
                 var d = document.createElement('div');
                 d.style.cssText = 'position:absolute;inset:0;will-change:transform;opacity:.004;background:repeating-linear-gradient(' + (kept.length * 7 % 180) + 'deg,#fff 0 3px,#f00 3px 7px,#00f 7px 12px)';
+                d.style.setProperty('will-change', 'transform', 'important');
                 host.appendChild(d); kept.push(d);
                 rec.b = Math.round(kept.length * innerWidth * innerHeight * Math.pow(window.devicePixelRatio || 1, 2) * 4 / 1048576);
               } else {
@@ -177,7 +178,17 @@ const sx = (() => {
           };
           // (churn: the same layers, each drawn again on every frame, as a page's are while it is flung)
           if (kind === 'churn') (function turn(n) { for (var i = 0; i < kept.length; i++) kept[i].style.backgroundPosition = (Math.round(n / 16) % 24) + 'px 0'; requestAnimationFrame(turn); })(0);
-          addEventListener('load', function () { setTimeout(more, 2500); });
+          // (&hold: nothing is taken until START is tapped, so the room left can be measured anywhere on the page,
+          // after a flick too)
+          if (/[?&]hold\b/.test(q)) {
+            document.addEventListener('DOMContentLoaded', function () {
+              var go = document.createElement('button');
+              go.textContent = 'START TEST'; go.type = 'button';
+              go.style.cssText = 'position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:2147483647;font:700 14px/1 ui-monospace,Menlo,monospace;padding:14px 18px;background:#0b3;color:#000;border:0;border-radius:6px';
+              go.addEventListener('click', function () { go.remove(); rec.bn = 'started at y=' + Math.round(window.scrollY); more(); });
+              document.body.appendChild(go);
+            });
+          } else addEventListener('load', function () { setTimeout(more, 2500); });
         }
       })();
     </script>
