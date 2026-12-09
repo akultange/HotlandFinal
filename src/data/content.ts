@@ -202,7 +202,7 @@ export const occasions: Occasion[] = [
     slug: 'bachelor', title: { ru: 'Мальчишник', en: 'Bachelor party' },
     text: { ru: 'Отдельный кабинет и программа для жениха, в конце машина до дома. Без телефонов и фотографий.', en: 'A private room and a programme for the groom, then a car home. No phones, no photographs.' },
     img: 'party-scene-2-bachelor.webp', alt: { ru: 'Мальчишник: два бокала виски со льдом, сигара в пепельнице и стальная зажигалка на бетонном столе', en: 'Bachelor party: two tumblers of whisky on ice, a cigar in its ashtray and a steel lighter on the concrete table' },
-    art: 'party-line-2-bachelor.svg', artAlt: { ru: 'Мальчишник: два хрустальных бокала виски со льдом, сигара дымится в каменной пепельнице, рядом стальная зажигалка', en: 'Bachelor party: two cut-crystal tumblers of whisky on ice, a cigar smoking in its stone ashtray, a steel lighter beside it' },
+    art: 'party-line-2-bachelor.svg', artAlt: { ru: 'Мальчишник: два хрустальных бокала виски со льдом, сигара дымится в каменной пепельнице, рядом стальная зажигалка, на мраморной стойке бара; за ней полки с бутылками в янтарном свете', en: 'Bachelor party: two cut-crystal tumblers of whisky on ice, a cigar smoking in its stone ashtray and a steel lighter on the marble bar, the shelves of bottles glowing amber behind it' },
     scene: { img: 'party-2-whisky.webp', pos: '50% 56%', alt: { ru: 'Бокал виски и дым сигары на тёмном столе', en: 'A glass of whisky and cigar smoke on a dark table' } },
     more: [
       { img: 'gallery-11-champagne-tower.webp', alt: { ru: 'Башня из бокалов шампанского у стойки бара', en: 'A champagne tower at the bar' } },
@@ -214,7 +214,7 @@ export const occasions: Occasion[] = [
     slug: 'corporate', title: { ru: 'Корпоратив', en: 'Corporate night' },
     text: { ru: 'Закрытый зал, банкет и шоу-программа для команды. Один счёт на компанию.', en: 'A room closed to other guests, a banquet and a show for your team. One invoice for the company.' },
     img: 'party-scene-3-corporate.webp', alt: { ru: 'Корпоратив: девять бокалов шампанского в три ряда и магнум во льду на бетонном столе', en: 'Corporate night: nine coupes of champagne in three rows and a magnum on ice on the concrete table' },
-    art: 'party-line-3-corporate.svg', artAlt: { ru: 'Корпоратив: магнум шампанского во льду в стальном ведре и девять бокалов вокруг него на бетонном столе', en: 'Corporate night: a magnum of champagne on ice in a steel bucket and nine coupes round it on the concrete table' },
+    art: 'party-line-3-corporate.svg', artAlt: { ru: 'Корпоратив: магнум шампанского во льду в стальном ведре и девять бокалов на краю длинного банкетного стола; вдоль него кресла с высокими спинками и свечи на красной дорожке, над ним люстра, во главе стола кресло хозяина', en: 'Corporate night: a magnum of champagne on ice in a steel bucket and nine coupes at the end of a long banquet table, high-backed chairs down both sides, candles along its red runner, a chandelier above and the host’s chair at its head' },
     scene: { img: 'gallery-20-laser-hall.webp', alt: { ru: 'Главный зал во время шоу: лазеры, круглые сцены, люстры', en: 'The main room during the show: lasers, round stages, chandeliers' } },
     more: [
       { img: 'gallery-11-champagne-tower.webp', alt: { ru: 'Башня из бокалов шампанского у стойки бара', en: 'A champagne tower at the bar' } },
@@ -226,7 +226,7 @@ export const occasions: Occasion[] = [
     slug: 'hire', title: { ru: 'Клуб целиком', en: 'The whole club' },
     text: { ru: 'Весь HOTLAND только для ваших гостей: сцена, бар, отдельные кабинеты и своя программа. Для остальных в этот вечер закрыто.', en: 'All of HOTLAND for your guests only: the stage, the bar, the private rooms and a programme of your own. Closed to everyone else that night.' },
     img: 'party-scene-4-club.webp', alt: { ru: 'Клуб целиком: ключи от клуба на стальной лилии и бокал на пустом бетонном столе', en: 'The whole club: the club’s keys on a steel lily and a coupe on the empty concrete table' },
-    art: 'party-line-4-club.svg', artAlt: { ru: 'Клуб целиком: ключ от клуба висит на стальной лилии, рядом бокал на пустом бетонном столе', en: 'The whole club: the club’s key hanging on a steel lily, a coupe beside it on the empty concrete table' },
+    art: 'party-line-4-club.svg', artAlt: { ru: 'Клуб целиком: ключ от клуба висит на стальной лилии, рядом бокал на бетонном столе; за ним круглая сцена с пилоном в луче света, раздвинутый красный бархатный занавес, столики со свечами в полумраке', en: 'The whole club: the club’s key hanging on a steel lily, a coupe beside it on the concrete table; beyond, the round stage with its pole in a single spotlight, the red velvet curtain drawn open, small tables with candles in the half dark' },
     scene: { img: 'gallery-23-eclipse.webp', alt: { ru: 'Сцена: три танцовщицы в круге белого света', en: 'The stage: three dancers in a disc of white light' } },
     more: [
       { img: 'gallery-11-champagne-tower.webp', alt: { ru: 'Башня из бокалов шампанского у стойки бара', en: 'A champagne tower at the bar' } },
