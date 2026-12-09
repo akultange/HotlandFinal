@@ -214,6 +214,7 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
 </style>
 
 <script>
+  import { box } from '../scripts/place';
   const sec = document.querySelector<HTMLElement>('[data-drs]');
   if (sec) {
     const doors = Array.from(sec.querySelectorAll<HTMLElement>('[data-door]'));
@@ -264,8 +265,8 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
       }
       if (!motion) { doors.forEach((_, i) => set(i, 0)); lead = -1; play(); return; }
       // a computer: the row, opening one after another as the page goes on
-      const r = sec.getBoundingClientRect();
-      const p = clamp(-r.top / Math.max(1, sec.offsetHeight - innerHeight));
+      const r = box(sec);
+      const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
       lead = -1;
       doors.forEach((_, i) => {
         const o = 0.7 * ease(clamp((p - 0.08 - i * lag) / 0.36));
@@ -275,7 +276,10 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
       play();
     };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(apply); } };
-    addEventListener('scroll', () => { if (!phone()) queue(); }, { passive: true });
+    // (a computer's row follows the page only while it is near: away from it a scroll asks nothing of it, 2026-12-09)
+    let close = false;
+    new IntersectionObserver(([e]) => { close = e.isIntersecting; if (close) queue(); }, { rootMargin: '100% 0px' }).observe(sec);
+    addEventListener('scroll', () => { if (!phone() && close) queue(); }, { passive: true });
     rail.addEventListener('scroll', () => { if (phone()) queue(); }, { passive: true });
     addEventListener('resize', queue);
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; setTimeout(queue, 220); } }, { threshold: 0.6 }).observe(rail);

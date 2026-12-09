@@ -235,6 +235,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   // The hero's films and scroll, wiping v3's fog, and the test switch between the takes.
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { pageY } from '../scripts/place';
   gsap.registerPlugin(ScrollTrigger);
 
   const root = document.documentElement;
@@ -454,6 +455,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       const a = mark.getBoundingClientRect();
       const box = logo.getBoundingClientRect();
       const top = el.getBoundingClientRect().top;
+      // (set() places the logo by the page's scroll; its rest place is measured here, whatever the scroll now)
       const b = bar.getBoundingClientRect();
       const h = hdr.getBoundingClientRect();
       logo.style.transform = kept;
@@ -462,41 +464,71 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       dock = { y0: a.top + a.height / 2 - top, cx0: a.left + a.width / 2, w0: a.width, yh: b.top - h.top + b.height / 2, cxh: b.left + b.width / 2, wh: b.width };
       logo.style.transformOrigin = `${(a.left + a.width / 2 - box.left).toFixed(1)}px ${(a.top + a.height / 2 - box.top).toFixed(1)}px`;
     };
+    // (each frame touches only what reads it, and only when its value changes: a variable on the page's root makes
+    // the browser restyle the whole page, some 90 ms a time on Luka's computer, 2026-12-09)
+    const film = el.querySelector<HTMLElement>('.hv5-film');
+    const toggle = el.querySelector<HTMLElement>(':scope > .vid-toggle');
+    const lily = el.querySelector<HTMLElement>('.hv5-lily');
+    const sign = logo?.querySelector<SVGGElement>('.logo-sign');
+    const hname = hdr?.querySelector<HTMLElement>('.hdr-name');
+    const was = new WeakMap<Element, Map<string, string>>();
+    const put = (node: Element | null | undefined, name: string, value: string) => {
+      if (!node) return;
+      let seen = was.get(node);
+      if (!seen) { seen = new Map(); was.set(node, seen); }
+      if (seen.get(name) === value) return;
+      seen.set(name, value);
+      const st = (node as HTMLElement).style;
+      if (value === '' && !name.startsWith('--')) st.removeProperty(name);
+      else st.setProperty(name, value);
+    };
+    const flip = (node: Element, cls: string, on: boolean) => { if (node.classList.contains(cls) !== on) node.classList.toggle(cls, on); };
+    // where the hero stands on the page (read when the screen changes, not on every frame)
+    let top0 = 0, height0 = 1;
+    const place = () => {
+      const r = el.getBoundingClientRect();
+      top0 = r.top + pageY();
+      height0 = Math.max(1, r.height);
+    };
     let raf = 0;
     const set = () => {
       raf = 0;
       if (shown() !== 'v5') return;
-      const r = el.getBoundingClientRect();
-      const away = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
-      if (motion) el.style.setProperty('--away', away.toFixed(4));
-      el.classList.toggle('is-away', away > 0.38);
+      const s = pageY() - top0;
+      const away = Math.min(1, Math.max(0, s / height0));
+      if (motion) {
+        const a = away.toFixed(3);
+        put(film, '--away', a);
+        put(toggle, '--away', a);
+        put(lily, '--away', a);
+      }
+      flip(el, 'is-away', away > 0.38);
       if (!dock || !logo) {
-        root.classList.toggle('cover-on', r.bottom > innerHeight * 0.45);
+        flip(root, 'cover-on', height0 - s > innerHeight * 0.45);
         return;
       }
       // e: how far up the logo has come, 0 at the top of the page, 1 when it is level with the header's; its size
       // goes first (eased), its climb is the page's own, so it never stands over the header's words at full size.
       // Then it holds there in the bar for a moment's scroll (HOLD px) while the header's own comes up under it.
       const S = Math.max(1, dock.y0 - dock.yh);
-      const s = -r.top;
       const e = Math.min(1, Math.max(0, s / S));
       const f = 1 - (1 - e) * (1 - e);
       // (once the page moves, the logo's entrance is over: it would hold its opacity against the hand-over)
       if (e > 0 && !logo.style.animation) logo.style.animation = 'none';
       const sc = 1 + (dock.wh / dock.w0 - 1) * f;
       const held = Math.min(HOLD, Math.max(0, s - S));
-      logo.style.transform = e > 0 ? `translate(${((dock.cxh - dock.cx0) * f).toFixed(2)}px, ${held.toFixed(1)}px) scale(${sc.toFixed(4)})` : '';
-      el.style.setProperty('--fly', f.toFixed(4));
+      put(logo, 'transform', e > 0 ? `translate(${((dock.cxh - dock.cx0) * f).toFixed(1)}px, ${held.toFixed(1)}px) scale(${sc.toFixed(4)})` : '');
+      put(sign, '--fly', f.toFixed(3));
       // the hand-over, while the two lie one on the other: the header's comes up over it (the bar is in front), and
       // only then does the hero's go (faded against each other, the two let the dark through at the middle)
       const hand = held / HOLD;
-      logo.style.opacity = hand >= 1 ? '0' : '';
-      root.style.setProperty('--hdr-logo', hand.toFixed(3));
-      root.classList.toggle('hl-off', hand <= 0);
-      root.classList.toggle('cover-on', hand < 1);
+      put(logo, 'opacity', hand >= 1 ? '0' : '');
+      put(hname, '--hdr-logo', hand.toFixed(2));
+      flip(root, 'hl-off', hand <= 0);
+      flip(root, 'cover-on', hand < 1);
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(set); };
-    const again = () => { measure(); ask(); };
+    const again = () => { place(); measure(); ask(); };
     if (motion) root.classList.add('docking');
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', again, { passive: true });
