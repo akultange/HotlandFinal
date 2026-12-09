@@ -29,6 +29,9 @@ const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 /** Arriving from the other language at the same place (Base.astro): what is on screen was there a moment ago, in the
  *  other language, so it is simply there now, with no entrance. */
 const arriving = root.classList.contains('lang-in');
+/** Arriving from another of the site's pages by a link (Base.astro): the page's title is simply there as the house
+ *  lights come up on it (global.css, .page-in); what lies below still rises as it comes. */
+const pageIn = root.classList.contains('page-in');
 
 /** Things that rise into view: the list in global.css (Motion), handed over by astro.config.mjs. */
 declare const __RISE__: string;
@@ -79,6 +82,8 @@ function reveals(): () => void {
   const targets = Array.from(document.querySelectorAll<HTMLElement>(`${RISE}, ${FRAMES}, .ft .mast`)).filter(
     (el) => !el.closest(OWN) && !(el.matches(FRAMES) && el.closest('.reel')),
   );
+  // (arriving from another page: the title is in already, for good)
+  if (pageIn) targets.forEach((el) => { if (el.closest('.ptitle')) el.classList.add('is-in', 'is-now'); });
   // Whatever arrives together enters one after another: top to bottom, then left to right.
   const order = (a: HTMLElement, b: HTMLElement) => {
     const ra = a.getBoundingClientRect();
@@ -89,6 +94,7 @@ function reveals(): () => void {
   // counts as visible, so they are watched through their container instead.
   const watched = new Map<Element, HTMLElement[]>();
   targets.forEach((el) => {
+    if (el.classList.contains('is-now')) return;
     const clipped = el.matches(`${FRAMES}, .ft .mast`);
     // (look past wrappers that are never seen themselves: display: contents has no box, and a preview's variant
     // wrapper may be hidden now and shown later, data/variants.ts)
@@ -222,6 +228,8 @@ function headline(h: HTMLElement) {
   // (arriving from the other language with this heading on screen: it is simply there, no rise; .split is what lets
   // a heading show, global.css)
   if (arriving && h.getBoundingClientRect().top < innerHeight) { h.classList.add('split'); return; }
+  // (arriving from another page: the page's title is there already, global.css .page-in)
+  if (pageIn && h.closest('.ptitle')) { h.classList.add('split'); return; }
   if (h.classList.contains('t-xxl')) {
     // Giant one-word headings: letter by letter, then back to plain text (keeps the font's kerning).
     const split = SplitText.create(h, { ...KEEP_NBSP, aria: ariaOf(h), type: 'words,chars', mask: 'words', wordsClass: 'xw', charsClass: 'xc' });
