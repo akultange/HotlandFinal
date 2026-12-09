@@ -7,8 +7,8 @@
 // white light falling through the haze. The words come in on the way and go before the light; at the end the light
 // takes the screen, two dark leaves close over it down to one red slit, and the slit goes out: the dark the private
 // rooms' doors stand in (PrivateDoors.astro).
-// Without a graphics card, or where less motion is asked for, the concept's own picture of it stands in: drawing
-// nearer as the page goes on, or still.
+// Without a graphics card, where less motion is asked for, and until the 3D has started, a still of this same
+// corridor stands in (an upright one and a wide one, data/rooms.ts): drawing nearer as the page goes on, or still.
 import { type Lang, tr } from '../data/i18n';
 import { photo } from '../data/images';
 import { media } from '../data/content';
@@ -17,10 +17,14 @@ import { corridor } from '../data/rooms';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const set = await photo(media(corridor.img), '100vw');
+const wide = await photo(media(corridor.wide), '100vw');
 ---
 <section class="corr" id="corridor" data-corr data-room aria-label={tr(corridor.title, lang)}>
   <div class="corr-pin">
-    <figure class="corr-flat"><img src={media(corridor.img)} {...set} alt={tr(corridor.alt, lang)} width="1320" height="1629" loading="lazy" decoding="async" /></figure>
+    <figure class="corr-flat"><picture>
+      <source media="(min-aspect-ratio: 1/1)" srcset={wide.srcset ?? media(corridor.wide)} sizes={wide.sizes} width="1920" height="1080" />
+      <img src={media(corridor.img)} {...set} alt={tr(corridor.alt, lang)} width="804" height="1520" loading="lazy" decoding="async" />
+    </picture></figure>
     <canvas class="corr-gl" aria-hidden="true"></canvas>
     <div class="corr-words">
       <div class="wrap">
@@ -42,7 +46,8 @@ const set = await photo(media(corridor.img), '100vw');
   @media (max-width: 599px), (max-height: 599px) { html.motion .corr { height: 260svh; margin-bottom: -16svh; } }
   .corr-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
   .corr-flat { position: absolute; inset: 0; margin: 0; transition: opacity 1.4s ease; }
-  .corr-flat img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transform-origin: 50% 46%; will-change: transform; }
+  .corr-flat picture { display: contents; }
+  .corr-flat img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transform-origin: 50% 44%; will-change: transform; }
   .corr-flat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--room-black), transparent 20%, transparent 58%, var(--room-black)), radial-gradient(75% 60% at 50% 50%, transparent 40%, rgb(14 13 13 / .72)); }
   .corr-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
   .corr.is-3d .corr-gl { opacity: 1; }
