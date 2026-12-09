@@ -464,20 +464,28 @@ function restOnTouch() {
   later();
 }
 
-/* ---------- Header: tucks away on the way down, comes back on the way up ---------- */
+/* ---------- Header: tucks away on the way down, comes back on the way up ----------
+   Over the home page's hero it stays: there's nothing there for it to cover, and the hero's logo flies up into it
+   on the way down (Hero.astro, the dock). It tucks away once the hero has gone under it. */
 function header() {
   const hdr = document.getElementById('hdr');
   if (!hdr) return;
   let last = scrollY;
   let queued = false;
   let menuOpen = false;
+  const hero = document.querySelector<HTMLElement>('.hero');
+  let from = 160;
+  const measure = () => { from = hero ? Math.max(160, hero.offsetTop + hero.offsetHeight - hdr.offsetHeight) : 160; };
+  measure();
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
   const show = () => root.classList.remove('hdr-hide');
   const update = () => {
     queued = false;
     const y = Math.max(0, pageY());
     if (Math.abs(y - last) < 8) return;
     const keyboard = hdr.querySelector(':focus-visible');
-    root.classList.toggle('hdr-hide', y > last && y > 160 && !menuOpen && !keyboard);
+    root.classList.toggle('hdr-hide', y > last && y > from && !menuOpen && !keyboard);
     last = y;
   };
   addEventListener('scroll', () => {
