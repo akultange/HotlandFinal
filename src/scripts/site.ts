@@ -77,7 +77,7 @@ if (!still && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       const v = (e.target as HTMLElement).querySelector<HTMLVideoElement>('video[data-autoplay]') || (e.target as HTMLVideoElement);
-      if (e.isIntersecting) { onScreen.add(v); go(v); }
+      if (e.isIntersecting) { onScreen.add(v); if (!v.getAttribute('src') && v.dataset.held) v.src = v.dataset.held; go(v); }
       else { onScreen.delete(v); v.pause(); }
     });
   }, { threshold: 0.3 });
@@ -264,6 +264,26 @@ if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').mat
   frames.forEach((frame) => io.observe(frame));
   // in Low Power Mode the iPhone starts films only from a touch: the next touch starts the one in view
   addEventListener('touchend', () => { if (refused && current) start(current); }, { passive: true });
+}
+
+// 5b. A touch screen (a phone) holds what it has to (2026-12-09, Luka's iPhone loading the home page again on a hard
+//     flick). A film that had played kept its file and its decoder for the rest of the page: the hero's, each lift's,
+//     every film in a frame. Half a second after the page comes to rest, a paused film more than two screens away is
+//     let go; whatever plays it gives it its file back when it is wanted (the hero and the lifts from data-src, a
+//     framed film from the address kept here). The photos' own films are tidied above.
+if (!matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let rest = 0;
+  const sweep = () => {
+    document.querySelectorAll<HTMLVideoElement>('video').forEach((v) => {
+      if (!v.paused || !v.getAttribute('src') || v.classList.contains('loop')) return;
+      const r = (v.closest('.fig, .hv, .drs-door') || v).getBoundingClientRect();
+      if (r.bottom > -2 * innerHeight && r.top < 3 * innerHeight) return;
+      if (!v.dataset.src && !v.dataset.srcPhone) v.dataset.held = v.getAttribute('src')!;
+      v.removeAttribute('src');
+      v.load();
+    });
+  };
+  addEventListener('scroll', () => { clearTimeout(rest); rest = window.setTimeout(sweep, 500); }, { passive: true });
 }
 
 // 6. Switching language keeps your place (2026-11-13, the client: "stay on the same section when switching language
