@@ -38,7 +38,10 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
 <script>
   import { takeTurns } from '../scripts/turns';
   import { hardwareGL } from '../scripts/gpu';
-  import { whenQuiet, whenCalm } from '../scripts/quiet';
+  import { whenQuiet, whenCalm, gap } from '../scripts/quiet';
+  import { ahead } from '../scripts/ahead';
+  import floorM from '../door3d/assets/floor-m.webp?url';
+  import floorR from '../door3d/assets/floor-r.webp?url';
   import { box as place, pageY } from '../scripts/place';
 
   type Ctl = {
@@ -123,12 +126,16 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
         .catch((e) => { console.warn('lantern 3d', e); box.classList.remove('is-3d'); });
     }
     // Set up at a quiet moment while it is still a screen and a half off (scripts/quiet.ts: one heavy start at a
-    // time, none behind the 18+ door or in the page's first moments; on a phone this room is that near from the
-    // home page's first screen, and was started under the door); and, should the page come within half a screen of
-    // it first, as soon as the page is not being flung, if it is still that near then.
+    // time, none in the page's first moments; on a phone this room is that near from the home page's first screen,
+    // so it is set up behind the 18+ door, while the visitor reads it); and, should the page come within a screen
+    // of it first (half a screen until 2026-12-09: a steady scroll was there before the room was), as soon as the
+    // page is not being flung, if it is still that near then.
+    // (and what it will send to the graphics card is in the browser's cache by then: scripts/ahead.ts. This room is
+    // the nearest to the top, so its frames are fetched behind the 18+ door, where it is set up)
+    if (gl && !lowData) ahead([...photos.map((p) => p.src), floorM, floorR]);
     let around = false, close = false;
-    new IntersectionObserver((es) => { for (const e of es) { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); } }, { rootMargin: '150% 0px' }).observe(sec);
-    new IntersectionObserver((es) => { for (const e of es) { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); } }, { rootMargin: '50% 0px' }).observe(sec);
+    new IntersectionObserver((es) => { for (const e of es) { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around, gap(sec)); } }, { rootMargin: '150% 0px' }).observe(sec);
+    new IntersectionObserver((es) => { for (const e of es) { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close, gap(sec)); } }, { rootMargin: '100% 0px' }).observe(sec);
     new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); } }, { rootMargin: '10% 0px' }).observe(sec);
     // (sharing the screen with another room, the one with less of it draws every third frame: scripts/turns.ts)
     let lead = true;
