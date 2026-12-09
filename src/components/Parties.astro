@@ -2,10 +2,23 @@
 // Parties: «Ваш праздник, ваш сценарий» (styles in styles/parties.css). The same section on the home page and on
 // the VIP page; only its anchor differs (`id`).
 // 2026-12-01, Luka: "complete redesign of this section, it feels off". One table, four scenes. The four occasions
-// are photographed as one stage: the same concrete table with the club's lily set in it, the same camera, the same
-// light from above, the same velvet and the same line of red light behind (public/media/party-scene-*.webp, made
-// for this section). Only what stands on the table changes: the cake and its sparkler, the whisky and the cigar, the
-// champagne in its rows, the club's keys. The section is a room (data-room: the wall goes down to the rooms' black
+// are drawn in the line of the site's drawings (2026-12-09, Luka, of the photographs that were here, with their line
+// of red light behind the booth: "instead of regenerating all four, line art like in other parts of the site, but
+// more complex and more realistic"), each in a room of its own, in the same hand and the same dark and light (the same
+// day, Luka: "i dont like that we have same atmosphere same background ... make others look kinda different but cool
+// and consistent"): the birthday at the round concrete table with the club's lily set in it, the curved velvet booth
+// behind it in its red light; the bachelor party at the bar, black marble, the back bar's bottles lit amber, pendants
+// low over it and the club's red under its fluted front; the corporate night at the end of a long banquet table,
+// high-backed velvet chairs down it, candles on its red runner, a chandelier over it and the host's chair at its head;
+// the whole club at the club's own table before the main stage, the pole in the one spot, the red curtain drawn open,
+// small tables with their candles in the half dark
+// (public/media/party-line-*.svg, from tools/lineart/party.py: one file for both pages and both languages, fetched as
+// the section comes near and built into the page, where it draws itself in as the site's other drawings do: 2026-12-09,
+// Luka, of the four shown as pictures, "it appears all together, while on other cards we have some cool features").
+// Each new setting is drawn in as the stage turns to it; a phone's card is drawn in as it comes into view. Without
+// scripts each is shown as a picture. On the table, each occasion's own: the cake and its sparkler, the whisky and
+// the cigar, the magnum and its nine coupes, the club's key hung on its steel lily. (The photographs are
+// still the bands under the occasions' own titles.) The section is a room (data-room: the wall goes down to the rooms' black
 // round it, 2026-12-01, Luka: "media cards doesnt fit"), and the stage hangs in its dark with no frame, its edges
 // going into the dark (the picture's black lifted to the room's: tools/grade/floor.sh). Beside the stage the
 // evening's script: four scenes, their names in the heading's capitals (no numerals: Gio's rule of the same day,
@@ -17,8 +30,8 @@
 // the table set for it, its name over the line of light, its words and the way to its page; the next scene waits at
 // the screen's edge, a meter under the row; then the way to book. (2026-12-01, Luka, of the four framed cells two to
 // a row that were there before: "same here", after "these buttons are disgusting, redesign".)
-import { photo } from '../data/images';
 import { parties, occasions, media } from '../data/content';
+import '../styles/lineart.css';
 import { type Lang, ui, tr } from '../data/i18n';
 import { headClass } from '../data/format';
 import '../styles/parties.css';
@@ -34,9 +47,6 @@ const p = (s: string) => `/${lang}/${s}/`;
 // Russian typesetting: a short word stays on the line of the word after it ("на сцену", "и своя"), and a hyphenated
 // word never breaks at its hyphen ("шоу-программа").
 const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без)\s/gi, '$1 ') : s).replace(/(\S)-(?=\S)/g, '$1‑');
-const shots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-width: 899px) 100vw, 58vw')));
-// (a phone's cards, a little narrower than the screen)
-const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(max-width: 899px) 86vw, 1px')));
 ---
 <!-- PARTIES: the heading row as every section's, then the evening's script beside one stage -->
 <section class="sec pty" id={id} data-pty data-room>
@@ -48,7 +58,9 @@ const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(m
     <div class="pty-show">
       <figure class="pty-stage" data-pty-stage>
         {occasions.map((o, i) => (
-          <img class:list={['pty-shot', { on: i === 0 }]} src={media(o.img)} {...shots[i]} alt={tr(o.alt, lang)} aria-hidden={i === 0 ? undefined : 'true'} loading="lazy" decoding="async" data-pty-shot />
+          <div class:list={['pty-shot', { on: i === 0 }]} role="img" aria-label={tr(o.artAlt, lang)} aria-hidden={i === 0 ? undefined : 'true'} data-pty-shot data-art={media(o.art)}>
+            <noscript><img src={media(o.art)} width="960" height="540" alt={tr(o.artAlt, lang)} loading="lazy" decoding="async" /></noscript>
+          </div>
         ))}
         <i class="pty-dark" aria-hidden="true"></i>
       </figure>
@@ -56,7 +68,7 @@ const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(m
       <div class="rail pty-rail" data-rail role="list" aria-label={ru ? 'Сценарии' : 'The scripts'}>
         {occasions.map((o, i) => (
           <article class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
-            <div class="rail-pic pty-card-pic"><img src={media(o.img)} {...cardShots[i]} alt={tr(o.alt, lang)} loading="lazy" decoding="async" /></div>
+            <div class="rail-pic pty-card-pic" role="img" aria-label={tr(o.artAlt, lang)} data-art={media(o.art)}><noscript><img src={media(o.art)} width="960" height="540" alt={tr(o.artAlt, lang)} loading="lazy" decoding="async" /></noscript></div>
             <div class="rail-cap">
               <h3 class="rail-name" id={`pty-${id}-c${i}`}>{tr(o.title, lang)}</h3>
               <p class="body">{keep(tr(o.text, lang))}</p>
@@ -96,13 +108,101 @@ const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(m
   // guest chooses, the scenes follow one another: the line runs out along the rule as a fuse and the next scene
   // comes when it reaches the end (in view only, never with less
   // motion asked for). Up and down move between the scenes; a swipe across the stage on a phone moves on or back.
+  // The drawings (public/media/party-line-*.svg, tools/lineart/party.py): each file is fetched once, as the section
+  // comes near, and built into the page in the shape of LineArt.astro's drawings, so that styles/lineart.css draws
+  // it in as it draws the others: the pen draws the contour, the details, the reflections, and the light comes up.
+  const NS = 'http://www.w3.org/2000/svg';
+  const files = new Map<string, Promise<string>>();
+  const fetchArt = (url: string) => {
+    if (!files.has(url)) files.set(url, fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))));
+    return files.get(url)!;
+  };
+  // (a copy of its own: the file's ids, all hlpf-…, made the copy's own, as LineArt gives each drawing a prefix.
+  // Built once: whoever asks while it is being built waits for the same one.)
+  const builds = new WeakMap<HTMLElement, Promise<SVGSVGElement | null>>();
+  const build = (host: HTMLElement, draw: boolean): Promise<SVGSVGElement | null> => {
+    if (!builds.has(host)) builds.set(host, make(host, draw));
+    return builds.get(host)!;
+  };
+  const make = async (host: HTMLElement, draw: boolean): Promise<SVGSVGElement | null> => {
+    try {
+      const id = 'la' + Math.random().toString(36).slice(2, 8);
+      const text = (await fetchArt(host.dataset.art!)).replaceAll('hlpf', id);
+      const file = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+      if (file.nodeName !== 'svg') throw new Error('not a drawing');
+      const svg = document.importNode(file, true) as unknown as SVGSVGElement;
+      svg.querySelector('style')?.remove();
+      svg.querySelectorAll('use.la-file').forEach((u) => u.remove());
+      const line = (k: string, w: number) => {
+        const src = svg.querySelector(`#${id}-${k}`);
+        if (!src) return null;
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('class', `la-s la-${w}`);
+        p.setAttribute('d', src.getAttribute('d')!);
+        p.setAttribute('pathLength', src.getAttribute('data-len')!);
+        return p;
+      };
+      const kase = document.createElementNS(NS, 'g');
+      kase.setAttribute('class', 'la-case');
+      [line('c', 1), line('d', 2)].forEach((p) => p && kase.append(p));
+      svg.querySelector('.la-light')!.before(kase);
+      [line('c', 1), line('d', 2), line('h', 3)].forEach((p) => p && svg.append(p));
+      ['c', 'd', 'h'].forEach((k) => svg.querySelector(`#${id}-${k}`)?.remove());
+      svg.removeAttribute('width');
+      svg.removeAttribute('height');
+      svg.setAttribute('class', 'la pty-la');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      if (draw) svg.setAttribute('data-draw', '');
+      host.append(svg);
+      return svg;
+    } catch {
+      // (the file did not come: shown as a picture, as without scripts)
+      if (!host.querySelector('img')) {
+        const img = new Image(960, 540);
+        img.src = host.dataset.art!;
+        img.alt = '';
+        host.append(img);
+      }
+      return null;
+    }
+  };
+
   document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) => {
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-scene]'));
     const tabs = scenes.map((s) => s.querySelector<HTMLButtonElement>('[data-pty-tab]')!);
-    const shots = Array.from(root.querySelectorAll<HTMLImageElement>('[data-pty-shot]'));
+    const shots = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-shot]'));
     const stage = root.querySelector<HTMLElement>('[data-pty-stage]')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const motion = document.documentElement.classList.contains('motion') && !still.matches;
+    const html = document.documentElement;
+    const gate = document.getElementById('gate');
+    const gated = () => !!gate && !html.classList.contains('age-ok') && !gate.classList.contains('out');
+
+    // the pen: from the start, in the drawing's own units (--la-u: one screen pixel in them; the drawing fills its
+    // frame and is cut at its sides, so the larger of the two scales), then a fixed hairline again (.la-done)
+    const pen = (svg: SVGSVGElement | null) => {
+      if (!svg) return;
+      if (!motion) { svg.classList.add('la-in', 'la-done'); return; }
+      clearTimeout(Number(svg.dataset.done || 0));
+      svg.classList.remove('la-in', 'la-done');
+      const box = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+      const px = box && box.width && r.width ? Math.max(r.width / box.width, r.height / box.height) : 0;
+      if (!px) { svg.classList.add('la-in', 'la-done'); return; }
+      svg.style.setProperty('--la-u', (1 / px).toFixed(4));
+      svg.classList.add('la-in');
+      svg.dataset.done = String(window.setTimeout(() => svg.classList.add('la-done'), 2300));
+    };
+    const drawn = new WeakSet<Element>();
+    const drawHost = async (host: HTMLElement) => {
+      const svg = await build(host, motion);
+      if (!svg || drawn.has(host)) return;
+      drawn.add(host);
+      if (gated()) addEventListener('hotland:gate', () => pen(svg), { once: true });
+      else pen(svg);
+    };
+    let stageSeen = false;
     let on = 0;
     let held = !motion;          // a guest has chosen (or there is no motion): the scenes stay where they are
     let seen = false;
@@ -128,10 +228,14 @@ const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(m
         swap = window.setTimeout(() => place(n), 260);
       } else place(n);
     };
-    const place = (n: number) => shots.forEach((img, i) => {
-      img.classList.toggle('on', i === n);
-      if (i === n) img.removeAttribute('aria-hidden'); else img.setAttribute('aria-hidden', 'true');
-    });
+    const place = (n: number) => {
+      shots.forEach((shot, i) => {
+        shot.classList.toggle('on', i === n);
+        if (i === n) shot.removeAttribute('aria-hidden'); else shot.setAttribute('aria-hidden', 'true');
+      });
+      // the new setting is drawn in as the lights come up on it
+      if (stageSeen) build(shots[n], motion).then((svg) => { drawn.add(shots[n]); pen(svg); });
+    };
 
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => show(i, 'guest'));
@@ -162,6 +266,33 @@ const cardShots = await Promise.all(occasions.map((o) => photo(media(o.img), '(m
     if (!held && 'IntersectionObserver' in window) {
       pause(true);
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; pause(!seen); }, { threshold: 0.45 }).observe(stage);
+    }
+
+    // the drawings: fetched as the section comes near (only those of the layout in use: the other is not displayed,
+    // so never comes near), drawn in as they come into view: the stage's setting when the stage does, each card's
+    // when the card does
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.pty-card-pic[data-art]'));
+    if ('IntersectionObserver' in window) {
+      const near = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        near.unobserve(e.target);
+        const hosts = e.target === stage ? shots : cards;
+        hosts.forEach((h) => build(h, motion));
+      }), { rootMargin: '120% 0px' });
+      near.observe(stage);
+      const rowEl = root.querySelector<HTMLElement>('[data-rail]');
+      if (rowEl) near.observe(rowEl);
+      const inView = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        inView.unobserve(e.target);
+        if (e.target === stage) { stageSeen = true; drawHost(shots[on]); } else drawHost(e.target as HTMLElement);
+      }), { threshold: 0.3, rootMargin: '0px 0px -6% 0px' });
+      inView.observe(stage);
+      cards.forEach((c) => inView.observe(c));
+    } else {
+      stageSeen = true;
+      shots.forEach((h) => build(h, false).then((svg) => pen(svg)));
+      cards.forEach((h) => build(h, false).then((svg) => pen(svg)));
     }
 
     // a phone's row of cards (styles/rail.css)
