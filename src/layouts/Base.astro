@@ -85,7 +85,8 @@ const sx = (() => {
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     {/* FOR NOW (2026-12-09): finding why an iPhone loads the home page again after a hard flick. Nothing here runs
         unless the address carries ?x=… or ?diag. ?x=wall,house,… leaves named parts of the page out for that visit
-        (wall, house, wc, foot, film, 3d, svg, fx, sda; all), so the part at fault can be found on the phone itself;
+        (wall, house, wc, foot, film, 3d, svg, fx, sda; all; and finer: lamp, blend, mask, filt), so the part at fault can
+        be found on the phone itself;
         and a small box says how the visit before this one ended: where the page was, and whether the browser said
         goodbye to it (a page the system kills is not told). Kept in this browser only, sent nowhere. To be taken
         out when the cause is known. */}
@@ -109,21 +110,22 @@ const sx = (() => {
           });
         }
         var st = document.createElement('style');
-        st.textContent = 'html.x-wall .wall{display:none!important}html.x-house .house-room{display:none!important}html.x-foot footer.ft{display:none!important}html.x-svg svg.la{display:none!important}html.x-sda .hdr::after{animation:none!important}html.x-wc *,html.x-wc *::before,html.x-wc *::after{will-change:auto!important}html.x-fx *,html.x-fx *::before,html.x-fx *::after{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}#hl-bb{position:fixed;left:6px;right:6px;top:64px;z-index:2147483647;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.82);color:#7dff9b;padding:6px 8px;border:1px solid #2c6;pointer-events:none;white-space:pre-wrap;word-break:break-word}';
+        st.textContent = 'html.x-wall .wall{display:none!important}html.x-lamp .wall-lamp,html.x-lamp .wall-lamp-hold,html.x-lamp .wall-cast{display:none!important}html.x-blend *,html.x-blend *::before,html.x-blend *::after{mix-blend-mode:normal!important}html.x-mask *,html.x-mask *::before,html.x-mask *::after{-webkit-mask-image:none!important;mask-image:none!important}html.x-filt *,html.x-filt *::before,html.x-filt *::after{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.x-house .house-room{display:none!important}html.x-foot footer.ft{display:none!important}html.x-svg svg.la{display:none!important}html.x-sda .hdr::after{animation:none!important}html.x-wc *,html.x-wc *::before,html.x-wc *::after{will-change:auto!important}html.x-fx *,html.x-fx *::before,html.x-fx *::after{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}#hl-bb{position:fixed;left:6px;right:6px;top:64px;z-index:2147483647;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.82);color:#7dff9b;padding:6px 8px;border:1px solid #2c6;pointer-events:none;white-space:pre-wrap;word-break:break-word}';
         document.head.appendChild(st);
         var K = 'hl-bb', before = null, t0 = Date.now(), nav = '';
         try { before = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
         try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
-        var rec = { x: on.join(',') || 'none', y: 0, top: 0, at: '', s: 0, v: 0, d: 0, lost: 0, bye: 0, n: before && before.n ? before.n + 1 : 1 };
-        var save = function () { try { localStorage.setItem(K, JSON.stringify(rec)); } catch (e) {} };
+        var rec = { x: on.join(',') || 'none', y: 0, top: 0, at: '', s: 0, v: 0, d: 0, lost: 0, bye: 0, t: 0, gap: 0, worst: 0, n: before && before.n ? before.n + 1 : 1 };
+        var born = Date.now() - Math.round(performance.now());
+        var save = function () { rec.t = Date.now(); try { localStorage.setItem(K, JSON.stringify(rec)); } catch (e) {} };
         var box = null;
         var told = function (b) {
           if (!b) return 'no visit before this one';
-          return (b.bye ? 'ended normally' : 'KILLED (no goodbye)') + ' at y=' + b.y + ' (' + b.at + '), ' + b.s + ' s after load, deepest y=' + b.top + ', films ' + b.v + ', 3D ' + b.d + ', 3D lost ' + b.lost + ', x=' + b.x;
+          return (b.bye ? 'ended normally' : 'KILLED (no goodbye)') + ' at y=' + b.y + ' (' + b.at + '), ' + b.s + ' s after load, deepest y=' + b.top + ', films ' + b.v + ', 3D ' + b.d + ', 3D lost ' + b.lost + ', last frame gap ' + (b.gap || 0) + ' ms, worst ' + (b.worst || 0) + ' ms, silent ' + (b.t ? Math.round((born - b.t) / 100) / 10 : '?') + ' s before this load, x=' + b.x;
         };
         var show = function () {
           if (!box) { if (!document.body) return; box = document.createElement('div'); box.id = 'hl-bb'; document.body.appendChild(box); }
-          box.textContent = 'TEST x=' + rec.x + '  visit ' + rec.n + (nav ? ' (' + nav + ')' : '') + '\nBEFORE: ' + told(before) + '\nNOW: y=' + rec.y + ' (' + rec.at + ') ' + rec.s + ' s, films ' + rec.v + ', 3D ' + rec.d + ', lost ' + rec.lost;
+          box.textContent = 'TEST x=' + rec.x + '  visit ' + rec.n + (nav ? ' (' + nav + ')' : '') + '\nBEFORE: ' + told(before) + '\nNOW: y=' + rec.y + ' (' + rec.at + ') ' + rec.s + ' s, films ' + rec.v + ', 3D ' + rec.d + ', lost ' + rec.lost + ', gap ' + rec.gap + '/' + rec.worst + ' ms, ' + innerWidth + 'x' + innerHeight + '@' + (window.devicePixelRatio || 1);
         };
         var tick = function () {
           rec.y = Math.round(window.scrollY); if (rec.y > rec.top) rec.top = rec.y;
@@ -131,9 +133,11 @@ const sx = (() => {
           rec.at = el ? String(el.id || String(el.className).split(' ').slice(0, 2).join('.') || el.tagName).slice(0, 18) : '?';
           rec.s = Math.round((Date.now() - t0) / 100) / 10;
           rec.v = document.querySelectorAll('video[src]').length; rec.d = document.querySelectorAll('.is-3d').length;
+          rec.gap = Math.round(wide); if (rec.gap > rec.worst) rec.worst = rec.gap; wide = 0;
           save(); show();
         };
-        var due = 0;
+        var due = 0, seen = performance.now(), wide = 0;
+        (function frame(n) { var g = n - seen; seen = n; if (g > wide) wide = g; requestAnimationFrame(frame); })(seen);
         addEventListener('scroll', function () { var n = Date.now(); if (n - due > 200) { due = n; tick(); } }, { passive: true });
         setInterval(tick, 1000);
         document.addEventListener('webglcontextlost', function () { rec.lost++; save(); }, true);
