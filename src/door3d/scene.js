@@ -21,6 +21,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { LOGO, FLOWER } from '../data/wordmark';
 import { frameFor } from './frames.js';
 import slabC from './assets/slab-c.webp?url';
@@ -51,6 +52,7 @@ const RED = new THREE.Color(1.0, 0.07, 0.11);
 // picture, was 0.07); a lamp low over the threshold (SILL) lights the step under the joint; and the picture's
 // vignette lies lighter on the ground than on the wall. The door itself is lit as it was.
 const WASH = 0.07, MIRROR = 0.2, LAND_K = 0.8, SILL = 4;
+const PLINTH_FLOOR = 0.4;                         // the plinths' line of red on the floor round their feet
 // The scene's own clock starts here when it comes alive: the posters are drawn at this moment of it, so its first
 // frame is theirs (the haze, the dust where they were).
 const POSTER_T = 12;
@@ -98,15 +100,21 @@ const tex = async (url, { srgb = false, repeat = false } = {}) => {
 
 // ---------- small helpers for geometry ----------
 /** A box given by its corners, its texture laid on by the metre (tile: the texture's size in metres). */
-function block(x0, x1, y0, y1, z0, z1, mat, tile = [4.932, 5.2]) {
-  const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
-  g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+/** A geometry's texture coordinates set from its positions, face by face, so a texture lies on it at the world's scale
+ *  (`tile` metres to one repeat) as on the walls. */
+function worldUV(g, tile = [4.932, 5.2]) {
   const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) {
     const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i));
     const [u, v] = ax > 0.5 ? [p.getZ(i), p.getY(i)] : ay > 0.5 ? [p.getX(i), p.getZ(i)] : [p.getX(i), p.getY(i)];
     uv.setXY(i, u / tile[0], v / tile[1]);
   }
+  return g;
+}
+function block(x0, x1, y0, y1, z0, z1, mat, tile = [4.932, 5.2]) {
+  const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+  g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  worldUV(g, tile);
   const m = new THREE.Mesh(g, mat);
   m.castShadow = m.receiveShadow = true;
   return m;
@@ -262,6 +270,29 @@ async function build() {
   // a loose red line; and the left flower, the same way round as the right, turned that leaf's bend to the joint so
   // the red broke off along it. Cut thinner with a finer bevel, the side all but goes and the red lies on the leaf's
   // own edge; turned about, the left flower meets the light as the right one does, and the red runs unbroken.)
+  // (the plinth: a block of the wall's black concrete, its edges eased, floating a finger's breadth over the floor on a
+  // shadow gap, a base set in under it, and in the gap a line of the joint's red, as the door's own light runs in its
+  // joint: the line lies on the floor round the plinth's foot (the floor's uPl) and lights the plinth's first hand's
+  // breadth, evenly along each face. Until 2026-12-09 a plain box of the wall's concrete, which, once the ground before
+  // the door was lit, read as a black hole: "now this looks cheap, it's just black ... make it concrete or something
+  // that will fit and will look premium")
+  const SHADOW_GAP = 0.05;
+  // (the plinth's foot lit by the line under it, evenly along each face, fading up its first hand's breadth)
+  const plinthMat = wallMat.clone();
+  plinthMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uPower = LIGHT.power;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uPower;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vec3(1.0, 0.07, 0.1) * exp(-max(vWp.y - ${(GROUND + SHADOW_GAP).toFixed(3)}, 0.0) / 0.18) * uPower * 0.2 * (0.6 + 0.8 * diffuseColor.g / max(${(DARK).toFixed(4)}, 0.001));`);
+  };
+  const plinthGeo = worldUV(new RoundedBoxGeometry(1.2, PLINTH - SHADOW_GAP, 0.8, 4, 0.025));
+  const plinthBase = new THREE.BoxGeometry(1.06, SHADOW_GAP, 0.66);
+  const gapMat = new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 0.9 });
+  // the line of light in the gap, the joint's red: the plinth floats on it, as the door's light runs in its joint
+  const lineMat = new THREE.MeshBasicMaterial({ color: RED.clone().multiplyScalar(2.2) });
+  const lineGeo = new THREE.BoxGeometry(1.1, 0.008, 0.7);
   const lilyGeo = upright(new THREE.ExtrudeGeometry(shapes([FLOWER.d]), { depth: 2, bevelEnabled: true, bevelThickness: 0.7, bevelSize: 0.45, bevelOffset: -0.45, bevelSegments: 3, curveSegments: 18 }), fk);
   const flowers = [-1, 1].map((s) => {
     const g = new THREE.Group();
@@ -269,8 +300,14 @@ async function build() {
     lily.position.set(-24 * fk, GROUND + PLINTH + FLOWER_H, -1 * fk);
     if (s < 0) { lily.scale.x = -1; lily.position.x = 24 * fk; }
     lily.castShadow = lily.receiveShadow = true;
-    const plinth = block(-0.6, 0.6, GROUND, GROUND + PLINTH, -0.4, 0.4, wallMat);
-    g.add(lily, plinth);
+    const plinth = new THREE.Mesh(plinthGeo, plinthMat);
+    plinth.position.set(0, GROUND + SHADOW_GAP + (PLINTH - SHADOW_GAP) / 2, 0);
+    plinth.castShadow = plinth.receiveShadow = true;
+    const base = new THREE.Mesh(plinthBase, gapMat);
+    base.position.set(0, GROUND + SHADOW_GAP / 2, 0);
+    const line = new THREE.Mesh(lineGeo, lineMat);
+    line.position.set(0, GROUND + 0.004, 0);
+    g.add(lily, plinth, base, line);
     g.rotation.y = -s * 0.42;
     g.userData.side = s;
     scene.add(g);
@@ -487,12 +524,12 @@ async function build() {
     textureWidth: REFL, textureHeight: REFL, clipBias: 0.003,
     shader: {
       name: 'WetStone',
-      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uMask: { value: null }, uRipple: { value: null }, uTime: { value: 0 }, uPower: { value: 0 }, uOpen: { value: 0 }, uKey: { value: 0 }, uWash: { value: WASH }, uMirror: { value: MIRROR }, uFog: { value: new THREE.Vector4(FOGC.r, FOGC.g, FOGC.b, 0.019) } },
+      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uMask: { value: null }, uRipple: { value: null }, uTime: { value: 0 }, uPower: { value: 0 }, uOpen: { value: 0 }, uKey: { value: 0 }, uWash: { value: WASH }, uMirror: { value: MIRROR }, uPlinth: { value: 0 }, uPl: { value: new THREE.Vector4() }, uPlA: { value: 0 }, uFog: { value: new THREE.Vector4(FOGC.r, FOGC.g, FOGC.b, 0.019) } },
       vertexShader: /* glsl */`
         uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
         void main() { vUv = textureMatrix * vec4(position, 1.0); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: /* glsl */`
-        uniform sampler2D tDiffuse, uMask, uRipple; uniform float uTime, uPower, uOpen, uKey, uWash, uMirror; uniform vec4 uFog; varying vec4 vUv; varying vec3 vW;
+        uniform sampler2D tDiffuse, uMask, uRipple; uniform float uTime, uPower, uOpen, uKey, uWash, uMirror, uPlinth, uPlA; uniform vec4 uPl; uniform vec4 uFog; varying vec4 vUv; varying vec3 vW;
         void main() {
           vec3 m = texture2D(uMask, vW.xz / 8.0).rgb;                       // r: how wet, g: joints, b: grain
           vec2 rip = (texture2D(uRipple, vW.xz / 2.3 + vec2(uTime * 0.004, uTime * 0.002)).rg - 0.5) * 2.0;
@@ -510,7 +547,15 @@ async function build() {
           // the door's glow as a lamp some metres wide (the slabs' red either side of the joint) washing the stone before
           // it, wide and low, so the floor reads out to the frame's edges
           float wash = exp(-abs(vW.x) / (3.4 + z * 0.5)) * exp(-z * 0.05) * uPower * (0.55 + 0.9 * m.b) * (1.0 - 0.3 * wet);
-          vec3 col = vec3(0.008, 0.009, 0.012) * (0.55 + 0.9 * m.b) * (0.5 + uKey) + vec3(1.0, 0.06, 0.1) * redOn * (0.04 + 0.07 * uOpen) + vec3(1.0, 0.07, 0.1) * wash * uWash + refl * mirror;
+          // the line of red under each plinth, lying on the stone round its foot (uPl: the two plinths' x, z; uPlA: their turn)
+          float halo = 0.0;
+          for (int i = 0; i < 2; i++) {
+            vec2 c = i == 0 ? uPl.xy : uPl.zw; float a = i == 0 ? uPlA : -uPlA;
+            vec2 q = vW.xz - c; q = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
+            float d = length(max(abs(q) - vec2(0.55, 0.35), 0.0));
+            halo += exp(-d / 0.16) + 0.35 * exp(-d / 0.6);
+          }
+          vec3 col = vec3(0.008, 0.009, 0.012) * (0.55 + 0.9 * m.b) * (0.5 + uKey) + vec3(1.0, 0.06, 0.1) * redOn * (0.04 + 0.07 * uOpen) + vec3(1.0, 0.07, 0.1) * wash * uWash + vec3(1.0, 0.07, 0.1) * halo * uPlinth * (0.6 + 0.6 * m.b) + refl * mirror;
           col *= 1.0 - 0.35 * m.g;
           float f = 1.0 - exp(-uFog.w * uFog.w * dist * dist);
           gl_FragColor = vec4(mix(col, uFog.rgb, f), 1.0);
@@ -651,6 +696,8 @@ function layout() {
   const h = stand(v.hero.yb, v.hero.yt, v.fov), half = Math.tan(THREE.MathUtils.degToRad(v.fov) / 2) * camera.aspect;
   const fz = 2.9, fxm = Math.min(4.9, (h.d - fz) * half - 1.15);
   for (const f of flowers) f.position.set(f.userData.side * fxm, 0, fz);
+  const fl = parts.floor.material.uniforms;
+  fl.uPl.value.set(-fxm, fz, fxm, fz); fl.uPlA.value = 0.42;
 }
 
 /** The opening, second by second from "yes". */
@@ -697,6 +744,7 @@ function update(t) {
   hemi.intensity = 0.3 * (0.25 + 0.75 * keyOn) * dim;
   steel.envMapIntensity = (1.5 * keyOn + 0.15 * power) * dim;
   stone.envMapIntensity = (1.25 * keyOn + 0.12 * power) * dim;
+  parts.floor.material.uniforms.uPlinth.value = PLINTH_FLOOR * power;
   hazeMat.uniforms.uKey.value = keyOn;
   dust.material.uniforms.uKey.value = keyOn; grit.material.uniforms.uKey.value = keyOn;
   grit.material.uniforms.uFall.value = opening ? Math.max(o - 0.05, 0) * 1.6 : -1;
