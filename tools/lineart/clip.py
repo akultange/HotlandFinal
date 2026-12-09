@@ -7,8 +7,13 @@ sheet's frame hides it, so nothing showed; but a browser lays out the whole line
 a layer for it 17,000 px wide (2026-12-09, looking into Safari reloading the home page on a hard flick).
 
 This cuts every line of an SVG at its frame (the viewBox and a margin, so a round line end never shows at the
-cut). What lies inside is left exactly as it was written, and so are filled shapes (their gradients are laid across
-their own boxes, which a cut would change); a line is rewritten only if some of it lies outside.
+cut). What lies inside is left exactly as it was written; a line is rewritten only if some of it lies outside.
+
+Filled shapes with straight sides are cut too (the bachelor room's mirror, shelves and bottles ran on to the same
+far left: with them the drawing was 15,159 units wide and 3,476 tall on a sheet of 960 by 540, and on an iPhone the
+page was killed as the parties came on screen, 2026-12-09). A shape's light is a gradient laid across the shape's
+own box, and a cut changes the box: so a cut shape gets a gradient of its own, the same one pinned to the box the
+shape had before the cut, and it looks as it did. A shape wholly outside the frame is left out.
 
     python3 tools/lineart/clip.py public/media/party-line-*.svg      (rewrites the files in place)
 
@@ -18,6 +23,7 @@ import re
 import sys
 
 PAD = 48.0
+EPS = 0.06
 TOKEN = re.compile(r'([MLlHhVvZz])|(-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)')
 OTHER = re.compile(r'[ACQSTacqstm]')
 
@@ -155,7 +161,7 @@ def clip_d(d, box):
     if OTHER.search(d) or not d.lstrip().startswith('M'):
         return d
     x0, y0, x1, y1 = box
-    inside = lambda pts: all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in pts)
+    inside = lambda pts: all(x0 - EPS <= x <= x1 + EPS and y0 - EPS <= y <= y1 + EPS for x, y in pts)
     parts, changed = [], False
     for piece in re.findall(r'M[^M]*', d):
         subs = subpaths(piece)
@@ -199,6 +205,91 @@ def clip_d(d, box):
     return ''.join(parts) or f'M{fmt(x0)} {fmt(y0)}'
 
 
+GRADIENT = re.compile(r'<(linearGradient|radialGradient)\b([^>]*)>')
+ATTR = re.compile(r'([\w:-]+)="([^"]*)"')
+
+
+def num(v):
+    s = f'{v:.4f}'.rstrip('0').rstrip('.')
+    return '0' if s in ('', '-0') else s
+
+
+def part(v, default):
+    """A gradient's coordinate as a part of the box: .5 or 50%."""
+    if v is None:
+        return default
+    v = v.strip()
+    return float(v[:-1]) / 100 if v.endswith('%') else float(v)
+
+
+def shapes(text, box):
+    """Filled shapes with straight sides, cut to the box; each cut shape's gradient pinned to the box it had."""
+    grads = {}
+    for g in GRADIENT.finditer(text):
+        a = dict(ATTR.findall(g.group(2)))
+        if 'id' in a:
+            grads[a['id']] = (g.group(1), a)
+
+    def resolved(gid):
+        """A gradient's own attributes, with those it takes from the one it refers to."""
+        kind, a = grads[gid]
+        seen, out = {gid}, dict(a)
+        ref = a.get('href') or a.get('xlink:href')
+        while ref and ref[1:] in grads and ref[1:] not in seen:
+            seen.add(ref[1:])
+            for k, v in grads[ref[1:]][1].items():
+                out.setdefault(k, v)
+            ref = grads[ref[1:]][1].get('href') or grads[ref[1:]][1].get('xlink:href')
+        return kind, out
+
+    x0, y0, x1, y1 = box
+    made, count = [], [0]
+
+    def own(gid, bx, by, bw, bh):
+        kind, a = resolved(gid)
+        if a.get('gradientUnits', 'objectBoundingBox') != 'objectBoundingBox':
+            return None
+        count[0] += 1
+        new = f'{gid}-k{count[0]}'
+        at = (('x1', 0), ('y1', 0), ('x2', 1), ('y2', 0)) if kind == 'linearGradient' else (('cx', .5), ('cy', .5), ('r', .5))
+        coords = ''.join(f' {k}="{num(part(a.get(k), d))}"' for k, d in at)
+        if kind == 'radialGradient':
+            coords += ''.join(f' {k}="{num(part(a[k], 0))}"' for k in ('fx', 'fy', 'fr') if k in a)
+        turn = f'matrix({num(bw)} 0 0 {num(bh)} {num(bx)} {num(by)})' + (' ' + a['gradientTransform'] if a.get('gradientTransform') else '')
+        made.append(f'<{kind} id="{new}" href="#{gid}" gradientUnits="userSpaceOnUse"{coords} gradientTransform="{turn}"/>')
+        return new
+
+    def one(m):
+        tag = m.group(0)
+        d = re.search(r'\sd="([^"]+)"', tag)
+        if not d or OTHER.search(d.group(1)) or re.search(r'\s(?:mask|clip-path)=', tag):
+            return tag
+        subs = subpaths(d.group(1))
+        if not subs or not all(closed for _, closed in subs):
+            return tag
+        pts = [p for sub, _ in subs for p in sub]
+        # (a hair's allowance: a point written at the frame's edge reads back a rounding error outside it)
+        if all(x0 - EPS <= x <= x1 + EPS and y0 - EPS <= y <= y1 + EPS for x, y in pts):
+            return tag
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        bx, by, bw, bh = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+        cut = [c for c in (poly(sub, box) for sub, _ in subs) if len(c) >= 3]
+        if not cut:
+            return ''
+        tag = tag[:d.start(1)] + ''.join(write(c, True) for c in cut) + tag[d.end(1):]
+        fill = re.search(r'fill[=:]\s*"?url\(#([^)]+)\)', tag)
+        if fill and fill.group(1) in grads and bw > 0 and bh > 0:
+            new = own(fill.group(1), bx, by, bw, bh)
+            if new:
+                tag = tag[:fill.start(1)] + new + tag[fill.end(1):]
+        return tag
+
+    text = re.sub(r'<path\b[^>]*?/>', one, text)
+    if made:
+        text = text.replace('</defs>', ''.join(made) + '</defs>', 1)
+    return text
+
+
 def clip_svg(text, pad=PAD):
     """An SVG's text with every path cut to its viewBox and a margin."""
     m = re.search(r'viewBox="\s*(-?[\d.]+)[ ,]+(-?[\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)\s*"', text)
@@ -206,6 +297,7 @@ def clip_svg(text, pad=PAD):
         return text
     vx, vy, vw, vh = (float(g) for g in m.groups())
     box = (vx - pad, vy - pad, vx + vw + pad, vy + vh + pad)
+    text = shapes(text, box)
     return re.sub(r'(<path\b[^>]*?\sd=")([^"]+)(")', lambda p: p.group(1) + clip_d(p.group(2), box) + p.group(3), text)
 
 
