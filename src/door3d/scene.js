@@ -43,6 +43,14 @@ const U = CAP / 47.4;                            // one unit of the club's logo 
 const INSIDE = -2.4;                             // how far behind the door's face the doorway's light (and the page) stands
 const THROUGH = -0.6;                            // where going in ends: inside the doorway, the page filling the view
 const RED = new THREE.Color(1.0, 0.07, 0.11);
+// The ground before the door (2026-12-09, Luka, of the floor under the question: "below it it's too dark, maybe
+// brighten it with the red line's reflections", and on a computer "the middle is bright but left and right too dark";
+// "don't make it so bright the text and buttons get hard to read"). The joint's red now lies on the ground as a lamp
+// some metres wide would lay it: WASH, on the wet floor (its stone, its grain, less on its puddles) and on the landing
+// (LAND_K of it); the floor mirrors more of the lit door where it is seen from above (MIRROR, at the foot of the
+// picture, was 0.07); a lamp low over the threshold (SILL) lights the step under the joint; and the picture's
+// vignette lies lighter on the ground than on the wall. The door itself is lit as it was.
+const WASH = 0.07, MIRROR = 0.2, LAND_K = 0.8, SILL = 4;
 // The scene's own clock starts here when it comes alive: the posters are drawn at this moment of it, so its first
 // frame is theirs (the haze, the dust where they were).
 const POSTER_T = 12;
@@ -172,6 +180,17 @@ async function build() {
   const slabMatR = concrete(turned(sc), turned(sn), turned(so), -3.4);       // the same cast, turned end for end
   const wallMat = concrete(wc, wn, wo, 3.0);
   wallMat.color.set(0xd2d4d8).multiplyScalar(DARK);
+  // the landing before the door: the wall's concrete, with the joint's red lying on it as it lies on the wet floor
+  // beyond (WASH, the floor's own), so the step is not a black band between the lit door and the lit floor
+  const landMat = wallMat.clone();
+  landMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uPower = LIGHT.power;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uPower;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { float z = max(vWp.z - 0.5, 0.0); totalEmissiveRadiance += vec3(1.0, 0.07, 0.1) * exp(-abs(vWp.x) / (3.4 + z * 0.5)) * exp(-z * 0.05) * uPower * ${(WASH * LAND_K).toFixed(4)}; }`);
+  };
   const steel = new THREE.MeshStandardMaterial({ color: 0xd6d9df, metalness: 1, roughness: 0.34, envMap: env, envMapIntensity: 0 });
   const stone = new THREE.MeshStandardMaterial({ color: 0xb4b7c0, metalness: 1, roughness: 0.4, envMap: env, envMapIntensity: 0 });
 
@@ -231,7 +250,7 @@ async function build() {
   scene.add(block(-80, -X, GROUND - 0.4, 50, -1.3, RECESS, wallMat));
   scene.add(block(X, 80, GROUND - 0.4, 50, -1.3, RECESS, wallMat));
   scene.add(block(-X, X, SLAB_H, 50, -1.3, RECESS, wallMat));
-  scene.add(block(-5.2, 5.2, GROUND - 0.3, 0, INSIDE - 0.1, LAND_Z, wallMat));
+  scene.add(block(-5.2, 5.2, GROUND - 0.3, 0, INSIDE - 0.1, LAND_Z, landMat));
 
   // ---- the club's flower, twice: dark steel, taller than two men, on a plinth either side of the door and turned
   // a little towards it, so the joint's light lies on its face
@@ -468,12 +487,12 @@ async function build() {
     textureWidth: REFL, textureHeight: REFL, clipBias: 0.003,
     shader: {
       name: 'WetStone',
-      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uMask: { value: null }, uRipple: { value: null }, uTime: { value: 0 }, uPower: { value: 0 }, uOpen: { value: 0 }, uKey: { value: 0 }, uFog: { value: new THREE.Vector4(FOGC.r, FOGC.g, FOGC.b, 0.019) } },
+      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uMask: { value: null }, uRipple: { value: null }, uTime: { value: 0 }, uPower: { value: 0 }, uOpen: { value: 0 }, uKey: { value: 0 }, uWash: { value: WASH }, uMirror: { value: MIRROR }, uFog: { value: new THREE.Vector4(FOGC.r, FOGC.g, FOGC.b, 0.019) } },
       vertexShader: /* glsl */`
         uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
         void main() { vUv = textureMatrix * vec4(position, 1.0); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: /* glsl */`
-        uniform sampler2D tDiffuse, uMask, uRipple; uniform float uTime, uPower, uOpen, uKey; uniform vec4 uFog; varying vec4 vUv; varying vec3 vW;
+        uniform sampler2D tDiffuse, uMask, uRipple; uniform float uTime, uPower, uOpen, uKey, uWash, uMirror; uniform vec4 uFog; varying vec4 vUv; varying vec3 vW;
         void main() {
           vec3 m = texture2D(uMask, vW.xz / 8.0).rgb;                       // r: how wet, g: joints, b: grain
           vec2 rip = (texture2D(uRipple, vW.xz / 2.3 + vec2(uTime * 0.004, uTime * 0.002)).rg - 0.5) * 2.0;
@@ -484,11 +503,14 @@ async function build() {
           vec4 uv2 = vUv; uv2.xy += rip.yx * mix(0.08, 0.018, wet) * uv2.w;
           vec3 refl = mix(seen.rgb, texture2DProj(tDiffuse, uv2).rgb, 0.4) + (1.0 - clamp(seen.a, 0.0, 1.0)) * vec3(0.05, 0.012, 0.016);
           float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.4);
-          float mirror = mix(0.07, 0.92, fres) * mix(0.32, 1.0, wet) * (1.0 - 0.7 * m.g);
+          float mirror = mix(uMirror, 0.92, fres) * mix(0.32, 1.0, wet) * (1.0 - 0.7 * m.g);
           // the stone's own surface: nearly black, the joint's red lying on it and fading with distance from the door
           float z = max(vW.z - 0.5, 0.0);
           float redOn = exp(-abs(vW.x) / (1.1 + z * 0.4 + uOpen * 5.0)) * exp(-z * 0.1) * uPower * (0.5 + 0.5 * m.b) * (1.0 - 0.45 * wet);
-          vec3 col = vec3(0.008, 0.009, 0.012) * (0.55 + 0.9 * m.b) * (0.5 + uKey) + vec3(1.0, 0.06, 0.1) * redOn * (0.04 + 0.07 * uOpen) + refl * mirror;
+          // the door's glow as a lamp some metres wide (the slabs' red either side of the joint) washing the stone before
+          // it, wide and low, so the floor reads out to the frame's edges
+          float wash = exp(-abs(vW.x) / (3.4 + z * 0.5)) * exp(-z * 0.05) * uPower * (0.55 + 0.9 * m.b) * (1.0 - 0.3 * wet);
+          vec3 col = vec3(0.008, 0.009, 0.012) * (0.55 + 0.9 * m.b) * (0.5 + uKey) + vec3(1.0, 0.06, 0.1) * redOn * (0.04 + 0.07 * uOpen) + vec3(1.0, 0.07, 0.1) * wash * uWash + refl * mirror;
           col *= 1.0 - 0.35 * m.g;
           float f = 1.0 - exp(-uFog.w * uFog.w * dist * dist);
           gl_FragColor = vec4(mix(col, uFog.rgb, f), 1.0);
@@ -512,11 +534,15 @@ async function build() {
   key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03; key.shadow.camera.near = 6; key.shadow.camera.far = 50; key.shadow.radius = 4;
   scene.add(key, key.target);
   const reds = [0.4, 1.0, 0.4].map((k) => { const l = new THREE.PointLight(RED, 0, 4.5, 2.0); l.userData.k = k; scene.add(l); return l; });   // (for the steel: the letters' edges)
+  // the joint's light on the threshold under it (SILL)
+  const sill = new THREE.PointLight(RED, 0, 9, 1.5);
+  sill.position.set(0, 0.9, 1.1);
+  scene.add(sill);
   const spill = new THREE.PointLight(new THREE.Color(1, 0.16, 0.14), 0, 30, 1.5);    // the flood, once the door opens
   spill.position.set(0, 1.4, 4.2);
   scene.add(spill);
 
-  return { door, names, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, spill, steel, stone, flowers };
+  return { door, names, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, sill, spill, steel, stone, flowers };
 }
 
 // ---------- post: bloom, then the film's own look (edges falling off, grain, a breath of colour fringing) ----------
@@ -561,7 +587,8 @@ function post(w, h) {
           col = vec3(texture2D(tDiffuse, vUv + off).r, here.g, texture2D(tDiffuse, vUv - off).b);
         }
         col = col * col * (3.0 - 2.0 * col) * 0.55 + col * 0.45;                  // a little more contrast in the middle
-        vec2 v = c * vec2(min(uAspect, 1.0) * 0.5 + 0.5, 1.0);
+        // (lighter on the ground, the foot of the picture, than on the wall)
+        vec2 v = c * vec2(min(uAspect, 1.0) * 0.5 + 0.5, mix(1.0, 0.55, smoothstep(-0.1, -0.42, c.y)));
         float vig = mix(1.0, smoothstep(0.95, 0.25, length(v) * 1.15), 0.7 * uVig);
         col *= vig;
         a = 1.0 - (1.0 - a) * vig;                       // (the page seen through the doorway darkens with the picture)
@@ -653,7 +680,7 @@ function update(t) {
   LIGHT.gap.value = gap;
   const power = LIGHT.power.value = (1 + 0.03 * breath(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear);
 
-  const { door, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, spill, steel, stone } = parts;
+  const { door, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, sill, spill, steel, stone } = parts;
   door.L.position.x = -gap / 2; door.R.position.x = gap / 2;
   slit.scale.x = gap;
   slit.material.uniforms.uFade.value = 1 - smooth(0.0, 0.05, open);
@@ -677,6 +704,7 @@ function update(t) {
   const hug = 1 - 0.6 * smooth(0.0, 0.32, open);                   // open, less of the light lies on the door's own face
   LIGHT.glow.value = power * hug;
   for (const l of reds) l.intensity = 1.1 * l.userData.k * power * hug;
+  sill.intensity = SILL * power * hug;
   spill.intensity = 42 * open * (1 - 0.6 * clear);
   const fu = floor.material.uniforms;
   fu.uTime.value = t; fu.uPower.value = power; fu.uOpen.value = open; fu.uKey.value = keyOn;
