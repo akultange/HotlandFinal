@@ -38,7 +38,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
 <script>
   import { takeTurns } from '../scripts/turns';
   import { hardwareGL } from '../scripts/gpu';
-  import { whenQuiet, whenCalm } from '../scripts/quiet';
+  import { whenQuiet, whenCalm, room, alone, gone, watch } from '../scripts/quiet';
   import { box as place, pageY } from '../scripts/place';
 
   type Ctl = {
@@ -104,6 +104,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     function load() {
       if (loading || !gl || lowData) return;
       loading = true;
+      if (mine) alone(mine);
       const small = Math.min(innerWidth, innerHeight) < 600;
       // (the film's edge print is set in the site's own face: wait for it)
       return (document.fonts?.ready ?? Promise.resolve())
@@ -119,7 +120,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
           ctl.pace?.(lead ? 1 : 3);
           ctl.run(visible);
           size = [canvas.clientWidth, canvas.clientHeight];
-          if (far) drop();
+          if (far) drop(); else if (mine) gone(mine);
         })
         .catch((e) => { console.warn('lantern 3d', e); box.classList.remove('is-3d'); });
     }
@@ -128,11 +129,15 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     // home page's first screen, and was started under the door); and, should the page come within half a screen of
     // it first, as soon as the page is not being flung, if it is still that near then.
     let around = false, close = false;
-    new IntersectionObserver((es) => { for (const e of es) { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); } }, { rootMargin: '150% 0px' }).observe(sec);
-    new IntersectionObserver((es) => { for (const e of es) { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); } }, { rootMargin: '50% 0px' }).observe(sec);
-    // A touch screen (a phone) holds what it has to: two screens behind or ahead, the scene is let go, the graphics
-    // memory with it, and the film strip stands in its place again; it is made again when the page comes back
-    // (Corridor.astro has the day's note).
+    // (a touch screen runs one 3D room at a time, scripts/quiet.ts: there the lantern is not made ready ahead; it
+    // starts once it takes a fifth of the screen, and is let go a screen away, or off the screen while another room
+    // runs, or when another starts and it is not on the screen. The film strip stands in its place meanwhile.)
+    let shown = false, onScreen = false;
+    const mine = hand ? room({ seen: () => onScreen, on: () => Boolean(ctl) || loading, drop }) : null;
+    if (!hand) new IntersectionObserver((es) => { for (const e of es) { around = e.isIntersecting; if (around && !ctl && !loading) whenQuiet(load, () => around); } }, { rootMargin: '150% 0px' }).observe(sec);
+    if (!hand) new IntersectionObserver((es) => { for (const e of es) { close = e.isIntersecting; if (close && !ctl && !loading) whenCalm(load, () => close); } }, { rootMargin: '50% 0px' }).observe(sec);
+    // (let go: the scene's graphics memory goes back and the film strip stands in its place again, on a new canvas,
+    // since one that has lost its context can't be given another)
     function drop() {
       if (!ctl) return;
       const c = ctl as Ctl & { dispose?: () => void };
@@ -142,8 +147,16 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
       box.classList.remove('is-3d'); sec.classList.remove('is-lit'); stage.classList.remove('on-pic');
       canvas.replaceWith(fresh); canvas = fresh;
     }
-    if (hand) new IntersectionObserver((es) => { for (const e of es) { far = !e.isIntersecting; if (far) drop(); } }, { rootMargin: '200% 0px' }).observe(sec);
-    new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); } }, { rootMargin: '10% 0px' }).observe(sec);
+    if (hand) new IntersectionObserver((es) => { for (const e of es) { far = !e.isIntersecting; if (far) drop(); } }, { rootMargin: '100% 0px' }).observe(sec);
+    // (the lantern's box, not its stage: the stage is not laid out until the 3D is on)
+    if (mine) watch(box, (part, any) => {
+      shown = part >= 0.2; onScreen = any;
+      if (shown && !ctl && !loading) whenCalm(load, () => shown);
+      if (!any) gone(mine);
+    });
+    new IntersectionObserver((es) => {
+      for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); }
+    }, { rootMargin: '10% 0px' }).observe(sec);
     // (sharing the screen with another room, the one with less of it draws every third frame: scripts/turns.ts)
     let lead = true;
     takeTurns(sec, (l) => { lead = l; ctl?.pace?.(l ? 1 : 3); });

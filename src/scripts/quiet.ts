@@ -136,3 +136,23 @@ export function whenCalm(task: Task, want?: () => boolean) {
   queue.push({ task, want, calm: true });
   pump();
 }
+
+/* ---------- One 3D room at a time, on a touch screen ----------
+   2026-12-09, Luka's iPhone 17 Pro: with the gallery's lantern, the artists' column and the corridor all running
+   (the test box read "3D 3") Safari killed the home page on a hard flick, twice out of two; with the rooms off,
+   never. So where a hand scrolls, a room starts only once it takes a fifth of the screen (the rooms stand one under
+   another, so "near the screen" is true of two or three at once), and makes room for itself: the others not on the
+   screen are let go as it starts, and a room that leaves the screen while another runs is let go too. Each gives
+   its graphics memory back and shows its stand-in until the page comes to it again. */
+export type Room = { seen: () => boolean; on: () => boolean; drop: () => void };
+const rooms: Room[] = [];
+export function room(r: Room): Room { rooms.push(r); return r; }
+/** A room is about to start: the others that are not on the screen go. */
+export function alone(me: Room) { for (const r of rooms) if (r !== me && r.on() && !r.seen()) r.drop(); }
+/** How much of the screen an element takes: `fn(part of the screen's height, any of it on the screen)`. */
+export function watch(el: Element, fn: (part: number, any: boolean) => void) {
+  const steps = Array.from({ length: 21 }, (_, i) => i / 20).concat([0.02, 0.07, 0.12]);
+  new IntersectionObserver((es) => { for (const e of es) fn(e.intersectionRect.height / (innerHeight || 1), e.isIntersecting); }, { threshold: steps }).observe(el);
+}
+/** A room is off the screen: it goes, if another is running or starting. */
+export function gone(me: Room) { if (me.on() && !me.seen() && rooms.some((r) => r !== me && r.on())) me.drop(); }
