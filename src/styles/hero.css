@@ -424,7 +424,12 @@ html:not(.motion) .hv4-run { display: none; }
     linear-gradient(180deg, rgb(0 0 0 / .55) 0, rgb(0 0 0 / 0) 26%),
     linear-gradient(0deg, rgb(0 0 0 / .82) 0, rgb(0 0 0 / .4) 34%, rgb(0 0 0 / 0) 60%);
 }
-.hv5-logo { position: absolute; z-index: 2; left: calc(50cqw - .46292 * var(--lw)); top: calc(var(--ny) - var(--ch) / 2); width: var(--lw); height: var(--ch); pointer-events: none; }
+/* The logo stands in a rail as tall as the hero. Once the page has carried it up level with the header's, the
+   browser itself holds it there (sticky; --dock-top: Hero.astro, cover) until the header's own has come up under it:
+   nothing is moved by a script while it is held, so on a phone, where the browser moves the page ahead of any
+   script, the two lie still on each other. */
+.hv5-rail { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hv5-logo { position: sticky; top: var(--dock-top, auto); margin: calc(var(--ny) - var(--ch) / 2) 0 0 calc(50cqw - .46292 * var(--lw)); width: var(--lw); height: var(--ch); pointer-events: none; }
 .hv5-logo .logo { width: 100%; height: 100%; }
 /* on its way up into the bar (--fly, 0 to 1) the needle draws in towards the name, to the header's short one */
 .hv5-logo .logo-sign { transform-box: fill-box; transform-origin: 50% 50%; scale: 1 calc(1 - .76 * var(--fly, 0)); }
