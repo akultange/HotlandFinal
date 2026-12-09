@@ -147,6 +147,29 @@ const sx = (() => {
         } catch (e) {}
         // A page that carries a header but no door (a document the door links to) is simply open: nothing is noted,
         // so the next page still asks.
+        // Opened before the question was answered (the privacy policy, from the door's own link), it is open to read,
+        // but the way on into the site goes through the door: its links to the site's pages meet the door there, as
+        // they did; the booking, the call-back and the job application, which open in place over any page, go to their
+        // own pages instead, where the door stands, and open there once it is passed (2026-12-09, Luka: "from the
+        // privacy page I'm in the website without pressing yes ... I press book and it opens the booking instead of
+        // sending me back to the door"). Addresses are relative to this one, so the site's own folder is kept.
+        if (r.getAttribute('data-door') === 'none' && !r.classList.contains('age-ok')) {
+          r.classList.add('door-unasked');
+          addEventListener('click', function (e) {
+            if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target || !e.target.closest) return;
+            var el = e.target.closest('[data-book], [data-apply], [data-contact], a[href]');
+            if (!el) return;
+            var link = el.tagName === 'A';
+            if (link && !el.matches('[data-book], [data-apply], [data-contact]')) {
+              var u; try { u = new URL(el.href, location.href); } catch (x) { return; }
+              if (u.origin !== location.origin || !/\/booking\/?$/.test(u.pathname)) return;
+            }
+            e.stopPropagation();
+            if (link) return;
+            e.preventDefault();
+            location.href = new URL(el.matches('[data-book]') ? '../booking/' + (el.getAttribute('data-book-type') ? '?type=' + encodeURIComponent(el.getAttribute('data-book-type')) : '') : el.matches('[data-apply]') ? '../careers/#apply' : '../contacts/', location.href).href;
+          }, true);
+        }
         if (r.getAttribute('data-door') === 'none') r.classList.add('age-ok');
         // The home page entrance plays in full once per session (global.css, Home hero).
         try { if (/^\/(ru|en)\/?$/.test(location.pathname)) { if (sessionStorage.getItem('hl-hero-seen')) r.classList.add('hero-again'); sessionStorage.setItem('hl-hero-seen', '1'); } } catch (e) {}
