@@ -142,7 +142,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
         /* v5: over the film, the shade for the words, and the logo where the door's name stood */
         <Fragment>
           <div class="hv5-shade" aria-hidden="true"></div>
-          <div class="hv5-logo" aria-hidden="true"><Logo /></div>
+          <div class="hv5-rail" aria-hidden="true"><div class="hv5-logo"><Logo /></div></div>
           <svg class="hv5-lily" viewBox="0 0 48.01 140.99" aria-hidden="true" focusable="false"><use href="#hl-lily-mark" /></svg>
         </Fragment>
       )}
@@ -446,23 +446,36 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     // where the hero's logo (the box of its capitals) stands with the page at its top, and where the header's
     // stands when the bar is down: measured at the start and whenever the screen changes
     let dock: { y0: number; cx0: number; w0: number; yh: number; cxh: number; wh: number } | null = null;
-    const HOLD = 64;
+    // (held under the bar, the hero's logo waits WAIT px of scroll before the header's starts up under it, and the
+    // header's is gone again that long before the hero's is let go on the way back: a script that hears of the
+    // scroll a frame late, as on a phone, then never shows the two apart)
+    const HOLD = 64, WAIT = 56;
     const measure = () => {
       dock = null;
+      logo?.style.removeProperty('--dock-top');
       if (!motion || !logo || !mark || !hdr || !bar) return;
       const kept = logo.style.transform;
       logo.style.transform = 'none';
+      // (read where it stands in the hero, whatever the scroll now: not where the browser may be holding it under
+      // the bar, hero.css .hv5-logo)
+      logo.style.position = 'relative';
       const a = mark.getBoundingClientRect();
       const box = logo.getBoundingClientRect();
       const top = el.getBoundingClientRect().top;
-      // (set() places the logo by the page's scroll; its rest place is measured here, whatever the scroll now)
       const b = bar.getBoundingClientRect();
       const h = hdr.getBoundingClientRect();
+      logo.style.position = '';
       logo.style.transform = kept;
       if (!a.width || !b.width || a.width < b.width) return;
       // (the header's place as if it were down: it may be tucked away just now)
-      dock = { y0: a.top + a.height / 2 - top, cx0: a.left + a.width / 2, w0: a.width, yh: b.top - h.top + b.height / 2, cxh: b.left + b.width / 2, wh: b.width };
-      logo.style.transformOrigin = `${(a.left + a.width / 2 - box.left).toFixed(1)}px ${(a.top + a.height / 2 - box.top).toFixed(1)}px`;
+      dock = { y0: a.top + a.height / 2 - top, cx0: a.left + a.width / 2, w0: a.width, yh: hdr.offsetTop + b.top - h.top + b.height / 2, cxh: b.left + b.width / 2, wh: b.width };
+      const oy = a.top + a.height / 2 - box.top;
+      logo.style.transformOrigin = `${(a.left + a.width / 2 - box.left).toFixed(1)}px ${oy.toFixed(1)}px`;
+      // Where the browser holds the logo once it has climbed level with the header's (position: sticky): the middle
+      // of its capitals on the middle of the header's. The browser moves the page on a phone, ahead of any script;
+      // held in place by a script (a translate, each frame, by how far the page had gone) it slipped and was pulled
+      // back, and shook against the header's own logo under it (Luka's recording, 2026-12-09).
+      logo.style.setProperty('--dock-top', `${(dock.yh - oy).toFixed(1)}px`);
     };
     // (each frame touches only what reads it, and only when its value changes: a variable on the page's root makes
     // the browser restyle the whole page, some 90 ms a time on Luka's computer, 2026-12-09)
@@ -509,15 +522,16 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       }
       // e: how far up the logo has come, 0 at the top of the page, 1 when it is level with the header's; its size
       // goes first (eased), its climb is the page's own, so it never stands over the header's words at full size.
-      // Then it holds there in the bar for a moment's scroll (HOLD px) while the header's own comes up under it.
+      // Then the browser holds it there in the bar (sticky, --dock-top), and over a moment's scroll (HOLD px) the
+      // header's own comes up under it.
       const S = Math.max(1, dock.y0 - dock.yh);
       const e = Math.min(1, Math.max(0, s / S));
       const f = 1 - (1 - e) * (1 - e);
       // (once the page moves, the logo's entrance is over: it would hold its opacity against the hand-over)
       if (e > 0 && !logo.style.animation) logo.style.animation = 'none';
       const sc = 1 + (dock.wh / dock.w0 - 1) * f;
-      const held = Math.min(HOLD, Math.max(0, s - S));
-      put(logo, 'transform', e > 0 ? `translate(${((dock.cxh - dock.cx0) * f).toFixed(1)}px, ${held.toFixed(1)}px) scale(${sc.toFixed(4)})` : '');
+      const held = Math.min(HOLD, Math.max(0, s - S - WAIT));
+      put(logo, 'transform', e > 0 ? `translateX(${((dock.cxh - dock.cx0) * f).toFixed(1)}px) scale(${sc.toFixed(4)})` : '');
       put(sign, '--fly', f.toFixed(3));
       // the hand-over, while the two lie one on the other: the header's comes up over it (the bar is in front), and
       // only then does the hero's go (faded against each other, the two let the dark through at the middle)
