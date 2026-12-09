@@ -1796,25 +1796,29 @@ FILES = {'birthday': 'party-line-1-birthday.svg', 'bachelor': 'party-line-2-bach
 
 
 def standalone(which, C, D, H, defs, shade, light):
-    """The drawing as a file of its own (public/media), drawn as LineArt.astro and lineart.css draw the set: the line
-    in three weights, a band of black under the contour and the details, the light over the bands and under the line.
-    The section shows it as it showed the photographs, as a picture that waits to be seen: one file for both pages and
-    both languages, fetched once (inline, the four would have been some 250 kB in each page, twice over)."""
-    pid = 'p' + str(list(FILES).index(which) + 1)
+    """The drawing as a file of its own (public/media), in the shape of LineArt.astro's drawings: its shade, a band of
+    black under the contour and the details, its light, then the line in its three weights. The section fetches it
+    as it comes near and builds it into the page, where it draws itself in as the site's other drawings do
+    (Parties.astro); without scripts it is shown as a picture, styled by its own <style> (inline, the four would have
+    been some 250 kB in each page, twice over). Its ids all begin with hlpf, which the page swaps for an id of its own
+    for each copy. The line's paths are kept once, in its defs, with their lengths for the pen (data-len); as a
+    picture it draws them with <use>, and the page makes paths of its own from them."""
+    pid = 'hlpf'
     own = lambda x: x.replace('{id}', pid)
     css = ('svg{--la-line:#e3e7e9;--la-red:#ff2d2d;--la-core:#ffe4de}'
            '.k,.s{fill:none;stroke-linecap:round;stroke-linejoin:round}'
            '.k{stroke:#000}.k1{stroke-width:5px;stroke-opacity:.72}.k2{stroke-width:3.5px;stroke-opacity:.5}'
            '.s{stroke:var(--la-line)}.s1{stroke-width:1.5px}.s2{stroke-width:1px;stroke-opacity:.6}.s3{stroke-width:.75px;stroke-opacity:.35}'
            '.la-g{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}')
-    paths = ''.join(f'<path id="{pid}{k}" d="{x[0]}" vector-effect="non-scaling-stroke"/>' for k, x in (('c', C), ('d', D), ('h', H)) if x)
+    paths = ''.join(f'<path id="{pid}-{k}" d="{x[0]}" data-len="{fmt(x[1])}" vector-effect="non-scaling-stroke"/>'
+                    for k, x in (('c', C), ('d', D), ('h', H)) if x)
+    use = lambda k, cls: f'<use class="la-file {cls}" href="#{pid}-{k}" xlink:href="#{pid}-{k}"/>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {BOX[0]} {BOX[1]}" width="{BOX[0]}" height="{BOX[1]}">'
             f'<style>{css}</style><defs>{own(defs)}{paths}</defs>'
-            f'<g>{own(shade)}</g>'
-            + (f'<use href="#{pid}c" xlink:href="#{pid}c" class="k k1"/>' if C else '')
-            + (f'<use href="#{pid}d" xlink:href="#{pid}d" class="k k2"/>' if D else '')
-            + f'<g>{own(light)}</g>'
-            + ''.join(f'<use href="#{pid}{k}" xlink:href="#{pid}{k}" class="s s{w}"/>' for k, w, x in (('c', 1, C), ('d', 2, D), ('h', 3, H)) if x)
+            f'<g class="la-shade">{own(shade)}</g>'
+            + (use('c', 'k k1') if C else '') + (use('d', 'k k2') if D else '')
+            + f'<g class="la-light">{own(light)}</g>'
+            + ''.join(use(k, f's s{w}') for k, w, x in (('c', 1, C), ('d', 2, D), ('h', 3, H)) if x)
             + '</svg>')
 
 
