@@ -83,6 +83,64 @@ const sx = (() => {
     {/* Page changes cross-fade (the rules are in global.css and nav.css). The opt-in stands here, first in the head:
         read late, in a stylesheet, the browser had sometimes not seen it when the next page was asked for. */}
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    {/* FOR NOW (2026-12-09): finding why an iPhone loads the home page again after a hard flick. Nothing here runs
+        unless the address carries ?x=… or ?diag. ?x=wall,house,… leaves named parts of the page out for that visit
+        (wall, house, wc, foot, film, 3d, svg, fx, sda; all), so the part at fault can be found on the phone itself;
+        and a small box says how the visit before this one ended: where the page was, and whether the browser said
+        goodbye to it (a page the system kills is not told). Kept in this browser only, sent nowhere. To be taken
+        out when the cause is known. */}
+    <script is:inline>
+      (function () {
+        var q = location.search, m = q.match(/[?&]x=([a-z0-9,]+)/);
+        if (!m && !/[?&]diag\b/.test(q)) return;
+        var r = document.documentElement, on = m ? m[1].split(',') : [], i;
+        if (on.indexOf('all') >= 0) on = ['wall', 'house', 'wc', 'foot', 'film', '3d', 'svg', 'fx', 'sda'];
+        var has = function (k) { return on.indexOf(k) >= 0; };
+        for (i = 0; i < on.length; i++) r.classList.add('x-' + on[i]);
+        if (has('3d')) window.__hlGL = false;
+        if (has('film')) {
+          var P = HTMLMediaElement.prototype;
+          P.play = function () { return Promise.reject(new DOMException('off', 'NotAllowedError')); };
+          P.load = function () {};
+          try { Object.defineProperty(P, 'src', { configurable: true, get: function () { return ''; }, set: function () {} }); } catch (e) {}
+          document.addEventListener('DOMContentLoaded', function () {
+            var v = document.querySelectorAll('video');
+            for (var k = 0; k < v.length; k++) { v[k].removeAttribute('src'); v[k].removeAttribute('autoplay'); }
+          });
+        }
+        var st = document.createElement('style');
+        st.textContent = 'html.x-wall .wall{display:none!important}html.x-house .house-room{display:none!important}html.x-foot footer.ft{display:none!important}html.x-svg svg.la{display:none!important}html.x-sda .hdr::after{animation:none!important}html.x-wc *,html.x-wc *::before,html.x-wc *::after{will-change:auto!important}html.x-fx *,html.x-fx *::before,html.x-fx *::after{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}#hl-bb{position:fixed;left:6px;right:6px;top:64px;z-index:2147483647;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.82);color:#7dff9b;padding:6px 8px;border:1px solid #2c6;pointer-events:none;white-space:pre-wrap;word-break:break-word}';
+        document.head.appendChild(st);
+        var K = 'hl-bb', before = null, t0 = Date.now(), nav = '';
+        try { before = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+        try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
+        var rec = { x: on.join(',') || 'none', y: 0, top: 0, at: '', s: 0, v: 0, d: 0, lost: 0, bye: 0, n: before && before.n ? before.n + 1 : 1 };
+        var save = function () { try { localStorage.setItem(K, JSON.stringify(rec)); } catch (e) {} };
+        var box = null;
+        var told = function (b) {
+          if (!b) return 'no visit before this one';
+          return (b.bye ? 'ended normally' : 'KILLED (no goodbye)') + ' at y=' + b.y + ' (' + b.at + '), ' + b.s + ' s after load, deepest y=' + b.top + ', films ' + b.v + ', 3D ' + b.d + ', 3D lost ' + b.lost + ', x=' + b.x;
+        };
+        var show = function () {
+          if (!box) { if (!document.body) return; box = document.createElement('div'); box.id = 'hl-bb'; document.body.appendChild(box); }
+          box.textContent = 'TEST x=' + rec.x + '  visit ' + rec.n + (nav ? ' (' + nav + ')' : '') + '\nBEFORE: ' + told(before) + '\nNOW: y=' + rec.y + ' (' + rec.at + ') ' + rec.s + ' s, films ' + rec.v + ', 3D ' + rec.d + ', lost ' + rec.lost;
+        };
+        var tick = function () {
+          rec.y = Math.round(window.scrollY); if (rec.y > rec.top) rec.top = rec.y;
+          var el = document.elementFromPoint(innerWidth / 2, innerHeight / 2); el = el && el.closest ? el.closest('section,footer,header') : null;
+          rec.at = el ? String(el.id || String(el.className).split(' ').slice(0, 2).join('.') || el.tagName).slice(0, 18) : '?';
+          rec.s = Math.round((Date.now() - t0) / 100) / 10;
+          rec.v = document.querySelectorAll('video[src]').length; rec.d = document.querySelectorAll('.is-3d').length;
+          save(); show();
+        };
+        var due = 0;
+        addEventListener('scroll', function () { var n = Date.now(); if (n - due > 200) { due = n; tick(); } }, { passive: true });
+        setInterval(tick, 1000);
+        document.addEventListener('webglcontextlost', function () { rec.lost++; save(); }, true);
+        addEventListener('pagehide', function () { rec.bye = 1; save(); });
+        document.addEventListener('DOMContentLoaded', tick);
+      })();
+    </script>
     {/* (interactive-widget: when the phone's keyboard opens, the page's own height shrinks with it, so a window's
         buttons stay above the keyboard) */}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
