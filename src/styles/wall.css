@@ -69,7 +69,9 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
 
 .wall {
   position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100lvh; overflow: hidden; pointer-events: none;
-  background: var(--leather); contain: strict;
+  contain: strict;
+  /* (no ground of its own since 2026-12-09: the page's is the same colour, global.css html, and it lies right under
+     the wall; painted here as well it cost a surface the size of the screen for nothing) */
 }
 /* the stone, and what is cast in it: one strip longer than the screen by its own length, slid up by --wy (0 to that
    length, then round again: components/Wall.astro) */
@@ -81,7 +83,9 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
 /* (a phone's middle strip, stone-p.avif above: laid in the middle of the strip at two fifths of its width) */
 @media (max-width: 480px) {
   @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
-    .wall-stone { background-position: 50% 0; background-size: 40% auto; }
+    /* (and the strip itself no wider than that picture, 480px: until 2026-12-09 it was the whole 1200, a layer two
+       and a half times the size for the same pixels; its lilies stand at the screen's edges either way) */
+    .wall-stone { width: 480px; margin-left: -240px; background-position: 50% 0; background-size: 100% auto; }
   }
 }
 /* (in the dark the lily is only just there: a stamp you find when you look. Half as strong since 2026-12-05: on the
@@ -96,7 +100,9 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
   transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * 1deg)); will-change: transform;
   mix-blend-mode: overlay;
   --cone: conic-gradient(from 160deg at 50% 0, rgb(0 0 0 / 0) 0deg, rgb(0 0 0 / .06) 3deg, rgb(0 0 0 / .22) 6.5deg, rgb(0 0 0 / .5) 10deg, rgb(0 0 0 / .8) 13.5deg, rgb(0 0 0 / .96) 17deg, #000 20deg, rgb(0 0 0 / .96) 23deg, rgb(0 0 0 / .8) 26.5deg, rgb(0 0 0 / .5) 30deg, rgb(0 0 0 / .22) 33.5deg, rgb(0 0 0 / .06) 37deg, rgb(0 0 0 / 0) 40deg, rgb(0 0 0 / 0) 360deg);
-  --reach: radial-gradient(circle at 50% 0, #000 0, #000 34%, rgb(0 0 0 / .62) 58%, rgb(0 0 0 / .2) 80%, rgb(0 0 0 / 0) 97%);
+  /* (its radius said outright: it was the box's farthest corner, 132 by 176 lvh, which is 187.97lvh from the lamp;
+     so the light dies away over the same distance whatever the box, and a phone's box can be smaller, below) */
+  --reach: radial-gradient(circle 187.97lvh at 50% 0, #000 0, #000 34%, rgb(0 0 0 / .62) 58%, rgb(0 0 0 / .2) 80%, rgb(0 0 0 / 0) 97%);
   -webkit-mask-image: var(--cone), var(--reach); mask-image: var(--cone), var(--reach);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
@@ -107,6 +113,37 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
 @media (max-width: 899px) {
   .wall-stone::after, .wall-lamp .wall-cast { background: var(--cast-edge); }
 }
+/* A phone's wall, no bigger than a phone sees of it (2026-12-09). Safari crashed on Luka's iPhone 17 Pro when the
+   page's layers passed what it can hand on to the screen (its own crash record: CoreAnimation, while committing
+   layers; the test on the phone put the room left at about 1 GB), and the wall's were the biggest on every page:
+   two strips 1200px wide behind a screen of 400, and a lamp box long enough for a cone no phone sees the end of.
+   The same pixels on the screen, from layers under half the size:
+     the lit lattice   on a phone it is two columns of lilies at the screen's edges: the screen's width and a lily
+     the lamp          its box keeps its size and place (what lies outside the box is the mask's to decide, and no
+                       two browsers need agree on that: so nothing about it is moved); it is only drawn smaller */
+@media (max-width: 899px) {
+  .wall-lamp .wall-cast { width: calc(100vw + 44px); margin-left: calc(-50vw - 22px); }
+  /* (measured in WebKit itself the same day, its own list of layers: the lamp held two surfaces of its whole box,
+     its light and its mask, and the lit lattice a third, 446 by 2064, for two columns of lilies 22px wide.
+     The light is one flat white and the mask two soft gradients: neither has anything a third of the pixels cannot
+     say, so the lamp's box is drawn at a third of its size and laid on the wall three times as large (WebKit draws
+     a layer at its own size, whatever it is scaled to); what is cast is turned back and scaled back by the same,
+     so the lilies are drawn at full sharpness, each column a strip of its own no wider than what shows of it) */
+  .wall-lamp {
+    width: calc(var(--lamp-w) / 3); height: calc(var(--lamp-len) / 3); margin-left: calc(var(--lamp-w) / -6);
+    transform: rotate(calc(var(--lamp, 11.5) * 1deg)) scale(3);
+    --reach: radial-gradient(circle 62.6567lvh at 50% 0, #000 0, #000 34%, rgb(0 0 0 / .62) 58%, rgb(0 0 0 / .2) 80%, rgb(0 0 0 / 0) 97%);
+  }
+  .wall-lamp-hold { transform: rotate(calc(var(--lamp, 11.5) * -1deg)) scale(.3333333); }
+  .wall-lamp .wall-cast { background: none; }
+  .wall-lamp .wall-cast::before, .wall-lamp .wall-cast::after {
+    content: ''; position: absolute; top: 0; width: 22px; height: 100%; will-change: transform;
+    background: url('/img/wall/lily.svg') 0 0 / 44px calc(var(--stone-len) / 2) repeat-y;
+  }
+  .wall-lamp .wall-cast::before { left: 22px; background-position: -22px 0; }
+  .wall-lamp .wall-cast::after { right: 22px; background-position: 0 calc(var(--stone-len) / 4); }
+}
+
 
 /* the room's own light, held still: the brandbook's concrete as its slides show it (bright up and to the left of
    the middle, the right side and the foot going dark: measured off the picture), then the glow from above and the
