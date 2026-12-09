@@ -5,7 +5,8 @@
 // per shape of window, ./frames.js; AgeGate.astro shows the right one at once, and the first time strikes the light on
 // it). The scene takes the poster's place unseen once it is ready: framed as the poster is shown, lit as it is, at the
 // same moment of its own time. Then it lives: the haze drifts, dust turns in the light, the light in the joint breathes
-// as a lit room's does, now and then someone crosses the room behind the joint, the picture leans with the pointer.
+// as a lit room's lamps do, the picture leans with the pointer. Nothing passes behind the joint and the light never
+// cuts out: it holds (see breath).
 // "Yes" (open): the light surges in the joint, the slabs come loose and slide into the wall, and the club is behind
 // them: the page itself, which is drawn behind this canvas and shows through the doorway (the doorway is a hole in the
 // picture). At first it is hidden by the light pouring out; the light clears from the middle as we go in, and we go
@@ -122,25 +123,20 @@ function upright(geo, k) {
 const QUAD_VS = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
 // ---------- the look of the light in the joint, shared by everything that shows it ----------
-const LIGHT = { power: { value: 0 }, glow: { value: 0 }, extent: { value: 1 }, shade: { value: 0 }, body: { value: 0 }, open: { value: 0 }, time: { value: 0 }, gap: { value: GAP }, foot: { value: 0.33 } };
+const LIGHT = { power: { value: 0 }, glow: { value: 0 }, extent: { value: 1 }, open: { value: 0 }, time: { value: 0 }, gap: { value: GAP }, foot: { value: 0.33 } };
 const SQ = 'float sq(float v) { return v * v; }';
 const PROFILE = /* glsl */`
   ${SQ}
   uniform float uFoot;                 // the height the name stands at, as a share of the door's
-  uniform float uBody;                 // the body of whoever walks past inside (uShade: their legs)
   // how bright the joint is at a height (0 at the threshold, 1 at the door's top): hottest where the sign stands
   float jointAt(float y) {
     float core = exp(-sq((y - uFoot) / 0.16));
     float body = smoothstep(0.0, 0.02, y) * (1.0 - 0.72 * smoothstep(0.62, 1.0, y));
     return (0.34 + 0.66 * core) * body;
   }
-  // how far the light has run from the sign's foot (extent 0..1), and the shadow of whoever walks past inside,
-  // between the light and the gap: their legs up to a hip's height (0.9 m of the door's 13), their body up to a
-  // head's (1.8 m)
-  float jointLit(float y, float extent, float shade) {
-    float reach = smoothstep(0.0, 0.05, extent * 1.05 - abs(y - uFoot) / 0.78);
-    float hip = smoothstep(0.062, 0.075, y), head = 1.0 - smoothstep(0.128, 0.142, y);
-    return reach * (1.0 - 0.94 * (shade * (1.0 - hip) + uBody * hip * head));
+  // how far the light has run from the sign's foot (extent 0..1)
+  float jointLit(float y, float extent) {
+    return smoothstep(0.0, 0.05, extent * 1.05 - abs(y - uFoot) / 0.78);
   }`;
 
 async function build() {
@@ -197,17 +193,17 @@ async function build() {
   for (const side of ['L', 'R']) {
     const R = side === 'R';
     const card = new THREE.Mesh(new THREE.PlaneGeometry(GLOW_W, SLAB_H), new THREE.ShaderMaterial({
-      uniforms: { uPower: LIGHT.glow, uExtent: LIGHT.extent, uShade: LIGHT.shade, uBody: LIGHT.body, uFoot: LIGHT.foot, uMap: { value: sc } },
+      uniforms: { uPower: LIGHT.glow, uExtent: LIGHT.extent, uFoot: LIGHT.foot, uMap: { value: sc } },
       vertexShader: QUAD_VS,
       fragmentShader: /* glsl */`
-        uniform float uPower, uExtent, uShade; uniform sampler2D uMap; varying vec2 vUv;
+        uniform float uPower, uExtent; uniform sampler2D uMap; varying vec2 vUv;
         ${PROFILE}
         void main() {
           float d = ${R ? 'vUv.x' : '(1.0 - vUv.x)'} * ${GLOW_W.toFixed(2)};                 // metres from the joint
           // (the glare at the edge as it was; what the stone gives back further out is less, as the stone is darker:
           // black concrete, the red keeping close to the joint rather than washing the whole door)
           float g = (0.85 * exp(-d / 0.16) + ${Math.sqrt(DARK).toFixed(3)} * (0.36 * exp(-d / 0.62) + 0.085 * exp(-d / 1.7))) * smoothstep(${GLOW_W.toFixed(2)}, ${(GLOW_W * 0.6).toFixed(2)}, d);
-          float y = vUv.y, j = jointAt(y) * jointLit(y, uExtent, uShade);
+          float y = vUv.y, j = jointAt(y) * jointLit(y, uExtent);
           float grain = texture2D(uMap, vec2(1.0 - d / ${SLAB_W.toFixed(2)}, ${R ? '1.0 - y' : 'y'})).r;
           gl_FragColor = vec4(vec3(1.0, 0.04, 0.075) * g * j * (0.35 + 1.5 * grain) * uPower, 1.0);
         }`,
@@ -264,14 +260,14 @@ async function build() {
 
   // ---- the light in the joint: a sheet in the gap itself while the door is shut
   const slit = new THREE.Mesh(new THREE.PlaneGeometry(1, SLAB_H), new THREE.ShaderMaterial({
-    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uShade: LIGHT.shade, uBody: LIGHT.body, uFoot: LIGHT.foot, uFade: { value: 1 } },
+    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uFoot: LIGHT.foot, uFade: { value: 1 } },
     vertexShader: QUAD_VS,
     fragmentShader: /* glsl */`
-      uniform float uPower, uExtent, uShade, uFade; varying vec2 vUv;
+      uniform float uPower, uExtent, uFade; varying vec2 vUv;
       ${PROFILE}
       void main() {
         float j = jointAt(vUv.y);
-        vec3 col = mix(vec3(1.0, 0.045, 0.085), vec3(1.0, 0.3, 0.22), j * j * 0.85) * (0.9 + 2.6 * j * j) * jointLit(vUv.y, uExtent, uShade);
+        vec3 col = mix(vec3(1.0, 0.045, 0.085), vec3(1.0, 0.3, 0.22), j * j * 0.85) * (0.9 + 2.6 * j * j) * jointLit(vUv.y, uExtent);
         gl_FragColor = vec4(col * uPower, uFade);
       }`,
     transparent: true, depthWrite: false, toneMapped: false, fog: false,
@@ -357,7 +353,7 @@ async function build() {
   fanGeo.setIndex(fidx);
   fanGeo.computeVertexNormals();
   const fan = new THREE.Mesh(fanGeo, new THREE.ShaderMaterial({
-    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uShade: LIGHT.shade, uBody: LIGHT.body, uOpen: LIGHT.open, uTime: LIGHT.time, uGap: LIGHT.gap, uFoot: LIGHT.foot, uHaze: { value: hz }, uNear: { value: 1 } },
+    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uOpen: LIGHT.open, uTime: LIGHT.time, uGap: LIGHT.gap, uFoot: LIGHT.foot, uHaze: { value: hz }, uNear: { value: 1 } },
     vertexShader: /* glsl */`
       attribute float seed, side; uniform float uGap; varying vec2 vUv; varying float vSeed; varying vec3 vView, vNrm;
       void main() {
@@ -368,7 +364,7 @@ async function build() {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
-      uniform float uPower, uExtent, uShade, uOpen, uTime, uNear; uniform sampler2D uHaze; varying vec2 vUv; varying float vSeed; varying vec3 vView, vNrm;
+      uniform float uPower, uExtent, uOpen, uTime, uNear; uniform sampler2D uHaze; varying vec2 vUv; varying float vSeed; varying vec3 vView, vNrm;
       ${PROFILE}
       void main() {
         float along = vUv.x, y = vUv.y;
@@ -378,7 +374,7 @@ async function build() {
         float fall = exp(-along * 3.4) * (1.0 - along) + 0.05 * (1.0 - along) * (1.0 - along);
         float haze = texture2D(uHaze, vec2(along * 1.1 + vSeed * 3.0 - uTime * 0.012, y * 1.6 + vSeed * 5.0 + uTime * 0.004)).r;
         float bands = texture2D(uHaze, vec2(vSeed * 0.3 + uTime * 0.003, y * 2.2 - along * 0.35)).b;
-        float lit = jointLit(mix(y, uFoot, along * 0.5), uExtent, uShade * (1.0 - uOpen));
+        float lit = jointLit(mix(y, uFoot, along * 0.5), uExtent);
         float facing = abs(dot(normalize(vNrm), normalize(vView)));
         float a = fall * prof * (0.35 + 1.25 * haze) * (0.7 + 0.6 * bands) * lit * smoothstep(0.015, 0.4, facing);
         vec3 col = mix(vec3(1.0, 0.05, 0.09), vec3(1.0, 0.3, 0.22), clamp(fall * prof * 0.9 + uOpen * 0.3, 0.0, 1.0));
@@ -603,49 +599,13 @@ function stand(yb, yt, fov) {
 // ---------- the story, as functions of time ----------
 const story = { t0: 0, yes: -1, done: null };
 const view = { par: new THREE.Vector2(), aim: new THREE.Vector2(), v: null, footY: 0, w: 1280, h: 800 };
-/** The night inside. Until 2026-12-09 a shadow crossed the foot of the light every two seconds or so, and only that:
- *  it read as a fault ("sometimes that black frame appears, in every few seconds, atm it feels like a bug"). For a day
- *  after it, the light cut out, strobed and swelled on a bass felt behind the door, and that made it a techno club
- *  ("now it feels like there is some kind of electronic club behind those doors ... we need a solid one, it's a
- *  prestigious gentlemen's club"). So the light holds now: warm and steady, breathing a little as a room's lamps do,
- *  and about every ten seconds something happens behind the door, unhurried, one of:
- *    walk    someone crosses the room past the gap at a walk: one leg and the other cross the light at the floor, and
- *            their body, a pace or two from the gap, so never all of it; now and then a second, a step behind
- *    warm    a door inside opens on to the lit room: the light in the gap rises a little over two seconds, and settles
- *  Each is a function of the scene's own clock, so a poster, ?d3debug and the scene all agree. */
-const CUE = 10.5;                                // something in each ten and a half seconds
-const cueOf = (k) => {
-  const r = hash(k * 2.91 + 1.7);
-  return { at: k * CUE + 0.8 + hash(k * 1.37 + 0.5) * 6.2, kind: r < 0.64 ? 'walk' : 'warm', a: hash(k * 4.13 + 2.2), b: hash(k * 6.71 + 3.9) };
-};
-const bump = (x, a, b) => (x > a && x < b ? Math.sin(Math.PI * (x - a) / (b - a)) ** 2 : 0);
-/** One person crossing behind the gap at a walk, d seconds after they reach it: a leg, the other leg, and over both
- *  the body (depth: how much of the light they hide). */
-const walker = (d, depth, n) => {
-  n.legs = Math.max(n.legs, depth * Math.max(bump(d, 0.04, 0.5), bump(d, 0.42, 0.9)));
-  n.body = Math.max(n.body, depth * bump(d, 0.08, 0.86));
-};
-/** the room's lamps, breathing: slow, and a little uneven, as light in a lived-in room is (-1 to 1) */
+/** The light in the joint, breathing as a lit room's lamps do: a few per cent either way, slowly and a little unevenly
+ *  (-1 to 1). Nothing else moves it. Until 2026-12-09 a shadow crossed its foot every two seconds or so (someone
+ *  passing inside) and a bass beat pulsed in it: the shadow read as a fault ("that black frame ... feels like a bug");
+ *  a day of cuts, a strobe and the bass swelling made it a techno club ("we need a solid one, it's a prestigious
+ *  gentlemen's club"); and a slower passer-by, a soft shadow at the light's foot, still read as a stain ("tf is this
+ *  shadow"). So the light holds. */
 const breath = (t) => 0.7 * Math.sin(2 * Math.PI * t / 6.4) + 0.3 * Math.sin(2 * Math.PI * t / 2.9 + 1.3);
-/** What the night inside does at time t: legs and body (the walk's shadow), warm (the light risen, a share). */
-// (the first comes soon after the scene does, so that whoever is still reading the question sees someone inside)
-const FIRST = { at: POSTER_T + 3.8, kind: 'walk', a: 0.6, b: 0.3 };
-const night = (t) => {
-  const n = { legs: 0, body: 0, warm: 0 };
-  const ks = [Math.floor(t / CUE) - 1, Math.floor(t / CUE)];
-  for (const c of [FIRST, ...ks.map(cueOf)]) {
-    const d = t - c.at;
-    if (c !== FIRST && c.at < FIRST.at + 5) continue;
-    if (d < 0 || d > 7) continue;
-    if (c.kind === 'walk') {
-      walker(d, 0.5 + 0.16 * c.a, n);
-      if (c.b > 0.62) walker(d - 1.05 - 0.4 * c.a, 0.42 + 0.14 * c.b, n);
-    } else {
-      n.warm = Math.max(n.warm, 0.13 * smooth(0, 2, d) * (1 - smooth(2.2, 6.4, d)));
-    }
-  }
-  return n;
-};
 
 let parts, fx;
 
@@ -677,7 +637,7 @@ const T = {
 function update(t) {
   const L = t - POSTER_T;                                           // since the scene came alive
   const o = story.yes < 0 ? -1 : t - story.yes;                     // since "yes"
-  // what a poster leaves out comes in slowly once the scene has taken its place: grain, its breath, people passing
+  // what a poster leaves out comes in slowly once the scene has taken its place: grain, the light's breath
   const live = POSTER ? 0 : smooth(0, 2.5, L);
   const keyOn = POSTER === 'dark' ? 0 : 1;
   const opening = o >= 0;
@@ -688,14 +648,10 @@ function update(t) {
   const rush = easeIn(go, 2.6);
   const clear = opening ? easeInOut(clamp((o - T.clear[0]) / T.clear[1])) : 0;
   LIGHT.time.value = t;
-  // the night inside: quiet for the scene's first seconds, and over once "yes" is said
-  const night_ = night(t), quiet = opening ? 0 : smooth(2.4, 3.6, L) * live;
-  LIGHT.shade.value = night_.legs * quiet;
-  LIGHT.body.value = night_.body * quiet;
   LIGHT.open.value = open;
   const gap = GAP + open * 2 * TRAVEL;
   LIGHT.gap.value = gap;
-  const power = LIGHT.power.value = (1 + 0.03 * breath(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear) * (1 + night_.warm * quiet);
+  const power = LIGHT.power.value = (1 + 0.03 * breath(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear);
 
   const { door, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, spill, steel, stone } = parts;
   door.L.position.x = -gap / 2; door.R.position.x = gap / 2;
