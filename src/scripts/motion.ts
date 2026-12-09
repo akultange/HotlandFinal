@@ -481,8 +481,22 @@ function header() {
   addEventListener('resize', measure);
   addEventListener('load', measure);
   const show = () => root.classList.remove('hdr-hide');
+  // The reading line along the header's edge is a scroll-driven animation where the browser has one (global.css),
+  // except in Apple's: there it is drawn here, one write as the page moves. (2026-12-09: with that animation on the
+  // page, Safari 26 on an iPhone 17 Pro killed the home page a few seconds into a hard flick.)
+  const drawn = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()') && CSS.supports('font: -apple-system-body');
+  let reach = 1;
+  const span = () => { reach = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
+  const line = () => hdr.style.setProperty('--read', Math.min(1, Math.max(0, pageY() / reach)).toFixed(4));
+  if (drawn) {
+    span(); line();
+    addEventListener('resize', () => { span(); line(); });
+    addEventListener('load', () => { span(); line(); });
+    if ('ResizeObserver' in window) new ResizeObserver(span).observe(document.body);
+  }
   const update = () => {
     queued = false;
+    if (drawn) line();
     const y = Math.max(0, pageY());
     if (Math.abs(y - last) < 8) return;
     const keyboard = hdr.querySelector(':focus-visible');

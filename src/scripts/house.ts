@@ -9,7 +9,8 @@ import { pageY } from './place';
      the house   the whole wall going down to the rooms' black as they take the screen, as the house lights go down
                  for the show, and coming up again as they leave (--down: 0 lit to 1 dark)
    So a room's edge is always black on black, and between rooms the concrete comes up in its own light.
-   It follows the page, never the clock: one write per frame, and only while the page moves. A room is left out
+   The darks lie on the page itself (a strip of the page's own length, .house-rooms) and go with it; the house is
+   the one thing written as the page moves, never by the clock: one write per frame. A room is left out
    while it says so (--room: off, as the gallery page's photographs do when they lie flat on the wall). Without the
    script the rooms keep their own soft edges (each room's mask) and the wall stays lit. */
 
@@ -18,11 +19,15 @@ const rooms = Array.from(document.querySelectorAll<HTMLElement>('[data-room]'));
 
 if (house && rooms.length) {
   document.documentElement.classList.add('house-on');
+  const strip = document.createElement('div');
+  strip.className = 'house-rooms';
+  strip.setAttribute('aria-hidden', 'true');
+  house.after(strip);
   const shades = rooms.map(() => {
     const s = document.createElement('i');
     s.className = 'house-room';
     s.hidden = true;
-    return house.appendChild(s);
+    return strip.appendChild(s);
   });
   const top: number[] = [];
   const end: number[] = [];
@@ -36,7 +41,6 @@ if (house && rooms.length) {
     let cover = 0;
     for (let i = 0; i < rooms.length; i++) {
       if (!(end[i] > top[i])) continue;
-      shades[i].style.transform = `translate3d(0, ${(top[i] - y - sp).toFixed(1)}px, 0)`;
       cover += Math.max(0, Math.min(end[i], y + vh) - Math.max(top[i], y)) / vh;
     }
     // down from a tenth of the screen in rooms to a little over half: by the time a room's edge is near the middle
@@ -53,15 +57,23 @@ if (house && rooms.length) {
     vh = innerHeight || 1;
     sp = Math.round(Math.min(320, Math.max(160, vh * 0.3)));
     house.style.setProperty('--sp', `${sp}px`);
+    strip.style.setProperty('--sp', `${sp}px`);
     const y = scrollY;
+    // (the strip is as long as the page, and must not make it longer: the page's own length is read without it)
+    strip.style.height = '0px';
+    const length = document.documentElement.scrollHeight;
     rooms.forEach((r, i) => {
       const b = r.getBoundingClientRect();
       const on = b.height > 0 && getComputedStyle(r).getPropertyValue('--room').trim() !== 'off';
       top[i] = b.top + y;
       end[i] = on ? b.bottom + y : top[i];
       shades[i].hidden = !on;
-      if (on) shades[i].style.height = `${Math.round(b.height + 2 * sp)}px`;
+      if (on) {
+        shades[i].style.top = `${(top[i] - sp).toFixed(1)}px`;
+        shades[i].style.height = `${Math.round(b.height + 2 * sp)}px`;
+      }
     });
+    strip.style.height = `${length}px`;
     draw();
   };
   let pending = false;
