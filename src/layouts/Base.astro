@@ -240,6 +240,17 @@ const sx = (() => {
             addEventListener('pagereveal', function (e) { if (e.viewTransition) e.viewTransition.types.add('lang'); }, { once: true });
           }
         } catch (e) {}
+        // Arriving from another of the site's pages by a link (not the other language, not the gallery's lens, the door
+        // already passed): the change of page is the house lights coming up on the new one (global.css, Between pages),
+        // so its title, the first screen, is simply there when they do, with no entrance of its own (global.css,
+        // .page-in; scripts/motion.ts). Its entrances had started as the lights came up, so the page arrived in pieces:
+        // the bare concrete with a month's name on it, then the title, then its lines one by one (2026-12-09, Luka, of
+        // the Афиша from the header: "it seems kinda buggy af at first"). What lies below still rises as it comes.
+        try {
+          var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          if (r.classList.contains('motion') && r.classList.contains('age-ok') && !r.classList.contains('lang-in') && !r.classList.contains('lens-in')
+            && nv && nv.type === 'navigate' && document.referrer && new URL(document.referrer).origin === location.origin) r.classList.add('page-in');
+        } catch (e) {}
       })(document.documentElement);
     </script>
     {/* The 18+ door as a place (AgeGate.astro): the poster for this shape of window is asked for now, before anything
@@ -349,6 +360,22 @@ const sx = (() => {
     <main id="main" tabindex="-1"><slot /></main>
     {/* the house lights: the rooms' dark over the wall, behind the page (scripts/house.ts, global.css) */}
     <div class="house" aria-hidden="true" data-house></div>
+    {/* (the house lights as the page is first drawn: the wall already as dark as the rooms on the first screen will have
+        it. scripts/house.ts lays the rest, the rooms' own shades, once it runs; until 2026-12-09 the first frames
+        showed the concrete fully lit, and the dark came down a moment later: on the Афиша, a flash of bare concrete
+        behind its title) */}
+    <script is:inline>
+      (function (h) {
+        if (!h) return;
+        var vh = innerHeight || 1, cover = 0;
+        [].forEach.call(document.querySelectorAll('main [data-room]'), function (r) {
+          var b = r.getBoundingClientRect();
+          if (b.height > 0 && getComputedStyle(r).getPropertyValue('--room').trim() !== 'off') cover += Math.max(0, Math.min(b.bottom, vh) - Math.max(b.top, 0)) / vh;
+        });
+        var t = Math.min(1, Math.max(0, (cover - 0.1) / 0.45));
+        h.style.setProperty('--down', (t * t * (3 - 2 * t)).toFixed(3));
+      })(document.querySelector('[data-house]'));
+    </script>
     {!bare && <Footer lang={lang} cta={closing} />}
     {!bare && <MobileBar lang={lang} />}
     <SiteSwitch />

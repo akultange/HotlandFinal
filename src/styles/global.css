@@ -1337,6 +1337,9 @@ html.motion .reel-item.is-in .pt-frame > img { animation: rv-settle 1.9s var(--e
 html.motion .ft .mast:not(.is-in) { clip-path: inset(0 100% 0 0); }
 html.motion .ft .mast.is-in { animation: rv-open 1.8s var(--ease-io) backwards; }
 
+/* (arriving from another of the site's pages, Base.astro: the page's title is there from the first frame, when the
+   house lights come up on it, and stays: scripts/motion.ts marks it in, with no entrance) */
+html.motion.page-in .ptitle :is(.t-xl, .ptitle-sub, .lead, .ptitle-act, .ptitle-media) { opacity: 1; }
 /* Headlines rise out of a mask (split by motion.ts, hidden until then) */
 /* (not inside the parts motion.ts leaves alone: the header, the door, the phone's menu, the windows, the rooms) */
 html.motion :where(.t-xxl, .t-xl, .t-l):not(.split, .has-ic *, .hero *, .gate *, .mnav *, dialog *, .zn *) { opacity: 0; }
