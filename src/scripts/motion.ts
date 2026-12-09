@@ -15,6 +15,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { pageY } from './place';
+import { flying } from './quiet';
 import { SplitText } from 'gsap/SplitText';
 // (the smooth scrolling is fetched only with a mouse or trackpad, the only place it runs: smooth() below)
 import type Lenis from 'lenis';
@@ -104,6 +105,7 @@ function reveals(): () => void {
     watched.set(watch, [...(watched.get(watch) || []), el]);
   });
   let first = true; // the first screen waits a moment for its headline
+  const touch = matchMedia('(hover: none)').matches;
   const seen: IntersectionObserverCallback = (entries, by) => {
       const now = entries.filter((e) => e.isIntersecting).flatMap((e) => {
         by.unobserve(e.target);
@@ -118,6 +120,13 @@ function reveals(): () => void {
         return;
       }
       first = false;
+      // (a touch screen flicked hard: what flies past is simply there, as the page's speed leaves nothing of an
+      // entrance to see, and some seventy of them at once, each on a layer of its own while it runs, were part of
+      // what made an iPhone give up and load the page again, 2026-12-09)
+      if (touch && flying()) {
+        now.forEach((el) => el.classList.add('is-in', 'is-now'));
+        return;
+      }
       // (what can carry the dark is read for all of them before any is changed: reading one after another's change made
       // the browser work out the whole page's style again for each picture, 2026-12-01)
       const sorted = now.sort(order);
