@@ -14,8 +14,9 @@ Her films were made on black, and black they stay where she is: her velvet, her 
 black as the void she was made in (luma 12, to the level), so no key can tell them apart. So, for each frame:
 
     the matte     a matting model's cut-out of her (Robust Video Matting, its MobileNetV3 model, run round the loop: warmed
-                  on the loop's last frames, so where the loop closes the matte does too), joined with her film's own
-                  lit pixels (what the model doesn't take for a person: the pole, the hoop, the microphone, the smoke)
+                  on the loop's last frames, so where the loop closes the matte does too), less what it wrongly took
+                  for her (a hand-drawn cut: the black under the singer's hands), joined with her film's own lit
+                  pixels (what the model doesn't take for a person: the pole, the hoop, the microphone, the smoke)
                   and smoothed over three frames, so it does not flicker
     the cabin     graded down, a touch out of focus behind her (she is a step inside the door, its mirror two metres on)
     her shadow    on its mirror, from her key light in front of her: soft, a little to one side; and everywhere she
@@ -138,6 +139,15 @@ def lift(name, P, flip):
     films = frames_of(os.path.join(MEDIA, f'{name}-loop.mp4'))
     mat = matte(name, films).astype(np.float32)
     assert len(mat) == len(films)
+    # where the model took her black for more of her than she is (the singer: the black under her hands, down to the
+    # microphone's stand, read as her body, a slab with the stand for its edge): cut away, softly; her lit pixels
+    # there (the stand's light) still come back through her film's own key
+    if P.get('cuts'):
+        from PIL import ImageDraw
+        cut = Image.new('L', (FW, FH), 0)
+        for poly in P['cuts']:
+            ImageDraw.Draw(cut).polygon([(x * FW, y * FH) for x, y in poly], fill=255)
+        mat = mat * (1 - gaussian_filter(np.asarray(cut, np.float32) / 255, P.get('cut_soft', 6)))[None]
     mat = 0.25 * np.roll(mat, 1, 0) + 0.5 * mat + 0.25 * np.roll(mat, -1, 0)
     plate = cabin(P, flip)
     wrapc = np.stack([gaussian_filter(plate[..., c], 10) for c in range(3)], -1)
