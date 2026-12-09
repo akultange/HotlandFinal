@@ -396,6 +396,10 @@ html[data-hero="v3"] .hx-switch [data-hero-set="v3"] { background: var(--shirt);
 .hdr .hdr-name { transition: opacity .4s ease, visibility .4s; }
 html.cover-on .hdr .hdr-name { opacity: 0; visibility: hidden; }
 html.cover-on .hdr.is-scrolled .hdr-bar { background-color: transparent; }
+/* v5 with motion: the hero's logo flies up into the bar (Hero.astro, cover), and the header's comes up over it once
+   the two lie one on the other (--hdr-logo, 0 to 1); no fade of its own, it follows the page */
+html.docking .hdr .hdr-name { opacity: var(--hdr-logo, 1); visibility: visible; transition: none; }
+html.docking.hl-off .hdr .hdr-name { visibility: hidden; }
 /* reduced motion: the wall stays shut, the run is gone; «Смотреть» opens the wall at once, and the film plays */
 .hv4.still { position: relative; }
 html:not(.motion) .hv4-run { display: none; }
@@ -422,12 +426,19 @@ html:not(.motion) .hv4-run { display: none; }
 }
 .hv5-logo { position: absolute; z-index: 2; left: calc(50cqw - .46292 * var(--lw)); top: calc(var(--ny) - var(--ch) / 2); width: var(--lw); height: var(--ch); pointer-events: none; }
 .hv5-logo .logo { width: 100%; height: 100%; }
+/* on its way up into the bar (--fly, 0 to 1) the needle draws in towards the name, to the header's short one */
+.hv5-logo .logo-sign { transform-box: fill-box; transform-origin: 50% 50%; scale: 1 calc(1 - .76 * var(--fly, 0)); }
 .hv5-logo .logo-letters { filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6)); }
 .hv5-lily { position: absolute; z-index: 2; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: .7; }
 .hv5 .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
 .hv5 .hv-copy { pointer-events: auto; }
 .hv5 .hv-lead { color: var(--fg); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; line-height: 1.6; text-shadow: 0 1px 16px rgb(0 0 0 / .8); }
 .hv5 > .vid-toggle { right: calc(var(--inl) + clamp(48px, 4.4cqw, 70px)); bottom: var(--hv-pb); }
+/* the film's switch and the lily at its foot go with the film's light as the page moves on: they ride up into the
+   black where the film fades, and shouldn't stand there on their own */
+.hv5 > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1); }
+.hv5-lily { opacity: clamp(0, calc(.7 - var(--away, 0) * 1.8), .7); }
+.hv5.is-away > .vid-toggle { visibility: hidden; }
 /* The door's name leaves with the door (gate.css, AgeGate.astro); the club's logo then lands on the film: it comes
    up as the door's halves clear the middle, and its sign strikes as the door's did (catches, falters once, holds).
    A visitor coming back to the home page in this visit (.hero-again) has it there at once. */
@@ -444,6 +455,8 @@ html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5-film video { animation:
 @media (max-width: 899px) and (orientation: portrait) {
   .hv5-lily { height: 36px; }
   .hv5 > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; }
+  /* (up here, under the bar, it would ride up into the bar's «Меню» within a few pixels: it goes at once) */
+  .hv5 > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 26), 1); }
 }
 
 /* ---------- In the house lights (global.css, scripts/house.ts) ----------
