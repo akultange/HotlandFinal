@@ -488,3 +488,23 @@ html.motion.gate-out .hdr-bar::after { animation: hdr-line 1.2s var(--ease-out) 
 
 /* phones: anything scrolled into view (a focused button, an #anchor) stops above the dock */
 @media (max-width: 899px) { html { scroll-padding-bottom: calc(var(--dock) + 16px); } }
+
+/* ---------- Before the 18+ question (html.door-unasked; Base.astro sets it before the first paint) ----------
+   A document the door links to (the privacy policy and the three beside it) is open to read before the question is
+   answered, and nothing else is: the sections, the menu, the booking bar and the ways to write or call are put away
+   (Luka, 2026-12-09, from a phone: "I press WhatsApp and a few more buttons and I'm redirected when the user hasn't
+   pressed yes"). The bar keeps the logo and the languages, and one way on, «Назад»: back to the door. The footer keeps
+   its small print and the documents' own links. Once the door is answered the page is as any other. */
+.hdr-back {
+  display: none; align-items: center; gap: 12px; height: 44px; padding: 0 0 0 14px;
+  font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
+  color: var(--shirt); white-space: nowrap;
+  transition: scale .2s ease;
+}
+.hdr-back i { position: relative; flex: none; width: 18px; height: 1px; background: currentColor; }
+.hdr-back i::before { content: ''; position: absolute; left: 0; top: -3px; width: 7px; height: 7px; border-left: 1px solid currentColor; border-bottom: 1px solid currentColor; rotate: 45deg; }
+.hdr-back:active { scale: .96; }
+html.door-unasked .hdr-back { display: inline-flex; }
+html.door-unasked :is(.hdr-links, .hdr-hl, .hdr-at, .hdr-book, .hdr-menu, .mnav, .mbar, .ftg-bill, .ft-cta) { display: none !important; }
+html.door-unasked { --dock: 0px; }
+

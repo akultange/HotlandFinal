@@ -153,22 +153,43 @@ const sx = (() => {
         // own pages instead, where the door stands, and open there once it is passed (2026-12-09, Luka: "from the
         // privacy page I'm in the website without pressing yes ... I press book and it opens the booking instead of
         // sending me back to the door"). Addresses are relative to this one, so the site's own folder is kept.
+        // And nothing on it leads out before the answer either (the same day, from a phone: "I press WhatsApp and a
+        // few more buttons and I'm redirected when the user hasn't pressed yes"): the sections, the menu, the booking
+        // bar and the ways to write or call are put away (html.door-unasked, nav.css), and the bar's one way on is
+        // «Назад», back to the door: to the page the visitor came from if it was one of the site's, else the home page.
+        // Should one of them be reached all the same, it does nothing: the menu stays shut, and a link out of the site
+        // from anywhere but the document's own text is not followed.
         if (r.getAttribute('data-door') === 'none' && !r.classList.contains('age-ok')) {
           r.classList.add('door-unasked');
-          addEventListener('click', function (e) {
-            if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target || !e.target.closest) return;
-            var el = e.target.closest('[data-book], [data-apply], [data-contact], a[href]');
+          var unasked = function (e) {
+            if (!r.classList.contains('door-unasked') || !e.target || !e.target.closest) return;
+            if (e.target.closest('[data-door-back]')) {
+              if (e.type !== 'click' || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (x) {}
+              return;
+            }
+            var el = e.target.closest('[data-book], [data-apply], [data-contact], [data-open], a[href]');
             if (!el) return;
+            if (el.matches('[data-open]')) { e.preventDefault(); e.stopPropagation(); return; }
             var link = el.tagName === 'A';
             if (link && !el.matches('[data-book], [data-apply], [data-contact]')) {
               var u; try { u = new URL(el.href, location.href); } catch (x) { return; }
-              if (u.origin !== location.origin || !/\/booking\/?$/.test(u.pathname)) return;
+              if (u.origin !== location.origin) { if (!el.closest('main')) { e.preventDefault(); e.stopPropagation(); } return; }
+              if (!/\/booking\/?$/.test(u.pathname)) return;
             }
+            if (e.type !== 'click' || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.stopPropagation();
             if (link) return;
             e.preventDefault();
             location.href = new URL(el.matches('[data-book]') ? '../booking/' + (el.getAttribute('data-book-type') ? '?type=' + encodeURIComponent(el.getAttribute('data-book-type')) : '') : el.matches('[data-apply]') ? '../careers/#apply' : '../contacts/', location.href).href;
-          }, true);
+          };
+          addEventListener('click', unasked, true);
+          addEventListener('auxclick', unasked, true);
+          // (come back to with Back or Forward after the door was answered: the page is as open as any other)
+          addEventListener('pageshow', function (e) {
+            if (!e.persisted) return;
+            try { var t = Number(sessionStorage.getItem('age_ok')); if (t && Date.now() - t < 30 * 60 * 1000) r.classList.remove('door-unasked'); } catch (x) {}
+          });
         }
         if (r.getAttribute('data-door') === 'none') r.classList.add('age-ok');
         // The home page entrance plays in full once per session (global.css, Home hero).
