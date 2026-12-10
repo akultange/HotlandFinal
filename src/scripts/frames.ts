@@ -49,16 +49,21 @@ export function framePlayer(canvas: HTMLCanvasElement, urls: string[], o: Opts):
   const lanes = o.lanes ?? 4, keep = o.keep ?? 5;
   const ctx = canvas.getContext('2d', { alpha: false })!;
   const blobs: (Blob | null)[] = new Array(N).fill(null);
-  const bms = new Map<number, ImageBitmap>();            // decoded, most recently used last
-  const decoding = new Map<number, Promise<void>>();
+  // (decoded as plain pictures: an <img> from the frame's bytes, decoded by the browser's own decoder before it is
+  // drawn. Until the evening of 2026-12-10 they were ImageBitmaps, and on Luka's iPhone the corridor stayed empty
+  // while the same page played in WebKit here: drawn ImageBitmaps are what a real iPhone may leave blank)
+  type Pic = { img: HTMLImageElement; url: string };
+  const bms = new Map<number, Pic>();                    // decoded, the few about the guest
+  const decoding = new Map<number, Promise<boolean>>();
+  const letGo = (pic: Pic) => { URL.revokeObjectURL(pic.url); pic.img.removeAttribute('src'); };
   let p = 0, shown = 0, placed = false, running = false, raf = 0, dead = false, dirty = true;
 
   // ---------- fetching: coarse to fine, a few at a time ----------
   const queue = order(N);
   const coarse = new Set(queue.slice(0, Math.min(N, 14)));
   let left = coarse.size;
-  let readyRes!: () => void;
-  const ready = new Promise<void>((r) => { readyRes = r; });
+  let readyRes!: () => void, readyRej!: (e: Error) => void;
+  const ready = new Promise<void>((r, j) => { readyRes = r; readyRej = j; });
   const pump = async () => {
     while (queue.length && !dead) {
       const i = queue.shift()!;
@@ -67,37 +72,66 @@ export function framePlayer(canvas: HTMLCanvasElement, urls: string[], o: Opts):
         if (!res.ok) throw new Error(String(res.status));
         blobs[i] = await res.blob();
       } catch { /* a frame that didn't come: its neighbours stand in */ }
-      if (coarse.has(i) && --left === 0) prime();
+      // (tried as soon as the first few have come, not when all of the coarse set has: one that never comes must not
+      // keep the walk from being shown; on Luka's iPhone it never was)
+      if (coarse.has(i)) { left--; if (left === 0 || coarse.size - left >= 3) prime(); }
       dirty = true;
     }
   };
   for (let k = 0; k < lanes; k++) pump();
-  // (ready once the frame where the guest stands, or the nearest come, is decoded and drawn: the page can show the
-  // canvas then without a black moment)
-  const prime = () => {
-    // (nothing came: the page keeps its picture of the corridor)
-    if (!blobs.some(Boolean)) return;
-    let k = Math.round(at());
-    if (!blobs[k]) { let d = Infinity; blobs.forEach((b, i) => { if (b && Math.abs(i - at()) < d) { d = Math.abs(i - at()); k = i; } }); }
-    decode(k);
-    (decoding.get(k) ?? Promise.resolve()).then(() => { if (!dead) { draw(); readyRes(); } });
+  // (ready once the frame where the guest stands, or the nearest that came, is decoded, drawn, and seen on the canvas:
+  // the page shows the canvas only then, so never an empty one. None of the nearest four can be: failed, and the page
+  // keeps its picture of the corridor, or walks it in 3D: Corridor.astro)
+  let primed = false, priming = false;
+  const prime = async () => {
+    if (primed || priming || dead) return;
+    priming = true;
+    const near = blobs.map((b, i) => (b ? i : -1)).filter((i) => i >= 0).sort((a, b) => Math.abs(a - at()) - Math.abs(b - at()));
+    for (const k of near.slice(0, 4)) {
+      if (dead) return;
+      decode(k);
+      if (!(await (decoding.get(k) ?? Promise.resolve(bms.has(k))))) continue;
+      try { if (draw() && seen()) { primed = true; readyRes(); return; } } catch { /* tried the next */ }
+    }
+    priming = false;
+    // (none of these could be drawn: tried again as more come, given up once the whole coarse set has)
+    if (left === 0) readyRej(new Error('frames: none could be drawn'));
+  };
+  /** whether the canvas holds a picture: a corridor frame always has its lights, a blank canvas is one colour */
+  const seen = () => {
+    try {
+      const w = canvas.width, h = canvas.height, d = ctx.getImageData(0, 0, w, h).data;
+      let lo = 255, hi = 0;
+      for (let y = 0; y < h; y += Math.max(1, h >> 5)) for (let x = 0; x < w; x += Math.max(1, w >> 5)) {
+        const i = (y * w + x) * 4, l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+        if (l < lo) lo = l; if (l > hi) hi = l;
+      }
+      return hi - lo > 6;
+    } catch { return true; }
   };
 
   // ---------- decoding: only about the guest ----------
   const decode = (i: number) => {
     if (i < 0 || i >= N || bms.has(i) || decoding.has(i) || !blobs[i]) return;
-    const job = createImageBitmap(blobs[i]!).then((bm) => {
-      decoding.delete(i);
-      if (dead) { bm.close(); return; }
-      bms.set(i, bm);
-      // (only the few nearest the guest are kept)
-      while (bms.size > keep) {
-        const far = [...bms.keys()].sort((a, b) => Math.abs(b - at()) - Math.abs(a - at()))[0];
-        bms.get(far)!.close(); bms.delete(far);
-      }
-      dirty = true;
-      if (running && !raf) raf = requestAnimationFrame(loop);
-    }, () => { decoding.delete(i); });
+    const url = URL.createObjectURL(blobs[i]!);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    const job = (typeof img.decode === 'function' ? img.decode() : new Promise<void>((r, j) => { img.onload = () => r(); img.onerror = j; }))
+      .then(() => {
+        decoding.delete(i);
+        const pic = { img, url };
+        if (dead) { letGo(pic); return false; }
+        bms.set(i, pic);
+        // (only the few nearest the guest are kept)
+        while (bms.size > keep) {
+          const far = [...bms.keys()].sort((a, b) => Math.abs(b - at()) - Math.abs(a - at()))[0];
+          letGo(bms.get(far)!); bms.delete(far);
+        }
+        dirty = true;
+        if (running && !raf) raf = requestAnimationFrame(loop);
+        return true;
+      }, () => { decoding.delete(i); URL.revokeObjectURL(url); return false; });
     decoding.set(i, job);
   };
   /** the frame index the guest stands at (fractional) */
@@ -110,12 +144,13 @@ export function framePlayer(canvas: HTMLCanvasElement, urls: string[], o: Opts):
   };
 
   // ---------- drawing: the frame laid as the screen's cover, the next over it ----------
-  const lay = (bm: ImageBitmap, alpha: number) => {
+  const lay = (pic: Pic, alpha: number) => {
+    const im = pic.img, iw = im.naturalWidth, ih = im.naturalHeight;
     const cw = canvas.width, ch = canvas.height;
-    const s = Math.max(cw / bm.width, ch / bm.height);
+    const s = Math.max(cw / iw, ch / ih);
     const sw = cw / s, sh = ch / s;
     ctx.globalAlpha = alpha;
-    ctx.drawImage(bm, (bm.width - sw) / 2, (bm.height - sh) / 2, sw, sh, 0, 0, cw, ch);
+    ctx.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, cw, ch);
   };
   const draw = () => {
     const f = at(), i0 = Math.floor(f), i1 = Math.min(N - 1, i0 + 1), a = f - i0;
@@ -137,7 +172,7 @@ export function framePlayer(canvas: HTMLCanvasElement, urls: string[], o: Opts):
     shown += (p - shown) * 0.14;
     if (Math.abs(p - shown) < 1e-4) shown = p;
     const key = `${at().toFixed(3)}|${bms.size}`;
-    if (key !== last || dirty) { if (draw()) { last = key; dirty = false; } }
+    if (key !== last || dirty) { try { if (draw()) { last = key; dirty = false; } } catch { dirty = true; } }
     // (on while the guest still eases toward the page, or a frame is still coming)
     if (Math.abs(p - shown) > 1e-4 || decoding.size || dirty) raf = requestAnimationFrame(loop);
   };
@@ -150,6 +185,9 @@ export function framePlayer(canvas: HTMLCanvasElement, urls: string[], o: Opts):
     if (running && !raf) raf = requestAnimationFrame(loop);
   };
   resize();
+  const again = () => { if (document.visibilityState === 'visible') { dirty = true; last = ''; if (running && !raf) raf = requestAnimationFrame(loop); } };
+  document.addEventListener('visibilitychange', again);
+  addEventListener('pageshow', again);
 
   return {
     set(v) {
@@ -166,7 +204,9 @@ export function framePlayer(canvas: HTMLCanvasElement, urls: string[], o: Opts):
     dispose() {
       dead = true; running = false;
       if (raf) cancelAnimationFrame(raf);
-      for (const bm of bms.values()) bm.close();
+      document.removeEventListener('visibilitychange', again);
+      removeEventListener('pageshow', again);
+      for (const pic of bms.values()) letGo(pic);
       bms.clear(); blobs.fill(null);
       canvas.width = canvas.height = 0;
     },

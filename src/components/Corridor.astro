@@ -131,7 +131,9 @@ const set = await photo(media(corridor.img), '100vw');
     // script, astro.config's assetsInlineLimit)
     const FRAMES = Object.entries(import.meta.glob('../assets/corridor/phone-*.webp', { query: '?no-inline', import: 'default', eager: true }) as Record<string, string>)
       .sort(([a], [b]) => (a < b ? -1 : 1)).map(([, u]) => u);
-    const framed = () => phone() && innerHeight > innerWidth && FRAMES.length > 0 && bitmapsOk() && new URLSearchParams(location.search).get('corr') !== '3d';
+    // (frames that could not be drawn on this phone: it walks the 3D instead, as before them)
+    let framesFailed = false;
+    const framed = () => !framesFailed && phone() && innerHeight > innerWidth && FRAMES.length > 0 && bitmapsOk() && new URLSearchParams(location.search).get('corr') !== '3d';
     const frameCanvas = sec.querySelector<HTMLCanvasElement>('.corr-frames')!;
     // (behind the 18+ door, in its turn down the page: the corridor's code and its maps, or its first frames, into the
     // cache only; scripts/warm.ts, the audit's fix 7)
@@ -147,12 +149,30 @@ const set = await photo(media(corridor.img), '100vw');
     const near = nearing(sec);
     const load = () => {
       if (ctl || loading || lowData) return;
+      // (the picture of the concept stands in until the walk is drawn: asked for now, not when the browser's lazy
+      // loading gets round to it, so it is there however soon the visitor arrives)
+      const flatImg = sec.querySelector<HTMLImageElement>('.corr-flat img');
+      if (flatImg && flatImg.loading === 'lazy') flatImg.loading = 'eager';
       if (framed()) {
         loading = true;
         const pl = framePlayer(frameCanvas, FRAMES, { walk: (s) => 1 - Math.pow(1 - s, 1.5), uMax: 0.99 });
         const r = box(sec, pageY());
         pl.set(clamp(-r.top / Math.max(1, r.height - screen().h)));
-        pl.ready.then(() => { ctl = pl; sec.classList.add('is-frames'); apply(); ctl.run(visible); });
+        // (shown only once a frame is seen on the canvas. None could be drawn, or none within seven seconds of being
+        // asked for: the 3D walk instead, as before the frames, or the picture where there is no 3D)
+        let settled = false;
+        const fail = (e: unknown) => {
+          if (settled) return;
+          settled = true;
+          console.warn('corridor frames', e);
+          pl.dispose(); framesFailed = true; loading = false; load();
+        };
+        const watch = window.setTimeout(() => fail(new Error('frames: nothing drawn in 7 s')), 7000);
+        pl.ready.then(() => {
+          if (settled) return;
+          settled = true; clearTimeout(watch);
+          ctl = pl; sec.classList.add('is-frames'); apply(); ctl.run(visible);
+        }, (e) => { clearTimeout(watch); fail(e); });
         return;
       }
       if (!hardwareGL()) return;
