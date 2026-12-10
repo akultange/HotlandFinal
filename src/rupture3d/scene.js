@@ -49,10 +49,11 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   const N = artists.length;
   const Q = new URLSearchParams(location.search);
   const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
-  // (on a phone the effects' buffers and the wet floor's reflection are drawn without multisampling: at the phone's
-  // sharp 2x they took 72 MB of the room's 241, and at a phone's density, under the bloom and the grain, the edges
-  // look the same. 2026-12-10, after an iPhone 14 reloaded the page: "make it at least 2x or 3x lower")
-  const MSAA = num('msaa', small ? 0 : 4), REFL = num('refl', small ? 512 : 768), REFL_MSAA = num('reflmsaa', small ? 0 : 4);
+  // (only the room itself is multisampled, as much as before (post below, SceneTo); the effects' buffers after it hold
+  // flat pictures and are not, and on a phone neither is the wet floor's rippled reflection. Drawn without any
+  // multisampling the frame's thin red rim around her portrait went, and the edges stepped (Luka, 2026-12-10: "this is
+  // kinda visible"). ?msaa= and ?reflmsaa= still set them)
+  const MSAA = num('msaa', small ? 2 : 4), REFL = num('refl', small ? 512 : 768), REFL_MSAA = num('reflmsaa', small ? 0 : 4);
   // (nor a depth buffer on the canvas itself: the room is drawn into the effects' buffers, which have their own, and
   // only the last flat pass reaches the canvas)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
@@ -418,16 +419,26 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
 
   // ---------- post: bloom, then the film's own look (the door's: edges falling off, grain, a breath of fringe) ----------
   let W = 1, H = 1;
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: MSAA });
+  // (the room drawn, multisampled, into a buffer of its own; the passes after it draw flat pictures only, so the
+  // composer's two buffers need neither multisampling nor depth: the same edges, without paying for them three times)
+  class SceneTo extends RenderPass {
+    constructor(sc, cam, target) { super(sc, cam); this.target = target; }
+    render(r, writeBuffer, readBuffer, delta, mask) { super.render(r, writeBuffer, this.target, delta, mask); }
+  }
+  const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: MSAA });
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
   const composer = new EffectComposer(renderer, rt);
-  composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new ShaderPass({
+  composer.addPass(new SceneTo(scene, camera, sceneRT));
+  // (it reads the room's own buffer: 'tScene' is no uniform, so the composer never points tDiffuse anywhere else)
+  const guard = new ShaderPass({
     uniforms: { tDiffuse: { value: null } },
     vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */`uniform sampler2D tDiffuse; varying vec2 vUv;
       float ok(float v) { return (v >= 0.0 && v <= 48.0) ? v : (v > 48.0 ? 48.0 : 0.0); }
       void main() { vec3 c = texture2D(tDiffuse, vUv).rgb; gl_FragColor = vec4(ok(c.r), ok(c.g), ok(c.b), 1.0); }`,
-  }));
+  }, 'tScene');
+  guard.uniforms.tDiffuse.value = sceneRT.texture;
+  composer.addPass(guard);
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.45, 0.92);
   // (the bloom's buffers only ever hold flat pictures: no depth buffer each, which three.js gives them by default)
   for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false;
@@ -594,6 +605,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     renderer.setSize(W, H, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(W, H);
+    sceneRT.setSize(W * renderer.getPixelRatio(), H * renderer.getPixelRatio());
     bloom.resolution.set(W, H);
     film.uniforms.uAspect.value = W / H;
     dustU.uPx.value = renderer.getPixelRatio() * H / 800;
@@ -657,7 +669,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     dispose() {
       this.run(false);
       for (const p of pics) p.tex?.dispose();
-      composer.dispose(); renderer.dispose();
+      composer.dispose(); sceneRT.dispose(); renderer.dispose();
     },
   };
 }

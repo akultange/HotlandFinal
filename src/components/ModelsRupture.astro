@@ -100,6 +100,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     resize: () => void;
     pick: (x: number, y: number) => number;
     front: () => Box;
+    dispose?: () => void;
   };
 
   document.querySelectorAll<HTMLElement>('[data-mco]').forEach((sec) => {
@@ -353,9 +354,22 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
       loading = true;
       const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#ff2d2d';
       const small = Math.min(innerWidth, innerHeight) < 600;
+      // (the graphics context taken back, as a phone short of memory can: the room let go of and the still one back,
+      // as the wall's CSS comes back (scripts/wallgl.ts). The room lets go of its pictures once they are on the
+      // graphics card, so three.js could not put them back by itself. 2026-12-10)
+      let lostGL = false;
+      canvas.addEventListener('webglcontextlost', () => {
+        lostGL = true;
+        const c = ctl;
+        ctl = null;
+        sec.classList.remove('is-3d');
+        setPos(pos);
+        try { c?.dispose?.(); } catch { /* gone with its context */ }
+      }, { once: true });
       import('../rupture3d/scene.js')
         .then((m) => m.start(canvas, { artists: data, lit, small, still, calm: (heavy?: boolean) => calm(near, heavy) }))
         .then((c: Ctl) => {
+          if (lostGL) { try { c.dispose?.(); } catch { /* gone with its context */ } return; }
           ctl = c;
           sec.classList.add('is-3d');
           clearOfWords();
