@@ -31,6 +31,9 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const mix = (a, b, t) => a + (b - a) * t;
 const inOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
+/** The maps it fetches first, for the door's seconds (scripts/warm.ts): the very addresses start() asks for. */
+export const maps = () => [wallC, wallN, wallO, floorM, hazeT];
+
 export async function start(canvas, { small = false, calm = null } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   // (the pixels it may draw: the screen's own sharpness up to 1.5, and no more than about two million in all; fewer on

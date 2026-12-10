@@ -17,3 +17,6 @@ export function start(
   front(): Box;
   dispose(): void;
 }>;
+
+/** The maps start() fetches first, for the door's seconds (scripts/warm.ts). */
+export const maps: (small: boolean) => string[];

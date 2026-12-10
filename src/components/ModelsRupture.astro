@@ -89,6 +89,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
   import { profile, type StoryItem } from '../scripts/story';
   import { hardwareGL } from '../scripts/gpu';
   import { takeTurns } from '../scripts/turns';
+  import { warmLater } from '../scripts/warm';
   import { afterDoor, box as pageBox, calm, follow, nearing, pageY, screen, slowLine } from '../scripts/place';
 
   type A = { name: string; lines: [string, string]; src: string };
@@ -346,6 +347,16 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     // (a graphics card behind WebGL2, not a software renderer: scripts/gpu.ts)
     const gl = hardwareGL();
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+    // (behind the 18+ door, in its turn down the page: the room's code, its maps and its first two portraits, into the
+    // cache only; scripts/warm.ts, the audit's fix 7)
+    if (gl && !lowData) {
+      const smallNow = Math.min(innerWidth, innerHeight) < 600;
+      warmLater({
+        at: sec.getBoundingClientRect().top + scrollY,
+        mod: () => import('../rupture3d/scene.js'),
+        urls: (m) => [...((m as { maps?: (s: boolean) => string[] } | null)?.maps?.(smallNow) ?? []), ...data.slice(0, 2).map((a) => a.src)],
+      });
+    }
     let loading = false;
     // (the scene's heavy steps wait for a still page, or as long as the room can wait: scripts/place.ts, calm)
     const near = nearing(track);

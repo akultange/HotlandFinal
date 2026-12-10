@@ -39,6 +39,9 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const mix = (a, b, t) => a + (b - a) * t;
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
+/** The maps it fetches first, for the door's seconds (scripts/warm.ts): the very addresses start() asks for. */
+export const maps = (small) => [small ? floorMp : floorM, floorR];
+
 export async function start(canvas, { photos, small = false, still = false, onHover = () => {}, calm = null }) {
   const N = photos.length;
   const Q = new URLSearchParams(location.search);

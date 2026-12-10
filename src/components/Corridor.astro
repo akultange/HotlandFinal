@@ -65,6 +65,7 @@ const set = await photo(media(corridor.img), '100vw');
 
 <script>
   import { hardwareGL } from '../scripts/gpu';
+  import { warmLater } from '../scripts/warm';
   import { afterDoor, box, calm, follow, nearing, pageY, screen } from '../scripts/place';
   const sec = document.querySelector<HTMLElement>('[data-corr]');
   if (sec && document.documentElement.classList.contains('motion')) {
@@ -115,6 +116,15 @@ const set = await photo(media(corridor.img), '100vw');
     // fetching it when the walk began, and the picture gave way to the 3D halfway down), and drawn only while the
     // corridor is on the screen or nearly
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+    // (behind the 18+ door, in its turn down the page: the corridor's code and its maps, into the cache only;
+    // scripts/warm.ts, the audit's fix 7)
+    if (!lowData && hardwareGL()) {
+      warmLater({
+        at: sec.getBoundingClientRect().top + scrollY,
+        mod: () => import('../corridor3d/scene.js'),
+        urls: (m) => (m as { maps?: () => string[] } | null)?.maps?.() ?? [],
+      });
+    }
     // (the scene's heavy steps wait for a still page, or as long as the corridor can wait: scripts/place.ts, calm)
     const near = nearing(sec);
     const load = () => {

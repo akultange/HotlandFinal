@@ -37,6 +37,11 @@ import wallCp from '../door3d/assets/wall-c.phone.webp?url';
 import wallNp from '../door3d/assets/wall-n.phone.webp?url';
 import wallOp from '../door3d/assets/wall-o.phone.webp?url';
 
+/** The maps it fetches first, for the door's seconds (scripts/warm.ts): the very addresses start() asks for. */
+export const maps = (small) => (small
+  ? [pillarCp, pillarNp, pillarOp, floorMp, floorR, hazeT, wallCp, wallNp, wallOp]
+  : [pillarC, pillarN, pillarO, floorM, floorR, hazeT, wallC, wallN, wallO]);
+
 // ---------- measures (metres) ----------
 const S = 1.6;                       // the pillar's side
 const TALL = 16;                     // its height: its top is never in the picture

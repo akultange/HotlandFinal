@@ -236,6 +236,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { follow, pageY, screen } from '../scripts/place';
+  import { frugal, warmRooms } from '../scripts/warm';
   gsap.registerPlugin(ScrollTrigger);
 
   const root = document.documentElement;
@@ -283,8 +284,8 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
   const someone = () => { presence.forEach((t) => removeEventListener(t, someone)); setTimeout(warm, 300); };
   const awaitSomeone = () => presence.forEach((t) => addEventListener(t, someone, { passive: true }));
-  if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); awaitSomeone(); }, { once: true });
-  else awaitSomeone();
+  if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); awaitSomeone(); soon(prefetch); }, { once: true });
+  else { awaitSomeone(); soon(prefetch); }
   // While the 18+ door stands shut the film is made ready behind it (fetched, not played), so that it is already
   // moving when the door opens; v4's behind its wall too. Not on a metered or slow line, where the answer (or the
   // wall's opening) fetches it as before.
@@ -292,6 +293,8 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     // (v4 keeps its film behind the shut wall until the page moves: it is made ready all the same, so that opening
     // the wall never waits for the film's first frames, measured as a quarter-second stall on a 165 Hz screen)
     if (reduce || (answered() && shown() !== 'v4')) return;
+    // (the door's seconds already fetching it: nothing to start)
+    if (pre && !pre.failed) return;
     const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (net && (net.saveData || /2g|3g/.test(net.effectiveType || ''))) return;
     const video = parts.get(shown())?.video;
@@ -302,8 +305,64 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     // (the answer fetches it at once, loaded or not: until 2026-12-10 it waited for the page's last picture as well,
     // which on a slow line came some twenty seconds after the door; the phone speed audit)
     if (!loaded && !(doorHere && answered())) return false;
-    v.src = (phoneCut.matches && v.dataset.srcPhone) || v.dataset.src || '';
+    const url = (phoneCut.matches && v.dataset.srcPhone) || v.dataset.src || '';
+    // (fetched behind the door, below: played from what came. Still coming at the answer: the poster waits for the
+    // rest if it is due within a second and a bit (at most two), else the film is fetched as before)
+    if (pre && pre.url === url && !pre.failed) {
+      if (pre.blob) { v.src = pre.blob; return true; }
+      if (!answered()) return false;
+      if (eta(pre) < 1.3) {
+        if (!pre.wait) pre.wait = window.setTimeout(() => { if (pre && !pre.blob) { pre.ctl.abort(); pre.failed = true; run(); } }, 2000);
+        return false;
+      }
+      pre.ctl.abort(); pre.failed = true;
+    }
+    v.src = url;
     return true;
+  }
+
+  /* ---------- The door's seconds (the phone speed audit's fix 7, 2026-12-10; scripts/warm.ts) ----------
+     A first visitor stands three to five seconds at the 18+ question, and the film the screen needs came down only
+     after the answer (3.8 MB on a phone: up to seven seconds of poster on 10 Mbit/s). Now, once the page has loaded
+     and while the question stands, that one film is fetched whole into the page, and played from there at the answer:
+     it moves at once. Then the 3D rooms' code and first pictures follow it into the cache (scripts/warm.ts), until the
+     answer. Not where less motion is asked for (the film waits for its switch), nor on a line that saves data. */
+  type Pre = { url: string; got: number; total: number; t0: number; ctl: AbortController; blob: string; failed: boolean; wait: number };
+  let pre: Pre | null = null;
+  /** seconds until the rest of it is here, at the pace it has come so far */
+  const eta = (p: Pre) => {
+    if (!p.total || !p.got) return Infinity;
+    const perMs = p.got / Math.max(1, performance.now() - p.t0);
+    return (p.total - p.got) / perMs / 1000;
+  };
+  function soon(fn: () => void) {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => fn(), { timeout: 600 }); else setTimeout(fn, 60);
+  }
+  function prefetch() {
+    if (!doorHere || answered() || reduce || frugal()) return;
+    const video = parts.get(shown())?.video;
+    const url = video && !video.getAttribute('src') ? (phoneCut.matches && video.dataset.srcPhone) || video.dataset.src || '' : '';
+    if (!url) { warmRooms(answered); return; }
+    const p: Pre = pre = { url, got: 0, total: 0, t0: performance.now(), ctl: new AbortController(), blob: '', failed: false, wait: 0 };
+    fetch(url, { signal: p.ctl.signal })
+      .then(async (res) => {
+        if (!res.ok || !res.body) throw new Error(`film ${res.status}`);
+        p.total = +(res.headers.get('content-length') || 0);
+        const chunks: Uint8Array[] = [];
+        const r = res.body.getReader();
+        for (;;) {
+          const { done, value } = await r.read();
+          if (done) break;
+          chunks.push(value);
+          p.got += value.length;
+        }
+        p.blob = URL.createObjectURL(new Blob(chunks as BlobPart[], { type: 'video/mp4' }));
+        clearTimeout(p.wait);
+        performance.mark('hero:film-in');
+        if (answered()) run();
+        else warmRooms(answered);
+      })
+      .catch(() => { p.failed = true; if (answered()) run(); else warmRooms(answered); });
   }
   function run() {
     parts.forEach(({ video }, take) => {
