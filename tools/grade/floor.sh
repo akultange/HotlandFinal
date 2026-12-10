@@ -12,6 +12,7 @@
 #   ffmpeg -i f.mp4 -map 0 -c copy -bsf:v h264_metadata=transfer_characteristics=13 -color_trc iec61966-2-1 \
 #     -movflags +faststart+write_colr out.mp4
 #   bash tools/grade/floor.sh
+# Then squeeze.sh: the films' last step, which brings them to the size the site serves.
 set -euo pipefail
 R=14; G=13; B=13
 # (and the photographs of the inner pages' rooms, 2026-12-01: global.css «A picture in a room», .pic-room)

@@ -32,7 +32,7 @@ const cards = !lazy && !!items?.length;
     <template>
       {names.map((n, i) => (
         <div class:list={['ra-one', { on: i === 0 }]} data-ra-one>
-          <LineArt name={n} draw={i === 0} />
+          <LineArt name={n} draw={i === 0} later />
         </div>
       ))}
     </template>
@@ -57,6 +57,8 @@ const cards = !lazy && !!items?.length;
 
 <script>
   import { rail } from '../scripts/rail';
+  import { fill, ahead } from '../scripts/later';
+  import { afterDoor } from '../scripts/place';
   const root = document.documentElement;
   const motion = () => root.classList.contains('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A drawing drawn in again (lineart.css: .la-in, then .la-done once the pen and the light are through; a drawing
@@ -64,6 +66,8 @@ const cards = !lazy && !!items?.length;
   const timers = new WeakMap<SVGSVGElement, number>();
   const draw = (svg: SVGSVGElement | null) => {
     if (!svg) return;
+    // (a window's drawing whose lines are still on their way is drawn once they are in: scripts/later.ts)
+    if (svg.dataset.later) return void fill(svg).then(() => svg.dataset.later || draw(svg));
     clearTimeout(timers.get(svg));
     const box = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
     const px = box && box.width && r.width ? Math.min(r.width / box.width, r.height / box.height) : 0;
@@ -156,7 +160,11 @@ const cards = !lazy && !!items?.length;
   document.querySelectorAll<HTMLElement>('[data-ra]').forEach((ra) => {
     const tpl = ra.querySelector<HTMLTemplateElement>(':scope > template');
     if (!tpl) return setup(ra);
-    // (a window's drawings: put in place the first time the window opens)
+    // (a window's drawings: put in place the first time the window opens; their lines, kept out of the page, fetched
+    // at an idle moment once the 18+ door has gone, so they are there when it opens: scripts/later.ts. Only where the
+    // window shows them: the booking window's picture is there from 900 px wide, styles/book.css)
+    const urls = Array.from(tpl.content.querySelectorAll<SVGSVGElement>('svg[data-later]'), (s) => s.dataset.later!);
+    if (urls.length && matchMedia('(min-width: 900px)').matches) afterDoor(() => ahead(urls));
     const host = ra.closest<HTMLElement>('[data-ra-host]');
     const mount = () => { ra.append(tpl.content.cloneNode(true)); tpl.remove(); setup(ra); };
     if (host instanceof HTMLDialogElement && !host.open) {

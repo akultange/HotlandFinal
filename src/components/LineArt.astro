@@ -14,6 +14,7 @@
 // for visitors who allow motion (html.motion, Base.astro), and only after the 18+ door has opened. Without scripts,
 // with less motion asked for, or with draw={false}, the drawing is complete from the start.
 import { lineArt, type LineArtName } from '../data/lineart';
+import { laterUrl } from '../data/lineart-svg';
 import '../styles/lineart.css';
 interface Props {
   name: LineArtName;
@@ -23,14 +24,22 @@ interface Props {
   /** For a drawing that carries meaning: read out as an image with this label (each drawing's `alt` has one in
    *  both languages). Without it, the drawing is decoration (aria-hidden). */
   label?: string;
+  /** Kept out of the page: the drawing holds its place empty and its lines come from a file of their own as it comes
+   *  near (scripts/later.ts; a window's drawings, ahead of time: RoomArt.astro). For the large drawings on every page,
+   *  the closing card's and the booking window's (2026-12-10, the speed audit: 164 KB of every page's HTML). */
+  later?: boolean;
 }
-const { name, class: cls, draw = true, label } = Astro.props;
+const { name, class: cls, draw = true, label, later = false } = Astro.props;
 const art = lineArt[name];
 // (its gradients, masks and filters get a prefix of their own, so two of the same drawing on a page never share an id)
 const id = 'la' + Math.random().toString(36).slice(2, 8);
 const own = (s?: string) => s?.replaceAll('{id}', id);
 const weights = [[1, art.lines.contour], [2, art.lines.detail], [3, art.lines.hint]] as const;
 ---
+{later ? (
+<svg class:list={['la', `la-${name}`, cls]} viewBox={`0 0 ${art.box[0]} ${art.box[1]}`} data-draw={draw ? '' : undefined}
+  data-later={laterUrl(name)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false"></svg>
+) : (
 <svg class:list={['la', `la-${name}`, cls]} viewBox={`0 0 ${art.box[0]} ${art.box[1]}`} data-draw={draw ? '' : undefined}
   role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false">
   {art.defs && <defs set:html={own(art.defs)} />}
@@ -40,11 +49,16 @@ const weights = [[1, art.lines.contour], [2, art.lines.detail], [3, art.lines.hi
   {art.light && <g class="la-light" set:html={own(art.light)} />}
   {weights.map(([w, lines]) => lines.map(([d, length, style]) => <path class={`la-s la-${w}`} d={d} pathLength={length} style={own(style)} />))}
 </svg>
+)}
 
 <script>
   // The draw-in (styles/lineart.css): each drawing that may draw itself in (data-draw) is watched until it is well
   // in view, then drawn once. Behind the 18+ door nothing starts until the door opens. Arriving from the other
   // language, what is on screen was there a moment ago, so it is simply there (as scripts/motion.ts does).
+  // A drawing kept out of the page (`later`) gets its lines as it comes near, with motion or without, and is drawn in
+  // once they are there (scripts/later.ts).
+  import { fill, near } from '../scripts/later';
+  near();
   const root = document.documentElement;
   const waiting = () => Array.from(document.querySelectorAll<SVGSVGElement>('svg.la[data-draw]:not(.la-in)'));
   const complete = (svg: SVGSVGElement) => svg.classList.add('la-in', 'la-done');
@@ -68,14 +82,18 @@ const weights = [[1, art.lines.contour], [2, art.lines.detail], [3, art.lines.hi
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           io.unobserve(e.target);
-          (first && arriving ? complete : drawIn)(e.target as SVGSVGElement);
+          const svg = e.target as SVGSVGElement;
+          if (first && arriving) complete(svg);
+          else if (svg.dataset.later) fill(svg).then(() => drawIn(svg));
+          else drawIn(svg);
         }
         first = false;
       }, { threshold: 0.25, rootMargin: '0px 0px -6% 0px' });
       const watch = () => waiting().forEach((svg) => io.observe(svg));
       // (a drawing whose needle breathes rests while it is out of sight: lineart.css, .la-off)
       const rest = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('la-off', !e.isIntersecting)));
-      waiting().forEach((svg) => svg.querySelector('.la-needle') && rest.observe(svg));
+      const needle = (svg: SVGSVGElement) => svg.querySelector('.la-needle') && rest.observe(svg);
+      waiting().forEach((svg) => (svg.dataset.later ? svg.addEventListener('la:filled', () => needle(svg), { once: true }) : needle(svg)));
       const gate = document.getElementById('gate');
       if (gate && !root.classList.contains('age-ok') && !gate.classList.contains('out')) addEventListener('hotland:gate', watch, { once: true });
       else watch();

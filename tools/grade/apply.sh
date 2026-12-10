@@ -4,6 +4,7 @@
 # root. Pictures: graded exactly in Python, WebP at quality 86. Films: through the 3D LUT (house.cube) in ffmpeg,
 # BT.709 in and out, H.264 High at about their original bitrate, no sound.
 #   bash tools/grade/apply.sh [REF] [images|films|all]
+# Then floor.sh, then squeeze.sh: the films' last step, which brings them to the size the site serves.
 set -euo pipefail
 REF="${1:-origin/redesign/mezhdu}"
 WHAT="${2:-all}"
