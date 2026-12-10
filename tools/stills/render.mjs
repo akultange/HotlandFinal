@@ -12,8 +12,15 @@
 import { createRequire } from 'module';
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
-const require = createRequire('/opt/npm-tools/node_modules/');
-const { chromium } = require('playwright');
+// (Playwright from this project if it has it (npm i --no-save playwright), else from the cloud workspace's tools;
+// Chrome as installed: CHROME_PATH, the workspace's, or the system's own. In the cloud there is no graphics card, so
+// it draws in software; on a computer with one, with the card)
+let chromium;
+try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire('/opt/npm-tools/node_modules/')('playwright')); }
+const cloud = await fs.access('/usr/bin/google-chrome').then(() => true, () => false);
+const launch = () => (cloud
+  ? chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  : chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), args: ['--ignore-gpu-blocklist'] }));
 
 const page0 = process.argv[2] || 'http://127.0.0.1:4321/ru/';
 const onlyRooms = process.argv[3] ? process.argv[3].split(',') : null;
@@ -56,7 +63,7 @@ const BEFORE = `
   window.requestAnimationFrame = (cb) => raf0((t) => cb(window.__held != null ? window.__held : t));
 `;
 
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 await fs.mkdir('src/assets/rooms', { recursive: true });
 await fs.mkdir('tools/stills/out', { recursive: true });
 for (const room of ROOMS) {

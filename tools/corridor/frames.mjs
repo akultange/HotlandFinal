@@ -11,8 +11,15 @@
 import { createRequire } from 'module';
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
-const require = createRequire('/opt/npm-tools/node_modules/');
-const { chromium } = require('playwright');
+// (Playwright from this project if it has it (npm i --no-save playwright), else from the cloud workspace's tools;
+// Chrome as installed: CHROME_PATH, the workspace's, or the system's own. In the cloud there is no graphics card, so
+// it draws in software; on a computer with one, with the card)
+let chromium;
+try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire('/opt/npm-tools/node_modules/')('playwright')); }
+const cloud = await fs.access('/usr/bin/google-chrome').then(() => true, () => false);
+const launch = () => (cloud
+  ? chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  : chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), args: ['--ignore-gpu-blocklist'] }));
 
 const page0 = process.argv[2] || 'http://127.0.0.1:4321/ru/';
 const N = +(process.argv[3] || 96);
@@ -24,7 +31,7 @@ const sAt = (u) => 1 - Math.pow(1 - u, 2 / 3);
 const DRAW = 1.3;   // the phone's own (corridor3d/scene.js budget())
 
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: UA });
 await ctx.addInitScript(`try { sessionStorage.setItem('age_ok', String(Date.now())); } catch {}
   Object.defineProperty(Navigator.prototype, 'connection', { get: () => undefined, configurable: true });`);
