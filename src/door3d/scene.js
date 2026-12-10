@@ -25,6 +25,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { LOGO, FLOWER } from '../data/wordmark';
 import { frameFor } from './frames.js';
 import { bitmap } from '../scripts/bitmap';
+import { pacer } from '../scripts/pace';
 import slabC from './assets/slab-c.webp?url';
 import slabN from './assets/slab-n.webp?url';
 import slabO from './assets/slab-o.webp?url';
@@ -920,6 +921,10 @@ async function start() {
   // screen or a slow card, and every second or so the browser held the whole page still until the card had caught up
   // (a quarter of a second at a time, on a 165 Hz screen with a card needing 5 to 7 ms a frame).
   // (and kept smooth on a weaker card: drawing fewer than 40 frames a second, it draws fewer pixels)
+  // (and no more than about 60 frames a second, by the clock: as fast as the card could finish them, a 165 Hz laptop
+  // drew the door 165 times a second while its visitor read the question, its card at full power the whole time.
+  // 55 a second there, 60 on a 60 Hz screen as before: scripts/pace.ts. 2026-12-10, the speed audit)
+  const due = pacer();
   let raf = 0, fence = null, drawn = 0, since = 0, began = 0, pr = renderer.getPixelRatio();
   const loop = (ms) => {
     raf = requestAnimationFrame(loop);
@@ -929,6 +934,7 @@ async function start() {
       gl.deleteSync(fence);
       fence = null;
     }
+    if (!due(ms, 60)) return;
     draw(clock());
     fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();

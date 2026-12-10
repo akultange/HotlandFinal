@@ -19,6 +19,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bitmap } from '../scripts/bitmap';
+import { pacer, cardGuard } from '../scripts/pace';
 import pillarC from '../column3d/assets/pillar-c.webp?url';
 import pillarN from '../column3d/assets/pillar-n.webp?url';
 import pillarO from '../column3d/assets/pillar-o.webp?url';
@@ -588,9 +589,12 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   }
 
   function render(now = performance.now()) { update(now); composer.render(); }
-  // (when nothing has moved for a moment, only the haze and the grain drift: every other frame is enough, and the
-  // page's own scrolling keeps the rest of the machine; anything that moves brings it back to every frame)
-  let busyUntil = 0, sig = '', every = 1, count = 0, lastNow = 0, slowSum = 0, slowN = 0, scrollSig = '', scrolledAt = 0;
+  // (when nothing has moved for a moment, only the haze and the grain drift: the films' own rate is enough, and the
+  // page's own scrolling keeps the rest of the machine; anything that moves brings it back to about 75 a second.
+  // Asked by the clock, not by the screen's refreshes, and only once the card has finished the frame before:
+  // scripts/pace.ts. 2026-12-10, the speed audit: a 165 Hz laptop drew this room 82 times a second at rest)
+  const due = pacer(), gpu = cardGuard(renderer.getContext());
+  let busyUntil = 0, sig = '', every = 1, lastDrawn = 0, slowSum = 0, slowN = 0, scrollSig = '', scrolledAt = 0;
   const loop = (now) => {
     raf = 0; if (!running) return;
     const s2 = `${st.pos.toFixed(4)}|${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}|${shown.pos.toFixed(4)}|${flick > 0}`;
@@ -600,17 +604,21 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     const s3 = `${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}`;
     if (s3 !== scrollSig) { scrollSig = s3; scrolledAt = now; }
     const want = sharpOk && quality === 1 && now - scrolledAt > 500;
-    // (every frame while it moves; every other one when still; every third while another room has the screen)
-    const n = Math.max(every, now > busyUntil ? 2 : 1);
+    // (about 75 a second while it moves, 28 when still; a third of that while another room has the screen)
+    const moving = now <= busyUntil;
     const switched = want !== sharp;
-    if (switched) { sharp = want; resize(); render(now); slowSum = 0; slowN = 0; }
-    else if (++count % n === 0) render(now);
+    let drew = false;
+    if (switched) { sharp = want; resize(); render(now); drew = true; slowSum = 0; slowN = 0; }
+    else if (gpu.ready() && due(now, (moving ? 75 : 28) / every)) { render(now); drew = true; }
+    if (drew) gpu.sent();
     // (where the frames come slower than about forty a second while it moves, it draws with fewer pixels, a step
     // at a time, never under 0.55 of its budget; the measure starts again after each step. Drawn sharp, slow frames
     // only end the sharp drawing for this visit: the light budget is measured on its own frames. The frame after a
-    // change of size isn't counted)
-    if (n === 1 && !Q.has('dpr') && !switched) {
-      if (lastNow && now - lastNow < 250) { slowSum += now - lastNow; slowN++; }
+    // change of size isn't counted, nor a room sharing the screen. Measured between the frames drawn)
+    if (!moving || switched || every > 1 || Q.has('dpr')) lastDrawn = 0;
+    else if (drew) {
+      if (lastDrawn && now - lastDrawn < 250) { slowSum += now - lastDrawn; slowN++; }
+      lastDrawn = now;
       if (slowN >= 45) {
         if (slowSum / slowN > 25) {
           if (sharp) sharpOk = false;
@@ -619,7 +627,6 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
         slowSum = 0; slowN = 0;
       }
     }
-    lastNow = switched ? 0 : now;
     raf = requestAnimationFrame(loop);
   };
   function resize() {
@@ -660,7 +667,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     /** Drive it: pos (artists, fractional between two), intro, enter, leave (0..1), clear (share of the width the words
      *  take); `direct: true` shows pos as given, unsmoothed (the slider eases it itself). */
     set(s) { Object.assign(st, s); },
-    /** Draw every frame (1), or every n-th while another room has more of the screen (scripts/turns.ts). */
+    /** Draw at its full pace (1), or at an n-th of it while another room has more of the screen (scripts/turns.ts). */
     pace(n) { every = Math.max(1, n | 0); },
     run(on) {
       running = on;
@@ -692,7 +699,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     dispose() {
       this.run(false);
       for (const p of pics) p.tex?.dispose();
-      composer.dispose(); sceneRT.dispose(); renderer.dispose();
+      gpu.dispose(); composer.dispose(); sceneRT.dispose(); renderer.dispose();
     },
   };
 }
