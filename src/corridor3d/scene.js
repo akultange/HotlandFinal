@@ -38,7 +38,9 @@ export async function start(canvas, { small = false, calm = null } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   // (the pixels it may draw: the screen's own sharpness up to 1.5, and no more than about two million in all; fewer on
   // a phone)
-  const budget = () => Math.min(devicePixelRatio || 1, small ? 1.3 : 1.5, Math.sqrt((small ? 1.2e6 : 2.2e6) / Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1))));
+  // (?corrdpr= sets it: tools/corridor/frames.mjs draws the phone's frames sharper than a phone could, and shrinks them)
+  const want = +(new URLSearchParams(location.search).get('corrdpr') || 0);
+  const budget = () => want || Math.min(devicePixelRatio || 1, small ? 1.3 : 1.5, Math.sqrt((small ? 1.2e6 : 2.2e6) / Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1))));
   renderer.setPixelRatio(budget());
   renderer.toneMapping = THREE.NeutralToneMapping;
   const GROUND = new THREE.Color(0x050505);
@@ -203,7 +205,12 @@ export async function start(canvas, { small = false, calm = null } = {}) {
   scene.add(new THREE.HemisphereLight(0x2a2c33, 0x050505, 0.35));
 
   // ---------- the film: bloom, then the output ----------
-  const composer = new EffectComposer(renderer);
+  // (tools/corridor/frames.mjs, ?corrframes: drawn at the phone's own sharpness, so its glow spreads as the phone's
+  // does, but multisampled, so its edges come out smoother than a phone draws them live)
+  const framesMode = new URLSearchParams(location.search).has('corrframes');
+  const composer = framesMode
+    ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
+    : new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.72, 0.58, 0.84);
   composer.addPass(bloom);
@@ -280,6 +287,21 @@ export async function start(canvas, { small = false, calm = null } = {}) {
   await quiet(true);
   resize();
   render();
+
+  // (?corrframes: the walk drawn a frame at a time for tools/corridor/frames.mjs, which makes the phone's corridor:
+  // shot(s, t) stands the guest at s (0 at the mouth, 1 under the light, no easing), the haze and grain at t seconds,
+  // and gives back the frame as drawn)
+  if (framesMode) {
+    window.__corr = {
+      shot(s, t) {
+        p = shown = clamp(s); placed = true;
+        update(t0 + t * 1000);
+        composer.render();
+        return canvas.toDataURL('image/png');
+      },
+      size: () => [canvas.width, canvas.height],
+    };
+  }
 
   return {
     // (the first place it is given is taken at once: should the 3D come late, it opens where the guest already is,
