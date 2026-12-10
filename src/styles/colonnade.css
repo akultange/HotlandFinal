@@ -91,6 +91,12 @@
    one beside it, smaller, as if further back */
 .mco-flat { position: absolute; inset: 0; }
 .mco.is-3d .mco-flat { display: none; }
+/* the room's own still (tools/stills/render.mjs; scripts/still.ts, the phone audit's fix 6): where the 3D is coming,
+   it stands in the 3D's own place instead of the flat room, whose pictures on a first visit were still on their way;
+   the 3D fades in over it (.mco-canvas, above it), and then it goes */
+.mco-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.mco.will-3d .mco-still { display: block; }
+.mco.will-3d:not(.is-3d) .mco-flat { visibility: hidden; }
 .mco-pic {
   position: absolute; left: 50%; top: 50%; height: 58svh; aspect-ratio: 3 / 4; margin: 0; padding: 1.1svh; translate: -50% -50%;
   background: radial-gradient(120% 70% at 50% 0, #4a0a10, var(--wine) 55%, var(--wine-2)); box-shadow: 0 30px 80px rgb(0 0 0 / .6);

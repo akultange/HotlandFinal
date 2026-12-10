@@ -16,4 +16,5 @@ _unused/
 public/api/secrets.php
 public/api/logs/
 tools/door3d/out/
+tools/stills/out/
 __pycache__/

@@ -21,6 +21,10 @@ import { keepShort } from '../data/format';
 import { tenorWidth } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/colonnade.css';
+// the room's own stills, until its 3D is ready (tools/stills/render.mjs; scripts/still.ts)
+import stillPhone from '../assets/rooms/artists-phone.webp?url';
+import stillLaptop from '../assets/rooms/artists-laptop.webp?url';
+import stillDesk from '../assets/rooms/artists-desk.webp?url';
 
 interface Props { lang: Lang; id?: string }
 const { lang, id = 'models' } = Astro.props;
@@ -37,6 +41,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
 <section class="sec mco mco-slider" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}${nameLens}`}>
   <div class="mco-track" data-track>
     <div class="mco-stage" data-stage data-lenis-prevent-horizontal>
+      <img class="mco-still" alt="" aria-hidden="true" decoding="async" data-phone={stillPhone} data-laptop={stillLaptop} data-desk={stillDesk} />
       <canvas class="mco-canvas" data-canvas aria-hidden="true"></canvas>
       <!-- without the 3D: her portrait flat, where her niche would be, the next one beside it -->
       <div class="mco-flat" data-flat aria-hidden="true">
@@ -90,6 +95,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
   import { hardwareGL } from '../scripts/gpu';
   import { takeTurns } from '../scripts/turns';
   import { warmLater } from '../scripts/warm';
+  import { roomStill } from '../scripts/still';
   import { afterDoor, box as pageBox, calm, follow, nearing, pageY, screen, slowLine } from '../scripts/place';
 
   type A = { name: string; lines: [string, string]; src: string };
@@ -152,7 +158,9 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
       show(k);
       if (dragging) mark(k);
     }
-    const setPos = (p: number) => { pos = p; ctl?.set({ pos: p, direct: true }); paint(); };
+    // (the room's still, below: let before it is set, so an early setPos finds nothing to drop)
+    let shot: { drop(): void; done(): void } | null = null;
+    const setPos = (p: number) => { pos = p; if (!ctl && p !== 0) shot?.drop(); ctl?.set({ pos: p, direct: true }); paint(); };
 
     /* ---------- the slider: the two buttons, the cast, the arrow keys and the hand all come here ---------- */
     // (2026-12-01, Luka: "when I press next, the transition must be smoother". The cubic it was eased with gave the
@@ -357,6 +365,10 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
         urls: (m) => [...((m as { maps?: (s: boolean) => string[] } | null)?.maps?.(smallNow) ?? []), ...data.slice(0, 2).map((a) => a.src)],
       });
     }
+    // (the room's own still where its 3D will be, until the 3D has faded in over it: scripts/still.ts, the audit's
+    // fix 6. It shows the first artist: a visitor who moves on before the 3D has come gets the flat room back)
+    shot = gl && !lowData ? roomStill(sec, sec.querySelector<HTMLImageElement>('.mco-still'), 1100) : roomStill(sec, null);
+    if (!(gl && !lowData)) sec.querySelector('.mco-still')?.remove();
     let loading = false;
     // (the scene's heavy steps wait for a still page, or as long as the room can wait: scripts/place.ts, calm)
     const near = nearing(track);
@@ -373,6 +385,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
         lostGL = true;
         const c = ctl;
         ctl = null;
+        shot?.drop();
         sec.classList.remove('is-3d');
         setPos(pos);
         try { c?.dispose?.(); } catch { /* gone with its context */ }
@@ -383,13 +396,14 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
           if (lostGL) { try { c.dispose?.(); } catch { /* gone with its context */ } return; }
           ctl = c;
           sec.classList.add('is-3d');
+          shot?.done();
           clearOfWords();
           measure();
           setPos(pos);
           ctl.pace?.(lead ? 1 : 3);
           ctl.run(visible);
         })
-        .catch((e) => { console.warn('rupture 3d', e); sec.classList.remove('is-3d'); });
+        .catch((e) => { console.warn('rupture 3d', e); shot?.drop(); sec.classList.remove('is-3d'); });
     }
     let visible = false;
     // (set up once the door has gone and the page has loaded, while the room is still three screens off: at a screen

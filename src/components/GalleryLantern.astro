@@ -21,6 +21,10 @@ import { type Lang } from '../data/i18n';
 import { galleryPhotos } from '../data/gallery';
 import GalleryFilmStrip from './GalleryFilmStrip.astro';
 import '../styles/lantern.css';
+// the room's own stills, until its 3D is ready (tools/stills/render.mjs; scripts/still.ts)
+import stillPhone from '../assets/rooms/gallery-phone.webp?url';
+import stillLaptop from '../assets/rooms/gallery-laptop.webp?url';
+import stillDesk from '../assets/rooms/gallery-desk.webp?url';
 
 interface Props { lang: Lang; href: string; next?: Record<string, string> }
 const { lang, href, next = {} } = Astro.props;
@@ -29,6 +33,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
 ---
 <div class="glt" data-glt data-href={href} {...next}>
   <div class="glt-stage" data-stage>
+    <img class="glt-still" alt="" aria-hidden="true" decoding="async" data-phone={stillPhone} data-laptop={stillLaptop} data-desk={stillDesk} />
     <canvas class="glt-canvas" data-canvas aria-hidden="true"></canvas>
   </div>
   <div class="glt-flat" data-flat><GalleryFilmStrip lang={lang} href={href} next={next} /></div>
@@ -39,6 +44,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
   import { takeTurns } from '../scripts/turns';
   import { hardwareGL } from '../scripts/gpu';
   import { warmLater } from '../scripts/warm';
+  import { roomStill } from '../scripts/still';
   import { afterDoor, box as place, calm, follow, nearing, pageY, screen } from '../scripts/place';
 
   type Ctl = {
@@ -110,6 +116,11 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
         urls: (m) => [...((m as { maps?: (s: boolean) => string[] } | null)?.maps?.(smallNow) ?? []), ...photos.map((p) => p.src)],
       });
     }
+    // (the loop's own still where its 3D will be, until the 3D has faded in over it: scripts/still.ts, the audit's
+    // fix 6; the box marked .will-3d, so it stands in the 3D's place instead of the gate's film)
+    const stillImg = box.querySelector<HTMLImageElement>('.glt-still');
+    const shot = roomStill(box, gl && !lowData ? stillImg : null, 1200);
+    if (!(gl && !lowData)) stillImg?.remove();
     let loading = false, visible = false;
     // (the scene's heavy steps wait for a still page, or as long as the room can wait: scripts/place.ts, calm)
     const near = nearing(sec);
@@ -124,6 +135,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
         .then((c: Ctl) => {
           ctl = c;
           box.classList.add('is-3d');
+          shot.done();
           sec.classList.add('is-lit');
           // (the room is shown only now, so the scene takes its size now)
           ctl.resize();
@@ -132,7 +144,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
           ctl.run(visible);
           size = [canvas.clientWidth, canvas.clientHeight];
         })
-        .catch((e) => { console.warn('lantern 3d', e); box.classList.remove('is-3d'); });
+        .catch((e) => { console.warn('lantern 3d', e); shot.drop(); box.classList.remove('is-3d'); });
     }
     // (not behind the 18+ door, nor while the first screen is still coming: the scene and its eighteen photographs, a
     // megabyte and a quarter and a second of setting up, wait until the door has gone and the page has loaded, and

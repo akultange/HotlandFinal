@@ -33,6 +33,13 @@
 .glt-stage.on-pic { cursor: pointer; }
 /* (the gate's film goes when the lantern is lit, its pictures not fetched a second time) */
 .glt.is-3d .glt-flat { display: none; }
+/* the loop's own still (tools/stills/render.mjs; scripts/still.ts, the phone audit's fix 6): where the 3D is coming,
+   the room is shown with it instead of the gate's film, whose pictures on a first visit were still on their way; the
+   3D fades in over it (.glt-canvas, above it), and then it goes */
+.glt-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.glt.will-3d .glt-stage { display: block; }
+.glt.will-3d .glt-still { display: block; }
+.glt.will-3d .glt-flat { display: none; }
 
 /* Phones (2026-12-01, Luka: "this gallery section trembles and isn't smooth on mobile, and its top side overlaps the
    text"): the room begins under the heading row instead of behind it (on a phone the row is three times as tall as
