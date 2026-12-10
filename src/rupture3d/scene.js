@@ -28,6 +28,14 @@ import hazeT from '../door3d/assets/haze.webp?url';
 import wallC from '../door3d/assets/wall-c.webp?url';
 import wallN from '../door3d/assets/wall-n.webp?url';
 import wallO from '../door3d/assets/wall-o.webp?url';
+// (a phone's copies, half the width: tools/textures/phone.mjs)
+import pillarCp from '../column3d/assets/pillar-c.phone.webp?url';
+import pillarNp from '../column3d/assets/pillar-n.phone.webp?url';
+import pillarOp from '../column3d/assets/pillar-o.phone.webp?url';
+import floorMp from '../door3d/assets/floor-m.phone.webp?url';
+import wallCp from '../door3d/assets/wall-c.phone.webp?url';
+import wallNp from '../door3d/assets/wall-n.phone.webp?url';
+import wallOp from '../door3d/assets/wall-o.phone.webp?url';
 
 // ---------- measures (metres) ----------
 const S = 1.6;                       // the pillar's side
@@ -121,14 +129,18 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     const im = t.image;
     if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) im.close();
   };
-  // (on a phone each map is decoded at the size a phone's screen can show of it: the column's at half its width, the
-  // wall's and the floor's at 512. At that distance the graphics card reads the smaller copies of the full-size maps
-  // anyway, so the room looks the same, with a quarter of the memory)
+  // (on a phone each map is the size a phone's screen can show of it: the column's at half its width, the wall's and
+  // the floor's at 512. At that distance the graphics card reads the smaller copies of the full-size maps anyway, so
+  // the room looks the same, with a quarter of the memory. Since 2026-12-10 (the audit's fix 3) a phone fetches the
+  // half-size files themselves, made by tools/textures/phone.mjs: 1.2 MB less to download; the widths stay as a guard)
   const PILLAR_W = small ? 608 : 0, ROOM_W = small ? 512 : 0;
+  const M = small
+    ? { pc: pillarCp, pn: pillarNp, po: pillarOp, fm: floorMp, wc: wallCp, wn: wallNp, wo: wallOp }
+    : { pc: pillarC, pn: pillarN, po: pillarO, fm: floorM, wc: wallC, wn: wallN, wo: wallO };
   const [pc, pn, po, fm, fr, hz, wc, wn, wo] = await Promise.all([
-    tex(pillarC, { srgb: true, repeat: true, width: PILLAR_W }), tex(pillarN, { repeat: true, width: PILLAR_W }), tex(pillarO, { repeat: true, width: PILLAR_W }),
-    tex(floorM, { repeat: true, width: ROOM_W }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }),
-    tex(wallC, { srgb: true, repeat: true, width: ROOM_W }), tex(wallN, { repeat: true, width: ROOM_W }), tex(wallO, { repeat: true, width: ROOM_W }),
+    tex(M.pc, { srgb: true, repeat: true, width: PILLAR_W }), tex(M.pn, { repeat: true, width: PILLAR_W }), tex(M.po, { repeat: true, width: PILLAR_W }),
+    tex(M.fm, { repeat: true, width: ROOM_W }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }),
+    tex(M.wc, { srgb: true, repeat: true, width: ROOM_W }), tex(M.wn, { repeat: true, width: ROOM_W }), tex(M.wo, { repeat: true, width: ROOM_W }),
   ]);
   // (each sent up, and the room's light below made, at a calm moment, a step to a frame: the page still, or the room
   // about to be seen (scripts/place.ts calm(), given by ModelsRupture.astro); 2026-12-10)

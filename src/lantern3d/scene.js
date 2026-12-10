@@ -24,6 +24,8 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { bitmap as decoded } from '../scripts/bitmap';
 import floorM from '../door3d/assets/floor-m.webp?url';
 import floorR from '../door3d/assets/floor-r.webp?url';
+// (a phone's copy, half the width: tools/textures/phone.mjs)
+import floorMp from '../door3d/assets/floor-m.phone.webp?url';
 
 // ---------- measures ----------
 // the film, as the real thing: 35 mm wide, upright frames 18 x 24 mm one every 19 mm (1 mm of black between two),
@@ -295,7 +297,9 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   };
-  const [fm, fr] = await Promise.all([floorM, floorR].map(floorTex));
+  // (a phone fetches the floor's half-size copy: it lies far off and at a slant, where the card reads its smaller copies
+  // anyway; the audit's fix 3, 2026-12-10)
+  const [fm, fr] = await Promise.all([small ? floorMp : floorM, floorR].map(floorTex));
   for (const t of [fm, fr]) { await quiet(); renderer.initTexture(t); }
   const floorU = { uTime: needleU.uTime, uPower: needleU.uPower, uFog: { value: new THREE.Vector4(GROUND.r, GROUND.g, GROUND.b, 0.05) } };
   const floor = new Reflector(new THREE.PlaneGeometry(80, 80), {

@@ -32,6 +32,14 @@ import wallC from './assets/wall-c.webp?url';
 import wallN from './assets/wall-n.webp?url';
 import wallO from './assets/wall-o.webp?url';
 import floorM from './assets/floor-m.webp?url';
+// (a phone's copies, half the width: tools/textures/phone.mjs)
+import slabCp from './assets/slab-c.phone.webp?url';
+import slabNp from './assets/slab-n.phone.webp?url';
+import slabOp from './assets/slab-o.phone.webp?url';
+import wallCp from './assets/wall-c.phone.webp?url';
+import wallNp from './assets/wall-n.phone.webp?url';
+import wallOp from './assets/wall-o.phone.webp?url';
+import floorMp from './assets/floor-m.phone.webp?url';
 import floorR from './assets/floor-r.webp?url';
 import hazeT from './assets/haze.webp?url';
 import signT from './assets/sign.webp?url';
@@ -194,9 +202,9 @@ const PROFILE = /* glsl */`
 
 async function build() {
   const [sc, sn, so, wc, wn, wo, fm, fr, hz, sg] = await Promise.all([
-    tex(slabC, { srgb: true, width: SLAB_PX }), tex(slabN, { width: SLAB_PX }), tex(slabO, { width: SLAB_PX }),
-    tex(wallC, { srgb: true, repeat: true, width: ROOM_PX }), tex(wallN, { repeat: true, width: ROOM_PX }), tex(wallO, { repeat: true, width: ROOM_PX }),
-    tex(floorM, { repeat: true, width: ROOM_PX }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }), tex(signT, { srgb: true }),
+    tex(phone ? slabCp : slabC, { srgb: true, width: SLAB_PX }), tex(phone ? slabNp : slabN, { width: SLAB_PX }), tex(phone ? slabOp : slabO, { width: SLAB_PX }),
+    tex(phone ? wallCp : wallC, { srgb: true, repeat: true, width: ROOM_PX }), tex(phone ? wallNp : wallN, { repeat: true, width: ROOM_PX }), tex(phone ? wallOp : wallO, { repeat: true, width: ROOM_PX }),
+    tex(phone ? floorMp : floorM, { repeat: true, width: ROOM_PX }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }), tex(signT, { srgb: true }),
   ]);
 
   // ---- what polished things reflect: a dark room, a soft pale wall behind us, one cool lamp high on the left
