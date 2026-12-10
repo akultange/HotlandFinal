@@ -22,6 +22,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { bitmap as decoded } from '../scripts/bitmap';
+import { pacer, cardGuard } from '../scripts/pace';
 import floorM from '../door3d/assets/floor-m.webp?url';
 import floorR from '../door3d/assets/floor-r.webp?url';
 // (a phone's copy, half the width: tools/textures/phone.mjs)
@@ -477,27 +478,33 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   }
 
   function render(now = performance.now()) { update(now); if (Q.has('nopost')) renderer.render(scene, camera); else composer.render(); }
-  // (when the page and the loop have stopped, only the haze and the grain drift: every other frame is enough, so the
-  // page's own scrolling keeps the rest of the machine; anything that moves brings it back to every frame)
-  let busyUntil = 0, sig = '', every = 1, count = 0, lastNow = 0, slowSum = 0, slowN = 0;
+  // (when the page and the loop have stopped, only the haze and the grain drift: the films' own rate is enough, so the
+  // page's own scrolling keeps the rest of the machine; anything that moves brings it back to about 75 a second.
+  // Asked by the clock, not by the screen's refreshes, and only once the card has finished the frame before:
+  // scripts/pace.ts. 2026-12-10, the speed audit: a 165 Hz laptop drew this room 82 times a second at rest)
+  const due = pacer(), gpu = cardGuard(renderer.getContext());
+  let busyUntil = 0, sig = '', every = 1, lastDrawn = 0, slowSum = 0, slowN = 0;
   const loop = (now) => {
     raf = 0;
     if (!running) return;
     const s2 = `${st.turn.toFixed(3)}|${st.p.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}|${shown.turn.toFixed(3)}|${shown.vel.toFixed(2)}|${flick > 0}`;
     if (s2 !== sig) { sig = s2; busyUntil = now + 500; }
-    // (every frame while it moves; every other one when still; every third while another room has the screen)
-    const n = Math.max(every, now > busyUntil ? 2 : 1);
-    if (++count % n === 0) render(now);
+    // (about 75 a second while it moves, 28 when still; a third of that while another room has the screen)
+    const moving = now <= busyUntil;
+    const drew = gpu.ready() && due(now, (moving ? 75 : 28) / every);
+    if (drew) { render(now); gpu.sent(); }
     // (where the frames come slower than about forty a second while it moves, it draws with fewer pixels, a step
-    // at a time, never under 0.55 of its budget; the measure starts again after each step)
-    if (n === 1 && !Q.has('dpr')) {
-      if (lastNow && now - lastNow < 250) { slowSum += now - lastNow; slowN++; }
+    // at a time, never under 0.55 of its budget; the measure starts again after each step. Measured between the
+    // frames drawn, while it moves alone on the screen)
+    if (!moving || every > 1 || Q.has('dpr')) lastDrawn = 0;
+    else if (drew) {
+      if (lastDrawn && now - lastDrawn < 250) { slowSum += now - lastDrawn; slowN++; }
+      lastDrawn = now;
       if (slowN >= 45) {
         if (slowSum / slowN > 25 && quality > 0.56) { quality = Math.max(0.55, quality * 0.85); resize(); }
         slowSum = 0; slowN = 0;
       }
     }
-    lastNow = now;
     raf = requestAnimationFrame(loop);
   };
   function resize() {
@@ -536,7 +543,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     /** Drive it: turn (frames), p (0..1 through the screen), vel, enter and leave (0..1), mx and my (-1..1). */
     set(s) { if ((s.turn !== undefined && s.turn !== st.turn) || (s.vel && Math.abs(s.vel) > 0.01)) movedAt = performance.now(); Object.assign(st, s); },
     /** Draw only while it can be seen. */
-    /** Draw every frame (1), or every n-th while another room has more of the screen (scripts/turns.ts). */
+    /** Draw at its full pace (1), or at an n-th of it while another room has more of the screen (scripts/turns.ts). */
     pace(n) { every = Math.max(1, n | 0); },
     run(on) {
       running = on;
@@ -553,7 +560,7 @@ export async function start(canvas, { photos, small = false, still = false, onHo
     dispose() {
       this.run(false);
       pics.dispose(); edge.dispose();
-      composer.dispose(); renderer.dispose();
+      gpu.dispose(); composer.dispose(); renderer.dispose();
     },
   };
 }

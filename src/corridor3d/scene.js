@@ -19,6 +19,7 @@ import wallO from '../door3d/assets/wall-o.webp?url';
 import floorM from '../door3d/assets/floor-m.webp?url';
 import hazeT from '../door3d/assets/haze.webp?url';
 import { bitmap } from '../scripts/bitmap';
+import { pacer, cardGuard } from '../scripts/pace';
 
 const L = 30;      // its length, m
 const W = 2.7;     // its width
@@ -262,14 +263,17 @@ export async function start(canvas, { small = false, calm = null } = {}) {
     renderer.toneMappingExposure = 1 + smooth(expA, expB, shown) * 1.6;
   }
   function render(now = performance.now()) { update(now); composer.render(); }
-  // (every frame while the walk moves; once it has stood for half a second, every other one, as the other rooms do:
-  // only the cones' haze and the grain drift then. 2026-12-10, the phone speed audit: it drew every frame at rest)
-  let sig = '', busyUntil = 0, count = 0;
+  // (about 75 frames a second while the walk moves; once it has stood for half a second, 28, as the other rooms do:
+  // only the cones' haze and the grain drift then. 2026-12-10, the phone speed audit: it drew every frame at rest.
+  // Asked by the clock, not by the screen's refreshes, and only once the card has finished the frame before:
+  // scripts/pace.ts. 2026-12-10, the speed audit: a 165 Hz laptop drew it 82 times a second at rest)
+  const due = pacer(), gpu = cardGuard(renderer.getContext());
+  let sig = '', busyUntil = 0;
   const loop = (now) => {
     raf = 0; if (!running) return;
     const s2 = `${p.toFixed(5)}|${shown.toFixed(5)}`;
     if (s2 !== sig) { sig = s2; busyUntil = now + 500; }
-    if (now <= busyUntil || ++count % 2 === 0) render(now);
+    if (gpu.ready() && due(now, now <= busyUntil ? 75 : 28)) { render(now); gpu.sent(); }
     raf = requestAnimationFrame(loop);
   };
   function resize() {
@@ -313,6 +317,6 @@ export async function start(canvas, { small = false, calm = null } = {}) {
       if (!running && raf) { cancelAnimationFrame(raf); raf = 0; }
     },
     resize,
-    dispose() { running = false; cancelAnimationFrame(raf); composer.dispose(); renderer.dispose(); },
+    dispose() { running = false; cancelAnimationFrame(raf); gpu.dispose(); composer.dispose(); renderer.dispose(); },
   };
 }
