@@ -24,6 +24,7 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { LOGO, FLOWER } from '../data/wordmark';
 import { frameFor } from './frames.js';
+import { bitmap } from '../scripts/bitmap';
 import slabC from './assets/slab-c.webp?url';
 import slabN from './assets/slab-n.webp?url';
 import slabO from './assets/slab-o.webp?url';
@@ -70,9 +71,19 @@ const Q = new URLSearchParams(location.search);
 // ?d3poster=lit|dark: one still frame of the door, kept on the canvas to be read back (tools/door3d/posters.mjs)
 const POSTER = Q.get('d3poster');
 // (for looking at it in a browser without a graphics card: ?msaa=0&refl=512 make each frame cheaper)
-const MSAA = Q.has('msaa') ? +Q.get('msaa') : small ? 2 : 4, REFL = Q.has('refl') ? +Q.get('refl') : small ? 512 : 1024;
+// (at an iPhone 14's 1.75x the door held 186 MB of graphics memory before its question was answered. Now only the
+// door itself is multisampled (post(), SceneTo), as much as before, and on a phone the wet floor's rippled reflection
+// is not, the lamp's shadow is 512 and the concrete is decoded at the size a phone shows it: the same picture, the
+// letters' edges included. 2026-12-10, Luka: "if we bring back 3d loader how much more memory will it take?".
+// ?msaa=, ?reflmsaa= and ?shadow= still set them)
+const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
+// (the posters, drawn by tools/door3d/posters.mjs at small sizes too, are drawn as before)
+const phone = small && !POSTER;
+const MSAA = num('msaa', small ? 2 : 4), REFL = num('refl', small ? 512 : 1024), REFL_MSAA = num('reflmsaa', phone ? 0 : 4);
+const SHADOW = num('shadow', phone ? 512 : small ? 1024 : 2048), SLAB_PX = phone ? 384 : 0, ROOM_PX = phone ? 512 : 0;
 // (alpha: where the picture is clear, the page behind the canvas shows: the doorway, once the door is open)
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('msaa') || !!POSTER });
+// (no depth buffer on the canvas itself: the door is drawn into the effects' buffers, which have their own)
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('msaa') || !!POSTER });
 renderer.setPixelRatio(Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -89,13 +100,39 @@ const camera = new THREE.PerspectiveCamera(34, 1, 0.3, 190);
 const ADD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthWrite: false };
 
 // ---------- pictures ----------
+// (decoded off the page's thread where the browser can (scripts/bitmap.ts), as the 3D rooms' are, and on a phone no
+// wider than `width`: at a phone's distance the graphics card was reading the full-size maps' smaller copies anyway)
 const loader = new THREE.TextureLoader();
-const tex = async (url, { srgb = false, repeat = false } = {}) => {
-  const t = await loader.loadAsync(url);
+const sources = [];
+const tex = async (url, { srgb = false, repeat = false, width = 0 } = {}) => {
+  const bm = await bitmap(url, { data: !srgb, width });
+  let t;
+  if (bm) { t = new THREE.Texture(bm); t.flipY = false; t.needsUpdate = true; }
+  else t = await loader.loadAsync(url);
+  const im = t.image;
+  if (width && im && im.width > width) {
+    const c = document.createElement('canvas');
+    c.width = width; c.height = Math.round((im.height * width) / im.width);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) im.close();
+    t.image = c;
+    t.needsUpdate = true;
+  }
+  sources.push(t);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   return t;
+};
+// (once the door has opened, its pictures are let go with it, the decoded copies too: the module stays loaded for the
+// visit, and with it every picture it still pointed at)
+const letGo = () => {
+  for (const t of sources) {
+    const im = t.image;
+    try { if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) im.close(); else if (im && 'src' in im) im.src = ''; } catch { /* already gone */ }
+    t.dispose();
+  }
+  sources.length = 0;
 };
 
 // ---------- small helpers for geometry ----------
@@ -157,8 +194,9 @@ const PROFILE = /* glsl */`
 
 async function build() {
   const [sc, sn, so, wc, wn, wo, fm, fr, hz, sg] = await Promise.all([
-    tex(slabC, { srgb: true }), tex(slabN), tex(slabO), tex(wallC, { srgb: true, repeat: true }), tex(wallN, { repeat: true }), tex(wallO, { repeat: true }),
-    tex(floorM, { repeat: true }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }), tex(signT, { srgb: true }),
+    tex(slabC, { srgb: true, width: SLAB_PX }), tex(slabN, { width: SLAB_PX }), tex(slabO, { width: SLAB_PX }),
+    tex(wallC, { srgb: true, repeat: true, width: ROOM_PX }), tex(wallN, { repeat: true, width: ROOM_PX }), tex(wallO, { repeat: true, width: ROOM_PX }),
+    tex(floorM, { repeat: true, width: ROOM_PX }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }), tex(signT, { srgb: true }),
   ]);
 
   // ---- what polished things reflect: a dark room, a soft pale wall behind us, one cool lamp high on the left
@@ -521,7 +559,7 @@ async function build() {
   // ---- the floor: wet stone. It shows the scene upside down, broken by its ripples and its joints, and takes the
   // joint's red on its own surface as well (where it mirrors the doorway once the page shows there, a faint warmth)
   const floor = new Reflector(new THREE.PlaneGeometry(170, 110), {
-    textureWidth: REFL, textureHeight: REFL, clipBias: 0.003,
+    textureWidth: REFL, textureHeight: REFL, clipBias: 0.003, multisample: REFL_MSAA,
     shader: {
       name: 'WetStone',
       uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uMask: { value: null }, uRipple: { value: null }, uTime: { value: 0 }, uPower: { value: 0 }, uOpen: { value: 0 }, uKey: { value: 0 }, uWash: { value: WASH }, uMirror: { value: MIRROR }, uPlinth: { value: 0 }, uPl: { value: new THREE.Vector4() }, uPlA: { value: 0 }, uFog: { value: new THREE.Vector4(FOGC.r, FOGC.g, FOGC.b, 0.019) } },
@@ -575,7 +613,7 @@ async function build() {
   const key = new THREE.SpotLight(0xd6deee, 0, 80, 0.4, 1, 1.4);        // the one cool lamp, high on the left
   key.position.set(-9.5, 19, 12);
   key.castShadow = true;
-  key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  key.shadow.mapSize.set(SHADOW, SHADOW);
   key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03; key.shadow.camera.near = 6; key.shadow.camera.far = 50; key.shadow.radius = 4;
   scene.add(key, key.target);
   const reds = [0.4, 1.0, 0.4].map((k) => { const l = new THREE.PointLight(RED, 0, 4.5, 2.0); l.userData.k = k; scene.add(l); return l; });   // (for the steel: the letters' edges)
@@ -592,20 +630,33 @@ async function build() {
 
 // ---------- post: bloom, then the film's own look (edges falling off, grain, a breath of colour fringing) ----------
 // Every pass keeps the picture's alpha (where the page shows through) as it is.
+// (the door itself is drawn, multisampled, into a buffer of its own; the passes after it only ever draw flat pictures,
+// so the composer's two buffers need neither multisampling nor depth. The same edges, the letters' and the flowers'
+// included, without paying for them three times over. 2026-12-10)
+class SceneTo extends RenderPass {
+  constructor(sc, cam, target) { super(sc, cam); this.target = target; }
+  render(r, writeBuffer, readBuffer, delta, mask) { super.render(r, writeBuffer, this.target, delta, mask); }
+}
 function post(w, h) {
-  const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MSAA });
+  const sceneRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: MSAA });
+  const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false });
   const composer = new EffectComposer(renderer, rt);
-  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new SceneTo(scene, camera, sceneRT));
   // one invalid or boundless value anywhere in the picture and the bloom spreads it into a black block: stop it here
-  composer.addPass(new ShaderPass({
+  // (it reads the door's own buffer: 'tScene' is no uniform, so the composer never points tDiffuse anywhere else)
+  const guard = new ShaderPass({
     uniforms: { tDiffuse: { value: null } },
     vertexShader: QUAD_VS,
     fragmentShader: /* glsl */`
       uniform sampler2D tDiffuse; varying vec2 vUv;
       float ok(float v, float hi) { return (v >= 0.0 && v <= hi) ? v : (v > hi ? hi : 0.0); }
       void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(ok(c.r, 48.0), ok(c.g, 48.0), ok(c.b, 48.0), ok(c.a, 1.0)); }`,
-  }));
+  }, 'tScene');
+  guard.uniforms.tDiffuse.value = sceneRT.texture;
+  composer.addPass(guard);
   const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.42, 0.4, 1.0);
+  // (the bloom's buffers only ever hold flat pictures: no depth buffer each, which three.js gives them by default)
+  for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false;
   // (its glow is added to the colour as three.js adds it, and leaves the alpha alone)
   Object.assign(bloom.blendMaterial, { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
   bloom.blendMaterial.needsUpdate = true;
@@ -643,7 +694,7 @@ function post(w, h) {
       }`,
   });
   composer.addPass(film);
-  return { composer, bloom, film };
+  return { composer, bloom, film, sceneRT };
 }
 
 // ---------- where we stand ----------
@@ -799,6 +850,7 @@ function resize() {
   camera.setViewOffset(1000 * ap, 1000, crop[0] * 1000 * ap, crop[1] * 1000, crop[2] * 1000 * ap, crop[3] * 1000);
   if (fx) {
     fx.composer.setPixelRatio(renderer.getPixelRatio()); fx.composer.setSize(w, h);
+    fx.sceneRT.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
     fx.film.uniforms.uAspect.value = ap; fx.film.uniforms.uCrop.value.set(...crop);
   }
   if (parts) layout();
@@ -888,7 +940,7 @@ async function start() {
       canvas.style.transition = 'none';
       return new Promise((done) => { story.done = done; requestAnimationFrame(() => requestAnimationFrame(() => { story.yes = clock(); })); });
     },
-    stop() { cancelAnimationFrame(raf); for (const [ev, fn] of heard) removeEventListener(ev, fn); try { if (fence) gl.deleteSync(fence); renderer.dispose(); renderer.forceContextLoss(); } catch {} canvas.remove(); },
+    stop() { cancelAnimationFrame(raf); for (const [ev, fn] of heard) removeEventListener(ev, fn); try { if (fence) gl.deleteSync(fence); renderer.dispose(); renderer.forceContextLoss(); } catch {} letGo(); canvas.remove(); },
   };
 }
 /** The scene, built and warm: its three handles. */
