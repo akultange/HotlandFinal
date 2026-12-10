@@ -983,9 +983,12 @@ a.row:hover .k { color: #fff; }
 .ft { padding-top: var(--sec-y); overflow-x: clip; } /* (the sign's light reaches past its column; it must never widen the page. No surface of its own: the page's concrete runs on under the invitation to the footer's own black; until 2026-11-23 it was flat black there, and the concrete stopped short above the card) */
 /* ---------- The closing invitation (Footer.astro) ----------
    One card on the page's column, like the site's other cards: a matte graphite panel, square, inside one hairline,
-   and inside it, a little in from its edge, two halves. On the left the words in one stack: the title at the card's
-   head, the line and the two buttons at its foot. On the right, drawn in chalk on lacquer, the guest at his table
-   and the club's light between them (LineArt "guest", footers.css; on the careers page a picture, .cta-shot).
+   and inside it, a little in from its edge, two halves. On the left the words in one stack: the title, the line and
+   the two buttons together, as every section's are, the group centred on the drawing beside it (2026-12-11, Gio:
+   "keep text and desc and cta together, like the rest of the sections, align in the middle of the visual"; until
+   then the title stood at the half's head and the line and buttons at its foot). On the right, drawn in chalk on
+   lacquer, the guest at his table and the club's light between them (LineArt "guest", footers.css; on the careers
+   page the club's door ajar).
    Everything is sized by the card's own width (cqw), so the title always fits its half, in Russian and in English,
    from a tablet to the widest screen. A phone: the drawing on top, the words under it, the two buttons the card's
    width. */
@@ -999,7 +1002,7 @@ a.row:hover .k { color: #fff; }
      footer's dark as it comes up under them, and the drawing on its own sheet beside them. Until 2026-12-01 the card
      was the wall a shade deeper inside a hairline of steel: framed, it read as a box set on the page) */
 }
-.cta-words { display: grid; align-content: space-between; justify-items: start; gap: clamp(28px, 5cqw, 64px); padding: clamp(18px, 3.4cqw, 46px) clamp(12px, 3.2cqw, 44px) clamp(18px, 3.2cqw, 44px); }
+.cta-words { display: grid; align-content: center; justify-items: start; gap: clamp(18px, 2cqw, 26px); padding: clamp(18px, 3.4cqw, 46px) clamp(12px, 3.2cqw, 44px) clamp(18px, 3.2cqw, 44px); }
 /* (the title is the brandbook's heading, .t-xl: two lines of spaced capitals, each held to the half's width: the
    longest, "is waiting", runs 8.2em at this spacing, the half is 38% of the card) */
 .cta-card .cta-h { font-size: clamp(28px, 4.5cqw, 64px); letter-spacing: .14em; line-height: 1.16; }
