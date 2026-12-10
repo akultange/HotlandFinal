@@ -75,6 +75,8 @@ const easeIn = (t, p = 2.4) => Math.pow(clamp(t), p);
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 const small = Math.min(innerWidth, innerHeight) < 600;
+// (a phone held upright, the door's poster for one included: the planters' feet, below)
+const UPRIGHT = small && innerHeight > innerWidth;
 const Q = new URLSearchParams(location.search);
 // ?d3poster=lit|dark: one still frame of the door, kept on the canvas to be read back (tools/door3d/posters.mjs)
 const POSTER = Q.get('d3poster');
@@ -338,7 +340,12 @@ async function build() {
   const gapMat = new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 0.9 });
   // the line of light in the gap, the joint's red: the plinth floats on it, as the door's light runs in its joint
   const lineMat = new THREE.MeshBasicMaterial({ color: RED.clone().multiplyScalar(2.2) });
-  const lineGeo = new THREE.BoxGeometry(1.1, 0.008, 0.7);
+  // (on an upright phone the planters' foot line is 2 cm, not 8 mm, and they turn 13 degrees to the door, not 24: at a
+  // phone's sharpness the 8 mm line came out a pixel or two tall and bent at the planter's front corner, jagged and
+  // "not straight" (Luka, the evening of 2026-12-10). A desktop draws it sharp enough as it was, and keeps it. The
+  // phone's poster is drawn at an upright phone's size, so it gets the same: tools/door3d/posters.mjs. ?gapline=, ?turn=)
+  const LINE_H = num('gapline', UPRIGHT ? 0.02 : 0.008);
+  const lineGeo = new THREE.BoxGeometry(1.1, LINE_H, 0.7);
   const lilyGeo = upright(new THREE.ExtrudeGeometry(shapes([FLOWER.d]), { depth: 2, bevelEnabled: true, bevelThickness: 0.7, bevelSize: 0.45, bevelOffset: -0.45, bevelSegments: 3, curveSegments: 18 }), fk);
   const flowers = [-1, 1].map((s) => {
     const g = new THREE.Group();
@@ -352,9 +359,9 @@ async function build() {
     const base = new THREE.Mesh(plinthBase, gapMat);
     base.position.set(0, GROUND + SHADOW_GAP / 2, 0);
     const line = new THREE.Mesh(lineGeo, lineMat);
-    line.position.set(0, GROUND + 0.004, 0);
+    line.position.set(0, GROUND + LINE_H / 2, 0);
     g.add(lily, plinth, base, line);
-    g.rotation.y = -s * 0.42;
+    g.rotation.y = -s * num('turn', UPRIGHT ? 0.22 : 0.42);
     g.userData.side = s;
     scene.add(g);
     return g;
