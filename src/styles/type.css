@@ -144,6 +144,9 @@ html[data-v-font="duo"] .apl-h { font-size: clamp(34px, 3.4vw, 54px); line-heigh
    it took a page's name's size, up to 156 px, a word to a line in its half of the card, 2026-12-11, Gio: "too spaced,
    feels off in this section, inconsistent, other sections aren't like this". Two lines now: "Your table / is waiting") */
 html[data-v-font="duo"] .cta-card .cta-h { font-size: clamp(40px, 4.8vw, 80px); letter-spacing: -.01em; line-height: 1; }
+/* (and on a computer a line lower in its half: at the card's top it went off the screen as the buttons came into it,
+   2026-12-11, Luka: "put it a little down: where 'уже ждёт' is now must be 'Ваш стол'". One line: its leading is 1) */
+@media (min-width: 900px) { html[data-v-font="duo"] .cta-card .cta-h { margin-top: 1em; } }
 html[data-v-font="duo"] .afisha-mname { font-size: clamp(40px, 4.8vw, 80px); line-height: .9; text-transform: capitalize; }
 html[data-v-font="duo"] .bye-h { font-weight: 300; letter-spacing: -.01em; font-size: clamp(46px, 6.6vw, 104px); line-height: 1; }
 html[data-v-font="duo"] .ask-h { font-weight: 500; font-size: clamp(30px, 3vw, 40px); letter-spacing: -.005em; }
