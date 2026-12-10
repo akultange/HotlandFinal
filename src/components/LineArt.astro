@@ -28,19 +28,25 @@ interface Props {
    *  near (scripts/later.ts; a window's drawings, ahead of time: RoomArt.astro). For the large drawings on every page,
    *  the closing card's and the booking window's (2026-12-10, the speed audit: 164 KB of every page's HTML). */
   later?: boolean;
+  /** Room above the drawing, in its own units, for what runs on past its top: the needle's light and the room's lines
+   *  in the closing card's drawing, which faded out above it while the card stood taller than the drawing and were
+   *  cut at its top once it did not (2026-12-11, Luka: "now this gets cut somehow, in the previous version it was
+   *  fine"). Default: none. */
+  head?: number;
 }
-const { name, class: cls, draw = true, label, later = false } = Astro.props;
+const { name, class: cls, draw = true, label, later = false, head = 0 } = Astro.props;
 const art = lineArt[name];
+const viewBox = `0 ${-head} ${art.box[0]} ${art.box[1] + head}`;
 // (its gradients, masks and filters get a prefix of their own, so two of the same drawing on a page never share an id)
 const id = 'la' + Math.random().toString(36).slice(2, 8);
 const own = (s?: string) => s?.replaceAll('{id}', id);
 const weights = [[1, art.lines.contour], [2, art.lines.detail], [3, art.lines.hint]] as const;
 ---
 {later ? (
-<svg class:list={['la', `la-${name}`, cls]} viewBox={`0 0 ${art.box[0]} ${art.box[1]}`} data-draw={draw ? '' : undefined}
+<svg class:list={['la', `la-${name}`, cls]} viewBox={viewBox} data-draw={draw ? '' : undefined}
   data-later={laterUrl(name)} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false"></svg>
 ) : (
-<svg class:list={['la', `la-${name}`, cls]} viewBox={`0 0 ${art.box[0]} ${art.box[1]}`} data-draw={draw ? '' : undefined}
+<svg class:list={['la', `la-${name}`, cls]} viewBox={viewBox} data-draw={draw ? '' : undefined}
   role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false">
   {art.defs && <defs set:html={own(art.defs)} />}
   {art.shade && <g class="la-shade" set:html={own(art.shade)} />}
