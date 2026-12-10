@@ -286,11 +286,12 @@ const sx = (() => {
           // (the scene's own files only where a graphics card can draw it: asked once in this tab, the answer kept
           // (scripts/gpu.ts asks the same way). Without one, or for the speed tests' browser, the two megabytes of the
           // scene were fetched for nothing, alongside everything the first screen needed: 2026-12-01, speed)
-          // (nor on a phone, whose door is its poster: AgeGate.astro, 2026-12-10; ?door=3d asks for them there too)
-          var phone = matchMedia('(hover: none) and (pointer: coarse)').matches && !/[?&]door=3d\b/.test(location.search);
+          // (on a phone too since the evening of 2026-12-10, Luka: "bring 3D now so I can compare": a small screen asks
+          // for the half-size maps its door draws with; ?door=still keeps the poster, and fetches none of it)
+          var still = /[?&]door=still\b/.test(location.search);
           var hw = null;
           try { hw = sessionStorage.getItem('hl-gl'); } catch (e) {}
-          if (hw === null && !phone) {
+          if (hw === null && !still) {
             hw = '0';
             try {
               var g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
@@ -303,7 +304,8 @@ const sx = (() => {
             try { sessionStorage.setItem('hl-gl', hw); } catch (e) {}
           }
           var files = "__DOOR3D_FILES__";
-          if (!phone && (hw === '1' || /[?&](door|gl)=3d\b/.test(location.search)) && Array.isArray(files)) files.forEach(function (u) { add(u, /\.js$/.test(u) ? '' : 'image', false); });
+          var set = files && (Math.min(innerWidth, innerHeight) < 600 ? files.small : files.full);
+          if (!still && (hw === '1' || /[?&](door|gl)=3d\b/.test(location.search)) && Array.isArray(set)) set.forEach(function (u) { add(u, /\.js$/.test(u) ? '' : 'image', false); });
         }
       </script>
     )}

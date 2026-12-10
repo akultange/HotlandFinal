@@ -188,12 +188,12 @@ const shape = (h: { paths: string[]; width: number }) =>
       const poll = window.setInterval(check, 100);
       check();
     });
-    // A phone's door is its poster, which is the scene's own picture, and it opens in two halves (2026-12-10, the
-    // phone speed audit: on a phone the scene's two megabytes, and the second or two of setting it up, were most of
-    // what came down behind a door that only asks a question, and every freeze before the answer). ?door=3d draws
-    // the scene on a phone as well.
-    const phone = matchMedia('(hover: none) and (pointer: coarse)').matches;
-    const scene = want === '3d' || (want !== 'still' && !phone);
+    // The scene on a phone as well, again (the evening of 2026-12-10, Luka: "bring 3D now so I can compare"). That
+    // morning's phone speed audit had made a phone's door its poster: the scene held 186 MB of a phone's graphics
+    // memory until the answer. It now holds 101 MB with the same picture (door3d/scene.js), and lets go of it all at
+    // the answer, before the rooms below are built. ?door=still keeps the poster, which still stands in until the
+    // scene is ready.
+    const scene = want !== 'still';
     let gl: WebGL2RenderingContext | null = null;
     if (scene) try { gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: want !== '3d' }); } catch {}
     // (a browser that draws without a graphics card would take seconds over every frame: it says so in its

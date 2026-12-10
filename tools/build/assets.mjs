@@ -109,8 +109,14 @@ async function doorFiles(dist, pages) {
   // (the pictures it shares with the artists' column sit in the chunk the two share)
   let named = code;
   for (const c of chunks.slice(1)) named += await fs.readFile(path.join(dist, c), 'utf8');
-  const pictures = [...new Set(named.match(/\/_astro\/[\w.-]+\.webp/g) || [])].filter((u) => /\/(slab|wall|floor|haze|sign)-?[\w]*\.[\w-]+\.webp$/.test(u));
-  const list = JSON.stringify([...chunks, ...pictures]);
+  const all = [...new Set(named.match(/\/_astro\/[\w.-]+\.webp/g) || [])];
+  const pictures = all.filter((u) => /\/(slab|wall|floor|haze|sign)-?[\w]*\.[\w-]+\.webp$/.test(u));
+  // (a small screen's door draws with the maps' half-size copies, tools/textures/phone.mjs: it is asked for those,
+  // and for the full ones that have no copy. 2026-12-10, the 3D door back on phones)
+  const halves = all.filter((u) => /\/(slab|wall|floor)-\w+\.phone\.[\w-]+\.webp$/.test(u));
+  const halved = new Set(halves.map((u) => u.match(/\/((?:slab|wall|floor)-\w+)\.phone\./)[1]));
+  const small = [...halves, ...pictures.filter((u) => !halved.has(u.match(/\/((?:slab|wall|floor|haze|sign)-?\w*)\./)[1]))];
+  const list = JSON.stringify({ full: [...chunks, ...pictures], small: [...chunks, ...small] });
   let n = 0;
   for (const p of pages) {
     const html = await fs.readFile(p, 'utf8');
@@ -118,7 +124,7 @@ async function doorFiles(dist, pages) {
     await fs.writeFile(p, html.split('"__DOOR3D_FILES__"').join(list));
     n++;
   }
-  return { n, files: chunks.length + pictures.length };
+  return { n, files: chunks.length + pictures.length, small: chunks.length + small.length };
 }
 
 /** 2. Fingerprints in the addresses of pictures and films. */
