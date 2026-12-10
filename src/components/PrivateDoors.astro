@@ -36,12 +36,16 @@ const [first, second] = site.showTimes;
 // and its foot, and a rivet where each pair of straps crosses. Drawn in a box K wide and T high that the page
 // squeezes as the gate folds (preserveAspectRatio none) while the strokes keep their width (non-scaling-stroke): only
 // the bays close up, as a real gate's do.
+// The rivets are not in it (2026-12-10, Luka, of the doors on an iPhone: "they look this way.. wtf?"): drawn as dots
+// (paths of no length, round caps) they took no notice of non-scaling-stroke in Safari (WebKit bug 208475), so each
+// grew with the box to the size of a bay and the gates turned into tan curtains on every iPhone and Mac Safari. They
+// are a layer of dots of their own now (.drs-rivets), one in the middle of each bay, where its straps cross, the same
+// in every browser.
 const K = 4, T = 6;
-let straps = '', rivets = '', bars = `M0 0H${K}M0 ${T}H${K}`;
+let straps = '', bars = `M0 0H${K}M0 ${T}H${K}`;
 for (let i = 0; i <= K; i++) bars += `M${i} 0V${T}`;
 for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
   straps += `M${i} ${j}L${i + 1} ${j + 1}M${i + 1} ${j}L${i} ${j + 1}`;
-  rivets += `M${i + 0.5} ${j + 0.5}h0`;
 }
 ---
 <section class="sec drs" id="rooms" data-room data-drs>
@@ -68,14 +72,16 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
                   {a.loop && <video class="drs-film" muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.loop)}></video>}
                 </span>
                 <span class="drs-flood" aria-hidden="true"></span>
-                <span class="drs-gates" aria-hidden="true">
+                <span class="drs-gates" aria-hidden="true" style={`--k:${K};--t:${T}`}>
                   {['l', 'r'].map((side) => (
-                    <svg class={`drs-gate ${side}`} viewBox={`0 0 ${K} ${T}`} preserveAspectRatio="none" focusable="false">
-                      <path class="g-shade" d={straps + bars} vector-effect="non-scaling-stroke" />
-                      <path class="g-strap" d={straps} vector-effect="non-scaling-stroke" />
-                      <path class="g-bar" d={bars} vector-effect="non-scaling-stroke" />
-                      <path class="g-rivet" d={rivets} vector-effect="non-scaling-stroke" />
-                    </svg>
+                    <>
+                      <svg class={`drs-gate ${side}`} viewBox={`0 0 ${K} ${T}`} preserveAspectRatio="none" focusable="false">
+                        <path class="g-shade" d={straps + bars} vector-effect="non-scaling-stroke" />
+                        <path class="g-strap" d={straps} vector-effect="non-scaling-stroke" />
+                        <path class="g-bar" d={bars} vector-effect="non-scaling-stroke" />
+                      </svg>
+                      <i class={`drs-gate drs-rivets ${side}`}></i>
+                    </>
                   ))}
                 </span>
                 <span class="drs-grille" aria-hidden="true"><i class="drs-lamp"></i></span>
@@ -139,7 +145,8 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
   .drs-gate .g-shade { stroke: #050302; stroke-width: 3.4; stroke-opacity: .82; }
   .drs-gate .g-strap { stroke: #7a5a35; stroke-width: 1.3; }
   .drs-gate .g-bar { stroke: #a37d4c; stroke-width: 2.1; }
-  .drs-gate .g-rivet { stroke: #d8b37b; stroke-width: 3; stroke-linecap: round; }
+  /* the rivets: a 3 px brass dot in the middle of each bay, over the straps, the bays' box folding as the gate's does */
+  .drs-rivets { background: radial-gradient(circle, #d8b37b 0 1.25px, rgb(216 179 123 / 0) 1.75px) 0 0 / calc(100% / var(--k)) calc(100% / var(--t)); }
   /* the grille over the doorway: a fine mesh in front of the cabin's light; in its middle the lamp that shows the
      cabin has come, the logo's red as the gate opens */
   .drs-grille {
