@@ -152,8 +152,13 @@ const PHONE_SET = "image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x
 
 /** What wall.css draws on this screen: which stone, its strip, the lattice's tiles and where they lie. */
 function look(wall: HTMLElement): Look {
-  const W = wall.clientWidth, H = wall.clientHeight, vw = innerWidth / 100, dpr = devicePixelRatio || 1;
+  const W = wall.clientWidth, H = wall.clientHeight, vw = innerWidth / 100;
   const phone = matchMedia('(max-width: 899px)').matches;
+  // (drawn at most twice the screen's points on a phone: its stone is the 2x strip, so a 3x phone's canvas added no
+  // grain to it, only 19 of the wall's 49 MB, the lattice it lights being a tenth of a colour. The audit's fix 4,
+  // 2026-12-10. ?walldpr= sets it, for testing)
+  const want = +(new URLSearchParams(location.search).get('walldpr') || 0);
+  const dpr = want > 0 ? want : Math.min(devicePixelRatio || 1, phone ? 2 : Infinity);
   const sets = CSS.supports('background-image', AVIF_SET);
   const strip = matchMedia('(max-width: 480px)').matches && CSS.supports('background-image', PHONE_SET);
   // (the image-set's choice: the 2x strip for any screen denser than one to one; each address as the page names it,
