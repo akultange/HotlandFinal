@@ -21,6 +21,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+import { bitmap as decoded } from '../scripts/bitmap';
 import floorM from '../door3d/assets/floor-m.webp?url';
 import floorR from '../door3d/assets/floor-r.webp?url';
 
@@ -36,7 +37,7 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const mix = (a, b, t) => a + (b - a) * t;
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-export async function start(canvas, { photos, small = false, still = false, onHover = () => {} }) {
+export async function start(canvas, { photos, small = false, still = false, onHover = () => {}, calm = null }) {
   const N = photos.length;
   const Q = new URLSearchParams(location.search);
   const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
@@ -62,22 +63,35 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   const img = (src) => new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
   const LW = small ? 360 : 480, LH = (LW * 4) / 3;
   const layers = new Uint8Array(LW * LH * 4 * N);
-  const loaded = await Promise.all(photos.map((p) => img(p.src).catch(() => null)));
+  // (each photograph decoded away from the page's own thread, then cut to its frame one at a time, the page given a
+  // moment between: decoded and cut all at once, the eighteen held a phone's page up for most of a second, just after
+  // the 18+ answer; 2026-12-10, the phone speed audit. Where a browser can't, the pictures as they were)
+  const bitmap = (src) => (typeof createImageBitmap === 'function'
+    ? fetch(src, { priority: 'low' }).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then((b) => createImageBitmap(b))
+    : Promise.reject(new Error('no bitmaps'))).catch(() => img(src));
+  const breathe = () => new Promise((r) => setTimeout(r, 0));
+  // (what sends much up to the graphics card or builds what draws waits for a calm moment, a step to a frame: the page
+  // still, or the room about to be seen (scripts/place.ts calm(), given by GalleryLantern.astro); 2026-12-10)
+  const quiet = calm || breathe;
+  const loaded = await Promise.all(photos.map((p) => bitmap(p.src).catch(() => null)));
   {
     const c = document.createElement('canvas');
     c.width = LW; c.height = LH;
     const x = c.getContext('2d', { willReadFrequently: true });
-    loaded.forEach((im, i) => {
+    for (let i = 0; i < loaded.length; i++) {
+      const im = loaded[i];
+      if (i) await breathe();
       x.fillStyle = '#0b0b0c'; x.fillRect(0, 0, LW, LH);
       if (im) {
         // cut to the frame's shape round the middle, a little nearer the top (where the faces are)
-        const ar = LW / LH, iw = im.naturalWidth, ih = im.naturalHeight;
+        const ar = LW / LH, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
         let sw = iw, sh = ih, sx = 0, sy = 0;
         if (iw / ih > ar) { sw = ih * ar; sx = (iw - sw) / 2; } else { sh = iw / ar; sy = (ih - sh) * 0.38; }
         x.drawImage(im, sx, sy, sw, sh, 0, 0, LW, LH);
+        im.close?.();
       }
       layers.set(x.getImageData(0, 0, LW, LH).data, i * LW * LH * 4);
-    });
+    }
   }
   const pics = new THREE.DataArrayTexture(layers, LW, LH, N);
   pics.format = THREE.RGBAFormat;
@@ -88,6 +102,11 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   pics.magFilter = THREE.LinearFilter;
   pics.anisotropy = aniso;
   pics.needsUpdate = true;
+  // (the eighteen sent up to the graphics card at a calm moment, not in the room's first frame, where they froze a
+  // phone's scroll for a fifth of a second; at once, as one: three.js makes a texture anew whenever its settings
+  // change, so it can't be sent a picture at a time with its smaller sizes made only once, 2026-12-10)
+  await quiet(true);
+  renderer.initTexture(pics);
 
   // the film's edge print, as developed film shows it in amber: the frame's number under each frame, the film's name
   // over every fourth (the gate's film carries the same: GalleryFilmStrip.astro)
@@ -267,9 +286,17 @@ export async function start(canvas, { photos, small = false, still = false, onHo
 
   // ---------- the floor: the door's wet stone, black, at the needle's foot; the loop, its pictures and the needle shown
   // again in it, broken by ripples; the needle's red lying on it in a streak toward us ----------
+  // (decoded off the page's thread and sent up each at a calm moment, as the other rooms' pictures are: scripts/bitmap.ts)
   const loader = new THREE.TextureLoader();
-  const [fm, fr] = await Promise.all([floorM, floorR].map((u) => loader.loadAsync(u)));
-  for (const t of [fm, fr]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+  const floorTex = async (url) => {
+    const bm = await decoded(url, { data: true });
+    let t;
+    if (bm) { t = new THREE.Texture(bm); t.flipY = false; t.needsUpdate = true; } else t = await loader.loadAsync(url);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  };
+  const [fm, fr] = await Promise.all([floorM, floorR].map(floorTex));
+  for (const t of [fm, fr]) { await quiet(); renderer.initTexture(t); }
   const floorU = { uTime: needleU.uTime, uPower: needleU.uPower, uFog: { value: new THREE.Vector4(GROUND.r, GROUND.g, GROUND.b, 0.05) } };
   const floor = new Reflector(new THREE.PlaneGeometry(80, 80), {
     // (the floor is barely in sight now the camera stands level, and its ripples break the picture anyway: half the
@@ -480,6 +507,8 @@ export async function start(canvas, { photos, small = false, still = false, onHo
   // (the scene's shaders compiled before its first frame, in parallel where the browser can: a room no longer
   // stalls the page's scrolling the moment it first draws; 2026-12-01, speed)
   try { await renderer.compileAsync(scene, camera); } catch { /* compiled at the first frame instead */ }
+  // (the first frame builds the effects' programs and the floor's mirror: at a calm moment too)
+  await quiet(true);
   resize();
   render();
 

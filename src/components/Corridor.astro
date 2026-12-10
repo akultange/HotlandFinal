@@ -46,7 +46,9 @@ const set = await photo(media(corridor.img), '100vw');
   .corr-flat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--room-black), transparent 20%, transparent 58%, var(--room-black)), radial-gradient(75% 60% at 50% 50%, transparent 40%, rgb(14 13 13 / .72)); }
   .corr-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
   .corr.is-3d .corr-gl { opacity: 1; }
-  .corr.is-3d .corr-flat { opacity: 0; }
+  /* (and, once it has faded, not there at all: until 2026-12-09 it stayed under the tunnel at no opacity, its picture
+     and its shading each still a surface the size of the screen that nothing could see) */
+  .corr.is-3d .corr-flat { opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 0s 1.4s; }
   .corr-words { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(48px, 12svh, 130px); pointer-events: none; }
   .corr-words .wrap { display: grid; gap: 18px; justify-items: start; }
   .corr-words .t-l { max-width: 13em; text-shadow: 0 2px 30px rgb(0 0 0 / .6); }
@@ -63,6 +65,7 @@ const set = await photo(media(corridor.img), '100vw');
 
 <script>
   import { hardwareGL } from '../scripts/gpu';
+  import { afterDoor, box, calm, follow, nearing, pageY, screen } from '../scripts/place';
   const sec = document.querySelector<HTMLElement>('[data-corr]');
   if (sec && document.documentElement.classList.contains('motion')) {
     const canvas = sec.querySelector<HTMLCanvasElement>('.corr-gl')!;
@@ -74,7 +77,7 @@ const set = await photo(media(corridor.img), '100vw');
     const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
     type Ctl = { set(p: number): void; run(on: boolean): void; resize(): void };
     let ctl: Ctl | null = null;
-    let loading = false, visible = false, queued = false;
+    let loading = false, visible = false;
     // the walk's moments, as shares of it: the words [in … in, out … out], the light coming, the leaves closing (as the
     // gap narrows to a line it turns the logo's red: the slit's glow [in … in, out … out], then it draws in and goes
     // out), the leaves' rim on the light [in … in, out … out], their shadows on it going (closed, they are one black).
@@ -84,11 +87,11 @@ const set = await photo(media(corridor.img), '100vw');
     const PHONE = { words: [0.04, 0.12, 0.52, 0.62], light: [0.84, 0.885], shut: [0.87, 0.91], glow: [0.9, 0.915, 0.945, 0.97], draw: [0.92, 0.97], rim: [0.84, 0.87, 0.89, 0.91], shade: [0.895, 0.91] };
     const phone = () => Math.min(innerWidth, innerHeight) < 600;
     let T = phone() ? PHONE : DESK;
-    // where the walk is: 0 at the corridor's mouth, 1 under the light
-    const apply = () => {
-      queued = false;
-      const r = sec.getBoundingClientRect();
-      const p = clamp(-r.top / Math.max(1, sec.offsetHeight - innerHeight));
+    // where the walk is: 0 at the corridor's mouth, 1 under the light (from the frame's own scroll and the screen's
+    // size as last measured: scripts/place.ts)
+    const apply = (y = pageY()) => {
+      const r = box(sec, y);
+      const p = clamp(-r.top / Math.max(1, r.height - screen().h));
       ctl?.set(p);
       if (!ctl) flat.style.transform = `scale(${(1.02 + 0.46 * p).toFixed(4)})`;
       const [w, g, m] = [T.words, T.glow, T.rim];
@@ -100,23 +103,29 @@ const set = await photo(media(corridor.img), '100vw');
       shut.style.setProperty('--rim', (0.3 * smooth(m[0], m[1], p) * (1 - smooth(m[2], m[3], p))).toFixed(3));
       shut.style.setProperty('--sh', (0.5 * (1 - smooth(T.shade[0], T.shade[1], p))).toFixed(3));
     };
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(apply); } }, { passive: true });
-    addEventListener('resize', () => { T = phone() ? PHONE : DESK; ctl?.resize(); apply(); });
+    // (only while the corridor is within a screen of being seen: until 2026-12-10 its measuring and its seven writes
+    // ran on every scrolled frame of the whole page; once it is out of reach it is left as it was last set, and set
+    // again as it comes near; the phone speed audit)
+    const part = follow(apply, false);
+    new IntersectionObserver(([e]) => { part.near(e.isIntersecting); part.ask(); }, { rootMargin: '100% 0px' }).observe(sec);
+    addEventListener('resize', () => { T = phone() ? PHONE : DESK; ctl?.resize(); part.ask(); });
     apply();
     // the 3D, where a graphics card can draw it: fetched and set up while the corridor is still three screens off, so
     // its first frame is in place as the corridor comes in (with the 0.6 of a screen it had, a phone was still
     // fetching it when the walk began, and the picture gave way to the 3D halfway down), and drawn only while the
     // corridor is on the screen or nearly
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+    // (the scene's heavy steps wait for a still page, or as long as the corridor can wait: scripts/place.ts, calm)
+    const near = nearing(sec);
     const load = () => {
       if (ctl || loading || lowData || !hardwareGL()) return;
       loading = true;
       import('../corridor3d/scene.js')
-        .then((m) => m.start(canvas, { small: phone() }))
+        .then((m) => m.start(canvas, { small: phone(), calm: (heavy?: boolean) => calm(near, heavy) }))
         .then((c: Ctl) => { ctl = c; sec.classList.add('is-3d'); apply(); ctl.run(visible); })
         .catch((err) => console.warn('corridor 3d', err));
     };
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '300% 0px' }).observe(sec);
+    afterDoor(() => new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '300% 0px' }).observe(sec));
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; ctl?.run(visible); }, { rootMargin: '25% 0px' }).observe(sec);
   }
 </script>

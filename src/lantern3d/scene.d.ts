@@ -1,7 +1,12 @@
 // The gallery's lantern (scene.js): see its head for what it does.
 export function start(
   canvas: HTMLCanvasElement,
-  opts: { photos: { src: string }[]; small?: boolean; still?: boolean; onHover?: (i: number) => void },
+  opts: {
+    photos: { src: string }[]; small?: boolean; still?: boolean; onHover?: (i: number) => void;
+    /** Resolves at a calm moment for the next step, a longer one before a heavy step (scripts/place.ts calm());
+     *  without it, a task later. */
+    calm?: (heavy?: boolean) => Promise<void>;
+  },
 ): Promise<{
   set(s: { turn?: number; p?: number; vel?: number; enter?: number; leave?: number; mx?: number; my?: number }): void;
   run(on: boolean): void;

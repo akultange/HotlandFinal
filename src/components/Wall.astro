@@ -3,7 +3,12 @@
 // everything. The script below moves it with the page: the stone travels at a part of the page's speed, the lamp
 // swings from side to side. Without the script, or where less motion is asked for, it stands as it is drawn here.
 ---
-<div class="wall" aria-hidden="true" data-wall>
+<!-- (the pictures the WebGL wall draws, named here because the build stamps each picture's address in the page and the
+     stylesheet with its fingerprint, not in scripts: scripts/wallgl.ts asks for the very address the CSS wall asked for,
+     so each comes down once; 2026-12-10) -->
+<div class="wall" aria-hidden="true" data-wall
+  data-stone="/img/wall/stone.webp" data-stone-m="/img/wall/stone-m.webp" data-stone-avif="/img/wall/stone.avif" data-stone2x="/img/wall/stone@2x.avif"
+  data-stone-p="/img/wall/stone-p.avif" data-lily="/img/wall/lily.svg" data-lilies="/img/wall/lilies.svg">
   <div class="wall-stone"></div>
   <div class="wall-lamp">
     <div class="wall-lamp-light"></div>
@@ -12,12 +17,16 @@
   <div class="wall-shade"></div>
 </div>
 <script>
-  import { pageY } from '../scripts/place';
+  import { follow, pageY } from '../scripts/place';
+  import type { GlWall } from '../scripts/wallgl';
   // The wall moves with the page (styles/wall.css):
   //   --wy    how far the stone has slid up, in px: a part of the page's scroll (DEPTH), taken round the strip's
   //           own length (the strip meets itself, so the wall never ends)
   //   --lamp  the lamp's angle from straight down, in degrees: a slow swing, one way and back in TURN screens
-  // One write to the wall per frame, and only while the page moves.
+  // One write to the wall per frame, and only while the page moves (from the frame's own scroll: scripts/place.ts).
+  // Once the page has loaded and the stone may be seen, the same wall is drawn as one picture instead
+  // (scripts/wallgl.ts, 2026-12-10): the same two numbers, given to it in place of the CSS's. Its five layers, two of
+  // them blended on every frame, were half the late frames of a phone's scroll.
   const DEPTH = 0.55;
   const SWING = 23;
   const TURN = 4.6;
@@ -27,25 +36,78 @@
   if (wall && stone && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let len = 1;
     let vh = 1;
-    let queued = false;
+    let gw: GlWall | null = null;
     const measure = () => {
       vh = wall.offsetHeight || innerHeight;
-      len = Math.max(1, stone.offsetHeight - vh);
+      if (!gw) len = Math.max(1, stone.offsetHeight - vh);
     };
-    const draw = () => {
-      queued = false;
-      const y = Math.max(0, pageY());
+    const draw = (at: number) => {
+      const y = Math.max(0, at);
+      const lamp = SWING * Math.sin(START + (y / vh) * ((2 * Math.PI) / TURN));
+      if (gw) return gw.draw((y * DEPTH) % gw.len, lamp);
       wall.style.setProperty('--wy', ((y * DEPTH) % len).toFixed(1));
-      wall.style.setProperty('--lamp', (SWING * Math.sin(START + (y / vh) * ((2 * Math.PI) / TURN))).toFixed(2));
+      wall.style.setProperty('--lamp', lamp.toFixed(2));
     };
-    const ask = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(draw);
-    };
+    const { ask } = follow(draw);
     measure();
-    draw();
-    addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', () => { measure(); ask(); });
+    draw(pageY());
+
+    // the wall as one picture
+    let making = false;
+    let again = 0;
+    let gen = 0;
+    let madeFor = '';
+    const fit = () => `${innerWidth}x${devicePixelRatio}`;
+    let tries = 0;
+    // (made again a moment after the window settles; given up after three tries in a row that came to nothing)
+    const later = () => { clearTimeout(again); if (++tries <= 3) again = window.setTimeout(make, 400); };
+    // (the CSS wall again: the picture's context lost, or the window changed under it)
+    const back = () => {
+      gen++;
+      const was = gw;
+      gw = null;
+      wall.classList.remove('is-gl');
+      was?.dispose();
+      wall.querySelectorAll('.wall-gl').forEach((c) => c.remove());
+      measure();
+      draw(pageY());
+    };
+    const make = async () => {
+      if (gw || making) return;
+      making = true;
+      const my = gen;
+      madeFor = fit();
+      let made: GlWall | null = null;
+      try {
+        const { glWall } = await import('../scripts/wallgl');
+        made = await glWall(wall, back);
+      } catch (err) {
+        console.warn('wall gl', err);
+      }
+      making = false;
+      if (!made) return;
+      // (the window changed while it was being made: made again, for the window as it is now)
+      if (my !== gen) { made.dispose(); later(); return; }
+      gw = made;
+      tries = 0;
+      draw(pageY());
+      // (its first frame up, the CSS layers go, in the frame after)
+      requestAnimationFrame(() => { if (gw === made) { draw(pageY()); wall.classList.add('is-gl'); } });
+    };
+    addEventListener('resize', () => {
+      if ((gw && !gw.resize()) || (making && fit() !== madeFor)) { back(); later(); }
+      measure();
+      ask();
+    });
+    // (not before the page has loaded, and not while the shut 18+ door keeps the stone away: wall.css, .wall-go)
+    const root = document.documentElement;
+    const seen = () => !root.classList.contains('has-gate') || /\b(age-ok|gate-out|wall-go)\b/.test(root.className);
+    const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(() => make(), { timeout: 2000 }) : setTimeout(make, 300));
+    const start = () => {
+      if (seen()) return soon();
+      const mo = new MutationObserver(() => { if (seen()) { mo.disconnect(); soon(); } });
+      mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    };
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
   }
 </script>

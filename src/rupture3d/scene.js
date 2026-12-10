@@ -18,6 +18,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { bitmap } from '../scripts/bitmap';
 import pillarC from '../column3d/assets/pillar-c.webp?url';
 import pillarN from '../column3d/assets/pillar-n.webp?url';
 import pillarO from '../column3d/assets/pillar-o.webp?url';
@@ -44,7 +45,7 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const mix = (a, b, t) => a + (b - a) * t;
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-export async function start(canvas, { artists, lit = '#ff2d2d', small = false, still = false }) {
+export async function start(canvas, { artists, lit = '#ff2d2d', small = false, still = false, calm = null }) {
   const N = artists.length;
   const Q = new URLSearchParams(location.search);
   const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
@@ -83,8 +84,15 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   // ---------- pictures ----------
   const loader = new THREE.TextureLoader();
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const tex = async (url, { srgb = false, repeat = false } = {}) => {
-    const t = await loader.loadAsync(url);
+  // (each picture decoded off the page's thread (scripts/bitmap.ts) and sent up to the graphics card in a task of its
+  // own, the page given a moment between: decoded and sent up all at once in the room's first frame, they held a
+  // phone's page up for over a second as it scrolled toward the column; 2026-12-10, the phone speed audit)
+  const breathe = () => new Promise((r) => setTimeout(r, 0));
+  const tex = async (url, { srgb = false, repeat = false, width = 0 } = {}) => {
+    const bm = await bitmap(url, { data: !srgb, width });
+    let t;
+    if (bm) { t = new THREE.Texture(bm); t.flipY = false; t.needsUpdate = true; }
+    else t = await loader.loadAsync(url);
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = aniso;
@@ -95,6 +103,11 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     tex(floorM, { repeat: true }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }),
     tex(wallC, { srgb: true, repeat: true }), tex(wallN, { repeat: true }), tex(wallO, { repeat: true }),
   ]);
+  // (each sent up, and the room's light below made, at a calm moment, a step to a frame: the page still, or the room
+  // about to be seen (scripts/place.ts calm(), given by ModelsRupture.astro); 2026-12-10)
+  const quiet = calm || breathe;
+  for (const t of [pc, pn, po, fm, fr, hz, wc, wn, wo]) { await quiet(); renderer.initTexture(t); }
+  await quiet(true);
   const pm = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color(0x010102);
@@ -103,6 +116,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   glow(0x9aa6c0, 0.5, [0, 3, 14], 7);
   glow(RED.getHex(), 5, [SEAM_X, 2, BACK_Z], 1.4);
   const env = pm.fromScene(envScene, 0.04).texture;
+  await breathe();
 
   // ---------- the column, in two halves ----------
   // The pillar's own concrete (pillar-c/n/o: two faces side by side, repeating upward every 4.8 m), split down the
@@ -175,9 +189,9 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     if (!p || p.tex || p.loading) return;
     p.loading = true;
     try {
-      const t = await tex(artists[i].src, { srgb: true });
+      const t = await tex(artists[i].src, { srgb: true, width: PIC_W });
       const im = t.image;
-      if (im && im.width > PIC_W) {
+      if (im && !(typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) && im.width > PIC_W) {
         const c = document.createElement('canvas');
         c.width = PIC_W; c.height = Math.round((im.height * PIC_W) / im.width);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
@@ -563,6 +577,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   // stalls the page's scrolling the moment it first draws; 2026-12-01, speed)
   try { await renderer.compileAsync(scene, camera); } catch { /* compiled at the first frame instead */ }
   await Promise.all([0, 1].map((i) => want(i)));
+  await quiet(true);
   resize();
   render();
 
@@ -579,7 +594,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     });
   };
   // (every portrait fetched in turn once the room is up, so a jump across the troupe never opens on a dark face)
-  artists.forEach((_, i) => setTimeout(() => want(i), 1200 + i * 250));
+  artists.forEach((_, i) => setTimeout(() => quiet().then(() => want(i)), 1200 + i * 250));
   return {
     /** Drive it: pos (artists, fractional between two), intro, enter, leave (0..1), clear (share of the width the words
      *  take); `direct: true` shows pos as given, unsmoothed (the slider eases it itself). */

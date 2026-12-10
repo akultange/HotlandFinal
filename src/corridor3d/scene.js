@@ -18,6 +18,7 @@ import wallN from '../door3d/assets/wall-n.webp?url';
 import wallO from '../door3d/assets/wall-o.webp?url';
 import floorM from '../door3d/assets/floor-m.webp?url';
 import hazeT from '../door3d/assets/haze.webp?url';
+import { bitmap } from '../scripts/bitmap';
 
 const L = 30;      // its length, m
 const W = 2.7;     // its width
@@ -30,7 +31,7 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const mix = (a, b, t) => a + (b - a) * t;
 const inOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-export async function start(canvas, { small = false } = {}) {
+export async function start(canvas, { small = false, calm = null } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   // (the pixels it may draw: the screen's own sharpness up to 1.5, and no more than about two million in all; fewer on
   // a phone)
@@ -45,8 +46,14 @@ export async function start(canvas, { small = false } = {}) {
 
   const loader = new THREE.TextureLoader();
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  // (decoded off the page's thread and sent up to the graphics card one at a time, a breath between, as the artists'
+  // column does: rupture3d/scene.js; 2026-12-10, the phone speed audit)
+  const breathe = () => new Promise((r) => setTimeout(r, 0));
   const tex = async (url, { srgb = false, rx = 1, ry = 1 } = {}) => {
-    const t = await loader.loadAsync(url);
+    const bm = await bitmap(url, { data: !srgb });
+    let t;
+    if (bm) { t = new THREE.Texture(bm); t.flipY = false; t.needsUpdate = true; }
+    else t = await loader.loadAsync(url);
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(rx, ry);
@@ -57,6 +64,10 @@ export async function start(canvas, { small = false } = {}) {
   const [wc, wn, wo, fm, hz] = await Promise.all([
     tex(wallC, { srgb: true, rx }), tex(wallN, { rx }), tex(wallO, { rx }), tex(floorM), tex(hazeT),
   ]);
+  // (each sent up at a calm moment, a step to a frame: the page still, or the corridor about to be seen
+  // (scripts/place.ts calm(), given by Corridor.astro); and so is its first frame, below; 2026-12-10)
+  const quiet = calm || breathe;
+  for (const t of [wc, wn, wo, fm, hz]) { await quiet(); renderer.initTexture(t); }
 
   // ---------- the stone: two walls, the ceiling, the end ----------
   const stone = new THREE.MeshStandardMaterial({ map: wc, normalMap: wn, aoMap: wo, roughnessMap: wo, roughness: 1, metalness: 0, color: 0x5c5c5c, normalScale: new THREE.Vector2(1.5, 1.5) });
@@ -241,7 +252,16 @@ export async function start(canvas, { small = false } = {}) {
     renderer.toneMappingExposure = 1 + smooth(expA, expB, shown) * 1.6;
   }
   function render(now = performance.now()) { update(now); composer.render(); }
-  const loop = (now) => { raf = 0; if (!running) return; render(now); raf = requestAnimationFrame(loop); };
+  // (every frame while the walk moves; once it has stood for half a second, every other one, as the other rooms do:
+  // only the cones' haze and the grain drift then. 2026-12-10, the phone speed audit: it drew every frame at rest)
+  let sig = '', busyUntil = 0, count = 0;
+  const loop = (now) => {
+    raf = 0; if (!running) return;
+    const s2 = `${p.toFixed(5)}|${shown.toFixed(5)}`;
+    if (s2 !== sig) { sig = s2; busyUntil = now + 500; }
+    if (now <= busyUntil || ++count % 2 === 0) render(now);
+    raf = requestAnimationFrame(loop);
+  };
   function resize() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     renderer.setPixelRatio(budget());
@@ -254,6 +274,7 @@ export async function start(canvas, { small = false } = {}) {
     camera.updateProjectionMatrix();
   }
   try { await renderer.compileAsync(scene, camera); } catch { /* compiled at the first frame instead */ }
+  await quiet(true);
   resize();
   render();
 

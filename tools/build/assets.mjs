@@ -18,8 +18,9 @@ import path from 'node:path';
 const CACHE = path.join(process.cwd(), 'node_modules', '.cache', 'hotland-images');
 /** A copy's address: /media/w/480/model-08.webp, /img/icons/w/96/emblem.avif */
 const COPY = /\/(media|img\/icons)\/w\/(\d{2,4})\/([A-Za-z0-9._-]+\.(?:webp|avif|png|jpe?g))/g;
-/** A picture or film named by a page or stylesheet: right after a quote, a bracket, a space or a comma. */
-const ASSET = /(?<=["'(\s,=])\/(?:media|video|img)\/[A-Za-z0-9._\/-]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)(?=["')\s,])/g;
+/** A picture or film named by a page or stylesheet: right after a quote, a bracket, a space or a comma (a name may
+ *  carry its density, stone@2x.avif). */
+const ASSET = /(?<=["'(\s,=])\/(?:media|video|img)\/[A-Za-z0-9._@\/-]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)(?=["')\s,])/g;
 const sha = (data, n = 8) => createHash('sha1').update(data).digest('hex').slice(0, n);
 
 /** One copy: the original at that width (icons from their PNG master, as AVIF). */

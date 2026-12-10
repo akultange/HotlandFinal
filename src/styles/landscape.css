@@ -32,7 +32,6 @@
 
   /* ---------- Films: the wide cut, never taller than the screen ---------- */
   .film .photo { aspect-ratio: var(--r, 16 / 9); max-height: calc(100svh - var(--hdr)); }
-  .film-media video { max-height: 100svh; }
 
   /* ---------- A picture beside its words (the 12 columns stay side by side): never taller than the screen ---------- */
   .g12 .photo { max-height: calc(100svh - var(--hdr) - 40px); }
@@ -58,10 +57,4 @@
   html { scroll-padding-bottom: 16px; }
   .hdr-book { display: inline-flex; height: 42px; padding: 0 18px; font-size: 14px; }
   .hdr-r { gap: 8px; }
-  /* the bar at a glance (home): the list beside its picture, as on a laptop, not the picture set into the list */
-  .menu-peek { display: grid; }
-  .menu-peek-shot { display: none; }
-  .menu-peek-side { display: block; }
-  .mrow-by { flex-direction: row; align-items: baseline; gap: 12px; padding: 9px 0; }
-  .mrow-by .dots { display: block; }
 }

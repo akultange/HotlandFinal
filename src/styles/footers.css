@@ -366,7 +366,13 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
    (the only thing allowed to be cut). The grid: six columns between rules marked with registration crosses where a
    column meets them; in it the labels after a slash, the links as small tags of hairline steel lit from below as
    every button is, the page you are on lit. The name: the steel logo on its depth (FooterGrid.astro). */
-@property --ftg-depth { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* (--ftg-depth lives on the steps themselves, not inherited from the whole footer: a transition on an inherited
+   property restyles everything under it on every frame, 305 elements here, for the 2.35 s the depth takes to come;
+   only the steps read it. 2026-12-10, the phone speed audit. Tried the same day and turned down: an animation of
+   each step's own transform instead, a third less work for a phone while the depth comes, but the browser then lays
+   each moving step on a layer of its own, and the red L's upright, where every step crosses, blends dimmer until
+   they stop) */
+@property --ftg-depth { syntax: '<number>'; inherits: false; initial-value: 0; }
 .ftg {
   --ftg-line: rgb(167 174 179 / .16);
   display: flex; flex-direction: column;
@@ -450,9 +456,9 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
 .ftg-step use { vector-effect: non-scaling-stroke; }
 .ftg-step :is(path, polygon) { vector-effect: non-scaling-stroke; }
 .ftg-step-l { stroke: var(--light); stroke-opacity: calc(var(--a) * 1.35); }
-.ftg { --ftg-depth: 0; }
-.ftg.is-on { --ftg-depth: 1; transition: --ftg-depth 2.2s cubic-bezier(.16, 1, .3, 1) .15s; }
-html:not(.motion) .ftg { --ftg-depth: 1; }
+.ftg-step { --ftg-depth: 0; }
+.ftg.is-on .ftg-step { --ftg-depth: 1; transition: --ftg-depth 2.2s cubic-bezier(.16, 1, .3, 1) .15s; }
+html:not(.motion) .ftg .ftg-step { --ftg-depth: 1; }
 
 /* A phone: the last screen is one screen too (2026-12-01, Luka: "footer gets cut in mobile; at the last point when you
    scroll you must see the whole footer, the top side isn't shown"). It was the computer's five columns stacked two by
@@ -493,4 +499,4 @@ html:not(.motion) .ftg { --ftg-depth: 1; }
   /* (a phone draws every other step of the depth: the same depth, half the lines to draw) */
   .ftg-step:nth-child(even) { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ftg.is-on { transition: none; } .ftg-a, .ftg-a::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ftg.is-on .ftg-step { transition: none; } .ftg-a, .ftg-a::after { transition: none; } }

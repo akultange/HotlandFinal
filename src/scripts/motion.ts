@@ -14,7 +14,7 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { pageY } from './place';
+import { follow, pageY } from './place';
 import { SplitText } from 'gsap/SplitText';
 // (the smooth scrolling is fetched only with a mouse or trackpad, the only place it runs: smooth() below)
 import type Lenis from 'lenis';
@@ -463,7 +463,6 @@ function header() {
   const hdr = document.getElementById('hdr');
   if (!hdr) return;
   let last = scrollY;
-  let queued = false;
   let menuOpen = false;
   const hero = document.querySelector<HTMLElement>('.hero');
   let from = 160;
@@ -472,19 +471,34 @@ function header() {
   addEventListener('resize', measure);
   addEventListener('load', measure);
   const show = () => root.classList.remove('hdr-hide');
-  const update = () => {
-    queued = false;
-    const y = Math.max(0, pageY());
+  // The reading line along the header's edge is a scroll-driven animation where the browser has one (global.css),
+  // except in Apple's: there it is drawn here, one write as the page moves. (2026-12-09, Luka: with that animation
+  // on the page, Safari 26 on an iPhone 17 Pro killed the home page a few seconds into a hard flick.)
+  const drawn = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()') && CSS.supports('font: -apple-system-body');
+  let reach = 1;
+  let read = '';
+  const span = () => { reach = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
+  const line = (at: number) => {
+    const r = Math.min(1, Math.max(0, at / reach)).toFixed(4);
+    if (r !== read) { read = r; hdr.style.setProperty('--read', r); }
+  };
+  if (drawn) {
+    span();
+    line(pageY());
+    addEventListener('resize', () => { span(); line(pageY()); });
+    addEventListener('load', () => { span(); line(pageY()); });
+    if ('ResizeObserver' in window) new ResizeObserver(() => { span(); line(pageY()); }).observe(document.body);
+  }
+  // (from the frame's own scroll: scripts/place.ts)
+  const update = (at: number) => {
+    if (drawn) line(at);
+    const y = Math.max(0, at);
     if (Math.abs(y - last) < 8) return;
-    const keyboard = hdr.querySelector(':focus-visible');
-    root.classList.toggle('hdr-hide', y > last && y > from && !menuOpen && !keyboard);
+    const away = y > last && y > from && !menuOpen;
+    root.classList.toggle('hdr-hide', away && !hdr.querySelector(':focus-visible'));
     last = y;
   };
-  addEventListener('scroll', () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(update);
-  }, { passive: true });
+  follow(update);
   addEventListener('menu:toggle', (e) => {
     menuOpen = (e as CustomEvent<boolean>).detail;
     if (menuOpen) show();

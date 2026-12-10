@@ -235,7 +235,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   // The hero's films and scroll, wiping v3's fog, and the test switch between the takes.
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import { pageY } from '../scripts/place';
+  import { follow, pageY, screen } from '../scripts/place';
   gsap.registerPlugin(ScrollTrigger);
 
   const root = document.documentElement;
@@ -264,6 +264,8 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   // Nothing plays behind the 18+ question (it covers the whole screen): the film starts at the answer.
   const gateEl = document.getElementById('gate');
   const answered = () => !gateEl || root.classList.contains('age-ok') || gateEl.classList.contains('out');
+  // (whether the door stood on this page when it opened: then its answer fetches the film, below)
+  const doorHere = !!gateEl && !root.classList.contains('age-ok');
   const wants = (take: string, v: HTMLVideoElement) =>
     answered() && take === shown() && inView && (v.dataset.user === 'play' || (!reduce && v.dataset.user !== 'pause' && (take !== 'v4' || opened)));
   // after every click handler of the answer has run (the gate's own adds .out)
@@ -297,7 +299,9 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   }
   function ready(v: HTMLVideoElement) {
     if (v.getAttribute('src')) return true;
-    if (!loaded) return false;
+    // (the answer fetches it at once, loaded or not: until 2026-12-10 it waited for the page's last picture as well,
+    // which on a slow line came some twenty seconds after the door; the phone speed audit)
+    if (!loaded && !(doorHere && answered())) return false;
     v.src = (phoneCut.matches && v.dataset.srcPhone) || v.dataset.src || '';
     return true;
   }
@@ -503,11 +507,10 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       top0 = r.top + pageY();
       height0 = Math.max(1, r.height);
     };
-    let raf = 0;
-    const set = () => {
-      raf = 0;
+    // (from the frame's own scroll, reading nothing: scripts/place.ts)
+    const set = (y: number) => {
       if (shown() !== 'v5') return;
-      const s = pageY() - top0;
+      const s = y - top0;
       const away = Math.min(1, Math.max(0, s / height0));
       if (motion) {
         const a = away.toFixed(3);
@@ -517,7 +520,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       }
       flip(el, 'is-away', away > 0.38);
       if (!dock || !logo) {
-        flip(root, 'cover-on', height0 - s > innerHeight * 0.45);
+        flip(root, 'cover-on', height0 - s > screen().h * 0.45);
         return;
       }
       // e: how far up the logo has come, 0 at the top of the page, 1 when it is level with the header's; its size
@@ -541,10 +544,9 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       flip(root, 'hl-off', hand <= 0);
       flip(root, 'cover-on', hand < 1);
     };
-    const ask = () => { if (!raf) raf = requestAnimationFrame(set); };
+    const { ask } = follow(set);
     const again = () => { place(); measure(); ask(); };
     if (motion) root.classList.add('docking');
-    addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', again, { passive: true });
     addEventListener('load', again);
     document.fonts?.ready.then(again);

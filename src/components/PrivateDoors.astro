@@ -214,6 +214,7 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
 </style>
 
 <script>
+  import { box, follow, pageY, screen } from '../scripts/place';
   const sec = document.querySelector<HTMLElement>('[data-drs]');
   if (sec) {
     const doors = Array.from(sec.querySelectorAll<HTMLElement>('[data-door]'));
@@ -222,7 +223,9 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
     const n = doors.length;
     const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-    const phone = () => innerWidth < 900;
+    // (the screen's width and the slider's as last measured, and the slider's place as it last scrolled: a frame asks
+    // the browser nothing; scripts/place.ts)
+    const phone = () => screen().w < 900;
     const full = new Set<number>();
     const set = (i: number, o: number) => doors[i].style.setProperty('--o', (full.has(i) ? 1 : o).toFixed(4));
     const shut = (i: number) => {
@@ -232,8 +235,8 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
     };
     // the phone's slider: which door stands in the middle, and whether the section has come into view yet (the
     // first door opens as it does)
-    let cur = 0, seen = false, queued = false;
-    const step = () => (n > 1 ? doors[1].offsetLeft - doors[0].offsetLeft : rail.clientWidth) || 1;
+    let cur = 0, seen = false, railX = rail.scrollLeft, stepW = 0;
+    const step = () => stepW || (stepW = (n > 1 ? doors[1].offsetLeft - doors[0].offsetLeft : rail.clientWidth) || 1);
     // the films: one at a time plays, the gate opened last (or the one in the middle on a phone), and any gate opened
     // all the way by a tap; none without motion, when the phone asks to save data, or while the doors are off screen
     const films = doors.map((d) => d.querySelector<HTMLVideoElement>('video.drs-film'));
@@ -253,10 +256,9 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
     // (a computer opens the row one after another over the section's scroll, however many there are; four used to
     // start .15 apart, more start closer, so the last is open before the section goes)
     const lag = n > 1 ? Math.min(0.15, 0.53 / (n - 1)) : 0;
-    const apply = () => {
-      queued = false;
+    const apply = (y = pageY()) => {
       if (phone()) {
-        cur = clamp(Math.round(rail.scrollLeft / step()), 0, n - 1);
+        cur = clamp(Math.round(railX / step()), 0, n - 1);
         doors.forEach((_, i) => { if (i !== cur) shut(i); set(i, motion && i === cur && seen ? 0.72 : 0); });
         lead = seen ? cur : -1;
         play();
@@ -264,8 +266,8 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
       }
       if (!motion) { doors.forEach((_, i) => set(i, 0)); lead = -1; play(); return; }
       // a computer: the row, opening one after another as the page goes on
-      const r = sec.getBoundingClientRect();
-      const p = clamp(-r.top / Math.max(1, sec.offsetHeight - innerHeight));
+      const r = box(sec, y);
+      const p = clamp(-r.top / Math.max(1, r.height - screen().h));
       lead = -1;
       doors.forEach((_, i) => {
         const o = 0.7 * ease(clamp((p - 0.08 - i * lag) / 0.36));
@@ -274,10 +276,13 @@ for (let i = 0; i < K; i++) for (let j = 0; j < T; j++) {
       });
       play();
     };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(apply); } };
-    addEventListener('scroll', () => { if (!phone()) queue(); }, { passive: true });
-    rail.addEventListener('scroll', () => { if (phone()) queue(); }, { passive: true });
-    addEventListener('resize', queue);
+    // (a computer's row follows the page's scroll while it is near the screen; a phone's slider, its own)
+    const part = follow(apply, false);
+    const queue = part.ask;
+    let near = false;
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; part.near(near && !phone()); }, { rootMargin: '100% 0px' }).observe(sec);
+    rail.addEventListener('scroll', () => { railX = rail.scrollLeft; if (phone()) queue(); }, { passive: true });
+    addEventListener('resize', () => { stepW = 0; railX = rail.scrollLeft; part.near(near && !phone()); queue(); });
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; setTimeout(queue, 220); } }, { threshold: 0.6 }).observe(rail);
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; play(); }).observe(sec);
     apply();

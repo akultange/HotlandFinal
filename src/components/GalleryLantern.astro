@@ -38,7 +38,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
 <script>
   import { takeTurns } from '../scripts/turns';
   import { hardwareGL } from '../scripts/gpu';
-  import { box as place, pageY } from '../scripts/place';
+  import { afterDoor, box as place, calm, follow, nearing, pageY, screen } from '../scripts/place';
 
   type Ctl = {
     set: (s: { turn?: number; p?: number; vel?: number; enter?: number; leave?: number; mx?: number; my?: number }) => void;
@@ -67,9 +67,10 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     // (a touch screen: the screen's height as it was when the page was last turned, not as the browser's bar makes it
     // while it comes and goes, so the bar never turns the loop)
     let tall = innerHeight, wide = innerWidth;
-    function measure() {
-      const r = place(sec);
-      const vh = innerHeight;
+    // (from the frame's own scroll and the screen's size as last measured: scripts/place.ts)
+    function measure(y = pageY()) {
+      const r = place(sec, y);
+      const vh = screen().h;
       const enter = clamp((vh - r.top) / (vh * 0.9)), leave = clamp((vh - r.bottom) / vh);
       if (hand) {
         const p = clamp((tall - r.top) / (tall + r.height));
@@ -81,16 +82,15 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
       }
     }
     // the page's speed, in screens a second (it sets the film rippling), back to nothing as soon as the page stops
-    let lastY = scrollY, lastT = performance.now(), calm = 0;
-    function speed() {
+    let lastY = scrollY, lastT = performance.now(), slowing = 0;
+    function speed(y: number) {
       const now = performance.now();
       const dt = Math.max(16, now - lastT);
-      const y = pageY();
-      const vel = clamp((y - lastY) / innerHeight / (dt / 1000), -4, 4);
+      const vel = clamp((y - lastY) / screen().h / (dt / 1000), -4, 4);
       lastY = y; lastT = now;
       ctl?.set({ vel });
-      clearTimeout(calm);
-      calm = window.setTimeout(() => ctl?.set({ vel: 0 }), 110);
+      clearTimeout(slowing);
+      slowing = window.setTimeout(() => ctl?.set({ vel: 0 }), 110);
     }
 
     /* ---------- the 3D, where it can be drawn ---------- */
@@ -100,6 +100,8 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
     const gl = hardwareGL();
     const lowData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
     let loading = false, visible = false;
+    // (the scene's heavy steps wait for a still page, or as long as the room can wait: scripts/place.ts, calm)
+    const near = nearing(sec);
     function load() {
       if (loading || !gl || lowData) return;
       loading = true;
@@ -107,7 +109,7 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
       // (the film's edge print is set in the site's own face: wait for it)
       (document.fonts?.ready ?? Promise.resolve())
         .then(() => import('../lantern3d/scene.js'))
-        .then((m) => m.start(canvas, { photos, small, still, onHover: (i: number) => stage.classList.toggle('on-pic', i >= 0) }))
+        .then((m) => m.start(canvas, { photos, small, still, onHover: (i: number) => stage.classList.toggle('on-pic', i >= 0), calm: (heavy?: boolean) => calm(near, heavy) }))
         .then((c: Ctl) => {
           ctl = c;
           box.classList.add('is-3d');
@@ -121,7 +123,10 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
         })
         .catch((e) => { console.warn('lantern 3d', e); box.classList.remove('is-3d'); });
     }
-    new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(sec);
+    // (not behind the 18+ door, nor while the first screen is still coming: the scene and its eighteen photographs, a
+    // megabyte and a quarter and a second of setting up, wait until the door has gone and the page has loaded, and
+    // the film strip stands in until then; 2026-12-10, the phone speed audit)
+    afterDoor(() => new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(sec));
     new IntersectionObserver((es) => { for (const e of es) { visible = e.isIntersecting; ctl?.run(visible); } }, { rootMargin: '10% 0px' }).observe(sec);
     // (sharing the screen with another room, the one with less of it draws every third frame: scripts/turns.ts)
     let lead = true;
@@ -151,16 +156,10 @@ const photos = galleryPhotos.map((s) => ({ src: s.thumb ?? s.src }));
       if (href) location.href = href;
     });
 
-    // (only while the section is near the screen: away from it a scroll asks nothing of it, 2026-12-01)
-    let ticking = false, near = false;
-    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) measure(); }, { rootMargin: '100% 0px' }).observe(sec);
-    addEventListener('scroll', () => {
-      if (!near) return;
-      if (!hand) speed();
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => { ticking = false; measure(); });
-    }, { passive: true });
+    // (only while the section is near the screen: away from it a scroll asks nothing of it, 2026-12-01; in the page's
+    // one frame for what follows the scroll, 2026-12-10)
+    const part = follow((y) => { if (!hand && y !== lastY) speed(y); measure(y); }, false);
+    new IntersectionObserver(([e]) => part.near(e.isIntersecting), { rootMargin: '100% 0px' }).observe(sec);
     // (a phone's browser bar coming or going fires a resize, often, while the page scrolls; the scene is rebuilt only
     // when the room itself has changed size)
     addEventListener('resize', () => {

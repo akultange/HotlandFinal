@@ -122,6 +122,14 @@ const shape = (h: { paths: string[]; width: number }) =>
   // question; nothing changes on screen) and the question has the focus.
   const root = document.documentElement;
   const gate = document.getElementById('gate');
+  // Behind the shut door the wall is not seen, so its stone (on a phone the first screen's heaviest picture) is not
+  // fetched with the door: it comes once the page has loaded, while the question is still asked, or as the door opens
+  // (wall.css, .wall-go; 2026-12-08, Luka: "fast on phones as well")
+  if (gate && !root.classList.contains('age-ok')) {
+    const go = () => root.classList.add('wall-go');
+    const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 300));
+    if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
+  }
   const behind = gate && !root.classList.contains('age-ok')
     ? Array.from(document.body.children).filter((el): el is HTMLElement => el !== gate && el instanceof HTMLElement && !el.matches('script, .svg-defs'))
     : [];
@@ -180,8 +188,14 @@ const shape = (h: { paths: string[]; width: number }) =>
       const poll = window.setInterval(check, 100);
       check();
     });
+    // A phone's door is its poster, which is the scene's own picture, and it opens in two halves (2026-12-10, the
+    // phone speed audit: on a phone the scene's two megabytes, and the second or two of setting it up, were most of
+    // what came down behind a door that only asks a question, and every freeze before the answer). ?door=3d draws
+    // the scene on a phone as well.
+    const phone = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const scene = want === '3d' || (want !== 'still' && !phone);
     let gl: WebGL2RenderingContext | null = null;
-    try { gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: want !== '3d' }); } catch {}
+    if (scene) try { gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: want !== '3d' }); } catch {}
     // (a browser that draws without a graphics card would take seconds over every frame: it says so in its
     // renderer's name, and keeps the poster without the scene ever being fetched; the scene times itself too)
     let soft = false;
@@ -190,7 +204,7 @@ const shape = (h: { paths: string[]; width: number }) =>
       soft = !!gl && /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
     } catch {}
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    if (gl && !(soft && want !== '3d') && want !== 'still') {
+    if (gl && !(soft && want !== '3d') && scene) {
       const c = canvas = document.createElement('canvas');
       c.id = 'd3-scene'; c.className = 'd3-scene'; c.setAttribute('aria-hidden', 'true');
       gate.prepend(c);

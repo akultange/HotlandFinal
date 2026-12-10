@@ -144,7 +144,11 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
 // 5. Phones have no hover: a photo's film starts as soon as the photo is on screen (about a third of it in view
 //    above the dock), one film at a time: the one nearest the middle of the screen, so in a swipe row it is the
 //    card you swiped to, and it starts while the card is still sliding in. While a film plays, the next one on
-//    the page is fetched, so it is ready when it arrives. Not for reduced motion or when the phone asks to save data.
+//    the page is fetched, so it is ready when it arrives: once the one playing has all it needs, so that on a slow
+//    line the two don't share it (2026-12-10, the phone speed audit). A film whose part of the page is two screens
+//    away is let go, so a phone holds only the films near it (none was, and Safari closes a tab that holds too
+//    much); coming back, it is fetched again from the browser's cache, its photo showing meanwhile. Not for reduced
+//    motion or when the phone asks to save data.
 const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').matches && 'IntersectionObserver' in window) {
   const DOCK = 90; // the call/book bar along the bottom of the screen
@@ -172,16 +176,34 @@ if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').mat
     return film;
   };
   const start = (frame: HTMLElement) => {
-    filmOf(frame).play()
+    const film = filmOf(frame);
+    film.play()
       .then(() => { refused = false; if (current === frame) frame.classList.add('looping'); })
       .catch((err: DOMException) => { if (err?.name === 'NotAllowedError') refused = true; });
     const next = frames[frames.indexOf(frame) + 1];
-    if (next) filmOf(next);
+    if (!next) return;
+    if (film.readyState >= 4) filmOf(next);
+    else film.addEventListener('canplaythrough', () => { if (current === frame) filmOf(next); }, { once: true });
   };
   const stop = (frame: HTMLElement) => {
     frame.classList.remove('looping');
     frame.querySelector<HTMLVideoElement>('video.loop')?.pause();
   };
+  const drop = (frame: HTMLElement) => {
+    const film = frame.querySelector<HTMLVideoElement>('video.loop');
+    if (!film || frame === current) return;
+    frame.classList.remove('looping');
+    film.pause();
+    film.removeAttribute('src');
+    film.load();
+    film.remove();
+  };
+  // (watched by their parts of the page, not one by one: a card along a sideways row is out of sight while its row
+  // is in view)
+  const far = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) frames.forEach((f) => { if (e.target.contains(f)) drop(f); });
+  }), { rootMargin: '200% 0px' });
+  new Set(frames.map((f) => f.closest('section') || f)).forEach((part) => far.observe(part));
   // how much of each photo is on screen above the dock, 0 to 1, along both axes (a photo taller or wider than
   // the screen counts as fully in view when it fills it)
   const share = new Map<HTMLElement, number>();

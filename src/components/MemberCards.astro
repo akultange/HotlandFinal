@@ -65,11 +65,23 @@ const Title = hasHead ? 'h3' : 'h2';
 
 <script>
   import { gsap } from 'gsap';
-  import { box as place } from '../scripts/place';
+  import { box as place, follow, pageY, screen } from '../scripts/place';
 
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // The cards' finishes are pictures (the brushed steel, the brandbook's concrete: a quarter of a megabyte between
+  // them), and a picture laid on as a background is fetched with the first screen wherever it is on the page: so the
+  // field is marked near (vip.css) only as the cards come within a screen and a half (2026-12-08, Luka: "fast on
+  // phones as well")
+  document.querySelectorAll<HTMLElement>('.vfield').forEach((field) => {
+    if (!('IntersectionObserver' in window)) return field.classList.add('is-near');
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { field.classList.add('is-near'); io.disconnect(); }
+    }, { rootMargin: '150% 0px' });
+    io.observe(field);
+  });
   
   /** After the 18+ question, once the page has loaded and its web fonts are in (never waiting long for either),
    *  so the cards are dealt where they end up and never behind the curtain. */
@@ -147,31 +159,38 @@ const Title = hasHead ? 'h3' : 'h2';
 
   /** The room's light over the metal as the page moves: each card lies tipped back a little while it is low on the
    *  screen and comes square as it rises to the middle (--sx), and a soft band of light crosses its face, finding the
-   *  lilies in its varnish as it goes (--sheen, 0% to 100%: vip.css). One write per card a frame, only while the page
+   *  lilies in its varnish as it goes (--sheen, 0% to 100%: vip.css). One write per layer a frame, only while the page
    *  moves and the cards are near the screen. */
   function light(cards: HTMLElement[]) {
     const faces = cards.map((c) => c.querySelector<HTMLElement>('.vcard-in'));
-    // (all three measured before any is written, and only while they are near the screen: 2026-12-01)
-    let queued = 0, near = true;
-    const draw = () => {
-      queued = 0;
-      const vh = innerHeight || 1;
-      const rs = cards.map((card) => place(card));
-      rs.forEach((r, i) => {
+    // (all three measured before any is written, and only while they are near the screen: 2026-12-01; from the
+    // frame's own scroll and the screen's size as last measured, each written only when it changes, 2026-12-10:
+    // scripts/place.ts. --sheen goes straight onto the two layers that read it, not onto the face for them to
+    // inherit: on the face it sent the browser through everything on it, the logo's paths and all, on every frame;
+    // --sx stays the face's own, vip.css)
+    const lights = cards.map((c) => Array.from(c.querySelectorAll<HTMLElement>('.vcard-sheen, .vcard-uv')));
+    const was: string[] = [];
+    cards.forEach((card) => place(card));
+    const draw = (y: number) => {
+      const vh = screen().h || 1;
+      cards.forEach((card, i) => {
         const face = faces[i];
+        const r = place(card, y);
         if (!face || r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
         const k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
-        face.style.setProperty('--sx', `${(k * 8).toFixed(2)}deg`);
-        face.style.setProperty('--sheen', `${((1 - k) * 50).toFixed(1)}%`);
+        const sx = `${(k * 8).toFixed(2)}deg`, sheen = `${((1 - k) * 50).toFixed(1)}%`;
+        if (sx + sheen === was[i]) return;
+        was[i] = sx + sheen;
+        face.style.setProperty('--sx', sx);
+        lights[i].forEach((el) => el.style.setProperty('--sheen', sheen));
       });
     };
-    const ask = () => { if (near && !queued) queued = requestAnimationFrame(draw); };
+    const part = follow(draw);
     if ('IntersectionObserver' in window && cards[0]?.parentElement) {
-      new IntersectionObserver(([e]) => { near = e.isIntersecting; ask(); }, { rootMargin: '50% 0px' }).observe(cards[0].parentElement);
+      new IntersectionObserver(([e]) => part.near(e.isIntersecting), { rootMargin: '50% 0px' }).observe(cards[0].parentElement);
     }
-    addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', ask);
-    draw();
+    addEventListener('resize', part.ask);
+    draw(pageY());
   }
 
   /** The entrance, once, as the field arrives. Desktop: the cards are dealt out of one fanned stack on the

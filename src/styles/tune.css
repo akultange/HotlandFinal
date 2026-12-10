@@ -56,7 +56,6 @@
 .tune-play svg { width: 46%; height: 46%; fill: var(--shirt); translate: 4% 0; }
 
 @keyframes tune-turn { to { rotate: 360deg; } }
-@keyframes tune-breathe { 50% { opacity: .55; scale: .93; } }
 /* six pictures, 1.5 s each: in, held while it pushes in, out as the next comes in */
 @keyframes tune-pass {
   0% { opacity: 0; scale: 1.14; }
@@ -136,34 +135,6 @@ html.lens-in:not(.lens-vt) body::after {
   animation: lens-veil-open 1s cubic-bezier(.65, 0, .2, 1) .08s forwards;
 }
 @keyframes lens-veil-open { to { --lens-hole: 150vmax; visibility: hidden; } }
-
-/* ---------- The gallery in passing (GalleryReel.astro, home page) ----------
-   A strip of the gallery's pictures drifting across the whole width, dim, fading out at both ends; the lens over the
-   middle of it. Each picture carries its own gap (margin), so half the strip is exactly one set and it loops clean. */
-.gal-band-sec { padding: var(--sec-y) 0; background: var(--black); overflow: clip; }
-.gal-peek.gal-band { display: block; }
-.gal-reel {
-  display: block; overflow: hidden;
-  -webkit-mask: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  mask: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-}
-.gal-reel-track { display: flex; width: max-content; animation: gal-reel 70s linear infinite; }
-.gal-reel img {
-  flex: none; height: clamp(170px, 18vw, 290px); aspect-ratio: 3 / 4; margin-right: clamp(10px, 1.1vw, 18px);
-  object-fit: cover; filter: brightness(.46);
-  transition: filter .6s ease;
-}
-@keyframes gal-reel { to { translate: -50% 0; } }
-@media (hover: hover) {
-  .gal-band:hover .gal-reel-track { animation-play-state: paused; }
-  .gal-band:hover .gal-reel img { filter: brightness(.62); }
-}
-.gal-band .tune { width: clamp(168px, 16vw, 236px); }
-@media (max-width: 699px) {
-  .gal-reel img { height: 168px; }
-  .gal-band .tune { width: 158px; }
-}
-@media (prefers-reduced-motion: reduce) { .gal-reel-track { animation: none; } }
 
 /* ---------- The way back (GalleryNext.astro, the end of the gallery) ----------
    One quiet line and a framed button (the frame: one pixel of shirt white) that goes straight on to the part of the

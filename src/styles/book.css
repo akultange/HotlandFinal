@@ -82,17 +82,7 @@ html.bk-lock { overflow: hidden; background: var(--lacquer); } /* (the window's 
   .bk .apl-step .field textarea { min-height: calc(2 * 1.4em + 18px); }
 }
 
-/* ---------- Sent: the table, its lamp lit ----------
-   Over the words, on every screen, standing on its floor: a fine line just under its shadow (its foot is 447 of the
-   drawing's 500, the shadow ends at 457), fading out to the right. The lamp's light is the drawing's own amber, at
-   full: a booked table is lit at any hour. */
-.bk .bk-done-table { position: relative; width: min(52vw, 220px); margin: 0 0 10px -8px; }
-.bk .bk-done-table::after {
-  content: ''; position: absolute; left: 0; right: -30%; top: 93.5%; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, var(--rule-2), var(--rule-2) 60%, transparent);
-}
-.bk .bk-lamp-done { width: 100%; }
-@media (min-width: 900px) { .bk .bk-done-table { width: 260px; } }
+/* ---------- Sent ---------- */
 /* (HotlandFinal: the club's cloakroom tag in the table's place; it swings to rest as the step appears) */
 .bk .bk-done-tag { width: min(40vw, 150px); margin: 0 0 6px; transform-origin: 53% 5%; }
 @media (min-width: 900px) { .bk .bk-done-tag { width: 170px; } }

@@ -133,9 +133,9 @@ steel figures), and the wall's lamp gentler at its heart (wall.css).
 One ground: the wall's concrete under every section (the footer and the closing card are that concrete a shade
 deeper; the sections that were graphite keep only the client's bullet holes). One gesture for pictures: the light
 comes on from above. One gesture for what you press: the line of light struck along its foot, from its middle, never
-past its edges (buttons, tags, a row, the artists' steel keys). On a button its words ride that light (2026-12-01,
-chosen by Luka from three): each letter lifts in a shallow arch as the light passes under it, from the middle out,
-and is set down flat again within two thirds of a second (scripts/wave.ts); never a word held bent.
+past its edges (buttons, tags, a row, the artists' steel keys). A button's words stay still under it: from
+2026-12-01 each letter lifted in a shallow arch as the light passed under it (Luka's pick from three); the client
+asked for no text jumping on buttons on 2026-12-10, and it was taken out.
 
 ## The door and the first screen
 
@@ -224,4 +224,19 @@ What the page must not do again, and why:
   door opens; the door's question is in the page in its final frame from the start.
 - **What a window shows waits in a `<template>`** until the window opens (the booking window's drawings).
 - **A picture used as a CSS mask or background loads with the first screen**, wherever it is: give it the class
-  that says it is near (`.hob-obj.is-set`) before it gets the picture.
+  that says it is near (`.hob-obj.is-set`) before it gets the picture. The membership cards' finishes (the brushed
+  steel and the brandbook's concrete, a quarter of a megabyte) come once the cards are a screen and a half away
+  (`.vfield.is-near`, MemberCards.astro).
+- **The wall's stone waits behind the shut door** (`html.wall-go`, set by AgeGate.astro once the page has loaded,
+  or the door opening): the door is all a first visit sees, and the door's pictures and words have the line to
+  themselves (2026-12-08, Luka: "fast on phones as well").
+- **A phone gets only the middle of the wall's strip** (stone-p.avif, 480px across or less): the strip is never
+  narrower than 1200px and a phone sees its middle, so it gets those pixels of the 2x strip and nothing to the
+  sides, 200 KB where the whole strip was 500 (tools/wall/stone.mjs, wall.css). Re-render the stone and this file
+  is re-cut with it. The phone's menu, booking window and casting form lay the same picture, at 720px (two fifths
+  of the whole strip's 1800): the same stone at the same sharpness, nothing more to fetch.
+- **A 3D room sets itself up at calm moments** (scripts/place.ts: `afterDoor`, `calm`, `slowLine`): nothing of it
+  before the 18+ door has gone and the page has loaded; each heavy step (its pictures sent to the graphics card,
+  its effects built, its first frame) waits for the page to be still, or as long as the room can wait before it is
+  seen; its pictures come at low priority. The artists' room starts three screens off on a fast line, a screen and
+  a half on a slow or metered one (2026-12-10: a room set up mid-scroll froze a phone for a sixth of a second).

@@ -120,7 +120,7 @@ const items = await Promise.all(objects.map(async (o, i) => ({
 </style>
 
 <script>
-  import { box as place } from '../scripts/place';
+  import { box as place, follow, screen } from '../scripts/place';
   // The objects settle as the section comes into view, drift at their own pace as the page scrolls, and under the
   // pointer tilt toward it (with the glint and the shadow following). Nothing of this for anyone who asks for less
   // motion: they simply lie there.
@@ -135,21 +135,22 @@ const items = await Promise.all(objects.map(async (o, i) => ({
     // (2026-12-01, "everything faster, smoother": the four were measured and written one after another on every frame of
     // every scroll, wherever the page was, each reading after the last one's write and so laying the page out again.
     // Now each one's pace is read once, all four are measured before any is moved, and only while the section is near
-    // the screen.)
-    let ticking = false, near = false;
+    // the screen. 2026-12-10: from the frame's own scroll and the screen's size as last measured, so a frame asks
+    // the browser nothing at all; each written only when it changes: scripts/place.ts.)
     const pace = objs.map((o) => Number(getComputedStyle(o).getPropertyValue('--drift')) || 0);
-    const drift = () => {
-      ticking = false;
-      const mid = innerHeight / 2;
-      const rs = objs.map((o) => place(o));
-      rs.forEach((r, i) => {
-        if (r.bottom < -200 || r.top > innerHeight + 200) return;
-        const k = (r.top + r.height / 2 - mid) / innerHeight;
-        objs[i].style.setProperty('--py', `${(k * pace[i]).toFixed(1)}px`);
+    const was: string[] = [];
+    objs.forEach((o) => place(o));
+    const drift = (y: number) => {
+      const vh = screen().h, mid = vh / 2;
+      objs.forEach((o, i) => {
+        const r = place(o, y);
+        if (r.bottom < -200 || r.top > vh + 200) return;
+        const py = `${(((r.top + r.height / 2 - mid) / vh) * pace[i]).toFixed(1)}px`;
+        if (py !== was[i]) { was[i] = py; o.style.setProperty('--py', py); }
       });
     };
-    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near && !ticking) { ticking = true; requestAnimationFrame(drift); } }, { rootMargin: '30% 0px' }).observe(sec);
-    addEventListener('scroll', () => { if (near && !ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
+    const part = follow(drift, false);
+    new IntersectionObserver(([e]) => part.near(e.isIntersecting), { rootMargin: '30% 0px' }).observe(sec);
     // the tilt toward the pointer
     for (const o of objs) {
       const place = o.querySelector<HTMLElement>('.hob-place')!;
