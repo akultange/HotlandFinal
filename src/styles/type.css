@@ -140,7 +140,10 @@ html[data-v-font="duo"] :is(.t-xxl, .t-xl, .t-l, .apl-h, .cta-card .cta-h, .ask-
 /* the headings set as a section's */
 html[data-v-font="duo"] :is(.apl-h, .cta-card .cta-h, .afisha-mname) { font-weight: 400; letter-spacing: -.005em; }
 html[data-v-font="duo"] .apl-h { font-size: clamp(34px, 3.4vw, 54px); line-height: 1.02; }
-html[data-v-font="duo"] .cta-card .cta-h { letter-spacing: -.005em; line-height: 1.02; }
+/* (the closing card's heading at a section heading's size, spacing and leading, as .t-l is set above: being .t-xl too,
+   it took a page's name's size, up to 156 px, a word to a line in its half of the card, 2026-12-11, Gio: "too spaced,
+   feels off in this section, inconsistent, other sections aren't like this". Two lines now: "Your table / is waiting") */
+html[data-v-font="duo"] .cta-card .cta-h { font-size: clamp(40px, 4.8vw, 80px); letter-spacing: -.01em; line-height: 1; }
 html[data-v-font="duo"] .afisha-mname { font-size: clamp(40px, 4.8vw, 80px); line-height: .9; text-transform: capitalize; }
 html[data-v-font="duo"] .bye-h { font-weight: 300; letter-spacing: -.01em; font-size: clamp(46px, 6.6vw, 104px); line-height: 1; }
 html[data-v-font="duo"] .ask-h { font-weight: 500; font-size: clamp(30px, 3vw, 40px); letter-spacing: -.005em; }

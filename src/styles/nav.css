@@ -507,4 +507,8 @@ html.motion.gate-out .hdr-bar::after { animation: hdr-line 1.2s var(--ease-out) 
 html.door-unasked .hdr-back { display: inline-flex; }
 html.door-unasked :is(.hdr-links, .hdr-hl, .hdr-at, .hdr-book, .hdr-menu, .mnav, .mbar, .ftg-bill, .ft-cta) { display: none !important; }
 html.door-unasked { --dock: 0px; }
+/* (and the footer only as tall as what it keeps: held to a screen with its columns put away, the name took the room
+   they left and its depth's steps were drawn apart to fill it, line by line down the screen, 2026-12-11, Luka: "this
+   bugged footer happens when you go from the loader to the privacy page") */
+html.door-unasked .ftg { height: auto; min-height: 0; }
 
