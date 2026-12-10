@@ -94,9 +94,8 @@ html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .cc-role::after { transition: background-color .25s ease; } .cc-role:hover::after, .cc-role:focus-visible::after { translate: none; } }
 .cc-txt .btns { margin-top: 10px; }
 /* (the roles' own name, over them as a list's: shown on a phone, where they are one; everywhere it names the list
-   for a screen reader. Telegram's mark: on a phone, where the button is the mark alone) */
+   for a screen reader) */
 .cc-label { display: none; }
-.cc-tg .fic { display: none; }
 
 /* ---------- Phones: the room on top, the words under it ---------- */
 @media (max-width: 899px) {
@@ -123,12 +122,10 @@ html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
   .cc-role::after { margin-left: auto; }
   .cc-role:active { color: #fff; background-color: rgb(255 255 255 / .035); }
   .cc-role:active::after { translate: 4px 0; background-color: var(--lit); }
-  /* the two ways to apply on one line: the form across the column but for one square at its end, Telegram, its
-     mark alone (its name stays for a screen reader) */
+  /* the two buttons share one line across the column, each as wide as its words ask and the rest of the line
+     shared between them (2026-12-11: «Подробнее» to Вакансии, then the form; until then the form and Telegram's
+     mark in a square) */
   .cc-txt .btns { display: flex; flex-wrap: nowrap; width: 100%; gap: 10px; margin-top: 6px; }
-  .cc-txt .btns .btn-crimson { flex: 1; min-width: 0; padding: 0 16px; }
-  .cc-tg { flex: none; width: 52px; padding: 0; }
-  .cc-tg .fic { display: block; width: 21px; height: 21px; color: var(--steel-hi); }
-  .cc-tg span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cc-txt .btns .btn { flex: 1 1 auto; min-width: 0; padding: 0 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .cc-dark, .cc-spill { transition: none; } }

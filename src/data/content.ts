@@ -396,6 +396,31 @@ export const careers = {
   ] as L[],
   cta: { ru: 'Telegram', en: 'Telegram' } as L,
   shot: { img: 'careers.webp', alt: { ru: 'Гримёрка: зеркало в лампах, багровая помада, серебряный гребень, веер из перьев, в зеркале никого', en: 'Dressing room: a bulb-lit mirror, crimson lipstick, a silver comb, a feather fan; the mirror is empty' } } as Shot,
+  // «За кулисами» (Backstage.astro, on Вакансии and on О нас, 2026-12-11): the club as its team sees it, four points,
+  // each a name and one line. What the club gives, never a promise of pay or hours: those the club says in person.
+  backstage: {
+    title: { ru: 'За <em>кулисами</em>', en: 'Behind <em>the curtain</em>' } as L,
+    lead: { ru: 'Каким клуб видит команда. Своих мы бережём так же, как гостей.', en: 'The club as its team sees it. We look after our own as we look after our guests.' } as L,
+    points: [
+      { name: { ru: 'Первый состав', en: 'The first cast' }, text: { ru: 'Клуб только открывается: вы с нами с первого вечера, а не на чьё-то место.', en: 'The club is just opening: you are with us from the first night, not in someone else’s place.' } },
+      { name: { ru: 'Номер как спектакль', en: 'Every number staged' }, text: { ru: 'Свет, музыка и костюм под каждый номер. И гримёрка с зеркалом в лампах.', en: 'Light, music and a costume for every number. And a dressing room with a mirror ringed in bulbs.' } },
+      { name: { ru: 'Правила для всех', en: 'Rules for everyone' }, text: { ru: 'Правила дома берегут и команду: гость не переходит черту, охрана рядом всю ночь.', en: 'The house rules protect the team too: no guest crosses the line, and security is close all night.' } },
+      { name: { ru: 'Между нами', en: 'Between us' }, text: { ru: 'Анкету читает только менеджер. На сцене можно выступать под сценическим именем.', en: 'Only a manager reads your application. On stage you can go by a stage name.' } },
+    ] as { name: L; text: L }[],
+    shot: { img: 'brand-apron.webp', alt: { ru: 'Фартук команды HOTLAND: тёмный лён, стальная табличка с названием клуба', en: 'A HOTLAND staff apron: dark linen, a steel plate with the club’s name' } } as Shot,
+  },
+  // «Вопросы» (careers.astro, 2026-12-11): what people ask before they apply, then after. {hours} is the club's night
+  // (site.ts); pay and hours themselves are said in person.
+  faqTitle: { ru: 'Вопросы <em>и ответы</em>', en: 'Questions <em>answered</em>' } as L,
+  faqLead: { ru: 'То, что спрашивают чаще всего. Остальное менеджер расскажет на встрече.', en: 'What people ask most. The rest a manager will tell you when you meet.' } as L,
+  faq: [
+    { q: { ru: 'Нужен ли опыт?', en: 'Do I need experience?' }, a: { ru: 'Артисткам нужен опыт сцены: танец, пилон, бурлеск, акробатика или вокал. Хостес, официантов и бар научим сами: важнее манеры и характер.', en: 'Artists need stage experience: dance, pole, burlesque, aerial or vocals. Hostesses, waiters and the bar we train ourselves: manners and character matter more.' } },
+    { q: { ru: 'С какого возраста?', en: 'How old do I need to be?' }, a: { ru: 'С 18 лет, с паспортом. Правило одно для гостей и для команды.', en: '18 and over, with a passport. One rule for guests and for the team.' } },
+    { q: { ru: 'Нужно ли портфолио?', en: 'Do I need a portfolio?' }, a: { ru: 'Артисткам пригодятся фото и видео номера, хватит ссылки в анкете. Остальным достаточно пары слов о себе.', en: 'Artists: photos and a video of a number help, and a link in the form is enough. Everyone else: a few words about yourself will do.' } },
+    { q: { ru: 'Что будет после анкеты?', en: 'What happens after I apply?' }, a: { ru: 'Менеджер ответит в течение двух дней и пригласит на встречу в клуб. Артисток ждёт просмотр на сцене.', en: 'A manager replies within two days and invites you to the club. Artists are auditioned on the stage.' } },
+    { q: { ru: 'Что взять на встречу?', en: 'What should I bring?' }, a: { ru: 'Паспорт и хорошее настроение. Артисткам ещё форму и обувь для просмотра.', en: 'Your passport and a good mood. Artists: also clothes and shoes for the audition.' } },
+    { q: { ru: 'Какой график и оплата?', en: 'What about hours and pay?' }, a: { ru: 'Клуб открыт каждую ночь, {hours}. График и оплату обсуждаем лично: у каждой роли они свои.', en: 'The club is open every night, {hours}. Hours and pay we discuss in person: each role has its own.' } },
+  ] as { q: L; a: L }[],
 };
 
 /* ---------- Closing ---------- */

@@ -1,9 +1,13 @@
 ---
-// Careers: the page the casting call leads to. Three parts, no more:
+// Careers: the page the casting call leads to (its «Подробнее»). Five parts:
 //   1. the title, what this is and the two ways to apply (the form, Telegram);
 //   2. the five roles, each a card with a picture of that work in the club, straight under the title so they are
 //      on the first screen. A card opens the application with its role already chosen (Apply.astro);
-//   3. how applying goes, as the closing invitation is on the other pages (global.css, .cta-card): the three steps as
+//   3. «За кулисами», the club as its team sees it: the apron in the dark and four points (Backstage.astro, also on
+//      О нас; 2026-12-11);
+//   4. «Вопросы и ответы»: what people ask before they apply, then after, two columns of questions that open in
+//      place (global.css .faq; 2026-12-11). Pay and hours are said in person, as the last answer says;
+//   5. how applying goes, as the closing invitation is on the other pages (global.css, .cta-card): the three steps as
 //      one way through the form, when the club answers, the two ways to apply again, and beside them, drawn on the
 //      wall as the invitation's guest is, the club's door ajar with its red light coming out under it (LineArt
 //      "door"). (2026-12-01, Luka: "this section needs a complete redesign, it doesn't fit our branding": it was a
@@ -17,7 +21,9 @@ import { site } from '../../data/site';
 import { photo } from '../../data/images';
 import { type Lang, ui, tr, langPaths } from '../../data/i18n';
 import { careers, media } from '../../data/content';
+import { keepShort } from '../../data/format';
 import LineArt from '../../components/LineArt.astro';
+import Backstage from '../../components/Backstage.astro';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -43,6 +49,10 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   set: await photo(media(shots[i].img), '(min-width: 900px) min(19vw, 260px), (min-width: 600px) 46vw, 92vw'),
 })));
 const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : ['The role', 'How to reach you', 'A few words about you'];
+// The questions, in two columns: before applying, then after. An answer may name the club's night ({hours}).
+const hours = `${site.hours[0].open}–${site.hours[0].close}`;
+const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lang).replace('{hours}', hours), lang) }));
+const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(faq.length / 2))];
 ---
 <Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} closing={false}>
   <PageTitle
@@ -74,7 +84,32 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
     </div>
   </section>
 
-  <!-- 02 Applying: the full-screen dialog (Apply.astro), three short steps; the second way is Telegram. The closing
+  <!-- 02 Behind the curtain: the apron in the dark, the four points (Backstage.astro, as on О нас) -->
+  <Backstage lang={lang} />
+
+  <!-- 03 Questions: two columns, before applying and after; each question opens its answer in place -->
+  <section class="sec cr-faq" id="questions" aria-labelledby="cr-faq-h">
+    <div class="wrap">
+      <div class="bighead bh-line">
+        <h2 class="t-l" id="cr-faq-h" set:html={tr(careers.faqTitle, lang)} />
+        <div class="bighead-side"><p class="body" set:html={keepShort(tr(careers.faqLead, lang), lang)} /></div>
+      </div>
+      <div class="cr-faq-in">
+        {faqCols.map((col) => (
+          <div class="faq">
+            {col.map((f) => (
+              <details>
+                <summary>{f.q}</summary>
+                <p set:html={f.a} />
+              </details>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Applying: the full-screen dialog (Apply.astro), three short steps; the second way is Telegram. The closing
        invitation's card, with the club's door ajar drawn on the wall beside the words -->
   <section class="sec" id="apply">
     <div class="wrap">
@@ -104,8 +139,9 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   /* ---------- The roles ----------
      Five cards in one row, each a picture with its name and the way in under it (no numbers); the whole card is
      the link. Under 900px: two to a row, and the fifth, the hall, a wide card across both. */
-  /* (the cards start a little further under the title's buttons than a section's first line does, and the card
-     about applying follows one section's air under them, not two: the two belong together) */
+  /* (the cards start a little further under the title's buttons than a section's first line does, and what follows
+     them comes one section's air under them, not two: since 2026-12-11 that is «За кулисами», a room as they are,
+     the two one dark) */
   .sec-t.cr-sec { padding-bottom: 0; }
   .cr-roles { list-style: none; margin: clamp(10px, 1.7vw, 26px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 22px); }
   .cr-role { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: 6px 10px; color: var(--fg); -webkit-tap-highlight-color: transparent; }
@@ -173,4 +209,33 @@ const steps = ru ? ['Роль', 'Как связаться', 'Пара слов 
   .cr-steps li:first-child span { color: var(--shirt); }
   /* (the door on the wall, as large as the invitation's guest, a little in from the marks at its corners) */
   .cr-door { max-width: 640px; }
+
+  /* ---------- Questions ----------
+     Two columns of questions (global.css .faq: a hairline under each, the sign at its end, the answer sliding open):
+     before applying on the left, after on the right; one column on a phone. An open question's rule carries the
+     line of light, struck from its middle, as a chosen row's does; the sign stays steel. */
+  .cr-faq-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 72px); align-items: start; }
+  .cr-faq details { position: relative; }
+  .cr-faq details::before {
+    content: ''; position: absolute; left: 0; right: 0; top: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
+    background: var(--needle-line); pointer-events: none;
+    opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
+  }
+  .cr-faq details[open]::before { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
+  .cr-faq summary { padding-block: 20px; transition: color .25s ease; -webkit-tap-highlight-color: transparent; }
+  /* (the sign drawn as two bars, the upright folding away as it opens, centred by its own size: the shared .faq
+     lifted it by half with a transform, which the turn on opening flipped, so the «–» sat lower than the question) */
+  .cr-faq summary::after, .cr-faq details[open] summary::after {
+    content: ''; right: 2px; top: calc(50% - 7px); transform: none; width: 14px; height: 14px; color: var(--steel-hi);
+    background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 100% no-repeat;
+    transition: rotate .4s var(--ease-out), background-size .4s var(--ease-out);
+  }
+  .cr-faq details[open] summary::after { rotate: 180deg; background-size: 100% 1.5px, 1.5px 0; }
+  .cr-faq details p { max-width: 52ch; text-wrap: pretty; }
+  @media (hover: hover) { .cr-faq summary:hover { color: #fff; } }
+  @media (max-width: 899px) {
+    .cr-faq-in { grid-template-columns: minmax(0, 1fr); }
+    .cr-faq-in .faq + .faq details:first-child { border-top: 0; }
+    .cr-faq summary { padding-block: 17px; font-size: 17px; }
+  }
 </style>

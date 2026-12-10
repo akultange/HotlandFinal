@@ -1,0 +1,41 @@
+/* =====================================================================
+   «За кулисами» (Backstage.astro: on Вакансии after the roles, on О нас before the casting call; 2026-12-11).
+   A room: the brandbook's apron hangs in the dark (global.css, «A picture in a room»: no frame, its edges going into
+   the room's black, its lamp coming on as it arrives); beside it the heading row and the four points, two by two,
+   each a name and one line under a steel hairline (no numerals). Phones: the apron cut wide round its plate, then the
+   words, the points one under another.
+   ===================================================================== */
+
+.bs-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+.bs-pic { grid-column: 1 / span 5; }
+/* (held to 440px wide: the photograph is 894px, so it stays sharp on a Retina screen) */
+.bs-shot.photo { display: block; width: 100%; max-width: 440px; aspect-ratio: 4 / 5; }
+.bs-shot img { object-position: 50% 40%; }
+.bs-txt { grid-column: 7 / span 6; }
+.bs .bighead { margin-bottom: clamp(22px, 2.4vw, 36px); }
+
+/* the four points, two by two: the head row's hairline steel, the next row's quieter, as a list's are */
+.bs-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 2.4vw, 40px); }
+.bs-pt { display: grid; align-content: start; row-gap: 8px; padding: clamp(16px, 1.6vw, 22px) 0 clamp(18px, 1.8vw, 26px); border-top: 1px solid var(--rule); }
+.bs-pt:nth-child(-n + 2) { border-top-color: var(--rule-2); }
+.bs-k { margin: 0; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg); text-wrap: balance; }
+.bs-x { margin: 0; max-width: 36ch; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+
+/* a small laptop: the apron a column narrower, the words a column wider */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .bs-pic { grid-column: 1 / span 4; }
+  .bs-txt { grid-column: 6 / span 7; }
+}
+
+/* phones and tablets */
+@media (max-width: 899px) {
+  .bs-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(22px, 6vw, 34px); }
+  .bs-pic, .bs-txt { grid-column: 1; }
+  .bs-shot.photo { max-width: 560px; aspect-ratio: 16 / 11; }
+  .bs-shot img { object-position: 62% 50%; }
+  .bs-list { grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
+  .bs-pt { padding: 15px 0 17px; row-gap: 6px; }
+  .bs-pt:nth-child(2) { border-top-color: var(--rule); }
+  .bs-k { font-size: 19px; }
+  .bs-x { font-size: 15px; max-width: none; }
+}

@@ -11,7 +11,9 @@
 //      photograph shows a phone sealed at the door.
 //   4. Finding us (#contacts): Visit.astro (the address, the car at the side entrance drawn, the hours and the
 //      shows, the way there), and under it four ways to reach the club.
-//   5. The casting call, as on the home page (CastingCall.astro). The footer's own closing invitation ends the page.
+//   5. «За кулисами», the club as its team sees it (Backstage.astro, as on Вакансии; 2026-12-11, Gio: one section of
+//      the careers page on About too), so the page's last two rooms run from backstage into the dressing room.
+//   6. The casting call, as on the home page (CastingCall.astro). The footer's own closing invitation ends the page.
 // Styles: styles/about.css (and visit.css, casting.css for the shared blocks). No words on photos or drawings, no
 // long dashes in the copy.
 import Base from '../../layouts/Base.astro';
@@ -20,6 +22,7 @@ import LineArt from '../../components/LineArt.astro';
 import RoomArt from '../../components/RoomArt.astro';
 import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
+import Backstage from '../../components/Backstage.astro';
 import { type Lang, ui, tr, langPaths } from '../../data/i18n';
 import { site } from '../../data/site';
 import { houseRules, houseRulesTitle, houseRuleNames } from '../../data/content';
@@ -231,6 +234,9 @@ const entrySets = await Promise.all([
     </ul>
     )}
   </Visit>
+
+  <!-- BEHIND THE CURTAIN: the club as its team sees it, from Вакансии (Backstage.astro) -->
+  <Backstage lang={lang} id="team" />
 
   <!-- CASTING: the dressing room, the roles and the way to apply (CastingCall.astro, as on the home page) -->
   <CastingCall lang={lang} />

@@ -47,7 +47,7 @@ in the club:
 | Business card | The footer's card, lying askew on velvet (a hidden take now: the footer is the club's bill over its steel name, FooterGrid.astro: five columns over the letters, the night's hours in the letters' steel and the red button over the red L, 2026-12-01) | FooterCard.astro, footers.css |
 | Badge | House rule III (your own manager); careers, beside the application | HouseObjects.astro, careers.astro |
 | Brooch | Not placed: membership keeps its drawings (the card, the cuff), as the club prefers them (2026-11-30) | |
-| Apron with a metal plate | Careers (still to place: the badge stands there now) | |
+| Apron with a metal plate | «За кулисами» on Вакансии and О нас: the apron hangs in the dark beside the four points of what the club gives its team (2026-12-11) | Backstage.astro, backstage.css |
 | Cocktails, the concrete table, the lighter | Not placed: the bar's page keeps its drawings (the glass, the cloche, the cigar), as the club prefers them (2026-11-30) | |
 
 Where the site already had a drawing (the line art: the bar's glass, the kitchen's cloche, the cigar, the member's
@@ -106,11 +106,19 @@ the roles are one list under its own name («Кого мы ищем»), a row to
 arrow at the row's end, steel hairlines between them; a row opens the application with its role chosen. Under them
 the two ways to apply share one line: «Заполнить анкету» in red across the column, and Telegram as its mark alone in
 a square at the end (2026-12-01, Luka of the roles two to a row with ragged arrows and the two buttons of an odd
-width under them: "ui ux wise this sucks"). A computer keeps them as words over the room's dark half.
+width under them: "ui ux wise this sucks"). A computer keeps them as words over the room's dark half. Since
+2026-12-11 (Gio: "primary learn more, going to a separate page; second button apply") the two buttons, on every
+screen, are «Подробнее» in red, to Вакансии, and «Заполнить анкету» beside it, which opens the application where
+you are; on a phone they share the line. Telegram stays on Вакансии and in the application.
 
 Вакансии ends as every page does, with the closing invitation's card: the words and, drawn on the wall beside them,
 the club's door ajar with its red light coming out (2026-12-01: it was a photograph of a sign plate on warm concrete,
-"doesn't fit our branding"); the form's three steps are one line with a point for each, the first lit.
+"doesn't fit our branding"); the form's three steps are one line with a point for each, the first lit. Between the
+roles and that card (2026-12-11): «За кулисами», a room where the brandbook's apron hangs in the dark beside four
+points, each a name and one line under a steel hairline (also on О нас, before the casting call, so its last two
+rooms run from backstage into the dressing room); then «Вопросы и ответы» on the wall, two columns of questions that
+open in place, the open one's rule carrying the line of light. What the club gives and what people ask, never a
+promise of pay or hours: those are said in person.
 
 On a phone the foot of the screen is the booking (nav.css, Phone dock): the header's twin, the same black edge to
 edge with its hairline along the top, «Забронировать» in the header's white capitals, and Safari carries the black

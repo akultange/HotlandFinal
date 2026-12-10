@@ -61,7 +61,7 @@ html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.t-label, .n, .btn, .l
 
 /* an item: SemiBold, as written, a breath tighter (where a part asked for 500, the brandbook's one weight had
    drawn it at 400) */
-html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.t-m, .card-title, .ev-title, .pt-name, .mgroup-h, .bm-panel-h, .ab-room dt, .ab-rule-t, .ab-way-k, .ab-door-cap, .ask-h, .cc-role, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .zone-name, .vs-addr, .visit-addr, .fv5-addr, .fv4-nav a, .fv5-nav a, .occ-list a, .promise-q, .act4-title, .week td:first-child, .week .theme, .steps-inline, .extras .x, .faq summary, .cr-k, .hero-tag, .apl-roles span, .choice-tiles span, .mem-v, .fty-v, .apl-chosen b, .form-night b, .vs-fact dd b, .ft-cols h4) {
+html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.t-m, .card-title, .ev-title, .pt-name, .mgroup-h, .bm-panel-h, .ab-room dt, .ab-rule-t, .bs-k, .ab-way-k, .ab-door-cap, .ask-h, .cc-role, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .zone-name, .vs-addr, .visit-addr, .fv5-addr, .fv4-nav a, .fv5-nav a, .occ-list a, .promise-q, .act4-title, .week td:first-child, .week .theme, .steps-inline, .extras .x, .faq summary, .cr-k, .hero-tag, .apl-roles span, .choice-tiles span, .mem-v, .fty-v, .apl-chosen b, .form-night b, .vs-fact dd b, .ft-cols h4) {
   font-weight: var(--w-item); letter-spacing: -.01em;
 }
 html:is([data-v-font="manrope"], [data-v-font="duo"]) :is(.t-m, .hero-tag) em { font-weight: 300; }

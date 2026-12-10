@@ -10,11 +10,12 @@
 // are gone; a role is its name, a link whose underline catches the light.) On a phone the roles are a list under
 // its own name, a row to each, and the two ways to apply share one line: the form, and Telegram as its mark alone
 // (2026-12-01, Luka: "ui ux wise this sucks, make it better").
-import Ic from './FooterIcon.astro';
+// (2026-12-11, Gio: two buttons, the main one «Подробнее» to the careers page, the second one to apply. So the red
+// one leads to Вакансии, where the roles, the club behind the curtain and the questions are, and the second opens
+// the application where you are. Telegram stays on Вакансии.)
 import { photo } from '../data/images';
 import { type Lang, tr } from '../data/i18n';
 import { careers } from '../data/content';
-import { site } from '../data/site';
 import { headClass } from '../data/format';
 import '../styles/casting.css';
 
@@ -55,8 +56,8 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
         ))}
       </ul>
       <div class="btns">
-        <a class="btn btn-crimson" href={`/${lang}/careers/#apply`} data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
-        <a class="btn btn-line cc-tg" href={site.telegramCasting} target="_blank" rel="noopener"><Ic name="telegram" /><span>{tr(careers.cta, lang)}</span></a>
+        <a class="btn btn-crimson" href={`/${lang}/careers/`}>{ru ? 'Подробнее' : 'Learn more'}</a>
+        <a class="btn btn-line" href={`/${lang}/careers/#apply`} data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
       </div>
     </div>
   </div>

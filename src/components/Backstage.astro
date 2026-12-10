@@ -1,0 +1,43 @@
+---
+// «За кулисами» (2026-12-11, Gio: two more sections for the careers page, and one of them on About as well): the
+// club as its team sees it. On Вакансии it follows the roles; on О нас it comes before the casting call, so the
+// page's last two rooms run from backstage into the dressing room. Styles: styles/backstage.css.
+// A room (data-room, .pic-room), as the entrance on О нас is: the brandbook's apron with its steel plate (DESIGN.md:
+// "Apron with a metal plate: Careers, still to place") hangs in the dark, and beside it the heading and four points
+// as a theatre programme gives its notes: a name and one line each, a steel hairline over each, no numerals. What the
+// club gives, never a promise of pay or hours (content.ts, careers.backstage). On a phone the apron is cut closer
+// round its plate, a wide frame, so the words under it still sit within one screen.
+import { type Lang, tr } from '../data/i18n';
+import { careers, media } from '../data/content';
+import { photo } from '../data/images';
+import { headClass, keepShort } from '../data/format';
+import '../styles/backstage.css';
+
+interface Props { lang: Lang; id?: string }
+const { lang, id = 'backstage' } = Astro.props;
+const b = careers.backstage;
+const src = media(b.shot.img);
+const set = await photo(src, '(max-width: 899px) 92vw, min(32vw, 440px)');
+const title = tr(b.title, lang);
+---
+<section class="sec bs pic-room" data-room id={id} aria-labelledby={`${id}-h`}>
+  <div class="wrap bs-in">
+    <div class="bs-pic">
+      <span class="photo bs-shot"><img src={src} {...set} alt={tr(b.shot.alt, lang)} width="894" height="1117" loading="lazy" decoding="async" /></span>
+    </div>
+    <div class="bs-txt">
+      <div class="bighead bh-line">
+        <h2 class={headClass(title)} id={`${id}-h`} set:html={title} />
+        <div class="bighead-side"><p class="body" set:html={keepShort(tr(b.lead, lang), lang)} /></div>
+      </div>
+      <ul class="bs-list" role="list">
+        {b.points.map((p) => (
+          <li class="bs-pt">
+            <h3 class="bs-k">{tr(p.name, lang)}</h3>
+            <p class="bs-x" set:html={keepShort(tr(p.text, lang), lang)} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
