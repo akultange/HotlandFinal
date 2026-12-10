@@ -72,6 +72,9 @@ import { show } from '../data/variants';
     <div class="hdr-r">
       <a class="btn btn-sm hdr-book" href={`/${lang}/booking/`}>{t.book}</a>
       <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="mnav" data-open><span>{t.menuOpen}</span><i aria-hidden="true"></i></button>
+      {/* a document opened from the 18+ door before its question is answered (html.door-unasked, Base.astro): the
+          bar's one way on is back to the door (nav.css) */}
+      <a class="hdr-back" href={`/${lang}/`} data-door-back><i aria-hidden="true"></i><span>{ru ? 'Назад' : 'Back'}</span></a>
     </div>
   </div>
 </header>
