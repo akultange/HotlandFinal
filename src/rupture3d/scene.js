@@ -342,6 +342,12 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
         }`,
     },
   });
+  // (the Reflector makes its material with copies of the shader's uniforms, and a copied texture is sent up to the
+  // graphics card on its own, at the first frame: by then the stone's decoded picture had been let go (send()), so
+  // from 2026-12-10 morning (897ea79) the wet floor's mask and ripples went up empty. It is given the very textures
+  // already on the card instead. Found in the phone audit's replay, 2026-12-10)
+  floor.material.uniforms.uMask.value = fm;
+  floor.material.uniforms.uRipple.value = fr;
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, -4);
   scene.add(floor);
