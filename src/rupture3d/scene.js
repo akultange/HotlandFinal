@@ -49,8 +49,13 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   const N = artists.length;
   const Q = new URLSearchParams(location.search);
   const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
-  const MSAA = num('msaa', small ? 2 : 4), REFL = num('refl', small ? 512 : 768);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  // (on a phone the effects' buffers and the wet floor's reflection are drawn without multisampling: at the phone's
+  // sharp 2x they took 72 MB of the room's 241, and at a phone's density, under the bloom and the grain, the edges
+  // look the same. 2026-12-10, after an iPhone 14 reloaded the page: "make it at least 2x or 3x lower")
+  const MSAA = num('msaa', small ? 0 : 4), REFL = num('refl', small ? 512 : 768), REFL_MSAA = num('reflmsaa', small ? 0 : 4);
+  // (nor a depth buffer on the canvas itself: the room is drawn into the effects' buffers, which have their own, and
+  // only the last flat pass reaches the canvas)
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   // (2026-12-01, Luka: "everything must be faster, smoother": the canvas is held to about two and a half million
   // pixels whatever the screen, so a large or dense display draws no more than a laptop does)
   // (2026-12-01, speed: at most 1.6 million pixels and 1.25 to the CSS pixel, the room's haze, grain and bloom don't
@@ -93,20 +98,41 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     let t;
     if (bm) { t = new THREE.Texture(bm); t.flipY = false; t.needsUpdate = true; }
     else t = await loader.loadAsync(url);
+    // (a browser that decoded it wider than asked, or without bitmaps at all: made the size it is drawn at here)
+    const im = t.image;
+    if (width && im && im.width > width) {
+      const c = document.createElement('canvas');
+      c.width = width; c.height = Math.round((im.height * width) / im.width);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) im.close();
+      t.image = c;
+      t.needsUpdate = true;
+    }
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = aniso;
     return t;
   };
+  // (once a picture is on the graphics card the page lets go of its decoded copy: kept, the room's pictures were held
+  // a second time, some 60 MB of the page's own memory, the very memory a phone's Safari counts before it reloads)
+  const send = (t) => {
+    renderer.initTexture(t);
+    const im = t.image;
+    if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) im.close();
+  };
+  // (on a phone each map is decoded at the size a phone's screen can show of it: the column's at half its width, the
+  // wall's and the floor's at 512. At that distance the graphics card reads the smaller copies of the full-size maps
+  // anyway, so the room looks the same, with a quarter of the memory)
+  const PILLAR_W = small ? 608 : 0, ROOM_W = small ? 512 : 0;
   const [pc, pn, po, fm, fr, hz, wc, wn, wo] = await Promise.all([
-    tex(pillarC, { srgb: true, repeat: true }), tex(pillarN, { repeat: true }), tex(pillarO, { repeat: true }),
-    tex(floorM, { repeat: true }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }),
-    tex(wallC, { srgb: true, repeat: true }), tex(wallN, { repeat: true }), tex(wallO, { repeat: true }),
+    tex(pillarC, { srgb: true, repeat: true, width: PILLAR_W }), tex(pillarN, { repeat: true, width: PILLAR_W }), tex(pillarO, { repeat: true, width: PILLAR_W }),
+    tex(floorM, { repeat: true, width: ROOM_W }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }),
+    tex(wallC, { srgb: true, repeat: true, width: ROOM_W }), tex(wallN, { repeat: true, width: ROOM_W }), tex(wallO, { repeat: true, width: ROOM_W }),
   ]);
   // (each sent up, and the room's light below made, at a calm moment, a step to a frame: the page still, or the room
   // about to be seen (scripts/place.ts calm(), given by ModelsRupture.astro); 2026-12-10)
   const quiet = calm || breathe;
-  for (const t of [pc, pn, po, fm, fr, hz, wc, wn, wo]) { await quiet(); renderer.initTexture(t); }
+  for (const t of [pc, pn, po, fm, fr, hz, wc, wn, wo]) { await quiet(); send(t); }
   await quiet(true);
   const pm = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
@@ -116,6 +142,9 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   glow(0x9aa6c0, 0.5, [0, 3, 14], 7);
   glow(RED.getHex(), 5, [SEAM_X, 2, BACK_Z], 1.4);
   const env = pm.fromScene(envScene, 0.04).texture;
+  // (the generator's own working buffers let go once the light is made: 9 MB it held for nothing)
+  pm.dispose();
+  envScene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   await breathe();
 
   // ---------- the column, in two halves ----------
@@ -189,16 +218,9 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     if (!p || p.tex || p.loading) return;
     p.loading = true;
     try {
+      // (cut to PIC_W by tex(), however the browser decodes; its decoded copy let go once it is up: send())
       const t = await tex(artists[i].src, { srgb: true, width: PIC_W });
-      const im = t.image;
-      if (im && !(typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) && im.width > PIC_W) {
-        const c = document.createElement('canvas');
-        c.width = PIC_W; c.height = Math.round((im.height * PIC_W) / im.width);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        t.image = c;
-        t.needsUpdate = true;
-      }
-      renderer.initTexture(t);
+      send(t);
       p.tex = t;
     } catch { /* (no picture: the dark stays) */ }
   }
@@ -272,7 +294,7 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
 
   // the floor: wet stone (the door's), showing the pillar, the prints and the seam upside down, broken by ripples
   const floor = new Reflector(new THREE.PlaneGeometry(60, 40), {
-    textureWidth: REFL, textureHeight: REFL, clipBias: 0.003,
+    textureWidth: REFL, textureHeight: REFL, clipBias: 0.003, multisample: REFL_MSAA,
     shader: {
       name: 'WetStone',
       uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uMask: { value: fm }, uRipple: { value: fr }, uTime: seamU.uTime, uPower: seamU.uPower, uKey: { value: 0 }, uRed: seamU.uRed, uFog: { value: new THREE.Vector4(GROUND.r, GROUND.g, GROUND.b, 0.052) }, uSeam: { value: new THREE.Vector2(SEAM_X, BACK_Z) } },
@@ -318,7 +340,9 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
   key.position.set(-1.3, 9.8, 4.4);
   key.target.position.set(0.05, PY - 0.1, 0.4);
   key.castShadow = true;
-  key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  // (a phone's lamp shadow at 512: all penumbra, it looks the same as at 1024, for a quarter of the memory; ?shadow=)
+  const SHADOW = num('shadow', small ? 512 : 2048);
+  key.shadow.mapSize.set(SHADOW, SHADOW);
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.camera.near = 3; key.shadow.camera.far = 20; key.shadow.radius = 3;
   scene.add(key, key.target);
   // the seam's light: red on the faces turned toward it, and the edge of the one in front
@@ -405,6 +429,8 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
       void main() { vec3 c = texture2D(tDiffuse, vUv).rgb; gl_FragColor = vec4(ok(c.r), ok(c.g), ok(c.b), 1.0); }`,
   }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.45, 0.92);
+  // (the bloom's buffers only ever hold flat pictures: no depth buffer each, which three.js gives them by default)
+  for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false;
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const film = new ShaderPass({
