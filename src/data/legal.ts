@@ -6,8 +6,10 @@
 // "by continuing to use the site"), the policy published openly (art. 18.1), processing in Russia first (art. 18
 // part 5), Telegram as a cross-border transfer (art. 12), and Yandex Metrica only with consent. They describe the
 // site as it works: the forms' requests wait on the Russian hosting (public/api/index.php) and reach the managers'
-// Telegram; the anonymous counts (track.ts) carry nothing personal; the IP address is kept only as a hash, for a day,
-// against abuse; Metrica runs with Webvisor off. Change the site, change these.
+// Telegram and the club's Bitrix24 CRM (ООО «1С-Битрикс», servers in Russia, reached from the hosting, never from the
+// visitor's browser: named here on 2026-12-11, the club's wish, ahead of the link to it, which comes before launch);
+// the anonymous counts (track.ts) carry nothing personal; the IP address is kept only as a hash, for a day, against
+// abuse; Metrica runs with Webvisor off. Change the site, change these.
 // Before launch: the operator's details in site.ts (`legal`), read through by the club's lawyer; the club itself
 // files Roskomnadzor's notices (of processing, and of the cross-border transfer to Telegram).
 // The Russian text is the one that counts; the English says so.
@@ -80,6 +82,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
           'С данными совершаются действия: сбор, запись, систематизация, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передача (предоставление, доступ), блокирование, удаление, уничтожение. Обработка смешанная: с использованием средств автоматизации и без них.',
           'Запись, систематизация, накопление, хранение, уточнение и извлечение персональных данных граждан Российской Федерации ведутся с использованием баз данных, находящихся на территории Российской Федерации (ч. 5 ст. 18 Закона).',
           'Заявку видят только менеджеры клуба, которым она нужна для ответа. Чтобы она дошла до них быстро, она пересылается в рабочий чат менеджеров в мессенджере Telegram. Серверы Telegram и серверы, через которые идёт пересылка, находятся за пределами Российской Федерации, поэтому это трансграничная передача: мы осуществляем её в порядке ст. 12 Закона и передаём только то, что нужно для ответа на заявку.',
+          'Заявки хранятся и обрабатываются в нашей CRM-системе «Битрикс24». Её предоставляет ООО «1С-Битрикс» (ИНН 7717586110, 109544, г. Москва, б-р Энтузиастов, д. 2), которое обрабатывает данные на серверах в России, по нашему поручению и в соответствии со своей [политикой обработки персональных данных](https://bitrix24.ru/about/privacy.php).',
           'Данные Яндекс Метрики обрабатывает ООО «ЯНДЕКС» (ИНН 7736207543, 119021, г. Москва, ул. Льва Толстого, д. 16) на серверах в России, по нашему поручению и в соответствии со своей [политикой конфиденциальности](https://yandex.ru/legal/confidential/).',
           'Других получателей нет: мы не продаём ваши данные и не передаём их для рекламы. Государственным органам данные предоставляются только в случаях, прямо предусмотренных законом.',
           'Решения, порождающие для вас юридические последствия, не принимаются на основании исключительно автоматизированной обработки.',
@@ -140,6 +143,9 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
             'служебные cookie Метрики и cookie на доменах Яндекса — их полный список приведён в [справке Яндекс Метрики](https://yandex.ru/support/metrica/).',
           ],
           'Метрика получает сведения о браузере и устройстве, IP-адрес, адреса просмотренных страниц и действия на них. Запись сеансов (Вебвизор) не используется.',
+        ] },
+        { h: 'Битрикс24', body: [
+          'Заявки с Сайта попадают в CRM-систему клуба «Битрикс24» напрямую с его сервера, поэтому Битрикс24 не загружает в вашем браузере ни скриптов, ни cookie. Других сторонних cookie, кроме Яндекс Метрики, на Сайте нет.',
         ] },
         { h: 'Как отказаться или передумать', body: [
           'Откройте [настройки cookie](#cookie-settings) (ссылка есть внизу каждой страницы) и выберите «Только необходимые»: Метрика отключится, а её cookie будут удалены. Там же можно снова дать согласие.',
@@ -218,6 +224,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
         { h: 'Какие действия', body: [
           'Сбор, запись, систематизация, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передача (предоставление, доступ), блокирование, удаление, уничтожение — с использованием средств автоматизации и без них.',
           'Я согласен(на), что для доставки менеджерам Оператора заявка передаётся в мессенджер Telegram, серверы которого находятся за пределами Российской Федерации (трансграничная передача, ст. 12 Закона).',
+          'Я согласен(на), что Оператор может поручить обработку ООО «1С-Битрикс» (ИНН 7717586110, адрес: 109544, г. Москва, б-р Энтузиастов, д. 2, эт. 13, пом. 8-19), которое предоставляет Оператору CRM-систему «Битрикс24»; данные хранятся на серверах в России.',
         ] },
         { h: 'Срок и отзыв', body: [
           'Согласие действует до достижения цели обработки, но не дольше 1 года (для отклика на вакансию — 6 месяцев) с даты отправки формы.',
@@ -284,6 +291,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
           'Actions performed: collection, recording, systematisation, accumulation, storage, clarification (updating, changing), retrieval, use, transfer (provision, access), blocking, deletion and destruction. Processing is mixed: both automated and manual.',
           'Recording, systematisation, accumulation, storage, clarification and retrieval of the personal data of citizens of the Russian Federation use databases located in the Russian Federation (Article 18(5) of the Law).',
           'A request is seen only by the club’s managers who need it to answer. To reach them quickly, it is forwarded to the managers’ work chat in the Telegram messenger. Telegram’s servers, and the servers that relay the request, are outside the Russian Federation, so this is a cross-border transfer: we carry it out under Article 12 of the Law and transfer only what is needed to answer the request.',
+          'Requests are stored and handled in our CRM system, Bitrix24, provided by 1C-Bitrix LLC (INN 7717586110, 2 Entuziastov Boulevard, Moscow 109544), which processes the data on servers in Russia, on our behalf and under its own [privacy policy](https://bitrix24.ru/about/privacy.php).',
           'Yandex Metrica data is processed by Yandex LLC (INN 7736207543, 16 Lva Tolstogo Street, Moscow 119021) on servers in Russia, on our behalf and under its own [privacy policy](https://yandex.com/legal/confidential/).',
           'There are no other recipients: we do not sell your data or pass it on for advertising. Data is disclosed to public authorities only where the law expressly requires it.',
           'No decisions with legal effects for you are made solely by automated processing.',
@@ -345,6 +353,9 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
             'Metrica’s service cookies and cookies on Yandex domains, listed in full in the [Yandex Metrica help](https://yandex.com/support/metrica/).',
           ],
           'Metrica receives browser and device information, IP address, the addresses of pages viewed and actions on them. Session recording (Webvisor) is not used.',
+        ] },
+        { h: 'Bitrix24', body: [
+          'Requests from the Site go to the club’s Bitrix24 CRM straight from the Site’s server, so Bitrix24 loads no scripts and sets no cookies in your browser. Apart from Yandex Metrica, the Site uses no third-party cookies.',
         ] },
         { h: 'How to opt out or change your mind', body: [
           'Open the [cookie settings](#cookie-settings) (linked at the foot of every page) and choose “Necessary only”: Metrica is switched off and its cookies are deleted. You can give consent again there too.',
@@ -425,6 +436,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
         { h: 'What actions', body: [
           'Collection, recording, systematisation, accumulation, storage, clarification (updating, changing), retrieval, use, transfer (provision, access), blocking, deletion and destruction, both automated and manual.',
           'I agree that, to reach the Operator’s managers, my request is passed to the Telegram messenger, whose servers are outside the Russian Federation (a cross-border transfer, Article 12 of the Law).',
+          'I agree that the Operator may entrust the processing to 1C-Bitrix LLC (INN 7717586110, address: premises 8-19, floor 13, 2 Entuziastov Boulevard, Moscow 109544), which provides the Operator’s CRM system, Bitrix24; the data is kept on servers in Russia.',
         ] },
         { h: 'Term and withdrawal', body: [
           'The consent is valid until the purpose of processing is achieved, and no longer than 1 year (6 months for a job application) from the date the form was sent.',

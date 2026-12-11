@@ -51,7 +51,7 @@ export const site = {
     ogrn: '1267700375854',
     address: { ru: '127015, г. Москва, пр-д Бумажный, д. 19, пом. 13/6В', en: 'Premises 13/6V, 19 Bumazhny Proezd, Moscow 127015, Russia' } as L,
     // the date the legal pages were last changed (shown under each page's name)
-    edition: { ru: '8 декабря 2026 года', en: '8 December 2026' } as L,
+    edition: { ru: '11 декабря 2026 года', en: '11 December 2026' } as L,
   },
 };
 
