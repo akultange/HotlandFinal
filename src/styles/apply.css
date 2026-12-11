@@ -187,6 +187,14 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
    above it is the sentence that ticks the box) */
 :is(.apl, .ask) .consent a { position: relative; white-space: nowrap; }
 :is(.apl, .ask) .consent a::before { content: ''; position: absolute; inset: -5px 0 -22px; }
+/* A phone: the policy's name is wider than the line beside the box (349px against 316 at a 390px screen), so there it
+   wraps with the sentence («Даю согласие на обработку / персональных данных») instead of running off the card's
+   right edge; its finger room is then padding under each of its lines, as a box drawn round it can't follow a name
+   broken in two (and none above: there is «Даю», which ticks the box) */
+@media (max-width: 599px) {
+  :is(.apl, .ask) .consent a { white-space: normal; padding-bottom: 22px; }
+  :is(.apl, .ask) .consent a::before { content: none; }
+}
 
 /* the end: sent (the brand's own sign, a short seam of the light, as the door's, over the words), or not sent
    (WhatsApp) */
