@@ -1,6 +1,6 @@
 // Club settings, from the club's content pack and its answers of December 2026 (the address, the map, the hours, the
-// legal entity, the Telegram channel). Still to come from the club: the email (a mailbox on the club's own domain, so
-// still a PLACEHOLDER here) and the messengers' numbers.
+// legal entity, the Telegram channel). Still to come from the club: the email (a mailbox on the club's own domain) and
+// the messengers' numbers, both PLACEHOLDERS here meanwhile.
 import type { L, Lang } from './i18n';
 
 export const site = {
@@ -13,13 +13,14 @@ export const site = {
   // old placeholder, kept for the phone's version of the contacts (data/variants.ts, 'contact'), which is switched off.
   phone: '+7 495 000-00-00',
   phoneHref: 'tel:+74950000000',
-  // The club's WhatsApp, Telegram and the castings' Telegram: EMPTY until the club has the numbers. Every link and
-  // button to one of them (and every line that names it) stays off the site while it is empty, and comes back by
-  // itself once it is filled in: 'https://wa.me/7XXXXXXXXXX', 'https://t.me/<name>'.
-  whatsapp: '',
-  telegram: '',
+  // The club's WhatsApp, Telegram and the castings' Telegram: still PLACEHOLDERS, kept on the site so the club sees
+  // its buttons (Luka, 2026-12-11: the real numbers come in a few days). Each one, emptied (''), takes every link,
+  // button and line that names it off the site, and brings them back once filled in: 'https://wa.me/7XXXXXXXXXX',
+  // 'https://t.me/<name>'.
+  whatsapp: 'https://wa.me/74950000000',
+  telegram: 'https://t.me/hotland_club',
   email: 'hello@hotland.club',
-  telegramCasting: '',
+  telegramCasting: 'https://t.me/hotland_casting',
   // The club's Telegram channel (news and the programme): followed, never a way to book or to reach a manager, so it
   // stands in the footer apart from the messengers above and is counted apart from them (scripts/track.ts, 'channel').
   telegramChannel: 'https://t.me/hotlandmsk',
