@@ -19,7 +19,10 @@ document.addEventListener('click', (e) => {
 document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
-  if (!a) return;
+  // (a link that opens a window where you are is no jump: Вакансии's «Заполнить анкету» and its roles, #apply, open
+  // the application (Apply.astro). Stopped here, on a phone, where that section is more than three screens down,
+  // they only jumped to it, and the window never opened.)
+  if (!a || a.hasAttribute('data-apply')) return;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash.length < 2) return;
   let target: Element | null = null;
