@@ -60,7 +60,10 @@ html.ask-lock { overflow: hidden; }
   margin: -12px calc(-1 * var(--ask-pad)) -22px; padding: 12px var(--ask-pad) 22px;
   scrollbar-width: thin; scrollbar-color: rgba(230, 231, 233, .2) transparent;
 }
-.ask-form { display: grid; gap: 22px; }
+/* (its one column is never wider than the card: on its own it grew to the three ways to answer side by side, so on a
+   390px phone «Звонок» and the consent ran off the card's right edge; now the three share the row's width, as in
+   the booking window) */
+.ask-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .ask-head { display: grid; gap: 8px; }
 .ask-h { margin: 0; font: 500 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); letter-spacing: .01em; text-wrap: balance; }
 .ask .field label { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
