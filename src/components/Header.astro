@@ -14,7 +14,7 @@
 // then the sections in large type (the current one lit the same way), booking, address, hours and the ways to reach
 // the club.
 import { type Lang, ui, altPath } from '../data/i18n';
-import { site } from '../data/site';
+import { site, hoursLine } from '../data/site';
 import Logo from './Logo.astro';
 interface Props { lang: Lang; solid?: boolean }
 const { lang } = Astro.props;
@@ -37,7 +37,7 @@ const [left, right] = [links.slice(0, 3), links.slice(3)];
 // where the current section stands among the six: on a phone its seam is lit at that place on the line, on the
 // logo's right from the fourth on (-1: a page that is none of them, booking or a document, lights nothing)
 const at = links.findIndex((l) => l.on);
-const hours = `${site.hours[0].open}–${site.hours[0].close}`;
+const hours = hoursLine(lang); // «21:00–06:00, пт–сб до 07:00»
 const homeLabel = `${site.name}, ${ru ? 'главная' : 'home'}`;
 const langs = [
   { code: 'ru', label: 'Рус', href: altPath(path, 'ru') },
@@ -104,8 +104,10 @@ import { show } from '../data/variants';
       <div class="mnav-reach" style="--i:9">
         {show('contact', 'luka') && <button type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : 'Request a call'}>{ru ? 'Звонок' : 'Call back'}</button>}
         {show('contact', 'gio') && <a data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}>{t.call}</a>}
-        <a href={site.whatsapp} target="_blank" rel="noopener">{t.whatsapp}</a>
-        <a href={site.telegram} target="_blank" rel="noopener">{t.telegram}</a>
+        {site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener">{t.whatsapp}</a>}
+        {site.telegram && <a href={site.telegram} target="_blank" rel="noopener">{t.telegram}</a>}
+        {/* (until the club has its messengers, the frame's second way is a question, as in the footer and on About) */}
+        {!site.whatsapp && !site.telegram && show('contact', 'luka') && <button type="button" data-contact="question" data-v="contact:luka" aria-label={ru ? 'Задать вопрос' : 'Ask a question'}>{ru ? 'Вопрос' : 'Question'}</button>}
       </div>
       <p class="mnav-visit" style="--i:10">{site.address[lang]} · {hours}</p>
     </div>

@@ -32,7 +32,7 @@ const L = ru
       h3: 'Пара слов о себе', about: 'О себе', aboutPh: 'Опыт, где вы работали или выступали, ссылка на портфолио',
       tg: 'Фото и видео удобнее прислать в Telegram:', tgLink: 'написать',
       doneH: 'Спасибо, анкета у нас', doneText: 'Ответим в течение двух дней. Ваш номер видят только менеджеры клуба.', ok: 'Хорошо',
-      failH: 'Не получилось отправить', failText: 'Анкета сохранена: попробуйте отправить ещё раз. Или напишите нам в WhatsApp, анкета уже в сообщении.', retry: 'Отправить ещё раз',
+      failH: 'Не получилось отправить', failText: 'Анкета сохранена: попробуйте отправить ещё раз.', failWa: ' Или напишите нам в WhatsApp, анкета уже в сообщении.', retry: 'Отправить ещё раз',
       needContact: 'Укажите имя и телефон.', needConsent: 'Отметьте согласие на обработку данных.',
       hello: 'Здравствуйте. Хочу работать в HOTLAND.',
     }
@@ -43,7 +43,7 @@ const L = ru
       h3: 'A few words about you', about: 'About you', aboutPh: 'Experience, where you’ve worked or performed, a link to your portfolio',
       tg: 'Photos and videos are easiest on Telegram:', tgLink: 'message us',
       doneH: 'Thank you, we have your application', doneText: 'We’ll reply within two days. Only the club’s managers see your number.', ok: 'Done',
-      failH: 'We couldn’t send it', failText: 'Your application is kept: try sending it again. Or message us on WhatsApp, your application is already in the message.', retry: 'Try again',
+      failH: 'We couldn’t send it', failText: 'Your application is kept: try sending it again.', failWa: ' Or message us on WhatsApp, your application is already in the message.', retry: 'Try again',
       needContact: 'Please enter your name and phone.', needConsent: 'Please tick the consent box.',
       hello: 'Hello. I’d like to work at HOTLAND.',
     };
@@ -103,7 +103,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
         <fieldset class="apl-step" data-s="3" aria-labelledby="apl-h3" hidden>
           <h3 class="apl-h" id="apl-h3" tabindex="-1">{L.h3}</h3>
           <div class="field full"><label for="apl-about">{L.about}</label><textarea id="apl-about" name="about" rows="5" maxlength="800" placeholder={L.aboutPh}></textarea></div>
-          <p class="apl-hint">{L.tg} <a href={site.telegramCasting} target="_blank" rel="noopener">{L.tgLink}</a></p>
+          {site.telegramCasting && <p class="apl-hint">{L.tg} <a href={site.telegramCasting} target="_blank" rel="noopener">{L.tgLink}</a></p>}
           <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
           <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
         </fieldset>
@@ -119,11 +119,11 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
         <!-- not sent: the same application again, or WhatsApp with it in the message -->
         <div class="apl-step apl-end" data-s="fail" role="alert" hidden>
           <p class="apl-h" tabindex="-1">{L.failH}</p>
-          <p class="apl-lead">{L.failText}</p>
+          <p class="apl-lead">{L.failText + (site.whatsapp ? L.failWa : '')}</p>
           <div class="btns">
             <button class="btn btn-crimson" type="button" data-apl-retry>{L.retry}</button>
-            <a class="btn btn-line" data-apl-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>
-            <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">Telegram</a>
+            {site.whatsapp && <a class="btn btn-line" data-apl-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
+            {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">Telegram</a>}
           </div>
         </div>
       </div>

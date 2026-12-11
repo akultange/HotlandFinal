@@ -1,4 +1,4 @@
-// Anonymous measurement: page views and taps on booking, call, WhatsApp, Telegram and directions.
+// Anonymous measurement: page views and taps on booking, call, WhatsApp, Telegram, directions and the club's channel.
 // Sent to our own /api/event, which writes them to Workers Logs. No cookies, no personal data. (And, once a visitor
 // has accepted Yandex Metrica in the cookie card, each tap is also a Metrica goal of the same name.)
 export function track(e: string): void {
@@ -22,11 +22,14 @@ export function track(e: string): void {
 
 /** What a link does, for measurement. */
 export function linkEvent(a: HTMLAnchorElement): string | null {
+  // (a link that says what it is: the club's Telegram channel is 'channel', not a message to a manager)
+  if (a.dataset.event) return a.dataset.event;
   const h = a.getAttribute('href') || '';
   if (h.startsWith('tel:')) return 'call';
   if (h.includes('wa.me/')) return 'whatsapp';
   if (h.includes('t.me/')) return 'telegram';
-  if (h.includes('maps.')) return 'route';
+  // a map: maps.google.com, maps.apple.com, or Yandex's own yandex.ru/maps/… (the club's link)
+  if (h.includes('maps.') || /\/maps(\/|\?|$)/.test(h)) return 'route';
   if (/\/booking\/(\?|#|$)/.test(h) || h === '#book-form') return 'book';
   return null;
 }

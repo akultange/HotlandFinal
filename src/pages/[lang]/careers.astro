@@ -17,7 +17,7 @@
 // repeated the title's two buttons.)
 import Base from '../../layouts/Base.astro';
 import PageTitle from '../../components/PageTitle.astro';
-import { site } from '../../data/site';
+import { site, hoursLine } from '../../data/site';
 import { photo } from '../../data/images';
 import { type Lang, ui, tr, langPaths } from '../../data/i18n';
 import { careers, media } from '../../data/content';
@@ -50,7 +50,7 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
 })));
 const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : ['The role', 'How to reach you', 'A few words about you'];
 // The questions, in two columns: before applying, then after. An answer may name the club's night ({hours}).
-const hours = `${site.hours[0].open}–${site.hours[0].close}`;
+const hours = hoursLine(lang);
 const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lang).replace('{hours}', hours), lang) }));
 const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(faq.length / 2))];
 ---
@@ -63,7 +63,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   >
     <!-- the main action is the form, as in the casting call on the other pages; Telegram is the second one -->
     <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
-    <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>
+    {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
   </PageTitle>
 
   <!-- 01 The roles -->
@@ -125,7 +125,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
             </ol>
             <div class="btns">
               <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
-              <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>
+              {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
             </div>
           </div>
         </div>

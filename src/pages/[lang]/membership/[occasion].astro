@@ -114,10 +114,12 @@ const requestSteps = [
           </div>
           <div class="btns"><a class="btn btn-crimson" href={bookHref}>{tr(parties.cta, lang)}</a></div>
         </div>
-        <div class="btns rq-msg">
-          <a class="btn btn-line btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
-          <a class="btn btn-line btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>
-        </div>
+        {(site.whatsapp || site.telegram) && (
+          <div class="btns rq-msg">
+            {site.whatsapp && <a class="btn btn-line btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
+            {site.telegram && <a class="btn btn-line btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+          </div>
+        )}
       </div>
     </div>
   </section>

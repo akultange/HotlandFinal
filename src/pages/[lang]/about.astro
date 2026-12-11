@@ -24,7 +24,7 @@ import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
 import Backstage from '../../components/Backstage.astro';
 import { type Lang, ui, tr, langPaths } from '../../data/i18n';
-import { site } from '../../data/site';
+import { site, hoursLine, hoursSchema } from '../../data/site';
 import { houseRules, houseRulesTitle, houseRuleNames } from '../../data/content';
 import { lineArt } from '../../data/lineart';
 
@@ -37,7 +37,7 @@ const p = (s: string) => `/${lang}/${s}/`;
 const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без|что)\s/gi, '$1 ') : s);
 // …and a word with a hyphen ("дресс-код") never breaks at it. Our own copy only (returns HTML).
 const nowrapHyphens = (s: string) => s.replace(/[^\s-]+(?:-[^\s-]+)+/g, (w) => `<span class="ab-nw">${w}</span>`);
-const hours = `${site.hours[0].open}–${site.hours[0].close}`;
+const hours = hoursLine(lang); // «21:00–06:00, пт–сб до 07:00»
 
 // The club's rooms, as the membership page names them (data/content.ts: zones, tiers), each with one line.
 const rooms = ru
@@ -73,19 +73,19 @@ type Way = { k: string; v: string; html?: string; ic: string; href?: string; con
 // Gio's ways in (data/variants.ts, 'contact'): the number and the email shown. A number may break only between its
 // groups (+7 495 / 000-00-00), the address only after its @ (hello@ / hotland.club).
 const phoneHtml = nowrapHyphens(site.phone);
-const waysGio: Way[] = [
+const waysGio: Way[] = ([
   { k: t.call, v: site.phone, html: phoneHtml, href: site.phoneHref, ic: icons.phone },
   { k: t.whatsapp, v: site.phone, html: phoneHtml, href: site.whatsapp, ic: icons.wa, ext: true },
   { k: t.telegram, v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'), href: site.telegram, ic: icons.tg, ext: true },
   { k: ru ? 'Почта' : 'Email', v: site.email, html: site.email.replace('@', '@<wbr>'), href: `mailto:${site.email}`, ic: icons.mail },
-];
+] satisfies Way[]).filter((w) => w.href);
 // Luka's ways in: the club's number is never shown; a call is asked for (Ask.astro)
-const ways: Way[] = [
+const ways: Way[] = ([
   { k: ru ? 'Заказать звонок' : 'Request a call', v: ru ? 'Менеджер перезвонит' : 'A manager calls you back', contact: 'callback', ic: icons.phone },
   { k: ru ? 'Задать вопрос' : 'Ask a question', v: ru ? 'Ответим, где удобно' : 'Answered where you like', contact: 'question', ic: icons.ask },
   { k: t.whatsapp, v: ru ? 'Написать менеджеру' : 'Message a manager', href: site.whatsapp, ic: icons.wa, ext: true },
   { k: t.telegram, v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'), href: site.telegram, ic: icons.tg, ext: true },
-];
+] satisfies Way[]).filter((w) => w.contact || w.href); // (a messenger the club doesn't have yet is left out: site.ts)
 
 const schema = {
   '@context': 'https://schema.org',
@@ -93,7 +93,9 @@ const schema = {
   name: site.name,
   address: site.address[lang],
   email: site.email,
-  openingHours: `Mo-Su ${hours.replace('–', '-')}`,
+  openingHours: hoursSchema(),
+  hasMap: site.mapUrl,
+  ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),
 };
 import { show } from '../../data/variants';
 import { photo } from '../../data/images';
@@ -192,7 +194,7 @@ const entrySets = await Promise.all([
        four ways to reach the club, a call first (both versions, data/variants.ts 'contact'). -->
   <Visit lang={lang} id="contacts" facts={2} call={false}>
     {show('contact', 'luka') && (
-    <ul class="ab-ways" data-v="contact:luka" role="list" aria-label={ru ? 'Связаться с клубом' : 'Reach the club'}>
+    <ul class="ab-ways" data-v="contact:luka" style={`--n:${ways.length};--r:${Math.ceil(ways.length / 2)}`} role="list" aria-label={ru ? 'Связаться с клубом' : 'Reach the club'}>
       {ways.map((w) => (
         <li data-rise>
           {w.contact ? (
@@ -213,7 +215,7 @@ const entrySets = await Promise.all([
     </ul>
     )}
     {show('contact', 'gio') && (
-    <ul class="ab-ways" data-v="contact:gio" role="list" aria-label={ru ? 'Связаться с клубом' : 'Reach the club'}>
+    <ul class="ab-ways" data-v="contact:gio" style={`--n:${waysGio.length};--r:${Math.ceil(waysGio.length / 2)}`} role="list" aria-label={ru ? 'Связаться с клубом' : 'Reach the club'}>
       {waysGio.map((w) => (
         <li data-rise>
           {w.contact ? (

@@ -7,7 +7,7 @@
 // ways to reach the club were glass capsules.)
 // Phones: the card first, then the sections in two columns, the ways to reach the club, the small print.
 import { type Lang, ui } from '../data/i18n';
-import { site } from '../data/site';
+import { site, hoursLine } from '../data/site';
 import Logo from './Logo.astro';
 import { footerLinks } from '../data/footer';
 import FooterReach from './FooterReach.astro';
@@ -17,7 +17,7 @@ const { lang } = Astro.props;
 const ru = lang === 'ru';
 const f = ui[lang].footer;
 const L = footerLinks(lang);
-const hours = `${site.hours[0].open}–${site.hours[0].close}`;
+const hours = hoursLine(lang);
 ---
 <div class="fv4">
   <div class="fv4-main">

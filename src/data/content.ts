@@ -6,6 +6,8 @@
 // Dates, prices, inclusions and the address are PLACEHOLDERS until the club confirms them.
 import type { L } from './i18n';
 import eventsData from './cms/events.json';
+// (the club's hours, from site.ts: the doors, the last act and the hours the copy quotes are its usual night)
+import { usualNight, hoursOther } from './site';
 
 /** A file in /public/media. */
 export const media = (file: string) => `/media/${file}`;
@@ -41,10 +43,10 @@ export type Act = { time: string; title: L; text: L; img: string; imgPhone: stri
 
 export const night = {
   title: { ru: 'Ночь в\u00a0четырёх актах', en: 'A\u00a0night in\u00a0four acts' } as L, // (three words to the Dial: a preposition, an article, holds to its word)
-  lead: { ru: 'Двери открываются в 22:00. Потом ужин, два шоу и бар до утра. Антракт можно взять когда угодно.', en: 'Doors open at 22:00. Then dinner, two shows and the bar until morning. Take an interval whenever you like.' } as L,
+  lead: { ru: `Двери открываются в ${usualNight.open}. Потом ужин, два шоу и бар до утра. Антракт можно взять когда угодно.`, en: `Doors open at ${usualNight.open}. Then dinner, two shows and the bar until morning. Take an interval whenever you like.` } as L,
   acts: [
     {
-      time: '22:00',
+      time: usualNight.open,
       title: { ru: 'Двери и ужин', en: 'Doors and dinner' },
       text: { ru: 'Менеджер встречает у двери и провожает к столу. Вечер начинается с ужина.', en: 'Your manager meets you at the door and sees you to your table. The evening starts with dinner.' },
       img: 'night-1-2200-doors.webp', imgPhone: 'night-1-2200-doors-phone.webp', film: 'night-1-2200-doors.mp4', filmPhone: 'night-1-2200-doors-phone.mp4',
@@ -65,7 +67,7 @@ export const night = {
       alt: { ru: 'Второе шоу: артистка в кристаллах на краю сцены у пилона смотрит в камеру', en: 'The second show: an artist in crystals on the edge of the stage by the pole looks into the camera' },
     },
     {
-      time: '06:00',
+      time: usualNight.close,
       title: { ru: 'До утра', en: 'Until morning' },
       text: { ru: 'Караоке, отдельные кабинеты и бар до закрытия. Машину вызовем мы.', en: 'Karaoke, the private rooms and the bar until closing. We will call your car.' },
       img: 'night-4-0600-till-morning.webp', imgPhone: 'night-4-0600-till-morning-phone.webp', film: 'night-4-0600-till-morning.mp4', filmPhone: 'night-4-0600-till-morning-phone.mp4',
@@ -374,7 +376,8 @@ export const hookah = {
 export const visit = {
   title: { ru: 'Как нас <em>найти</em>', en: 'Finding <em>us</em>' } as L,
   rows: [
-    { k: { ru: 'Часы', en: 'Hours' }, v: { ru: '22:00–06:00, каждую ночь', en: '22:00–06:00, every night' } },
+    // (the usual night, then the nights that close later: «21:00–06:00, пт–сб до 07:00»; «каждую ночь» when all are alike)
+    { k: { ru: 'Часы', en: 'Hours' }, v: { ru: `${usualNight.open}–${usualNight.close}, ${hoursOther('ru') || 'каждую ночь'}`, en: `${usualNight.open}–${usualNight.close}, ${hoursOther('en') || 'every night'}` } },
     { k: { ru: 'Шоу', en: 'Shows' }, v: { ru: '23:30 и 01:30', en: '23:30 and 01:30' } },
     { k: { ru: 'Дресс-код', en: 'Dress code' }, v: { ru: 'Элегантно, без\u00a0спортивного. Кроме адидасов', en: 'Smart, no sportswear. Adidas excepted' } },
     { k: { ru: 'Вход', en: 'Entry' }, v: { ru: 'Строго 18+, с паспортом', en: 'Strictly 18+, with ID' } },
@@ -427,7 +430,7 @@ export const careers = {
 
 export const closing = {
   title: { ru: 'Ваш стол <em>уже ждёт</em>', en: 'Your table <em>is waiting</em>' } as L,
-  text: { ru: 'Каждую ночь с 22:00. Менеджер подтвердит бронь, остальное останется между нами.', en: 'Every night from 22:00. Your manager confirms the booking; the rest stays between us.' } as L,
+  text: { ru: `Каждую ночь с ${usualNight.open}. Менеджер подтвердит бронь, остальное останется между нами.`, en: `Every night from ${usualNight.open}. Your manager confirms the booking; the rest stays between us.` } as L,
 };
 
 /* ---------- Booking ---------- */

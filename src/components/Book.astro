@@ -48,7 +48,7 @@ const L = ru
       h2: 'Сколько вас?', what: 'Бронь', change: 'изменить', night: 'Вечер', fewer: 'Меньше гостей', more: 'Больше гостей',
       wishesPh: 'Например, ложа у сцены или торт в полночь',
       h3: 'Как с вами связаться?', via: 'Как вам ответить',
-      doneH: 'Заявка принята', doneText: 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь. Если вопрос срочный, напишите в WhatsApp.', ok: 'Закрыть',
+      doneH: 'Заявка принята', doneText: 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.', doneWa: ' Если вопрос срочный, напишите в WhatsApp.', ok: 'Закрыть',
       needContact: 'Укажите имя и телефон.', needConsent: 'Отметьте согласие на обработку данных.',
       hello: 'Здравствуйте. Хочу забронировать в HOTLAND:', guestsWord: 'гостей',
     }
@@ -58,7 +58,7 @@ const L = ru
       h2: 'How many of you?', what: 'Booking', change: 'change', night: 'Night', fewer: 'Fewer guests', more: 'More guests',
       wishesPh: 'For example, a booth by the stage or a cake at midnight',
       h3: 'How do we reach you?', via: 'How should we reply',
-      doneH: 'Request received', doneText: 'Your manager will call back, usually within 15 minutes, to confirm. If it’s urgent, message us on WhatsApp.', ok: 'Close',
+      doneH: 'Request received', doneText: 'Your manager will call back, usually within 15 minutes, to confirm.', doneWa: ' If it’s urgent, message us on WhatsApp.', ok: 'Close',
       needContact: 'Please enter your name and phone number.', needConsent: 'Please tick the consent box.',
       hello: 'Hello, I’d like to book at HOTLAND:', guestsWord: 'guests',
     };
@@ -148,21 +148,21 @@ const script = {
         <div class="apl-step apl-end" data-s="done" role="status" hidden>
           <div class="bk-done-tag" aria-hidden="true"><CloakTag id="bk-tg" /></div>
           <p class="apl-h" tabindex="-1">{L.doneH}</p>
-          <p class="apl-lead" set:html={keepShort(L.doneText, lang)} />
+          <p class="apl-lead" set:html={keepShort(L.doneText + (site.whatsapp ? L.doneWa : ''), lang)} />
           <div class="btns">
             <button class="btn btn-crimson" type="button" data-bk-close>{L.ok}</button>
-            <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+            {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
           </div>
         </div>
 
         <!-- not sent: the same request again, or WhatsApp with the request in the message -->
         <div class="apl-step apl-end" data-s="fail" role="alert" hidden>
           <p class="apl-h" tabindex="-1">{f.failTitle}</p>
-          <p class="apl-lead">{f.failText}</p>
+          <p class="apl-lead">{site.whatsapp ? f.failText : f.failAgain}</p>
           <div class="btns">
             <button class="btn btn-crimson" type="button" data-bk-retry>{f.retry}</button>
-            <a class="btn btn-line" data-bk-wa data-fallback-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>
-            <a class="btn btn-line" href={site.telegram} target="_blank" rel="noopener">Telegram</a>
+            {site.whatsapp && <a class="btn btn-line" data-bk-wa data-fallback-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
+            {site.telegram && <a class="btn btn-line" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
           </div>
         </div>
       </div>
@@ -201,7 +201,7 @@ const script = {
     const name = dlg.querySelector<HTMLInputElement>('input[name="name"]')!;
     const phone = dlg.querySelector<HTMLInputElement>('input[name="phone"]')!;
     const consent = dlg.querySelector<HTMLInputElement>('input[name="consent"]')!;
-    const wa = dlg.querySelector<HTMLAnchorElement>('[data-bk-wa]')!;
+    const wa = dlg.querySelector<HTMLAnchorElement>('[data-bk-wa]'); // (none while the club has no WhatsApp)
     const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     let step = '1';
     let night = '';
@@ -466,14 +466,14 @@ const script = {
       } catch {
         track('booking_failed');
         // hand the same request to WhatsApp, so the visitor doesn't lose what they typed
-        wa.href = `${dlg.dataset.wa}?text=${encodeURIComponent(asMessage(data))}`;
+        if (wa) wa.href = `${dlg.dataset.wa}?text=${encodeURIComponent(asMessage(data))}`;
         show('fail');
       } finally {
         send.disabled = false;
         send.textContent = label;
       }
     });
-    wa.addEventListener('click', () => track('booking_whatsapp'));
+    wa?.addEventListener('click', () => track('booking_whatsapp'));
     // the same request again: back on its last step, everything still filled in, and sent
     dlg.querySelector('[data-bk-retry]')?.addEventListener('click', () => {
       show('3', false);

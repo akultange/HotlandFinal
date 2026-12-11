@@ -58,10 +58,10 @@ import { show } from '../data/variants';
   <p class="form-error" role="alert" hidden></p>
   <div class="form-fallback" role="alert" hidden>
     <p class="t-m">{f.failTitle}</p>
-    <p class="body">{f.failText}</p>
+    <p class="body">{site.whatsapp ? f.failText : f.failAgain}</p>
     <div class="btns">
-      <a class="btn btn-crimson" data-fallback-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>
-      {show('contact', 'luka') && <a class="btn btn-line" data-v="contact:luka" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+      {site.whatsapp && <a class="btn btn-crimson" data-fallback-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
+      {site.telegram && show('contact', 'luka') && <a class="btn btn-line" data-v="contact:luka" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
       {show('contact', 'gio') && <a class="btn btn-line" data-v="contact:gio" href={site.phoneHref}>{site.phone}</a>}
     </div>
   </div>

@@ -7,7 +7,7 @@
 // numerals, a crimson dot, and the lily with the old wordmark at the foot.)
 // Phones: the times one under another, then the rest in the same order.
 import { type Lang, ui } from '../data/i18n';
-import { site } from '../data/site';
+import { site, usualNight } from '../data/site';
 import { footerLinks } from '../data/footer';
 import FooterReach from './FooterReach.astro';
 import Ic from './FooterIcon.astro';
@@ -19,10 +19,10 @@ const f = ui[lang].footer;
 const L = footerLinks(lang);
 const [show1, show2] = site.showTimes;
 const night = [
-  { t: site.hours[0].open, c: ru ? 'Двери и ужин' : 'Doors and dinner' },
+  { t: usualNight.open, c: ru ? 'Двери и ужин' : 'Doors and dinner' },
   { t: show1, c: ru ? 'Первое шоу' : 'The first show' },
   { t: show2, c: ru ? 'Второе шоу' : 'The second show' },
-  { t: site.hours[0].close, c: ru ? 'Последний бокал' : 'The last glass' },
+  { t: usualNight.close, c: ru ? 'Последний бокал' : 'The last glass' },
 ];
 ---
 <div class="fv5" data-fv5>

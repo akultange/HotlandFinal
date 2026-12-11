@@ -35,7 +35,7 @@ const p = (s: string) => `/${lang}/${s}/`;
               <p class="lead" set:html={keepShort(tr(closing.text, lang), lang)} />
               <div class="btns">
                 <a class="btn btn-crimson" href={p('booking')}>{t.bookTable}</a>
-                <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+                {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
               </div>
             </div>
           </div>

@@ -23,7 +23,7 @@ import LineArt from '../../components/LineArt.astro';
 import WallMark from '../../components/WallMark.astro';
 import { type Lang, tr, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
-import { site } from '../../data/site';
+import { site, usualNight, hoursOther } from '../../data/site';
 import { events, vip, eventsLead } from '../../data/content';
 
 export const getStaticPaths = langPaths;
@@ -32,7 +32,9 @@ const t = ui[lang];
 const ru = lang === 'ru';
 const p = (s: string) => `/${lang}/${s}/`;
 // (the facts the copy quotes come from site.ts: the hours and the two shows)
-const hours = [site.hours[0].open, site.hours[0].close];
+const hours = [usualNight.open, usualNight.close];
+// (the nights that close later, after the usual night in the description: «(пт–сб до 07:00)»)
+const also = { ru: hoursOther('ru'), en: hoursOther('en') };
 const shows = site.showTimes;
 
 const schema = {
@@ -42,6 +44,8 @@ const schema = {
   slogan: site.tagline,
   address: site.address[lang],
   url: new URL(`/${lang}/`, Astro.site).href,
+  hasMap: site.mapUrl,
+  ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),
   openingHoursSpecification: site.hours.map((h, i) => ({
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i],
@@ -50,7 +54,7 @@ const schema = {
   })),
 };
 ---
-<Base lang={lang} description={ru ? `HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с ${hours[0]} до ${hours[1]}. Стол в зале, ложа у сцены, отдельный кабинет. 18+` : `HOTLAND, a gentlemen’s club in Moscow. The show, dinner and the bar every night from ${hours[0]} to ${hours[1]}. A table in the main room, a booth by the stage, a private room. 18+`} schema={schema}>
+<Base lang={lang} description={ru ? `HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с ${hours[0]} до ${hours[1]}${also.ru ? ` (${also.ru})` : ''}. Стол в зале, ложа у сцены, отдельный кабинет. 18+` : `HOTLAND, a gentlemen’s club in Moscow. The show, dinner and the bar every night from ${hours[0]} to ${hours[1]}${also.en ? ` (${also.en})` : ''}. A table in the main room, a booth by the stage, a private room. 18+`} schema={schema}>
 
   <HeroPreload slot="head" />
   <Hero lang={lang} />

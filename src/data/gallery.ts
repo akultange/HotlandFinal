@@ -6,6 +6,7 @@
 // /public/video (the teaser).
 import type { L } from './i18n';
 import { night, acts } from './content';
+import { usualNight } from './site';
 
 export type GalleryPhoto = {
   /** The picture at full size. */
@@ -100,10 +101,10 @@ export const galleryFilms: GalleryFilm[] = [
   { src: '/video/hero-d.mp4', poster: '/video/hero-d.webp', ratio: '16/9', srcPhone: '/video/hero-m.mp4', posterPhone: '/video/hero-m.webp', ratioPhone: '9/16',
     cap: { ru: 'Ночь в HOTLAND', en: 'A night at HOTLAND' },
     alt: { ru: 'Артистка на круглой сцене, лучи прожекторов, пилон и лазеры; в конце палец у губ: только между нами', en: 'An artist on the round stage, spotlights, the pole and lasers; at the end a finger to the lips: just between us' } },
-  act('night-1-2200-doors', '22:00', actOf('22:00', { ru: 'Двери и ужин', en: 'Doors & dinner' }), { ru: 'Хостес в чёрном атласе открывает двери клуба и приглашает внутрь', en: 'A hostess in black satin opens the club’s doors and asks you in' }),
+  act('night-1-2200-doors', usualNight.open, actOf(usualNight.open, { ru: 'Двери и ужин', en: 'Doors & dinner' }), { ru: 'Хостес в чёрном атласе открывает двери клуба и приглашает внутрь', en: 'A hostess in black satin opens the club’s doors and asks you in' }),
   act('night-2-2330-first-show', '23:30', actOf('23:30', { ru: 'Первое шоу', en: 'First show' }), { ru: 'Артистка в кристаллах делает шаг к залу, за ней раскрываются чёрные веера из перьев', en: 'An artist in crystals steps towards the room as black feather fans open behind her' }),
   act('night-3-0130-second-show', '01:30', actOf('01:30', { ru: 'Второе шоу', en: 'Second show' }), { ru: 'Артистка в кристаллах на краю сцены у пилона смотрит в камеру', en: 'An artist in crystals on the edge of the stage by the pole looks into the camera' }),
-  act('night-4-0600-till-morning', '06:00', actOf('06:00', { ru: 'До утра', en: 'Until morning' }), { ru: 'Девушка в пайетках у бара: туфли в одной руке, шампанское в другой, за окном рассвет', en: 'A woman in sequins at the bar, her heels in one hand and champagne in the other, dawn in the window' }),
+  act('night-4-0600-till-morning', usualNight.close, actOf(usualNight.close, { ru: 'До утра', en: 'Until morning' }), { ru: 'Девушка в пайетках у бара: туфли в одной руке, шампанское в другой, за окном рассвет', en: 'A woman in sequins at the bar, her heels in one hand and champagne in the other, dawn in the window' }),
   loop('poster-1-velvet', '9/16', { ru: 'Velvet', en: 'Velvet' }, { ru: 'Артистка в бархатном корсете и длинных перчатках перед багровым занавесом', en: 'An artist in a velvet corset and opera gloves before a crimson curtain' }),
   loop('poster-2-courchevel', '9/16', { ru: 'Courchevel', en: 'Courchevel' }, { ru: 'Блондинка в белом меху и кристаллах, бокал шампанского, падает снег', en: 'A blonde in white fur and crystals, a glass of champagne, falling snow' }),
   loop('poster-3-ritual', '9/16', { ru: 'Ritual', en: 'Ritual' }, { ru: 'Девушка в кружевной маске среди чёрных свечей и багрового воска', en: 'A woman in a lace mask among black candles and crimson wax' }),

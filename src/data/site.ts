@@ -1,39 +1,93 @@
-// Club settings, from the club's content pack. Address, phone, messengers and email are still
-// PLACEHOLDERS until the club confirms them.
-import type { L } from './i18n';
+// Club settings, from the club's content pack and its answers of December 2026 (the address, the map, the hours, the
+// legal entity, the Telegram channel). Still to come from the club: the email (a mailbox on the club's own domain, so
+// still a PLACEHOLDER here) and the messengers' numbers.
+import type { L, Lang } from './i18n';
 
 export const site = {
   name: 'HOTLAND',
   tagline: 'Just between us',
   city: { ru: 'Москва', en: 'Moscow' } as L,
-  address: { ru: 'ул. Примерная, 00, Москва', en: '00 Sample Street, Moscow' } as L,
+  address: { ru: 'ул. Новый Арбат, 21, Москва', en: '21 Novy Arbat Street, Moscow' } as L,
   // The club's number is never shown on the site (visitors ask for a call back or send a question instead,
-  // Ask.astro); it is kept here for the managers' reference only. WhatsApp's link needs the number.
+  // Ask.astro), and the club's own number stays off it (Luka, 2026-12-11: it would only draw spam); this one is the
+  // old placeholder, kept for the phone's version of the contacts (data/variants.ts, 'contact'), which is switched off.
   phone: '+7 495 000-00-00',
   phoneHref: 'tel:+74950000000',
-  whatsapp: 'https://wa.me/74950000000',
-  telegram: 'https://t.me/hotland_club',
+  // The club's WhatsApp, Telegram and the castings' Telegram: EMPTY until the club has the numbers. Every link and
+  // button to one of them (and every line that names it) stays off the site while it is empty, and comes back by
+  // itself once it is filled in: 'https://wa.me/7XXXXXXXXXX', 'https://t.me/<name>'.
+  whatsapp: '',
+  telegram: '',
   email: 'hello@hotland.club',
-  telegramCasting: 'https://t.me/hotland_casting',
+  telegramCasting: '',
+  // The club's Telegram channel (news and the programme): followed, never a way to book or to reach a manager, so it
+  // stands in the footer apart from the messengers above and is counted apart from them (scripts/track.ts, 'channel').
+  telegramChannel: 'https://t.me/hotlandmsk',
   // (no Instagram: the club doesn't have one)
-  mapUrl: 'https://yandex.ru/maps/?text=Москва',
+  mapUrl: 'https://yandex.ru/maps/-/CXH9vV5f',
   showTimes: ['23:30', '01:30'],
-  // Opening hours by day, Monday first.
-  hours: Array.from({ length: 7 }, () => ({ open: '22:00', close: '06:00' })),
+  // Opening hours by night, Monday first; a night that closes after midnight closes the next morning. The club,
+  // December 2026: Mon–Thu 21:00–06:00, Fri–Sat 21:00–07:00, "the exact hours by the opening". It didn't name Sunday:
+  // kept as the weeknights until it says (asked). The site words them from here (hoursLine and the rest, below).
+  hours: [
+    { open: '21:00', close: '06:00' }, // Monday
+    { open: '21:00', close: '06:00' },
+    { open: '21:00', close: '06:00' },
+    { open: '21:00', close: '06:00' }, // Thursday
+    { open: '21:00', close: '07:00' }, // Friday
+    { open: '21:00', close: '07:00' }, // Saturday
+    { open: '21:00', close: '06:00' }, // Sunday: TO CONFIRM with the club
+  ],
   // Yandex Metrica: the counter's number (Метрика → Настройки → «Номер счётчика»). Empty: no Metrica at all. It loads
   // only once a visitor has pressed «Принять» in the cookie card, never before (152-ФЗ: analytics cookies need consent;
   // CookieConsent.astro, scripts/consent.ts). Webvisor (session recording) stays off unless the club decides otherwise.
   metrika: '',
-  // The operator of the visitors' personal data (152-ФЗ), named on the legal pages (data/legal.ts). TO FILL IN before
-  // launch: the club's legal entity as registered. Requests about personal data go to `email` above.
+  // The operator of the visitors' personal data (152-ФЗ), named on the legal pages (data/legal.ts): the club's legal
+  // entity, from its company card (December 2026). Requests about personal data go to `email` above.
   legal: {
-    name: { ru: 'ООО «[наименование]»', en: '[Company name] LLC' } as L,
-    inn: '[ИНН]',
-    ogrn: '[ОГРН]',
-    address: { ru: '[юридический адрес]', en: '[registered address]' } as L,
+    name: { ru: 'ООО «ШОУ»', en: 'SHOU LLC' } as L,
+    inn: '9714098260',
+    ogrn: '1267700375854',
+    address: { ru: '127015, г. Москва, пр-д Бумажный, д. 19, пом. 13/6В', en: 'Premises 13/6V, 19 Bumazhny Proezd, Moscow 127015, Russia' } as L,
     // the date the legal pages were last changed (shown under each page's name)
     edition: { ru: '8 декабря 2026 года', en: '8 December 2026' } as L,
   },
+};
+
+/* ---------- The hours in words ---------- */
+// Most nights keep the same hours: the usual night, the one the site quotes as «каждую ночь». The nights that keep
+// other hours are named after it, in runs of days in a row («пт–сб до 07:00»); with every night alike, only the usual
+// night is said, as before.
+type Night = { open: string; close: string };
+const alike = (a: Night, b: Night) => a.open === b.open && a.close === b.close;
+/** Runs of days in a row that keep the same hours, Monday 0: [{ from: 0, to: 3, h }, { from: 4, to: 5, h }, …]. */
+const runsOf = (hours: Night[]) => hours.reduce<{ from: number; to: number; h: Night }[]>((runs, h, i) => {
+  const last = runs[runs.length - 1];
+  if (last && alike(last.h, h)) last.to = i;
+  else runs.push({ from: i, to: i, h });
+  return runs;
+}, []);
+/** The usual night: the hours most nights keep (on a tie, the earlier in the week). */
+export const usualNight: Night = site.hours.reduce((best, h) =>
+  (site.hours.filter((x) => alike(x, h)).length > site.hours.filter((x) => alike(x, best)).length ? h : best), site.hours[0]);
+const DAYS = { ru: ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+/** The nights that differ from the usual one: «пт–сб до 07:00» / "Fri–Sat until 07:00" ('' when every night is alike). */
+export const hoursOther = (lang: Lang) => runsOf(site.hours).filter((r) => !alike(r.h, usualNight)).map(({ from, to, h }) => {
+  const ru = lang === 'ru';
+  const days = from === to ? DAYS[lang][from] : `${DAYS[lang][from]}–${DAYS[lang][to]}`;
+  if (h.open === usualNight.open) return `${days} ${ru ? 'до' : 'until'} ${h.close}`;
+  if (h.close === usualNight.close) return `${days} ${ru ? 'с' : 'from'} ${h.open}`;
+  return `${days} ${h.open}–${h.close}`;
+}).join(', ');
+/** The week in one line: «21:00–06:00, пт–сб до 07:00» / "21:00–06:00, Fri–Sat until 07:00" (dash: between the times). */
+export const hoursLine = (lang: Lang, dash = '–') => {
+  const other = hoursOther(lang);
+  return `${usualNight.open}${dash}${usualNight.close}${other ? `, ${other}` : ''}`;
+};
+/** The week for schema.org's openingHours: ['Mo-Th 21:00-06:00', 'Fr-Sa 21:00-07:00', 'Su 21:00-06:00']. */
+export const hoursSchema = () => {
+  const d = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  return runsOf(site.hours).map(({ from, to, h }) => `${d[from]}${to > from ? `-${d[to]}` : ''} ${h.open}-${h.close}`);
 };
 
 /** 3 000 ₽, or 3,000 ₽ in English (prices are in roubles, service included). */

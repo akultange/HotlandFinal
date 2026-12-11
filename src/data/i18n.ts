@@ -65,6 +65,8 @@ export const ui = {
       sending: 'Отправляем…',
       failTitle: 'Заявка не ушла',
       failText: 'Всё, что вы ввели, на месте. Отправьте ещё раз или напишите в WhatsApp: заявка уже в сообщении.',
+      // (the same, while the club has no WhatsApp: site.ts)
+      failAgain: 'Всё, что вы ввели, на месте. Отправьте ещё раз.',
       sendWa: 'В WhatsApp',
       retry: 'Отправить ещё раз',
     },
@@ -121,6 +123,7 @@ export const ui = {
       sending: 'Sending…',
       failTitle: 'Your request didn’t go through',
       failText: 'Everything you typed is still here. Send it again, or use WhatsApp: your request is already in the message.',
+      failAgain: 'Everything you typed is still here. Send it again.',
       sendWa: 'Send on WhatsApp',
       retry: 'Send again',
     },

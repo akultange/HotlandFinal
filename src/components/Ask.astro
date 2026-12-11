@@ -29,7 +29,7 @@ const L = ru
       sendCallback: 'Заказать звонок', sendQuestion: 'Отправить вопрос',
       doneCallback: 'Спасибо. Менеджер скоро позвонит.', doneQuestion: 'Спасибо. Менеджер скоро ответит.',
       doneText: 'Номер видят только менеджеры клуба. Всё остальное между нами.', ok: 'Хорошо',
-      failTitle: 'Не получилось отправить', failText: 'Всё, что вы ввели, сохранено: попробуйте ещё раз. Или напишите нам в WhatsApp, текст уже в сообщении.', retry: 'Отправить ещё раз',
+      failTitle: 'Не получилось отправить', failText: 'Всё, что вы ввели, сохранено: попробуйте ещё раз.', failWa: ' Или напишите нам в WhatsApp, текст уже в сообщении.', retry: 'Отправить ещё раз',
       close: 'Закрыть',
       // (the booking's own two messages, and one for a question left empty)
       needContact: 'Укажите имя и телефон.', needQuestion: 'Напишите ваш вопрос.', needConsent: 'Отметьте согласие на обработку данных.',
@@ -43,7 +43,7 @@ const L = ru
       sendCallback: 'Request a call', sendQuestion: 'Send your question',
       doneCallback: 'Thank you. A manager will call you shortly.', doneQuestion: 'Thank you. A manager will answer shortly.',
       doneText: 'Only the club’s managers see your number. The rest stays between us.', ok: 'All right',
-      failTitle: 'We couldn’t send it', failText: 'Nothing you typed is lost: try again. Or message us on WhatsApp, your words are already in the message.', retry: 'Try again',
+      failTitle: 'We couldn’t send it', failText: 'Nothing you typed is lost: try again.', failWa: ' Or message us on WhatsApp, your words are already in the message.', retry: 'Try again',
       close: 'Close',
       needContact: 'Please enter your name and phone.', needQuestion: 'Please write your question.', needConsent: 'Please tick the consent box.',
     };
@@ -97,11 +97,11 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       <!-- not sent: the same words again, or WhatsApp with them in the message -->
       <div class="ask-fail apl-end" role="alert" hidden>
         <p class="ask-h" tabindex="-1">{L.failTitle}</p>
-        <p class="ask-lead" set:html={keepShort(L.failText, lang)} />
+        <p class="ask-lead" set:html={keepShort(L.failText + (site.whatsapp ? L.failWa : ''), lang)} />
         <div class="btns">
           <button class="btn btn-crimson" type="button" data-ask-retry>{L.retry}</button>
-          <a class="btn btn-line" data-ask-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>
-          <a class="btn btn-line" href={site.telegram} target="_blank" rel="noopener">Telegram</a>
+          {site.whatsapp && <a class="btn btn-line" data-ask-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
+          {site.telegram && <a class="btn btn-line" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
         </div>
       </div>
     </div>

@@ -67,19 +67,21 @@ const L = ru
                 <button class="btn btn-line btn-sm" type="button" data-contact="callback">{L.callback}</button>
                 <button class="btn btn-line btn-sm" type="button" data-contact="question">{L.question}</button>
               </div>
-              <p class="t-s invite-or">{f.faster}</p>
+              {(site.whatsapp || site.telegram) && <p class="t-s invite-or">{f.faster}</p>}
             </div>
           )}
           {show('contact', 'gio') && (
             <div class="vx-part" data-v="contact:gio">
-              <p class="t-s">{f.faster}</p>
+              {(site.whatsapp || site.telegram) && <p class="t-s">{f.faster}</p>}
               <a class="phone" href={site.phoneHref}>{site.phone}</a>
             </div>
           )}
-          <div class="btns invite-msg">
-            <a class="btn btn-line btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
-            <a class="btn btn-line btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>
-          </div>
+          {(site.whatsapp || site.telegram) && (
+            <div class="btns invite-msg">
+              {site.whatsapp && <a class="btn btn-line btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
+              {site.telegram && <a class="btn btn-line btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+            </div>
+          )}
         </div>
         <div class="stack fine">
           <h2 class="t-m">{f.termsTitle}</h2>

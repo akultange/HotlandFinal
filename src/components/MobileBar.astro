@@ -36,10 +36,10 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
   </a>
   )}
   {CELLS && <>
-  <a class="mbar-act" href={site.whatsapp} target="_blank" rel="noopener">
+  {site.whatsapp && <a class="mbar-act" href={site.whatsapp} target="_blank" rel="noopener">
     <Ic name="whatsapp" />
     <span class="sr-only">{t.whatsapp}</span>
-  </a>
+  </a>}
   <a class="mbar-act" href={site.mapUrl} target="_blank" rel="noopener">
     <Ic name="route" />
     <span class="sr-only">{t.directions}</span>

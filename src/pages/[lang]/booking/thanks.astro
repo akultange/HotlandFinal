@@ -25,10 +25,10 @@ const ru = lang === 'ru';
         <div class="thanks-tag"><CloakTag id="tk" /></div>
       </div>
       <h1 class="t-xl thanks-h">{ru ? 'Заявка' : 'Request'} <em class="thanks-stamp">{ru ? 'принята' : 'received'}</em></h1>
-      <p class="lead" set:html={keepShort(ru ? 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь. Если вопрос срочный, напишите в WhatsApp.' : 'Your manager will call back, usually within 15 minutes, to confirm. If it’s urgent, message us on WhatsApp.', lang)} />
+      <p class="lead" set:html={keepShort((ru ? 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.' : 'Your manager will call back, usually within 15 minutes, to confirm.') + (site.whatsapp ? (ru ? ' Если вопрос срочный, напишите в WhatsApp.' : ' If it’s urgent, message us on WhatsApp.') : ''), lang)} />
       <div class="btns">
         <a class="btn btn-crimson" href={`/${lang}/program/`}>{ru ? 'Афиша' : 'Events'}</a>
-        <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+        {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
         <a class="btn btn-line" href={`/${lang}/`}>{ru ? 'На главную' : 'Home'}</a>
       </div>
     </div>

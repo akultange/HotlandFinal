@@ -111,7 +111,7 @@ async function handleForm(kind: 'booking' | 'careers', req: Request, env: Env): 
   return json({ ok: false, error: result }, result === 'not-configured' ? 503 : 502);
 }
 
-const EVENTS = new Set(['view', 'book', 'call', 'whatsapp', 'telegram', 'route', 'booking_open', 'booking_sent', 'booking_failed', 'booking_whatsapp', 'careers_open', 'careers_sent', 'careers_failed', 'callback_open', 'question_open', 'callback_sent', 'question_sent', 'contact_failed', 'consent_yes', 'consent_no']);
+const EVENTS = new Set(['view', 'book', 'call', 'whatsapp', 'telegram', 'channel', 'route', 'booking_open', 'booking_sent', 'booking_failed', 'booking_whatsapp', 'careers_open', 'careers_sent', 'careers_failed', 'callback_open', 'question_open', 'callback_sent', 'question_sent', 'contact_failed', 'consent_yes', 'consent_no']);
 
 async function handleEvent(req: Request, env: Env): Promise<Response> {
   if (req.method !== 'POST') return new Response(null, { status: 405 });

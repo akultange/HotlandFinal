@@ -25,18 +25,18 @@ const { lang, id = 'visit', facts: factCount = visit.rows.length, call = true } 
 const t = ui[lang];
 const ru = lang === 'ru';
 
-// The address: the street, then the city after its last comma ("ул. Примерная, 00" + "Москва"). The comma between
+// The address: the street, then the city after its last comma ("ул. Новый Арбат, 21" + "Москва"). The comma between
 // the two is set apart (.vs-sep): on a phone the city stands on its own line, and a line's end needs no comma.
 const addr = site.address[lang];
 const cut = addr.lastIndexOf(',');
-// No-break spaces keep the house number with its street and "ул." with the name ("ул. Примерная, 00" / "00 Sample").
+// No-break spaces keep the house number with its street and "ул." with the name ("ул. Новый Арбат, 21" / "21 Novy").
 const street = (cut > 0 ? addr.slice(0, cut) : addr)
   .replace(/(^|\s)(ул\.|пр\.|пер\.|д\.)\s/g, '$1$2\u00a0')
   .replace(/,\s(?=\d)/g, ',\u00a0')
   .replace(/^(\d+)\s/, '$1\u00a0');
 const city = cut > 0 ? addr.slice(cut + 1).trim() : '';
 
-// Each fact: its value up to the first comma, the rest as a note under it ("22:00–06:00" + "каждую ночь").
+// Each fact: its value up to the first comma, the rest as a note under it ("21:00–06:00" + "пт–сб до 07:00").
 // A value without spaces (a time range) never breaks, not even at its dash.
 const facts = visit.rows.slice(0, factCount).map((r) => {
   const all = tr(r.v, lang);

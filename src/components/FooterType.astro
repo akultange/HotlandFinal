@@ -12,7 +12,7 @@
 //   the small print, and the lily alone at the very foot, as the brandbook ends
 // (The calling card, v4, and the other takes stay in the code, hidden: data/variants.ts, 'footer'.)
 import { type Lang, ui } from '../data/i18n';
-import { site } from '../data/site';
+import { site, hoursLine } from '../data/site';
 import { show } from '../data/variants';
 import Logo from './Logo.astro';
 import { footerLinks } from '../data/footer';
@@ -21,7 +21,7 @@ const { lang } = Astro.props;
 const ru = lang === 'ru';
 const f = ui[lang].footer;
 const L = footerLinks(lang);
-const hours = `${site.hours[0].open} — ${site.hours[0].close}`;
+const hours = hoursLine(lang, ' — ');
 const shows = site.showTimes;
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' : undefined);
@@ -48,8 +48,8 @@ const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' :
           {show('contact', 'luka') && <li data-v="contact:luka"><button class="fty-a" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button></li>}
           {show('contact', 'luka') && <li data-v="contact:luka"><button class="fty-a" type="button" data-contact="question">{ru ? 'Задать вопрос' : 'Ask a question'}</button></li>}
           {show('contact', 'gio') && <li data-v="contact:gio"><a class="fty-a" href={site.phoneHref}>{site.phone}</a></li>}
-          <li><a class="fty-a" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
-          <li><a class="fty-a" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>
+          {site.whatsapp && <li><a class="fty-a" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>}
+          {site.telegram && <li><a class="fty-a" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>}
           <li><a class="fty-a" href={`mailto:${site.email}`}>{site.email}</a></li>
         </ul>
       </div>

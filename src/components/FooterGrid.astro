@@ -14,7 +14,7 @@
 // line of light struck under a word as the pointer finds it. Then, over a hairline, the print: 18+, the legal
 // pages, the year and who made the site. The last screen is exactly one screen under the header, never more.
 import { type Lang, ui } from '../data/i18n';
-import { site } from '../data/site';
+import { site, usualNight, hoursOther } from '../data/site';
 import { show } from '../data/variants';
 import { footerLinks } from '../data/footer';
 import { logoSteel } from '../data/art-steel';
@@ -28,6 +28,8 @@ const p = (s: string) => `/${lang}/${s}/`;
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' : undefined);
 const shows = site.showTimes;
+// the usual night large, and under it the nights that close later («пт–сб до 07:00»; nothing when all are alike)
+const also = hoursOther(lang);
 
 // the name: the steel logo's own parts (data/art-steel.ts; its gradients and masks are in every page, Base.astro),
 // and its letters' outlines for the depth, the L's apart (the needle's)
@@ -61,19 +63,22 @@ const ids = { o: `ftg-o-${lang}`, l: `ftg-l-${lang}` };
     </nav>
     <div class="ftg-col ftg-night">
       <p class="ftg-k">{ru ? 'Каждую ночь' : 'Every night'}</p>
-      <p class="ftg-hours"><time>{site.hours[0].open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{ru ? ' до ' : ' to '}</span><time>{site.hours[0].close}</time></p>
+      <p class="ftg-hours"><time>{usualNight.open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{ru ? ' до ' : ' to '}</span><time>{usualNight.close}</time></p>
+      {also && <p class="ftg-also">{also}</p>}
       <p class="ftg-shows">{ru ? `Шоу-программа в ${shows[0]} и ${shows[1]}` : `The show at ${shows[0]} and ${shows[1]}`}</p>
       <a class="btn btn-crimson ftg-book" href={p('booking')}>{t.bookTable}</a>
     </div>
     <div class="ftg-col ftg-reach">
       <p class="ftg-k">{ru ? 'Связаться' : 'Reach us'}</p>
       <ul class="ftg-list" role="list">
-        <li><a class="ftg-a" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
-        <li><a class="ftg-a" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>
+        {site.whatsapp && <li><a class="ftg-a" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>}
+        {site.telegram && <li><a class="ftg-a" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>}
         <li><a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a></li>
         {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-a" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button></li>}
         {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-a" type="button" data-contact="question">{ru ? 'Задать вопрос' : 'Ask a question'}</button></li>}
         {show('contact', 'gio') && <li data-v="contact:gio"><a class="ftg-a" href={site.phoneHref}>{site.phone}</a></li>}
+        {/* (the club's channel: last, as it is followed rather than written to; counted apart, scripts/track.ts) */}
+        {site.telegramChannel && <li><a class="ftg-a" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel">{ru ? 'Telegram-канал' : 'Telegram channel'}</a></li>}
       </ul>
     </div>
     <div class="ftg-col ftg-where">

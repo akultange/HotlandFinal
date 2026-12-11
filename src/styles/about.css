@@ -102,8 +102,10 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
    level with it. */
 .ab-ways {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 10px;
 }
+/* (--n: how many plates there are, so that two, while the club has no messengers yet, share the row as four do;
+   --r: the rows they make two by two, below) */
 .ab-ways > li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
 .ab-way {
   position: relative; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; justify-items: start;
@@ -135,7 +137,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 /* two by two: the two rows of plates share their heights too (the third track of each, the line under the name, is
    as tall as the tallest of the four), so one line that takes two never makes its row taller than the other */
 @media (max-width: 899px) {
-  .ab-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, auto auto 1fr); }
+  .ab-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--r, 2), auto auto 1fr); }
 }
 /* phones: two by two; the names at 16px, the size at which the longest, «Заказать звонок» (8 times its font size
    wide), keeps to one line in a plate down to a 360px screen */

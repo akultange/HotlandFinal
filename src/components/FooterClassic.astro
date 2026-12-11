@@ -6,7 +6,7 @@
 // light, in Gio's it runs the page's width with the needle kept close. (Their signs were Mast.astro, 3D channel
 // letters of the old wordmark in crimson light, and MastSteel.astro, HOTLAND in polished chrome.)
 import { type Lang, ui } from '../data/i18n';
-import { site } from '../data/site';
+import { site, hoursLine } from '../data/site';
 import { show } from '../data/variants';
 import Logo from './Logo.astro';
 interface Props { lang: Lang; sign: 'luka' | 'gio' }
@@ -32,7 +32,7 @@ const p = (s: string) => `/${lang}/${s}/`;
     <h4>{f.visit}</h4>
     <ul>
       <li>{site.address[lang]}</li>
-      <li>{site.hours[0].open}–{site.hours[0].close}, {ru ? 'каждую ночь' : 'every night'}</li>
+      <li>{ru ? 'Каждую ночь' : 'Every night'} {hoursLine(lang)}</li>
       <li><a href={site.mapUrl} target="_blank" rel="noopener">{f.map} ↗</a></li>
       <li><a href={`${p('about')}#rules`}>{f.rules}</a></li>
     </ul>
@@ -43,8 +43,8 @@ const p = (s: string) => `/${lang}/${s}/`;
       {show('contact', 'luka') && <li data-v="contact:luka"><button class="ask-link" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button></li>}
       {show('contact', 'luka') && <li data-v="contact:luka"><button class="ask-link" type="button" data-contact="question">{ru ? 'Задать вопрос' : 'Ask a question'}</button></li>}
       {show('contact', 'gio') && <li data-v="contact:gio"><a href={site.phoneHref}>{site.phone}</a></li>}
-      <li><a href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
-      <li><a href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>
+      {site.whatsapp && <li><a href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>}
+      {site.telegram && <li><a href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>}
       <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
     </ul>
   </div>
