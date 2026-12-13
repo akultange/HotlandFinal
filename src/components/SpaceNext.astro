@@ -18,5 +18,5 @@ const fit = [`--fit:${Math.max(2, tenorWidth(name, 0.12)).toFixed(2)}`, ...TRIAL
     <span class="sp-words" data-rise set:html={keepShort(tr(next.line, lang), lang)} />
     <span class="lnk sp-next-go" data-rise>{ui[lang].more}</span>
   </span>
-  <SpacePrint lang={lang} shot={next.shot} ratio="16 / 10" sizes="(max-width: 899px) 92vw, 52vw" class="sp-next-print" />
+  <SpacePrint lang={lang} shot={next.shot} ratio="16 / 10" sizes="(max-width: 899px) 92vw, 52vw" class="sp-next-print" cut />
 </a>

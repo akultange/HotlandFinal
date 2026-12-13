@@ -11,6 +11,7 @@
 import Base from '../layouts/Base.astro';
 import SpaceHero from './SpaceHero.astro';
 import SpacePrint from './SpacePrint.astro';
+import CardsSwitch from './CardsSwitch.astro';
 import SpaceNext from './SpaceNext.astro';
 import SpaceLive from './SpaceLive.astro';
 import LineArt from './LineArt.astro';
@@ -67,7 +68,7 @@ const dawn = page.dawn;
     <section class="spk-dawn" aria-labelledby="spk-dawn-h">
       <div class="wrap spk-dawn-in">
         <h2 class="t-xl spk-dawn-name" id="spk-dawn-h" style={fit(tr(dawn.name, lang), 'page')} data-rise>{tr(dawn.name, lang)}</h2>
-        <SpacePrint lang={lang} shot={dawn.shot} ratio="16 / 9" sizes="(max-width: 899px) 92vw, 80vw" class="spk-dawn-print" />
+        <SpacePrint lang={lang} shot={dawn.shot} ratio="16 / 9" sizes="(max-width: 899px) 92vw, 80vw" class="spk-dawn-print" cut />
         <div class="spk-dawn-words">
           <p class="lead" data-rise set:html={keepShort(tr(dawn.line, lang), lang)} />
           <div data-rise><SpaceLive lang={lang} live="close" /></div>
@@ -94,6 +95,7 @@ const dawn = page.dawn;
       </div>
     </section>
   </div>
+  <CardsSwitch />
 </Base>
 
 <script>

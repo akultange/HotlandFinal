@@ -48,7 +48,7 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(80% 46% at 50% 0%, rgb(255 236 220 / .09), rgb(255 236 220 / 0)); mix-blend-mode: screen; transition: opacity 1.6s var(--ease-o);
 }
-/* a picture with its black keyed out (SpacePrint.astro, SpaceHero.astro; 2026-12-14, Luka: "same transparent effect as
+/* a chosen picture with its black keyed out (SpacePrint.astro `cut`, SpaceHero.astro; 2026-12-14, Luka: "same transparent effect as
    we have on afisha cards"): no frame, no shadow, no lamp and no black under it, the picture on the stone itself, every
    edge going softly into the wall (brand15.css .photo.is-cut, the posters'). Its film, where it plays, takes the
    photograph's place: the photograph goes as quickly as the film comes, and comes back as it goes. */

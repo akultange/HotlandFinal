@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -90,6 +90,12 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // Settled on A, the pulse (2026-12-13, Luka: "remove that white light switcher, pulse is better"); the white light
   // stays in gate.css, hidden.
   key: { label: 'Key', opts: [['pulse', 'A · pulse'], ['glow', 'B · white light']], def: 'pulse', settled: true },
+  // Интерьер's and Караоке's pictures with their black keyed out, on the stone itself, as the Афиша's posters (2026-12-14,
+  // Luka's screenshots: "make this cards same transparent effect as we have on afisha cards"): chosen, only the six he
+  // showed (Караоке's first screen, До утра, the private room, the hookah lounge, the two ways on), the rest hung as
+  // prints; all, every picture on the two pages keyed (made first by mistake; Luka: "dont delete this just show me only
+  // that cards, if i liked ur all cards effect more we bring it back"). SpacePrint.astro; the switch: CardsSwitch.astro.
+  cards: { label: 'Cards', opts: [['chosen', 'your six'], ['all', 'all cards']], def: 'chosen' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

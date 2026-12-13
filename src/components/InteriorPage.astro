@@ -12,6 +12,7 @@
 import Base from '../layouts/Base.astro';
 import SpaceHero from './SpaceHero.astro';
 import SpacePrint from './SpacePrint.astro';
+import CardsSwitch from './CardsSwitch.astro';
 import SpaceNext from './SpaceNext.astro';
 import LineArt from './LineArt.astro';
 import { type Lang, ui, tr } from '../data/i18n';
@@ -78,7 +79,7 @@ const next = page.next;
               {s.kind === 'private' && s.split && (
                 <>
                   <div class="spi-half spi-half--l"><h2 class="t-l sp-name" style={fit(s.split[lang][0])} data-rise><span class="sr-only">{name}</span><span aria-hidden="true">{s.split[lang][0]}</span></h2></div>
-                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" />
+                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" cut />
                   <div class="spi-half spi-half--r"><p class="t-l sp-name" style={fit(s.split[lang][1])} aria-hidden="true" data-rise>{s.split[lang][1]}</p></div>
                   {s.line && <p class="sp-words spi-private-words" data-rise set:html={say(tr(s.line, lang))} />}
                 </>
@@ -89,7 +90,7 @@ const next = page.next;
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
                     {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
                   </div>
-                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="4 / 5" sizes="(max-width: 899px) 92vw, 40vw" class="spi-hookah-film" />
+                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="4 / 5" sizes="(max-width: 899px) 92vw, 40vw" class="spi-hookah-film" cut />
                 </>
               )}
               {s.kind === 'pair' && s.shots.map((x, i) => (
@@ -128,6 +129,7 @@ const next = page.next;
       </div>
     </section>
   </div>
+  <CardsSwitch />
 </Base>
 
 <script>
