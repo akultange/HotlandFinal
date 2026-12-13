@@ -2,7 +2,7 @@
   "coming": [
     {
       "slug": "courchevel",
-      "date": "2026-12-11",
+      "date": "2027-01-29",
       "entry": 3000,
       "zoom": 1.2,
       "drop": 18,
@@ -23,7 +23,7 @@
     },
     {
       "slug": "velvet",
-      "date": "2026-12-12",
+      "date": "2027-01-30",
       "entry": 3000,
       "title": {
         "ru": "Velvet",
@@ -46,7 +46,7 @@
     },
     {
       "slug": "ritual",
-      "date": "2026-12-13",
+      "date": "2027-01-31",
       "entry": 3500,
       "title": {
         "ru": "Ritual",
