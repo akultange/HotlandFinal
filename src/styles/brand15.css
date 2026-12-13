@@ -108,12 +108,13 @@ html[data-v-font="duo"] .body { font-size: 15px; }
    going into the wall towards every edge, not only at her feet, so a figure framed wider than the poster, Courchevel's
    fur, is never cut by its side) */
 :root .poster-frame.is-cut::after {
-  background: radial-gradient(52% 10% at 50% 24%, rgb(14 13 13 / .62) 0, rgb(14 13 13 / .42) 50%, rgb(14 13 13 / 0) 100%);
+  background: radial-gradient(52% 10% at 50% 20%, rgb(14 13 13 / .62) 0, rgb(14 13 13 / .42) 50%, rgb(14 13 13 / 0) 100%);
 }
-/* (the name just over her head and the figure a little higher, so a night reads as one poster, not as a title over a
-   picture; 2026-12-13, Luka: "put that titles little lower now it reads like separate title and not one in card") */
-:root .poster-frame.is-cut .poster-top { top: 26cqw; }
-:root .poster-frame.is-cut .poster-shot { translate: 0 -12%; }
+/* (the name over her head and the figure a little higher, so a night reads as one poster, not as a title over a
+   picture; 2026-12-13, Luka: "put that titles little lower now it reads like separate title and not one in card", then
+   of the name right on her head: "its too close now", so it keeps about its own height of air above her) */
+:root .poster-frame.is-cut .poster-top { top: 22cqw; }
+:root .poster-frame.is-cut .poster-shot { translate: 0 -10%; }
 :root .poster-frame.is-cut { --foot: radial-gradient(closest-side, #000 70%, transparent 100%); }
 /* (a see-through film no longer covers its photograph: as the film takes over, the photo goes, as quickly as the film
    comes, so the figure is never seen twice; 2026-12-13, Luka: "im seeing statik image behind even tho when video
@@ -140,4 +141,3 @@ html.house-on :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage {
 :root .mco-stage::before { content: none; }
 /* the phone bar's «Забронировать», built letter by letter: its letters at the face's own spacing too */
 :root .mbar-word { gap: 0; }
-
