@@ -1,9 +1,14 @@
 ---
-// A picture of Интерьер or Караоке hung on the wall (styles/spaces.css): a print cut clean, a hairline of steel round it
-// and its shadow on the stone, as every picture on the site hangs since the club's notes 1.5 (F02, styles/brand15.css),
-// with a lamp over it whose light falls on the stone and the print. A film plays, muted and looping, while it is on
-// screen (scripts/site.ts); its photograph is its poster. Dark until its room's light comes on (scripts/spaces.ts);
-// without the script, or with less motion asked for, lit.
+// A picture of Интерьер or Караоке on the wall (styles/spaces.css). Since 2026-12-14 (Luka: "make this cards same
+// transparent effect as we have on afisha cards") its black is keyed out (tools/brand/cutposter.py: <name>-cut.webp,
+// and <film>-cut.webm for its film), as the Афиша's posters are: no frame, no shadow, no lamp, the picture on the stone
+// itself, every edge going softly into the wall. Its film, where a browser shows a film's transparency, takes the
+// photograph's place while it is on screen (scripts/spaces.ts; Safari keeps the photograph, still). A picture without a
+// keyed copy hangs as every picture on the site does since the club's notes 1.5 (F02, styles/brand15.css): a print cut
+// clean, a hairline of steel, its shadow, a lamp over it, its film playing while on screen (scripts/site.ts). Dark
+// until its room's light comes on (scripts/spaces.ts); without the script, or with less motion asked for, lit.
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { type Lang, tr } from '../data/i18n';
 import { media } from '../data/content';
 import { photo } from '../data/images';
@@ -18,17 +23,25 @@ interface Props {
   class?: string;
 }
 const { lang, shot, ratio, sizes, class: cls = '' } = Astro.props;
-const img = media(shot.img);
+const has = (f: string) => existsSync(path.join(process.cwd(), 'public', 'media', f));
+const cutImg = shot.img.replace(/\.webp$/, '-cut.webp');
+const cut = cutImg !== shot.img && has(cutImg);
+const cutFilm = cut && shot.film ? shot.film.replace(/\.mp4$/, '-cut.webm') : undefined;
+const film = cutFilm && has(cutFilm) ? media(cutFilm) : undefined;
+const img = media(cut ? cutImg : shot.img);
 const set = await photo(img, sizes);
 const pos = shot.pos ? `object-position:${shot.pos}` : undefined;
 ---
-<div class:list={['sp-hang', cls]} style={`--r:${ratio}`} data-rise>
+<div class:list={['sp-hang', cls, { 'is-cut': cut }]} style={`--r:${ratio}`} data-rise>
   <i class="sp-lamp" aria-hidden="true"></i>
-  <figure class="sp-print">
-    {shot.film ? (
+  <figure class:list={['sp-print', { 'is-cut': cut }]}>
+    {cut ? (
+      <img src={img} {...set} alt={tr(shot.alt, lang)} loading="lazy" decoding="async" style={pos} />
+    ) : shot.film ? (
       <video muted loop playsinline preload="none" poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={pos}><source src={media(shot.film)} type="video/mp4" /></video>
     ) : (
       <img src={img} {...set} alt={tr(shot.alt, lang)} loading="lazy" decoding="async" style={pos} />
     )}
+    {film && <video class="sp-film" muted loop playsinline preload="none" aria-hidden="true" data-film-cut={film} style={pos}></video>}
   </figure>
 </div>

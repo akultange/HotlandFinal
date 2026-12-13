@@ -2,6 +2,7 @@
 import { track, linkEvent } from './track';
 import { clubHour, pinnedHour } from '../data/hero';
 import { site } from '../data/site';
+import { seeThrough } from './seethrough';
 
 // 1. Count the page view and every tap on a booking, call, messenger or directions link.
 track('view');
@@ -71,15 +72,7 @@ document.querySelectorAll<HTMLElement>('[data-event-past]').forEach((el) => {
 //    (An iPhone in Low Power Mode refuses to start them without a touch: the next tap starts those on screen.)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // A frame whose film has its black keyed out (data-loop-cut: the Афиша's posters, VP9 with alpha) plays that film
-// where the browser shows a film's transparency: Chrome, Edge, Firefox, on a computer and on Android. Safari (every
-// browser on an iPhone or iPad is Safari underneath) plays VP9 but shows its transparency as black, so there the poster
-// keeps its keyed photo, still (2026-12-13).
-const seeThrough = (() => {
-  const ua = navigator.userAgent;
-  if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return false;
-  if (/^((?!chrome|chromium|crios|android|edg|fxios|firefox).)*safari/i.test(ua)) return false;
-  return document.createElement('video').canPlayType('video/webm; codecs="vp09.00.10.08"') !== '';
-})();
+// where the browser shows a film's transparency; elsewhere the poster keeps its keyed photo, still (seethrough.ts).
 /** The film a frame plays, or none: its see-through film, or its own (none if it has only a see-through one that
  *  this browser can't show) */
 const filmSrc = (frame: HTMLElement) => (frame.dataset.loopCut ? (seeThrough ? frame.dataset.loopCut : undefined) : frame.dataset.loop);

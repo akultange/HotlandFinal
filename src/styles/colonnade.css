@@ -63,19 +63,21 @@
 .mco-cast { margin: clamp(26px, 4.4vh, 44px) 0 0; padding-top: clamp(16px, 2.4vh, 22px); border-top: 1px solid var(--rule-2, rgb(255 255 255 / .1)); line-height: 1.9; font: 400 15px/1.9 var(--f-text); letter-spacing: .02em; color: var(--ash); }
 .mco-ci { white-space: nowrap; }
 .mco-c { position: relative; margin: 0; padding: 2px 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; transition: color .3s ease; }
-.mco-c { --needle-glow: radial-gradient(70% 90% at 50% 100%, color-mix(in srgb, var(--needle-red) 38%, transparent), color-mix(in srgb, var(--needle-red) 10%, transparent) 52%, transparent 84%); }
-/* hers lit as the header lights the current page (nav.css): the logo's needle on its side under the name, struck from
-   its middle, its red glow rising onto the letters (2026-12-01: every current thing lit from below) */
-.mco-c::before { content: ''; position: absolute; inset: -2px -6px 0; z-index: -1; pointer-events: none; background: var(--needle-glow); opacity: 0; transition: opacity .45s var(--ease-on); }
+/* hers lit as the header lights the current page (nav.css, A): the logo's needle upright at the name's left, its notch
+   turned to the name, in the header's deeper red, rising from its foot; it stands in the gap where the dot before her
+   name was (2026-12-14, the club: not lit from below, from the left as in the header menu; until then the needle on its
+   side under the name, its red rising onto the letters) */
 .mco-c::after {
-  content: ''; position: absolute; z-index: 1; left: 50%; bottom: 0; width: 150%; aspect-ratio: 596.58 / 127.8; translate: -50% 46%; pointer-events: none;
-  background: var(--needle-h) 0 0 / 100% 100% no-repeat;
-  filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
-  opacity: 0; transform: scaleX(.04); transform-origin: 50.6% 54%; transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+  content: ''; position: absolute; z-index: 1; left: -12.5px; top: 50%; height: 28px; width: auto; aspect-ratio: 127.8 / 596.58;
+  translate: 0 -54%; pointer-events: none;
+  background: var(--needle) 50% 50% / 100% 100% no-repeat;
+  filter: brightness(.8) saturate(1.2) drop-shadow(0 0 2px rgb(150 6 16 / .85)) drop-shadow(0 0 6px rgb(120 4 12 / .5));
+  opacity: 0; transform: scaleY(.15); transform-origin: 50% 100%; transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
 }
 .mco-c.on { color: var(--shirt); }
-.mco-c.on::before { opacity: 1; }
-.mco-c.on::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
+.mco-c.on::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .8s var(--ease-grow) .03s; }
+.mco-dot { transition: opacity .3s ease; }
+.mco-ci:has(+ .mco-ci > .mco-c.on) > .mco-dot { opacity: 0; }
 @media (hover: hover) { .mco-c:not(.on):hover { color: var(--fg); } }
 .mco-c:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
 .mco-dot { margin: 0 .55em; opacity: .5; }

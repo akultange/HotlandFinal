@@ -8,8 +8,11 @@
      Elsewhere ([data-st] outside a walk: Караоке) a part is lit as it comes into view.
    - The song (Караоке, [data-song]): the screen held while the words light, word by word (Chinese phrase by phrase), each
      filling from its left as the page goes down, a point of light over the one being sung.
+   - The keyed films ([data-film-cut]): a picture's film with its black keyed out plays while on screen, where the
+     browser shows a film's transparency.
    With less motion asked for (html without .motion) everything stands lit and in place. If anything here fails, the
    same. */
+import { seeThrough } from './seethrough';
 
 const msk = () => new Date(Date.now() + 3 * 3600e3); // Moscow is UTC+3 all year
 const mins = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
@@ -165,10 +168,36 @@ function song(root: HTMLElement) {
   afterGate(ask);
 }
 
+// The keyed films (data-film-cut: VP9 with alpha, tools/brand/cutposter.py; 2026-12-14). Where the browser shows a
+// film's transparency, a picture's film plays while the picture is on screen, the photograph going as the film comes
+// (.looping), so the figure is never seen twice; elsewhere, and for less motion, the keyed photograph stays, still.
+function cutFilms(root: HTMLElement) {
+  const films = [...root.querySelectorAll<HTMLVideoElement>('video[data-film-cut]')];
+  if (!films.length) return;
+  if (!seeThrough || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    films.forEach((v) => v.remove());
+    return;
+  }
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const frame = e.target as HTMLElement;
+    const v = frame.querySelector<HTMLVideoElement>('video[data-film-cut]');
+    if (!v) return;
+    if (e.isIntersecting) {
+      if (!v.getAttribute('src')) v.src = v.dataset.filmCut!;
+      v.play().then(() => frame.classList.add('looping')).catch(() => {});
+    } else {
+      frame.classList.remove('looping');
+      v.pause();
+    }
+  }), { threshold: 0.3 });
+  films.forEach((v) => io.observe(v.parentElement!));
+}
+
 export function spaces() {
   const root = document.querySelector<HTMLElement>('[data-sp]');
   if (!root) return;
   try { lives(root); } catch (err) { console.error(err); }
+  try { cutFilms(root); } catch (err) { console.error(err); }
   const html = document.documentElement;
   if (!html.classList.contains('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.add('is-still'); return; }
   try {

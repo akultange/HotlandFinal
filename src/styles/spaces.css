@@ -48,6 +48,20 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(80% 46% at 50% 0%, rgb(255 236 220 / .09), rgb(255 236 220 / 0)); mix-blend-mode: screen; transition: opacity 1.6s var(--ease-o);
 }
+/* a picture with its black keyed out (SpacePrint.astro, SpaceHero.astro; 2026-12-14, Luka: "same transparent effect as
+   we have on afisha cards"): no frame, no shadow, no lamp and no black under it, the picture on the stone itself, every
+   edge going softly into the wall (brand15.css .photo.is-cut, the posters'). Its film, where it plays, takes the
+   photograph's place: the photograph goes as quickly as the film comes, and comes back as it goes. */
+.sp-hang.is-cut > .sp-lamp { display: none; }
+:is(.sp-print, .sp-hero-media).is-cut {
+  background: transparent; outline: 0; box-shadow: none; transition: opacity 1.6s var(--ease-o);
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 100%); mask: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+.sp-print.is-cut::after { content: none; }
+:is(.sp-print, .sp-hero-media).is-cut > img { transition: opacity .6s ease, filter 1.6s var(--ease-o), scale 2.6s var(--ease-o); }
+:is(.sp-print, .sp-hero-media).is-cut > .sp-film { opacity: 0; transition: opacity .6s ease, filter 1.6s var(--ease-o), scale 2.6s var(--ease-o); }
+:is(.sp-print, .sp-hero-media).is-cut.looping > img { opacity: 0; }
+:is(.sp-print, .sp-hero-media).is-cut.looping > .sp-film { opacity: 1; }
 
 /* ---------- the night as it is now ---------- */
 .sp-live { display: flex; align-items: baseline; gap: 10px; margin: 0; font: 400 13px/1.5 var(--sans); color: var(--ash); }
@@ -88,6 +102,8 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
   right: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad))); width: min(40%, 600px);
   outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
 }
+/* (keyed: the singer on the stone itself, as the pictures below her; 2026-12-14) */
+.sp-hero--split .sp-hero-media.is-cut { outline: 0; box-shadow: none; }
 
 /* ---------- Интерьер: the walk ---------- */
 .spi-route { position: relative; padding-bottom: clamp(24px, 4vw, 64px); }
@@ -196,6 +212,9 @@ html.motion .sp.is-live .sp-hero-media[data-rise]:not(.is-up) { translate: none;
 html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print > :is(img, video) { filter: brightness(.2) saturate(.35); }
 html.motion .sp.is-live [data-st]:not(.is-lit) .sp-lamp { opacity: 0; }
 html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print::after { opacity: 0; }
+/* (a keyed picture is light laid on the stone: dimmed, it gives less light, never a dark patch on the wall) */
+html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print.is-cut { opacity: .22; }
+html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print.is-cut > :is(img, video) { filter: saturate(.35); }
 html.motion .sp.is-live .spi-st--hall:not(.is-lit) .sp-print > img { scale: 1.07; }
 html.motion .sp.is-live [data-st] .sp-name { transition: color 1.2s var(--ease-o); }
 html.motion .sp.is-live [data-st]:not(.is-lit) .sp-name { color: rgb(236 236 237 / .26); }

@@ -3,7 +3,7 @@
 // (PageTitle): these two pages are their pictures, so the first screen is one.
 //   full    the film over the whole screen (the doors opening), going into the wall at its foot; the page's name across
 //           it at the foot, as large as it fits, then the slogan, the words, the night as it is now and the button
-//   split   the page's name and its words on the wall, the film beside them as a tall print hung on the wall
+//   split   the page's name and its words on the wall, the film beside them, its black keyed out (2026-12-14), on the stone
 // The name is sized as PageTitle sizes a page's name: measured in each face (data/tenor.ts, data/faces.ts), so it
 // stands on one line at the largest size its column holds.
 // The night as it is now (scripts/spaces.ts): what comes next in the club by Moscow's clock (`night`: the doors, the
@@ -17,6 +17,8 @@ import { photo } from '../data/images';
 import { keepShort } from '../data/format';
 import type { SpaceShot } from '../data/spaces';
 import SpaceLive from './SpaceLive.astro';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 interface Props {
   lang: Lang;
   title: L;
@@ -32,14 +34,20 @@ const name = tr(title, lang);
 // the name's width in em in each face (one word: it stands on one line)
 const T = 0.16;
 const fits = [`--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`, ...TRIALS.map((v) => `--fit-${v}:${Math.max(2.4, trialWidth(v, 'page', name)).toFixed(2)}`)].join(';');
-const img = media(shot.img);
+// split: the picture's black keyed out where there is a keyed copy, as the prints below it (SpacePrint.astro; 2026-12-14)
+const has = (f: string) => existsSync(path.join(process.cwd(), 'public', 'media', f));
+const cutImg = shot.img.replace(/\.webp$/, '-cut.webp');
+const cut = layout === 'split' && cutImg !== shot.img && has(cutImg);
+const cutFilm = cut && shot.film ? shot.film.replace(/\.mp4$/, '-cut.webm') : undefined;
+const film = cutFilm && has(cutFilm) ? media(cutFilm) : undefined;
+const img = media(cut ? cutImg : shot.img);
 const sizes = layout === 'full' ? '100vw' : '(max-width: 899px) 92vw, 44vw';
 const set = await photo(img, sizes, false);
 const leadHtml = keepShort(tr(lead, lang), lang);
 ---
 <section class:list={['sp-hero', `sp-hero--${layout}`]} data-sp-hero>
-  <figure class="sp-hero-media" data-rise>
-    {shot.film ? (
+  <figure class:list={['sp-hero-media', { 'is-cut': cut }]} data-rise>
+    {!cut && shot.film ? (
       <video muted loop playsinline preload="metadata" poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={shot.pos ? `object-position:${shot.pos}` : undefined} data-poster-phone={shot.imgPhone ? media(shot.imgPhone) : undefined}>
         {shot.filmPhone && <source src={media(shot.filmPhone)} type="video/mp4" media="(max-width: 899px) and (orientation: portrait)" />}
         <source src={media(shot.film)} type="video/mp4" />
@@ -47,7 +55,8 @@ const leadHtml = keepShort(tr(lead, lang), lang);
     ) : (
       <img src={img} {...set} alt={tr(shot.alt, lang)} decoding="async" fetchpriority="high" style={shot.pos ? `object-position:${shot.pos}` : undefined} />
     )}
-    {shot.imgPhone && <script is:inline>(function (v) { if (v && v.dataset.posterPhone && matchMedia('(max-width: 899px) and (orientation: portrait)').matches) v.poster = v.dataset.posterPhone; })(document.currentScript.parentElement.querySelector('video'));</script>}
+    {film && <video class="sp-film" muted loop playsinline preload="none" aria-hidden="true" data-film-cut={film} style={shot.pos ? `object-position:${shot.pos}` : undefined}></video>}
+    {!cut && shot.imgPhone && <script is:inline>(function (v) { if (v && v.dataset.posterPhone && matchMedia('(max-width: 899px) and (orientation: portrait)').matches) v.poster = v.dataset.posterPhone; })(document.currentScript.parentElement.querySelector('video'));</script>}
   </figure>
   <div class="wrap sp-hero-in">
     <h1 class="sp-hero-h">
