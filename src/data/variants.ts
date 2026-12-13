@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -65,6 +65,13 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // booking and the round call, B the club's channel and its VK group as icons; A the same and WhatsApp. The club
   // chooses (N05-в: whether WhatsApp belongs in the menu is still open; the footer has none, F08). B meanwhile.
   reach: { label: 'Menu contacts', opts: [['b', 'B · TG + VK'], ['a', 'A · TG + VK + WhatsApp']], def: 'b' },
+  // the phone's bar (2026-12-13, Luka of the red booking and the round of steel at its right: "i don't like it, do
+  // different versions and show me"; the club's notes 1.5, F05/N04: the call at the right, easy to see, and a new look
+  // for the booking). now: that one; A the capsule, floating, a red pill and a white round; B two blocks edge to edge,
+  // the booking in shirt white and the call in red; C the brooch, a bar of the brandbook's steel with the call in red
+  // enamel at its end; D the booking in red and the call framed, its word beside the phone; E the booking across the
+  // bar and the call a white round floating over its corner. Only the stylesheet changes (nav.css).
+  bar: { label: 'Bar', opts: [['steel', 'now'], ['capsule', 'A'], ['duo', 'B'], ['plate', 'C'], ['words', 'D'], ['fab', 'E']], def: 'steel' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

@@ -373,19 +373,27 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
   display: flex; flex-direction: column;
   padding-top: clamp(14px, 2.2vh, 28px);
 }
-/* (each column as wide as what it holds, the room left shared out between them, so the hours in their large steel
-   never run into the next column: they did, 2026-12-13, when the four columns were shares of the width) */
+/* The hours and the booking at the page's middle, as they stood over the L of the name: the footer's one centre, the
+   button under the figures (2026-12-13, Luka: "in our current footer this book button fits visually and ui ux wise,
+   in your new version it feels off"; for a few hours the four columns stood side by side and the button sat at the
+   left under the hours). The pages on the left, the ways to reach the club and the address on the right, the two
+   sides of equal width, so the middle is the page's own. */
 .ftg-bill {
-  flex: none; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between;
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   column-gap: var(--gap); align-items: start;
   padding: clamp(22px, 4.2vh, 52px) 0 clamp(20px, 3.6vh, 44px);
 }
-/* a narrow computer: the pages and the hours above, the ways to reach the club and the address below */
+.ftg-side { min-width: 0; display: flex; justify-content: flex-end; gap: clamp(32px, 4vw, 72px); }
+/* a narrow computer: the hours and the booking alone at the top, centred; the pages and the rest under them */
 @media (min-width: 900px) and (max-width: 1199px) {
-  .ftg-bill { grid-template-columns: repeat(2, auto); row-gap: clamp(26px, 4vh, 40px); }
+  .ftg-bill { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "night night" "nav side"; row-gap: clamp(26px, 4vh, 40px); }
+  .ftg-night { grid-area: night; justify-self: center; }
+  .ftg-nav { grid-area: nav; }
+  .ftg-side { grid-area: side; }
 }
 .ftg-col { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
-.ftg-where { justify-self: end; align-items: flex-end; text-align: right; }
+.ftg-night { align-items: center; text-align: center; }
+.ftg-where { align-items: flex-end; text-align: right; }
 .ftg-k {
   margin: 0 0 clamp(12px, 2vh, 20px); font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth);
   letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash);
@@ -471,6 +479,7 @@ html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-ou
     padding: 16px 0 18px;
   }
   .ftg-bill .ftg-k { display: none; }
+  .ftg-side { display: contents; }
   .ftg-night { grid-area: night; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; text-align: left; }
   .ftg-night .ftg-k { display: block; margin: 0; }
   .ftg-hours { grid-column: 2; grid-row: 1; gap: 10px; font-size: clamp(28px, 8.2vw, 34px); }

@@ -18,6 +18,7 @@ import { site, hoursLine } from '../data/site';
 import Logo from './Logo.astro';
 import Ic from './FooterIcon.astro';
 import VariantSwitch from './VariantSwitch.astro';
+import BrandIcon from './BrandIcon.astro';
 interface Props { lang: Lang; solid?: boolean }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -112,10 +113,11 @@ import { show } from '../data/variants';
         {show('contact', 'gio') && <a class="mbar-call mnav-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
       </div>
       <div class="mnav-reach" style="--i:9">
-        {site.telegramChannel && <a class="ic-btn" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : 'The club’s Telegram channel'}><Ic name="telegram" /></a>}
-        {site.vk && <a class="ic-btn" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : 'The club on VK'}><Ic name="vk" /></a>}
-        {show('reach', 'a') && site.whatsapp && <a class="ic-btn" data-v="reach:a" href={site.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><Ic name="whatsapp" /></a>}
+        {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
+        {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : 'The club on VK'}><BrandIcon name="vk" /></a>}
+        {show('reach', 'a') && site.whatsapp && <a class="ic-btn ic-brand" data-v="reach:a" href={site.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><BrandIcon name="whatsapp" /></a>}
         <VariantSwitch name="reach" class="mnav-vx" />
+        <VariantSwitch name="bar" class="mnav-vx" />
       </div>
       <p class="mnav-visit" style="--i:10">{site.address[lang]} · {hours}</p>
     </div>

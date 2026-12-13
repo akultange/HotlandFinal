@@ -1442,3 +1442,9 @@ html:active-view-transition-type(lang)::view-transition-new(root) { animation: r
 @media (hover: hover) { .ic-btn:hover { color: var(--shirt); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .55); } }
 .ic-btn:active { scale: .94; color: var(--shirt); }
 .ic-btn:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
+/* (Telegram, VK and WhatsApp as their own marks, each white on its brand's round: BrandIcon.astro. No ring of their
+   own: the round is the mark's) */
+.ic-brand { box-shadow: none; }
+.ic-brand .bic { display: block; width: 100%; height: 100%; }
+@media (hover: hover) { .ic-brand:hover { box-shadow: none; filter: brightness(1.1); } }
+.ic-brand { transition: filter .3s var(--ease-on), scale .2s var(--ease-on); }
