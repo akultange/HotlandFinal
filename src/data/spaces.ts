@@ -27,7 +27,8 @@ export const interior = {
   hero: { img: 'gallery-20-laser-hall.webp', pos: '50% 50%', alt: { ru: 'Главный зал во время шоу: лазеры, круглые сцены, люстры', en: 'The main room during the show: lasers, round stages, chandeliers' } } as SpaceShot,
   // (two rows of three, side by side at one height as on the occasions' pages: global.css, .trio)
   more: [
-    { img: 'corridor.webp', cap: { ru: 'Коридор', en: 'The corridor' }, alt: { ru: 'Тёмный коридор, в конце которого светится потолок; человек идёт к свету', en: 'A dark corridor ending in a ceiling of light; a man walks towards it' } },
+    // (not the corridor's render: the club took the corridor off the site, visual and all, notes 1.5, D01)
+    { img: 'bar-menu-entry.webp', cap: { ru: 'Сцена', en: 'The stage' }, alt: { ru: 'Сцена: артистка танцует у пилона на круглой сцене, позади красный занавес, на столах свечи', en: 'The stage: an artist dances at the pole on the round stage, a red curtain behind her, candles on the tables' } },
     { img: 'gallery-21-flame-bar.webp', cap: { ru: 'Бар', en: 'The bar' }, pos: '50% 40%', alt: { ru: 'Бармен поджигает коктейль у стойки', en: 'The barman sets a cocktail alight at the bar' } },
     { img: 'gallery-12-staircase.webp', cap: { ru: 'Лестница', en: 'The staircase' }, alt: { ru: 'Девушка в длинном чёрном платье на винтовой лестнице', en: 'A woman in a long black gown on the spiral staircase' } },
     { img: 'gallery-03-vip-sofa.webp', cap: { ru: 'Отдельный кабинет', en: 'A private room' }, alt: { ru: 'Отдельный кабинет: девушка в атласном платье на багровом бархатном диване', en: 'A private room: a woman in a satin dress on a crimson velvet sofa' } },
