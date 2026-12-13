@@ -32,7 +32,7 @@ occasion (Nano Banana): bachelor at the bar a4b0bb66-…, birthday in the booth 
 banquet 7696b277-…, the whole club before the main stage f9983777-…. Each clip is Seedance 2.0 Mini, 720p, 7 s, opening
 on its keyframe (`start_image`), "one continuous slow cinematic orbit shot, the camera travels to the right in a smooth
 arc …": club babb326e-…, bachelor 27a7d894-…, birthday 19fa631f-…, corporate 96df5a1a-… (the first try failed and was
-not charged). Credits: some 44 in all (heroes and keyframes ~8.5, the four clips 28 of them, 7 each).
+not charged). Credits: some 36.5 in all (heroes and keyframes ~8.5, the four clips 28, 7 each).
 
 Made for the site (`public/media/pty-film-*.mp4`):
 
