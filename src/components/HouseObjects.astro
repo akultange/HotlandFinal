@@ -20,17 +20,18 @@ import { dims } from '../data/images';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 /** Each object as it lies: how wide (a share of its place), turned how far, how high, how fast it drifts; and where one
  *  needs it, its size against the others (`s`) and a step aside, a share of its own width (`x`, side by side only). */
 const objects = [
-  { img: '/media/brand-envelope-lift.webp', w: 0.84, rot: -5, y: 6, drift: -26, alt: { ru: 'Чёрный конверт под сургучной печатью с лилией', en: 'A black envelope under a wax seal with the lily' } },
-  { img: '/media/brand-stamp-lift.webp', w: 0.86, rot: 4, y: -14, drift: 18, alt: { ru: 'Печать HOTLAND и её оттиск на льняной ткани', en: 'The HOTLAND stamp and its print on linen' } },
-  { img: '/media/brand-badge-lift.webp', w: 0.92, rot: -3, y: 34, drift: -12, alt: { ru: 'Именной значок HOTLAND', en: 'A HOTLAND staff badge' } },
+  { img: '/media/brand-envelope-lift.webp', w: 0.84, rot: -5, y: 6, drift: -26, alt: { ru: 'Чёрный конверт под сургучной печатью с лилией', en: 'A black envelope under a wax seal with the lily', zh: '盖着百合火漆印的黑色信封' } },
+  { img: '/media/brand-stamp-lift.webp', w: 0.86, rot: 4, y: -14, drift: 18, alt: { ru: 'Печать HOTLAND и её оттиск на льняной ткани', en: 'The HOTLAND stamp and its print on linen', zh: 'HOTLAND印章及其在亚麻布上的印痕' } },
+  { img: '/media/brand-badge-lift.webp', w: 0.92, rot: -3, y: 34, drift: -12, alt: { ru: 'Именной значок HOTLAND', en: 'A HOTLAND staff badge', zh: 'HOTLAND员工名牌' } },
   // (the fourth, by «18+ и дресс-код»: the brandbook's brooch, the club's lily in steel on its red bar; until 2026-12-13 the
   // cloakroom's steel tag No. 105, which the club read as a condom wrapper and took off, notes 1.5, P04)
   // (a fifth smaller and a step left, its lily's tips back over its words: 2026-12-13, Luka, "too big when i compare with
   // others… its too right")
-  { img: '/media/brand-brooch-lift.webp', w: 0.7, s: 0.8, x: -17, rot: -8, y: 4, drift: 30, alt: { ru: 'Стальная брошь HOTLAND в виде лилии на красной планке', en: 'A HOTLAND brooch: the lily in steel on a red bar' } },
+  { img: '/media/brand-brooch-lift.webp', w: 0.7, s: 0.8, x: -17, rot: -8, y: 4, drift: 30, alt: { ru: 'Стальная брошь HOTLAND в виде лилии на красной планке', en: 'A HOTLAND brooch: the lily in steel on a red bar', zh: 'HOTLAND胸针：红色横条上的钢制百合' } },
 ];
 const items = await Promise.all(objects.map(async (o, i) => ({
   ...o,
@@ -44,8 +45,8 @@ const items = await Promise.all(objects.map(async (o, i) => ({
     <div class="bighead bh-line">
       <h2 class="t-l" id="hob-h">{tr(houseRulesTitle, lang)}</h2>
       <div class="bighead-side">
-        <p class="body" set:html={keepShort(`${tr(manifesto.title, lang)}. ${ru ? 'Четыре правила, и каждое бережёт ваш вечер.' : 'Four rules, and each one protects your evening.'}`, lang)} />
-        <a class="lnk" href={`/${lang}/about/#rules`}>{ru ? 'О клубе' : 'About the club'}</a>
+        <p class="body" set:html={keepShort(`${tr(manifesto.title, lang)}${zh ? '。' : '. '}${ru ? 'Четыре правила, и каждое бережёт ваш вечер.' : zh ? '四条规则，每一条都守护着您的夜晚。' : 'Four rules, and each one protects your evening.'}`, lang)} />
+        <a class="lnk" href={`/${lang}/about/#rules`}>{ru ? 'О клубе' : zh ? '关于俱乐部' : 'About the club'}</a>
       </div>
     </div>
     <ul class="hob-row" role="list" data-lenis-prevent-horizontal>

@@ -22,6 +22,7 @@ const lang = Astro.params.lang as Lang;
 const { o } = Astro.props as { o: Occasion };
 const t = ui[lang];
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const title = tr(o.title, lang);
 // the three more pictures: 4:3, 1:1 and 3:4, side by side at one height (global.css, .trio)
 const ratios = ['4/3', '1/1', '3/4'];
@@ -36,9 +37,9 @@ const bookHref = `/${lang}/booking/?type=event${occasion ? `&occasion=${o.slug}`
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const art: Record<Occasion['slug'], LineArtName> = { birthday: 'glass', bachelor: 'cigar', corporate: 'bottle', hire: 'door' };
 const requestSteps = [
-  `${ru ? 'Праздник' : 'A party'}: ${lower(occasion ?? title)}`,
-  ru ? 'Сколько гостей и ваши пожелания' : 'How many guests, and your wishes',
-  ru ? 'Как с вами связаться' : 'How to reach you',
+  `${ru ? 'Праздник' : zh ? '庆典' : 'A party'}: ${lower(occasion ?? title)}`,
+  ru ? 'Сколько гостей и ваши пожелания' : zh ? '宾客人数与您的需求' : 'How many guests, and your wishes',
+  ru ? 'Как с вами связаться' : zh ? '如何联系您' : 'How to reach you',
 ];
 ---
 <Base lang={lang} title={title} description={tr(o.text, lang)} waContext={title} closing={false}>
@@ -61,7 +62,7 @@ const requestSteps = [
     <div class="wrap">
       <div class="g12">
         <div class="occ-words">
-          <h2 class="t-l" id="occ-in-h" set:html={ru ? 'Что входит <em>в&nbsp;праздник</em>' : 'What’s <em>included</em>'} />
+          <h2 class="t-l" id="occ-in-h" set:html={ru ? 'Что входит <em>в&nbsp;праздник</em>' : zh ? '庆典<em>包含</em>' : 'What’s <em>included</em>'} />
           <div class="rows">
             {parties.included.map((x) => <div class="row"><span class="k">{keep(tr(x, lang))}</span><span></span></div>)}
           </div>
@@ -104,7 +105,7 @@ const requestSteps = [
     <div class="wrap">
       <div class="g12">
         <div class="stack rq-words">
-          <h2 class="t-l" id="rq-h" set:html={ru ? 'Заявка <em>на&nbsp;праздник</em>' : 'Request <em>a party</em>'} />
+          <h2 class="t-l" id="rq-h" set:html={ru ? 'Заявка <em>на&nbsp;праздник</em>' : zh ? '庆典<em>预约</em>' : 'Request <em>a party</em>'} />
           <p class="body">{tr(bookingFine, lang)}</p>
           <LineArt name={art[o.slug]} class={`rq-art rq-art-${art[o.slug]}`} />
         </div>

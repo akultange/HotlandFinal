@@ -39,6 +39,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const p = (s: string) => `/${lang}/${s}/`;
 
 type Take = 'v1' | 'v2' | 'v3' | 'v4' | 'v5';
@@ -93,9 +94,9 @@ const glass = [
 ].join(';');
 
 const film = {
-  label: ru ? 'Видео: вечер в HOTLAND, артистка у пилона на круглой сцене, лучи света' : 'Video: an evening at HOTLAND, an artist at the pole on the round stage, beams of light',
-  pause: ru ? 'Пауза' : 'Pause',
-  play: ru ? 'Смотреть' : 'Play',
+  label: ru ? 'Видео: вечер в HOTLAND, артистка у пилона на круглой сцене, лучи света' : zh ? '视频：HOTLAND的夜晚，圆形舞台上钢管旁的艺人，光束交错' : 'Video: an evening at HOTLAND, an artist at the pole on the round stage, beams of light',
+  pause: ru ? 'Пауза' : zh ? '暂停' : 'Pause',
+  play: ru ? 'Смотреть' : zh ? '播放' : 'Play',
 };
 const copy = {
   // (2026-11-20: the club asked for the motto, «Только между нами», to go from the header: the name, one line that
@@ -104,7 +105,7 @@ const copy = {
   // (2026-11-19: the club found the second sentence, «Шоу, ужин и бар каждую ночь с 22:00 до 06:00», one too many: the
   // line under the motto only says what the place is; the hours are in the menu sheet, the footer and «О нас»)
   // (2026-11-22: «премиальный» went: the line says what the place is; the black, the steel and the cuff say the rest)
-  lead: ru ? 'Мужской клуб в Москве' : 'A gentlemen’s club in Moscow',
+  lead: ru ? 'Мужской клуб в Москве' : zh ? '莫斯科绅士俱乐部' : 'A gentlemen’s club in Moscow',
   book: t.bookTable,
 };
 // Before the first paint: which take shows (dev and preview builds only).
@@ -119,7 +120,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
 ---
 {CHOOSING && <script is:inline set:html={chooser} />}
 <section class:list={['hero', { 'hv-test': CHOOSING }]} data-room style={`--wl:${nm.land.width};--ngu:${nm.gap};--nsu:${nm.axis};--wr:${(735 / W).toFixed(5)};--wr-m:${(stackH / land.width).toFixed(5)};--ax:${(stemX * 100).toFixed(2)}%;--ay:${(stemY * 100).toFixed(2)}%;--axn:${stemX.toFixed(4)};--ayn:${stemY.toFixed(4)}`}>
-  <h1 class="sr-only">{ru ? 'HOTLAND, мужской клуб в Москве' : 'HOTLAND, a gentlemen’s club in Moscow'}</h1>
+  <h1 class="sr-only">{ru ? 'HOTLAND, мужской клуб в Москве' : zh ? 'HOTLAND，莫斯科绅士俱乐部' : 'HOTLAND, a gentlemen’s club in Moscow'}</h1>
   {takes.map((take) => (
     <div class:list={['hv', `h${take}`]} data-take={take} style={take === 'v3' ? glass : undefined}>
       <div class:list={['hv-film', `h${take}-film`]}>

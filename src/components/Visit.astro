@@ -24,6 +24,7 @@ interface Props {
 const { lang, id = 'visit', facts: factCount = visit.rows.length, call = true } = Astro.props;
 const t = ui[lang];
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 
 // The address: the street, then the city after its last comma ("ул. Новый Арбат, 21" + "Москва"). The comma between
 // the two is set apart (.vs-sep): on a phone the city stands on its own line, and a line's end needs no comma.
@@ -60,7 +61,7 @@ import '../styles/visit.css';
       <div class="vs-plate ab-plate"><LineArt name="car" class="vs-car" label={tr(lineArt.car.alt, lang)} /></div>
       <figcaption class="vs-cap">{ru
         ? 'Боковой вход: машина встаёт у\u00a0самой двери. Водителю есть где подождать.'
-        : 'The side entrance: the car pulls up at the door. Your driver has a place to wait.'}</figcaption>
+        : zh ? '侧门：车可以直接停到门口，司机也有地方等候。' : 'The side entrance: the car pulls up at the door. Your driver has a place to wait.'}</figcaption>
     </figure>
     <!-- the facts in the order a guest asks: when, the show, what to wear, the door (--n: how many, for the row) -->
     <dl class="vs-facts" style={`--n:${facts.length}`}>
@@ -68,7 +69,7 @@ import '../styles/visit.css';
     </dl>
     <div class="btns vs-btns">
       <a class="btn btn-crimson" href={site.mapUrl} target="_blank" rel="noopener">{t.directions}</a>
-      {call && show('contact', 'luka') && <button class="btn btn-line" data-v="contact:luka" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button>}
+      {call && show('contact', 'luka') && <button class="btn btn-line" data-v="contact:luka" type="button" data-contact="callback">{ru ? 'Заказать звонок' : zh ? '预约回电' : 'Request a call'}</button>}
       {call && show('contact', 'gio') && <a class="btn btn-line" data-v="contact:gio" href={site.phoneHref}>{site.phone}</a>}
     </div>
   </div>

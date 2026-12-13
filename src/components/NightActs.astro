@@ -22,6 +22,7 @@ import '../styles/rail.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 // a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1‑');
 const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-width: 899px) 100vw, 58vw')));
@@ -48,7 +49,7 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
         <i class="nta-dark" aria-hidden="true"></i>
       </figure>
       {/* (a phone's row of cards: the same four acts, each with its scene and its words; hidden on a computer) */}
-      <div class="rail nta-rail" data-rail role="list" aria-label={ru ? 'Акты ночи' : 'The acts of the night'}>
+      <div class="rail nta-rail" data-rail role="list" aria-label={ru ? 'Акты ночи' : zh ? '夜晚的四幕' : 'The acts of the night'}>
         {night.acts.map((a, i) => (
           <article class="rail-card nta-card" data-rail-card role="listitem" aria-labelledby={`nta-c${i}`}>
             <div class="rail-pic nta-card-pic">
@@ -62,8 +63,8 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
           </article>
         ))}
       </div>
-      <div class="rail-dots nta-dots" data-rail-dots role="group" aria-label={ru ? 'Акты ночи' : 'The acts of the night'}></div>
-      <ol class="nta-acts" aria-label={ru ? 'Акты ночи' : 'The acts of the night'}>
+      <div class="rail-dots nta-dots" data-rail-dots role="group" aria-label={ru ? 'Акты ночи' : zh ? '夜晚的四幕' : 'The acts of the night'}></div>
+      <ol class="nta-acts" aria-label={ru ? 'Акты ночи' : zh ? '夜晚的四幕' : 'The acts of the night'}>
         {night.acts.map((a, i) => (
           <li class:list={['nta-act', { on: i === 0 }]} data-nta-act>
             <button class="nta-tab" type="button" id={`nta-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`nta-${i}-words`} data-nta-tab>

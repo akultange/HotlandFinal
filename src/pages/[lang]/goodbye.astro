@@ -14,15 +14,16 @@ import { keepShort } from '../../data/format';
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 ---
-<Base lang={lang} title={ru ? 'Доступ ограничен' : 'Access restricted'} bare noindex>
+<Base lang={lang} title={ru ? 'Доступ ограничен' : zh ? '访问受限' : 'Access restricted'} bare noindex>
   <section class="bye">
     <div class="bye-in">
       <Logo label sign="tight" class="bye-name" />
       <figure class="bye-door ab-plate"><LineArt name="door" /></figure>
-      <h1 class="bye-h">{ru ? 'Только 18+' : '18+ only'}</h1>
+      <h1 class="bye-h">{ru ? 'Только 18+' : zh ? '仅限18岁以上' : '18+ only'}</h1>
       <p class="bye-line" set:html={keepShort(ui[lang].gate.bye, lang)} />
-      <a class="bye-back" href={`/${lang}/`}><span>{ru ? 'Вернуться' : 'Back'}</span></a>
+      <a class="bye-back" href={`/${lang}/`}><span>{ru ? 'Вернуться' : zh ? '返回' : 'Back'}</span></a>
     </div>
   </section>
 </Base>

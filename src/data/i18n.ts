@@ -1,13 +1,21 @@
-export const langs = ['ru', 'en'] as const;
+// The site's languages: Russian (the main one), English, and Simplified Chinese (2026-12-13, Luka: "yes translate";
+// the club should have a native speaker read it before launch).
+export const langs = ['ru', 'en', 'zh'] as const;
 export type Lang = (typeof langs)[number];
-export type L = { ru: string; en: string };
+export type L = { ru: string; en: string; zh: string };
 
-export const tr = (l: L, lang: Lang) => l[lang];
+/** A string in the page's language (a pair without its Chinese, if one ever comes in, says it in English). */
+export const tr = (l: L | { ru: string; en: string; zh?: string }, lang: Lang) => (l as Record<string, string | undefined>)[lang] ?? l.en;
+/** One of three words by the page's language: say(lang, 'Русский', 'English', '中文'). */
+export const say = <T,>(lang: Lang, ru: T, en: T, zh: T): T => (lang === 'ru' ? ru : lang === 'zh' ? zh : en);
 export const langPaths = () => langs.map((lang) => ({ params: { lang } }));
+/** The language as the page's <html lang>, hreflang and Intl know it */
+export const langTag = (lang: Lang) => (lang === 'zh' ? 'zh-Hans' : lang);
+export const intlLocale = (lang: Lang) => (lang === 'ru' ? 'ru-RU' : lang === 'zh' ? 'zh-CN' : 'en-GB');
 
 /** Same page in another language. */
 export function altPath(path: string, lang: Lang) {
-  return /^\/(ru|en)(\/|$)/.test(path) ? path.replace(/^\/(ru|en)/, `/${lang}`) : `/${lang}/`;
+  return /^\/(ru|en|zh)(\/|$)/.test(path) ? path.replace(/^\/(ru|en|zh)/, `/${lang}`) : `/${lang}/`;
 }
 
 export const ui = {
@@ -126,5 +134,61 @@ export const ui = {
       retry: 'Send again',
     },
     waHello: 'Hello, I’d like to book at HOTLAND',
+  },
+  zh: {
+    nav: { about: '关于我们', program: '活动', artists: '演出', vip: '会员', menu: '菜单', gallery: '影像' },
+    book: '预订',
+    bookTable: '预订桌位',
+    menuOpen: '菜单',
+    menuClose: '关闭',
+    whatsapp: 'WhatsApp',
+    telegram: 'Telegram',
+    call: '致电',
+    directions: '路线',
+    more: '了解更多',
+    entry: '入场',
+    priceOnRequest: '价格面议',
+    gate: {
+      title: '您已年满18岁吗？',
+      text: '门后是一家绅士俱乐部',
+      yes: '我已年满18岁',
+      no: '否',
+      bye: '本俱乐部及网站仅限成年人。',
+    },
+    door: {
+      hours: '每晚{open}–{close}',
+      closed: '现已打烊。',
+      opens: '{when}{at}开门。',
+      today: '今晚',
+      tomorrow: '明天',
+      days: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+      book: '预订今晚',
+    },
+    footer: {
+      club: '俱乐部', visit: '到访', contact: '联系', other: '更多',
+      careers: '招聘', terms: '用户协议', privacy: '隐私政策', cookies: 'Cookie', cookieSettings: 'Cookie设置',
+      rules: '场内规则', map: '地图', parties: '庆典',
+      adults: '仅限成年人。',
+    },
+    form: {
+      type: '预订类型',
+      guests: '人数', occasion: '缘由', wishes: '特别需求',
+      name: '姓名', phone: '电话', messenger: '联系方式',
+      consent: '我同意处理我的个人数据',
+      submit: '提交',
+      faster: '通过即时通讯更快',
+      termsTitle: '简要条款',
+      terms: ['押金和最低消费将由经理在确认预订时告知。', '手机在入口处封入密封袋，保存至当晚结束。', '场内禁止拍照和录像，没有例外。', '仅限18岁以上，凭护照入场。着装要求：优雅得体，谢绝运动装。阿迪达斯除外。'],
+      allTerms: '全部条款',
+      occasions: { none: '无特别缘由', birthday: '生日', bachelor: '单身派对', corporate: '公司聚会', hire: '包场', other: '其他' },
+      call: '电话',
+      sending: '正在发送…',
+      failTitle: '申请未能发送',
+      failText: '您填写的内容都还在。请再次发送，或通过WhatsApp联系：申请内容已写在消息中。',
+      failAgain: '您填写的内容都还在。请再次发送。',
+      sendWa: '通过WhatsApp发送',
+      retry: '再次发送',
+    },
+    waHello: '您好，我想在HOTLAND预订',
   },
 } as const;

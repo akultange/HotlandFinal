@@ -22,6 +22,7 @@ import '../styles/casting.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без|что)\s/gi, '$1\u00a0') : s);
 // The mirror's bulbs in casting-room.webp (2048 × 1152): where each one is, as a share of the picture (x, y),
 // and how big (a share of its width), in the order they come on: up the left side, along the top, down the right.
@@ -45,7 +46,7 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
     <div class="cc-txt">
       <h2 class={headClass(tr(careers.title, lang))} id="cc-h" set:html={tr(careers.title, lang)} />
       <p class="body">{keep(tr(careers.lead, lang))}</p>
-      <p class="t-label cc-label" id="cc-who">{ru ? 'Кого мы ищем' : 'Who we’re looking for'}</p>
+      <p class="t-label cc-label" id="cc-who">{ru ? 'Кого мы ищем' : zh ? '我们在找谁' : 'Who we’re looking for'}</p>
       <ul class="cc-roles" role="list" aria-labelledby="cc-who">
         {careers.roles.map((r, i) => (
           <li>
@@ -56,8 +57,8 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
         ))}
       </ul>
       <div class="btns">
-        <a class="btn btn-crimson" href={`/${lang}/careers/`}>{ru ? 'Подробнее' : 'Learn more'}</a>
-        <a class="btn btn-line" href={`/${lang}/careers/#apply`} data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
+        <a class="btn btn-crimson" href={`/${lang}/careers/`}>{ru ? 'Подробнее' : zh ? '了解更多' : 'Learn more'}</a>
+        <a class="btn btn-line" href={`/${lang}/careers/#apply`} data-apply>{ru ? 'Заполнить анкету' : zh ? '填写申请表' : 'Apply'}</a>
       </div>
     </div>
   </div>

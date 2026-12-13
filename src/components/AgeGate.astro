@@ -98,6 +98,7 @@ const shape = (h: { paths: string[]; width: number }) =>
   <div class="gate-foot">
     <a href={altPath(path, 'ru')} hreflang="ru" lang="ru" aria-current={lang === 'ru' ? 'true' : undefined}>Рус</a>
     <a href={altPath(path, 'en')} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>Eng</a>
+    <a href={altPath(path, 'zh')} hreflang="zh-Hans" lang="zh-Hans" aria-current={lang === 'zh' ? 'true' : undefined}>中文</a>
     <a href={`/${lang}/privacy/`}>{t.footer.privacy}</a>
   </div>
   {/* The question and its answers, in the scene's own frame (gate.css, The door as a place), as the page arrives.

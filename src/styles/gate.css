@@ -217,7 +217,7 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 }
 .gate-foot a:hover, .gate-foot a:active, .gate-foot a[aria-current] { color: var(--fg); }
 /* a short rule between the two languages and the privacy page */
-.gate-foot a:nth-child(3) { margin-left: 12px; padding-left: 26px; background: linear-gradient(var(--rule-2), var(--rule-2)) 0 50% / 1px 12px no-repeat; }
+.gate-foot a:last-child { margin-left: 12px; padding-left: 26px; background: linear-gradient(var(--rule-2), var(--rule-2)) 0 50% / 1px 12px no-repeat; }
 /* (the door's second button is the black concrete block like every other: global.css, Buttons; until 2026-11-23 it
    was a translucent frame over the door's concrete) */
 
@@ -230,7 +230,7 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 @media (max-width: 389px) {
   .gate-foot { gap: 2px; }
   .gate-foot a { padding: 0 8px; font-size: 11px; }
-  .gate-foot a:nth-child(3) { margin-left: 6px; padding-left: 16px; }
+  .gate-foot a:last-child { margin-left: 6px; padding-left: 16px; }
 }
 /* an upright phone: the line is as tall as the header's gap */
 @media (max-width: 899px) and (orientation: portrait) {

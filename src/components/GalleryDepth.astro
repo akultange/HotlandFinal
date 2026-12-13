@@ -17,6 +17,7 @@ import '../styles/gallery.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const n = galleryPhotos.length;
 // How much scroll the walk takes while the stage stays on screen, in steps (the script uses the same rule):
 // one step per picture, more around the big moments, and a pause on the last one. The way up to the first
@@ -61,7 +62,7 @@ const sizesOf = (p: GalleryPhoto) =>
       <div class="gxd-labs" aria-hidden="true"></div>
       <div class="gxd-meter">
         <!-- the ticks are a control too: tap one, or press and slide along them, to walk to that picture -->
-        <span class="gxd-ticks" role="slider" tabindex="0" aria-label={ru ? 'Фотографии' : 'Photographs'} aria-valuemin="1" aria-valuemax={n} aria-valuenow="1" aria-valuetext={ru ? `1 из ${n}` : `1 of ${n}`}>{galleryPhotos.map(() => <i />)}</span>
+        <span class="gxd-ticks" role="slider" tabindex="0" aria-label={ru ? 'Фотографии' : zh ? '照片' : 'Photographs'} aria-valuemin="1" aria-valuemax={n} aria-valuenow="1" aria-valuetext={ru ? `1 из ${n}` : zh ? `1 / ${n}` : `1 of ${n}`}>{galleryPhotos.map(() => <i />)}</span>
       </div>
     </div>
   </div>
@@ -356,7 +357,7 @@ const sizesOf = (p: GalleryPhoto) =>
       ticks[a]?.classList.add('now');
       if (bar) {
         bar.setAttribute('aria-valuenow', String(a + 1));
-        bar.setAttribute('aria-valuetext', `${a + 1} ${root.lang === 'ru' ? 'из' : 'of'} ${N}`);
+        bar.setAttribute('aria-valuetext', root.lang.startsWith('zh') ? `${a + 1} / ${N}` : `${a + 1} ${root.lang === 'ru' ? 'из' : 'of'} ${N}`);
       }
       active = a;
       // only the pictures around this one are drawn (and only they load)

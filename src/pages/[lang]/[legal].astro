@@ -14,6 +14,7 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const doc = legalDoc(Astro.params.legal as LegalKey, lang);
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 // [words](href) in the text becomes a link; the rest is plain text, escaped. A link out of the site opens in a new
 // tab; «настройки cookie» (#cookie-settings) brings the cookie card back where the reader is (scripts/consent.ts).
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -28,8 +29,8 @@ const md = (s: string) =>
   <PageTitle
     crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: doc.title }]}
     title={doc.title}
-    label={ru ? 'Документ' : 'Document'}
-    lead={`${ru ? 'Редакция от' : 'Version of'} ${site.legal.edition[lang]}`}
+    label={ru ? 'Документ' : zh ? '文件' : 'Document'}
+    lead={`${ru ? 'Редакция от' : zh ? '版本日期' : 'Version of'} ${site.legal.edition[lang]}`}
   />
   <section class="sec-t legal">
     <div class="wrap">

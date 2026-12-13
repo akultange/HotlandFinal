@@ -157,7 +157,8 @@ export type Face = keyof typeof FACES;
  *  sign counts as a wide capital. */
 export const faceWidth = (face: string, s: string, track = 0, caps = true): number => {
   const t = FACES[face];
-  return [...(caps ? s.toUpperCase() : s)].reduce((w, c) => w + (t[c] ?? 0.85) + track, 0);
+  // (a Chinese sign is a square of the reader's own font, one em across: the Chinese pages, 2026-12-13)
+  return [...(caps ? s.toUpperCase() : s)].reduce((w, c) => w + (t[c] ?? (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 1 : 0.85)) + track, 0);
 };
 
 /** How each version on trial sets the names that are sized to fit (styles/type.css sets them the same way): the face

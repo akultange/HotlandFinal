@@ -31,6 +31,7 @@ interface Props { e: Omit<Event, 'loop'> & { loop?: string }; lang: Lang; here?:
 const { e, lang, here = false, past = false } = Astro.props;
 const t = ui[lang];
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const title = tr(e.title, lang);
 const [y, m, d] = e.date.split('-').map(Number);
 const date = new Date(y, m - 1, d);
@@ -63,7 +64,7 @@ const loop = !past && e.loop ? media(e.loop) : undefined;
 const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
 ---
 <article class:list={['poster', { 'is-here': here, 'is-past': past }]} data-event-date={past ? undefined : e.date}>
-  <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/?type=ticket&date=${e.date}`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : 'Photos of the night'}: ${title}, ${fullDate(e.date, lang)}` : `${ru ? 'Забронировать вечер' : 'Book the night'}: ${title}, ${fullDate(e.date, lang)}, ${doors}. ${t.entry} ${entry}`}>
+  <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/?type=ticket&date=${e.date}`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : zh ? '当晚照片' : 'Photos of the night'}: ${title}, ${fullDate(e.date, lang)}` : `${ru ? 'Забронировать вечер' : zh ? '预订这一夜' : 'Book the night'}: ${title}, ${fullDate(e.date, lang)}, ${doors}. ${t.entry} ${entry}`}>
     <span class:list={['poster-frame', { 'is-cut': cutImg }]} style={`--len:${len}${lens}`}>
       <span class:list={['poster-shot', { 'is-cut': cutImg }]} data-loop={loop} data-loop-cut={loopCut} style={shotStyle}><img src={src} {...shot} alt={tr(e.alt, lang)} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
       <span class="poster-top" aria-hidden="true"><span class="poster-name">{title}</span></span>
@@ -82,7 +83,7 @@ const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
     const disc = document.createElement('div');
     disc.className = 'poster-cursor';
     disc.setAttribute('aria-hidden', 'true');
-    disc.innerHTML = `<span>${document.documentElement.lang === 'ru' ? 'Бронь' : 'Book'}</span>`;
+    disc.innerHTML = `<span>${document.documentElement.lang === 'ru' ? 'Бронь' : document.documentElement.lang.startsWith('zh') ? '预订' : 'Book'}</span>`;
     document.body.append(disc);
     const xTo = gsap.quickTo(disc, 'x', { duration: still ? 0 : 0.42, ease: 'power3' });
     const yTo = gsap.quickTo(disc, 'y', { duration: still ? 0 : 0.42, ease: 'power3' });

@@ -24,6 +24,7 @@ import '../styles/rail.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 // a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
 /** Where each number's girl has her face in her photo and film, as a share of its height from the top (the burlesque
@@ -47,13 +48,13 @@ const [first, second] = site.showTimes;
 <section class="sec shw" id="show" aria-labelledby="shw-title" data-shw data-room>
   <div class="wrap">
     <div class="bighead bh-line">
-      <h2 class="t-l" id="shw-title">{ru ? 'Шоу-программа' : 'The show'}</h2>
+      <h2 class="t-l" id="shw-title">{ru ? 'Шоу-программа' : zh ? '演出节目' : 'The show'}</h2>
       <div class="bighead-side">
         <p class="body" set:html={keepShort(nb(tr(cast.lead, lang)), lang)} />
       </div>
     </div>
     <div class="shw-body">
-      <div class="shw-list" role="tablist" aria-label={ru ? 'Номера шоу' : 'The numbers'}>
+      <div class="shw-list" role="tablist" aria-label={ru ? 'Номера шоу' : zh ? '节目' : 'The numbers'}>
         {acts.map((a, i) => (
           <button type="button" role="tab" class="shw-tab" id={`shw-t${i}`} aria-controls={`shw-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
             <span class="shw-name" set:html={nb(tr(a.title, lang))} />
@@ -79,7 +80,7 @@ const [first, second] = site.showTimes;
         </div>
       </div>
       {/* (a phone's row of cards: the same six, each with its picture and its words; hidden on a computer) */}
-      <div class="rail shw-rail" data-rail role="list" aria-label={ru ? 'Номера шоу' : 'The numbers'}>
+      <div class="rail shw-rail" data-rail role="list" aria-label={ru ? 'Номера шоу' : zh ? '节目' : 'The numbers'}>
         {acts.map((a, i) => (
           <article class="rail-card shw-card" data-rail-card role="listitem" aria-labelledby={`shw-c${i}`} style={focusOf(a.img)}>
             <div class="rail-pic shw-card-pic">
@@ -93,12 +94,12 @@ const [first, second] = site.showTimes;
           </article>
         ))}
       </div>
-      <div class="rail-dots shw-dots" data-rail-dots role="group" aria-label={ru ? 'Номера шоу' : 'The numbers'}></div>
+      <div class="rail-dots shw-dots" data-rail-dots role="group" aria-label={ru ? 'Номера шоу' : zh ? '节目' : 'The numbers'}></div>
       <p class="shw-times">
-        <span class="shw-every">{ru ? 'Шоу каждую ночь' : 'The show, every night'}</span>
+        <span class="shw-every">{ru ? 'Шоу каждую ночь' : zh ? '每晚演出' : 'The show, every night'}</span>
         <span class="shw-hours">
           <time class="shw-hour">{first}</time>
-          <span class="sr-only">{ru ? ' и ' : ' and '}</span>
+          <span class="sr-only">{ru ? ' и ' : zh ? '和' : ' and '}</span>
           <time class="shw-hour">{second}</time>
         </span>
       </p>

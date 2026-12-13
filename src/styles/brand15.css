@@ -141,3 +141,18 @@ html.house-on :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage {
 :root .mco-stage::before { content: none; }
 /* the phone bar's «Забронировать», built letter by letter: its letters at the face's own spacing too */
 :root .mbar-word { gap: 0; }
+
+/* ---------- Chinese (the third language, 2026-12-13) ----------
+   Neither Cormorant nor Manrope draws Chinese, so the page's own signs come from the reader's system: a Song (Ming)
+   serif under the headings, as Cormorant is a serif, and a Hei sans under the words, as Manrope is a sans; the Latin
+   and the figures stay in the site's faces. Capitals mean nothing to Chinese, and .3em between square signs falls
+   apart: the headings are spaced half as wide. */
+html[lang="zh-Hans"][data-v-font="duo"] {
+  --f-text: 'Manrope', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+  --f-flex: var(--f-text); --f-label: var(--f-text); --sans: var(--f-text); --display: var(--f-text); --title: var(--f-text);
+  --f-serif: 'Cormorant Garamond', 'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
+  --track-h: .16em;
+}
+@media (max-width: 599px) { html[lang="zh-Hans"][data-v-font="duo"] { --track-h: .1em; } }
+/* (Chinese reads best a touch taller between its lines) */
+html[lang="zh-Hans"] :is(.lead, .body, .t-s, .bs-x) { line-height: 1.8; }

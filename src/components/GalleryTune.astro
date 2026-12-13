@@ -13,11 +13,12 @@ import { galleryPhotos, galleryFilms } from '../data/gallery';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const p = galleryPhotos.length;
 const f = galleryFilms.length;
 const filmsRu = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'фильм' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'фильма' : 'фильмов');
 // (non-breaking spaces at both ends: SVG would drop ordinary ones, and the last star would touch the first word)
-const ring = (ru ? `Смотреть галерею ✦ ${p} фото ✦ ${f} ${filmsRu(f)} ✦` : `See the gallery ✦ ${p} photos ✦ ${f} films ✦`).replace(/^|$/g, '\u00a0\u00a0');
+const ring = (ru ? `Смотреть галерею ✦ ${p} фото ✦ ${f} ${filmsRu(f)} ✦` : zh ? `浏览影像 ✦ ${p}张照片 ✦ ${f}部影片 ✦` : `See the gallery ✦ ${p} photos ✦ ${f} films ✦`).replace(/^|$/g, '\u00a0\u00a0');
 // the pictures that pass through the lens: six from across the gallery
 const pass = ['gal-02-duet-red-blue', 'gal-07-red-stripes', 'gal-04-blue-velvet-chair', 'gal-10-red-light', 'gal-01-pole-red-smoke', 'gal-14-armchair-duet']
   .map((name) => galleryPhotos.find((s) => s.src.includes(name)))

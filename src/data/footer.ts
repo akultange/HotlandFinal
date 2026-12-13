@@ -21,12 +21,12 @@ export function footerLinks(lang: Lang) {
     // notes 1.5, N01: Афиша, Караоке, Меню, Медиа, then Работа, Членство, Интерьер, О нас)
     pages: [
       { label: t.nav.program, href: p('program') },
-      { label: lang === 'ru' ? 'Караоке' : 'Karaoke', href: p('karaoke') },
+      { label: lang === 'ru' ? 'Караоке' : lang === 'zh' ? '卡拉OK' : 'Karaoke', href: p('karaoke') },
       { label: t.nav.menu, href: p('menu') },
       { label: t.nav.gallery, href: p('gallery') },
       { label: f.careers, href: p('careers') },
       { label: t.nav.vip, href: p('membership') },
-      { label: lang === 'ru' ? 'Интерьер' : 'Interior', href: p('interior') },
+      { label: lang === 'ru' ? 'Интерьер' : lang === 'zh' ? '空间' : 'Interior', href: p('interior') },
       { label: t.nav.about, href: p('about') },
     ] as FLink[],
     more: [

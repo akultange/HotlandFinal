@@ -31,6 +31,7 @@ import stillDesk from '../assets/rooms/artists-desk.webp?url';
 interface Props { lang: Lang; id?: string }
 const { lang, id = 'models' } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 /** What the script and the scene need, in the page's language. */
 const data = artists.map((a) => ({ name: a.name[lang], role: a.role, src: `/media/${a.photo}.webp` }));
 const first = data[0];
@@ -38,9 +39,9 @@ const first = data[0];
 const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2);
 // (and in each face on trial: data/faces.ts, styles/type.css)
 const nameLens = TRIALS.map((v) => `;--name-len-${v}:${Math.max(...data.map((a) => trialWidth(v, 'name', a.name))).toFixed(2)}`).join('');
-const meet = ru ? 'Познакомиться' : 'Meet her';
+const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
 ---
-<section class="sec mco mco-slider" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}${nameLens}`}>
+<section class="sec mco mco-slider" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : zh ? '轮播' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}${nameLens}`}>
   <div class="mco-track" data-track>
     <div class="mco-stage" data-stage data-lenis-prevent-horizontal>
       <img class="mco-still" alt="" aria-hidden="true" decoding="async" data-phone={stillPhone} data-laptop={stillLaptop} data-desk={stillDesk} />
@@ -58,8 +59,8 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
 
       <div class="mco-ui">
         <div class="wrap mco-top">
-          <h2 class="t-l" id={`${id}-title`}>{ru ? 'Резиденты' : 'Residents'}</h2>
-          <p class="body" set:html={keepShort(ru ? 'Лица HOTLAND. Здесь знакомство, остальное на сцене.' : 'The faces of HOTLAND. You meet them here; the rest is on stage.', lang)} />
+          <h2 class="t-l" id={`${id}-title`}>{ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents'}</h2>
+          <p class="body" set:html={keepShort(ru ? 'Лица HOTLAND. Здесь знакомство, остальное на сцене.' : zh ? 'HOTLAND的面孔。在这里相识，其余在舞台上。' : 'The faces of HOTLAND. You meet them here; the rest is on stage.', lang)} />
         </div>
         <div class="wrap mco-foot">
           <div class="mco-her" data-her aria-live="polite">
@@ -67,7 +68,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
             <p class="mco-role" data-role>{first.role}</p>
             <button type="button" class="lnk mco-meet" data-meet>{meet}</button>
           </div>
-          <p class="mco-cast" data-cast role="group" aria-label={ru ? 'Труппа' : 'The troupe'}>
+          <p class="mco-cast" data-cast role="group" aria-label={ru ? 'Труппа' : zh ? '艺人阵容' : 'The troupe'}>
             {data.map((a, i) => (
               <span class="mco-ci"><button type="button" class:list={['mco-c', { on: i === 0 }]} data-go={i} aria-current={i === 0 ? 'true' : undefined}>{a.name}</button>{i < data.length - 1 && <span class="mco-dot" aria-hidden="true">·</span>}</span>
             ))}
@@ -76,12 +77,12 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
         <!-- the switcher: the arrow before and the arrow after (round the troupe: after the last, the first), cut in
              the logo's steel, and between them the club's lily (the club's notes 1.5, 2026-12-13, R03 and R04: no
              more steel squares under the arrows; until then, between them, which of the troupe she was) -->
-        <div class="mco-arrows" role="group" aria-label={ru ? 'Резиденты' : 'Residents'}>
-          <button type="button" class="mco-key mco-key-prev" data-prev aria-label={ru ? 'Предыдущий резидент' : 'Previous resident'}>
+        <div class="mco-arrows" role="group" aria-label={ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents'}>
+          <button type="button" class="mco-key mco-key-prev" data-prev aria-label={ru ? 'Предыдущий резидент' : zh ? '上一位艺人' : 'Previous resident'}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6" stroke="url(#g-steel)" /></svg>
           </button>
           <Flower class="mco-lily" />
-          <button type="button" class="mco-key mco-key-next" data-next aria-label={ru ? 'Следующий резидент' : 'Next resident'}>
+          <button type="button" class="mco-key mco-key-next" data-next aria-label={ru ? 'Следующий резидент' : zh ? '下一位艺人' : 'Next resident'}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" stroke="url(#g-steel)" /></svg>
           </button>
         </div>

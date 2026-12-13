@@ -43,6 +43,7 @@ interface Props {
 }
 const { lang, id = 'events' } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const p = (s: string) => `/${lang}/${s}/`;
 // Russian typesetting: a short word stays on the line of the word after it ("на сцену", "и своя"), and a hyphenated
 // word never breaks at its hyphen ("шоу-программа").
@@ -65,7 +66,7 @@ const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|п
         <i class="pty-dark" aria-hidden="true"></i>
       </figure>
       {/* (a phone's row of cards: the same four scenes, each with its table and its words; hidden on a computer) */}
-      <div class="rail pty-rail" data-rail role="list" aria-label={ru ? 'Сценарии' : 'The scripts'}>
+      <div class="rail pty-rail" data-rail role="list" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}>
         {occasions.map((o, i) => (
           <article class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
             <div class="rail-pic pty-card-pic" role="img" aria-label={tr(o.artAlt, lang)} data-art={media(o.art)}><noscript><img src={media(o.art)} width="960" height="540" alt={tr(o.artAlt, lang)} loading="lazy" decoding="async" /></noscript></div>
@@ -77,9 +78,9 @@ const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|п
           </article>
         ))}
       </div>
-      <div class="rail-dots pty-dots" data-rail-dots role="group" aria-label={ru ? 'Сценарии' : 'The scripts'}></div>
+      <div class="rail-dots pty-dots" data-rail-dots role="group" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}></div>
       <div class="pty-script">
-        <ol class="pty-scenes" aria-label={ru ? 'Сценарии' : 'The scripts'}>
+        <ol class="pty-scenes" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}>
           {occasions.map((o, i) => (
             <li class:list={['pty-scene', { on: i === 0 }]} data-pty-scene>
               <button class="pty-tab" type="button" id={`pty-${id}-${o.slug}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`pty-${id}-${o.slug}-words`} data-pty-tab>

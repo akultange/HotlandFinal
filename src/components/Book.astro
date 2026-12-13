@@ -22,6 +22,7 @@ import { keepShort } from '../data/format';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const t = ui[lang];
 const f = t.form;
 // the nights a poster can book (date → name), the kinds (id → name) and the occasions (key → name), for the line
@@ -29,10 +30,16 @@ const f = t.form;
 const nights = Object.fromEntries(events.map((e) => [e.date, tr(e.title, lang)]));
 const kinds = Object.fromEntries(bookingTypes.map((b) => [b.id, tr(b.label, lang)]));
 const occasions = f.occasions as Record<string, string>;
+// (the same three in Russian, for the request itself: the managers read Russian whatever the guest's language)
+const forManagers = {
+  nights: Object.fromEntries(events.map((e) => [e.date, e.title.ru])),
+  kinds: Object.fromEntries(bookingTypes.map((b) => [b.id, b.label.ru])),
+  occasions: ui.ru.form.occasions as Record<string, string>,
+};
 // The consent's sentence is i18n's; only the policy's own name in it is the link, so a tap on the rest ticks the box
 // (were the sentence ever reworded without that name, its last two words would be the link). «18 лет» stays together.
 const [, consentA, consentLink, consentB] =
-  f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
+  f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data|处理我的个人数据)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
 const unit = (s: string) => s.replace(/(\d) (?=\p{L})/gu, '$1 ');
 const L = ru
   ? {
@@ -40,6 +47,13 @@ const L = ru
       doneH: 'Заявка принята', doneText: 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.', doneWa: ' Если вопрос срочный, напишите в WhatsApp.', ok: 'Закрыть',
       needContact: 'Укажите имя и телефон.', needConsent: 'Отметьте согласие на обработку данных.',
       hello: 'Здравствуйте. Хочу забронировать в HOTLAND.',
+    }
+  : zh
+  ? {
+      close: '关闭',
+      doneH: '申请已收到', doneText: '经理会给您回电（通常在15分钟内）并确认预订。', doneWa: '如有急事，请通过WhatsApp联系我们。', ok: '关闭',
+      needContact: '请填写姓名和电话。', needConsent: '请勾选同意处理个人数据。',
+      hello: '您好，我想在HOTLAND预订。',
     }
   : {
       close: 'Close',
@@ -49,10 +63,10 @@ const L = ru
     };
 const script = {
   needContact: L.needContact, needConsent: L.needConsent, hello: L.hello, sending: f.sending,
-  locale: ru ? 'ru-RU' : 'en-GB', path: `/${lang}/booking/`,
+  locale: ru ? 'ru-RU' : zh ? 'zh-CN' : 'en-GB', path: `/${lang}/booking/`,
 };
 ---
-<dialog class="ask bk" id="book-dlg" aria-labelledby="bk-h" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)} data-nights={JSON.stringify(nights)} data-kinds={JSON.stringify(kinds)} data-occasions={JSON.stringify(occasions)}>
+<dialog class="ask bk" id="book-dlg" aria-labelledby="bk-h" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)} data-nights={JSON.stringify(nights)} data-kinds={JSON.stringify(kinds)} data-occasions={JSON.stringify(occasions)} data-ru={JSON.stringify(forManagers)}>
   <form class="ask-box" method="dialog" novalidate data-state="form">
     <header class="ask-top">
       <button class="ask-x" type="button" data-bk-close aria-label={L.close}>
@@ -119,6 +133,7 @@ const script = {
     const nights: Record<string, string> = JSON.parse(dlg.dataset.nights || '{}');
     const kinds: Record<string, string> = JSON.parse(dlg.dataset.kinds || '{}');
     const occasions: Record<string, string> = JSON.parse(dlg.dataset.occasions || '{}');
+    const inRu: { nights: Record<string, string>; kinds: Record<string, string>; occasions: Record<string, string> } = JSON.parse(dlg.dataset.ru || '{"nights":{},"kinds":{},"occasions":{}}');
     const err = form.querySelector<HTMLElement>('.apl-err')!;
     const top = form.querySelector<HTMLElement>('.ask-top')!;
     const body = form.querySelector<HTMLElement>('.ask-form')!;
@@ -303,6 +318,16 @@ const script = {
         name: v('name'), phone: v('phone'), website: v('website'),
       };
     }
+    /** The kind, the night and the occasion as the managers read them, in Russian (the guest saw them in their own language). */
+    function forTheClub() {
+      const day = preset.day;
+      const when = day ? new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)))) : '';
+      return {
+        typeLabel: preset.type ? inRu.kinds[preset.type] || kinds[preset.type] : '',
+        night: day ? [inRu.nights[day], when].filter(Boolean).join(', ') : '',
+        occasionLabel: preset.occasion ? inRu.occasions[preset.occasion] || occasions[preset.occasion] : '',
+      };
+    }
     const asMessage = (d: ReturnType<typeof collect>) => [L.hello, forLine.hidden ? '' : forLine.textContent, `${d.name}, ${d.phone}`].filter(Boolean).join('\n');
 
     form.addEventListener('submit', async (e) => {
@@ -323,7 +348,7 @@ const script = {
         const r = await fetch('/api/booking', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...data, elapsed: Date.now() - started, lang: root.lang, page: location.pathname }),
+          body: JSON.stringify({ ...data, ...forTheClub(), elapsed: Date.now() - started, lang: root.lang.slice(0, 2), page: location.pathname }),
           signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined,
         });
         const res = await r.json().catch(() => ({}));

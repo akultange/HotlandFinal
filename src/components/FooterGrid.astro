@@ -24,6 +24,7 @@ import BrandIcon from './BrandIcon.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const t = ui[lang];
 const L = footerLinks(lang);
 const p = (s: string) => `/${lang}/${s}/`;
@@ -34,15 +35,15 @@ const also = hoursOther(lang);
 ---
 <div class="ftg" data-ftg>
   <div class="ftg-bill">
-    <nav class="ftg-col ftg-nav" aria-label={ru ? 'Разделы' : 'Sections'}>
-      <p class="ftg-k">{ru ? 'Разделы' : 'Sections'}</p>
+    <nav class="ftg-col ftg-nav" aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
+      <p class="ftg-k">{ru ? 'Разделы' : zh ? '栏目' : 'Sections'}</p>
       <ul class="ftg-list" role="list">
         {L.pages.map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
       </ul>
     </nav>
     <div class="ftg-col ftg-night">
-      <p class="ftg-k">{ru ? 'Время работы' : 'Opening hours'}</p>
-      <p class="ftg-hours"><time>{usualNight.open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{ru ? ' до ' : ' to '}</span><time>{usualNight.close}</time></p>
+      <p class="ftg-k">{ru ? 'Время работы' : zh ? '营业时间' : 'Opening hours'}</p>
+      <p class="ftg-hours"><time>{usualNight.open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{ru ? ' до ' : zh ? '至' : ' to '}</span><time>{usualNight.close}</time></p>
       {also && <p class="ftg-also">{also}</p>}
       <a class="btn btn-crimson ftg-book" href={p('booking')}>{t.bookTable}</a>
     </div>
@@ -51,18 +52,18 @@ const also = hoursOther(lang);
          Luka: the contacts under the address, "ui ux wise it will be cleaner") */}
     <div class="ftg-side">
     <div class="ftg-col ftg-where">
-      <p class="ftg-k">{ru ? 'Адрес' : 'Address'}</p>
+      <p class="ftg-k">{ru ? 'Адрес' : zh ? '地址' : 'Address'}</p>
       <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">{site.address[lang]}</a>
     </div>
     <div class="ftg-col ftg-reach">
-      <p class="ftg-k">{ru ? 'Связаться' : 'Reach us'}</p>
+      <p class="ftg-k">{ru ? 'Связаться' : zh ? '联系' : 'Reach us'}</p>
       <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a>
       {/* (the round phone first, as the way a guest reaches a manager; then the channel and the group, which are followed) */}
       <div class="ftg-ics">
-        {show('contact', 'luka') && <button class="ic-btn" type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : 'Request a call'}><Ic name="phone" /></button>}
+        {show('contact', 'luka') && <button class="ic-btn" type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : zh ? '预约回电' : 'Request a call'}><Ic name="phone" /></button>}
         {show('contact', 'gio') && <a class="ic-btn" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
-        {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
-        {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : 'The club on VK'}><BrandIcon name="vk" /></a>}
+        {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : zh ? '俱乐部Telegram频道' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
+        {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : zh ? '俱乐部VK主页' : 'The club on VK'}><BrandIcon name="vk" /></a>}
       </div>
     </div>
     </div>
@@ -71,7 +72,7 @@ const also = hoursOther(lang);
     <div class="ftg-fine">
       <p class="ftg-copy">© {new Date().getFullYear()} {site.name}</p>
       <details class="ftg-pol" data-ftg-pol>
-        <summary class="ftg-a">{ru ? 'Политика конфиденциальности' : 'Privacy policy'}<svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 5 5 1l4 4" /></svg></summary>
+        <summary class="ftg-a">{ru ? 'Политика конфиденциальности' : zh ? '隐私政策' : 'Privacy policy'}<svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 5 5 1l4 4" /></svg></summary>
         <ul class="ftg-pol-list" role="list">
           {L.legal.map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
         </ul>

@@ -14,22 +14,23 @@ import { keepShort } from '../../../data/format';
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 // (the guest has just booked: the page ends with the thanks, without the closing «Ваш стол уже ждёт» and another
 // booking button under it)
 ---
-<Base lang={lang} title={ru ? 'Заявка принята' : 'Request received'} description={ru ? 'Заявка на бронь у менеджера: он перезвонит и подтвердит её.' : 'Your booking request is with your manager, who will call back to confirm it.'} noindex closing={false}>
+<Base lang={lang} title={ru ? 'Заявка принята' : zh ? '申请已收到' : 'Request received'} description={ru ? 'Заявка на бронь у менеджера: он перезвонит и подтвердит её.' : zh ? '您的预订申请已交给经理，他会回电确认。' : 'Your booking request is with your manager, who will call back to confirm it.'} noindex closing={false}>
   <section class="thanks thanks-sent">
     <div class="wrap stack center">
       <div class="thanks-cloth" aria-hidden="true">
         <i class="thanks-rod"></i>
         <div class="thanks-tag"><CloakTag id="tk" /></div>
       </div>
-      <h1 class="t-xl thanks-h">{ru ? 'Заявка' : 'Request'} <em class="thanks-stamp">{ru ? 'принята' : 'received'}</em></h1>
-      <p class="lead" set:html={keepShort((ru ? 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.' : 'Your manager will call back, usually within 15 minutes, to confirm.') + (site.whatsapp ? (ru ? ' Если вопрос срочный, напишите в WhatsApp.' : ' If it’s urgent, message us on WhatsApp.') : ''), lang)} />
+      <h1 class="t-xl thanks-h">{ru ? 'Заявка' : zh ? '申请' : 'Request'} <em class="thanks-stamp">{ru ? 'принята' : zh ? '已收到' : 'received'}</em></h1>
+      <p class="lead" set:html={keepShort((ru ? 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.' : zh ? '经理会给您回电（通常在15分钟内）并确认预订。' : 'Your manager will call back, usually within 15 minutes, to confirm.') + (site.whatsapp ? (ru ? ' Если вопрос срочный, напишите в WhatsApp.' : zh ? '如有急事，请通过WhatsApp联系我们。' : ' If it’s urgent, message us on WhatsApp.') : ''), lang)} />
       <div class="btns">
-        <a class="btn btn-crimson" href={`/${lang}/program/`}>{ru ? 'Афиша' : 'Events'}</a>
+        <a class="btn btn-crimson" href={`/${lang}/program/`}>{ru ? 'Афиша' : zh ? '活动' : 'Events'}</a>
         {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
-        <a class="btn btn-line" href={`/${lang}/`}>{ru ? 'На главную' : 'Home'}</a>
+        <a class="btn btn-line" href={`/${lang}/`}>{ru ? 'На главную' : zh ? '返回首页' : 'Home'}</a>
       </div>
     </div>
   </section>

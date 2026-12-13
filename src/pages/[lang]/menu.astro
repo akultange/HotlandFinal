@@ -20,15 +20,19 @@ import { keepShort } from '../../data/format';
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 /** A price as the menu sets it: the number, its rouble sign a little quieter and «от» / "from" quieter still; or
  *  "on request". (HTML: our own figures only.) */
 const cost = (x: Item) => {
   if (x.price === null) return tr(barMenu.onRequest, lang);
+  const n = x.price.toLocaleString(ru ? 'ru-RU' : zh ? 'zh-CN' : 'en-GB') + '<span class="pr-cur"> ₽</span>';
+  // (Chinese puts its «от» after the price: «5 000 ₽起»)
+  if (zh) return n + (x.from ? '<span class="pr-from pr-from-after">起</span>' : '');
   const from = x.from ? '<span class="pr-from">' + (ru ? 'от' : 'from') + '</span>' : '';
-  return from + x.price.toLocaleString(ru ? 'ru-RU' : 'en-GB') + '<span class="pr-cur"> ₽</span>';
+  return from + n;
 };
 /** The few words under a name, and the house cocktails' mark. */
-const own = ru ? 'фирменный' : 'signature';
+const own = ru ? 'фирменный' : zh ? '招牌' : 'signature';
 const tabs = [
   { id: 'bar', label: tr(barMenu.tabs.bar, lang), art: 'glass' },
   { id: 'kitchen', label: tr(barMenu.tabs.kitchen, lang), art: 'cloche' },
@@ -52,7 +56,7 @@ const tabs = [
 
       <i class="bm-pin" aria-hidden="true"></i>
       <div class="bm-tabs">
-        <div class="tabs" role="tablist" aria-label={ru ? 'Разделы меню' : 'Menu sections'}>
+        <div class="tabs" role="tablist" aria-label={ru ? 'Разделы меню' : zh ? '菜单分类' : 'Menu sections'}>
           <span class="tabs-ink" aria-hidden="true"></span>
           {tabs.map((x, i) => (
             <button type="button" role="tab" id={`tab-${x.id}`} aria-controls={x.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{x.label}</button>
