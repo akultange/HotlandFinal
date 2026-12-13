@@ -409,17 +409,20 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 @media (min-aspect-ratio: 217/100) {
   .gk-cam > :is(.gk-first, .gk-film, .gk-rest) { -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
 }
-/* a screen taller than wide: the upright cut, leaving room under the key for its line and the small links (120 px),
-   raised where the screen is short so that the key stands clear of them */
+/* a screen taller than wide: the upright cut, filling the screen to its foot (2026-12-14, Luka of the strip of black
+   left under it for the key's line and the links: "on phone we have this black bar on bottom???"): as tall as the
+   screen (a tablet's a little taller, its sides then going into the dark rather than her lips off the top), its foot
+   on the screen's foot or below it, the key's foot kept 16 px over the screen's where it can be. The line stands beside the key, as on a computer, and
+   the links at the top (below). (Until then the picture stood 120 px short of the foot, the line and links under it.) */
 @media (max-aspect-ratio: 1/1) {
   .gk-stage {
-    --kx0: 41.78%; --kx1: 61.18%; --H: max(100cqh - 120px, 160cqw);
-    height: var(--H); width: calc(var(--H) * .563); top: min(0px, 100cqh - 130px - var(--H) * .9472);
+    --kx0: 41.78%; --kx1: 61.18%; --H: max(100cqh, min(177.62cqw, 106cqh));
+    height: var(--H); width: calc(var(--H) * .563); top: max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .9472 - 16px));
   }
-  /* (the picture's sides and foot go into the dark; the key's line under it stays clear of that) */
+  /* (the picture's sides go into the dark where the screen is wider than the picture, its very foot a breath darker) */
   .gk-cam > :is(.gk-first, .gk-film, .gk-rest) {
-    -webkit-mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 95.5%, transparent 100%);
-    mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 95.5%, transparent 100%);
+    -webkit-mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 97.5%, transparent 100%);
+    mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 97.5%, transparent 100%);
     -webkit-mask-composite: source-in; mask-composite: intersect;
   }
 }
@@ -469,13 +472,20 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
 }
 .gk.is-rest .gk-note { opacity: 1; translate: 0 0; }
 @media (max-aspect-ratio: 1/1) {
-  .gk-note { left: 50%; width: min(78vw, 320px); top: calc(var(--ky1) + 1.2%); translate: -50% 6px; text-align: center; font-size: 11px; }
-  .gk.is-rest .gk-note { translate: -50% 0; }
+  /* (beside the key, at its bow, to the screen's right edge less 18 px: the stage may be wider than the screen; over her
+     skin, so with a deeper shadow) */
+  .gk-note {
+    left: calc(var(--kx1) + 2%); top: calc(var(--ky0) + (var(--ky1) - var(--ky0)) * .3);
+    width: min(300px, calc(50% + 50cqw - var(--kx1) - 2% - 18px)); font-size: 11px; line-height: 1.55;
+    text-shadow: 0 1px 10px rgb(0 0 0 / .9), 0 0 2px rgb(0 0 0 / .7);
+  }
 }
 /* the small links, over the key's picture: on a computer at the top right corner, clear of the key (as the door as a
    place has them); on a phone where the page's dock will be */
 :root .gk ~ .gate-foot { z-index: 6; }
 @media (min-width: 900px) { :root .gk ~ .gate-foot { top: 16px; bottom: auto; left: auto; right: 22px; height: auto; justify-content: flex-end; } }
+/* (a phone: at the top, over the dark above her lips, now that the picture goes down to the screen's foot) */
+@media (max-width: 899px) { :root .gk ~ .gate-foot { top: env(safe-area-inset-top, 0px); bottom: auto; height: 56px; text-shadow: 0 1px 8px rgb(0 0 0 / .8); } }
 /* the club's two choices while it chooses (preview builds only: AgeGate.astro) */
 .gk-tests { position: absolute; z-index: 7; right: 12px; bottom: 12px; display: grid; gap: 6px; justify-items: end; }
 .gk-tests .vx-switch { position: static; }
@@ -506,7 +516,7 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
   .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) 7%, rgb(7 6 6 / 0) 93%, #070606 100%); }
 }
 @media (max-aspect-ratio: 1/1) {
-  .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) 6%, rgb(7 6 6 / 0) 94%, #070606 100%), linear-gradient(180deg, rgb(7 6 6 / 0) 95.5%, #070606 100%); }
+  .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) 6%, rgb(7 6 6 / 0) 94%, #070606 100%), linear-gradient(180deg, rgb(7 6 6 / 0) 97.5%, #070606 100%); }
 }
 /* (the scene is made ready under the film, framed as its last frame: no fading in from the poster) */
 .gate.gk-door-3d .d3-poster { opacity: 0; }

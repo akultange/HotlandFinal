@@ -107,3 +107,13 @@ x264 at CRF 19 (`-preset slow -tune film -x264-params aq-mode=3`; the upright cu
 the new still exactly, and over the next ten frames the difference is carried along with the camera and let go of
 (`key_carry.py out_w fly_w key-last-w.png 10`; the upright one from the still's middle scaled to 1080 x 1920), then
 both at CRF 22: the press still changes nothing.
+
+## 6. Through Topaz (2026-12-14, Luka: "y go")
+
+The three films (the key film as remade in step 5, both flights) upscaled to 2160p on Higgsfield with Topaz Video
+(6 credits each; imported from the repository through jsDelivr, as raw GitHub serves no video type), then brought
+back down to their sizes (`key_from4k.py`): the key film 1920 x 1080 (CRF 19) and, its middle, 1080 x 1920 (CRF 21:
+a phone's screen is 2.5 to 3 times its CSS pixels, so the upright cut is now as sharp as the wide one; it was 608 x
+1080), its stills from its own frames (WebP 92 and 90); the flights at their sizes, their first ten frames carried
+over from the new key film's last (`key_carry.py`, CRF 22). Detail (variance of the Laplacian) of the last frame:
+48 as it was, 67 after step 5, 85 now.
