@@ -70,6 +70,19 @@ document.querySelectorAll<HTMLElement>('[data-event-past]').forEach((el) => {
 //    `autoplay`), whenever it is on screen. Nothing plays for reduced motion.
 //    (An iPhone in Low Power Mode refuses to start them without a touch: the next tap starts those on screen.)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// A frame whose film has its black keyed out (data-loop-cut: the Афиша's posters, VP9 with alpha) plays that film
+// where the browser shows a film's transparency: Chrome, Edge, Firefox, on a computer and on Android. Safari (every
+// browser on an iPhone or iPad is Safari underneath) plays VP9 but shows its transparency as black, so there the poster
+// keeps its keyed photo, still (2026-12-13).
+const seeThrough = (() => {
+  const ua = navigator.userAgent;
+  if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return false;
+  if (/^((?!chrome|chromium|crios|android|edg|fxios|firefox).)*safari/i.test(ua)) return false;
+  return document.createElement('video').canPlayType('video/webm; codecs="vp09.00.10.08"') !== '';
+})();
+/** The film a frame plays, or none: its see-through film, or its own (none if it has only a see-through one that
+ *  this browser can't show) */
+const filmSrc = (frame: HTMLElement) => (frame.dataset.loopCut ? (seeThrough ? frame.dataset.loopCut : undefined) : frame.dataset.loop);
 if (!still && 'IntersectionObserver' in window) {
   const onScreen = new Set<HTMLVideoElement>();
   let refused = false;
@@ -100,7 +113,7 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
       film.playsInline = true;
       film.preload = 'auto';
       film.setAttribute('aria-hidden', 'true');
-      film.src = frame.dataset.loop!;
+      film.src = filmSrc(frame)!;
       frame.append(film);
     }
     return film;
@@ -114,6 +127,7 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     ? new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? play : pause)(e.target as HTMLElement)), { threshold: 0.3 })
     : null;
   document.querySelectorAll<HTMLElement>('[data-loop]').forEach((frame) => {
+    if (!filmSrc(frame)) return;
     if (auto && frame.hasAttribute('data-autoloop')) return auto.observe(frame);
     const host = frame.closest<HTMLElement>('a, .fig, .pt') || frame;
     host.addEventListener('pointerenter', () => play(frame));
@@ -155,7 +169,7 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
 const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').matches && 'IntersectionObserver' in window) {
   const DOCK = 90; // the call/book bar along the bottom of the screen
-  const frames = [...document.querySelectorAll<HTMLElement>('[data-loop]')];
+  const frames = [...document.querySelectorAll<HTMLElement>('[data-loop]')].filter((f) => filmSrc(f));
   let current: HTMLElement | null = null;
   let refused = false; // the phone would not start a film without a touch (iPhone in Low Power Mode)
   const filmOf = (frame: HTMLElement) => {
@@ -173,7 +187,7 @@ if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').mat
       film.setAttribute('webkit-playsinline', '');
       film.preload = 'auto';
       film.setAttribute('aria-hidden', 'true');
-      film.src = frame.dataset.loop!;
+      film.src = filmSrc(frame)!;
       frame.append(film);
     }
     return film;

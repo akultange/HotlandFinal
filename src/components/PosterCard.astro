@@ -22,6 +22,8 @@ import { fullDate } from '../data/format';
 import { tenorWidth } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/posters.css';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 /** here: this is the night whose page you are on (its link says so, aria-current).
  *  past: a night that has been: its picture dimmed and still (no film), its name in ash, and it leads to the gallery
  *  instead of booking. */
@@ -47,16 +49,23 @@ const entry = price(e.entry, lang);
 // The picture: the night's photograph, a phone's copy for a phone (data/images.ts), and its film (not for a night
 // that has been: its light is off). How the photo and the film sit in the poster (content.ts: zoom and drop, pos), so
 // each night's figure stands at the height and size of the figures on the posters beside it.
-const src = media(e.img);
+// (a coming night's photo and film with their black keyed out, if the files are there: tools/brand/cutposter.py;
+// 2026-12-13, Luka: the poster's foot fading into the wall, "cant we make it fully". The figure stands on the
+// concrete; the name keeps its dark. The film only where a browser plays a see-through film: scripts/site.ts)
+const cutOf = (file: string, to: string) => { const f = file.replace(/(\.webp|-loop\.mp4)$/, to); return !past && existsSync(path.join(process.cwd(), 'public', 'media', f)) ? f : undefined; };
+const cutImg = cutOf(e.img, '-cut.webp');
+const cutLoop = e.loop ? cutOf(e.loop, '-loop-cut.webm') : undefined;
+const src = media(cutImg ?? e.img);
 const own = (await dims(src)) ?? { width: 1100, height: 1956 };
 const shot = await photo(src, past ? '(max-width: 699px) 62vw, (max-width: 899px) 31vw, 23vw' : '(max-width: 699px) 78vw, 31vw');
 const shotStyle = [e.zoom || e.drop ? `--pz:${e.zoom ?? 1};--pdy:${e.drop ?? 0}%` : '', e.pos ? `--ppos:${e.pos}` : ''].filter(Boolean).join(';') || undefined;
 const loop = !past && e.loop ? media(e.loop) : undefined;
+const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
 ---
 <article class:list={['poster', { 'is-here': here, 'is-past': past }]} data-event-date={past ? undefined : e.date}>
   <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/?type=ticket&date=${e.date}`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : 'Photos of the night'}: ${title}, ${fullDate(e.date, lang)}` : `${ru ? 'Забронировать вечер' : 'Book the night'}: ${title}, ${fullDate(e.date, lang)}, ${doors}. ${t.entry} ${entry}`}>
-    <span class="poster-frame" style={`--len:${len}${lens}`}>
-      <span class="poster-shot" data-loop={loop} style={shotStyle}><img src={src} {...shot} alt={tr(e.alt, lang)} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
+    <span class:list={['poster-frame', { 'is-cut': cutImg }]} style={`--len:${len}${lens}`}>
+      <span class:list={['poster-shot', { 'is-cut': cutImg }]} data-loop={loop} data-loop-cut={loopCut} style={shotStyle}><img src={src} {...shot} alt={tr(e.alt, lang)} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
       <span class="poster-top" aria-hidden="true"><span class="poster-name">{title}</span></span>
     </span>
   </a>

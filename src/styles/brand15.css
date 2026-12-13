@@ -96,11 +96,21 @@ html[data-v-font="duo"] .body { font-size: 15px; }
   -webkit-mask: none !important; mask: none !important;
   outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
 }
-/* the Афиша's nights: their posters were the night's photograph hung in the room's dark, the figure going down into
-   it at her feet; on the wall each is a print now, cut clean on all four sides, a hairline of steel, its shadow on
-   the stone (its dark over the name stays: the name reads over any picture) */
-:root .poster-frame .poster-shot { -webkit-mask: none; mask: none; }
-:root .poster-frame { outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
+/* the Афиша's nights: the coming nights' figures stand on the concrete itself, the black of their photographs and
+   films keyed out (.is-cut: PosterCard.astro, tools/brand/cutposter.py), as their feet already went into the wall
+   (2026-12-13, Luka: "i liked this transparent in bottom effect on cards, cant we make it fully, make sure TITLE on
+   cards read exactly as it is now"). No frame round them now. The name keeps its dark: the shade under it, softened
+   at its edges into a cloud on the stone so no line marks where the poster begins, with the words' own halo.
+   A night that has been (its picture a whole photograph, grey) hangs on the wall as a print: cut clean, a hairline of
+   steel, its shadow. */
+:root .poster-frame:not(.is-cut) { outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
+/* (the shade a cloud that ends inside the poster on every side, so no edge of it shows on the stone; and the figure
+   going into the wall towards every edge, not only at her feet, so a figure framed wider than the poster, Courchevel's
+   fur, is never cut by its side) */
+:root .poster-frame.is-cut::after {
+  background: radial-gradient(52% 10% at 50% 11%, rgb(14 13 13 / .62) 0, rgb(14 13 13 / .42) 50%, rgb(14 13 13 / 0) 100%);
+}
+:root .poster-frame.is-cut { --foot: radial-gradient(closest-side, #000 70%, transparent 100%); }
 
 /* ---------- B01: a heading in a narrow column ----------
    Spaced capitals don't break: where a heading stands in a column narrower than its word, it comes down to the
