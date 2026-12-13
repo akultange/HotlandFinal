@@ -1,14 +1,14 @@
 ---
-// The hand behind the glass (scripts/hand.ts): a woman's hand in a satin glove on the far side of the page, following
-// the pointer in the club's red light, sharp at the glass and soft away from it, pressing flat on a click and leaving
-// a print of light. One canvas over the page, laid on it in screen mode, so it only ever adds light and nothing can
-// be hidden under it; the system's arrow stays the pointer. Only with a mouse, never with less motion asked for, and
-// after the 18+ question; where WebGL fails, nothing. In dev and preview builds a small switch at the foot on the right
+// The hand behind the glass (scripts/hand.ts): a woman's hand in a black satin glove on the far side of the page (a
+// photograph, public/img/hand/hand.webp), following the pointer in the club's red light, sharp at the glass and soft away
+// from it, pressing flat on a click and leaving a print of light. One transparent canvas over the page: her glove dims
+// what is under it (to about two fifths) and her light is added over it, so nothing under her is lost; the system's arrow stays the
+// pointer. Only with a mouse, never with less motion asked for, and after the 18+ question; where WebGL fails, nothing. In dev and preview builds a small switch at the foot on the right
 // turns it off and on to compare (data/variants.ts 'hand'; ?hand=off in the address too).
 import { VARIANTS, choosing } from '../data/variants';
 const v = VARIANTS.hand;
 ---
-<canvas class="gh" aria-hidden="true" data-gh></canvas>
+<canvas class="gh" aria-hidden="true" data-gh data-src="/img/hand/hand.webp"></canvas>
 {choosing('hand') && (
   <div class="gh-switch" role="group" aria-label="Hand (testing)" data-lenis-prevent>
     <span class="gh-k">{v.label}</span>
@@ -31,9 +31,10 @@ const v = VARIANTS.hand;
   }));
   mark();
   if (c && mouse && !still) {
-    const start = () => import('../scripts/hand').then(({ mountHand }) => {
-      try { if (!mountHand(c)) c.remove(); } catch (err) { console.error(err); c.remove(); }
-    });
+    const start = () => import('../scripts/hand')
+      .then(({ mountHand }) => mountHand(c, c.dataset.src!))
+      .then((h) => { if (!h) c.remove(); })
+      .catch((err) => { console.error(err); c.remove(); });
     // after the 18+ question (where it shows)
     const gate = document.getElementById('gate');
     if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) start();
@@ -43,11 +44,9 @@ const v = VARIANTS.hand;
 
 <style is:global>
   /* over the page (the header's 50) and under the 18+ door (100) and the booking's card; it never takes a click */
-  .gh { position: fixed; inset: 0; z-index: 70; display: block; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .6s ease; }
+  .gh { position: fixed; inset: 0; z-index: 70; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
   .gh.is-on { opacity: 1; }
   html[data-v-hand="off"] .gh { visibility: hidden; }
-  /* (a browser that can't lay it on in screen mode would show a black sheet: none there) */
-  @supports not (mix-blend-mode: screen) { .gh { display: none; } }
   @media print { .gh { display: none; } }
   /* the switch: the font switch's smoked strip (FontSwitch.astro), at the bottom right */
   .gh-switch {
