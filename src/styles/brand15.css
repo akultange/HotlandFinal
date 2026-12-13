@@ -111,6 +111,11 @@ html[data-v-font="duo"] .body { font-size: 15px; }
   background: radial-gradient(52% 10% at 50% 11%, rgb(14 13 13 / .62) 0, rgb(14 13 13 / .42) 50%, rgb(14 13 13 / 0) 100%);
 }
 :root .poster-frame.is-cut { --foot: radial-gradient(closest-side, #000 70%, transparent 100%); }
+/* (a see-through film no longer covers its photograph: as the film takes over, the photo goes, as quickly as the film
+   comes, so the figure is never seen twice; 2026-12-13, Luka: "im seeing statik image behind even tho when video
+   plays". It comes back as the film fades out) */
+:root .poster-shot.is-cut > img { transition: opacity .6s ease, scale 1.2s var(--ease-out); }
+:root .poster-shot.is-cut.looping > img { opacity: 0; }
 
 /* ---------- B01: a heading in a narrow column ----------
    Spaced capitals don't break: where a heading stands in a column narrower than its word, it comes down to the
@@ -131,3 +136,4 @@ html.house-on :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage {
 :root .mco-stage::before { content: none; }
 /* the phone bar's «Забронировать», built letter by letter: its letters at the face's own spacing too */
 :root .mbar-word { gap: 0; }
+
