@@ -3,6 +3,10 @@
 
    2026-12-01 (Luka: "complete redesign of this section, it feels off"): one table, four scenes. The heading row
    (every section's .bighead.bh-line), then the stage beside the evening's script.
+   2026-12-13 (phase 8 of the club's notes): the stage is the drawn film, a chapter for each scene (scripts/inkfilm.ts,
+   on the canvas .pty-film); the chapters' stills (.pty-shot, their first frames drawn) are the stage before it and
+   without it. Below, what was there before the film, where it still holds (the stills take the place of the
+   drawings).
      The stage: since later the same day (Luka: "media cards doesnt fit") no picture hung on the wall: the section is
        a room (data-room) and the stage hangs in its dark with no frame or shadow, its edges going into the dark
        (--into-dark) and its black lifted to the room's own (tools/grade/floor.sh). The four settings of the same
@@ -42,7 +46,6 @@
   -webkit-mask-composite: source-in; mask-composite: intersect;
   touch-action: pan-y;
 }
-@media (max-width: 899px) { .pty-stage { align-self: start; height: calc((100vw - 2 * var(--pad)) * .8); } }
 /* its light comes on from above as it arrives (the stage's own sweep: the shade the pictures on the wall slide off,
    global.css .rv-shade, is a deeper black than the room's) */
 .pty-stage > .rv-shade { display: none; }
@@ -54,15 +57,16 @@ html.motion .pty-stage {
 }
 html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 1) calc(var(--d, 0s) * .6) both; }
 .pty-shot {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
   opacity: 0; scale: 1.04;
   transition: opacity .5s cubic-bezier(.4, 0, .2, 1) .1s, scale 1.8s var(--ease-out) .1s;
 }
 .pty-shot.on { opacity: 1; scale: 1; }
-/* the drawing in each setting (built in by Parties.astro from its file): it fills the stage and is cut at its sides;
-   without scripts, the file as a picture */
-.pty-shot > :is(svg, img), .pty-card-pic > :is(svg, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
-:is(.pty-shot, .pty-card-pic) > img { object-fit: cover; }
+/* the film (scripts/inkfilm.ts): over the stills, shown with its first picture, which is the still it rises over (the
+   clip covers the stage as the still does, cut at its sides); its clips wait in the stage, unseen */
+.pty-film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .25s linear; }
+.pty-stage.has-film .pty-film { opacity: 1; }
+.pty-src { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 /* the house lights: a darkness that comes down from the edges and the top and lifts again from the spot's middle */
 .pty-dark {
   position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
@@ -122,24 +126,23 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
   animation: run-light 6.5s linear both;
 }
 .pty.is-paused .pty-scene.on .pty-fuse { animation-play-state: paused; }
+/* with the film, the line runs out as its chapter does (the film sets --run, the chapter's own clock) */
+.pty.has-film:not(.is-held) .pty-scene.on .pty-fuse { animation: none; }
 
 .pty-cta { margin-top: clamp(28px, 2.6vw, 40px); }
 @media (min-width: 900px) { .pty-cta { margin-top: auto; padding-top: clamp(28px, 2.6vw, 40px); } }
 
-/* ---------- Phones: the row of cards (styles/rail.css) ---------- */
+/* ---------- Phones: the film, then the row of cards (styles/rail.css) ---------- */
 @media (min-width: 900px) { .pty-rail { display: none; } }
 @media (max-width: 899px) {
   .pty-show { gap: 0; }
-  .pty-stage, .pty-scenes { display: none; }
-  /* the table set for the scene, its edges going into the room's dark as the stage's do */
-  .pty-card-pic {
-    aspect-ratio: 5 / 4;
-    -webkit-mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent 100%);
-    mask-composite: intersect;
+  .pty-scenes { display: none; }
+  /* the film from edge to edge of the screen, 4:3 (its sides cut), going into the room's dark at its top and foot */
+  .pty-stage {
+    --into-dark: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 84%, transparent 100%);
+    margin: 0 calc(-1 * var(--pad)) 4px; aspect-ratio: 4 / 3; height: auto;
   }
-  .pty-card .rail-cap { padding-top: 10px; }
+  .pty-card .rail-cap { padding-top: 6px; }
   .pty-cta { margin-top: 30px; }
 }
 

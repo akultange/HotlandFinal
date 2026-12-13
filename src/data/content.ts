@@ -198,17 +198,22 @@ export const parties = {
 
 /** A picture on an occasion's page; `pos`, which part of it a frame of another shape keeps (CSS object-position). */
 export type OccasionShot = Shot & { pos?: string };
-/** An occasion. `img`: its own picture, its setting of the one table (the band under its page's title). `art`: the same
- *  setting drawn in line (tools/lineart/party.py), the stage among the parties (Parties.astro), with `artAlt`. `scene`:
- *  the picture beside what comes with a party, on its page. `more`: three more for its page, framed 4:3, 1:1 and 3:4. */
-export type Occasion = { slug: 'birthday' | 'bachelor' | 'corporate' | 'hire'; title: L; text: L; art: string; artAlt: L; scene: OccasionShot; more: OccasionShot[] } & Shot;
+/** An occasion. `img`: its own picture, its setting of the one table (the band under its page's title). `film`: its
+ *  chapter of the drawn film among the parties (Parties.astro, scripts/inkfilm.ts): one camera move round our hero at
+ *  the occasion, drawn as it plays, then the room as it is (tools/inkfilm); `still`, its first frame drawn (the stage
+ *  before the film, and without it); `filmAlt`, what it shows; `lv`, its levels (the light that is its black and its
+ *  white, tools/inkfilm/levels.py); `real`, when its second line sets out, if not at the usual time (a clip whose
+ *  camera cuts: the cut falls in the room as it is, never in the drawing). `scene`: the picture beside what comes with
+ *  a party, on its page. `more`: three more for its page, framed 4:3, 1:1 and 3:4. */
+export type Occasion = { slug: 'birthday' | 'bachelor' | 'corporate' | 'hire'; title: L; text: L; film: string; still: string; filmAlt: L; lv: [number, number]; real?: number; scene: OccasionShot; more: OccasionShot[] } & Shot;
 
 export const occasions: Occasion[] = [
   {
     slug: 'birthday', title: { ru: 'День рождения', en: 'Birthday', zh: '生日' },
     text: { ru: 'Торт выносят на сцену, артистки поздравляют виновника. Музыку выбираете вы.', en: 'The cake comes out on stage and the artists toast the guest of honour. You choose the music.', zh: '蛋糕被送上舞台，艺人们为寿星献上祝福。音乐由您挑选。' },
     img: 'party-scene-1-birthday.webp', alt: { ru: 'День рождения: чёрный торт с бенгальским огнём и два бокала шампанского на бетонном столе с лилией', en: 'Birthday: a black cake with a sparkler and two coupes of champagne on the concrete table with the lily', zh: '生日：黑色蛋糕插着烟花棒，两杯香槟放在刻有百合的混凝土桌上' },
-    art: 'party-line-1-birthday.svg', artAlt: { ru: 'День рождения: чёрный торт с бенгальским огнём и два бокала шампанского на бетонном столе с лилией, за ним бархатный диван в красном свете', en: 'Birthday: a black cake with a sparkler and two coupes of champagne on the concrete table with the lily, the velvet booth behind it in red light', zh: '生日：黑色蛋糕插着烟花棒，两杯香槟放在刻有百合的混凝土桌上，后方是红光中的天鹅绒卡座' },
+    film: 'pty-film-birthday.mp4', still: 'pty-film-birthday.webp', lv: [0.031, 0.906],
+    filmAlt: { ru: 'День рождения: мужчина в чёрном костюме на изогнутом красном бархатном диване, официант ставит перед ним чёрный торт с бенгальским огнём, две гостьи аплодируют. Сначала рисунок тушью, потом та же сцена вживую', en: 'Birthday: a man in a black suit on the curved red velvet booth, a waiter sets a black cake with a sparkler before him, two guests applaud. First drawn in ink, then the same scene as it is', zh: '生日：身穿黑西装的男子坐在弧形红色天鹅绒卡座上，侍者把插着烟花棒的黑色蛋糕放到他面前，两位女宾鼓掌。先是水墨线描，然后是同一场景的实景' },
     scene: { img: 'gallery-07-glove-champagne.webp', pos: '50% 30%', alt: { ru: 'Рука в атласной перчатке поднимает бокал шампанского', en: 'A satin-gloved hand raising a coupe of champagne', zh: '戴缎面手套的手举起一杯香槟' } },
     more: [
       { img: 'gallery-23-eclipse.webp', alt: { ru: 'Сцена: три танцовщицы в круге белого света', en: 'The stage: three dancers in a disc of white light', zh: '舞台：三位舞者站在一圈白光中' } },
@@ -220,7 +225,8 @@ export const occasions: Occasion[] = [
     slug: 'bachelor', title: { ru: 'Мальчишник', en: 'Bachelor party', zh: '单身派对' },
     text: { ru: 'Отдельный кабинет и программа для жениха, в конце машина до дома. Без телефонов и фотографий.', en: 'A private room and a programme for the groom, then a car home. No phones, no photographs.', zh: '私人包间和为新郎准备的节目，结束后专车送回家。没有手机，也没有照片。' },
     img: 'party-scene-2-bachelor.webp', alt: { ru: 'Мальчишник: два бокала виски со льдом, сигара в пепельнице и стальная зажигалка на бетонном столе', en: 'Bachelor party: two tumblers of whisky on ice, a cigar in its ashtray and a steel lighter on the concrete table', zh: '单身派对：两杯加冰威士忌、烟灰缸里的雪茄和钢制打火机放在混凝土桌上' },
-    art: 'party-line-2-bachelor.svg', artAlt: { ru: 'Мальчишник: два хрустальных бокала виски со льдом, сигара дымится в каменной пепельнице, рядом стальная зажигалка, на мраморной стойке бара; за ней полки с бутылками в янтарном свете', en: 'Bachelor party: two cut-crystal tumblers of whisky on ice, a cigar smoking in its stone ashtray and a steel lighter on the marble bar, the shelves of bottles glowing amber behind it', zh: '单身派对：两只水晶杯盛着加冰威士忌，雪茄在石质烟灰缸里冒着烟，旁边是钢制打火机，都放在大理石吧台上；后方酒架上的酒瓶泛着琥珀色的光' },
+    film: 'pty-film-bachelor.mp4', still: 'pty-film-bachelor.webp', lv: [0.004, 0.788], real: 2.8,
+    filmAlt: { ru: 'Мальчишник: мужчина в чёрном костюме у мраморной стойки бара чокается виски с друзьями, все смеются, за стойкой полки с бутылками в янтарном свете. Сначала рисунок тушью, потом та же сцена вживую', en: 'Bachelor party: a man in a black suit at the marble bar clinks whisky glasses with his friends, all of them laughing, the shelves of bottles glowing amber behind the bar. First drawn in ink, then the same scene as it is', zh: '单身派对：身穿黑西装的男子在大理石吧台边与朋友们碰杯威士忌，大家都在笑，吧台后的酒架泛着琥珀色的光。先是水墨线描，然后是同一场景的实景' },
     scene: { img: 'party-2-whisky.webp', pos: '50% 56%', alt: { ru: 'Бокал виски и дым сигары на тёмном столе', en: 'A glass of whisky and cigar smoke on a dark table', zh: '深色桌上的一杯威士忌和雪茄烟雾' } },
     more: [
       { img: 'gallery-11-champagne-tower.webp', alt: { ru: 'Башня из бокалов шампанского у стойки бара', en: 'A champagne tower at the bar', zh: '吧台旁的香槟塔' } },
@@ -232,7 +238,8 @@ export const occasions: Occasion[] = [
     slug: 'corporate', title: { ru: 'Корпоратив', en: 'Corporate night', zh: '公司聚会' },
     text: { ru: 'Закрытый зал, банкет и шоу-программа для команды. Один счёт на компанию.', en: 'A room closed to other guests, a banquet and a show for your team. One invoice for the company.', zh: '不对外开放的大厅、宴会和为团队准备的演出。整个公司一张账单。' },
     img: 'party-scene-3-corporate.webp', alt: { ru: 'Корпоратив: девять бокалов шампанского в три ряда и магнум во льду на бетонном столе', en: 'Corporate night: nine coupes of champagne in three rows and a magnum on ice on the concrete table', zh: '公司聚会：九杯香槟排成三排，大瓶香槟冰镇在混凝土桌上' },
-    art: 'party-line-3-corporate.svg', artAlt: { ru: 'Корпоратив: магнум шампанского во льду в стальном ведре и девять бокалов на краю длинного банкетного стола; вдоль него кресла с высокими спинками и свечи на красной дорожке, над ним люстра, во главе стола кресло хозяина', en: 'Corporate night: a magnum of champagne on ice in a steel bucket and nine coupes at the end of a long banquet table, high-backed chairs down both sides, candles along its red runner, a chandelier above and the host’s chair at its head', zh: '公司聚会：钢制冰桶里冰镇着大瓶香槟，九只香槟杯摆在长长的宴会桌一端；两侧是高背椅，红色桌旗上点着蜡烛，上方悬着吊灯，桌首是主人的座椅' },
+    film: 'pty-film-corporate.mp4', still: 'pty-film-corporate.webp', lv: [0.008, 0.925], real: 2.9,
+    filmAlt: { ru: 'Корпоратив: мужчина в чёрном костюме во главе длинного банкетного стола поднимает бокал, гости поднимают бокалы в ответ; свечи на красной дорожке, кресла с высокими спинками, люстра. Сначала рисунок тушью, потом та же сцена вживую', en: 'Corporate night: a man in a black suit at the head of a long banquet table raises his glass and the guests raise theirs; candles on the red runner, high-backed chairs, a chandelier. First drawn in ink, then the same scene as it is', zh: '公司聚会：身穿黑西装的男子站在长长的宴会桌首举杯，宾客们举杯回应；红色桌旗上点着蜡烛，高背椅，吊灯。先是水墨线描，然后是同一场景的实景' },
     scene: { img: 'gallery-20-laser-hall.webp', alt: { ru: 'Главный зал во время шоу: лазеры, круглые сцены, люстры', en: 'The main room during the show: lasers, round stages, chandeliers', zh: '演出中的主厅：激光、圆形舞台、吊灯' } },
     more: [
       { img: 'gallery-11-champagne-tower.webp', alt: { ru: 'Башня из бокалов шампанского у стойки бара', en: 'A champagne tower at the bar', zh: '吧台旁的香槟塔' } },
@@ -244,7 +251,8 @@ export const occasions: Occasion[] = [
     slug: 'hire', title: { ru: 'Клуб целиком', en: 'The whole club', zh: '包场' },
     text: { ru: 'Весь HOTLAND только для ваших гостей: сцена, бар, отдельные кабинеты и своя программа. Для остальных в этот вечер закрыто.', en: 'All of HOTLAND for your guests only: the stage, the bar, the private rooms and a programme of your own. Closed to everyone else that night.', zh: '整个HOTLAND只为您的宾客开放：舞台、酒吧、私人包间和专属节目。当晚不对其他客人开放。' },
     img: 'party-scene-4-club.webp', alt: { ru: 'Клуб целиком: ключи от клуба на стальной лилии и бокал на пустом бетонном столе', en: 'The whole club: the club’s keys on a steel lily and a coupe on the empty concrete table', zh: '包场：俱乐部的钥匙挂在钢制百合上，空荡的混凝土桌上放着一只香槟杯' },
-    art: 'party-line-4-club.svg', artAlt: { ru: 'Клуб целиком: ключ от клуба висит на стальной лилии, рядом бокал на бетонном столе; за ним круглая сцена с пилоном в луче света, раздвинутый красный бархатный занавес, столики со свечами в полумраке', en: 'The whole club: the club’s key hanging on a steel lily, a coupe beside it on the concrete table; beyond, the round stage with its pole in a single spotlight, the red velvet curtain drawn open, small tables with candles in the half dark', zh: '包场：俱乐部的钥匙挂在钢制百合上，旁边的混凝土桌上放着一只香槟杯；远处是聚光灯下带钢管的圆形舞台，红色天鹅绒大幕拉开，半明半暗中点着蜡烛的小桌' },
+    film: 'pty-film-club.mp4', still: 'pty-film-club.webp', lv: [0.004, 0.976],
+    filmAlt: { ru: 'Клуб целиком: мужчина в чёрном костюме с бокалом виски один перед главной сценой, пилон в луче света, раздвинутый красный занавес, столики со свечами в полумраке. Сначала рисунок тушью, потом та же сцена вживую', en: 'The whole club: a man in a black suit, a glass of whisky in his hand, alone before the main stage, the pole in its spotlight, the red curtain drawn open, small tables with candles in the half dark. First drawn in ink, then the same scene as it is', zh: '包场：身穿黑西装的男子手持威士忌，独自站在主舞台前，钢管沐浴在聚光灯下，红色大幕拉开，半明半暗中点着蜡烛的小桌。先是水墨线描，然后是同一场景的实景' },
     scene: { img: 'gallery-23-eclipse.webp', alt: { ru: 'Сцена: три танцовщицы в круге белого света', en: 'The stage: three dancers in a disc of white light', zh: '舞台：三位舞者站在一圈白光中' } },
     more: [
       { img: 'gallery-11-champagne-tower.webp', alt: { ru: 'Башня из бокалов шампанского у стойки бара', en: 'A champagne tower at the bar', zh: '吧台旁的香槟塔' } },
