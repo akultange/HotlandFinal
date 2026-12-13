@@ -51,7 +51,7 @@ import { show } from '../data/variants';
     <div class="field full"><label for="bf-wishes">{f.wishes}</label><textarea id="bf-wishes" name="wishes"></textarea></div>
   </div>
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-  <label class="consent"><input type="checkbox" name="consent" required /><span>{consentA}<a href={`/${lang}/consent/`}>{consentLink}</a>{consentB}</span></label>
+  <label class="consent"><input type="checkbox" name="consent" required /><span>{consentA.replace(/\s+$/, '\u00a0')}<a href={`/${lang}/consent/`}>{consentLink}</a>{consentB}</span></label>
   <div class="btns">
     <button class="btn btn-crimson" type="submit">{f.submit}</button>
   </div>

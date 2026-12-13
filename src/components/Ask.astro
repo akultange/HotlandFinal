@@ -83,7 +83,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
           </div>
         </div>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-        <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
+        <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA).replace(/\s+$/, '\u00a0')}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
       </div>
 
       <!-- sent -->

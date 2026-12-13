@@ -105,7 +105,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
           <div class="field full"><label for="apl-about">{L.about}</label><textarea id="apl-about" name="about" rows="5" maxlength="800" placeholder={L.aboutPh}></textarea></div>
           {site.telegramCasting && <p class="apl-hint">{L.tg} <a href={site.telegramCasting} target="_blank" rel="noopener">{L.tgLink}</a></p>}
           <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-          <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
+          <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA).replace(/\s+$/, '\u00a0')}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
         </fieldset>
 
         <!-- sent -->

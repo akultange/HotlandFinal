@@ -185,16 +185,13 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 :is(.apl, .ask) .consent.is-bad input { box-shadow: inset 0 0 0 1px var(--light); }
 /* (the link answers to a finger a little above and well below its words: under it there is nothing else to hit,
    above it is the sentence that ticks the box) */
-:is(.apl, .ask) .consent a { position: relative; white-space: nowrap; }
-:is(.apl, .ask) .consent a::before { content: ''; position: absolute; inset: -5px 0 -22px; }
-/* A phone: the policy's name is wider than the line beside the box (349px against 316 at a 390px screen), so there it
-   wraps with the sentence («Даю согласие на обработку / персональных данных») instead of running off the card's
-   right edge; its finger room is then padding under each of its lines, as a box drawn round it can't follow a name
+/* The policy's name wraps with the sentence («Даю согласие на обработку / персональных данных»), on every screen since
+   the words went into capitals (2026-12-13: kept whole, it was pushed under «Даю» and left that word alone on its
+   line, Luka: "that даю must not be alone in that line"); «Даю» holds to the name's first word (a no-break space,
+   the forms). Its finger room is padding under each of its lines, as a box drawn round it can't follow a name
    broken in two (and none above: there is «Даю», which ticks the box) */
-@media (max-width: 599px) {
-  :is(.apl, .ask) .consent a { white-space: normal; padding-bottom: 22px; }
-  :is(.apl, .ask) .consent a::before { content: none; }
-}
+:is(.apl, .ask) .consent a { position: relative; white-space: normal; padding-bottom: 22px; }
+:is(.apl, .ask) .consent > span { text-wrap: balance; } /* (two even lines, never a last word alone under the rest) */
 
 /* the end: sent (the brand's own sign, a short seam of the light, as the door's, over the words), or not sent
    (WhatsApp) */
