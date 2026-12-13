@@ -515,6 +515,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     // header's is gone again that long before the hero's is let go on the way back: a script that hears of the
     // scroll a frame late, as on a phone, then never shows the two apart)
     const HOLD = 64, WAIT = 56;
+    const SUB = 48;
     const measure = () => {
       dock = null;
       logo?.style.removeProperty('--dock-top');
@@ -547,6 +548,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     const film = el.querySelector<HTMLElement>('.hv5-film');
     const toggle = el.querySelector<HTMLElement>(':scope > .vid-toggle');
     const lily = el.querySelector<HTMLElement>('.hv5-lily');
+    const sub = el.querySelector<HTMLElement>('.hv5-sub');
     const sign = logo?.querySelector<SVGGElement>('.logo-sign');
     const hname = hdr?.querySelector<HTMLElement>('.hdr-name');
     const was = new WeakMap<Element, Map<string, string>>();
@@ -580,6 +582,14 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
         put(lily, '--away', a);
       }
       flip(el, 'is-away', away > 0.38);
+      // «Men's Club & Karaoke» goes as soon as the page moves: the name above it is on its way up into the bar, and the
+      // line would be left behind on its own (2026-12-13, Luka: "hidden whenever the first scroll down happens, cause
+      // this logo goes to the header"). Gone within the first SUB px; back at the top of the page.
+      if (motion && sub) {
+        const lift = Math.min(1, Math.max(0, s / SUB));
+        if (lift > 0 && !sub.style.animation) sub.style.animation = 'none';
+        put(sub, '--lift', lift.toFixed(3));
+      }
       if (!dock || !logo) {
         flip(root, 'cover-on', height0 - s > screen().h * 0.45);
         return;

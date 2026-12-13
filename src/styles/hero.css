@@ -444,7 +444,8 @@ html:not(.motion) .hv4-run { display: none; }
   width: var(--lw); margin: calc(var(--ch) * .62) 0 0 calc(50cqw - .46292 * var(--lw)); text-align: right;
   font: var(--label-wght) clamp(11px, .82cqw, 14px)/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: .32em; text-transform: uppercase;
   color: var(--fg); text-shadow: 0 1px 14px rgb(0 0 0 / .85); white-space: nowrap;
-  opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1);
+  /* (gone with the page's first move, as the name rises into the bar: Hero.astro, --lift) */
+  opacity: calc(1 - var(--lift, 0)); translate: 0 calc(var(--lift, 0) * -8px);
 }
 .hv5-lily { position: absolute; z-index: 2; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: .7; }
 .hv5 .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
