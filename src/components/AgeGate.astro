@@ -299,13 +299,14 @@ const shape = (h: { paths: string[]; width: number }) =>
    *  comes alive far off in the haze and comes in; the poster, where the scene is not, comes in the same way as a
    *  picture (from smaller and higher, as a far camera would see it); the flat door, the same with its slabs. */
   async function fly() {
-    const FLY_S = root.dataset.vFly === 'crane' ? 2.5 : 2.2;
+    const FLY_S = root.dataset.vFly === 'crane' ? 2.9 : 2.6;
     // (the door opens a little over half way: the rest of the flight and the way in run together, one movement)
-    const HAND = 0.55;
+    const HAND = 0.6;
     const kind = root.dataset.vFly === 'crane' ? 'crane' : 'straight';
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    // (the key's own moment: it flares before the film goes)
-    await wait(140);
+    dive();
+    // (the dive starts first; the scene comes alive a frame later, so its first frames hold up nothing of the dive)
+    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
     const d = door3d;
     if (root.classList.contains('d3') && d) {
       gate!.classList.add('gk-fly-3d');
@@ -331,6 +332,30 @@ const shape = (h: { paths: string[]; width: number }) =>
     ));
     await Promise.race([Promise.all(runs.map((r) => r.finished)), wait(ms + 400)]);
     runs.forEach((r) => r.cancel());
+  }
+
+  /** Into the key's ring: the picture grows round the ring's centre (gate.css: its hole, opened by .keyed, shows the door
+   *  behind), slowly at first and then faster, as a dive, until the hole is wider than the screen; then the key's
+   *  picture is put away. One property (scale) on the compositor, so it keeps its pace while the door is starting. */
+  function dive() {
+    const gk = keyStage!, stage = gk.querySelector<HTMLElement>('.gk-stage')!;
+    const r = stage.getBoundingClientRect(), box = gk.getBoundingClientRect(), cs = getComputedStyle(stage);
+    const frac = (v: string) => parseFloat(cs.getPropertyValue(v)) / 100;
+    // the ring's hole, on the key picture's own box (gate.css: .keyed opens it there)
+    const cx = r.left - box.left + r.width * frac('--rcx'), cy = r.top - box.top + r.height * frac('--rcy');
+    const hole = Math.max(4, r.height * frac('--ry'));
+    gk.style.setProperty('--hx', `${cx.toFixed(1)}px`);
+    gk.style.setProperty('--hy', `${cy.toFixed(1)}px`);
+    gk.style.setProperty('--hr', `${hole.toFixed(1)}px`);
+    const W = box.width, H = box.height;
+    const reach = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy));
+    const S = Math.max(8, (reach / hole) * 1.12);
+    const N = 30, MS = 1100;
+    const frames = Array.from({ length: N + 1 }, (_, i) => ({ scale: Math.exp(Math.log(S) * Math.pow(i / N, 1.9)).toFixed(4) }));
+    const run = gk.animate(frames, { duration: MS, easing: 'linear', fill: 'forwards' });
+    const away = () => keyStage!.classList.add('gk-gone');
+    run.finished.then(away, away);
+    setTimeout(away, MS + 600);
   }
 
   /** The door opens: as it did after «Мне есть 18» before the key (the scene's own opening, the poster in two halves,

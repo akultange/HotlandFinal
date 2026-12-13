@@ -399,13 +399,15 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 .gk { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #070606; }
 .gk-stage {
   --kx0: 47.40%; --kx1: 53.54%; --ky0: 66.20%; --ky1: 94.72%;
+  /* the key's ring: its centre and the hole inside its steel (35 px of the film's 1080), the way through to the door */
+  --rcx: 50.57%; --rcy: 71.02%; --rx: 1.823%; --ry: 3.241%;
   /* a screen wider than tall (cq: the door's own box, gate.css): narrower than 16:9, the picture as tall as the screen,
      cut at the sides; wider, as wide as the screen up to 1.22 times its 16:9 width, standing on the screen's foot (the
      key at the bottom stays whole, her nose goes off the top first), its sides going into the dark only past that
      (2026-12-13, Luka of black bars at 1920 x 880: "why its cut") */
   --W: max(177.778cqh, min(100cqw, 216.889cqh));
   position: absolute; left: 50%; top: calc(100cqh - var(--W) * .5625); width: var(--W); height: calc(var(--W) * .5625); translate: -50% 0;
-  transform-origin: calc((var(--kx0) + var(--kx1)) / 2) calc((var(--ky0) + var(--ky1)) / 2);
+  transform-origin: var(--rcx) var(--rcy);
 }
 @media (min-aspect-ratio: 217/100) {
   .gk-cam > :is(.gk-first, .gk-film, .gk-rest) { -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
@@ -414,7 +416,7 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
    raised where the screen is short so that the key stands clear of them */
 @media (max-aspect-ratio: 1/1) {
   .gk-stage {
-    --kx0: 41.78%; --kx1: 61.18%; --H: max(100cqh - 120px, 160cqw);
+    --kx0: 41.78%; --kx1: 61.18%; --rcx: 51.81%; --rx: 5.757%; --H: max(100cqh - 120px, 160cqw);
     height: var(--H); width: calc(var(--H) * .563); top: min(0px, 100cqh - 130px - var(--H) * .9472);
   }
   /* (the picture's sides and foot go into the dark; the key's line under it stays clear of that) */
@@ -480,18 +482,22 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
 .gk-tests .vx-switch { position: static; }
 @media (max-width: 899px) { .gk-tests { top: 12px; bottom: auto; } }
 
-/* Pressed (.keyed): the key flares; the film pushes in towards it and goes, and the door shows through it, far off,
-   coming in (AgeGate.astro, fly). */
-.gate.keyed .gk { pointer-events: none; background: transparent; }
+/* Pressed (.keyed): through the key's ring. The hole inside its steel opens onto the door, far off in the haze, its red
+   light inside the ring; the camera dives into the ring (the picture grows round it, AgeGate.astro, fly) until the ring
+   has gone past the screen's edges and the door is all there is, coming in. Nothing fades into anything (2026-12-13,
+   Luka of the cross-fade that was here: "when u press that button and this girl fades out and that gate fades in, its
+   digsuting"). */
+/* (the whole key picture, its dark round it included, is what dives: --hx, --hy, --hr, the ring's hole on the screen,
+   set by the script as the key is pressed; only that hole shows the door, never an edge of the picture) */
+.gate.keyed .gk {
+  pointer-events: none; transform-origin: var(--hx) var(--hy);
+  -webkit-mask: radial-gradient(circle var(--hr) at var(--hx) var(--hy), transparent 96%, #000 100%);
+  mask: radial-gradient(circle var(--hr) at var(--hx) var(--hy), transparent 96%, #000 100%);
+}
+.gate.keyed :is(.gk-halo, .gk-shine) { animation: none !important; opacity: 0; transition: opacity .2s ease; }
 /* (the door comes in on the dark, not over the page: until it opens, nothing of the page shows round it) */
 .gate.keyed:not(.out) { background: #050404; }
-.gate.keyed .gk-stage { animation: gk-go .95s cubic-bezier(.55, .05, .75, .3) .1s both; }
-.gate.keyed .gk-halo { animation: gk-flare .5s ease-out both !important; }
-.gate.keyed .gk-shine { animation: gk-flare-shine .5s ease-out both !important; }
 .gate.keyed .gk-note, .gate.keyed .gk-tests, .gate.keyed .gate-foot { opacity: 0; transition: opacity .25s ease; }
-@keyframes gk-go { 0% { scale: 1; opacity: 1; filter: brightness(1); } 100% { scale: 1.9; opacity: 0; filter: brightness(1.8); } }
-@keyframes gk-flare { 0% { opacity: .3; } 40% { opacity: .85; } 100% { opacity: .7; } }
-@keyframes gk-flare-shine { 0% { opacity: .05; } 40% { opacity: .3; } 100% { opacity: .22; } }
 /* (the scene comes alive far off at once, behind the going film: no fading in from the poster's nearer view) */
 .gate.gk-fly-3d .d3-poster { opacity: 0; }
 html.d3-on .gate.gk-fly-3d .d3-scene { transition: none; opacity: 1; }
