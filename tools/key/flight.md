@@ -117,3 +117,13 @@ a phone's screen is 2.5 to 3 times its CSS pixels, so the upright cut is now as 
 1080), its stills from its own frames (WebP 92 and 90); the flights at their sizes, their first ten frames carried
 over from the new key film's last (`key_carry.py`, CRF 22). Detail (variance of the Laplacian) of the last frame:
 48 as it was, 67 after step 5, 85 now.
+
+## 7. Topaz's colours taken back out (2026-12-14)
+
+Luka: "after we did upscale ... that red color shifted more into orange pallete". Topaz had moved the colours of all
+three films: the reds towards orange (on the line, the sign, her lips: green up 5 to 8 levels, blue down 3 to 4) and
+everything a level or two darker. Not a colour-matrix mix-up (601/709 tried both ways; neither fits), so fitted:
+a second-order polynomial in R, G, B (`key_colorfit.py`, the reds weighted six times), from the upscaled frames
+against what went into Topaz, the three films together; red back to within half a level (`key_colorfix.json`).
+Put on every frame (`key_colorfix.py`) before the flights' first frames were carried over and everything encoded
+again as in step 6.
