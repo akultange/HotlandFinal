@@ -47,9 +47,14 @@ const also = hoursOther(lang);
       {also && <p class="ftg-also">{also}</p>}
       <a class="btn btn-crimson ftg-book" href={p('booking')}>{t.bookTable}</a>
     </div>
-    {/* (the ways to reach the club and the address, together on the right, as the pages are on the left: the hours and
-         the booking stand between them at the page's middle, as they did over the L of the name, 2026-12-13) */}
+    {/* (the address and, under it, the ways to reach the club, together on the right as the pages are on the left: the
+         hours and the booking stand between them at the page's middle, as they did over the L of the name. 2026-12-13,
+         Luka: the contacts under the address, "ui ux wise it will be cleaner") */}
     <div class="ftg-side">
+    <div class="ftg-col ftg-where">
+      <p class="ftg-k">{ru ? 'Адрес' : 'Address'}</p>
+      <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">{site.address[lang]}</a>
+    </div>
     <div class="ftg-col ftg-reach">
       <p class="ftg-k">{ru ? 'Связаться' : 'Reach us'}</p>
       <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a>
@@ -60,10 +65,6 @@ const also = hoursOther(lang);
         {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
         {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : 'The club on VK'}><BrandIcon name="vk" /></a>}
       </div>
-    </div>
-    <div class="ftg-col ftg-where">
-      <p class="ftg-k">{ru ? 'Адрес' : 'Address'}</p>
-      <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">{site.address[lang]}</a>
     </div>
     </div>
   </div>
