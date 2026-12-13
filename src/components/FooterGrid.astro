@@ -13,11 +13,12 @@
 // to reach the club and where it is on the right. Plain words in the brandbook's spaced capitals, no boxes; the
 // line of light struck under a word as the pointer finds it. Then, over a hairline, the print: 18+, the legal
 // pages, the year and who made the site. The last screen is exactly one screen under the header, never more.
+// (2026-12-13, the club's notes 1.5, F04: the big name and its falling depth came off, and the footer stopped
+// filling a screen: it is now only as tall as what it holds. The logo stays in the header and on the first screen.)
 import { type Lang, ui } from '../data/i18n';
 import { site, usualNight, hoursOther } from '../data/site';
 import { show } from '../data/variants';
 import { footerLinks } from '../data/footer';
-import { logoSteel } from '../data/art-steel';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
@@ -31,21 +32,6 @@ const shows = site.showTimes;
 // the usual night large, and under it the nights that close later («пт–сб до 07:00»; nothing when all are alike)
 const also = hoursOther(lang);
 
-// the name: the steel logo's own parts (data/art-steel.ts; its gradients and masks are in every page, Base.astro),
-// and its letters' outlines for the depth, the L's apart (the needle's)
-const W = logoSteel.box[2];
-const outlines = [...logoSteel.letters.matchAll(/<(path|polygon)\b[^>]*?(?:d|points)="([^"]+)"[^>]*?stroke="[^"]+"[^>]*\/>/g)].map((m) => {
-  const xs = (m[2].match(/-?\d*\.?\d+/g) ?? []).map(Number);
-  const isL = m[1] === 'polygon' && xs[0] > 250 && xs[0] < 290;
-  return { el: m[1] === 'path' ? `<path d="${m[2]}"/>` : `<polygon points="${m[2]}"/>`, isL };
-});
-const letters = outlines.filter((o) => !o.isL).map((o) => o.el).join('');
-const ell = outlines.filter((o) => o.isL).map((o) => o.el).join('');
-const STEPS = 56;                       // how many times the outline repeats down its depth
-const TOP = logoSteel.top - 3;          // the box: the letters, a breath above them, and the depth under them
-const DEPTH = 132;                      // (in the logo's units; the script stretches it to run off the screen)
-const H = logoSteel.foot - TOP + DEPTH;
-const ids = { o: `ftg-o-${lang}`, l: `ftg-l-${lang}` };
 ---
 <div class="ftg" data-ftg>
   <div class="ftg-bill">
@@ -94,56 +80,4 @@ const ids = { o: `ftg-o-${lang}`, l: `ftg-l-${lang}` };
     </ul>
     <p class="ftg-copy">© {new Date().getFullYear()} {site.name} · {f.credit}</p>
   </div>
-  <div class="ftg-name">
-    <svg class="ftg-mark" viewBox={`0 ${TOP} ${W} ${H}`} role="img" aria-label="HOTLAND" focusable="false" style={`--steps:${STEPS}`}>
-      <defs>
-        <g id={ids.o} set:html={letters} />
-        <g id={ids.l} set:html={ell} />
-      </defs>
-      <g class="ftg-depth" aria-hidden="true">
-        {Array.from({ length: STEPS }, (_, i) => STEPS - i).map((k) => (
-          <g class="ftg-step" style={`--k:${k};--a:${(0.6 * Math.pow(1 - k / (STEPS + 1), 1.6) + 0.03).toFixed(3)}`}>
-            <use href={`#${ids.o}`} />
-            <use class="ftg-step-l" href={`#${ids.l}`} />
-          </g>
-        ))}
-      </g>
-      <g class="ftg-face">
-        <g class="logo-sign" mask="url(#hx-tight)">
-          <g class="logo-aura" set:html={logoSteel.aura} />
-          <g class="logo-blade" set:html={logoSteel.sign} />
-          <g class="logo-core" set:html={logoSteel.core} />
-        </g>
-        <g class="logo-letters" set:html={logoSteel.letters} />
-        <g class="logo-heat" set:html={logoSteel.reflect} />
-      </g>
-    </svg>
-  </div>
 </div>
-
-<script>
-  // The name's depth: long enough to run off the foot of the screen whatever its height (each step measured from
-  // the room the name has under its letters), and drawn out as the footer comes into view (once; with less motion
-  // asked for it is simply there).
-  document.querySelectorAll<HTMLElement>('[data-ftg]').forEach((ft) => {
-    const band = ft.querySelector<HTMLElement>('.ftg-name');
-    const mark = ft.querySelector<SVGSVGElement>('.ftg-mark');
-    const steps = Number(mark?.style.getPropertyValue('--steps')) || 56;
-    const fit = () => {
-      if (!band || !mark) return;
-      const unit = mark.clientWidth / mark.viewBox.baseVal.width;          // a unit of the logo, in px
-      if (!unit) return;
-      const face = 37 * unit + parseFloat(getComputedStyle(band).paddingTop);
-      const room = Math.max(band.clientHeight - face, 40 * unit);
-      ft.style.setProperty('--ftg-step', `${((room * 1.12) / steps / unit).toFixed(3)}px`);
-    };
-    fit();
-    if ('ResizeObserver' in window && band) new ResizeObserver(fit).observe(band);
-    const on = () => ft.classList.add('is-on');
-    if (!document.documentElement.classList.contains('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return on();
-    const name = ft.querySelector('.ftg-name');
-    if (!name) return on();
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { on(); io.disconnect(); } }, { threshold: 0.35 });
-    io.observe(name);
-  });
-</script>

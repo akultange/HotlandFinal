@@ -3,10 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import HeroPreload from '../../components/HeroPreload.astro';
 import Parties from '../../components/Parties.astro';
-import Interlude from '../../components/Interlude.astro';
 import PosterCard from '../../components/PosterCard.astro';
-import Corridor from '../../components/Corridor.astro';
-import PrivateDoors from '../../components/PrivateDoors.astro';
 import Models from '../../components/Models.astro';
 import ModelsStage from '../../components/ModelsStage.astro';
 import ModelsColumn from '../../components/ModelsColumn.astro';
@@ -15,16 +12,13 @@ import ModelsDepth from '../../components/ModelsDepth.astro';
 import ModelsRupture from '../../components/ModelsRupture.astro';
 import VariantSwitch from '../../components/VariantSwitch.astro';
 import { choosing, show } from '../../data/variants';
-import MemberCards from '../../components/MemberCards.astro';
-import CastingCall from '../../components/CastingCall.astro';
 import HouseObjects from '../../components/HouseObjects.astro';
-import GalleryPeek from '../../components/GalleryPeek.astro';
 import LineArt from '../../components/LineArt.astro';
 import WallMark from '../../components/WallMark.astro';
 import { type Lang, tr, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
 import { site, usualNight, hoursOther } from '../../data/site';
-import { events, vip, eventsLead } from '../../data/content';
+import { events, eventsLead } from '../../data/content';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -87,16 +81,17 @@ const schema = {
     </div>
   </section>
 
-  <!-- The page's first screens, in the client's order: the hero, the posters, the gallery, the artists; the rest after -->
+  <!-- THE HOME PAGE, shortened to the club's notes (edition 1.5, 2026-12-11; done 2026-12-13): the hero, the posters,
+       the residents, the parties, the house rules, then the footer. Off it, their components kept in the code: the
+       gallery's film strip (G01: the gallery, «Медиа», is reached from the menu only, G02), the corridor and the doors
+       (D01, D02), membership (C01: its own page stays), the casting call (C02: Вакансии keeps it) and the closing
+       invitation (F01, Footer.astro) -->
 
   <!-- (ON THE WALL between sections, styles/wall.css, Fillers: the lily with its steel drawing out. The club's line
        thrown on the wall, «Только между нами», came off on 2026-12-01: Luka, "it's extra") -->
 
-  <!-- THE GALLERY in brief: a strip of its pictures, and the way in (GalleryPeek; its end leads back to the artists) -->
-  <GalleryPeek lang={lang} />
-
-  <!-- BETWEEN the gallery's room and the artists': a breath of the dark with the needle at its middle (Interlude.astro) -->
-  <Interlude />
+  <!-- (the breath of the dark between the gallery and the artists, Interlude.astro, went with the gallery: between the
+       posters and the residents it was a screen of nothing, the long gap the notes ask to avoid) -->
 
   <!-- ARTISTS: the faces of HOTLAND (stand-ins until the club sends photos and names). Four takes (data/variants.ts
        'models'): v1 the row of portraits (Models.astro), v2 the spotlight stage (ModelsStage.astro), v3 the column
@@ -113,32 +108,10 @@ const schema = {
     {show('models', 'rupture') && <div class="vx-part" data-v="models:rupture"><ModelsRupture lang={lang} id="models" /></div>}
   </div>
 
-  <!-- THE CORRIDOR (2026-12-05): walked in 3D from the artists to the private rooms, its light taking the screen at the
-       end (Corridor.astro), and THE DOORS, opened by the page one after another (PrivateDoors.astro). Since 2026-12-08
-       the doors open on the show's six numbers, and THE SHOW's own section (ShowTabs.astro, the numbers as tabs) is no
-       longer on the page (Gio: "no need for two contents on the same thing"); the component stays in the code -->
-  <Corridor lang={lang} />
-  <PrivateDoors lang={lang} />
+  <!-- THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules (V01) -->
+  <Parties lang={lang} />
 
-  <!-- (membership paints its own ground edge to edge, on every screen since 2026-12-01: the wall is open only above it, and below it) -->
-  <WallMark lift="calc(var(--sec-y) * -.5)" />
-
-  <!-- MEMBERSHIP: the club's three cards -->
-  <!-- (a room in the house lights since 2026-12-01, Luka: "membership must have the same transition" as the artists'
-       room into the show: the velvet comes up out of the dark and goes back into it, vip.css) -->
-  <section class="sec" id="vip" data-room>
-    <div class="wrap">
-      <MemberCards lang={lang}>
-        <div slot="head" class="bighead bh-line">
-          <h2 class="t-l" set:html={tr(vip.title, lang)} />
-          <div class="bighead-side">
-            <p class="body" set:html={keepShort(tr(vip.lead, lang), lang)} />
-            <a class="lnk" href={p('membership')}>{ru ? 'О членстве' : 'About membership'}</a>
-          </div>
-        </div>
-      </MemberCards>
-    </div>
-  </section>
+  <WallMark />
 
   <!-- THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseObjects.astro) -->
   <HouseObjects lang={lang} />
@@ -150,13 +123,6 @@ const schema = {
   {/* BOTTLE SETS (TableSets.astro) are hidden at the client's request (2026-11-13); the component stays: to bring
       them back, import it and put <TableSets lang={lang} /> here */}
 
-  <WallMark />
-
-  <Parties lang={lang} />
-
-  <!-- THE CASTING CALL: last, after the whole guests' part (the show, membership, parties): the way to
-       join the club's first company, just before the closing invitation. -->
-  <CastingCall lang={lang} />
 
   {/* «Как нас найти» (Visit.astro) is off the home page at the client's request (2026-11-12); it stays on About
       (#contacts). To bring it back here: import Visit from '../../components/Visit.astro' and put <Visit lang={lang} />

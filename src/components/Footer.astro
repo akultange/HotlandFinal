@@ -13,12 +13,16 @@ import { closing } from '../data/content';
 import { keepShort } from '../data/format';
 // cta: the closing "your table is waiting" block; pages that end in a form of their own leave it out
 const { lang, cta = true } = Astro.props as { lang: Lang; cta?: boolean };
+// (2026-12-13, the club's notes 1.5, F01: the invitation card, «Ваш стол уже ждёт», is off every page; to bring it
+// back, set CARD to true)
+const CARD = false;
+const card = cta && CARD;
 const t = ui[lang];
 const p = (s: string) => `/${lang}/${s}/`;
 ---
-<footer class:list={['ft', { 'no-cta': !cta }]}>
+<footer class:list={['ft', { 'no-cta': !card }]}>
   <div class="wrap">
-    {cta && (
+    {card && (
       <div class="ft-cta">
         <!-- The invitation: one card on the page's column. Its words stand in one stack on the left, the title at
              the card's head and the line with the two buttons at its foot; beside them, drawn in chalk on lacquer,

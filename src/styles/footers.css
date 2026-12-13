@@ -362,23 +362,17 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
 /* ---------- «Сетка» (FooterGrid.astro, the take shown since 2026-12-01) ----------
    Luka: "complete redesign of this footer; in the last spot of scroll everything in the footer must be visible",
    after Stripe's developer footer. The last screen is one screen: under the header, over a phone's dock, its grid
-   and its print in their natural height and the name taking what is left, its depth running off the screen's foot
-   (the only thing allowed to be cut). The grid: six columns between rules marked with registration crosses where a
+   and its print in their natural height (until 2026-12-13 the name took what was left, its depth running off the
+   screen's foot; the club's notes 1.5, F04, took it off). The grid: six columns between rules marked with registration crosses where a
    column meets them; in it the labels after a slash, the links as small tags of hairline steel lit from below as
    every button is, the page you are on lit. The name: the steel logo on its depth (FooterGrid.astro). */
-/* (--ftg-depth lives on the steps themselves, not inherited from the whole footer: a transition on an inherited
-   property restyles everything under it on every frame, 305 elements here, for the 2.35 s the depth takes to come;
-   only the steps read it. 2026-12-10, the phone speed audit. Tried the same day and turned down: an animation of
-   each step's own transform instead, a third less work for a phone while the depth comes, but the browser then lays
-   each moving step on a layer of its own, and the red L's upright, where every step crosses, blends dimmer until
-   they stop) */
-@property --ftg-depth { syntax: '<number>'; inherits: false; initial-value: 0; }
 .ftg {
   --ftg-line: rgb(167 174 179 / .16);
   display: flex; flex-direction: column;
-  height: max(calc(100svh - var(--hdr) - var(--dock)), 520px);
   padding-top: clamp(14px, 2.2vh, 28px);
 }
+/* (no longer a screen tall: 2026-12-13, the club's notes 1.5, F04, the big name under the bill came off, and the
+   footer is now only as tall as what it holds) */
 /* ---------- The bill (2026-12-01, the morning after: Luka, "on top it sucks, complete redesign") ----------
    Five columns standing over the letters of the name below them: the sections and the rest of the site, then in
    the middle, over the L, the night (its hours large in the letters' own steel, the two shows, the red button over
@@ -450,21 +444,6 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
 .ftg-legal .ftg-a { font-size: 11px; }
 .ftg-copy { margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--ash); }
 
-/* the name: as wide as the page, standing on its depth; it takes what is left of the screen and its depth runs off
-   the foot of it */
-.ftg-name { position: relative; flex: 1 1 auto; min-height: calc(min(100vw, var(--max)) * .075 + 24px); overflow: hidden; padding-top: clamp(16px, 3vh, 40px); }
-.ftg-mark { display: block; width: 100%; height: auto; overflow: visible; }
-.ftg-depth { fill: none; }
-.ftg-step {
-  stroke: #b9c0c4; stroke-width: 1px; stroke-opacity: var(--a); vector-effect: non-scaling-stroke;
-  transform: translateY(calc(var(--k) * var(--ftg-step, 2.2px) * var(--ftg-depth)));
-}
-.ftg-step use { vector-effect: non-scaling-stroke; }
-.ftg-step :is(path, polygon) { vector-effect: non-scaling-stroke; }
-.ftg-step-l { stroke: var(--light); stroke-opacity: calc(var(--a) * 1.35); }
-.ftg-step { --ftg-depth: 0; }
-.ftg.is-on .ftg-step { --ftg-depth: 1; transition: --ftg-depth 2.2s cubic-bezier(.16, 1, .3, 1) .15s; }
-html:not(.motion) .ftg .ftg-step { --ftg-depth: 1; }
 
 /* A phone: the last screen is one screen too (2026-12-01, Luka: "footer gets cut in mobile; at the last point when you
    scroll you must see the whole footer, the top side isn't shown"). It was the computer's five columns stacked two by
@@ -473,7 +452,7 @@ html:not(.motion) .ftg .ftg-step { --ftg-depth: 1; }
    the address and the way there on one line; the print; and the name under it all, taking what is left. No labels
    over the lists on a phone: the words say what they are. (The dock books: no button here.) */
 @media (max-width: 899px) {
-  .ftg { height: auto; min-height: calc(100svh - var(--hdr) - var(--dock)); padding-top: 4px; }
+  .ftg { padding-top: 4px; }
   .ftg-bill {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 12px; row-gap: 18px;
     grid-template-areas: "night night night" "nav nav more" "reach reach reach" "where where where";
@@ -502,8 +481,5 @@ html:not(.motion) .ftg .ftg-step { --ftg-depth: 1; }
   .ftg-adult, .ftg-copy { font-size: 12px; }
   .ftg-legal { gap: 0 18px; }
   .ftg-legal .ftg-a { font-size: 10px; padding: 4px 0 6px; letter-spacing: .14em; }
-  .ftg-name { padding-top: 12px; min-height: calc(100vw * .075 + 40px); }
-  /* (a phone draws every other step of the depth: the same depth, half the lines to draw) */
-  .ftg-step:nth-child(even) { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ftg.is-on .ftg-step { transition: none; } .ftg-a, .ftg-a::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ftg-a, .ftg-a::after { transition: none; } }
