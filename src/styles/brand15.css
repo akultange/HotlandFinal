@@ -1,0 +1,123 @@
+/* =====================================================================================================================
+   THE BRAND PASS (the club's notes 1.5, 2026-12-11, pages 2 and 16; 2026-12-13, Luka: "from 2 - do this")
+     B01  the headings spaced as the brandbook's «ИНТЕРЬЕР» (its page 12); every other word in capitals, at the face's
+          own spacing, the spaces between words as they are. The faces stay Cormorant Garamond and Manrope (the trial
+          of Tenor Sans in B01's last line waits on the club's answer: styles/type.css).
+     B02  the red saturated and dark, nothing pale or washed out: no picture's colour is held back any more, and the
+          velvet's washed rose goes with the velvet.
+     F02  the concrete of the page's foot, the ground of every page, on a computer and a phone: the house lights stay
+          up (no room goes dark over the wall), the velvet band and the rooms' black give way to the wall, and the
+          pictures that hung in the dark hang on the wall as every other picture does: cut clean, a hairline of
+          steel round them, their shadow on the stone.
+   Loaded last of the site's sheets (Base.astro), but a part's own sheet can still come after it in the build: so a rule
+   here that overrides a part stands on :root (one step weightier than the part's), and the few that must win over
+   every part's own spacing and case say so (!important).
+   ===================================================================================================================== */
+
+/* ---------- B01: the spacing ----------
+   The sample: «ИНТЕРЬЕР» set 39px tall with some 30px of stone between its letters (measured from the notes' page 2),
+   three quarters of a capital's height. In Cormorant's capitals that is about .3em; a phone, narrow, takes a little
+   less, so a long word in a heading keeps to the screen. */
+:root { --track-h: .3em; }
+@media (max-width: 599px) { :root { --track-h: .2em; } }
+
+/* every word in capitals, at the face's own spacing (its exceptions inside :where, so they add no weight and the
+   headings' rule below still wins over this one) (the typed text of a field stays as the guest types it, and a
+   legal document stays as written: pages of it in capitals would not be read) */
+html[data-v-font="duo"] body,
+html[data-v-font="duo"] body *:not(:where(svg, svg *, input, textarea, select, option, .legal .prose, .legal .prose *, .hv5-rail, .hv5-rail *)) {
+  text-transform: uppercase !important;
+  letter-spacing: 0 !important;
+}
+/* (the document's words and the typed ones inherit no capitals from the page round them) */
+:root :is(.legal .prose, .legal .prose *, input, textarea, select, option) { text-transform: none !important; }
+/* the headings: a page's name, a section's, a dialog's, a month's on the Афиша, a night's on its poster, an artist's,
+   the words of light thrown on the wall, the 18+ door's question; spaced as the sample, and their quieter half said in ash, upright as the
+   sample's letters are (the serif's italic was the quiet half while the headings were written as words) */
+html[data-v-font="duo"] :is(.t-xxl, .t-xl, .t-l, .t-dial, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .bye-h, .thanks-h, .gx-title, .poster-name, .mco-name, .wwords-line, .hero-tag),
+html[data-v-font="duo"] :is(.t-xxl, .t-xl, .t-l, .t-dial, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .bye-h, .thanks-h, .gx-title, .poster-name, .mco-name, .wwords-line, .hero-tag) * {
+  letter-spacing: var(--track-h) !important;
+}
+html[data-v-font="duo"] :is(.t-xxl, .t-xl, .t-l, .apl-h, .ask-h, .cta-h, .bye-h, .thanks-h, .wwords-line, .hero-tag) em { font-style: normal !important; }
+/* (spaced capitals carry their spacing past the last letter: a centred heading gives it back, so it stands centred) */
+html[data-v-font="duo"] .center :is(.t-xxl, .t-xl, .t-l) { margin-right: calc(-1 * var(--track-h)); }
+
+/* ---------- B01: the sizes ----------
+   Spaced capitals are wider than words: a page's name and a section's heading a step smaller than the written
+   serif was, the page's name still fitted to its column (data/faces.ts TRIAL: the same spacing, in capitals) */
+html[data-v-font="duo"] :is(.t-xxl, .t-xl) { line-height: 1; }
+html[data-v-font="duo"] .t-xxl { font-size: clamp(44px, 7vw, 120px); }
+html[data-v-font="duo"] .t-xl { font-size: clamp(40px, 6vw, 104px); }
+html[data-v-font="duo"] .ptitle-name { font-size: min(clamp(40px, 6.4vw, 108px), var(--fit-size)); }
+html[data-v-font="duo"] .t-l:not(.long) { font-size: clamp(30px, 3.7vw, 60px); line-height: 1.08; }
+html[data-v-font="duo"] .t-l.long { font-size: clamp(24px, 2.5vw, 38px); line-height: 1.2; }
+html[data-v-font="duo"] :is(.cta-card .cta-h, .afisha-mname) { font-size: clamp(30px, 3.7vw, 60px); line-height: 1.04; }
+html[data-v-font="duo"] .apl-h { font-size: clamp(28px, 2.7vw, 42px); line-height: 1.06; }
+html[data-v-font="duo"] .ask-h { font-size: clamp(24px, 2.3vw, 32px); }
+html[data-v-font="duo"] .bye-h { font-size: clamp(38px, 5vw, 80px); }
+/* the lists of numbers and occasions, and the menu's pages on a phone: the serif's capitals, a size down (written as
+   words they were a size up for the serif's small letters) */
+html[data-v-font="duo"] .shw-name { font-size: clamp(21px, 1.8vw, 28px); line-height: 1.1; }
+html[data-v-font="duo"] .pty-name { font-size: clamp(22px, 2vw, 32px); line-height: 1.1; }
+html[data-v-font="duo"] .mnav-links a { font-size: clamp(26px, min(8.4vw, 4.8svh), 38px); }
+@media (min-width: 600px) and (min-height: 700px) {
+  html[data-v-font="duo"] .mnav-links a { font-size: clamp(38px, min(6vw, 4.8svh), 52px); }
+}
+/* the words in capitals read a size larger than written: the long reading a step smaller, its leading kept */
+html[data-v-font="duo"] :is(.lead, .t-s) { font-size: clamp(15px, 1.05vw, 16px); }
+html[data-v-font="duo"] .body { font-size: 15px; }
+
+/* ---------- B02: the red, saturated and dark ----------
+   No picture's colour is held back (colour.css): the posters were printed a touch flat, the artists behind the one
+   in front nearly grey, a page's own picture a step quiet; a red dress, a red curtain, the red light now keep their
+   whole colour everywhere. What stands back now only stands darker. (A past night's poster stays grey: it is past.) */
+:root .poster-shot { --grade: none; }
+:root .mdl-card:not(.is-active) .photo { --grade: brightness(.72); }
+@media (hover: hover) { :root .mdl-card:not(.is-active):hover .photo { --grade: brightness(.9); } }
+:root :is(.ptitle-media, .film-media) { --grade: brightness(.94); }
+
+/* ---------- F02: the concrete under everything ----------
+   The house lights stay up: no room's dark is laid over the wall and the wall never goes down (scripts/house.ts still
+   marks the page, so no room paints a ground of its own) */
+.house::before { opacity: 0 !important; }
+.house-rooms { display: none !important; }
+/* the words in every section carry the halo that reads on the stone (it was off in the rooms: dark on dark) */
+:root main [data-room] { text-shadow: inherit; }
+/* the velvet band (the membership cards, a party's own pages): the wall, as everywhere, and the wall's colours for its
+   words */
+:root :is(.cloth, .sec:has(> .wrap > .vfield)) {
+  --muted: var(--ash); --fg-2: #d3d6d8; --rule: rgba(236, 236, 237, .12); --rule-2: rgba(167, 174, 179, .38);
+  background-color: transparent !important; background-image: none !important;
+}
+:root.house-on .sec[data-room]:has(> .wrap > .vfield)::before { content: none; }
+/* the pictures that hung in a room's dark, their edges going into it: on the wall now, as every picture on the site,
+   cut clean, a hairline of steel, their shadow on the stone */
+:root :is(.pic-room :is(.photo, .ab-entry-ph), :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) .photo:not(.ph)) {
+  -webkit-mask: none !important; mask: none !important;
+  outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
+}
+/* the Афиша's nights: their posters were the night's photograph hung in the room's dark, the figure going down into
+   it at her feet; on the wall each is a print now, cut clean on all four sides, a hairline of steel, its shadow on
+   the stone (its dark over the name stays: the name reads over any picture) */
+:root .poster-frame .poster-shot { -webkit-mask: none; mask: none; }
+:root .poster-frame { outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
+
+/* ---------- B01: a heading in a narrow column ----------
+   Spaced capitals don't break: where a heading stands in a column narrower than its word, it comes down to the
+   column (the artists' heading, beside their pictures on a computer) */
+@media (min-width: 900px) {
+  html[data-v-font="duo"] .mco-top .t-l { font-size: min(clamp(30px, 3.7vw, 60px), calc(var(--mco-col) / 9.2)); }
+}
+/* the gallery's walk: its pictures come towards you over the wall itself, the faint light far down the room kept */
+html.house-on :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage {
+  background: radial-gradient(46% 40% at 50% 43%, rgba(236, 236, 232, .05) 0%, rgba(236, 236, 232, .015) 46%, rgba(236, 236, 232, 0) 72%) !important;
+}
+/* the 3D rooms drawn whole by the GPU (the artists' columns): a dark recess in the wall, its black going softly into
+   the stone at its top and its foot instead of meeting it in a line (the words over it are left as they are) */
+:root .mco-stage :is(.mco-canvas, .mco-still) {
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+:root .mco-stage::before { content: none; }
+/* the phone bar's «Забронировать», built letter by letter: its letters at the face's own spacing too */
+:root .mbar-word { gap: 0; }

@@ -165,7 +165,8 @@ export const faceWidth = (face: string, s: string, track = 0, caps = true): numb
  *  night's name on its poster, an artist's name. */
 export const TRIAL = {
   manrope: { page: ['manrope-200', 0.04, true], name: ['manrope-300', 0.06, true] },
-  duo: { page: ['cormorant-300', 0, false], name: ['cormorant-400', 0, false] },
+  // (in capitals and spaced since 2026-12-13, the club's notes 1.5, B01: styles/brand15.css --track-h, a computer's)
+  duo: { page: ['cormorant-300', 0.3, true], name: ['cormorant-400', 0.3, true] },
 } as const satisfies Record<string, Record<'page' | 'name', readonly [string, number, boolean]>>;
 export type Trial = keyof typeof TRIAL;
 export const TRIALS = Object.keys(TRIAL) as Trial[];
