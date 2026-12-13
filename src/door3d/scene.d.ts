@@ -4,6 +4,6 @@
 export type Drift = { zoom?: number; x?: number; y?: number };
 export const ready: Promise<{
   run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void;
-  open(o?: { drift?: Drift; lag?: number; shown?: () => void }): Promise<void>;
+  open(o?: { drift?: Drift; scale?: number; lag?: number; shown?: () => void }): Promise<void>;
   stop(): void;
 }>;

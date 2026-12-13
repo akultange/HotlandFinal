@@ -1,5 +1,5 @@
 # The flight film, retimed, at 30 frames a second.
-#   A  from the press: a little quicker than the film's own pace, easing to it
+#   A  from the press: the film's own frames one for one (made-up frames there doubled the key's ring as she turned)
 #   B  the turn round her and the hall coming out of the haze: the film's own frames, one for one (no frame made up
 #      where the picture moves fast: made-up frames doubled the letters and the lilies there)
 #   C  the way to the door: the pace picking up again as the film slows, so the camera arrives still moving
@@ -57,7 +57,6 @@ if first is not None: first = cv2.resize(first, (W, H), interpolation=cv2.INTER_
 import os; os.makedirs(out_dir, exist_ok=True)
 for i, x in enumerate(pos):
     im = at(x)
-    if first is not None and i < 3:                  # into the film from the key's own last frame
-        w = [1.0, 0.6, 0.25][i]; im = cv2.addWeighted(first, w, im, 1 - w, 0)
+    if first is not None and i == 0: im = first     # the key film's own last frame (the film's first, aligned to it)
     cv2.imwrite(f'{out_dir}/{i:04d}.png', im)
 json.dump({'pos': pos, 'frames': len(pos)}, open(f'{out_dir}.json', 'w'))

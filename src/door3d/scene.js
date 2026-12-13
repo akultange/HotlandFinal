@@ -740,13 +740,15 @@ function stand(yb, yt, fov) {
 // drift: the camera's movement as the key's film of the flight hands over (open, below), carried on and dying away
 const story = { t0: 0, yes: -1, done: null, drift: null };
 /** The key's flight (the club's notes 1.5, K07: after the key, the camera flies to the door, then it opens) is a film
- *  (AgeGate.astro): one shot from her lips to the door, ending on the door exactly as this scene frames it. The scene
- *  then takes over in the same frame, the camera still moving as the film's camera was: forward, and on a wide screen
- *  a little to the right and up, for DRIFT seconds or so, dying away while the door's own opening takes it in. So the
- *  film's last frame and the scene's first are one picture, and the movement never stops (2026-12-13, Luka of an
- *  earlier flight: "camera movement stops near gates for a second like a freeze ... it must feel like one continuos
- *  movement"). */
+ *  (AgeGate.astro): one shot from her lips to the door, ending on the door as this scene frames it, a little nearer
+ *  (the page pushes in on the film over its last second). The scene then takes over in the same frame, the camera
+ *  still pushing in at the film's pace and only quickening from there, straight through the opening door: one
+ *  movement, never stopping (2026-12-13, Luka: "here we still freeze for half a second and than rush in ... we need one
+ *  continuos movement ... that feel like we got in without stoping"). On a wide screen the film's camera also drifts a
+ *  little to the right and up as it arrives: that goes on too, dying away over DRIFT seconds. */
 const DRIFT = 0.45;
+// the way in from the film: as far as the doorway (THROUGH) in WAY seconds, from the film's speed, quickening as WAY_P
+const WAY = 1.1, WAY_P = 2.6;
 // (while the film plays, the scene frames itself as one of the film's two cuts: as the 16:9 door for any screen wider
 // than tall, as the upright door for any other; the posters' other shapes are not filmed)
 let cut = false;
@@ -844,17 +846,26 @@ function update(t) {
   const s = stand(v.hero.yb * creep, v.hero.yt * creep, v.fov);
   const sway = 1 - smooth(0.12, 0.5, opening ? o : 0);
   const shake = opening ? Math.exp(-Math.max(o - 0.09, 0) * 9) * jolt * 0.03 + 0.007 * Math.sin(Math.PI * clamp((o - T.part[0]) / T.part[1])) : 0;
-  // the film's movement carried on (a truck and a push: the camera and the point it looks at move together)
-  let dx = 0, dy = 0, dz = 0;
+  // after the key's film: the way in is the film's push carried on (from its speed, only quickening, as far as the
+  // doorway), and its drift sideways and up dying away (a truck: the camera and the point it looks at move together);
+  // the lens as near as the film had come (Zf: the page's push on the film, as a narrower lens, the same picture)
+  let dx = 0, dy = 0, way = rush, z = mix(s.d, THROUGH, rush), zf = 1;
   const dr = story.drift;
-  if (dr) { const g = DRIFT * (1 - Math.exp(-Math.max(0, t - dr.t0) / DRIFT)); dx = dr.vx * g; dy = dr.vy * g; dz = dr.vz * g; }
+  if (dr) {
+    const u = Math.max(0, t - dr.t0), g = DRIFT * (1 - Math.exp(-u / DRIFT));
+    dx = dr.vx * g; dy = dr.vy * g;
+    const L = s.d - THROUGH, v0 = Math.min(dr.zoom * s.d, L / WAY), k = Math.min(u, WAY) / WAY;
+    const D = u >= WAY ? L : v0 * u + (L - v0 * WAY) * Math.pow(k, WAY_P);
+    z = s.d - D; way = D / L; zf = dr.zf;
+  }
   camera.position.set(
     view.par.x * 0.7 * sway + Math.sin(t * 61) * shake + dx,
-    mix(EYE + view.par.y * 0.3 * sway, 1.55, rush) + Math.sin(t * 73 + 1) * shake + dy,
-    mix(s.d, THROUGH, rush) + dz);
-  camera.fov = v.fov + 14 * easeIn(go, 1.6);
+    mix(EYE + view.par.y * 0.3 * sway, 1.55, way) + Math.sin(t * 73 + 1) * shake + dy,
+    z);
+  const lens = v.fov + 14 * easeIn(go, 1.6);
+  camera.fov = zf === 1 ? lens : 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(lens) / 2) / zf));
   camera.updateProjectionMatrix();
-  camera.lookAt(dx, mix(s.lookY, 1.55, rush) + dy, mix(0, INSIDE - 6, rush));
+  camera.lookAt(dx, mix(s.lookY, 1.55, way) + dy, mix(0, INSIDE - 6, way));
 
   fx.bloom.strength = 0.42 + 0.3 * surge + 0.12 * open;
   const fu2 = fx.film.uniforms;
@@ -984,8 +995,9 @@ async function start() {
     /** "Yes": resolves once the picture has gone and the page is all there is. The opening's clock starts two frames
      *  on: the answer's own work on the page (AgeGate.astro) is done in the first, so none of its moments are skipped.
      *  drift: the movement the key's film hands over (per second: zoom, how much the picture grows; x and y, how far it
-     *  moves, in the frame's widths and heights), carried on as the camera's own; lag: how long ago the film arrived;
-     *  shown: called once the first frame with it is drawn, for the film to go from then. */
+     *  moves, in the frame's widths and heights), carried on as the camera's own; scale: how much nearer than the poster
+     *  the film has come (the page's push on it); lag: how long ago the film arrived; shown: called once the first frame
+     *  with it is drawn, for the film to go from then. */
     open(o = {}) {
       canvas.style.transition = 'none';
       if (o.drift || o.shown) {
@@ -994,7 +1006,7 @@ async function start() {
         // (the picture moving left is the camera moving right; down, the camera rising; growing, the camera coming in.
         // By the clock, from the film's arrival, lag seconds ago: the film goes on moving under the scene for a moment,
         // in step with it, AgeGate.astro)
-        story.drift = { t0: clock() - (o.lag || 0), vx: -(d.x || 0) * hh * camera.aspect, vy: (d.y || 0) * hh, vz: -(d.zoom || 0) * s.d, shown: o.shown || null };
+        story.drift = { t0: clock() - (o.lag || 0), vx: -(d.x || 0) * hh * camera.aspect, vy: (d.y || 0) * hh, zoom: d.zoom || 0, zf: o.scale || 1, shown: o.shown || null };
       }
       if (held) { held = false; if (manual < 0) raf = requestAnimationFrame(loop); }
       return new Promise((done) => { story.done = done; requestAnimationFrame(() => requestAnimationFrame(() => { story.yes = clock(); })); });

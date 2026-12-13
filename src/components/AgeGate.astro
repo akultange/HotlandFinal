@@ -54,9 +54,14 @@ const ratio = (v: number) => `${Math.round(v * 1000)}/1000`;
 // two where there is no scene.
 // hand: when the film arrives (its last filmed frame, in seconds): after it, 0.4 s more of that frame carried on as the
 // scene will move (tools/key/flight.md), for the film to go on moving under the scene while it gives way to it.
+// push: the page pushes in on the film over its last second (ramp, seconds), quickening to rate (how much the picture
+// grows a second) as it arrives: the film's own camera slows as it reaches the door, and the scene carries the push on
+// through the opening door, so the way in never stops (2026-12-13, Luka: "here we still freeze for half a second and than
+// rush in ... we need one continuos movement with little zoom in").
 const FLY = {
   film: { w: '/img/key/fly-w.mp4', p: '/img/key/fly-p.mp4' },
-  hand: { w: 3.4, p: 3.6 },
+  hand: { w: 3.6, p: 3.7333 },
+  push: { rate: 0.26, ramp: 1 },
   drift: { w: { zoom: 0.09, x: -0.088, y: 0.024 }, p: { zoom: 0.115, x: 0, y: 0 } },
   door: { w: posterUrl('w', 'lit'), p: posterUrl('p', 'lit') },
 };
@@ -153,10 +158,12 @@ const shape = (h: { paths: string[]; width: number }) =>
     {/* The flight (FLY above): over the key's picture once the key is pressed, in its box to begin with; the script moves
         the box to the door's as it plays. Its edges go into the dark as the key picture's do, and come out of it. */}
     <div class="gk-fly" aria-hidden="true">
-      <video muted playsinline preload="none" disablepictureinpicture data-w={FLY.film.w} data-p={FLY.film.p}
-        data-hand-w={FLY.hand.w} data-hand-p={FLY.hand.p} data-drift-w={JSON.stringify(FLY.drift.w)} data-drift-p={JSON.stringify(FLY.drift.p)}
-        data-door-w={FLY.door.w} data-door-p={FLY.door.p}></video>
-      <i class="gk-fly-edge"></i>
+      <div class="gk-fly-zoom">
+        <video muted playsinline preload="none" disablepictureinpicture data-w={FLY.film.w} data-p={FLY.film.p}
+          data-hand-w={FLY.hand.w} data-hand-p={FLY.hand.p} data-drift-w={JSON.stringify(FLY.drift.w)} data-drift-p={JSON.stringify(FLY.drift.p)}
+          data-door-w={FLY.door.w} data-door-p={FLY.door.p} data-push={JSON.stringify(FLY.push)}></video>
+        <i class="gk-fly-edge"></i>
+      </div>
     </div>
     <h2 id="gate-title" class="sr-only">HOTLAND · 18+</h2>
   </div>
@@ -216,7 +223,7 @@ const shape = (h: { paths: string[]; width: number }) =>
      the scene even on a slow graphics card; ?door=first strikes the poster's light again (hl-door-seen, kept in this
      browser, marks a returning visitor). */
   type Drift = { zoom?: number; x?: number; y?: number };
-  type Door3d = { run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void; open(o?: { drift?: Drift; lag?: number; shown?: () => void }): Promise<void>; stop(): void };
+  type Door3d = { run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void; open(o?: { drift?: Drift; scale?: number; lag?: number; shown?: () => void }): Promise<void>; stop(): void };
   let door3d: Door3d | null = null;
   const keyStage = gate?.querySelector<HTMLElement>('[data-gk]') ?? null;
   // The flight's film (below, flight): the cut for this shape of screen, asked for once the key's film is playing (not
@@ -367,6 +374,8 @@ const shape = (h: { paths: string[]; width: number }) =>
     const to = `translate(${((W - bw) / 2 - x0).toFixed(2)}px, ${((H - bh) / 2 - y0).toFixed(2)}px) scale(${(bw / st.width).toFixed(5)})`;
     // (when it arrives: its last filmed frame; 0.4 s of that frame carried on follow, for the hand-over)
     const at = parseFloat(film.dataset[cut === 'p' ? 'handP' : 'handW'] || '') || Math.max(0, (film.duration || 3.8) - 0.4);
+    let push = { rate: 0, ramp: 1 };
+    try { push = { ...push, ...JSON.parse(film.dataset.push || '{}') }; } catch {}
     if (film.currentTime) film.currentTime = 0;
     gk.classList.add('gk-flying');
     film.addEventListener('playing', () => {
@@ -374,6 +383,18 @@ const shape = (h: { paths: string[]; width: number }) =>
       // dark edges stay while the box has the screen's edges still to reach, and go as it reaches them)
       box.animate([{ transform: 'none' }, { transform: to }], { duration: at * 1000, easing: 'cubic-bezier(.33, 0, .15, 1)', fill: 'forwards' });
       box.querySelector('.gk-fly-edge')?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0, offset: 0.85 }], { duration: at * 1000, fill: 'forwards' });
+      // the push over the film's last second, about the screen's middle (the door's box is centred on it), quickening to
+      // its rate as the film arrives and going on at it under the scene's first moments
+      const zoom = box.querySelector<HTMLElement>('.gk-fly-zoom');
+      if (zoom && push.rate > 0) {
+        const N = 24, span = push.ramp + 0.4;
+        const frames = Array.from({ length: N + 1 }, (_, i) => {
+          const t = (i / N) * span;
+          const lz = t <= push.ramp ? push.rate * t * t * t / (3 * push.ramp * push.ramp) : push.rate * push.ramp / 3 + push.rate * (t - push.ramp);
+          return { transform: `scale(${Math.exp(lz).toFixed(5)})` };
+        });
+        zoom.animate(frames, { delay: Math.max(0, at - push.ramp) * 1000, duration: span * 1000, easing: 'linear', fill: 'both' });
+      }
       // the door, made ready half a second before the film arrives: the scene draws one frame, framed as the film's last
       // and not leaning with the pointer, and holds it (unseen, under the film) until it takes over; with no scene, the
       // door's picture is decoded
@@ -409,10 +430,13 @@ const shape = (h: { paths: string[]; width: number }) =>
       // the scene takes over: the film goes in the frame that first shows the scene moving on (scene.js, open: shown)
       let drift: Drift = {};
       try { drift = JSON.parse(film.dataset[cut === 'p' ? 'driftP' : 'driftW'] || '{}'); } catch {}
+      // (the push the scene carries on: the film's own and the page's on it; and how much nearer the page has brought it)
+      drift = { ...drift, zoom: (drift.zoom || 0) + push.rate };
+      const scale = Math.exp(push.rate * push.ramp / 3);
       // (lag: how far the film has gone on since it arrived, by the time the scene takes its movement over, 0.4 s at most;
       // none where the scene is stepped by hand, ?d3debug, so that its frames line up with the film's own)
       const stepped = /[?&]d3debug\b/.test(location.search);
-      hand = { drift, lag: () => (stepped ? 0 : Math.min(0.4, Math.max(0, film.currentTime - at))), shown: () => give(gk) };
+      hand = { drift, scale, lag: () => (stepped ? 0 : Math.min(0.4, Math.max(0, film.currentTime - at))), shown: () => give(gk) };
       enter();
       return;
     }
@@ -436,7 +460,7 @@ const shape = (h: { paths: string[]; width: number }) =>
     run.finished.then(gone, gone);
   }
   // (the scene's handover from the flight: the movement it carries on, and what it does once it shows: enter, below)
-  let hand: { drift: Drift; lag: () => number; shown: () => void } | null = null;
+  let hand: { drift: Drift; scale: number; lag: () => number; shown: () => void } | null = null;
   // (the door's picture for the flight's cut, decoded ahead of its handover, where there is no scene)
   let door: Promise<unknown> | null = null;
   const decoded = (src: string) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); };
@@ -479,7 +503,7 @@ const shape = (h: { paths: string[]; width: number }) =>
         const guard = setTimeout(done, /[?&]d3debug\b/.test(location.search) ? 6e5 : 3000);
         // (after the key's flight, the scene carries the film's movement on, and takes the film away once it shows)
         const h = hand; hand = null;
-        d.open(h ? { drift: h.drift, lag: h.lag(), shown: h.shown } : {}).then(done, done);
+        d.open(h ? { drift: h.drift, scale: h.scale, lag: h.lag(), shown: h.shown } : {}).then(done, done);
         return;
       }
       door3d?.stop();

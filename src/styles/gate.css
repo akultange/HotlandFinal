@@ -492,6 +492,8 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
 /* the film, in the key picture's box (set by the script as the key is pressed), unseen until then */
 .gk-fly { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; visibility: hidden; pointer-events: none; }
 .gk-fly video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+/* (the page's push on the film over its last second, about its middle: the script) */
+.gk-fly-zoom { position: absolute; inset: 0; transform-origin: 50% 50%; }
 .gk.gk-flying .gk-fly { visibility: visible; }
 .gk.gk-flying .gk-stage { visibility: hidden; }
 /* its edges going into the dark as the key picture's do (gate.css above: those are masks onto this same dark; here the

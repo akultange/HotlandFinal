@@ -25,49 +25,66 @@ The generator took two different ways: on 16:9 round her face (her profile), on 
 hair. Its frames come at 25 a second but it makes 24: every 25th frame repeats the one before (w: 24, 49, 74, 99;
 p: 24, 74, 99), and after the last moving frame (w 122, p 122) it stands still.
 
-## 2. Retiming (`flight_retime.py`, 30 frames a second)
+## 2. The red line behind her, taken out (`key_redline.py`, w only)
 
-- **A**, from the press: about 1.35 times the film's pace, easing to 1.25 (`nA` frames, landing on frame `pA`).
-- **B**, the turn round her and the hall coming out of the haze: the film's own frames one for one (1.25 times its
-  pace at 30 a second). No frame is made up where the picture moves fast: made-up frames (ffmpeg's `minterpolate`
-  was tried first) doubled the letters and the lilies.
-- **C**, the way to the door: the pace rising to about 2 times as the film slows, so it arrives still moving.
-- Frames made up in A and C (the picture moving little) come from DIS optical flow between their two neighbours.
-- The first three frames lead in from the key film's own last frame, so the press shows no change at all.
+The key film (and so the flight's first frames) had a vertical line of red light on the wall behind her, at the left
+(x 256 of 1920). The camera turns round her to the door, so a red line behind her read as a second door in the wrong
+place (2026-12-13, Luka: "that red line behind first frame ... can we remove it"). Taken out frame by frame: the wall
+just beside it laid over it with Poisson blending (so it takes the light at its own edges and keeps the film's grain),
+down to where it meets her shoulder, whose edge is kept out of the fill. Run on the key film's 126 frames
+(`ffmpeg -i key-film-w.mp4 -vsync 0 kf/%03d.png`; then `key-film-w.mp4`, `key-first-w.webp`, `key-last-w.webp` from the
+cleaned frames) and on the flight's first 14 source frames, where the line goes out of the picture as the camera
+turns. The upright cuts never showed it (it is outside their middle).
+
+## 3. Retiming (`flight_retime.py`, 30 frames a second)
+
+- **A** and **B**, from the press, the turn round her and the hall coming out of the haze: the film's own frames one for
+  one (1.25 times its pace at 30 a second). No frame is made up where the picture moves fast or the key is in it:
+  made-up frames doubled the letters and the lilies (ffmpeg's `minterpolate`), and the key's ring as she turned (an
+  earlier start, a little quicker than the film, with frames made up from optical flow: Luka, "tf is this").
+- **C**, the way to the door: the pace rising to about 2 times as the film slows, so it arrives still moving; its
+  made-up frames (only the door in them) come from DIS optical flow between their two neighbours.
+- The first frame is the key film's own last frame; the generator's own first frame was 0.8 % larger, which
+  `flight_align.py` takes out at the first frame and lets go of over the next 14, so the press shows no change at all.
 
 ```
-w: python3 flight_retime.py '{"src":"src_w","out":"out_w","cut":122,"dups":[24,49,74,99],"nA":30,"pA":36,"pB":90,"vC1":2.0,"size":[1920,1080],"first":"key-last-w.png"}'
-p: python3 flight_retime.py '{"src":"src_p","out":"out_p","cut":122,"dups":[24,74,99],"nA":24,"pA":28,"pB":84,"vC1":1.5,"size":[1080,1920],"first":"key-last-p.png"}'
+w: python3 flight_align.py src_w key-last-w.png 14        (src_w: the cleaned frames, step 2)
+   python3 flight_retime.py '{"src":"src_w","out":"out_w","cut":122,"dups":[24,49,74,99],"nA":36,"pA":36,"pB":90,"vC1":2.0,"size":[1920,1080],"first":"key-last-w.png"}'
+p: python3 flight_retime.py '{"src":"src_p","out":"out_p","cut":122,"dups":[24,74,99],"nA":28,"pA":28,"pB":84,"vC1":1.5,"size":[1080,1920],"first":"key-last-p.png"}'
 ```
 (`src_*`: the generated film's frames, `ffmpeg -i film.mp4 -vsync 0 src_w/%03d.png`.)
 
-## 3. Arriving on the door exactly (`flight_settle.py`, w only)
+## 4. Arriving on the door exactly (`flight_settle.py`, w only)
 
 The 16:9 film's last frame stood 6 px and a quarter of a per cent off the poster (the generator's camera went on a
 little past the frame the film is cut at); that is taken up gradually over its last 12 frames:
-`python3 flight_settle.py out_w 102 public/img/door/door-w-lit.webp 12`. The upright film arrives within half a pixel.
+`python3 flight_settle.py out_w 108 public/img/door/door-w-lit.webp 12`. The upright film arrives within half a pixel.
 
-## 4. The hand-over (`flight_extend.py`)
+## 5. The way in, one movement (`flight_extend.py`, and the page)
 
 As it arrives the film is still moving (w: the picture growing 9% a second and moving left 0.088 of its width a second,
-down 0.024 of its height; p: growing 11.5% a second). The scene takes that movement over (AgeGate.astro, `FLY.drift`;
-scene.js, `open`: carried on as the camera's own and dying away over 0.45 s while the door's opening takes it in). For
-the moment the film gives way to the scene (170 ms), the film carries its last frame on for 0.4 s with that same
-movement, so the two move together:
+down 0.024 of its height; p: growing 11.5% a second), but its camera has slowed on the way to the door, and handing
+that over as it was read as a stop before the door ("here we still freeze for half a second and than rush in"). So
+the page pushes in on the film over its last second (`FLY.push`: about the screen's middle, quickening to 26% a second
+as it arrives, by then 9% nearer), and the scene takes the whole push over (scene.js, `open`: as near as the film has
+come, as a narrower lens, the same picture; then the camera's own way in, from the film's speed and only quickening,
+as far as the doorway in 1.1 s, straight through the opening door; the sideways drift dying away over 0.45 s). For the
+moment the film gives way to the scene (170 ms), the film carries its last frame on for 0.4 s, the push going on and
+the drift dying away as the scene's do, so the two move together:
 
 ```
 python3 flight_extend.py out_w 0.09 -0.088 0.024 12 0.627     # 0.627: the push comes from below the middle (the camera looks up a little)
 python3 flight_extend.py out_p 0.115 0 0 12 0.5
 ```
 
-The hand-over is at the last filmed frame: w 3.4 s (frame 102), p 3.6 s (frame 108) (`FLY.hand`).
+The hand-over is at the last filmed frame: w 3.6 s (frame 108), p 3.733 s (frame 112) (`FLY.hand`).
 
-## 5. Encoding
+## 6. Encoding
 
 ```
 ffmpeg -framerate 30 -i out_w/%04d.png -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart -an public/img/key/fly-w.mp4
 ```
-(w 1.9 MB, p 1.8 MB; at CRF 22 they were half as big again for no visible difference.)
+(w 2.0 MB, p 1.9 MB; at CRF 22 they were half as big again for no visible difference.)
 
 ## In the page
 
