@@ -95,7 +95,10 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // showed (Караоке's first screen, До утра, the private room, the hookah lounge, the two ways on), the rest hung as
   // prints; all, every picture on the two pages keyed (made first by mistake; Luka: "dont delete this just show me only
   // that cards, if i liked ur all cards effect more we bring it back"). SpacePrint.astro; the switch: CardsSwitch.astro.
-  cards: { label: 'Cards', opts: [['chosen', 'your six'], ['all', 'all cards']], def: 'chosen' },
+  // Settled (2026-12-14, Luka: "leave all cards effect on karaoke page and leave my picks in interier page"): every
+  // picture on Караоке keyed (KaraokePage.astro passes `cut` to them all), on Интерьер only his picks; "all" stays in the
+  // code, hidden, switch and all.
+  cards: { label: 'Cards', opts: [['chosen', 'your six'], ['all', 'all cards']], def: 'chosen', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
