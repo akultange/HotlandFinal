@@ -1,0 +1,65 @@
+---
+// The first screen of Интерьер and Караоке (data/spaces.ts; styles/spaces.css). Not the inner pages' short header
+// (PageTitle): these two pages are their pictures, so the first screen is one.
+//   full    the film over the whole screen (the doors opening), going into the wall at its foot; the page's name across
+//           it at the foot, as large as it fits, then the slogan, the words, the night as it is now and the button
+//   split   the page's name and its words on the wall, the film beside them as a tall print hung on the wall
+// The name is sized as PageTitle sizes a page's name: measured in each face (data/tenor.ts, data/faces.ts), so it
+// stands on one line at the largest size its column holds.
+// The night as it is now (scripts/spaces.ts): what comes next in the club by Moscow's clock (`night`: the doors, the
+// shows, the bar until closing; `close`: how long the room is open yet), from the club's own hours (data/site.ts);
+// without the script, the hours as the footer says them.
+import { tenorWidth } from '../data/tenor';
+import { TRIALS, trialWidth } from '../data/faces';
+import { type Lang, type L, tr } from '../data/i18n';
+import { media } from '../data/content';
+import { photo } from '../data/images';
+import { keepShort } from '../data/format';
+import type { SpaceShot } from '../data/spaces';
+import SpaceLive from './SpaceLive.astro';
+interface Props {
+  lang: Lang;
+  title: L;
+  sub: L;
+  lead: L;
+  shot: SpaceShot;
+  layout: 'full' | 'split';
+  live: 'night' | 'close';
+  book: { href: string; label: string };
+}
+const { lang, title, sub, lead, shot, layout, live, book } = Astro.props;
+const name = tr(title, lang);
+// the name's width in em in each face (one word: it stands on one line)
+const T = 0.16;
+const fits = [`--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`, ...TRIALS.map((v) => `--fit-${v}:${Math.max(2.4, trialWidth(v, 'page', name)).toFixed(2)}`)].join(';');
+const img = media(shot.img);
+const sizes = layout === 'full' ? '100vw' : '(max-width: 899px) 92vw, 44vw';
+const set = await photo(img, sizes, false);
+const leadHtml = keepShort(tr(lead, lang), lang);
+---
+<section class:list={['sp-hero', `sp-hero--${layout}`]} data-sp-hero>
+  <figure class="sp-hero-media" data-rise>
+    {shot.film ? (
+      <video muted loop playsinline preload="metadata" poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={shot.pos ? `object-position:${shot.pos}` : undefined} data-poster-phone={shot.imgPhone ? media(shot.imgPhone) : undefined}>
+        {shot.filmPhone && <source src={media(shot.filmPhone)} type="video/mp4" media="(max-width: 899px) and (orientation: portrait)" />}
+        <source src={media(shot.film)} type="video/mp4" />
+      </video>
+    ) : (
+      <img src={img} {...set} alt={tr(shot.alt, lang)} decoding="async" fetchpriority="high" style={shot.pos ? `object-position:${shot.pos}` : undefined} />
+    )}
+    {shot.imgPhone && <script is:inline>(function (v) { if (v && v.dataset.posterPhone && matchMedia('(max-width: 899px) and (orientation: portrait)').matches) v.poster = v.dataset.posterPhone; })(document.currentScript.parentElement.querySelector('video'));</script>}
+  </figure>
+  <div class="wrap sp-hero-in">
+    <h1 class="sp-hero-h">
+      <span class="t-xl sp-title" style={fits} data-rise>{name}</span>
+      <span class="sp-hero-sub" data-rise>{tr(sub, lang)}</span>
+    </h1>
+    <div class="sp-hero-foot">
+      <div class="sp-hero-words" data-rise>
+        <p class="lead" set:html={leadHtml} />
+        <SpaceLive lang={lang} live={live} />
+      </div>
+      <div class="sp-hero-act" data-rise><a class="btn btn-crimson" href={book.href}>{book.label}</a></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+---
+// The way on from Интерьер to Караоке and back (data/spaces.ts, next): the other section's name in the headings'
+// capitals, its words and the way there, beside its picture hung on the wall; the whole of it one link.
+import { type Lang, ui, tr } from '../data/i18n';
+import { tenorWidth } from '../data/tenor';
+import { TRIALS, trialWidth } from '../data/faces';
+import { keepShort } from '../data/format';
+import SpacePrint from './SpacePrint.astro';
+import type { SpaceNext } from '../data/spaces';
+interface Props { lang: Lang; next: SpaceNext }
+const { lang, next } = Astro.props;
+const name = tr(next.name, lang);
+const fit = [`--fit:${Math.max(2, tenorWidth(name, 0.12)).toFixed(2)}`, ...TRIALS.map((v) => `--fit-${v}:${Math.max(2, trialWidth(v, 'name', name)).toFixed(2)}`)].join(';');
+---
+<a class="sp-next" href={`/${lang}/${next.page}/`}>
+  <span class="sp-next-words">
+    <span class="t-l sp-name sp-next-name" style={fit} data-rise>{name}</span>
+    <span class="sp-words" data-rise set:html={keepShort(tr(next.line, lang), lang)} />
+    <span class="lnk sp-next-go" data-rise>{ui[lang].more}</span>
+  </span>
+  <SpacePrint lang={lang} shot={next.shot} ratio="16 / 10" sizes="(max-width: 899px) 92vw, 52vw" class="sp-next-print" />
+</a>

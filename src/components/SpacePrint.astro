@@ -1,0 +1,34 @@
+---
+// A picture of Интерьер or Караоке hung on the wall (styles/spaces.css): a print cut clean, a hairline of steel round it
+// and its shadow on the stone, as every picture on the site hangs since the club's notes 1.5 (F02, styles/brand15.css),
+// with a lamp over it whose light falls on the stone and the print. A film plays, muted and looping, while it is on
+// screen (scripts/site.ts); its photograph is its poster. Dark until its room's light comes on (scripts/spaces.ts);
+// without the script, or with less motion asked for, lit.
+import { type Lang, tr } from '../data/i18n';
+import { media } from '../data/content';
+import { photo } from '../data/images';
+import type { SpaceShot } from '../data/spaces';
+interface Props {
+  lang: Lang;
+  shot: SpaceShot;
+  /** the print's proportions, width / height */
+  ratio: string;
+  /** how wide it shows (for the browser's choice of copy) */
+  sizes: string;
+  class?: string;
+}
+const { lang, shot, ratio, sizes, class: cls = '' } = Astro.props;
+const img = media(shot.img);
+const set = await photo(img, sizes);
+const pos = shot.pos ? `object-position:${shot.pos}` : undefined;
+---
+<div class:list={['sp-hang', cls]} style={`--r:${ratio}`} data-rise>
+  <i class="sp-lamp" aria-hidden="true"></i>
+  <figure class="sp-print">
+    {shot.film ? (
+      <video muted loop playsinline preload="none" poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={pos}><source src={media(shot.film)} type="video/mp4" /></video>
+    ) : (
+      <img src={img} {...set} alt={tr(shot.alt, lang)} loading="lazy" decoding="async" style={pos} />
+    )}
+  </figure>
+</div>
