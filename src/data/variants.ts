@@ -100,9 +100,10 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // code, hidden, switch and all.
   cards: { label: 'Cards', opts: [['chosen', 'your six'], ['all', 'all cards']], def: 'chosen', settled: true },
   // the hand behind the glass round the pointer (2026-12-14, Luka after Simone Andreotti's "Glass Hand": "build smth
-  // similar for our website"; GlassHand.astro, scripts/hand.ts): on, or the plain arrow, to compare. The switch:
-  // GlassHand.astro, at the foot on the right.
-  hand: { label: 'Hand', opts: [['on', 'on'], ['off', 'off']], def: 'on' },
+  // similar for our website"; GlassHand.astro, scripts/hand.ts): on, or the plain arrow, to compare.
+  // Removed the same night (Luka: "no remove cursor i don like it"): Base.astro no longer places GlassHand, so no page
+  // carries its canvas, script or picture; the component and script stay in the code (its picture: tools/hand/make.py).
+  hand: { label: 'Hand', opts: [['on', 'on'], ['off', 'off']], def: 'off', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
