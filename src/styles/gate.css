@@ -421,14 +421,20 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
     -webkit-mask-composite: source-in; mask-composite: intersect;
   }
 }
-.gk-first, .gk-rest, .gk-film { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gk-cam, .gk-first, .gk-rest, .gk-film { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the camera drifts slowly in on the key and back, the whole time (in, 1.05, back, over 36 seconds): the picture never
+   stands still once the film has stopped, and the key, at the middle of the drift, stays where it is (2026-12-13,
+   Luka: "user gets that video goes to statik in that moment") */
+.gk-cam { transform-origin: calc((var(--kx0) + var(--kx1)) / 2) calc((var(--ky0) + var(--ky1)) / 2); }
+html.motion .gk-cam { animation: gk-drift 18s ease-in-out infinite alternate both; }
+@keyframes gk-drift { from { scale: 1; } to { scale: 1.05; } }
 .gk-first img, .gk-rest img, .gk-film { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* (the film shows once it plays, over its own first frame; its last frame stands once it has played) */
+/* (the film shows once it plays, over its own first frame, and keeps its last frame when it has played: no picture takes
+   its place then, which showed as a blink; the last frame as a picture stands only where no film played) */
 .gk-film { opacity: 0; }
 .gk.is-playing .gk-film { opacity: 1; }
 .gk-rest { opacity: 0; }
-.gk.is-rest .gk-rest { opacity: 1; }
-.gk.is-rest .gk-film { visibility: hidden; }
+.gk.is-rest:not(.is-playing) .gk-rest { opacity: 1; }
 /* the key, a real button over the film; its light (the club's two ways, K05: data/variants.ts 'key') lies over the key
    itself in light alone (screen: only lighter), the glow shaped as the key and a little beyond it */
 .gk-key {

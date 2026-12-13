@@ -116,18 +116,22 @@ const shape = (h: { paths: string[]; width: number }) =>
       is gone (K08); the door no longer asks (K06). */}
   <div class="gk" data-gk>
     <div class="gk-stage">
-      <picture class="gk-first" aria-hidden="true">
-        <source media="(max-aspect-ratio: 1/1)" srcset={KEY.first.p} />
-        <img src={KEY.first.w} alt="" decoding="async" fetchpriority="high" />
-      </picture>
-      <video class="gk-film" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" data-w={KEY.film.w} data-p={KEY.film.p}></video>
-      <picture class="gk-rest" aria-hidden="true">
-        <source media="(max-aspect-ratio: 1/1)" srcset={KEY.last.p} />
-        <img src={KEY.last.w} alt="" decoding="async" />
-      </picture>
-      <button class="gk-key" type="button" data-gate-yes aria-label={t.gate.keyLabel} aria-describedby="gate-text">
-        <i class="gk-halo"></i><i class="gk-shine"></i>
-      </button>
+      {/* (the picture and its key, together: the camera drifts slowly in on the key the whole time, so the picture never
+          stands still once the film has stopped: gate.css, .gk-cam) */}
+      <div class="gk-cam">
+        <picture class="gk-first" aria-hidden="true">
+          <source media="(max-aspect-ratio: 1/1)" srcset={KEY.first.p} />
+          <img src={KEY.first.w} alt="" decoding="async" fetchpriority="high" />
+        </picture>
+        <video class="gk-film" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" data-w={KEY.film.w} data-p={KEY.film.p}></video>
+        <picture class="gk-rest" aria-hidden="true">
+          <source media="(max-aspect-ratio: 1/1)" srcset={KEY.last.p} />
+          <img src={KEY.last.w} alt="" decoding="async" />
+        </picture>
+        <button class="gk-key" type="button" data-gate-yes aria-label={t.gate.keyLabel} aria-describedby="gate-text">
+          <i class="gk-halo"></i><i class="gk-shine"></i>
+        </button>
+      </div>
       <p class="gk-note" id="gate-text">{t.gate.key}</p>
     </div>
     <h2 id="gate-title" class="sr-only">HOTLAND · 18+</h2>
@@ -292,7 +296,9 @@ const shape = (h: { paths: string[]; width: number }) =>
    *  comes alive far off in the haze and comes in; the poster, where the scene is not, comes in the same way as a
    *  picture (from smaller and higher, as a far camera would see it); the flat door, the same with its slabs. */
   async function fly() {
-    const FLY_S = root.dataset.vFly === 'crane' ? 2.3 : 1.9;
+    const FLY_S = root.dataset.vFly === 'crane' ? 2.5 : 2.2;
+    // (the door opens a little over half way: the rest of the flight and the way in run together, one movement)
+    const HAND = 0.55;
     const kind = root.dataset.vFly === 'crane' ? 'crane' : 'straight';
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     // (the key's own moment: it flares before the film goes)
@@ -302,19 +308,25 @@ const shape = (h: { paths: string[]; width: number }) =>
       gate!.classList.add('gk-fly-3d');
       d.run();
       root.classList.add('d3-on', 'd3-live');
-      // (if the tab is put away mid-way and the frames stop, the flight still ends; ?d3debug steps the scene by hand)
-      await Promise.race([d.fly(kind, FLY_S), wait(/[?&]d3debug\b/.test(location.search) ? 6e5 : FLY_S * 1000 + 800)]);
+      const flown = d.fly(kind, FLY_S);
+      // (?d3debug steps the scene by hand, window.__door3d.at(s): there the door opens when window.__gkHand() is called)
+      if (/[?&]d3debug\b/.test(location.search)) await new Promise((r) => { (window as unknown as { __gkHand: () => void }).__gkHand = () => r(undefined); });
+      else await wait(FLY_S * HAND * 1000);
+      void flown;
       return;
     }
-    const from = kind === 'crane' ? 'translate3d(0,-14%,0) scale(.58)' : 'translate3d(0,2%,0) scale(.55)';
+    // (as a far camera would see it: smaller, and low, where the eye was on the key, rising into place)
+    const from = kind === 'crane' ? 'translate3d(0,4%,0) scale(.58)' : 'translate3d(0,24%,0) scale(.6)';
     const pics = root.classList.contains('d3') && (gate!.classList.contains('d3-lit-in') || gate!.classList.contains('d3-dark-in'))
       ? [gate!.querySelector<HTMLElement>('.d3-poster')!]
       : Array.from(gate!.querySelectorAll<HTMLElement>('.gate-slab, .gate-in'));
+    // (a picture has no way on through the doorway: it comes in a little quicker, not slowing to a stop, and opens at once)
+    const ms = FLY_S * HAND * 1000 + 250;
     const runs = pics.map((el) => el.animate(
       [{ transform: from, filter: 'brightness(.45) blur(3px)' }, { transform: 'translate3d(0,0,0) scale(1)', filter: 'brightness(1) blur(0)' }],
-      { duration: FLY_S * 1000, easing: 'cubic-bezier(.16, .74, .26, 1)', fill: 'backwards' },
+      { duration: ms, easing: 'cubic-bezier(.25, .55, .5, .95)', fill: 'backwards' },
     ));
-    await Promise.race([Promise.all(runs.map((r) => r.finished)), wait(FLY_S * 1000 + 600)]);
+    await Promise.race([Promise.all(runs.map((r) => r.finished)), wait(ms + 400)]);
     runs.forEach((r) => r.cancel());
   }
 
@@ -388,7 +400,7 @@ const shape = (h: { paths: string[]; width: number }) =>
     begin();
     const runs = halves.map((el, i) => el.animate(
       [{ transform: 'translate3d(0,0,0) scale(1)' }, { transform: `translate3d(${(i ? 1 : -1) * (W / 2 + 90)}px,0,0) scale(1.07)` }],
-      { duration: 900, delay: 120, easing: 'cubic-bezier(.7, 0, .3, 1)', fill: 'both' },
+      { duration: 900, delay: gate.classList.contains('keyed') ? 0 : 120, easing: gate.classList.contains('keyed') ? 'cubic-bezier(.45, 0, .3, 1)' : 'cubic-bezier(.7, 0, .3, 1)', fill: 'both' },
     ));
     let over = false;
     const done = () => { if (over) return; over = true; clearTimeout(guard); root.classList.add('age-ok'); };

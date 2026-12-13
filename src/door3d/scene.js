@@ -742,9 +742,12 @@ const story = { t0: 0, yes: -1, done: null, fly: -1, flyDur: 1.9, flyKind: 'stra
  *  door, then it opens). Where the camera starts, relative to where it stands before the door: further back in the haze
  *  (z), higher (y), the lens a little wider; it comes in and slows to a stop on the door as it stands. Two ways, while
  *  the club chooses (AgeGate.astro): straight, at eye height, out of the haze; or a crane, from high up, settling. */
+// look: how much higher the camera looks at the start (metres at the door), so the door is first seen low in the picture,
+// where the visitor's eye is on the key, and rises into its place as the camera comes in (2026-12-13, Luka: "users view
+// point is on that key wich is on bottom side and when we transfer to next gate scene view point is higher").
 const FLY = {
-  straight: { z: 19, y: 0.5, fov: 7 },
-  crane: { z: 9, y: 11, fov: 3 },
+  straight: { z: 19, y: 0.5, fov: 7, look: 6.5 },
+  crane: { z: 9, y: 11, fov: 3, look: 2.5 },
 };
 const view = { par: new THREE.Vector2(), aim: new THREE.Vector2(), v: null, footY: 0, w: 1280, h: 800 };
 /** The light in the joint, breathing as a lit room's lamps do: a few per cent either way, slowly and a little unevenly
@@ -793,7 +796,10 @@ function update(t) {
   const opening = o >= 0;
   // the flight in (before "yes" and the opening): 1 where it starts, 0 standing before the door
   const flying = story.fly >= 0 ? clamp((t - story.fly) / story.flyDur) : 1;
-  const far = story.fly >= 0 ? 1 - easeOut(flying, 3) : 0;
+  // (slowing all the way in, but never to a stop before the door opens: AgeGate.astro opens it at a little over half the
+  // flight, and the flight's last stretch and the way in through the doorway run together, one movement; until then
+  // the camera came to rest before the door and held, "like a freeze", before it opened)
+  const far = story.fly >= 0 ? 1 - easeOut(flying, 2) : 0;
   if (story.fly >= 0 && flying >= 1 && story.flown) { const f = story.flown; story.flown = null; f(); }
   const surge = opening ? smooth(0, 0.09, o) * (1 - smooth(0.25, 0.8, o)) : 0;          // the light answers
   const jolt = opening ? smooth(0.05, 0.12, o) : 0;                                      // the slabs come loose
@@ -851,7 +857,7 @@ function update(t) {
     mix(s.d, THROUGH, rush) + fk.z * far);
   camera.fov = v.fov + 14 * easeIn(go, 1.6) + fk.fov * far;
   camera.updateProjectionMatrix();
-  camera.lookAt(0, mix(s.lookY, 1.55, rush), mix(0, INSIDE - 6, rush));
+  camera.lookAt(0, mix(s.lookY, 1.55, rush) + fk.look * far, mix(0, INSIDE - 6, rush));
 
   fx.bloom.strength = 0.42 + 0.3 * surge + 0.12 * open;
   const fu2 = fx.film.uniforms;
