@@ -17,7 +17,6 @@ import { type Lang, ui, altPath } from '../data/i18n';
 import { site, hoursLine } from '../data/site';
 import Logo from './Logo.astro';
 import Ic from './FooterIcon.astro';
-import VariantSwitch from './VariantSwitch.astro';
 import BrandIcon from './BrandIcon.astro';
 interface Props { lang: Lang; solid?: boolean }
 const { lang } = Astro.props;
@@ -112,13 +111,18 @@ import { show } from '../data/variants';
         {show('contact', 'luka') && <button class="mbar-call mnav-call" type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : 'Request a call'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : 'Call'}</span></button>}
         {show('contact', 'gio') && <a class="mbar-call mnav-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
       </div>
-      <div class="mnav-reach" style="--i:9">
-        {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
-        {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : 'The club on VK'}><BrandIcon name="vk" /></a>}
-        {show('reach', 'a') && site.whatsapp && <a class="ic-btn ic-brand" data-v="reach:a" href={site.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><BrandIcon name="whatsapp" /></a>}
-        <VariantSwitch name="reach" class="mnav-vx" />
+      {/* (the menu's foot, under a hairline: where and when on the left, the club's channel and its VK group as their
+           marks on the right, so both edges hold. 2026-12-13, Luka: "let it be tg vk only, but ui ux wise it looks
+           disgusting, find a better place or align": they stood alone under the buttons. WhatsApp's mark stays in the
+           code for version A, data/variants.ts 'reach', settled on B) */}
+      <div class="mnav-foot" style="--i:9">
+        <p class="mnav-visit"><span>{site.address[lang]}</span><span>{hours}</span></p>
+        <div class="mnav-reach">
+          {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
+          {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : 'The club on VK'}><BrandIcon name="vk" /></a>}
+          {show('reach', 'a') && site.whatsapp && <a class="ic-btn ic-brand" data-v="reach:a" href={site.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><BrandIcon name="whatsapp" /></a>}
+        </div>
       </div>
-      <p class="mnav-visit" style="--i:10">{site.address[lang]} · {hours}</p>
     </div>
   </div>
 </div>

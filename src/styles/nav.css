@@ -323,19 +323,25 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
 @media (orientation: landscape) and (max-height: 500px) { .mnav-links { --mn-y: 4px; } }
 
 /* at the foot (2026-12-13, the club's notes 1.5, N05/N06): the booking and the call side by side, as on the phone's
-   bar (the call at the right, the bar's round of steel: .mbar-call); under them the club's channel and its VK group
-   (and WhatsApp in version A) as the round icons (global.css, .ic-btn); under that the address and the hours in one
-   quiet line */
+   bar (the call at the right, the bar's frame with «Звонок»: .mbar-call); under them, over a hairline, the sheet's
+   foot: the address and the hours on the left, the club's channel and its VK group as their marks on the right
+   (global.css, .ic-btn) */
 .mnav-info { margin-top: auto; display: grid; gap: 16px; justify-items: start; }
 .mnav-act { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
 .mnav-book { flex: 1; min-width: 0; }
 /* (the menu's call is the bar's: a frame with «Звонок» beside its phone) */
 .mnav-call { height: 52px; }
 .mnav-book { padding-inline: 16px; }
-.mnav-reach { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-/* (the testing switch for the two versions, preview builds only: in the row, not over it) */
-.mnav-reach .mnav-vx { position: static; margin-left: 6px; }
-.mnav-visit { margin: 0; font: 400 14px/1.45 var(--f-text); color: var(--fg-2); text-wrap: balance; }
+/* the foot of the sheet, under a hairline: where and when on the left (two quiet lines), the channel and the VK group
+   as their marks on the right */
+.mnav-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 460px;
+  padding-top: 16px; border-top: 1px solid var(--rule);
+}
+.mnav-foot .mnav-visit { display: grid; gap: 2px; min-width: 0; }
+.mnav-reach { display: flex; flex: none; align-items: center; gap: 10px; }
+.mnav-reach .ic-btn { width: 40px; height: 40px; }
+.mnav-visit { margin: 0; font: 400 14px/1.45 var(--f-text); color: var(--fg-2); }
 /* tablets held upright: the same sheet, a size up */
 @media (min-width: 600px) and (min-height: 700px) {
   .mnav-links { --mn-y: clamp(10px, 1.6svh, 16px); }

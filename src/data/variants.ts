@@ -64,7 +64,8 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // the phone menu's ways to reach the club (2026-12-13, the club's notes 1.5, N06, «варианты для выбора»): under the
   // booking and the round call, B the club's channel and its VK group as icons; A the same and WhatsApp. The club
   // chooses (N05-в: whether WhatsApp belongs in the menu is still open; the footer has none, F08). B meanwhile.
-  reach: { label: 'Menu contacts', opts: [['b', 'B · TG + VK'], ['a', 'A · TG + VK + WhatsApp']], def: 'b' },
+  // Settled on B (2026-12-13, Luka: "let it be tg vk only"); WhatsApp's mark stays in the code, hidden.
+  reach: { label: 'Menu contacts', opts: [['b', 'B · TG + VK'], ['a', 'A · TG + VK + WhatsApp']], def: 'b', settled: true },
   // the phone's bar (2026-12-13, Luka of the red booking and the round of steel at its right: "i don't like it, do
   // different versions and show me"; the club's notes 1.5, F05/N04: the call at the right, easy to see, and a new look
   // for the booking). now: that one; A the capsule, floating, a red pill and a white round; B two blocks edge to edge,
