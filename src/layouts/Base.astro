@@ -25,6 +25,7 @@ import Apply from '../components/Apply.astro';
 import Book from '../components/Book.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import FontSwitch from '../components/FontSwitch.astro';
+import HeaderTests from '../components/HeaderTests.astro';
 import { site } from '../data/site';
 import { type Lang, altPath, ui } from '../data/i18n';
 import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV, def as defV } from '../data/variants';
@@ -378,6 +379,7 @@ const sx = (() => {
     {!bare && <MobileBar lang={lang} />}
     <SiteSwitch />
     <FontSwitch />
+    <HeaderTests />
     {!bare && <Ask lang={lang} />}
     {!bare && <Apply lang={lang} />}
     {!bare && <Book lang={lang} />}

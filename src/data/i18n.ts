@@ -12,7 +12,7 @@ export function altPath(path: string, lang: Lang) {
 
 export const ui = {
   ru: {
-    nav: { about: 'О нас', program: 'Афиша', artists: 'Шоу', vip: 'Членство', menu: 'Меню', gallery: 'Галерея' },
+    nav: { about: 'О нас', program: 'Афиша', artists: 'Шоу', vip: 'Членство', menu: 'Меню', gallery: 'Медиа' },
     // the short form is only for the header pill and the phone dock; everywhere else the button says it in full
     book: 'Забронировать',
     bookTable: 'Забронировать стол',
@@ -45,10 +45,9 @@ export const ui = {
     },
     footer: {
       club: 'Клуб', visit: 'Визит', contact: 'Связь', other: 'Ещё',
-      careers: 'Вакансии', terms: 'Пользовательское соглашение', privacy: 'Конфиденциальность', cookies: 'Cookies', cookieSettings: 'Настройки cookie',
+      careers: 'Работа', terms: 'Пользовательское соглашение', privacy: 'Конфиденциальность', cookies: 'Cookies', cookieSettings: 'Настройки cookie',
       rules: 'Правила дома', map: 'Карта', parties: 'Праздники',
       adults: 'Только для совершеннолетних.',
-      credit: 'Сайт сделали в LADZE studio',
     },
     form: {
       type: 'Что бронируете',
@@ -73,7 +72,7 @@ export const ui = {
     waHello: 'Здравствуйте. Хочу забронировать в HOTLAND',
   },
   en: {
-    nav: { about: 'About us', program: 'Events', artists: 'The show', vip: 'Membership', menu: 'Menu', gallery: 'Gallery' },
+    nav: { about: 'About us', program: 'Events', artists: 'The show', vip: 'Membership', menu: 'Menu', gallery: 'Media' },
     book: 'Book',
     bookTable: 'Book a table',
     menuOpen: 'Menu',
@@ -106,7 +105,6 @@ export const ui = {
       careers: 'Careers', terms: 'Terms of use', privacy: 'Privacy', cookies: 'Cookies', cookieSettings: 'Cookie settings',
       rules: 'House rules', map: 'Map', parties: 'Parties',
       adults: 'For adults only.',
-      credit: 'Site by LADZE studio',
     },
     form: {
       type: 'What are you booking',

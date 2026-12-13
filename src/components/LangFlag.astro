@@ -1,0 +1,45 @@
+---
+// The language, as a small flag at the top left (the club's notes 1.5, H03: "небольшой флаг языка", Russian by
+// default; a tap opens Russian, English and Chinese; no «Rus / English» words on the bar). The flag of the page's
+// language; under it, the three, each with its flag and its own name. English is the United States' flag (Luka,
+// 2026-12-13). Chinese has no pages yet: it stands in the list as «скоро» until the site is translated (the next
+// step), so the club sees it coming. The links keep the reader's place on the page, as the language links always
+// have (scripts/site.ts, a[hreflang]). The header's bar and the phone menu's top row both carry one.
+import { type Lang, altPath } from '../data/i18n';
+import { FLAGS } from '../data/flags';
+interface Props { lang: Lang; path: string; class?: string }
+const { lang, path, class: cls = '' } = Astro.props;
+const ru = lang === 'ru';
+const opts = [
+  { code: 'ru', name: 'Русский', href: altPath(path, 'ru') },
+  { code: 'en', name: 'English', href: altPath(path, 'en') },
+  { code: 'zh', name: '中文', href: '' },
+];
+const here = opts.find((o) => o.code === lang)!;
+---
+<details class:list={['lgf', cls]} data-lgf>
+  <summary class="lgf-btn" aria-label={ru ? `Язык: ${here.name}` : `Language: ${here.name}`}>
+    <Fragment set:html={FLAGS[lang]} />
+    <svg class="lgf-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" /></svg>
+  </summary>
+  <ul class="lgf-list" role="list">
+    {opts.map((o) => (
+      <li>
+        {o.href && <a class="lgf-a" href={o.href} hreflang={o.code} lang={o.code} aria-current={o.code === lang ? 'true' : undefined}><Fragment set:html={FLAGS[o.code]} /><span>{o.name}</span></a>}
+        {!o.href && <span class="lgf-a lgf-soon" lang={o.code} aria-disabled="true"><Fragment set:html={FLAGS[o.code]} /><span>{o.name}</span><em lang={lang}>{ru ? 'скоро' : 'soon'}</em></span>}
+      </li>
+    ))}
+  </ul>
+</details>
+
+<script>
+  // Open over the bar; closed again by a tap anywhere else, by Esc, or by a choice
+  document.querySelectorAll<HTMLDetailsElement>('[data-lgf]').forEach((d) => {
+    document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
+    d.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !d.open) return;
+      d.open = false;
+      d.querySelector('summary')?.focus();
+    });
+  });
+</script>

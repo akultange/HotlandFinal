@@ -97,7 +97,7 @@ export const acts: ShowAct[] = [
 
 /* ---------- Gallery: twelve more nights ---------- */
 
-export const galleryTitle: L = { ru: 'Галерея', en: 'Gallery' };
+export const galleryTitle: L = { ru: 'Медиа', en: 'Media' };
 
 export const gallery: (Shot & { ratio: string })[] = [
   { img: 'gallery-01-velvet-wall.webp', ratio: '2/3', alt: { ru: 'Артистка в чёрном боди с кристаллами у бархатной стены', en: 'An artist in a black crystal bodysuit by a velvet wall' } },

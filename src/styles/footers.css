@@ -400,9 +400,9 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
   margin: 0 0 clamp(12px, 2vh, 20px); font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth);
   letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash);
 }
-/* (the six pages as two columns of three: the header's left half, then its right, the club's notes 1.5, N01) */
+/* (the eight pages as two columns of four: the header's left half, then its right, the club's notes 1.5, N01) */
 .ftg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(9px, 1.5vh, 14px); justify-items: start; }
-.ftg-nav .ftg-list { grid-template-columns: repeat(2, max-content); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: clamp(28px, 3.4vw, 56px); }
+.ftg-nav .ftg-list { grid-template-columns: repeat(2, max-content); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: clamp(28px, 3.4vw, 56px); }
 .ftg-a {
   position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 2px 0 4px; border: 0; background: none;
   font: var(--label-wght) 12px/1.25 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;

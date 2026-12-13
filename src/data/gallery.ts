@@ -130,7 +130,7 @@ export function galleryCount(lang: 'ru' | 'en') {
 }
 
 export const galleryText = {
-  title: { ru: 'Галерея', en: 'Gallery' } as L,
+  title: { ru: 'Медиа', en: 'Media' } as L,
   description: { ru: 'Фото и фильмы из HOTLAND: сцена, артистки, бар и ночь до утра. В зале не снимают, остальное только вживую.', en: 'Photographs and films from HOTLAND: the stage, the artists, the bar and the night until morning. No cameras inside: the rest, in person only.' } as L,
   photos: { ru: 'Фото', en: 'Photos' } as L,
   films: { ru: 'Фильмы ночи', en: 'Films of\u00a0the night' } as L,

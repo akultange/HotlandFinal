@@ -1,0 +1,64 @@
+---
+// A section of the club told in its photographs (Караоке and Интерьер, the club's notes 1.5, N01 and G02; data/spaces.ts):
+// the name, its line and the club's words, with the first photograph as a band under them (PageTitle, as an
+// occasion's page has it); the other photographs in rows of three, side by side at one height, each with its name
+// under it (global.css, .trio); then the request, as the closing invitation's card (global.css, .cta-card): the words,
+// the booking's fine print and the main button, which opens the booking where you are (Book.astro), and beside them the
+// club's drawing in chalk (LineArt.astro).
+import Base from '../layouts/Base.astro';
+import PageTitle from './PageTitle.astro';
+import Photo from './Photo.astro';
+import LineArt from './LineArt.astro';
+import type { LineArtName } from '../data/lineart';
+import { type Lang, type L, ui, tr } from '../data/i18n';
+import { bookingFine, media } from '../data/content';
+import type { SpaceShot } from '../data/spaces';
+interface Props {
+  lang: Lang;
+  page: { title: L; sub: L; lead: L; hero: SpaceShot; more: SpaceShot[]; request: L };
+  art: LineArtName;
+}
+const { lang, page, art } = Astro.props;
+const t = ui[lang];
+const title = tr(page.title, lang);
+const rows = [page.more.slice(0, 3), page.more.slice(3, 6)].filter((r) => r.length);
+const ratios = ['4/3', '1/1', '3/4'];
+const book = `/${lang}/booking/`;
+---
+<Base lang={lang} title={title} description={tr(page.lead, lang)} closing={false}>
+  <PageTitle
+    crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: title }]}
+    title={title}
+    sub={tr(page.sub, lang)}
+    lead={tr(page.lead, lang)}
+    img={media(page.hero.img)}
+    imgAlt={tr(page.hero.alt, lang)}
+    imgPos={page.hero.pos}
+    band
+  >
+    <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
+  </PageTitle>
+
+  {rows.map((row) => (
+    <section class="sec-t pic-room" data-room>
+      <div class="wrap trio">
+        {row.map((f, i) => <Photo src={media(f.img)} alt={tr(f.alt, lang)} ratio={ratios[i]} pos={f.pos} cap={f.cap ? tr(f.cap, lang) : undefined} />)}
+      </div>
+    </section>
+  ))}
+
+  <section class="sec" aria-labelledby="sp-rq-h">
+    <div class="wrap">
+      <div class="cta-card">
+        <div class="cta-words">
+          <h2 class="t-l cta-h" id="sp-rq-h" set:html={tr(page.request, lang)} />
+          <div class="cta-act">
+            <p class="lead">{tr(bookingFine, lang)}</p>
+            <div class="btns"><a class="btn btn-crimson" href={book}>{t.bookTable}</a></div>
+          </div>
+        </div>
+        <div class="cta-art"><LineArt name={art} class="cta-guest" /></div>
+      </div>
+    </div>
+  </section>
+</Base>

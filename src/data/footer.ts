@@ -17,14 +17,16 @@ export function footerLinks(lang: Lang) {
       { label: t.nav.gallery, href: p('gallery') },
       { label: t.nav.about, href: p('about') },
     ] as FLink[],
-    // (the footer's one list since 2026-12-13, FooterGrid.astro: the pages in the header's own order of the club's notes
-    // 1.5, N01, as far as they exist yet: Афиша, Меню, Галерея, then Вакансии, Членство, О нас)
+    // (the footer's one list since 2026-12-13, FooterGrid.astro: the eight pages in the header's own order, the club's
+    // notes 1.5, N01: Афиша, Караоке, Меню, Медиа, then Работа, Членство, Интерьер, О нас)
     pages: [
       { label: t.nav.program, href: p('program') },
+      { label: lang === 'ru' ? 'Караоке' : 'Karaoke', href: p('karaoke') },
       { label: t.nav.menu, href: p('menu') },
       { label: t.nav.gallery, href: p('gallery') },
       { label: f.careers, href: p('careers') },
       { label: t.nav.vip, href: p('membership') },
+      { label: lang === 'ru' ? 'Интерьер' : 'Interior', href: p('interior') },
       { label: t.nav.about, href: p('about') },
     ] as FLink[],
     more: [

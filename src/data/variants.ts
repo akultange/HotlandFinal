@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -74,6 +74,14 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // bar and the call a white round floating over its corner. Only the stylesheet changes (nav.css).
   // Settled on D, the call in words (2026-12-13, Luka: "go D"); the others stay in nav.css, hidden.
   bar: { label: 'Bar', opts: [['steel', 'now'], ['capsule', 'A'], ['duo', 'B'], ['plate', 'C'], ['words', 'D'], ['fab', 'E']], def: 'words', settled: true },
+  // the header's sections under the pointer (2026-12-13, the club's notes 1.5, H04, «показать два варианта наведения»):
+  // A the club's own, a dark-red needle with its notch at the left of the word; B the slit of light through the word,
+  // as «Забронировать» has it (H05); now, the needle lying under the word and its red rising from below, only to
+  // compare. The page you are on holds the same light. Only the stylesheet changes (nav.css).
+  hover: { label: 'Hover', opts: [['needle', 'A · needle left'], ['slit', 'B · slit through'], ['under', 'now · from below']], def: 'needle' },
+  // the pointer (H07, «попробовать фирменную лилию вместо курсора-стрелки», a proposal to show, not yet approved): the
+  // club's lily in steel, lit red over what can be pressed; or the system's own arrow (meanwhile).
+  cursor: { label: 'Cursor', opts: [['arrow', 'arrow'], ['lily', 'lily']], def: 'arrow' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

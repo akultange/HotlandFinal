@@ -12,7 +12,7 @@
 //        front page until the group exists).
 //   The way to call: the club's number stays off the site for guests (Luka, 2026-12-13: "keep the call back form"), so
 //   the round phone opens «Заказать звонок» (Ask.astro), as the phone's bar and menu do.
-//   F09  «Сайт сделали в LADZE studio» stays until the club decides (still under discussion).
+//   F09  «Сайт сделали в LADZE studio» came off (2026-12-13, Luka: remove it), and with it the studio's contacts.
 // (Before: five columns over the club's name in steel on its falling depth, F04 took that off the same day; the night
 // with its two shows, the messengers as words, 18+ and the four legal links in the print.)
 import { type Lang, ui } from '../data/i18n';
@@ -25,7 +25,6 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
 const t = ui[lang];
-const f = t.footer;
 const L = footerLinks(lang);
 const p = (s: string) => `/${lang}/${s}/`;
 const here = Astro.url.pathname;
@@ -78,7 +77,6 @@ const also = hoursOther(lang);
         </ul>
       </details>
     </div>
-    <p class="ftg-credit">{f.credit}</p>
   </div>
 </div>
 

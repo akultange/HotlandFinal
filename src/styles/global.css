@@ -1448,3 +1448,19 @@ html:active-view-transition-type(lang)::view-transition-new(root) { animation: r
 .ic-brand .bic { display: block; width: 100%; height: 100%; }
 @media (hover: hover) { .ic-brand:hover { box-shadow: none; filter: brightness(1.1); } }
 .ic-brand { transition: filter .3s var(--ease-on), scale .2s var(--ease-on); }
+
+/* ---------- The club's lily for a pointer (2026-12-13, the club's notes 1.5, H07: «попробовать фирменную стальную лилию
+   вместо курсора-стрелки», a proposal to show, not yet approved; data/variants.ts 'cursor') ----------
+   The club's own lily as the brandbook draws it without its glow (Flower.astro's shapes), in the brandbook's steel with
+   a dark rim so it reads over light pictures too; the tip of its central blade is the point. Over what can be pressed
+   the steel brightens. A mouse only. (public/media/cursor-lily*.png, 24 by 48 and twice that) */
+@media (hover: hover) and (pointer: fine) {
+  html[data-v-cursor="lily"], html[data-v-cursor="lily"] body {
+    cursor: url('/media/cursor-lily.png') 11 1, auto;
+    cursor: -webkit-image-set(url('/media/cursor-lily.png') 1x, url('/media/cursor-lily@2x.png') 2x) 11 1, auto;
+  }
+  html[data-v-cursor="lily"] :is(a[href], button:not(:disabled), [role="button"], summary, label, select, [data-contact], [data-book]) {
+    cursor: url('/media/cursor-lily-lit.png') 11 1, pointer;
+    cursor: -webkit-image-set(url('/media/cursor-lily-lit.png') 1x, url('/media/cursor-lily-lit@2x.png') 2x) 11 1, pointer;
+  }
+}
