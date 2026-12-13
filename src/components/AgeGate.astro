@@ -204,7 +204,10 @@ const shape = (h: { paths: string[]; width: number }) =>
     if (!root.classList.contains('motion')) rest();
     else {
       film.src = (matchMedia('(max-aspect-ratio: 1/1)').matches ? film.dataset.p : film.dataset.w) || '';
-      film.addEventListener('playing', () => keyStage.classList.add('is-playing'), { once: true });
+      // (the key calls as it comes to rest, a third of a second before the film's end, not after it: 2026-12-13, Luka,
+      // after "how long is the video before that white pulse appears": the film itself 4.2 s, the call from about 3.9)
+      const near = () => { if (keyStage.classList.contains('is-rest')) return; if (film.duration && film.currentTime >= film.duration - 0.35) rest(); else requestAnimationFrame(near); };
+      film.addEventListener('playing', () => { keyStage.classList.add('is-playing'); requestAnimationFrame(near); }, { once: true });
       film.addEventListener('ended', rest, { once: true });
       film.addEventListener('error', rest, { once: true });
       film.play()?.catch(rest);
