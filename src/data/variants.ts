@@ -87,7 +87,9 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // the entrance's key, once it has stopped (the club's notes 1.5, K05, «попробовать пульсацию ключа или зажигание белой
   // подсветки; показать варианты и выбрать»): A the key's light pulses, slowly, as a call; B a white light comes on
   // behind it, once, as a lamp is struck, and stays. Only the stylesheet changes (gate.css, The key).
-  key: { label: 'Key', opts: [['pulse', 'A · pulse'], ['glow', 'B · white light']], def: 'pulse' },
+  // Settled on A, the pulse (2026-12-13, Luka: "remove that white light switcher, pulse is better"); the white light
+  // stays in gate.css, hidden.
+  key: { label: 'Key', opts: [['pulse', 'A · pulse'], ['glow', 'B · white light']], def: 'pulse', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
