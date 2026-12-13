@@ -26,6 +26,7 @@ import Apply from '../components/Apply.astro';
 import Book from '../components/Book.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import FontSwitch from '../components/FontSwitch.astro';
+import GlassHand from '../components/GlassHand.astro';
 import HeaderTests from '../components/HeaderTests.astro';
 import { site } from '../data/site';
 import { type Lang, altPath, ui, langTag, say } from '../data/i18n';
@@ -387,6 +388,7 @@ const sx = (() => {
     <SiteSwitch />
     <FontSwitch />
     <HeaderTests />
+    {!bare && <GlassHand />}
     {!bare && <Ask lang={lang} />}
     {!bare && <Apply lang={lang} />}
     {!bare && <Book lang={lang} />}

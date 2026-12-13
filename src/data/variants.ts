@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -99,6 +99,10 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // picture on Караоке keyed (KaraokePage.astro passes `cut` to them all), on Интерьер only his picks; "all" stays in the
   // code, hidden, switch and all.
   cards: { label: 'Cards', opts: [['chosen', 'your six'], ['all', 'all cards']], def: 'chosen', settled: true },
+  // the hand behind the glass round the pointer (2026-12-14, Luka after Simone Andreotti's "Glass Hand": "build smth
+  // similar for our website"; GlassHand.astro, scripts/hand.ts): on, or the plain arrow, to compare. The switch:
+  // GlassHand.astro, at the foot on the right.
+  hand: { label: 'Hand', opts: [['on', 'on'], ['off', 'off']], def: 'on' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
