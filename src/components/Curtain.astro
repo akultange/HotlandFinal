@@ -1,0 +1,138 @@
+---
+// The stage's curtain in line art (2026-12-13, Luka, of «За кулисами»: "remove that image, align that text to center
+// ... its like line art we have, so u draw that кулисы on top of that so it feels like u are on backstage"): drawn on
+// the wall round the section's words, as the site's other drawings are (styles/lineart.css: pale steel lines, a band of
+// black under each, the pen drawing them in the first time they are in view: LineArt.astro's script, which every page
+// with a drawing carries). From a cord at the top's middle the valance falls in two swags to either side and runs on
+// into the wings: two drapes, each drawn back to the side by a tieback with its tassel, flaring to the floor; along the
+// stage's edge, the footlights' line of the club's red. A computer's drawing and a phone's (the phone's wings narrow
+// strips at the screen's edges, no tiebacks). The drawing stretches to its box (the section's height changes with its
+// words; its lines stay hairlines at any size).
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+type P = string;
+const f = (n: number) => +n.toFixed(1);
+const mirror = (d: P, w: number) => d.replace(/([MLCQVHA])([^MLCQVHAZz]*)/g, (_, c: string, args: string) => {
+  const n = args.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+  if (c === 'V') return `V${n.join(' ')}`;
+  if (c === 'H') return `H${n.map((x) => f(w - x)).join(' ')}`;
+  if (c === 'A') return `A${n[0]} ${n[1]} ${n[2]} ${n[3]} ${1 - n[4]} ${f(w - n[5])} ${n[6]}`;
+  return c + n.map((v, i) => (i % 2 === 0 ? f(w - v) : v)).join(' ');
+});
+const both = (d: P[], w: number) => [...d, ...d.map((x) => mirror(x, w))];
+
+// ---------- A computer's: 1400 x 900 ----------
+const W = 1400, H = 900, G = { x: 700, y: 50 };
+const deskContour: P[] = [
+  // the valance's lower edge, falling from the gather to the wing and on down the drape's inner edge, drawn back to
+  // the tieback, then flaring to the floor
+  `M${G.x} ${G.y} C600 200 330 190 178 128 C152 162 150 300 128 452 C116 520 92 552 70 566 C112 640 186 760 214 ${H}`,
+  // the tieback's cord round the gathered cloth, and the tassel's cord
+  'M0 550 C34 545 70 549 82 564 C70 580 32 585 0 580',
+  'M82 566 C88 580 86 592 86 602',
+  // the tassel
+  'M78 612 Q86 602 94 612 L98 648 L74 648 Z',
+];
+const deskDetail: P[] = [
+  // the cord at the middle, its knot
+  `M${G.x} 0 V${G.y - 8}`,
+  `M${G.x - 6} ${G.y - 2} a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0`,
+  // the swag's folds, running into the gather and into the wing's top
+  `M${G.x} ${G.y} C604 166 340 156 156 104`,
+  `M${G.x} ${G.y} C610 132 352 122 134 80`,
+  // the drape's folds above the tieback, into the gathered cloth
+  'M30 12 C34 200 26 420 18 556',
+  'M74 22 C84 210 72 430 40 556',
+  'M118 40 C130 230 114 440 60 560',
+  // and below it, out to the floor
+  'M22 580 C30 690 34 800 40 900',
+  'M44 580 C66 690 92 800 104 900',
+  'M62 578 C100 680 144 790 160 900',
+];
+const deskHint: P[] = [
+  `M${G.x} ${G.y} C616 100 364 90 112 56`,
+  `M${G.x} ${G.y} C622 72 378 60 90 32`,
+  `M${G.x} ${G.y} C630 52 392 32 68 10`,
+  'M52 16 C58 210 50 430 28 556',
+  'M96 30 C108 220 94 436 50 558',
+  'M33 580 C48 690 62 800 72 900',
+  'M53 580 C82 690 118 800 132 900',
+  // the tassel's fringe, the small tassel at the middle
+  'M77 648 V662 M82 648 V664 M86 648 V665 M90 648 V664 M95 648 V662',
+  // the stage's edge
+  `M226 ${H - 10} H${W - 226}`,
+];
+const middleDetail: P[] = [
+  `M${G.x} ${G.y + 6} V${G.y + 22}`,
+  `M${G.x - 6} ${G.y + 30} Q${G.x} ${G.y + 20} ${G.x + 6} ${G.y + 30} L${G.x + 8} ${G.y + 54} L${G.x - 8} ${G.y + 54} Z`,
+];
+const desk = {
+  contour: both(deskContour, W),
+  detail: [...both(deskDetail.slice(2), W), ...deskDetail.slice(0, 2), ...middleDetail],
+  hint: both(deskHint.slice(0, -1), W).concat(deskHint.slice(-1)),
+};
+
+// ---------- A phone's: 400 x 1100 ----------
+const w = 400, h = 1100, g = { x: 200, y: 36 };
+const phoneContour: P[] = [
+  `M${g.x} ${g.y} C150 96 72 98 30 80 C36 300 20 600 24 760 C28 900 36 1000 42 ${h}`,
+];
+const phoneDetail: P[] = [
+  `M${g.x} ${g.y} C156 78 80 74 22 60`,
+  'M10 30 C18 300 6 620 12 780 C16 920 20 1010 22 1100',
+];
+const phoneHint: P[] = [
+  `M${g.x} ${g.y} C162 62 92 52 14 38`,
+  'M18 46 C26 320 14 630 18 780 C22 920 28 1010 32 1100',
+];
+const phone = {
+  contour: both(phoneContour, w),
+  detail: [...both(phoneDetail, w), `M${g.x} 0 V${g.y - 6}`, `M${g.x - 4} ${g.y - 1} a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0`],
+  hint: [...both(phoneHint, w), `M48 ${h - 8} H${w - 48}`],
+};
+const id = 'cu' + Math.random().toString(36).slice(2, 8);
+const drawings = [
+  { k: 'desk', box: [W, H], lines: desk, foot: [300, W - 300, H - 6] },
+  { k: 'phone', box: [w, h], lines: phone, foot: [70, w - 70, h - 4] },
+] as const;
+---
+<div class:list={['curtain', cls]} aria-hidden="true">
+  {drawings.map(({ k, box, lines, foot }) => (
+    <svg class={`la la-curtain la-curtain-${k}`} viewBox={`0 0 ${box[0]} ${box[1]}`} preserveAspectRatio="none" data-draw focusable="false">
+      <defs>
+        {/* (in the drawing's units: a gradient sized to a line's box draws nothing, the box has no height) */}
+        <linearGradient id={`${id}-${k}-foot`} gradientUnits="userSpaceOnUse" x1={foot[0]} x2={foot[1]} y1={foot[2]} y2={foot[2]}>
+          <stop offset="0" stop-color="#ff2d2d" stop-opacity="0" />
+          <stop offset=".22" stop-color="#ff2d2d" stop-opacity=".75" />
+          <stop offset=".5" stop-color="#ffb3a8" stop-opacity=".95" />
+          <stop offset=".78" stop-color="#ff2d2d" stop-opacity=".75" />
+          <stop offset="1" stop-color="#ff2d2d" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <g class="la-case">
+        {lines.contour.map((d) => <path class="la-s la-1" d={d} pathLength="1" />)}
+        {lines.detail.map((d) => <path class="la-s la-2" d={d} pathLength="1" />)}
+      </g>
+      {/* the footlights: a line of the club's red along the stage's edge, its glow under it */}
+      <g class="la-light">
+        <path class="la-g curtain-glow" d={`M${foot[0]} ${foot[2]} H${foot[1]}`} stroke={`url(#${id}-${k}-foot)`} />
+        <path class="la-g curtain-foot" d={`M${foot[0]} ${foot[2]} H${foot[1]}`} stroke={`url(#${id}-${k}-foot)`} />
+      </g>
+      {lines.contour.map((d) => <path class="la-s la-1" d={d} pathLength="1" />)}
+      {lines.detail.map((d) => <path class="la-s la-2" d={d} pathLength="1" />)}
+      {lines.hint.map((d) => <path class="la-s la-3" d={d} pathLength="1" />)}
+    </svg>
+  ))}
+</div>
+
+<style>
+  .curtain { pointer-events: none; }
+  .curtain .la { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .curtain .la-curtain-phone { display: none; }
+  @media (max-width: 699px) {
+    .curtain .la-curtain-desk { display: none; }
+    .curtain .la-curtain-phone { display: block; }
+  }
+  .curtain :global(.curtain-foot) { stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .curtain :global(.curtain-glow) { stroke-width: 9px; vector-effect: non-scaling-stroke; opacity: .35; filter: blur(5px); }
+</style>
