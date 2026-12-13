@@ -35,6 +35,10 @@ html[data-hero]:not([data-hero="v5"]) .hv5 { display: none; }
 .vid-toggle i { color: var(--steel-hi); width: 8px; height: 10px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; }
 @media (pointer: coarse) and (min-width: 900px) { .vid-toggle::after { content: ''; position: absolute; inset: -14px -10px -12px; } }
 .vid-toggle.paused i { width: 0; height: 0; border-left: 8px solid currentColor; border-right: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+/* (no switch on sight: 2026-12-13, the club's notes 1.5, H02, «убрать видимую кнопку паузы». It stays for a keyboard,
+   showing while it has the focus, and for a screen reader, as a film that plays by itself must be stoppable; a mouse
+   or a finger passes through where it stands) */
+.hero .vid-toggle:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 /* ---------- v1: the film falling into black, the words where it darkens, the name at the foot ---------- */
 .hv1-film {
@@ -434,6 +438,14 @@ html:not(.motion) .hv4-run { display: none; }
 /* on its way up into the bar (--fly, 0 to 1) the needle draws in towards the name, to the header's short one */
 .hv5-logo .logo-sign { transform-box: fill-box; transform-origin: 50% 50%; scale: 1 calc(1 - .76 * var(--fly, 0)); }
 .hv5-logo .logo-letters { filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6)); }
+/* «Men’s Club & Karaoke» under the name's right half, its last letter under the D (the club's notes 1.5, H06): in the
+   flow after the name, so it stays with the hero while the name flies up to the header, and goes as the page moves on */
+.hv5-sub {
+  width: var(--lw); margin: calc(var(--ch) * .62) 0 0 calc(50cqw - .46292 * var(--lw)); text-align: right;
+  font: var(--label-wght) clamp(11px, .82cqw, 14px)/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: .32em; text-transform: uppercase;
+  color: var(--fg); text-shadow: 0 1px 14px rgb(0 0 0 / .85); white-space: nowrap;
+  opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1);
+}
 .hv5-lily { position: absolute; z-index: 2; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: .7; }
 .hv5 .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
 .hv5 .hv-copy { pointer-events: auto; }
@@ -452,14 +464,17 @@ html:not(.motion) .hv4-run { display: none; }
 html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5-logo { animation: hv5-land 1.1s var(--ease-out) .85s backwards; }
 html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5-logo .logo-sign { animation: hv5-strike .9s linear 1.25s backwards; }
 html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5 .hv-copy { animation: rv-fade .9s var(--ease-out) 1.35s backwards; }
+html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5-sub { animation: rv-fade .9s var(--ease-out) 1.25s backwards; }
 /* (until the door is answered, the logo and the words wait out of sight behind it) */
-html.motion:not(.age-ok):not(.gate-out) :is(.hv5-logo, .hv5 .hv-copy) { opacity: 0; }
+html.motion:not(.age-ok):not(.gate-out) :is(.hv5-logo, .hv5-sub, .hv5 .hv-copy) { opacity: 0; }
 /* the film comes up out of the dark as the door opens (only on a first arrival through the door; a returning
    visitor's film is simply there) */
 html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5-film video { animation: hv-settle 3.4s var(--ease-out) backwards; }
 @media (max-width: 899px) and (orientation: portrait) {
   .hv5-lily { height: 36px; }
   .hv5 > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; }
+  /* (the name is narrower on a phone: the line set smaller and closer, so it starts clear of the needle under the L) */
+  .hv5-sub { font-size: 9.5px; letter-spacing: .2em; margin-top: calc(var(--ch) * .7); }
   /* (up here, under the bar, it would ride up into the bar's «Меню» within a few pixels: it goes at once) */
   .hv5 > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 26), 1); }
 }

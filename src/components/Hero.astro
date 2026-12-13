@@ -142,7 +142,9 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
         /* v5: over the film, the shade for the words, and the logo where the door's name stood */
         <Fragment>
           <div class="hv5-shade" aria-hidden="true"></div>
-          <div class="hv5-rail" aria-hidden="true"><div class="hv5-logo"><Logo /></div></div>
+          {/* (and under the name's right half, «Men’s Club & Karaoke» in both languages, the club's notes 1.5, H06: it
+               stays here as the name flies up to the header) */}
+          <div class="hv5-rail" aria-hidden="true"><div class="hv5-logo"><Logo /></div><p class="hv5-sub">Men’s Club &amp; Karaoke</p></div>
           <svg class="hv5-lily" viewBox="0 0 48.01 140.99" aria-hidden="true" focusable="false"><use href="#hl-lily-mark" /></svg>
         </Fragment>
       )}

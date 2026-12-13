@@ -25,7 +25,9 @@ const objects = [
   { img: '/media/brand-envelope-lift.webp', w: 0.84, rot: -5, y: 6, drift: -26, alt: { ru: 'Чёрный конверт под сургучной печатью с лилией', en: 'A black envelope under a wax seal with the lily' } },
   { img: '/media/brand-stamp-lift.webp', w: 0.86, rot: 4, y: -14, drift: 18, alt: { ru: 'Печать HOTLAND и её оттиск на льняной ткани', en: 'The HOTLAND stamp and its print on linen' } },
   { img: '/media/brand-badge-lift.webp', w: 0.92, rot: -3, y: 34, drift: -12, alt: { ru: 'Именной значок HOTLAND', en: 'A HOTLAND staff badge' } },
-  { img: '/media/brand-tag-lift.webp', w: 0.56, rot: 6, y: -6, drift: 30, alt: { ru: 'Металлический номерок гардероба HOTLAND с номером 105', en: 'A HOTLAND steel cloakroom tag, number 105' } },
+  // (the fourth, by «18+ и дресс-код»: the brandbook's brooch, the club's lily in steel on its red bar; until 2026-12-13 the
+  // cloakroom's steel tag No. 105, which the club read as a condom wrapper and took off, notes 1.5, P04)
+  { img: '/media/brand-brooch-lift.webp', w: 0.7, rot: -8, y: 4, drift: 30, alt: { ru: 'Стальная брошь HOTLAND в виде лилии на красной планке', en: 'A HOTLAND brooch: the lily in steel on a red bar' } },
 ];
 const items = await Promise.all(objects.map(async (o, i) => ({
   ...o,

@@ -124,7 +124,7 @@
 }
 /* (in capitals by style: the words stay as written for a screen reader) */
 .poster-name {
-  grid-row: 2; grid-column: 1 / -1;
+  grid-row: 1; grid-column: 1 / -1;
   font: 400 min(var(--name), 86cqw / var(--len, 1))/1 var(--f-text); letter-spacing: .12em; text-transform: uppercase;
   text-box: trim-both cap alphabetic;
   color: var(--shirt); white-space: nowrap; transition: color .3s ease;

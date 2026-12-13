@@ -26,7 +26,7 @@ export const houseRulesTitle: L = { ru: 'Правила дома', en: 'House ru
 /** A short name for each house rule, numbered as a code is, I to IV (About, the home page's objects). */
 export const houseRuleNames: L[] = [
   { ru: 'Телефон в чехле', en: 'Phone in a pouch' },
-  { ru: 'Без съёмки', en: 'No cameras' },
+  { ru: 'Конфиденциальность', en: 'Confidentiality' }, // (under the stamp: the club's notes 1.5, P02; until 2026-12-13 «Без съёмки»)
   { ru: 'Свой менеджер', en: 'Your own manager' },
   { ru: '18+ и дресс-код', en: '18+ and dress code' },
 ];
