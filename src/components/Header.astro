@@ -109,7 +109,7 @@ import { show } from '../data/variants';
            three words: call back, WhatsApp, Telegram) */}
       <div class="mnav-act" style="--i:8">
         <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
-        {show('contact', 'luka') && <button class="mbar-call mnav-call" type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : 'Request a call'}><Ic name="phone" /></button>}
+        {show('contact', 'luka') && <button class="mbar-call mnav-call" type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : 'Request a call'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : 'Call'}</span></button>}
         {show('contact', 'gio') && <a class="mbar-call mnav-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
       </div>
       <div class="mnav-reach" style="--i:9">
@@ -117,7 +117,6 @@ import { show } from '../data/variants';
         {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : 'The club on VK'}><BrandIcon name="vk" /></a>}
         {show('reach', 'a') && site.whatsapp && <a class="ic-btn ic-brand" data-v="reach:a" href={site.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><BrandIcon name="whatsapp" /></a>}
         <VariantSwitch name="reach" class="mnav-vx" />
-        <VariantSwitch name="bar" class="mnav-vx" />
       </div>
       <p class="mnav-visit" style="--i:10">{site.address[lang]} · {hours}</p>
     </div>

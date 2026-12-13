@@ -71,7 +71,8 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // the booking in shirt white and the call in red; C the brooch, a bar of the brandbook's steel with the call in red
   // enamel at its end; D the booking in red and the call framed, its word beside the phone; E the booking across the
   // bar and the call a white round floating over its corner. Only the stylesheet changes (nav.css).
-  bar: { label: 'Bar', opts: [['steel', 'now'], ['capsule', 'A'], ['duo', 'B'], ['plate', 'C'], ['words', 'D'], ['fab', 'E']], def: 'steel' },
+  // Settled on D, the call in words (2026-12-13, Luka: "go D"); the others stay in nav.css, hidden.
+  bar: { label: 'Bar', opts: [['steel', 'now'], ['capsule', 'A'], ['duo', 'B'], ['plate', 'C'], ['words', 'D'], ['fab', 'E']], def: 'words', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

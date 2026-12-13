@@ -329,7 +329,9 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
 .mnav-info { margin-top: auto; display: grid; gap: 16px; justify-items: start; }
 .mnav-act { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
 .mnav-book { flex: 1; min-width: 0; }
-.mnav-call { width: 52px; height: 52px; }
+/* (the menu's call is the bar's: a frame with «Звонок» beside its phone) */
+.mnav-call { height: 52px; }
+.mnav-book { padding-inline: 16px; }
 .mnav-reach { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 /* (the testing switch for the two versions, preview builds only: in the row, not over it) */
 .mnav-reach .mnav-vx { position: static; margin-left: 6px; }
@@ -354,11 +356,11 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
 
 /* ---------- Phone dock ----------
    (2026-12-13, the club's notes 1.5, F05 and N04: the call moved to the right and made easy to see, "текущий тёмный
-   вид не устраивает", and the booking given a new look.) The bar is the header's twin at the foot, its black with a
-   hairline along its top, and on it two things to press: «Забронировать» as the site's own main button, the red
-   enamel block (global.css), its letters set out across it, and at the right the call, a round of the brandbook's
-   steel with the phone drawn dark in it, which asks for a call back (Ask.astro). (Until then the phone sat white on
-   the black at the left, the logo's L glowing between it and «Забронировать», the letters white on the black.)
+   вид не устраивает", and the booking given a new look; Luka chose D of six versions.) The bar is the header's twin at
+   the foot, its black with a hairline along its top, and on it two buttons: «Забронировать», the site's own main
+   button, the red enamel block (global.css), its letters set out across it, and at its right «Звонок», a frame of
+   shirt white with the phone beside the word, which asks for a call back (Ask.astro). (Until then the phone sat
+   white on the black at the left, the logo's L glowing between it and «Забронировать».)
    It steps out of the way while you type in a form, and while the page's own red «Забронировать» is on screen
    (Luka: "two book buttons on one screen"). */
 .mbar {
@@ -373,26 +375,35 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
 .mbar a.mbar-book { flex: 1; min-width: 0; height: 50px; padding: 0 16px; }
 /* «Забронировать» set out letter by letter across the block, as the header's name sets out its own letters (the
    spacing is the type's own, so it is the same on every phone) */
-.mbar-word { display: flex; align-items: center; justify-content: center; gap: .62em; width: 100%; font-size: 13px; letter-spacing: 0; }
+.mbar-word { display: flex; align-items: center; justify-content: center; gap: .34em; width: 100%; font-size: 12px; letter-spacing: 0; }
 .mbar-word > span { display: block; }
 /* (a space: the gaps on its two sides and a little more, as a word space is in spaced capitals) */
 .mbar-word > i { width: .25em; }
-/* the call: a round of steel, its top catching the light, the phone in it dark; pressed, it gives a little */
+/* the call (2026-12-13, Luka chose it from six: "go D"): a second button at once, a frame of shirt white with
+   «Звонок» beside its phone, as the site's own dark buttons are framed; pressed, the frame comes up white */
 .mbar-call {
-  position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 50px; padding: 0;
-  border: 0; border-radius: 50%; color: #141516; background: var(--steel-grad);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 0 0 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .65), 0 6px 16px -6px rgb(0 0 0 / .9);
-  -webkit-tap-highlight-color: transparent; transition: scale .2s var(--ease-on), filter .2s var(--ease-on);
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 50px; padding: 0 15px; border: 0; border-radius: 0;
+  color: var(--shirt); background: none; box-shadow: inset 0 0 0 1px rgb(236 236 232 / .62);
+  -webkit-tap-highlight-color: transparent; transition: box-shadow .2s var(--ease-on), background-color .2s var(--ease-on), scale .2s var(--ease-on);
 }
-.mbar-call .fic { width: 22px; height: 22px; stroke-width: 1.6; }
-.mbar-call:active { scale: .93; filter: brightness(1.12); }
+.mbar-call .fic { width: 18px; height: 18px; stroke-width: 1.45; }
+.mbar-call-t { font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; }
+.mbar-call:active { scale: .97; background-color: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px var(--shirt); }
 .mbar-call:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
-/* (the call's word, beside the phone: only version D shows it) */
-.mbar-call-t { display: none; }
 
-/* ---------- The bar's versions while the club chooses (data/variants.ts, 'bar'; ?bar=capsule and so on) ----------
-   Only the stylesheet changes; the bar holds the same two things in each. Scoped to the bar itself: the phone menu's
-   round call keeps its own look until a version is chosen. */
+/* ---------- The bar's other versions, set aside (data/variants.ts, 'bar', settled on D, «words») ----------
+   Kept as the client keeps what it sets aside: flip `settled` off to see them again. Each is a stylesheet only. */
+/* (the round call they share, without its word, and the booking's wider letters) */
+html:is([data-v-bar="steel"], [data-v-bar="capsule"], [data-v-bar="fab"]) .mbar .mbar-call { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border-radius: 50%; }
+html:is([data-v-bar="steel"], [data-v-bar="capsule"], [data-v-bar="duo"], [data-v-bar="plate"], [data-v-bar="fab"]) .mbar .mbar-call-t { display: none; }
+html:is([data-v-bar="steel"], [data-v-bar="capsule"], [data-v-bar="duo"], [data-v-bar="plate"], [data-v-bar="fab"]) .mbar-word { gap: .62em; font-size: 13px; }
+html:is([data-v-bar="steel"], [data-v-bar="capsule"], [data-v-bar="duo"], [data-v-bar="plate"], [data-v-bar="fab"]) .mbar .mbar-call .fic { width: 22px; height: 22px; stroke-width: 1.6; }
+/* now (until 2026-12-13): the call a round of the brandbook's steel, the phone drawn dark in it */
+html[data-v-bar="steel"] .mbar .mbar-call {
+  color: #141516; background: var(--steel-grad);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 0 0 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .65), 0 6px 16px -6px rgb(0 0 0 / .9);
+}
 /* A, the capsule: floating clear of the screen's edges, a dark pill in one hairline holding the booking as a red pill
    and the call as a round of shirt white */
 html[data-v-bar="capsule"] .mbar {
@@ -400,37 +411,24 @@ html[data-v-bar="capsule"] .mbar {
   background: rgb(12 12 14 / .94); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .16), 0 14px 34px -10px rgb(0 0 0 / .95);
 }
 html[data-v-bar="capsule"] .mbar a.mbar-book { height: 50px; border-radius: 999px; overflow: hidden; }
-html[data-v-bar="capsule"] .mbar .mbar-call { width: 50px; height: 50px; color: #101112; background: var(--shirt); box-shadow: inset 0 -2px 0 rgb(0 0 0 / .12); }
-/* B, two blocks: edge to edge, no air between them; the booking a block of shirt white with its letters in black, the
-   call a block of the red enamel with the phone in white */
+html[data-v-bar="capsule"] .mbar .mbar-call { color: #101112; background: var(--shirt); box-shadow: inset 0 -2px 0 rgb(0 0 0 / .12); }
+/* B, two blocks: edge to edge, the booking a block of shirt white with its letters in black, the call the red enamel */
 html[data-v-bar="duo"] .mbar { padding: 0 0 env(safe-area-inset-bottom); gap: 0; box-shadow: none; }
 html[data-v-bar="duo"] .mbar a.mbar-book { height: 58px; color: #0c0c0d; background: var(--shirt); box-shadow: none; }
 html[data-v-bar="duo"] .mbar a.mbar-book::before { background: rgb(0 0 0 / .1); }
 html[data-v-bar="duo"] .mbar .mbar-call {
-  width: 78px; height: 58px; border-radius: 0; color: #fff;
+  width: 78px; height: 58px; padding: 0; border-radius: 0; color: #fff;
   background: linear-gradient(180deg, var(--crimson-hi), var(--crimson) 48%, #850a11) var(--crimson); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
 }
-/* C, the brooch: the bar a plate of the brandbook's steel, «Забронировать» struck into it in black, and at its end the
-   call in the red enamel, as the brooch's lily carries its red bar */
+/* C, the brooch: a plate of the brandbook's steel with «Забронировать» struck into it, the call in red enamel at its end */
 html[data-v-bar="plate"] .mbar { padding: 0 0 env(safe-area-inset-bottom); gap: 0; background: var(--steel-grad); box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), inset 0 -1px 0 rgb(0 0 0 / .3); }
 html[data-v-bar="plate"] .mbar a.mbar-book { height: 58px; color: #141518; background: none; box-shadow: none; text-shadow: 0 1px 0 rgb(255 255 255 / .45); }
 html[data-v-bar="plate"] .mbar a.mbar-book::before { background: rgb(0 0 0 / .08); }
 html[data-v-bar="plate"] .mbar .mbar-call {
-  width: 78px; height: 58px; border-radius: 0; color: #fff;
+  width: 78px; height: 58px; padding: 0; border-radius: 0; color: #fff;
   background: linear-gradient(180deg, var(--crimson-hi), var(--crimson) 48%, #850a11) var(--crimson); box-shadow: inset 1px 0 0 rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .2);
 }
-/* D, the call in words: the booking the red block as now, the call a frame of shirt white with «Звонок» beside its
-   phone, so it reads as a second button at once */
-html[data-v-bar="words"] .mbar .mbar-call {
-  display: inline-flex; align-items: center; gap: 8px; width: auto; height: 50px; padding: 0 15px; border-radius: 0;
-  color: var(--shirt); background: none; box-shadow: inset 0 0 0 1px rgb(236 236 232 / .62);
-}
-html[data-v-bar="words"] .mbar .mbar-call .fic { width: 18px; height: 18px; stroke-width: 1.45; }
-html[data-v-bar="words"] .mbar .mbar-call-t { display: inline; font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; }
-html[data-v-bar="words"] .mbar-word { gap: .34em; font-size: 12px; }
-/* E, the call afloat: the booking across the whole bar, and over the bar's right corner the call as a round of shirt
-   white, standing up out of it */
-html[data-v-bar="fab"] .mbar { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+/* E, the call afloat: the booking across the bar, the call a round of shirt white standing up over its right corner */
 html[data-v-bar="fab"] .mbar a.mbar-book { padding-right: 80px; }
 html[data-v-bar="fab"] .mbar .mbar-call {
   position: absolute; right: 16px; bottom: calc(100% - 30px); width: 60px; height: 60px; color: #101112; background: var(--shirt);
