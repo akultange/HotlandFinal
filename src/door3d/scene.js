@@ -73,6 +73,7 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const mix = (a, b, t) => a + (b - a) * t;
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeIn = (t, p = 2.4) => Math.pow(clamp(t), p);
+const easeOut = (t, p = 3) => 1 - Math.pow(1 - clamp(t), p);
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 const small = Math.min(innerWidth, innerHeight) < 600;
@@ -736,7 +737,15 @@ function stand(yb, yt, fov) {
 }
 
 // ---------- the story, as functions of time ----------
-const story = { t0: 0, yes: -1, done: null };
+const story = { t0: 0, yes: -1, done: null, fly: -1, flyDur: 1.9, flyKind: 'straight', flown: null };
+/** The flight to the door (the club's notes 1.5, K07 and K09: after the key, the camera flies to the cracked concrete
+ *  door, then it opens). Where the camera starts, relative to where it stands before the door: further back in the haze
+ *  (z), higher (y), the lens a little wider; it comes in and slows to a stop on the door as it stands. Two ways, while
+ *  the club chooses (AgeGate.astro): straight, at eye height, out of the haze; or a crane, from high up, settling. */
+const FLY = {
+  straight: { z: 19, y: 0.5, fov: 7 },
+  crane: { z: 9, y: 11, fov: 3 },
+};
 const view = { par: new THREE.Vector2(), aim: new THREE.Vector2(), v: null, footY: 0, w: 1280, h: 800 };
 /** The light in the joint, breathing as a lit room's lamps do: a few per cent either way, slowly and a little unevenly
  *  (-1 to 1). Nothing else moves it. Until 2026-12-09 a shadow crossed its foot every two seconds or so (someone
@@ -782,6 +791,10 @@ function update(t) {
   const live = POSTER ? 0 : smooth(0, 2.5, L);
   const keyOn = POSTER === 'dark' ? 0 : 1;
   const opening = o >= 0;
+  // the flight in (before "yes" and the opening): 1 where it starts, 0 standing before the door
+  const flying = story.fly >= 0 ? clamp((t - story.fly) / story.flyDur) : 1;
+  const far = story.fly >= 0 ? 1 - easeOut(flying, 3) : 0;
+  if (story.fly >= 0 && flying >= 1 && story.flown) { const f = story.flown; story.flown = null; f(); }
   const surge = opening ? smooth(0, 0.09, o) * (1 - smooth(0.25, 0.8, o)) : 0;          // the light answers
   const jolt = opening ? smooth(0.05, 0.12, o) : 0;                                      // the slabs come loose
   const open = opening ? 0.012 * jolt + 0.988 * easeInOut(clamp((o - T.part[0]) / T.part[1])) : 0;
@@ -792,7 +805,7 @@ function update(t) {
   LIGHT.open.value = open;
   const gap = GAP + open * 2 * TRAVEL;
   LIGHT.gap.value = gap;
-  const power = LIGHT.power.value = (1 + 0.03 * breath(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear);
+  const power = LIGHT.power.value = (1 + 0.03 * breath(t) * live * (1 - surge)) * (1 + 0.9 * surge + 0.4 * open) * (1 - 0.5 * clear) * (1 - 0.35 * far);
 
   const { door, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, sill, spill, steel, stone } = parts;
   door.L.position.x = -gap / 2; door.R.position.x = gap / 2;
@@ -831,11 +844,12 @@ function update(t) {
   const s = stand(v.hero.yb * creep, v.hero.yt * creep, v.fov);
   const sway = 1 - smooth(0.12, 0.5, opening ? o : 0);
   const shake = opening ? Math.exp(-Math.max(o - 0.09, 0) * 9) * jolt * 0.03 + 0.007 * Math.sin(Math.PI * clamp((o - T.part[0]) / T.part[1])) : 0;
+  const fk = FLY[story.flyKind] || FLY.straight;
   camera.position.set(
-    view.par.x * 0.7 * sway + Math.sin(t * 61) * shake,
-    mix(EYE + view.par.y * 0.3 * sway, 1.55, rush) + Math.sin(t * 73 + 1) * shake,
-    mix(s.d, THROUGH, rush));
-  camera.fov = v.fov + 14 * easeIn(go, 1.6);
+    view.par.x * 0.7 * sway * (1 - far) + Math.sin(t * 61) * shake,
+    mix(EYE + view.par.y * 0.3 * sway, 1.55, rush) + Math.sin(t * 73 + 1) * shake + fk.y * far,
+    mix(s.d, THROUGH, rush) + fk.z * far);
+  camera.fov = v.fov + 14 * easeIn(go, 1.6) + fk.fov * far;
   camera.updateProjectionMatrix();
   camera.lookAt(0, mix(s.lookY, 1.55, rush), mix(0, INSIDE - 6, rush));
 
@@ -898,7 +912,7 @@ async function start() {
     // a poster: one frame, kept on the canvas for tools/door3d/posters.mjs
     draw(POSTER_T);
     document.documentElement.dataset.d3poster = 'ready';
-    return { run() {}, open: () => Promise.resolve(), stop() {} };
+    return { run() {}, fly: () => Promise.resolve(), open: () => Promise.resolve(), stop() {} };
   }
   if (Q.get('door') !== '3d') {
     if (px[0] < 40) throw new Error('door3d: nothing is drawn here');
@@ -954,6 +968,15 @@ async function start() {
       resize(); draw(clock());
       for (const [ev, fn] of heard) addEventListener(ev, fn);
       if (manual < 0) raf = requestAnimationFrame(loop);
+    },
+    /** The flight to the door: resolves as the camera comes to rest before it (kind: 'straight' or 'crane'; seconds).
+     *  Called before open(), at once on run(): the first frame already stands far off. */
+    fly(kind = 'straight', seconds = 1.9) {
+      story.flyKind = FLY[kind] ? kind : 'straight';
+      story.flyDur = seconds;
+      story.fly = clock();
+      draw(clock());
+      return new Promise((done) => { story.flown = done; });
     },
     /** "Yes": resolves once the picture has gone and the page is all there is. The opening's clock starts two frames
      *  on: the answer's own work on the page (AgeGate.astro) is done in the first, so none of its moments are skipped. */

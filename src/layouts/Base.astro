@@ -270,6 +270,10 @@ const sx = (() => {
         else the door shows (the dark one too, on a first visit: its light is struck); then what the scene needs, its
         scripts and its pictures, alongside the page instead of after its scripts (their addresses are filled in by
         the build: tools/build/assets.mjs). A returning visitor's door is marked (.d3-seen): its poster is simply there. */}
+    {/* The entrance's first picture, now the key's (AgeGate.astro, the club's notes 1.5, K01): its first frame for this
+        shape of window, before anything else; the door's own pictures come after it, quietly (below). */}
+    {!bare && gate && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {!bare && gate && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
     {!bare && gate && (
       <script is:inline define:vars={{ d3frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]) }}>
         var r = document.documentElement;
@@ -279,7 +283,8 @@ const sx = (() => {
             var l = document.createElement('link');
             if (as) { l.rel = 'preload'; l.as = as; if (!first) l.crossOrigin = 'anonymous'; } else l.rel = 'modulepreload';
             l.href = href;
-            l.setAttribute('fetchpriority', first ? 'high' : 'low');
+            // (the door's poster is no longer the first picture: the key's is, and the door shows only after the key)
+            l.setAttribute('fetchpriority', 'low');
             document.head.appendChild(l);
           };
           var shape = innerWidth / Math.max(1, innerHeight), f = d3frames[d3frames.length - 1];

@@ -390,3 +390,104 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
   html.d3 .gate-foot { top: 16px; bottom: auto; left: auto; right: 22px; justify-content: flex-end; }
 }
 @media (max-height: 520px) and (orientation: landscape) { .d3-ask .hv-lead { display: none; } }
+
+/* ---------- The key (the club's notes 1.5, K01 to K06): the entrance's first picture ----------
+   Her lips and the key (AgeGate.astro): a film played once over its first frame, its last frame standing once it has
+   played. The picture fills the screen as a cover picture does, on a stage of the film's own shape (16:9, or 9:16 on a
+   screen taller than wide), so the key's button, laid over the key in the film's own proportions, stays on it at any
+   size. --kx0/--kx1 and --ky0/--ky1: the key's box in the last frame (work/key: measured from its mask). */
+.gk { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #070606; }
+.gk-stage {
+  --kx0: 47.40%; --kx1: 53.54%; --ky0: 66.20%; --ky1: 94.72%;
+  /* a screen wider than tall: the picture as tall as the screen (cqh: the door's own box, gate.css), cut at the sides
+     where the screen is narrower than 16:9 and with its dark edges going into the dark where it is wider */
+  position: absolute; left: 50%; top: 0; height: 100cqh; width: 177.778cqh; translate: -50% 0;
+  transform-origin: calc((var(--kx0) + var(--kx1)) / 2) calc((var(--ky0) + var(--ky1)) / 2);
+}
+@media (min-aspect-ratio: 16/9) {
+  .gk-stage > :is(.gk-first, .gk-film, .gk-rest) { -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
+}
+/* a screen taller than wide: the upright cut, leaving room under the key for its line and the small links (120 px),
+   raised where the screen is short so that the key stands clear of them */
+@media (max-aspect-ratio: 1/1) {
+  .gk-stage {
+    --kx0: 41.78%; --kx1: 61.18%; --H: max(100cqh - 120px, 160cqw);
+    height: var(--H); width: calc(var(--H) * .563); top: min(0px, 100cqh - 130px - var(--H) * .9472);
+  }
+  /* (the picture's sides and foot go into the dark; the key's line under it stays clear of that) */
+  .gk-stage > :is(.gk-first, .gk-film, .gk-rest) {
+    -webkit-mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 88%, transparent 100%);
+    mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+}
+.gk-first, .gk-rest, .gk-film { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gk-first img, .gk-rest img, .gk-film { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* (the film shows once it plays, over its own first frame; its last frame stands once it has played) */
+.gk-film { opacity: 0; }
+.gk.is-playing .gk-film { opacity: 1; }
+.gk-rest { opacity: 0; }
+.gk.is-rest .gk-rest { opacity: 1; }
+.gk.is-rest .gk-film { visibility: hidden; }
+/* the key, a real button over the film; its light (the club's two ways, K05: data/variants.ts 'key') lies over the key
+   itself in light alone (screen: only lighter), the glow shaped as the key and a little beyond it */
+.gk-key {
+  position: absolute; left: var(--kx0); top: var(--ky0); width: calc(var(--kx1) - var(--kx0)); height: calc(var(--ky1) - var(--ky0));
+  margin: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 40px;
+  -webkit-tap-highlight-color: transparent;
+}
+.gk-key::before { content: ''; position: absolute; inset: -14px -26px; }
+.gk-key:focus-visible { outline: 1px solid rgb(255 255 255 / .55); outline-offset: 10px; }
+.gk-halo, .gk-shine { position: absolute; pointer-events: none; background: #fff; mix-blend-mode: screen; opacity: 0; }
+.gk-shine { inset: 0; -webkit-mask: url('/img/key/key-mask.png') center / 100% 100% no-repeat; mask: url('/img/key/key-mask.png') center / 100% 100% no-repeat; }
+.gk-halo { inset: -16.234% -42.373%; -webkit-mask: url('/img/key/key-glow.png') center / 100% 100% no-repeat; mask: url('/img/key/key-glow.png') center / 100% 100% no-repeat; }
+/* A: the key's light pulses, slowly, as a call */
+html:not([data-v-key="glow"]) .gk.is-rest .gk-halo { animation: gk-pulse 2.4s ease-in-out .5s infinite both; }
+html:not([data-v-key="glow"]) .gk.is-rest .gk-shine { animation: gk-pulse-shine 2.4s ease-in-out .5s infinite both; }
+@keyframes gk-pulse { 0%, 100% { opacity: 0; scale: .97; } 50% { opacity: .34; scale: 1.05; } }
+@keyframes gk-pulse-shine { 0%, 100% { opacity: 0; } 50% { opacity: .09; } }
+/* B: a white light comes on behind it, once, as a lamp is struck, and stays */
+html[data-v-key="glow"] .gk.is-rest .gk-halo { animation: gk-strike 1.2s linear .35s both; }
+html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s linear .35s both; }
+@keyframes gk-strike { 0% { opacity: 0; } 7% { opacity: .55; } 11% { opacity: .05; } 20% { opacity: .65; } 26% { opacity: .18; } 44% { opacity: .72; } 100% { opacity: .42; } }
+@keyframes gk-strike-shine { 0% { opacity: 0; } 7% { opacity: .16; } 11% { opacity: 0; } 20% { opacity: .2; } 26% { opacity: .03; } 44% { opacity: .16; } 100% { opacity: .06; } }
+/* (under the pointer, or in the keyboard's focus, the key's light brightens) */
+.gk.is-rest .gk-key:is(:hover, :focus-visible) .gk-halo { filter: brightness(1.7); }
+/* the line beside the key: K04, «рядом с ключом виден текст подтверждения»; on a screen wider than tall at the key's
+   right, on the stone, at its bow's height; on one taller than wide, under it */
+.gk-note {
+  position: absolute; left: calc(var(--kx1) + 2.4%); top: calc(var(--ky0) + (var(--ky1) - var(--ky0)) * .42); width: min(17%, 260px);
+  margin: 0; font: 400 12px/1.6 var(--f-text); letter-spacing: .06em; text-transform: uppercase; color: rgb(236 236 232 / .82);
+  text-wrap: balance; text-shadow: 0 1px 12px rgb(0 0 0 / .7);
+  opacity: 0; translate: 0 6px; transition: opacity .9s ease .2s, translate .9s cubic-bezier(.2, .7, .2, 1) .2s;
+}
+.gk.is-rest .gk-note { opacity: 1; translate: 0 0; }
+@media (max-aspect-ratio: 1/1) {
+  .gk-note { left: 50%; width: min(78vw, 320px); top: calc(var(--ky1) + 1.2%); translate: -50% 6px; text-align: center; font-size: 11px; }
+  .gk.is-rest .gk-note { translate: -50% 0; }
+}
+/* the small links, over the key's picture: on a computer at the top right corner, clear of the key (as the door as a
+   place has them); on a phone where the page's dock will be */
+:root .gk ~ .gate-foot { z-index: 6; }
+@media (min-width: 900px) { :root .gk ~ .gate-foot { top: 16px; bottom: auto; left: auto; right: 22px; height: auto; justify-content: flex-end; } }
+/* the club's two choices while it chooses (preview builds only: AgeGate.astro) */
+.gk-tests { position: absolute; z-index: 7; right: 12px; bottom: 12px; display: grid; gap: 6px; justify-items: end; }
+.gk-tests .vx-switch { position: static; }
+@media (max-width: 899px) { .gk-tests { top: 12px; bottom: auto; } }
+
+/* Pressed (.keyed): the key flares; the film pushes in towards it and goes, and the door shows through it, far off,
+   coming in (AgeGate.astro, fly). */
+.gate.keyed .gk { pointer-events: none; background: transparent; }
+/* (the door comes in on the dark, not over the page: until it opens, nothing of the page shows round it) */
+.gate.keyed:not(.out) { background: #050404; }
+.gate.keyed .gk-stage { animation: gk-go .95s cubic-bezier(.55, .05, .75, .3) .1s both; }
+.gate.keyed .gk-halo { animation: gk-flare .5s ease-out both !important; }
+.gate.keyed .gk-shine { animation: gk-flare-shine .5s ease-out both !important; }
+.gate.keyed .gk-note, .gate.keyed .gk-tests, .gate.keyed .gate-foot { opacity: 0; transition: opacity .25s ease; }
+@keyframes gk-go { 0% { scale: 1; opacity: 1; filter: brightness(1); } 100% { scale: 1.9; opacity: 0; filter: brightness(1.8); } }
+@keyframes gk-flare { 0% { opacity: .3; } 40% { opacity: .85; } 100% { opacity: .7; } }
+@keyframes gk-flare-shine { 0% { opacity: .05; } 40% { opacity: .3; } 100% { opacity: .22; } }
+/* (the scene comes alive far off at once, behind the going film: no fading in from the poster's nearer view) */
+.gate.gk-fly-3d .d3-poster { opacity: 0; }
+html.d3-on .gate.gk-fly-3d .d3-scene { transition: none; opacity: 1; }
+.gk.gk-gone { display: none; }

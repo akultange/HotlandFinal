@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'fly';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -84,6 +84,13 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // club's lily in steel, lit red over what can be pressed; or the system's own arrow (meanwhile).
   // Settled on the arrow (2026-12-13, Luka: "cursor arrow"); the lily's rules and images stay, hidden.
   cursor: { label: 'Cursor', opts: [['arrow', 'arrow'], ['lily', 'lily']], def: 'arrow', settled: true },
+  // the entrance's key, once it has stopped (the club's notes 1.5, K05, «попробовать пульсацию ключа или зажигание белой
+  // подсветки; показать варианты и выбрать»): A the key's light pulses, slowly, as a call; B a white light comes on
+  // behind it, once, as a lamp is struck, and stays. Only the stylesheet changes (gate.css, The key).
+  key: { label: 'Key', opts: [['pulse', 'A · pulse'], ['glow', 'B · white light']], def: 'pulse' },
+  // the flight to the door after the key (K09, «выбрать траекторию и темп пролёта»): A straight in, at eye height, out
+  // of the haze; B a crane, from high above, settling before the door (door3d/scene.js, FLY).
+  fly: { label: 'Flight', opts: [['straight', 'A · straight in'], ['crane', 'B · crane down']], def: 'straight' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
