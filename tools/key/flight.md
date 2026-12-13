@@ -94,3 +94,16 @@ it), moving between the two as it plays; its dark edges lift as the box reaches 
 before it arrives the scene draws one frame, framed as the film's last (`run({ cut: true, lean: false, hold: true })`:
 one of the two cuts' frames for any screen, and not leaning with the pointer), and holds it under the film. Where
 there is no scene (no WebGL 2, `?door=still`, `?door=2d`), the door's picture for the cut parts in two instead.
+
+## 5. Sharper, from the generated film itself (2026-12-14)
+
+Luka of the first screen: "cant we make that loader first screen little better quality, now it feels and is visible
+that we have low quality". The key film had been cleaned (step 2) from its own compressed copy and compressed again
+(1.2 Mbit/s, its stills at 72 KB): half its detail gone. Remade from the generated film (`magi1.mp4`, MAGI-2, 1920 x
+1080, 25 a second, 130 frames): its four repeated frames (25, 50, 75, 100) left out, so 126 frames at 30 a second as
+before (4.2 s, the key's place unchanged to a tenth of a pixel), the red line taken out (`key_redline.py`), then
+x264 at CRF 19 (`-preset slow -tune film -x264-params aq-mode=3`; the upright cut is its middle, 608 x 1080 from x
+656) and the stills from the clean frames at WebP 92. The flights' first frame is the key film's last, so it is made
+the new still exactly, and over the next ten frames the difference is carried along with the camera and let go of
+(`key_carry.py out_w fly_w key-last-w.png 10`; the upright one from the still's middle scaled to 1080 x 1920), then
+both at CRF 22: the press still changes nothing.
