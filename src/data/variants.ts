@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'fly';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -88,9 +88,6 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // подсветки; показать варианты и выбрать»): A the key's light pulses, slowly, as a call; B a white light comes on
   // behind it, once, as a lamp is struck, and stays. Only the stylesheet changes (gate.css, The key).
   key: { label: 'Key', opts: [['pulse', 'A · pulse'], ['glow', 'B · white light']], def: 'pulse' },
-  // the flight to the door after the key (K09, «выбрать траекторию и темп пролёта»): A straight in, at eye height, out
-  // of the haze; B a crane, from high above, settling before the door (door3d/scene.js, FLY).
-  fly: { label: 'Flight', opts: [['straight', 'A · straight in'], ['crane', 'B · crane down']], def: 'straight' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

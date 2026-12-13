@@ -44,12 +44,28 @@ const ratio = (v: number) => `${Math.round(v * 1000)}/1000`;
 // MAGI-2, from a first frame (the key's ring between her lips) to a last (the key fallen on its chain, still), both made
 // for it after Darya's reference (2026-12-13); the stills are the film's own frames, and the key's shape and glow
 // (key-mask.png, key-glow.png) were cut from its last frame, where gate.css's --kx/--ky place the button.
+// The flight (K07), once the key is pressed: a film of the camera's way to the door, one shot, from the key film's last
+// frame (her lips, the key still) past her and out through the haze of the hall to the door, ending on the door exactly
+// as the scene frames it (its poster). Higgsfield, MAGI-2, 2026-12-13, a cut for each shape of screen (w: 1920 x 1080;
+// p: 1080 x 1920, whose middle 720/878 is the upright door's poster), then retimed (tools/key/flight.md): brisker from
+// the press, the film's own frames through the turn round her, and arriving still moving. drift: how it is moving as
+// it arrives (a second: zoom, how much the picture grows; x and y, how far it moves, in the door frame's widths and
+// heights), for the scene to carry on (door3d/scene.js, open). door: the door's picture for each cut, which opens in
+// two where there is no scene.
+// hand: when the film arrives (its last filmed frame, in seconds): after it, 0.4 s more of that frame carried on as the
+// scene will move (tools/key/flight.md), for the film to go on moving under the scene while it gives way to it.
+const FLY = {
+  film: { w: '/img/key/fly-w.mp4', p: '/img/key/fly-p.mp4' },
+  hand: { w: 3.4, p: 3.6 },
+  drift: { w: { zoom: 0.09, x: -0.088, y: 0.024 }, p: { zoom: 0.115, x: 0, y: 0 } },
+  door: { w: posterUrl('w', 'lit'), p: posterUrl('p', 'lit') },
+};
 const KEY = {
   film: { w: '/img/key/key-film-w.mp4', p: '/img/key/key-film-p.mp4' },
   first: { w: '/img/key/key-first-w.webp', p: '/img/key/key-first-p.webp' },
   last: { w: '/img/key/key-last-w.webp', p: '/img/key/key-last-p.webp' },
 };
-const testing = choosing('key') || choosing('fly');
+const testing = choosing('key');
 const shape = (h: { paths: string[]; width: number }) =>
   `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${nm.box(h.width)}'><path d='${h.paths.join(' ')}'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23')}")`;
 ---
@@ -110,10 +126,10 @@ const shape = (h: { paths: string[]; width: number }) =>
   </div>
   {/* The key (the club's notes 1.5, K01 to K06): the entrance begins here, before the door. A film: her lips, and a
       key that slides out of them on its chain and stops (the club's own key: its bow is the lily). The key is a real
-      button over the film; pressing it confirms 18+ (the line beside it says so) and the camera flies to the door,
-      which opens (the script below). The film's last frame stands once it has played, or at once where a film does not
-      play by itself (a phone saving power) or less motion is asked for. The old question («Вам есть 18?», E01 to E08)
-      is gone (K08); the door no longer asks (K06). */}
+      button over the film; pressing it confirms 18+ (the line beside it says so) and the camera flies to the door (a
+      second film, .gk-fly), which opens (the script below). The film's last frame stands once it has played, or at
+      once where a film does not play by itself (a phone saving power) or less motion is asked for. The old question
+      («Вам есть 18?», E01 to E08) is gone (K08); the door no longer asks (K06). */}
   <div class="gk" data-gk>
     <div class="gk-stage">
       {/* (the picture and its key, together: the camera drifts slowly in on the key the whole time, so the picture never
@@ -134,12 +150,19 @@ const shape = (h: { paths: string[]; width: number }) =>
       </div>
       <p class="gk-note" id="gate-text">{t.gate.key}</p>
     </div>
+    {/* The flight (FLY above): over the key's picture once the key is pressed, in its box to begin with; the script moves
+        the box to the door's as it plays. Its edges go into the dark as the key picture's do, and come out of it. */}
+    <div class="gk-fly" aria-hidden="true">
+      <video muted playsinline preload="none" disablepictureinpicture data-w={FLY.film.w} data-p={FLY.film.p}
+        data-hand-w={FLY.hand.w} data-hand-p={FLY.hand.p} data-drift-w={JSON.stringify(FLY.drift.w)} data-drift-p={JSON.stringify(FLY.drift.p)}
+        data-door-w={FLY.door.w} data-door-p={FLY.door.p}></video>
+      <i class="gk-fly-edge"></i>
+    </div>
     <h2 id="gate-title" class="sr-only">HOTLAND · 18+</h2>
   </div>
   {testing && (
     <div class="gk-tests" data-lenis-prevent>
       <VariantSwitch name="key" />
-      <VariantSwitch name="fly" />
     </div>
   )}
   <div class="gate-foot">
@@ -192,22 +215,36 @@ const shape = (h: { paths: string[]; width: number }) =>
      In the address: ?door=2d keeps the flat door; ?door=still keeps the poster, without the scene; ?door=3d draws
      the scene even on a slow graphics card; ?door=first strikes the poster's light again (hl-door-seen, kept in this
      browser, marks a returning visitor). */
-  type Door3d = { run(): void; fly(kind?: 'straight' | 'crane', seconds?: number): Promise<void>; open(): Promise<void>; stop(): void };
+  type Drift = { zoom?: number; x?: number; y?: number };
+  type Door3d = { run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void; open(o?: { drift?: Drift; lag?: number; shown?: () => void }): Promise<void>; stop(): void };
   let door3d: Door3d | null = null;
   const keyStage = gate?.querySelector<HTMLElement>('[data-gk]') ?? null;
+  // The flight's film (below, flight): the cut for this shape of screen, asked for once the key's film is playing (not
+  // alongside it), and only where it will play: not where less motion is asked for, nor for a visitor saving data (the
+  // door simply opens for them).
+  const flyFilm = keyStage?.querySelector<HTMLVideoElement>('.gk-fly video') ?? null;
+  const saving = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  let flyCut: 'w' | 'p' = 'w';
+  const askFlight = () => {
+    if (!flyFilm || flyFilm.getAttribute('src') || saving || !root.classList.contains('motion')) return;
+    flyCut = matchMedia('(max-aspect-ratio: 1/1)').matches ? 'p' : 'w';
+    flyFilm.preload = 'auto';
+    flyFilm.src = flyFilm.dataset[flyCut] || '';
+    flyFilm.load();
+  };
   // The key's film: the right cut for the screen (taller than wide: p), played once; its last frame then stands (.is-rest)
   // and the key calls (gate.css, The key: the club's two ways, data/variants.ts 'key'). Where no film plays by itself
   // (less motion asked for, a phone saving power, or nothing within four seconds), the key stands at once.
   if (keyStage && behind.length) {
     const film = keyStage.querySelector<HTMLVideoElement>('.gk-film')!;
-    const rest = () => keyStage.classList.add('is-rest');
+    const rest = () => { keyStage.classList.add('is-rest'); askFlight(); };
     if (!root.classList.contains('motion')) rest();
     else {
       film.src = (matchMedia('(max-aspect-ratio: 1/1)').matches ? film.dataset.p : film.dataset.w) || '';
       // (the key calls as it comes to rest, a third of a second before the film's end, not after it: 2026-12-13, Luka,
       // after "how long is the video before that white pulse appears": the film itself 4.2 s, the call from about 3.9)
       const near = () => { if (keyStage.classList.contains('is-rest')) return; if (film.duration && film.currentTime >= film.duration - 0.35) rest(); else requestAnimationFrame(near); };
-      film.addEventListener('playing', () => { keyStage.classList.add('is-playing'); requestAnimationFrame(near); }, { once: true });
+      film.addEventListener('playing', () => { keyStage.classList.add('is-playing'); askFlight(); requestAnimationFrame(near); }, { once: true });
       film.addEventListener('ended', rest, { once: true });
       film.addEventListener('error', rest, { once: true });
       film.play()?.catch(rest);
@@ -256,9 +293,9 @@ const shape = (h: { paths: string[]; width: number }) =>
         door3d = d;
         performance.mark('door:scene-ready');
         // The door stands behind the key now (the club's notes 1.5, K06): the scene is made ready while the key's film
-        // plays, and comes alive only when the key is pressed, already far off in the haze for the flight in (the
-        // key's script, below). Until then it draws nothing. (?door=… still chooses the door; with no key, as on a
-        // page that opens with the door's own address, it takes the poster's place as it used to.)
+        // plays, and comes alive only as the flight's film arrives at the door, framed as its last frame, to carry
+        // its movement on (the key's script, below). Until then it draws nothing. (?door=… still chooses the door;
+        // with no key, as on a page that opens with the door's own address, it takes the poster's place as it used to.)
         if (keyStage) return;
         await arrived(1200);
         if (!over() && shown()) await arrived(4000);
@@ -284,78 +321,135 @@ const shape = (h: { paths: string[]; width: number }) =>
     if (gate.classList.contains('out') || gate.classList.contains('keyed')) return;
     behind.forEach((el) => { el.inert = false; });
     try { sessionStorage.setItem('age_ok', String(Date.now())); } catch {}
-    // The key (K04, K07): pressed, it lights; the film goes, pushing in towards it; the camera flies to the door out of
-    // the haze; and the door opens as it always has (below). With less motion asked for, the door simply opens.
-    if (keyStage && root.classList.contains('motion')) {
+    // The key (K04, K07): pressed, its light goes and the camera flies to the door (the flight's film), which opens as
+    // it always has (below). With less motion asked for, or the film not asked for (saving data), the door simply opens.
+    if (keyStage && root.classList.contains('motion') && flyFilm?.getAttribute('src')) {
       gate.classList.add('keyed');
-      fly().then(enter, enter);
+      flight();
       return;
     }
     keyStage?.classList.add('gk-gone');
     enter();
   });
 
-  /** The flight to the door (K07, K09: the club chooses its way, data/variants.ts 'fly'): the scene, where it is ready,
-   *  comes alive far off in the haze and comes in; the poster, where the scene is not, comes in the same way as a
-   *  picture (from smaller and higher, as a far camera would see it); the flat door, the same with its slabs. */
-  async function fly() {
-    const FLY_S = root.dataset.vFly === 'crane' ? 2.9 : 2.6;
-    // (the door opens a little over half way: the rest of the flight and the way in run together, one movement)
-    const HAND = 0.6;
-    const kind = root.dataset.vFly === 'crane' ? 'crane' : 'straight';
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    dive();
-    // (the dive starts first; the scene comes alive a frame later, so its first frames hold up nothing of the dive)
-    await new Promise((r) => requestAnimationFrame(() => r(undefined)));
-    const d = door3d;
-    if (root.classList.contains('d3') && d) {
-      gate!.classList.add('gk-fly-3d');
-      d.run();
-      root.classList.add('d3-on', 'd3-live');
-      const flown = d.fly(kind, FLY_S);
-      // (?d3debug steps the scene by hand, window.__door3d.at(s): there the door opens when window.__gkHand() is called)
-      if (/[?&]d3debug\b/.test(location.search)) await new Promise((r) => { (window as unknown as { __gkHand: () => void }).__gkHand = () => r(undefined); });
-      else await wait(FLY_S * HAND * 1000);
-      void flown;
+  /* The flight (K07). The flight's film takes the key picture's place in the same frame (its first frame is the key
+     film's last), and plays once: past her, out through the haze, to the door, arriving still moving. Its box starts as
+     the key picture's (which stands on the screen's foot on a wide screen, and leaves room for its line on an upright
+     one) and ends as the door's (filling the screen as the scene frames it), moving between the two as it plays; its
+     edges come out of the dark meanwhile. As it arrives, the door takes over in the same picture: the scene, framed as
+     the film's last frame, carrying the film's movement on into its opening (scene.js, open), or, with no scene, the
+     door's picture, parting in two. Nothing fades into anything (2026-12-13, Luka: "when u press that button and this
+     girl fades out and that gate fades in, its digsuting"; and of the ring dive and the split that followed it, "try
+     different transition", "try better"). */
+  async function flight() {
+    const gk = keyStage!, box = gk.querySelector<HTMLElement>('.gk-fly')!, film = flyFilm!, cut = flyCut;
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    // the film's box: the key picture's, to begin with
+    const g = gk.getBoundingClientRect(), st = gk.querySelector<HTMLElement>('.gk-stage')!.getBoundingClientRect();
+    const x0 = st.left - g.left, y0 = st.top - g.top;
+    Object.assign(box.style, { left: `${x0}px`, top: `${y0}px`, width: `${st.width}px`, height: `${st.height}px` });
+    // (it can play once it has its first frame and enough to go on; the key's picture stands until then, a second and a
+    // half at most: then the door simply opens)
+    if (film.readyState < 3) {
+      // (played and stopped at once, inside the press itself, so that a phone saving power lets it play later on)
+      film.play()?.catch(() => {}); film.pause();
+      const ok = await Promise.race([
+        new Promise<boolean>((r) => { film.addEventListener('canplay', () => r(true), { once: true }); film.addEventListener('error', () => r(false), { once: true }); }),
+        wait(1500).then(() => film.readyState >= 2),
+      ]);
+      if (!ok) return away();
+    }
+    // the door's box, as the scene frames it: the 16:9 door covering the screen; or the upright door covering it, the
+    // upright film being wider than its door by 878/720 (its picture runs on past the door's edges, off the screen)
+    const W = g.width, H = g.height;
+    const s = cut === 'p' ? Math.max(W / 720, H / 1560) : Math.max(W / 1920, H / 1080);
+    const bw = cut === 'p' ? 878 * s : 1920 * s, bh = cut === 'p' ? 1560 * s : 1080 * s;
+    const to = `translate(${((W - bw) / 2 - x0).toFixed(2)}px, ${((H - bh) / 2 - y0).toFixed(2)}px) scale(${(bw / st.width).toFixed(5)})`;
+    // (when it arrives: its last filmed frame; 0.4 s of that frame carried on follow, for the hand-over)
+    const at = parseFloat(film.dataset[cut === 'p' ? 'handP' : 'handW'] || '') || Math.max(0, (film.duration || 3.8) - 0.4);
+    if (film.currentTime) film.currentTime = 0;
+    gk.classList.add('gk-flying');
+    film.addEventListener('playing', () => {
+      // (most of the way while the film turns round her, where its own movement is greatest; settled by its arrival. Its
+      // dark edges stay while the box has the screen's edges still to reach, and go as it reaches them)
+      box.animate([{ transform: 'none' }, { transform: to }], { duration: at * 1000, easing: 'cubic-bezier(.33, 0, .15, 1)', fill: 'forwards' });
+      box.querySelector('.gk-fly-edge')?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0, offset: 0.85 }], { duration: at * 1000, fill: 'forwards' });
+      // the door, made ready half a second before the film arrives: the scene draws one frame, framed as the film's last
+      // and not leaning with the pointer, and holds it (unseen, under the film) until it takes over; with no scene, the
+      // door's picture is decoded
+      const lead = Math.max(0, at - 0.55) * 1000;
+      setTimeout(() => {
+        const d = root.classList.contains('d3') ? door3d : null;
+        if (d && !gate!.classList.contains('out')) {
+          d.run({ cut: true, lean: false, hold: true });
+          root.classList.add('d3-on', 'd3-live');
+          gate!.classList.add('gk-door-3d');
+        } else door = decoded(film.dataset[cut === 'p' ? 'doorP' : 'doorW'] || '');
+      }, lead);
+    }, { once: true });
+    try { await film.play(); } catch { gk.classList.remove('gk-flying'); return away(); }
+    // its last filmed frame shown (a frame on, the next would have come), or its end, or (a film held up) a little after
+    await new Promise<void>((res) => {
+      let over = false;
+      const fin = () => { if (!over) { over = true; res(); } };
+      const last = (t: number) => t >= at - 0.5 / 30;
+      const rv = (film as HTMLVideoElement & { requestVideoFrameCallback?: (cb: (n: number, m: { mediaTime: number }) => void) => number }).requestVideoFrameCallback?.bind(film);
+      if (rv) {
+        const tick = (_n: number, m: { mediaTime: number }) => { if (last(m.mediaTime)) requestAnimationFrame(fin); else rv(tick); };
+        rv(tick);
+      } else {
+        const poll = () => { if (over) return; if (last(film.currentTime)) requestAnimationFrame(fin); else requestAnimationFrame(poll); };
+        requestAnimationFrame(poll);
+      }
+      film.addEventListener('ended', fin, { once: true });
+      setTimeout(fin, ((film.duration || 3.5) + 2.5) * 1000);
+    });
+    const d = root.classList.contains('d3') ? door3d : null;
+    if (d && root.classList.contains('d3-on')) {
+      // the scene takes over: the film goes in the frame that first shows the scene moving on (scene.js, open: shown)
+      let drift: Drift = {};
+      try { drift = JSON.parse(film.dataset[cut === 'p' ? 'driftP' : 'driftW'] || '{}'); } catch {}
+      // (lag: how far the film has gone on since it arrived, by the time the scene takes its movement over, 0.4 s at most;
+      // none where the scene is stepped by hand, ?d3debug, so that its frames line up with the film's own)
+      const stepped = /[?&]d3debug\b/.test(location.search);
+      hand = { drift, lag: () => (stepped ? 0 : Math.min(0.4, Math.max(0, film.currentTime - at))), shown: () => give(gk) };
+      enter();
       return;
     }
-    // (as a far camera would see it: smaller, and low, where the eye was on the key, rising into place)
-    const from = kind === 'crane' ? 'translate3d(0,4%,0) scale(.58)' : 'translate3d(0,24%,0) scale(.6)';
-    const pics = root.classList.contains('d3') && (gate!.classList.contains('d3-lit-in') || gate!.classList.contains('d3-dark-in'))
-      ? [gate!.querySelector<HTMLElement>('.d3-poster')!]
-      : Array.from(gate!.querySelectorAll<HTMLElement>('.gate-slab, .gate-in'));
-    // (a picture has no way on through the doorway: it comes in a little quicker, not slowing to a stop, and opens at once)
-    const ms = FLY_S * HAND * 1000 + 250;
-    const runs = pics.map((el) => el.animate(
-      [{ transform: from, filter: 'brightness(.45) blur(3px)' }, { transform: 'translate3d(0,0,0) scale(1)', filter: 'brightness(1) blur(0)' }],
-      { duration: ms, easing: 'cubic-bezier(.25, .55, .5, .95)', fill: 'backwards' },
-    ));
-    await Promise.race([Promise.all(runs.map((r) => r.finished)), wait(ms + 400)]);
-    runs.forEach((r) => r.cancel());
+    // no scene: the door's picture, parting in two, in place of the film's last frame (which is that picture)
+    const src = film.dataset[cut === 'p' ? 'doorP' : 'doorW'] || '';
+    await Promise.race([door || decoded(src), wait(400)]);
+    try { localStorage.setItem('hl-door-seen', '1'); } catch {}
+    root.classList.add('gate-plain', 'door-set');
+    gate!.classList.add('d3-out', 'gk-split');
+    door3d?.stop(); door3d = null;
+    split(gate!, () => dispatchEvent(new Event('hotland:gate')), src);
+    // (quickly: the halves are already parting, and a longer giving way showed the name twice)
+    give(gk, 70);
   }
+  /** The film gives way to the door, which is the same picture by now: a sixth of a second, the film still moving under
+   *  it (its last 0.4 s carry the scene's own movement on), so that what the film has and the door has not (its sparks
+   *  in the air, a shade of its light) goes softly rather than in one frame. */
+  function give(gk: HTMLElement, ms = 170) {
+    const run = gk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'linear', fill: 'forwards' });
+    const gone = () => gk.classList.add('gk-gone');
+    run.finished.then(gone, gone);
+  }
+  // (the scene's handover from the flight: the movement it carries on, and what it does once it shows: enter, below)
+  let hand: { drift: Drift; lag: () => number; shown: () => void } | null = null;
+  // (the door's picture for the flight's cut, decoded ahead of its handover, where there is no scene)
+  let door: Promise<unknown> | null = null;
+  const decoded = (src: string) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); };
 
-  /** Into the key's ring: the picture grows round the ring's centre (gate.css: its hole, opened by .keyed, shows the door
-   *  behind), slowly at first and then faster, as a dive, until the hole is wider than the screen; then the key's
-   *  picture is put away. One property (scale) on the compositor, so it keeps its pace while the door is starting. */
-  function dive() {
-    const gk = keyStage!, stage = gk.querySelector<HTMLElement>('.gk-stage')!;
-    const r = stage.getBoundingClientRect(), box = gk.getBoundingClientRect(), cs = getComputedStyle(stage);
-    const frac = (v: string) => parseFloat(cs.getPropertyValue(v)) / 100;
-    // the ring's hole, on the key picture's own box (gate.css: .keyed opens it there)
-    const cx = r.left - box.left + r.width * frac('--rcx'), cy = r.top - box.top + r.height * frac('--rcy');
-    const hole = Math.max(4, r.height * frac('--ry'));
-    gk.style.setProperty('--hx', `${cx.toFixed(1)}px`);
-    gk.style.setProperty('--hy', `${cy.toFixed(1)}px`);
-    gk.style.setProperty('--hr', `${hole.toFixed(1)}px`);
-    const W = box.width, H = box.height;
-    const reach = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy));
-    const S = Math.max(8, (reach / hole) * 1.12);
-    const N = 30, MS = 1100;
-    const frames = Array.from({ length: N + 1 }, (_, i) => ({ scale: Math.exp(Math.log(S) * Math.pow(i / N, 1.9)).toFixed(4) }));
-    const run = gk.animate(frames, { duration: MS, easing: 'linear', fill: 'forwards' });
-    const away = () => keyStage!.classList.add('gk-gone');
-    run.finished.then(away, away);
-    setTimeout(away, MS + 600);
+  /** The flight's film cannot play (not there in time, or not allowed): the key's picture goes into the dark, and the
+   *  door, the scene come alive or its picture, opens. */
+  function away() {
+    const gk = keyStage!;
+    const d = root.classList.contains('d3') ? door3d : null;
+    if (d) { d.run(); root.classList.add('d3-on', 'd3-live'); gate!.classList.add('gk-door-3d'); }
+    const run = gk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+    const go = () => { gk.classList.add('gk-gone'); enter(); };
+    run.finished.then(go, go);
   }
 
   /** The door opens: as it did after «Мне есть 18» before the key (the scene's own opening, the poster in two halves,
@@ -383,7 +477,9 @@ const shape = (h: { paths: string[]; width: number }) =>
         const done = () => { if (over) return; over = true; clearTimeout(guard); root.classList.add('age-ok'); d.stop(); door3d = null; };
         // (if the tab is put away mid-way and the frames stop, the door still goes; ?d3debug steps the scene by hand)
         const guard = setTimeout(done, /[?&]d3debug\b/.test(location.search) ? 6e5 : 3000);
-        d.open().then(done, done);
+        // (after the key's flight, the scene carries the film's movement on, and takes the film away once it shows)
+        const h = hand; hand = null;
+        d.open(h ? { drift: h.drift, lag: h.lag(), shown: h.shown } : {}).then(done, done);
         return;
       }
       door3d?.stop();
@@ -410,16 +506,18 @@ const shape = (h: { paths: string[]; width: number }) =>
   }
 
   /* The poster's opening (the scene has not taken its place): the picture parts in two along the joint, each half
-     carrying the light on its edge, a little nearer as it goes; the page is behind it and begins at once. */
-  function split(gate: HTMLElement, begin: () => void) {
+     carrying the light on its edge, a little nearer as it goes; the page is behind it and begins at once. (src: after
+     the key's flight, the door's picture for the film's cut, which is what the film's last frame shows.) */
+  function split(gate: HTMLElement, begin: () => void, src?: string) {
     const pics = Array.from(gate.querySelectorAll<HTMLImageElement>('.d3-lit, .d3-dark'));
     const pic = pics.reverse().find((p) => p.currentSrc && parseFloat(getComputedStyle(p).opacity) > 0.5) || pics[0];
+    const url = src || pic?.currentSrc;
     const W = gate.clientWidth;
     const halves = [-1, 1].map((s) => {
       const el = document.createElement('div');
       el.className = `d3-half ${s < 0 ? 'd3-half-l' : 'd3-half-r'}`;
       el.setAttribute('aria-hidden', 'true');
-      if (pic?.currentSrc) el.style.backgroundImage = `url("${pic.currentSrc}")`;
+      if (url) el.style.backgroundImage = `url("${url}")`;
       gate.append(el);
       return el;
     });
