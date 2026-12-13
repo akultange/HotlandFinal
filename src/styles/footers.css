@@ -361,37 +361,38 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
 
 /* ---------- «Сетка» (FooterGrid.astro, the take shown since 2026-12-01) ----------
    Luka: "complete redesign of this footer; in the last spot of scroll everything in the footer must be visible",
-   after Stripe's developer footer. The last screen is one screen: under the header, over a phone's dock, its grid
-   and its print in their natural height (until 2026-12-13 the name took what was left, its depth running off the
-   screen's foot; the club's notes 1.5, F04, took it off). The grid: six columns between rules marked with registration crosses where a
-   column meets them; in it the labels after a slash, the links as small tags of hairline steel lit from below as
-   every button is, the page you are on lit. The name: the steel logo on its depth (FooterGrid.astro). */
+   after Stripe's developer footer. Since 2026-12-13 (the club's notes 1.5, F03–F08: "подвал — компактнее") it is
+   only what a guest needs, in four columns over the print: the pages, the hours with the booking button, the ways to
+   reach the club (the email, then the round phone, the channel and the VK group as icons) and the address, which
+   opens the map. Plain words in the brandbook's spaced capitals, no boxes; under the pointer a word comes up white
+   and the line of light is struck under it from its middle (global.css, --needle-line), as on every button. The print:
+   © HOTLAND and «Политика конфиденциальности» quietly at the left (it opens onto the four legal pages), the studio's
+   line at the right. */
 .ftg {
   --ftg-line: rgb(167 174 179 / .16);
   display: flex; flex-direction: column;
   padding-top: clamp(14px, 2.2vh, 28px);
 }
-/* (no longer a screen tall: 2026-12-13, the club's notes 1.5, F04, the big name under the bill came off, and the
-   footer is now only as tall as what it holds) */
-/* ---------- The bill (2026-12-01, the morning after: Luka, "on top it sucks, complete redesign") ----------
-   Five columns standing over the letters of the name below them: the sections and the rest of the site, then in
-   the middle, over the L, the night (its hours large in the letters' own steel, the two shows, the red button over
-   the red L), then how to reach the club and where it is. Plain words in the brandbook's spaced capitals: no boxes,
-   no crosses, no slashes; under the pointer a word comes up white and the line of light is struck under it from its
-   middle (global.css, --needle-line), as on every button. */
+/* (each column as wide as what it holds, the room left shared out between them, so the hours in their large steel
+   never run into the next column: they did, 2026-12-13, when the four columns were shares of the width) */
 .ftg-bill {
-  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  flex: none; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between;
   column-gap: var(--gap); align-items: start;
   padding: clamp(22px, 4.2vh, 52px) 0 clamp(20px, 3.6vh, 44px);
 }
+/* a narrow computer: the pages and the hours above, the ways to reach the club and the address below */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .ftg-bill { grid-template-columns: repeat(2, auto); row-gap: clamp(26px, 4vh, 40px); }
+}
 .ftg-col { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
-.ftg-where, .ftg-reach { justify-self: end; }
-.ftg-where { align-items: flex-end; text-align: right; }
+.ftg-where { justify-self: end; align-items: flex-end; text-align: right; }
 .ftg-k {
   margin: 0 0 clamp(12px, 2vh, 20px); font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth);
   letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash);
 }
+/* (the six pages as two columns of three: the header's left half, then its right, the club's notes 1.5, N01) */
 .ftg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(9px, 1.5vh, 14px); justify-items: start; }
+.ftg-nav .ftg-list { grid-template-columns: repeat(2, max-content); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: clamp(28px, 3.4vw, 56px); }
 .ftg-a {
   position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 2px 0 4px; border: 0; background: none;
   font: var(--label-wght) 12px/1.25 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
@@ -410,52 +411,63 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
   .ftg-a:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
 }
 .ftg-a:focus-visible { outline: 1px solid var(--lit); outline-offset: 4px; }
-.ftg-route span { font-family: var(--f-text); letter-spacing: 0; }
 
-/* the night, over the L: centred on the page as the L is in the name */
-.ftg-night { align-items: center; text-align: center; }
+/* the hours, large in the letters' steel, with the nights that close later under them, and the booking */
 .ftg-hours {
   display: flex; align-items: center; gap: clamp(12px, 1.2vw, 18px); margin: 0;
   font: 400 clamp(38px, 3.5vw, 58px)/1 var(--f-text); letter-spacing: .01em; font-variant-numeric: lining-nums;
   text-box: trim-both cap alphabetic;
 }
-/* (large figures are steel, as the letters below are: the brandbook's gradient in the figure) */
 .ftg-hours time { color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 /* (between the two hours, the night: a short line of the needle's light) */
 .ftg-dash { width: clamp(22px, 2.2vw, 36px); height: var(--needle-line-h); background: var(--needle-line); flex: none; }
-.ftg-shows { margin: clamp(12px, 2vh, 18px) 0 0; font: 400 15px/1.4 var(--f-text); color: var(--fg-2); }
-/* (the nights that close later, under the usual night's hours, in the labels' spaced capitals: «пт–сб до 07:00») */
+/* (the nights that close later, in the labels' spaced capitals: «пт–сб до 07:00») */
 .ftg-also {
   margin: clamp(12px, 1.8vh, 16px) 0 0; font: var(--label-wght) 11px/1.2 var(--f-label); font-stretch: var(--label-wdth);
   letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2);
 }
-.ftg-also + .ftg-shows { margin-top: clamp(8px, 1.2vh, 12px); }
 .ftg-book { margin-top: clamp(16px, 2.6vh, 26px); }
-.ftg-addr { margin: 0 0 clamp(10px, 1.6vh, 14px); max-width: 22ch; font: 400 16px/1.45 var(--f-text); color: var(--fg); text-wrap: balance; }
+/* the ways to reach the club: the email, then the round icons (global.css, .ic-btn) */
+.ftg-ics { display: flex; gap: 10px; margin-top: clamp(14px, 2.2vh, 20px); }
+/* the address, which opens the map: a line of text that lights as a link does */
+.ftg-addr {
+  max-width: 22ch; font: 400 16px/1.45 var(--f-text); color: var(--fg); text-wrap: balance;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; text-decoration-thickness: 1px;
+  transition: color .3s var(--ease-on), text-decoration-color .3s var(--ease-on);
+}
+@media (hover: hover) { .ftg-addr:hover { color: var(--shirt); text-decoration-color: rgb(236 236 232 / .45); } }
+.ftg-addr:focus-visible { outline: 1px solid var(--lit); outline-offset: 4px; }
 
 /* ---------- The print: over a hairline, one line ---------- */
 .ftg-print {
   flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 28px;
   padding: clamp(12px, 1.8vh, 18px) 0; border-top: 1px solid var(--ftg-line); border-bottom: 1px solid var(--ftg-line);
 }
-.ftg-adult { display: inline-flex; align-items: center; gap: 12px; margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--fg-2); }
-.ftg-18 { font: 400 13px/1 var(--f-text); letter-spacing: .04em; color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.ftg-legal { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
-.ftg-legal .ftg-a { font-size: 11px; }
-.ftg-copy { margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--ash); }
+.ftg-fine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; }
+.ftg-copy, .ftg-credit { margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--ash); }
+/* «Политика конфиденциальности»: quiet, beside the ©; it opens upward onto the four legal pages (F07) */
+.ftg-pol { position: relative; }
+.ftg-pol > summary { list-style: none; font-size: 11px; color: var(--ash); }
+.ftg-pol > summary::-webkit-details-marker { display: none; }
+.ftg-pol-v { width: 9px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.3; transition: rotate .3s var(--ease-on); }
+.ftg-pol[open] > summary { color: var(--shirt); }
+.ftg-pol[open] .ftg-pol-v { rotate: 180deg; }
+.ftg-pol-list {
+  position: absolute; z-index: 5; left: -18px; bottom: calc(100% + 12px);
+  list-style: none; margin: 0; padding: 16px 18px; display: grid; gap: 12px; justify-items: start; min-width: max-content;
+  background: var(--lacquer); box-shadow: inset 0 0 0 1px var(--rule-2);
+}
+.ftg-pol-list .ftg-a { font-size: 11px; }
+html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-out); }
 
-
-/* A phone: the last screen is one screen too (2026-12-01, Luka: "footer gets cut in mobile; at the last point when you
-   scroll you must see the whole footer, the top side isn't shown"). It was the computer's five columns stacked two by
-   two, half as tall again as the screen. Now: the night on one line (its hours in steel at the right) and its shows
-   under it; the eight pages as three columns of three; the ways to reach the club running on as words in a line;
-   the address and the way there on one line; the print; and the name under it all, taking what is left. No labels
-   over the lists on a phone: the words say what they are. (The dock books: no button here.) */
+/* A phone: the hours on one line (the label at the left, the figures in steel at the right), the six pages as three
+   columns of two, the email with the round icons beside it, the address, then the print. No labels over the lists:
+   the words say what they are. (The phone's bar books: no button here.) */
 @media (max-width: 899px) {
   .ftg { padding-top: 4px; }
   .ftg-bill {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 12px; row-gap: 18px;
-    grid-template-areas: "night night night" "nav nav more" "reach reach reach" "where where where";
+    grid-template-columns: minmax(0, 1fr); row-gap: 18px;
+    grid-template-areas: "night" "nav" "reach" "where";
     padding: 16px 0 18px;
   }
   .ftg-bill .ftg-k { display: none; }
@@ -463,23 +475,20 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
   .ftg-night .ftg-k { display: block; margin: 0; }
   .ftg-hours { grid-column: 2; grid-row: 1; gap: 10px; font-size: clamp(28px, 8.2vw, 34px); }
   .ftg-dash { width: 20px; }
-  .ftg-shows { grid-column: 1 / -1; margin: 8px 0 0; font-size: 14px; }
   .ftg-also { grid-column: 2; grid-row: 2; justify-self: end; margin: 8px 0 0; font-size: 10px; }
   .ftg-book { display: none; }
   .ftg-nav { grid-area: nav; }
-  .ftg-more { grid-area: more; }
-  .ftg-reach { grid-area: reach; justify-self: stretch; }
-  .ftg-where { grid-area: where; justify-self: stretch; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 18px; text-align: left; }
-  .ftg-list { align-self: stretch; gap: 2px 12px; }
-  /* (the five pages two to a row, so with the three others beside them the eight stand as three columns of three) */
-  .ftg-nav .ftg-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ftg-reach .ftg-list { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+  .ftg-nav .ftg-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; gap: 2px 12px; align-self: stretch; }
+  .ftg-reach { grid-area: reach; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; align-self: stretch; }
+  .ftg-ics { margin-top: 0; }
+  .ftg-where { grid-area: where; justify-self: stretch; align-items: flex-start; text-align: left; }
   .ftg-a { padding: 5px 0 7px; font-size: 11px; letter-spacing: .16em; }
   .ftg-mail { font-size: 12px; }
-  .ftg-addr { margin: 0; max-width: none; font-size: 15px; }
+  .ftg-addr { max-width: none; font-size: 15px; }
   .ftg-print { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 0; }
-  .ftg-adult, .ftg-copy { font-size: 12px; }
-  .ftg-legal { gap: 0 18px; }
-  .ftg-legal .ftg-a { font-size: 10px; padding: 4px 0 6px; letter-spacing: .14em; }
+  .ftg-fine { gap: 4px 18px; }
+  .ftg-copy, .ftg-credit { font-size: 12px; }
+  .ftg-pol > summary { font-size: 10px; letter-spacing: .14em; }
+  .ftg-pol-list { left: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .ftg-a, .ftg-a::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ftg-a, .ftg-a::after, .ftg-addr, .ftg-pol-v { transition: none; } }

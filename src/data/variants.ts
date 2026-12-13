@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -61,6 +61,10 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // the switcher and just hide it"): the other two stay in type.css and the switch in the code; flip `settled` off
   // to bring the switch back.
   font: { label: 'Font', opts: [['manrope', 'Manrope'], ['duo', 'Cormorant + Manrope'], ['tenor', 'Tenor · before']], def: 'duo', settled: true },
+  // the phone menu's ways to reach the club (2026-12-13, the club's notes 1.5, N06, «варианты для выбора»): under the
+  // booking and the round call, B the club's channel and its VK group as icons; A the same and WhatsApp. The club
+  // chooses (N05-в: whether WhatsApp belongs in the menu is still open; the footer has none, F08). B meanwhile.
+  reach: { label: 'Menu contacts', opts: [['b', 'B · TG + VK'], ['a', 'A · TG + VK + WhatsApp']], def: 'b' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

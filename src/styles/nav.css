@@ -322,22 +322,17 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
 /* (a phone held sideways: landscape.css sets the rows' air to 4px; the seam follows it) */
 @media (orientation: landscape) and (max-height: 500px) { .mnav-links { --mn-y: 4px; } }
 
-/* at the foot: the button; under it the ways to reach the club in one frame of three, the Label's capitals, a
-   hairline between them (a call back, WhatsApp, Telegram); under that the address and the hours in one quiet line */
-.mnav-info { margin-top: auto; display: grid; gap: 14px; justify-items: start; }
-.mnav-book { width: 100%; max-width: 460px; }
-.mnav-reach {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; max-width: 460px;
-  box-shadow: inset 0 0 0 1px var(--rule-2);
-}
-.mnav-reach > * {
-  display: grid; place-items: center; min-height: 46px; padding: 0 6px; border: 0; background: none;
-  font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
-  color: var(--fg); white-space: nowrap; transition: color .2s ease, background-color .2s ease;
-}
-.mnav-reach > * + * { box-shadow: inset 1px 0 0 var(--rule-2); }
-.mnav-reach > *:active { color: var(--shirt); background-color: rgb(255 255 255 / .05); }
-@media (hover: hover) { .mnav-reach > *:hover { color: var(--shirt); background-color: rgb(255 255 255 / .04); } }
+/* at the foot (2026-12-13, the club's notes 1.5, N05/N06): the booking and the call side by side, as on the phone's
+   bar (the call at the right, the bar's round of steel: .mbar-call); under them the club's channel and its VK group
+   (and WhatsApp in version A) as the round icons (global.css, .ic-btn); under that the address and the hours in one
+   quiet line */
+.mnav-info { margin-top: auto; display: grid; gap: 16px; justify-items: start; }
+.mnav-act { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
+.mnav-book { flex: 1; min-width: 0; }
+.mnav-call { width: 52px; height: 52px; }
+.mnav-reach { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* (the testing switch for the two versions, preview builds only: in the row, not over it) */
+.mnav-reach .mnav-vx { position: static; margin-left: 6px; }
 .mnav-visit { margin: 0; font: 400 14px/1.45 var(--f-text); color: var(--fg-2); text-wrap: balance; }
 /* tablets held upright: the same sheet, a size up */
 @media (min-width: 600px) and (min-height: 700px) {
@@ -358,95 +353,46 @@ html.motion .mnav:not([hidden]) .is-close i::after { animation: nav-x .5s var(--
 html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, .2, 1) both; }
 
 /* ---------- Phone dock ----------
-   «Забронировать» in red enamel, the main action's own button, always at hand on a phone (2026-12-01, the client:
-   "only book now, no need for the full footer"). (Until then a band of blackened steel edge to edge with three icon
-   cells beside the button; before 2026-11-21 a capsule of frosted glass; for a morning of 2026-12-01 the button
-   floating on its own over the page, which Luka found "off … in the air"; then, chosen from four the same day, a bar
-   of the header's black at the foot with the button in it on the page's margins.) An hour later, seen on his phone
-   (Safari colours its own bar under the page red from the button), Luka: "full red book button will fit more no?".
-   So the bar is the button: red enamel from edge to edge, its words in the middle of its height above the phone's
-   own strip at the foot, its top edge catching the light; a tap strikes the needle along that edge, its spur up into
-   the page. Nothing floats: the page scrolls between the header's black and the red, and the browser's bar below
-   carries the red on. It steps out of the way while you type in a form, and while the page's own red «Забронировать»
-   is on screen (Luka: "two book buttons on one screen"). At its left the call, the phone drawn in white, and between
-   the call and the booking the logo's own L standing as a seam of light, its spur pointing to «Забронировать» (the
-   call was first a square of the header's black, which sat in the red like a hole: "still feels off, be creative").
-   Later the same morning, Luka: "this red footer screams too much: either like the header, or the grey concrete".
-   So the bar is the header's twin at the foot: the same black, its hairline along its top as the header's runs along
-   its foot, «Забронировать» in the header's white capitals, and the one red the logo's L, glowing between the call
-   and the booking as it glows in the header's name; a tap breathes the needle's red down from the top edge and
-   strikes the needle along it. Safari carries the black on below it. The concrete (?dock=stone) and the red enamel
-   (?dock=red) stay a word away while he chooses (Base.astro keeps the choice). */
+   (2026-12-13, the club's notes 1.5, F05 and N04: the call moved to the right and made easy to see, "текущий тёмный
+   вид не устраивает", and the booking given a new look.) The bar is the header's twin at the foot, its black with a
+   hairline along its top, and on it two things to press: «Забронировать» as the site's own main button, the red
+   enamel block (global.css), its letters set out across it, and at the right the call, a round of the brandbook's
+   steel with the phone drawn dark in it, which asks for a call back (Ask.astro). (Until then the phone sat white on
+   the black at the left, the logo's L glowing between it and «Забронировать», the letters white on the black.)
+   It steps out of the way while you type in a form, and while the page's own red «Забронировать» is on screen
+   (Luka: "two book buttons on one screen"). */
 .mbar {
   position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
-  display: flex; padding-bottom: env(safe-area-inset-bottom);
-  /* (the header's black, quite solid: the page's words passing under it never show through, as they did faintly at
-     the header's .985) */
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 12px;
+  /* (the header's black, quite solid: the page's words passing under it never show through) */
   background: #050506;
   box-shadow: inset 0 1px 0 var(--nav-rule);
   transition: translate .5s var(--ease-out), opacity .3s ease;
 }
-.mbar a.mbar-book {
-  flex: 1; height: 56px; padding: 0 20px;
-  justify-content: center; font-size: 12px; letter-spacing: .22em;
-  color: var(--shirt); background: none; box-shadow: none;
-}
-.mbar a.mbar-book:is(:active, :focus-visible) { background-color: transparent; box-shadow: none; }
-/* «Забронировать» set out letter by letter, widely spaced, as the header's name sets out its own letters: one long
-   sign across most of the bar, never a small word lost in the middle of it, with the same air either side of it
-   between the seam and the bar's far edge. The spacing is the type's own (.7em), so it is the same on every phone
-   (2026-12-01, Luka: first "move it a little left, it isn't centred", then, centred, "too centred: wider spacing
-   between the letters, from left to right, so it looks creative", then, spread from the seam to the far edge at
-   about 1em, "the padding is a little too much") */
-.mbar { --mbar-call-w: 62px; }
-.mbar .mbar-call + a.mbar-book { padding: 0 20px; }
-.mbar-word { display: flex; align-items: center; justify-content: center; gap: .7em; width: 100%; font-size: 13px; letter-spacing: 0; }
+.mbar a.mbar-book { flex: 1; min-width: 0; height: 50px; padding: 0 16px; }
+/* «Забронировать» set out letter by letter across the block, as the header's name sets out its own letters (the
+   spacing is the type's own, so it is the same on every phone) */
+.mbar-word { display: flex; align-items: center; justify-content: center; gap: .62em; width: 100%; font-size: 13px; letter-spacing: 0; }
 .mbar-word > span { display: block; }
 /* (a space: the gaps on its two sides and a little more, as a word space is in spaced capitals) */
 .mbar-word > i { width: .25em; }
-/* (pressed: the needle's red breathing down from the top edge, and the needle struck along it, its spur up into the
-   page: the foot is the phone's own strip) */
-.mbar a.mbar-book::before { background: radial-gradient(70% 150% at 50% 0%, rgb(241 7 23 / .26), rgb(241 7 23 / .07) 55%, transparent 82%); }
-.mbar a.mbar-book::after {
-  bottom: auto; top: 0; translate: -50% -54%;
-  filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
-}
+/* the call: a round of steel, its top catching the light, the phone in it dark; pressed, it gives a little */
 .mbar-call {
-  position: relative; flex: none; display: grid; place-items: center; width: var(--mbar-call-w); height: 56px; padding: 0;
-  border: 0; background: none; color: var(--shirt); -webkit-tap-highlight-color: transparent;
+  position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 50px; padding: 0;
+  border: 0; border-radius: 50%; color: #141516; background: var(--steel-grad);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 0 0 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .65), 0 6px 16px -6px rgb(0 0 0 / .9);
+  -webkit-tap-highlight-color: transparent; transition: scale .2s var(--ease-on), filter .2s var(--ease-on);
 }
-.mbar-call .fic { width: 22px; height: 22px; stroke-width: 1.35; transition: scale .3s var(--ease-out); }
-/* the seam: the logo's L upright between the phone and the booking, its spur pointing to «Забронировать», in its own
-   red as the header's name carries it; quieter at rest, flaring as the phone is pressed */
-.mbar-call::after {
-  content: ''; position: absolute; top: 50%; right: -6px; width: 12px; height: 56px; translate: 0 -50%;
-  background: var(--needle) 50% 50% / 100% 100% no-repeat; pointer-events: none;
-  filter: brightness(1.25) drop-shadow(0 0 2px rgb(255 40 48 / .8)) drop-shadow(0 0 7px rgb(241 7 23 / .45));
-  opacity: .9; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
-}
-.mbar-call:active .fic { scale: .9; }
-.mbar-call:is(:active, :focus-visible)::after { opacity: 1; scale: 1.15 1; filter: brightness(1.6) drop-shadow(0 0 2.5px rgb(255 60 64 / 1)) drop-shadow(0 0 10px rgb(241 7 23 / .7)); transition: opacity .15s var(--ease-on), scale .6s var(--ease-grow); }
-.mbar-call:focus-visible { outline: 1px solid rgb(236 236 232 / .5); outline-offset: -6px; }
-/* the wall's concrete under it (?dock=stone): the phone's stone, a shade darker toward its foot, its top edge catching
-   the light, a little shadow cast up onto the page */
-html[data-dock="stone"] .mbar {
-  background: linear-gradient(180deg, rgb(255 255 255 / .04), rgb(0 0 0 / .34)), var(--stone) 50% 24% / 1200px auto #262628;
-  box-shadow: inset 0 1px 0 rgb(236 236 232 / .16), 0 -16px 30px -14px rgb(0 0 0 / .6);
-}
-/* the red enamel (?dock=red), as it was this morning: the main button's own red from edge to edge, its needles white */
-html[data-dock="red"] .mbar {
-  background: linear-gradient(180deg, var(--crimson-hi) 0, var(--crimson) 27px, #850a11 56px, #850a11) var(--crimson);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
-}
-html[data-dock="red"] .mbar-call::after { filter: grayscale(1) sepia(.18) brightness(2.8) drop-shadow(0 0 1.5px rgb(255 241 213 / .95)) drop-shadow(0 0 6px rgb(255 190 170 / .4)); }
-html[data-dock="red"] .mbar a.mbar-book::after { filter: grayscale(1) sepia(.18) brightness(2.5) drop-shadow(0 0 1.5px rgb(255 241 213 / .9)) drop-shadow(0 0 6px rgb(255 190 170 / .32)); }
-html[data-dock="red"] .mbar a.mbar-book::before { background: radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .3), rgb(255 150 140 / .1) 50%, transparent 80%), linear-gradient(180deg, #960c14, #680810 52%, #4c0309); }
+.mbar-call .fic { width: 22px; height: 22px; stroke-width: 1.6; }
+.mbar-call:active { scale: .93; filter: brightness(1.12); }
+.mbar-call:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
 /* (the cells, if they are ever switched back on: MobileBar.astro, CELLS) */
 .mbar .mbar-act { display: grid; place-items: center; width: 54px; border: 0; background: var(--steel); color: var(--shirt); }
 .mbar-act .fic { width: 21px; height: 21px; }
 @media (min-width: 900px) { .mbar { display: none; } }
 @media (max-width: 899px) {
-  :root { --dock: calc(56px + env(safe-area-inset-bottom)); }
+  :root { --dock: calc(66px + env(safe-area-inset-bottom)); }
   /* room at the end of every page so the bar never covers the last lines */
   body:not(.bare) { padding-bottom: var(--dock); }
   /* while you type in a form, the button steps out of the way */

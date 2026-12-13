@@ -269,6 +269,11 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       send.disabled = true;
       send.textContent = L.sending || '…';
       try {
+        // (a name and a number filled in by the browser's autofill can be sent sooner than the spam check's 2.5
+        // seconds: such a visitor waits that out here, under «Отправляем…», instead of being turned away; a script that
+        // posts at once is still turned away at the server. 2026-12-13, with the booking cut to the same two fields)
+        const wait = 2700 - (Date.now() - opened);
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         const r = await fetch('/api/booking', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },

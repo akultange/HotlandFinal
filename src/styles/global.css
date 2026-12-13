@@ -1426,3 +1426,19 @@ html:active-view-transition-type(lang)::view-transition-new(root) { animation: r
 /* the footer's switch sits in the room above the sign, clear of its letters */
 
 @media (max-width: 599px) { .vx-switch { top: var(--vx-top, 4px); font-size: 11px; } .vx-switch button { padding: 0 9px; } }
+
+/* ---------- Round icon buttons (2026-12-13, the club's notes 1.5: F03/F08, N05/N06) ----------
+   The ways to reach the club drawn as their icons in a ring of hairline steel: the phone (which asks for a call
+   back, Ask.astro), the club's Telegram channel, its VK group, WhatsApp where it is shown. The ring comes up in shirt
+   white under the pointer, the icon with it; pressed, it gives a little. The footer, the phone menu and Вакансии use
+   them; the phone's bar has its own, larger, in steel (nav.css). */
+.ic-btn {
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  color: var(--fg-2); background: none; box-shadow: inset 0 0 0 1px var(--rule-2); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .3s var(--ease-on), box-shadow .3s var(--ease-on), scale .2s var(--ease-on);
+}
+.ic-btn .fic { width: 19px; height: 19px; stroke-width: 1.3; }
+@media (hover: hover) { .ic-btn:hover { color: var(--shirt); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .55); } }
+.ic-btn:active { scale: .94; color: var(--shirt); }
+.ic-btn:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }

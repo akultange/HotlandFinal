@@ -24,6 +24,7 @@ import { careers, media } from '../../data/content';
 import { keepShort } from '../../data/format';
 import LineArt from '../../components/LineArt.astro';
 import Backstage from '../../components/Backstage.astro';
+import CareersCall from '../../components/CareersCall.astro';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -64,6 +65,8 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     <!-- the main action is the form, as in the casting call on the other pages; Telegram is the second one -->
     <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
     {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
+    {/* (the club's notes 1.5, C03: the number too, for those who would rather call) */}
+    <CareersCall lang={lang} />
   </PageTitle>
 
   <!-- 01 The roles -->
@@ -127,6 +130,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
               <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
               {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
             </div>
+            <CareersCall lang={lang} />
           </div>
         </div>
         <div class="cta-art cr-art"><LineArt name="door" class="cta-guest cr-door" /></div>

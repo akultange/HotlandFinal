@@ -24,6 +24,15 @@ export const site = {
   // The club's Telegram channel (news and the programme): followed, never a way to book or to reach a manager, so it
   // stands in the footer apart from the messengers above and is counted apart from them (scripts/track.ts, 'channel').
   telegramChannel: 'https://t.me/hotlandmsk',
+  // The club's VK group, with the channel's icon in the footer and the phone menu (the club's notes 1.5, F08, N05):
+  // still a PLACEHOLDER, VK's own front page, until the group exists (the club, 11 December 2026: "ждём покупку
+  // номеров и регистрацию ВК"; Luka, 2026-12-13: "just put official page redirection till we have exact link").
+  vk: 'https://vk.com/',
+  // The club's own number (the club, 11 December 2026), shown in one place only: Вакансии, for the people who apply
+  // (the club's notes 1.5, C03: "видимый номер телефона"). Guests everywhere else ask for a call back (Luka,
+  // 2026-12-13: "keep the call back form"). On that page it is put together in the browser, so the page's own HTML
+  // never carries it for the robots that harvest numbers.
+  careersPhone: '+7 495 004-13-13',
   // (no Instagram: the club doesn't have one)
   mapUrl: 'https://yandex.ru/maps/-/CXH9vV5f',
   showTimes: ['23:30', '01:30'],

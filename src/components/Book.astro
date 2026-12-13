@@ -1,218 +1,145 @@
 ---
-// The booking, as a full-screen page of its own over the site, like the job application (Apply.astro): the same
-// page, the same steps, the same buttons (styles/apply.css, and styles/book.css for the little booking adds). The
-// client: "rework the booking flow like you did careers". Instead of a trip to the booking page and a form there,
-// the booking opens where you are, in three short steps.
-//   1. «Что бронируете?»: the kinds, one to a row; a tap chooses one (its seam lights) and moves on.
-//   2. «Сколько вас?»: the kind chosen (and the night, when a poster brought you), the guests, the occasion, wishes.
-//   3. «Как с вами связаться?»: name, phone, how to reply, the consent.
-// Then thanks, with the club's cloakroom tag; or, if sending fails, the same request again (nothing typed is lost), or
-// WhatsApp with the request already in the message.
-// One dialog for the whole site (Base.astro). Any link to this language's /booking/ opens it in place, its query as
-// presets: ?type= (that kind chosen, and it opens on step 2), ?date=YYYY-MM-DD (a poster's night; not one that has
-// been), ?occasion= (preselected). So does anything with data-book (data-book-type, data-book-occasion). It opens
-// again where the visitor left off, unless the link brings presets; after a request (sent or not) it starts afresh.
-// Arriving at /booking/ itself (a shared link, a new tab) opens it straight away, with that page's query.
-// It sends to /api/booking (the managers' Telegram), as the booking form did. Personal data never goes into the URL.
-// The final pass (2026-11-22): the picture on the left (a computer's) is the club's photograph of an evening at a
-// table, hands in dark suits raising their whisky over the ice bucket, as the job application's is the dressing room
-// (the drawn table and lamp that stood there alone read as a placeholder). Its light comes up with the request, a
-// step at a time, and is full when the request has gone; the sent step has the club's cloakroom tag (the
-// brandbook's «Номерок», CloakTag.astro), swinging to rest, on every screen (until 2026-11-30 the drawn table and
-// its lamp, lit amber).
-// The window is the job application's (apply.css); styles/book.css has only what the booking adds.
-import RoomArt from './RoomArt.astro';
+// The booking: a short card over the page, the same card as «Заказать звонок» (Ask.astro, styles/ask.css; and
+// styles/book.css for the little it adds). The club's notes 1.5 (11 December 2026), L01–L02: after «Забронировать»
+// only a short form, two fields, the guest's name and phone; no other fields, no extra words, no further steps: the
+// form is there to get the guest's contact, and the manager who calls back settles the rest. The same card for every
+// way to book: the header's, the phone menu's, the phone's bar, the footer's, every page's own.
+// (Until 2026-12-13 a full-screen window in three steps, the job application's: what you book, how many of you and
+// the occasion, then name, phone, how to reply and the consent.)
+// What a link brings still comes along, as one quiet line under the heading and in the request the managers get: the
+// kind (?type=), the night a poster books (?date=YYYY-MM-DD; not one that has been), the occasion (?occasion=). So does
+// anything with data-book (data-book-type, data-book-occasion). Any link to this language's /booking/ opens it in
+// place; arriving at /booking/ itself (a shared link, a new tab) opens it straight away, with that page's query.
+// Then thanks, with the club's cloakroom tag swinging to rest; or, if sending fails, the same request again (nothing
+// typed is lost), or WhatsApp with the request already in the message.
+// It sends to /api/booking (the managers' Telegram). Personal data never goes into the URL.
 import CloakTag from './CloakTag.astro';
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
-import { bookingTypes, bookingFine, events } from '../data/content';
+import { bookingTypes, events } from '../data/content';
 import { keepShort } from '../data/format';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
-const f = ui[lang].form;
-// the nights a poster can book: date → name
+const t = ui[lang];
+const f = t.form;
+// the nights a poster can book (date → name), the kinds (id → name) and the occasions (key → name), for the line
+// under the heading and the request
 const nights = Object.fromEntries(events.map((e) => [e.date, tr(e.title, lang)]));
-const occasions = Object.entries(f.occasions);
-const vias = ['WhatsApp', 'Telegram', f.call];
+const kinds = Object.fromEntries(bookingTypes.map((b) => [b.id, tr(b.label, lang)]));
+const occasions = f.occasions as Record<string, string>;
 // The consent's sentence is i18n's; only the policy's own name in it is the link, so a tap on the rest ticks the box
 // (were the sentence ever reworded without that name, its last two words would be the link). «18 лет» stays together.
 const [, consentA, consentLink, consentB] =
   f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
-const unit = (t: string) => t.replace(/(\d) (?=\p{L})/gu, '$1\u00a0');
+const unit = (s: string) => s.replace(/(\d) (?=\p{L})/gu, '$1 ');
 const L = ru
   ? {
-      title: 'Бронь', close: 'Закрыть', back: 'Назад', next: 'Дальше',
-      h1: 'Что бронируете?',
-      h2: 'Сколько вас?', what: 'Бронь', change: 'изменить', night: 'Вечер', fewer: 'Меньше гостей', more: 'Больше гостей',
-      wishesPh: 'Например, ложа у сцены или торт в полночь',
-      h3: 'Как с вами связаться?', via: 'Как вам ответить',
-      doneH: 'Заявка принята', doneText: 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.', doneWa: ' Если вопрос срочный, напишите в WhatsApp.', ok: 'Закрыть',
+      close: 'Закрыть',
+      doneH: 'Заявка принята', doneText: 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.', doneWa: ' Если вопрос срочный, напишите в WhatsApp.', ok: 'Закрыть',
       needContact: 'Укажите имя и телефон.', needConsent: 'Отметьте согласие на обработку данных.',
-      hello: 'Здравствуйте. Хочу забронировать в HOTLAND:', guestsWord: 'гостей',
+      hello: 'Здравствуйте. Хочу забронировать в HOTLAND.',
     }
   : {
-      title: 'Booking', close: 'Close', back: 'Back', next: 'Next',
-      h1: 'What are you booking?',
-      h2: 'How many of you?', what: 'Booking', change: 'change', night: 'Night', fewer: 'Fewer guests', more: 'More guests',
-      wishesPh: 'For example, a booth by the stage or a cake at midnight',
-      h3: 'How do we reach you?', via: 'How should we reply',
-      doneH: 'Request received', doneText: 'Your manager will call back, usually within 15 minutes, to confirm.', doneWa: ' If it’s urgent, message us on WhatsApp.', ok: 'Close',
+      close: 'Close',
+      doneH: 'Request received', doneText: 'Your manager will call back, usually within 15 minutes, to confirm.', doneWa: ' If it’s urgent, message us on WhatsApp.', ok: 'Close',
       needContact: 'Please enter your name and phone number.', needConsent: 'Please tick the consent box.',
-      hello: 'Hello, I’d like to book at HOTLAND:', guestsWord: 'guests',
+      hello: 'Hello, I’d like to book at HOTLAND.',
     };
-// the left of the window: the choices drawn on the concrete, the one under the pointer or chosen brought up and drawn
-// in (RoomArt.astro; 2026-12-01, Luka: "this is from the previous version, we can do better with the current
-// branding"): a table and its lamp, the club's card, the hookah, the banquet under its cloche, a guest under the
-// show's laser. (Until then a computer's photograph of an evening at a table.)
 const script = {
-  needContact: L.needContact, needConsent: L.needConsent, hello: L.hello, guestsWord: L.guestsWord,
+  needContact: L.needContact, needConsent: L.needConsent, hello: L.hello, sending: f.sending,
   locale: ru ? 'ru-RU' : 'en-GB', path: `/${lang}/booking/`,
 };
 ---
-<dialog class="apl bk" id="book-dlg" aria-labelledby="bk-title" data-ra-host data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)} data-nights={JSON.stringify(nights)}>
-  <h2 class="sr-only" id="bk-title">{L.title}</h2>
-  <div class="apl-in">
-    <figure class="apl-pic bk-pic" aria-hidden="true"><RoomArt names={['lamp', 'card', 'hookah', 'cloche', 'shoulder']} class="bk-art" lazy /></figure>
-    <form class="apl-box" novalidate data-step="1">
-      <header class="apl-top">
-        <button class="apl-x" type="button" data-bk-close aria-label={L.close}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
-        </button>
-      </header>
-      <span class="apl-line" aria-hidden="true"><i></i></span>
+<dialog class="ask bk" id="book-dlg" aria-labelledby="bk-h" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)} data-nights={JSON.stringify(nights)} data-kinds={JSON.stringify(kinds)} data-occasions={JSON.stringify(occasions)}>
+  <form class="ask-box" method="dialog" novalidate data-state="form">
+    <header class="ask-top">
+      <button class="ask-x" type="button" data-bk-close aria-label={L.close}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </header>
 
-      <div class="apl-steps">
-        <!-- 1: what -->
-        <fieldset class="apl-step" data-s="1" aria-labelledby="bk-h1">
-          <h3 class="apl-h" id="bk-h1" tabindex="-1">{L.h1}</h3>
-          <p class="apl-lead" set:html={keepShort(tr(bookingFine, lang), lang)} />
-          <div class="apl-roles">
-            {bookingTypes.map((b, i) => (
-              <label data-ra-i={i}><input type="radio" name="type" value={b.id} /><span>{tr(b.label, lang)}</span></label>
-            ))}
-          </div>
-        </fieldset>
-
-        <!-- 2: how many, the occasion, wishes -->
-        <fieldset class="apl-step" data-s="2" aria-labelledby="bk-h2" hidden>
-          <h3 class="apl-h" id="bk-h2" tabindex="-1">{L.h2}</h3>
-          <div class="bk-chosen">
-            <p class="apl-chosen">{L.what}: <b data-bk-type></b> <button type="button" class="apl-change" data-bk-goto="1">{L.change}</button></p>
-            <p class="apl-chosen" data-bk-night hidden>{L.night}: <b></b></p>
-          </div>
-          <div class="bk-guests">
-            <label class="apl-via-l" for="bk-guests">{f.guests}</label>
-            <div class="bk-count">
-              <button class="bk-pm" type="button" data-bk-minus aria-controls="bk-guests" aria-label={L.fewer}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12h12" /></svg>
-              </button>
-              <input id="bk-guests" name="guests" type="number" inputmode="numeric" enterkeyhint="next" min="1" max="200" step="1" value="2" autocomplete="off" />
-              <button class="bk-pm" type="button" data-bk-plus aria-controls="bk-guests" aria-label={L.more}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12" /></svg>
-              </button>
-            </div>
-          </div>
-          <div class="apl-via" role="radiogroup" aria-labelledby="bk-occ-l">
-            <p class="apl-via-l" id="bk-occ-l">{f.occasion}</p>
-            <div class="apl-pills">
-              {occasions.map(([k, v]) => (
-                <label class="apl-pill"><input type="radio" name="occasion" value={k} checked={k === 'none'} /><span>{v}</span></label>
-              ))}
-            </div>
-          </div>
-          <div class="field full"><label for="bk-wishes">{f.wishes}</label><textarea id="bk-wishes" name="wishes" rows="3" maxlength="600" placeholder={L.wishesPh}></textarea></div>
-        </fieldset>
-
-        <!-- 3: how to reach you, and the consent -->
-        <fieldset class="apl-step" data-s="3" aria-labelledby="bk-h3" hidden>
-          <h3 class="apl-h" id="bk-h3" tabindex="-1">{L.h3}</h3>
-          <div class="fields apl-fields">
-            <div class="field"><label for="bk-name">{f.name}</label><input id="bk-name" name="name" autocomplete="name" required /></div>
-            <div class="field"><label for="bk-phone">{f.phone}</label><input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required /></div>
-          </div>
-          <div class="apl-via" role="radiogroup" aria-labelledby="bk-via-l">
-            <p class="apl-via-l" id="bk-via-l">{L.via}</p>
-            <div class="apl-pills">
-              {vias.map((v, i) => (
-                <label class="apl-pill"><input type="radio" name="messenger" value={v} checked={i === 0} /><span>{v}</span></label>
-              ))}
-            </div>
-          </div>
-          <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-          <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
-        </fieldset>
-
-        <!-- sent: the club's cloakroom tag (HotlandFinal: the brandbook's «Номерок», as the thanks page has it) -->
-        <div class="apl-step apl-end" data-s="done" role="status" hidden>
-          <div class="bk-done-tag" aria-hidden="true"><CloakTag id="bk-tg" /></div>
-          <p class="apl-h" tabindex="-1">{L.doneH}</p>
-          <p class="apl-lead" set:html={keepShort(L.doneText + (site.whatsapp ? L.doneWa : ''), lang)} />
-          <div class="btns">
-            <button class="btn btn-crimson" type="button" data-bk-close>{L.ok}</button>
-            {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
-          </div>
+    <div class="ask-body">
+      <div class="ask-form">
+        <div class="ask-head">
+          <h2 class="ask-h" id="bk-h" tabindex="-1">{t.book}</h2>
+          {/* (what a link brought: «Карта клуба», «Courchevel, пятница, 29 января», «Праздник · День рождения») */}
+          <p class="bk-for" data-bk-for hidden></p>
         </div>
+        <div class="ask-fields">
+          <div class="field"><label for="bk-name">{f.name}</label><input id="bk-name" name="name" autocomplete="name" enterkeyhint="next" required /></div>
+          <div class="field"><label for="bk-phone">{f.phone}</label><input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="send" required /></div>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
+      </div>
 
-        <!-- not sent: the same request again, or WhatsApp with the request in the message -->
-        <div class="apl-step apl-end" data-s="fail" role="alert" hidden>
-          <p class="apl-h" tabindex="-1">{f.failTitle}</p>
-          <p class="apl-lead">{site.whatsapp ? f.failText : f.failAgain}</p>
-          <div class="btns">
-            <button class="btn btn-crimson" type="button" data-bk-retry>{f.retry}</button>
-            {site.whatsapp && <a class="btn btn-line" data-bk-wa data-fallback-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
-            {site.telegram && <a class="btn btn-line" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
-          </div>
+      <!-- sent: the club's cloakroom tag (the brandbook's «Номерок»), swinging to rest -->
+      <div class="ask-done apl-end" role="status" hidden>
+        <div class="bk-done-tag" aria-hidden="true"><CloakTag id="bk-tg" /></div>
+        <p class="ask-h" tabindex="-1">{L.doneH}</p>
+        <p class="ask-lead" set:html={keepShort(L.doneText + (site.whatsapp ? L.doneWa : ''), lang)} />
+        <div class="btns">
+          <button class="btn btn-crimson" type="button" data-bk-close>{L.ok}</button>
+          {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
         </div>
       </div>
 
-      <footer class="apl-foot">
-        <p class="apl-err" id="bk-err" role="alert" hidden></p>
-        <button class="btn btn-line apl-back" type="button" data-bk-back>{L.back}</button>
-        <button class="btn btn-crimson apl-next" type="button" data-bk-next>{L.next}</button>
-        <button class="btn btn-crimson apl-send" type="submit" data-sending={f.sending} hidden>{f.submit}</button>
-      </footer>
-    </form>
-  </div>
+      <!-- not sent: the same request again, or WhatsApp with the request in the message -->
+      <div class="ask-fail apl-end" role="alert" hidden>
+        <p class="ask-h" tabindex="-1">{f.failTitle}</p>
+        <p class="ask-lead">{site.whatsapp ? f.failText : f.failAgain}</p>
+        <div class="btns">
+          <button class="btn btn-crimson" type="button" data-bk-retry>{f.retry}</button>
+          {site.whatsapp && <a class="btn btn-line" data-bk-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
+          {site.telegram && <a class="btn btn-line" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+        </div>
+      </div>
+    </div>
+
+    <footer class="ask-foot">
+      <p class="apl-err" id="bk-err" role="alert" hidden></p>
+      <button class="btn btn-crimson ask-send" type="submit">{f.submit}</button>
+    </footer>
+  </form>
 </dialog>
 
 <script>
   import { track } from '../scripts/track';
   const dlg = document.getElementById('book-dlg') as HTMLDialogElement | null;
-  if (dlg) {
+  if (dlg) book(dlg);
+
+  function book(dlg: HTMLDialogElement) {
+    type State = 'form' | 'done' | 'fail';
+    type Preset = { type?: string; day?: string; occasion?: string };
     const root = document.documentElement;
     const form = dlg.querySelector<HTMLFormElement>('form')!;
-    const L = JSON.parse(dlg.dataset.l || '{}') as { needContact: string; needConsent: string; hello: string; guestsWord: string; locale: string; path: string };
+    const L = JSON.parse(dlg.dataset.l || '{}') as { needContact: string; needConsent: string; hello: string; sending: string; locale: string; path: string };
     const nights: Record<string, string> = JSON.parse(dlg.dataset.nights || '{}');
-    const steps = Array.from(dlg.querySelectorAll<HTMLElement>('[data-s]'));
-    const box = dlg.querySelector<HTMLElement>('.apl-steps')!;
-    const chosen = dlg.querySelector<HTMLElement>('[data-bk-type]')!;
-    const nightLine = dlg.querySelector<HTMLElement>('[data-bk-night]')!;
-    const err = dlg.querySelector<HTMLElement>('.apl-err')!;
-    const back = dlg.querySelector<HTMLButtonElement>('[data-bk-back]')!;
-    const next = dlg.querySelector<HTMLButtonElement>('[data-bk-next]')!;
-    const send = dlg.querySelector<HTMLButtonElement>('.apl-send')!;
-    const types = Array.from(dlg.querySelectorAll<HTMLInputElement>('input[name="type"]'));
-    const occasions = Array.from(dlg.querySelectorAll<HTMLInputElement>('input[name="occasion"]'));
-    const guests = dlg.querySelector<HTMLInputElement>('input[name="guests"]')!;
-    const minus = dlg.querySelector<HTMLButtonElement>('[data-bk-minus]')!;
-    const plus = dlg.querySelector<HTMLButtonElement>('[data-bk-plus]')!;
-    const name = dlg.querySelector<HTMLInputElement>('input[name="name"]')!;
-    const phone = dlg.querySelector<HTMLInputElement>('input[name="phone"]')!;
-    const consent = dlg.querySelector<HTMLInputElement>('input[name="consent"]')!;
-    const wa = dlg.querySelector<HTMLAnchorElement>('[data-bk-wa]'); // (none while the club has no WhatsApp)
-    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let step = '1';
+    const kinds: Record<string, string> = JSON.parse(dlg.dataset.kinds || '{}');
+    const occasions: Record<string, string> = JSON.parse(dlg.dataset.occasions || '{}');
+    const err = form.querySelector<HTMLElement>('.apl-err')!;
+    const top = form.querySelector<HTMLElement>('.ask-top')!;
+    const body = form.querySelector<HTMLElement>('.ask-form')!;
+    const done = form.querySelector<HTMLElement>('.ask-done')!;
+    const fail = form.querySelector<HTMLElement>('.ask-fail')!;
+    const foot = form.querySelector<HTMLElement>('.ask-foot')!;
+    const send = form.querySelector<HTMLButtonElement>('.ask-send')!;
+    const forLine = form.querySelector<HTMLElement>('[data-bk-for]')!;
+    const name = form.querySelector<HTMLInputElement>('input[name="name"]')!;
+    const phone = form.querySelector<HTMLInputElement>('input[name="phone"]')!;
+    const consent = form.querySelector<HTMLInputElement>('input[name="consent"]')!;
+    const wa = form.querySelector<HTMLAnchorElement>('[data-bk-wa]'); // (none while the club has no WhatsApp)
+    let state: State = 'form';
+    let preset: Preset = {};
     let night = '';
     let started = 0; // when this request began (the spam check counts from here, not from the latest opening)
-    let auto = 0;
-    let over = false; // opened over another full-screen layer of the page's (the artist profile)
 
-    const say = (text = '') => { err.textContent = text; err.hidden = !text; };
-    // What can be wrong on the last step, and how each is right. A field that is wrong shows it itself (apply.css:
-    // .is-bad, its line in light) and says so to a screen reader; put right, its mark goes, and the message with the
-    // last of them.
+    const say = (msg = '') => { err.textContent = msg; err.hidden = !msg; };
+    // What can be wrong, and how each is right: a name, a phone of six digits or more, the consent. A field that is
+    // wrong shows it itself (apply.css: .is-bad, its line in light) and says so to a screen reader; put right, its
+    // mark goes, and the message with the last of them.
     const checks: [HTMLInputElement, () => boolean][] = [
       [name, () => Boolean(name.value.trim())],
       [phone, () => phone.value.replace(/\D/g, '').length >= 6],
@@ -223,12 +150,12 @@ const script = {
       if (bad) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', err.id); }
       else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
     }
-    /** The first of these that is wrong: marked, named at the window's foot, and the cursor in it. */
-    function wrong(els: HTMLInputElement[], text: string) {
+    /** The first of these that is wrong: marked, named at the card's foot, and the cursor in it. */
+    function wrong(els: HTMLInputElement[], msg: string) {
       const bad = checks.filter(([el, ok]) => els.includes(el) && !ok()).map(([el]) => el);
       els.forEach((el) => mark(el, bad.includes(el)));
       if (!bad.length) return false;
-      say(text);
+      say(msg);
       bad[0].focus();
       return true;
     }
@@ -236,31 +163,25 @@ const script = {
       checks.forEach(([el, ok]) => { if (el.hasAttribute('aria-invalid') && ok()) mark(el, false); });
       if (!form.querySelector('[aria-invalid]')) say();
     });
-    /** Show a step: its number above, the line filling, the buttons it needs; the eye (and the keyboard) on its heading. */
-    function show(s: string, focus = true) {
-      step = s;
-      form.dataset.step = s;
-      steps.forEach((el) => { el.hidden = el.dataset.s !== s; });
-      const ending = s === 'done' || s === 'fail';
-      const n = Number(s) || 3;
-      dlg!.style.setProperty('--apl-p', String(ending ? 1 : n / 3));
-      back.hidden = s === '1' || ending;
-      next.hidden = s !== '2';
-      send.hidden = s !== '3';
-      form.classList.toggle('apl-ending', ending);
+
+    /** The form, or what took its place: sent, or not sent (then the foot goes too). */
+    function show(s: State) {
+      state = s;
+      form.dataset.state = s;
+      body.hidden = s !== 'form';
+      done.hidden = s !== 'done';
+      fail.hidden = s !== 'fail';
+      foot.hidden = s !== 'form';
+      top.hidden = false;
       checks.forEach(([el]) => mark(el, false));
       say();
-      box.scrollTop = 0;
-      if (focus) dlg!.querySelector<HTMLElement>(`[data-s="${s}"] .apl-h`)?.focus({ preventScroll: true });
+      form.querySelector<HTMLElement>('.ask-body')!.scrollTop = 0;
     }
 
-    const labelOf = (input?: HTMLInputElement) => input?.closest('label')?.textContent?.trim() || '';
-    const type = () => types.find((r) => r.checked);
-
-    // the night, as a poster names it: «Courchevel, пятница, 13 ноября» (or only the date, for a night without a poster)
+    // the night, as a poster names it: «Courchevel, пятница, 29 января» (or only the date, for a night without a poster)
     const today = () => {
-      const t = new Date();
-      return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
     /** A real date, today or later; anything else is no night at all. */
     function dayOf(v?: string | null) {
@@ -270,102 +191,85 @@ const script = {
       if (date.getMonth() !== m - 1 || date.getDate() !== d) return '';
       return v >= today() ? v : '';
     }
-    function setNight(day = '') {
-      night = '';
-      if (day) {
-        const [y, m, d] = day.split('-').map(Number);
-        const when = new Intl.DateTimeFormat(L.locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(y, m - 1, d));
-        night = [nights[day], when].filter(Boolean).join(', ');
-      }
-      nightLine.querySelector('b')!.textContent = night;
-      nightLine.hidden = !night;
+    function nightOf(day = '') {
+      if (!day) return '';
+      const [y, m, d] = day.split('-').map(Number);
+      const when = new Intl.DateTimeFormat(L.locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(y, m - 1, d));
+      return [nights[day], when].filter(Boolean).join(', ');
     }
-
-    // the guests: a minus, the number, a plus, from 1 to 200; a number typed in is held to that too
-    const MIN = 1;
-    const MAX = 200;
-    function syncGuests() {
-      const n = Number.parseInt(guests.value, 10);
-      minus.setAttribute('aria-disabled', String(!(n > MIN)));
-      plus.setAttribute('aria-disabled', String(!(n < MAX)));
-    }
-    function setGuests(n: number) {
-      guests.value = String(Number.isFinite(n) ? Math.min(MAX, Math.max(MIN, Math.round(n))) : 2);
-      syncGuests();
-    }
-    const guestsNow = () => Number.parseInt(guests.value, 10) || 2;
-    minus.addEventListener('click', () => setGuests(guestsNow() - 1));
-    plus.addEventListener('click', () => setGuests(guestsNow() + 1));
-    guests.addEventListener('input', syncGuests);
-    guests.addEventListener('change', () => setGuests(Number.parseInt(guests.value, 10)));
-    syncGuests();
-
-    type Preset = { type?: string; day?: string; occasion?: string };
-    /** What a link (or a data-book button) asks for: only a kind, a night and an occasion the dialog knows. */
-    function presetOf(t?: string | null, date?: string | null, occasion?: string | null): Preset | null {
+    /** What a link (or a data-book button) asks for: only a kind, a night and an occasion the card knows. */
+    function presetOf(type?: string | null, date?: string | null, occasion?: string | null): Preset | null {
       const p: Preset = {};
-      if (t && types.some((r) => r.value === t)) p.type = t;
+      if (type && kinds[type]) p.type = type;
       const day = dayOf(date);
       if (day) p.day = day;
-      if (occasion && occasions.some((r) => r.value === occasion)) p.occasion = occasion;
+      if (occasion && occasion !== 'none' && occasions[occasion]) p.occasion = occasion;
       return p.type || p.day || p.occasion ? p : null;
     }
+    /** The line under the heading: a poster's night stands for its kind (the special night); a kind and an occasion
+     *  read «Праздник · День рождения». Nothing brought, no line. */
+    function setPreset(p: Preset) {
+      preset = p;
+      night = nightOf(p.day);
+      const what = night && (!p.type || p.type === 'ticket') ? night : [p.type ? kinds[p.type] : '', night].filter(Boolean).join(' · ');
+      const text = [what, p.occasion ? occasions[p.occasion] : ''].filter(Boolean).join(' · ');
+      forLine.textContent = text;
+      forLine.hidden = !text;
+    }
 
-    /** Open it: afresh after a request went out (or failed to); with a link's kind, night and occasion when it brings
-     *  them (on step 2 when the kind is among them), keeping what the visitor has typed; otherwise where the visitor
-     *  left off (or on step 1). `layer`: it opens over another full-screen layer of the page's. */
-    function open(p: Preset | null, layer = false) {
-      if (dlg!.open) return;
-      over = layer;
-      if (step === 'done' || step === 'fail') {
+    /** Open it: afresh after a request went out (or failed to); with what a link brings when it brings something,
+     *  keeping what the guest has typed; otherwise as it was left. With a mouse the cursor stands in the name at once;
+     *  under a finger nothing is focused that would bring the keyboard up over a card not yet seen. */
+    function open(p: Preset | null) {
+      if (dlg.open) return;
+      if (state !== 'form') {
         form.reset();
-        setNight();
-        syncGuests();
+        setPreset({});
         started = 0;
-        step = '1';
       }
-      if (p) {
-        types.forEach((r) => { r.checked = r.value === p.type; });
-        setNight(p.day);
-        const o = occasions.find((r) => r.value === (p.occasion || 'none'));
-        if (o) o.checked = true;
-        step = p.type ? '2' : '1';
-      }
-      chosen.textContent = labelOf(type());
-      if (!type()) step = '1';
+      if (p) setPreset(p);
+      show('form');
       root.classList.add('bk-lock');
-      if (typeof dlg!.showModal === 'function') dlg!.showModal();
-      else dlg!.setAttribute('open', '');
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else dlg.setAttribute('open', '');
       if (!started) started = Date.now();
-      show(step);
+      (matchMedia('(hover: hover) and (pointer: fine)').matches ? name : form.querySelector<HTMLElement>('#bk-h'))?.focus({ preventScroll: true });
       track('booking_open');
     }
-    /** Close it: the window leaves in a short fade (apply.css: apl-out), and only then closes, so the page is never
-     *  cut to. (The timer is for a browser that never says the fade has ended.) */
+    /** Close it: the card and the dark leave together (ask.css: .ask-out), and only then the window closes, so the
+     *  page is never cut to. (The timer is for a browser that never says the dark has gone.) */
     function close() {
-      if (!dlg!.open || dlg!.classList.contains('apl-out')) return;
+      if (!dlg.open || dlg.classList.contains('ask-out')) return;
       let closed = false;
       const end = (e?: Event) => {
-        if (closed || (e && e.target !== dlg)) return; // (a step's own entrance ending inside is not the window's)
+        if (closed || (e && e.target !== dlg)) return; // (the dark is the window's own; the card's end is not waited for)
         closed = true;
-        dlg!.removeEventListener('animationend', end);
-        dlg!.classList.remove('apl-out');
-        if (typeof dlg!.close === 'function') dlg!.close();
-        else dlg!.removeAttribute('open');
+        dlg.removeEventListener('animationend', end);
+        dlg.classList.remove('ask-out');
+        if (typeof dlg.close === 'function') dlg.close();
+        else dlg.removeAttribute('open');
         root.classList.remove('bk-lock');
       };
-      dlg!.addEventListener('animationend', end);
-      dlg!.classList.add('apl-out');
+      dlg.addEventListener('animationend', end);
+      dlg.classList.add('ask-out');
       setTimeout(end, 400);
     }
     dlg.addEventListener('close', () => root.classList.remove('bk-lock'));
     // Esc: the same closing as the cross
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
     dlg.querySelectorAll<HTMLElement>('[data-bk-close]').forEach((b) => b.addEventListener('click', close));
+    // a tap on the dark around the card closes it (one that began there: not a drag that began on the card's words)
+    let pressed: EventTarget | null = null;
+    dlg.addEventListener('pointerdown', (e) => { pressed = e.target; });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg && pressed === dlg) close(); });
+    // (opened over another of the page's own full-screen layers, the artist profile: the keys are the card's alone
+    // while it is open, and what that layer does with them waits until it closes)
+    let over = false;
+    addEventListener('keydown', (e) => { if (dlg.open && over) e.stopPropagation(); }, true);
 
     // Any link to this language's booking page, or anything with data-book, opens it where you are (a new tab or
     // window, or a link another script has already taken, still goes its own way). The phone menu, if the link was
-    // in it, closes behind the dialog.
+    // in it, closes behind the card.
     document.addEventListener('click', (e) => {
       const m = e as MouseEvent;
       if (m.defaultPrevented || m.button || m.metaKey || m.ctrlKey || m.shiftKey || m.altKey) return;
@@ -385,74 +289,37 @@ const script = {
       const menu = document.getElementById('mnav');
       if (menu && !menu.hidden && menu.contains(at)) menu.querySelector<HTMLElement>('[data-close]')?.click();
       const layer = at?.closest?.('[aria-modal="true"]');
-      open(p, Boolean(layer && layer !== menu));
+      over = Boolean(layer && layer !== menu);
+      open(p);
     });
 
-    // Opened over another of the page's own full-screen layers (the artist profile), the keys are the dialog's alone
-    // while it is open: what that layer does with them (its arrows, Tab and Esc) waits until the dialog closes. Enter
-    // on step 1 chooses, on step 2 goes on to step 3 (not to sending); on step 3 it sends, which checks the fields first.
-    addEventListener('keydown', (e) => {
-      if (!dlg.open) return;
-      if (over) e.stopPropagation();
-      if (e.key !== 'Enter' || e.isComposing) return;
-      const el = e.target as HTMLInputElement;
-      if (el.tagName !== 'INPUT' || !dlg.contains(el)) return;
-      if (step === '1' && el.name === 'type') { e.preventDefault(); el.checked = true; pick(el); }
-      else if (step === '2') { e.preventDefault(); toThree(); }
-    }, true);
-
-    // step 1: a tap on a kind chooses it and moves on (a moment later, so the choice is seen); a tap on the kind
-    // already chosen moves on too
-    function pick(r: HTMLInputElement) {
-      chosen.textContent = labelOf(r);
-      clearTimeout(auto);
-      auto = window.setTimeout(() => { if (step === '1' && dlg!.open) show('2'); }, still() ? 0 : 280);
-    }
-    types.forEach((r) => {
-      r.addEventListener('change', () => pick(r));
-      r.addEventListener('click', () => { if (r.checked) pick(r); });
-    });
-    dlg.querySelector('[data-bk-goto="1"]')?.addEventListener('click', () => show('1'));
-    back.addEventListener('click', () => show(step === '3' ? '2' : '1'));
-    function toThree() {
-      setGuests(Number.parseInt(guests.value, 10));
-      show('3');
-    }
-    next.addEventListener('click', toThree);
-
-    // Everything the managers need (the booking form's request, word for word), and the same as a message.
+    // Everything the managers need, and the same as a message (for WhatsApp, if sending fails)
     function collect() {
       const fd = new FormData(form);
       const v = (k: string) => String(fd.get(k) || '').trim();
-      const t = type();
-      const o = occasions.find((r) => r.checked);
       return {
-        type: t?.value || '', typeLabel: labelOf(t), night, guests: v('guests'),
-        occasion: o?.value || '', occasionLabel: labelOf(o),
-        name: v('name'), phone: v('phone'), messenger: v('messenger'), wishes: v('wishes'), website: v('website'),
+        type: preset.type || '', typeLabel: preset.type ? kinds[preset.type] : '', night,
+        occasion: preset.occasion || '', occasionLabel: preset.occasion ? occasions[preset.occasion] : '',
+        name: v('name'), phone: v('phone'), website: v('website'),
       };
     }
-    const asMessage = (d: ReturnType<typeof collect>) => [
-      L.hello,
-      [d.typeLabel, d.night, `${L.guestsWord}: ${d.guests}`].filter(Boolean).join(', '),
-      d.occasion && d.occasion !== 'none' ? d.occasionLabel : '',
-      `${d.name}, ${d.phone}`,
-      d.wishes,
-    ].filter(Boolean).join('\n');
+    const asMessage = (d: ReturnType<typeof collect>) => [L.hello, forLine.hidden ? '' : forLine.textContent, `${d.name}, ${d.phone}`].filter(Boolean).join('\n');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (step === '2') { toThree(); return; }
-      if (step !== '3' || send.disabled) return;
-      if (!type()) { show('1'); return; }
+      if (state !== 'form' || send.disabled) return;
       if (wrong([name, phone], L.needContact) || wrong([consent], L.needConsent)) return;
       say();
-      setGuests(Number.parseInt(guests.value, 10));
       const data = collect();
       const label = send.textContent || '';
       send.disabled = true;
-      send.textContent = send.dataset.sending || '…';
+      send.textContent = L.sending || '…';
       try {
+        // (two fields and a tick, filled in by the browser's own autofill, can be sent sooner than the spam check's
+        // 2.5 seconds after opening: such a guest waits that out here, under «Отправляем…», instead of being turned
+        // away, while a script that posts at once is still turned away at the server)
+        const wait = 2700 - (Date.now() - started);
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         const r = await fetch('/api/booking', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
@@ -463,24 +330,24 @@ const script = {
         if (!(r.ok && res.ok)) throw new Error(res.error || String(r.status));
         track('booking_sent');
         show('done');
+        done.querySelector<HTMLElement>('.ask-h')?.focus({ preventScroll: true });
       } catch {
         track('booking_failed');
-        // hand the same request to WhatsApp, so the visitor doesn't lose what they typed
+        // hand the same request to WhatsApp, so the guest doesn't lose what they typed
         if (wa) wa.href = `${dlg.dataset.wa}?text=${encodeURIComponent(asMessage(data))}`;
         show('fail');
+        fail.querySelector<HTMLElement>('.ask-h')?.focus({ preventScroll: true });
       } finally {
         send.disabled = false;
         send.textContent = label;
       }
     });
     wa?.addEventListener('click', () => track('booking_whatsapp'));
-    // the same request again: back on its last step, everything still filled in, and sent
-    dlg.querySelector('[data-bk-retry]')?.addEventListener('click', () => {
-      show('3', false);
+    // the same request again: back on the form, everything still filled in, and sent
+    fail.querySelector('[data-bk-retry]')?.addEventListener('click', () => {
+      show('form');
       if (typeof form.requestSubmit === 'function') form.requestSubmit(); else send.click();
     });
-
-    // (its picture is a lazy one: a computer fetches it the first time the window opens, a phone never)
 
     // arriving at the booking page itself (a shared link, a new tab): it opens straight away, with that page's query,
     // once the 18+ question is answered
