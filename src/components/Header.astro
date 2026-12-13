@@ -97,11 +97,11 @@ import { show } from '../data/variants';
   </div>
   <div class="mnav-body">
     {/* (the same sections in the same order as the bar, N02; the page you are on with the club's lily at its right in
-         place of the line of light under it, N03) */}
+         place of the line of light under it, N03: the lily glowing red, as the brandbook's «Flower Glow», 2026-12-13) */}
     <nav class="mnav-links" aria-label={ru ? 'Разделы' : 'Sections'}>
       {links.map((i, n) => (
         <a href={i.href} class:list={{ on: i.on }} aria-current={i.on ? 'page' : undefined} style={`--i:${n}`}>
-          <span>{i.label}</span>{i.on && <Flower class="mnav-lily" glow={false} />}
+          <span>{i.label}</span>{i.on && <Flower class="mnav-lily" />}
         </a>
       ))}
     </nav>
