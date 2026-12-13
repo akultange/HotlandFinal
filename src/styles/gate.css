@@ -399,13 +399,16 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 .gk { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #070606; }
 .gk-stage {
   --kx0: 47.40%; --kx1: 53.54%; --ky0: 66.20%; --ky1: 94.72%;
-  /* a screen wider than tall: the picture as tall as the screen (cqh: the door's own box, gate.css), cut at the sides
-     where the screen is narrower than 16:9 and with its dark edges going into the dark where it is wider */
-  position: absolute; left: 50%; top: 0; height: 100cqh; width: 177.778cqh; translate: -50% 0;
+  /* a screen wider than tall (cq: the door's own box, gate.css): narrower than 16:9, the picture as tall as the screen,
+     cut at the sides; wider, as wide as the screen up to 1.22 times its 16:9 width, standing on the screen's foot (the
+     key at the bottom stays whole, her nose goes off the top first), its sides going into the dark only past that
+     (2026-12-13, Luka of black bars at 1920 x 880: "why its cut") */
+  --W: max(177.778cqh, min(100cqw, 216.889cqh));
+  position: absolute; left: 50%; top: calc(100cqh - var(--W) * .5625); width: var(--W); height: calc(var(--W) * .5625); translate: -50% 0;
   transform-origin: calc((var(--kx0) + var(--kx1)) / 2) calc((var(--ky0) + var(--ky1)) / 2);
 }
-@media (min-aspect-ratio: 16/9) {
-  .gk-stage > :is(.gk-first, .gk-film, .gk-rest) { -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
+@media (min-aspect-ratio: 217/100) {
+  .gk-cam > :is(.gk-first, .gk-film, .gk-rest) { -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
 }
 /* a screen taller than wide: the upright cut, leaving room under the key for its line and the small links (120 px),
    raised where the screen is short so that the key stands clear of them */
@@ -415,19 +418,15 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
     height: var(--H); width: calc(var(--H) * .563); top: min(0px, 100cqh - 130px - var(--H) * .9472);
   }
   /* (the picture's sides and foot go into the dark; the key's line under it stays clear of that) */
-  .gk-stage > :is(.gk-first, .gk-film, .gk-rest) {
-    -webkit-mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 88%, transparent 100%);
-    mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 88%, transparent 100%);
+  .gk-cam > :is(.gk-first, .gk-film, .gk-rest) {
+    -webkit-mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 95.5%, transparent 100%);
+    mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 95.5%, transparent 100%);
     -webkit-mask-composite: source-in; mask-composite: intersect;
   }
 }
 .gk-cam, .gk-first, .gk-rest, .gk-film { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* the camera drifts slowly in on the key and back, the whole time (in, 1.05, back, over 36 seconds): the picture never
-   stands still once the film has stopped, and the key, at the middle of the drift, stays where it is (2026-12-13,
-   Luka: "user gets that video goes to statik in that moment") */
-.gk-cam { transform-origin: calc((var(--kx0) + var(--kx1)) / 2) calc((var(--ky0) + var(--ky1)) / 2); }
-html.motion .gk-cam { animation: gk-drift 18s ease-in-out infinite alternate both; }
-@keyframes gk-drift { from { scale: 1; } to { scale: 1.05; } }
+/* (no drift: a slow push-in on the film, tried on 2026-12-13, read as the whole screen shaking; the film simply keeps
+   its last frame, the key at rest) */
 .gk-first img, .gk-rest img, .gk-film { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* (the film shows once it plays, over its own first frame, and keeps its last frame when it has played: no picture takes
    its place then, which showed as a blink; the last frame as a picture stands only where no film played) */
