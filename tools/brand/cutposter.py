@@ -1,4 +1,4 @@
-# Usage: python3 tools/brand/cutposter.py poster-1-velvet [poster-2-courchevel ...]  (needs numpy, opencv-python, Pillow, ffmpeg with libvpx-vp9)
+# Usage: python3 tools/brand/cutposter.py poster-1-velvet [poster-2-courchevel hookah-lounge ...]  (needs numpy, opencv-python, Pillow, ffmpeg with libvpx-vp9)
 # The posters' photographs and films with their black keyed out (the poster's foot already fades into the wall;
 # 2026-12-13, Luka: "cant we make it fully"; then "this black edges still visible ... try better"). The key, the same
 # for the photo and its film so one takes over from the other unseen: a pixel is kept by how light it is (a saturated
@@ -32,9 +32,14 @@ def still(name):
     Image.fromarray(keyed(rgb), 'RGBA').save(MEDIA + name + '-cut.webp', quality=82, alpha_quality=90, method=6)
 def film(name):
     src = MEDIA + name + '-loop.mp4'; out = MEDIA + name + '-loop-cut.webm'
-    w, h = 720, 1280
+    # (the film's own size and rate: the posters' are 720 by 1280 at 24, the hookah lounge's 720 by 894)
+    probe = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate',
+                            '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip().split(',')
+    w, h = int(probe[0]), int(probe[1])
+    num, den = (probe[2].split('/') + ['1'])[:2]
+    fps = f'{int(num) / int(den):g}'
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
-    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{w}x{h}', '-r', '24', '-i', '-',
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{w}x{h}', '-r', fps, '-i', '-',
                             '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '35', '-row-mt', '1', '-threads', '2',
                             '-deadline', 'good', '-cpu-used', '4', '-auto-alt-ref', '0', '-an', out], stdin=subprocess.PIPE)
     n = 0

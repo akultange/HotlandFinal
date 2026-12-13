@@ -142,6 +142,20 @@ html.house-on :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage {
 /* the phone bar's «Забронировать», built letter by letter: its letters at the face's own spacing too */
 :root .mbar-word { gap: 0; }
 
+/* A photograph with its black keyed out (Photo.astro `cut`, tools/brand/cutposter.py: the hookah lounge; 2026-12-13,
+   Luka: "make this like we did with afisha cards same transparent effect"): no frame, no shadow and no floor of black
+   laid over it; the figure on the stone itself, every edge going softly into the wall, and its film, where a browser
+   can show one see-through, taking the photograph's place as the posters' do. */
+:root .photo.is-cut {
+  outline: 0 !important; box-shadow: none !important; background: transparent !important;
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 100%) !important;
+  mask: radial-gradient(closest-side, #000 72%, transparent 100%) !important;
+}
+:root .photo.is-cut::after { content: none; }
+:root .photo.is-cut > .rv-shade { display: none; }
+:root .photo.is-cut > img { transition: opacity .6s ease, scale 1.2s var(--ease-out); }
+:root .photo.is-cut.looping > img { opacity: 0; }
+
 /* ---------- Chinese (the third language, 2026-12-13) ----------
    Neither Cormorant nor Manrope draws Chinese, so the page's own signs come from the reader's system: a Song (Ming)
    serif under the headings, as Cormorant is a serif, and a Hei sans under the words, as Manrope is a sans; the Latin
