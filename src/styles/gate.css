@@ -216,6 +216,10 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
   -webkit-tap-highlight-color: transparent;
 }
 .gate-foot a:hover, .gate-foot a:active, .gate-foot a[aria-current] { color: var(--fg); }
+/* the three languages as their flags (the club's notes 1.5, H03): the page's own at full strength, the others dim */
+.gate-foot .gate-lang { min-width: 40px; padding: 0 9px; }
+.gate-foot .gate-lang .lgf-flag { opacity: .45; transition: opacity .3s; }
+.gate-foot .gate-lang:is(:hover, :active, :focus-visible, [aria-current]) .lgf-flag { opacity: 1; }
 /* a short rule between the two languages and the privacy page */
 .gate-foot a:last-child { margin-left: 12px; padding-left: 26px; background: linear-gradient(var(--rule-2), var(--rule-2)) 0 50% / 1px 12px no-repeat; }
 /* (the door's second button is the black concrete block like every other: global.css, Buttons; until 2026-11-23 it

@@ -3,7 +3,8 @@
 // needs the visitor's own consent: specific, informed, given by an act of their own (never by "continuing to use the
 // site", never by a box ticked in advance), as easy to refuse as to give, and as easy to take back. So Yandex Metrica
 // loads only after «Принять», never before; «Только необходимые» is as near and as large; and «Настройки cookie»
-// at the foot of every page brings the card back, where taking consent back clears Metrica's cookies at once.
+// at the foot of every page brings the card back, where taking consent back clears Metrica's cookies, and what it keeps
+// in the browser's storage, at once.
 // The choice is kept in this browser for a year (then the card asks again), with nothing sent anywhere but an
 // anonymous count of yes and no (track.ts).
 // The card comes once the 18+ door has opened (a question at the door, then a small card, never two at once), a
@@ -48,14 +49,21 @@ const metrika = () => {
   w.__hlYm = counter;
 };
 
-// Taking consent back: Metrica's cookies go (on this host and the domains above it, wherever the tag set them); the
-// page then reloads, so the tag already running stops too.
+// Taking consent back: Metrica's cookies go (on this host and the domains above it, wherever the tag set them), and so
+// does what the tag keeps in the browser's storage under the same _ym prefix (its visitor id, the date of the first
+// visit, its queue of hits); the page then reloads, so the tag already running stops too.
 const forget = () => {
   const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('_ym'));
   const host = location.hostname.split('.');
   const scopes = [''];
   for (let i = 0; i < host.length - 1; i++) scopes.push(`; domain=.${host.slice(i).join('.')}`);
   for (const n of names) for (const d of scopes) document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
+  for (const store of [() => localStorage, () => sessionStorage]) {
+    try {
+      const s = store();
+      for (const k of Object.keys(s)) if (k.startsWith('_ym')) s.removeItem(k);
+    } catch { /* storage blocked: the tag could keep nothing there either */ }
+  }
 };
 
 let hideTimer = 0;

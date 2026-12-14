@@ -214,6 +214,10 @@ html:root .cr-role .cr-go i {
 :root .mem-cap .lnk[href*="type=card"] { display: none; }
 :root :is(.ic-btn, .ask-x, .apl-x, .gxv-close, .gxv-nav, .mdv-btn, .mbar-call) { box-shadow: var(--ctl-line); }
 :root .mbar-call:active { box-shadow: inset 0 0 0 1px var(--shirt); }
+/* «Звонок», on the phone's bar and in its menu (the club's notes 1.5, F05: «текущий тёмный вид не устраивает»): a plate
+   of the brand's steel with dark words, so the call stands out beside the red booking instead of a dark frame */
+:root .mbar-call { color: #101113; background: var(--steel-grad-x); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .35); }
+:root .mbar-call:active { background: var(--steel-grad-x); filter: brightness(.9); box-shadow: inset 0 0 0 1px var(--shirt); }
 html:root .mbar-word { gap: var(--label-track); } /* («Забронировать» tracked as «Звонок» beside it is) */
 /* one close: a 48px square, a 16px cross (the booking's and the form's); the viewer's word kept for the ear */
 :root .gxv-close { width: 48px; height: 48px; padding: 0; justify-content: center; gap: 0; }

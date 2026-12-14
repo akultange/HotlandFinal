@@ -34,7 +34,7 @@ export const houseRules: L[] = [
   { ru: 'Телефон остаётся у входа в запечатанном чехле до конца вечера.', en: 'Your phone stays at the door, sealed in a pouch, until you leave.', zh: '手机在入口处封入密封袋，保存至当晚结束。' },
   { ru: 'Фото и видео в зале запрещены. Без исключений.', en: 'No photos or video inside. No exceptions.', zh: '场内禁止拍照和录像，没有例外。' },
   { ru: 'Личный менеджер встречает у двери и ведёт вас весь вечер.', en: 'A personal manager meets you at the door and looks after you all night.', zh: '专属经理在门口迎接，并全程陪同您整晚。' },
-  { ru: 'Вход строго 18+, с паспортом. Дресс-код: элегантно, без\u00a0спортивного. Кроме адидасов.', en: 'Strictly 18+, with ID. Dress code: smart, no sportswear. Adidas excepted.', zh: '仅限18岁以上，凭护照入场。着装要求：优雅得体，谢绝运动装。阿迪达斯除外。' },
+  { ru: 'Вход строго 18+, с паспортом. Дресс-код: элегантно, без\u00a0спортивного.', en: 'Strictly 18+, with ID. Dress code: smart, no sportswear.', zh: '仅限18岁以上，凭护照入场。着装要求：优雅得体，谢绝运动装。' },
 ];
 
 /* ---------- One night in four acts ---------- */

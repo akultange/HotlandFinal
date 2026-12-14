@@ -26,7 +26,7 @@ const zh = lang === 'zh';
         <div class="thanks-tag"><CloakTag id="tk" /></div>
       </div>
       <h1 class="t-xl thanks-h">{ru ? 'Заявка' : zh ? '申请' : 'Request'} <em class="thanks-stamp">{ru ? 'принята' : zh ? '已收到' : 'received'}</em></h1>
-      <p class="lead" set:html={keepShort((ru ? 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.' : zh ? '经理会给您回电（通常在15分钟内）并确认预订。' : 'Your manager will call back, usually within 15 minutes, to confirm.') + (site.whatsapp ? (ru ? ' Если вопрос срочный, напишите в WhatsApp.' : zh ? '如有急事，请通过WhatsApp联系我们。' : ' If it’s urgent, message us on WhatsApp.') : ''), lang)} />
+      <p class="lead" set:html={keepShort((ru ? 'Менеджер перезвонит и подтвердит бронь.' : zh ? '经理会给您回电并确认预订。' : 'Your manager will call back to confirm.') + (site.whatsapp ? (ru ? ' Если вопрос срочный, напишите в WhatsApp.' : zh ? '如有急事，请通过WhatsApp联系我们。' : ' If it’s urgent, message us on WhatsApp.') : ''), lang)} />
       <div class="btns">
         <a class="btn btn-crimson" href={`/${lang}/program/`}>{ru ? 'Афиша' : zh ? '活动' : 'Events'}</a>
         {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}

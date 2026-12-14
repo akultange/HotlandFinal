@@ -20,6 +20,7 @@
 // The page's own pieces then come in behind it (the header's plates, the phone's dock: global.css, "The door
 // opens"; the home header's words: hero.css, Entrances). Styles: styles/gate.css.
 import { type Lang, ui, altPath } from '../data/i18n';
+import { FLAGS } from '../data/flags';
 import { line, nameHalves, FLOWER } from '../data/wordmark';
 import { signGlow as art } from '../data/art';
 import { FRAMES, posterUrl } from '../door3d/frames.js';
@@ -179,9 +180,10 @@ const shape = (h: { paths: string[]; width: number }) =>
     </div>
   )}
   <div class="gate-foot">
-    <a href={altPath(path, 'ru')} hreflang="ru" lang="ru" aria-current={lang === 'ru' ? 'true' : undefined}>Рус</a>
-    <a href={altPath(path, 'en')} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>Eng</a>
-    <a href={altPath(path, 'zh')} hreflang="zh-Hans" lang="zh-Hans" aria-current={lang === 'zh' ? 'true' : undefined}>中文</a>
+    {/* (the languages as their flags, the header's own: the club's notes 1.5, H03, no «Rus / English» words) */}
+    <a class="gate-lang" href={altPath(path, 'ru')} hreflang="ru" lang="ru" aria-label="Русский" aria-current={lang === 'ru' ? 'true' : undefined}><Fragment set:html={FLAGS.ru} /></a>
+    <a class="gate-lang" href={altPath(path, 'en')} hreflang="en" lang="en" aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}><Fragment set:html={FLAGS.en} /></a>
+    <a class="gate-lang" href={altPath(path, 'zh')} hreflang="zh-Hans" lang="zh-Hans" aria-label="中文" aria-current={lang === 'zh' ? 'true' : undefined}><Fragment set:html={FLAGS.zh} /></a>
     <a href={`/${lang}/privacy/`}>{t.footer.privacy}</a>
   </div>
 </div>

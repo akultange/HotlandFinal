@@ -1,7 +1,7 @@
 ---
 // The booking page. The booking itself is the full-screen dialog (Book.astro), which opens straight away here; the
-// page under it is what stays when it is closed: the page's name with the three questions in a sentence and the
-// button that opens the dialog again, then an evening at a table (the club's photograph, the dialog's own picture)
+// page under it is what stays when it is closed: the page's name with what the form asks (since the club's notes 1.5,
+// L01: a name and a phone) and the button that opens the dialog again, then an evening at a table (the club's photograph, the dialog's own picture)
 // beside the call-back card and the terms in short.
 // (2026-11-22, the final pass: the table and its lamp drawn in a case of lacquer black read as a placeholder; the
 // photograph took its place. The lamp is the dialog's sign that a request has gone, and the thanks page's.)
@@ -23,38 +23,38 @@ const zh = lang === 'zh';
 const L = ru
   ? {
       title: 'Бронь',
-      description: 'Бронь стола, ложи у сцены или отдельного кабинета в HOTLAND: три вопроса, затем звонок менеджера.',
+      description: 'Бронь стола, ложи у сцены или отдельного кабинета в HOTLAND: имя и телефон, затем звонок менеджера.',
       sub: 'Стол в зале, ложа у сцены <em>или отдельный кабинет</em>',
-      lead: 'Три вопроса: что бронируете, сколько вас и как с вами связаться. Менеджер перезвонит и подтвердит бронь.',
+      lead: 'Оставьте имя и телефон. Менеджер перезвонит и подтвердит бронь.',
       book: 'Забронировать',
       alt: 'За столом: руки в тёмных костюмах поднимают бокалы виски над ведром со льдом',
-      ask: 'Менеджер перезвонит или ответит на вопрос.',
-      callback: 'Заказать звонок', question: 'Задать вопрос',
+      ask: 'Менеджер может перезвонить вам сам.',
+      callback: 'Заказать звонок',
     }
   : zh
   ? {
       title: '预订',
-      description: '在HOTLAND预订大厅桌位、舞台边包厢或私人包间：回答三个问题，经理会给您回电。',
+      description: '在HOTLAND预订大厅桌位、舞台边包厢或私人包间：留下姓名和电话，经理会给您回电。',
       sub: '大厅桌位、舞台边包厢<em>或私人包间</em>',
-      lead: '三个问题：预订什么、几位宾客、如何联系您。经理会回电确认预订。',
+      lead: '留下姓名和电话，经理会回电确认预订。',
       book: '预订',
       alt: '桌边：身着深色西装的手举起威士忌酒杯，下方是冰桶',
-      ask: '经理可以给您回电，或回答您的问题。',
-      callback: '预约回电', question: '咨询问题',
+      ask: '经理可以给您回电。',
+      callback: '预约回电',
     }
   : {
       title: 'Booking',
-      description: 'Book a table, a booth by the stage or a private room at HOTLAND: three questions, then a call from your manager.',
+      description: 'Book a table, a booth by the stage or a private room at HOTLAND: your name and phone, then a call from your manager.',
       sub: 'A table in the main room, a booth by the stage <em>or a private room</em>',
-      lead: 'Three questions: what you’re booking, how many of you and how to reach you. Your manager calls back to confirm.',
+      lead: 'Leave your name and phone. Your manager calls back to confirm.',
       book: 'Book',
       alt: 'At the table: hands in dark suits raise glasses of whisky over the ice bucket',
-      ask: 'Your manager can call you back or answer a question.',
-      callback: 'Request a call', question: 'Ask a question',
+      ask: 'Your manager can call you back.',
+      callback: 'Request a call',
     };
 ---
 <Base lang={lang} title={L.title} description={L.description} closing={false}>
-  <!-- The booking is the full-screen dialog (Book.astro), three short steps; arriving here opens it straight away,
+  <!-- The booking is the dialog (Book.astro), the short form of the club's notes 1.5 (L01); arriving here opens it straight away,
        with this page's ?type=, ?date= and ?occasion=. Closed, the button under the page's name opens it again. -->
   <PageTitle title={L.title} sub={L.sub} lead={L.lead}>
     <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">{L.book}</button>
@@ -77,7 +77,6 @@ const L = ru
               <div class="btns invite-ask">
                 <!-- (frames: «Забронировать» stays the page's one main button) -->
                 <button class="btn btn-line btn-sm" type="button" data-contact="callback">{L.callback}</button>
-                <button class="btn btn-line btn-sm" type="button" data-contact="question">{L.question}</button>
               </div>
               {(site.whatsapp || site.telegram) && <p class="t-s invite-or">{f.faster}</p>}
             </div>

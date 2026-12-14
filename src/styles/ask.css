@@ -38,6 +38,7 @@ html.ask-lock { overflow: hidden; }
    row of its own above */
 .ask-top { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 8px; }
 .ask-switch { display: flex; flex: 0 1 auto; gap: 8px; min-width: 0; }
+.ask-switch[hidden] { display: none; }
 .ask-switch button {
   flex: 1 1 auto; height: 48px; padding: 0 20px; font: 400 16px/1 var(--f-text); color: var(--fg-2); white-space: nowrap;
   background: none; box-shadow: var(--plate-edge); transition: box-shadow .25s ease, color .25s ease;

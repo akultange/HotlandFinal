@@ -44,20 +44,20 @@ const unit = (s: string) => s.replace(/(\d) (?=\p{L})/gu, '$1 ');
 const L = ru
   ? {
       close: 'Закрыть',
-      doneH: 'Заявка принята', doneText: 'Менеджер перезвонит, обычно в течение 15 минут, и подтвердит бронь.', doneWa: ' Если вопрос срочный, напишите в WhatsApp.', ok: 'Закрыть',
+      doneH: 'Заявка принята', doneText: 'Менеджер перезвонит и подтвердит бронь.', doneWa: ' Если вопрос срочный, напишите в WhatsApp.', ok: 'Закрыть',
       needContact: 'Укажите имя и телефон.', needConsent: 'Отметьте согласие на обработку данных.',
       hello: 'Здравствуйте. Хочу забронировать в HOTLAND.',
     }
   : zh
   ? {
       close: '关闭',
-      doneH: '申请已收到', doneText: '经理会给您回电（通常在15分钟内）并确认预订。', doneWa: '如有急事，请通过WhatsApp联系我们。', ok: '关闭',
+      doneH: '申请已收到', doneText: '经理会给您回电并确认预订。', doneWa: '如有急事，请通过WhatsApp联系我们。', ok: '关闭',
       needContact: '请填写姓名和电话。', needConsent: '请勾选同意处理个人数据。',
       hello: '您好，我想在HOTLAND预订。',
     }
   : {
       close: 'Close',
-      doneH: 'Request received', doneText: 'Your manager will call back, usually within 15 minutes, to confirm.', doneWa: ' If it’s urgent, message us on WhatsApp.', ok: 'Close',
+      doneH: 'Request received', doneText: 'Your manager will call back to confirm.', doneWa: ' If it’s urgent, message us on WhatsApp.', ok: 'Close',
       needContact: 'Please enter your name and phone number.', needConsent: 'Please tick the consent box.',
       hello: 'Hello, I’d like to book at HOTLAND.',
     };

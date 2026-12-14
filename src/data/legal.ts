@@ -129,7 +129,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
         { h: 'Необходимые', body: [
           'Их сохраняет сам Сайт, только в вашем браузере, и никуда не передаёт. По ним нельзя определить, кто вы, поэтому согласия они не требуют. Удалить их можно в настройках браузера, но тогда Сайт будет снова спрашивать о возрасте и выборе cookie.',
           [
-            'подтверждение возраста 18+ — пока открыт браузер;',
+            'подтверждение возраста 18+ — только в этой вкладке и не дольше получаса после последней открытой страницы;',
             'ваш ответ в окне cookie — 1 год;',
             'выбранный язык и мелкие настройки показа (например, чтобы вступление не повторялось при каждом визите) — пока вы их не удалите.',
           ],
@@ -148,7 +148,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
           'Заявки с Сайта попадают в CRM-систему клуба «Битрикс24» напрямую с его сервера, поэтому Битрикс24 не загружает в вашем браузере ни скриптов, ни cookie. Других сторонних cookie, кроме Яндекс Метрики, на Сайте нет.',
         ] },
         { h: 'Как отказаться или передумать', body: [
-          'Откройте [настройки cookie](#cookie-settings) (ссылка есть внизу каждой страницы) и выберите «Только необходимые»: Метрика отключится, а её cookie будут удалены. Там же можно снова дать согласие.',
+          'Откройте [настройки cookie](#cookie-settings) (ссылка есть внизу каждой страницы) и выберите «Только необходимые»: Метрика отключится, а её cookie и данные, которые она хранит в браузере, будут удалены. Там же можно снова дать согласие.',
           'Можно также удалить или заблокировать cookie в настройках браузера.',
           'Ваш ответ хранится 1 год, после чего Сайт спросит снова.',
         ] },
@@ -339,7 +339,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
         { h: 'Necessary', body: [
           'The Site saves these itself, only in your browser, and sends them nowhere. They cannot identify you, so they need no consent. You can delete them in your browser’s settings, but the Site will then ask about your age and cookies again.',
           [
-            'your 18+ confirmation, while the browser stays open;',
+            'your 18+ confirmation, in this tab only, for half an hour after the last page you opened;',
             'your answer in the cookie notice, for 1 year;',
             'the language you chose and small display settings (such as not repeating the opening on every visit), until you delete them.',
           ],
@@ -358,7 +358,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
           'Requests from the Site go to the club’s Bitrix24 CRM straight from the Site’s server, so Bitrix24 loads no scripts and sets no cookies in your browser. Apart from Yandex Metrica, the Site uses no third-party cookies.',
         ] },
         { h: 'How to opt out or change your mind', body: [
-          'Open the [cookie settings](#cookie-settings) (linked at the foot of every page) and choose “Necessary only”: Metrica is switched off and its cookies are deleted. You can give consent again there too.',
+          'Open the [cookie settings](#cookie-settings) (linked at the foot of every page) and choose “Necessary only”: Metrica is switched off, and its cookies and the data it keeps in your browser are deleted. You can give consent again there too.',
           'You can also delete or block cookies in your browser’s settings.',
           'Your answer is kept for 1 year, after which the Site asks again.',
         ] },
@@ -551,7 +551,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
         { h: '必要Cookie', body: [
           '这些由本网站自行保存，仅存于您的浏览器中，不会发送到任何地方。它们无法识别您的身份，因此无需征得同意。您可以在浏览器设置中删除它们，但之后本网站会再次询问您的年龄和Cookie选择。',
           [
-            '您的18+确认，在浏览器保持打开期间有效；',
+            '您的18+确认，仅在当前标签页中有效，最后一次打开页面半小时后失效；',
             '您在Cookie提示中的选择，保存1年；',
             '您选择的语言和一些小的显示设置（例如不在每次访问时重复播放开场），直至您删除。',
           ],
@@ -570,7 +570,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
           '本网站的请求直接从网站服务器发送至俱乐部的Bitrix24 CRM，因此Bitrix24不会在您的浏览器中加载任何脚本或设置任何Cookie。除Yandex Metrica外，本网站不使用任何第三方Cookie。',
         ] },
         { h: '如何拒绝或改变主意', body: [
-          '打开[Cookie设置](#cookie-settings)（每个页面底部均有链接），选择“仅必要Cookie”：Metrica将被关闭，其Cookie将被删除。您也可以在那里重新表示同意。',
+          '打开[Cookie设置](#cookie-settings)（每个页面底部均有链接），选择“仅必要Cookie”：Metrica将被关闭，其Cookie及其在浏览器中保存的数据将被删除。您也可以在那里重新表示同意。',
           '您也可以在浏览器设置中删除或屏蔽Cookie。',
           '您的选择保存1年，之后本网站会再次询问。',
         ] },
