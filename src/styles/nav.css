@@ -327,7 +327,7 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
 /* ---------- Phone menu: a full-screen sheet ---------- */
 .mnav {
   position: fixed; inset: 0; z-index: 70; overflow-y: auto; overscroll-behavior: contain;
-  background-color: var(--leather); background-image: var(--stone); background-size: var(--stone-size); background-blend-mode: overlay, overlay;
+  background-color: var(--stone-ground, var(--leather)); background-image: var(--stone); background-size: var(--stone-size); background-blend-mode: overlay, overlay;
   color: var(--fg);
 }
 /* its top row stands where the header's row was: the language at the left, the logo at the centre (where the

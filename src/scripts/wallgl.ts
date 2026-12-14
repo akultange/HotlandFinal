@@ -2,10 +2,18 @@
 // the stone, the lamp with its mask, the lattice the lamp lights, the room's shade and its glow, two of them blended
 // with what lies under them (overlay) on every frame. Scrolling a phone's home page, they were half the frames that
 // came late: 35% late with them, 17% with the wall as one still layer, 14% with no wall at all (Chrome as a mid-range
-// phone). Here the same wall is worked out in one pass of the graphics card, pixel by pixel, with the very sums the
-// browser does for each of those layers (the same pictures at the same sizes and places, the same gradients, overlay
-// as CSS defines it), into one canvas: one layer, drawn again only as the page moves (components/Wall.astro).
-// The CSS wall stays. It is what shows until this one has drawn its first frame, and what comes back where WebGL2 or
+// phone). Here the wall is worked out in one pass of the graphics card, pixel by pixel, into one canvas: one layer,
+// drawn again only as the page moves (components/Wall.astro).
+// LIT HERE since 2026-12-14 (Gio: the wall is "too much, it fucks up the contrast ... dividers are not visible ...
+// just have it 1 viewport fixed, no scroll all the time, make it darker, but have light / shadow effect on scroll so
+// it's not too static"). The stone stands still behind the page now, and darker; what moves is the light. The lamp
+// hangs above the screen and swings from side to side as the page scrolls, and the stone's own relief
+// (tools/wall/stone.mjs: relief.avif, and the swells under it, relief-lo.avif) is lit by it here, at each of the
+// screen's pixels, with the very sums the stone's lit pictures are made with: a face of the grain turned to the lamp
+// catches it, a face turned away goes black, and as the lamp swings the lit faces and the shadows turn with it. Nearer
+// the lamp the light is stronger: it gathers at the top of the screen and follows the lamp across.
+// The CSS wall stays: the same stone lit once, from where the lamp hangs on a page's first screen. It is what shows
+// until this one has drawn its first frame (and this one comes up over it), and what comes back where WebGL2 or
 // off-thread decoding isn't there, the graphics card is a software one, the context is lost, or less motion is asked
 // for (then the wall stands still and costs nothing). ?wall=css in the address keeps the CSS wall.
 
@@ -13,43 +21,56 @@ import { hardwareGL } from './gpu';
 import { bitmapsOk } from './bitmap';
 
 export type GlWall = {
-  /** The length the stone travels before it meets itself, in CSS px: wy is taken round it. */
-  len: number;
-  /** Draw the wall with the stone slid up by `wy` (CSS px) and the lamp turned by `lamp` (degrees). */
+  /** Draw the wall with the stone slid up by `wy` (CSS px; 0 since 2026-12-14: it stands) and the lamp swung by
+   *  `lamp` (degrees from straight down, to the left for more than 0, as the CSS lamp turns). */
   draw(wy: number, lamp: number): void;
   /** After the window has changed: false if the wall must be made again (its pictures no longer fit). */
   resize(): boolean;
   dispose(): void;
 };
 
+/** stone.mjs's ENC and ENC_LO: the relief is stored as 128 + ENC × height, one byte a point; the swells under it, at a
+ *  quarter of its size, as 128 + ENC_LO × height. */
+const ENC = 9, ENC_LO = 3;
+
+// How the stone is lit (stone.mjs, render(): the same names, the same sums). LEVEL is how much light there is
+// (stone.mjs lights its pictures at the same level, so the CSS wall and this one are the same wall on a page's first
+// screen); the relief catches it by STRENGTH, and GAMMA sets how sharply its lit faces stand out of the dark; SAND is
+// the grain finer than the photograph, at the screen's own pixel; BODY the stone's own near black and TONE how much
+// its height shows in it; KNEE and SLOPE keep the brightest points from glittering. CAST: how much the club's lily,
+// pressed into the stone, shows.
+// The lamp (below): CORD its cord, in screen widths; RISE how far above the screen's top edge it hangs when it hangs
+// straight, in screen heights; FALL how far its light carries, in screen heights (where it is nearer than that, the
+// light grows fast). SWELL: how much of the broad swells' height is lit (their relief-lo.avif is baked at its own).
+const LIT = { level: 0.3, strength: 0.72, gamma: 2.8, sand: 0.4, body: 8, tone: 0.3, knee: 30, slope: 0.28, cast: 0.05, cord: 1, rise: 0.1, fall: 0.4, swell: 1 };
+
 const VS = `#version 300 es
 in vec2 aP;
 void main() { gl_Position = vec4(aP, 0.0, 1.0); }`;
 
-// Every sum below is the one CSS does, in the same order (wall.css): the ground, the stone (background, repeat-y),
-// what is cast in it at a tenth (::after), the lamp (its light and its lattice, masked by cone × reach, blended by
-// overlay), the shade's three darks, the glow (overlay). Colours are worked in sRGB values, as the browser blends them.
 const FS = `#version 300 es
 precision highp float;
 uniform vec2 uCanvas;
 uniform vec2 uSize;
 uniform float uWy;
-uniform float uTurn;
-uniform sampler2D uStone;
-uniform vec3 uStoneBox;
-uniform int uCubic;
-uniform vec2 uBC;
-uniform float uLod;
+uniform sampler2D uRelief;
+uniform vec2 uRelTex;
+uniform sampler2D uRelLo;
+uniform vec2 uLoTex;
+uniform vec3 uBox;
+uniform vec2 uEnc;
+uniform vec2 uLampP;
+uniform vec2 uFall;
+uniform vec4 uLit;
+uniform vec4 uLit2;
+uniform float uSwell;
 uniform sampler2D uCast;
 uniform vec4 uCastA;
 uniform vec4 uCastB;
 uniform int uCastAcross;
-uniform vec4 uLamp;
-uniform float uReach;
+uniform float uCastK;
 uniform vec4 uS1; uniform vec3 uS1t; uniform vec3 uS1a;
 uniform vec3 uS2t; uniform vec3 uS2a;
-uniform vec4 uS3; uniform vec3 uS3t; uniform vec3 uS3a;
-uniform vec4 uG; uniform vec3 uGt; uniform vec3 uGa;
 out vec4 o;
 
 float ramp(float t, vec3 ts, vec3 as) {
@@ -60,52 +81,10 @@ float ramp(float t, vec3 ts, vec3 as) {
 }
 float ell(vec2 p, vec4 e) { return length((p - e.zw) / e.xy); }
 
-const float CA[13] = float[13](0.0, 3.0, 6.5, 10.0, 13.5, 17.0, 20.0, 23.0, 26.5, 30.0, 33.5, 37.0, 40.0);
-const float CV[13] = float[13](0.0, 0.06, 0.22, 0.5, 0.8, 0.96, 1.0, 0.96, 0.8, 0.5, 0.22, 0.06, 0.0);
-float cone(float a) {
-  if (a <= 0.0 || a >= 40.0) return 0.0;
-  for (int i = 1; i < 13; i++) if (a <= CA[i]) return mix(CV[i - 1], CV[i], (a - CA[i - 1]) / (CA[i] - CA[i - 1]));
-  return 0.0;
-}
-float reach(float r) {
-  if (r <= 0.34) return 1.0;
-  if (r <= 0.58) return mix(1.0, 0.62, (r - 0.34) / 0.24);
-  if (r <= 0.80) return mix(0.62, 0.2, (r - 0.58) / 0.22);
-  if (r <= 0.97) return mix(0.2, 0.0, (r - 0.80) / 0.17);
-  return 0.0;
-}
-vec3 overlay(vec3 b, vec3 s) { return mix(2.0 * b * s, 1.0 - 2.0 * (1.0 - b) * (1.0 - s), step(0.5, b)); }
+// (the sand: a number for each of the screen's pixels, always the same one for the same pixel)
+uint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
+float grain(vec2 q) { uvec2 u = uvec2(ivec2(floor(q)) + 32768); return float(pcg(u.x ^ pcg(u.y + 0x9E3779B9u))) * (1.0 / 4294967295.0); }
 
-// (enlarged, the browser draws a picture through a cubic filter: the same here, its four by four texels read as nine
-// by the card's own blending of each middle pair, which is exact where both weights are positive, as they are)
-float kern(float x, vec2 bc) {
-  float B = bc.x, C = bc.y; x = abs(x);
-  if (x < 1.0) return ((12.0 - 9.0 * B - 6.0 * C) * x * x * x + (-18.0 + 12.0 * B + 6.0 * C) * x * x + (6.0 - 2.0 * B)) / 6.0;
-  if (x < 2.0) return ((-B - 6.0 * C) * x * x * x + (6.0 * B + 30.0 * C) * x * x + (-12.0 * B - 48.0 * C) * x + (8.0 * B + 24.0 * C)) / 6.0;
-  return 0.0;
-}
-vec3 stone(vec2 uv) {
-  if (uCubic == 0) return textureLod(uStone, uv, uLod).rgb;
-  vec2 n = vec2(textureSize(uStone, 0));
-  vec2 t = uv * n - 0.5;
-  vec2 i = floor(t), f = t - i;
-  vec2 w0 = vec2(kern(1.0 + f.x, uBC), kern(1.0 + f.y, uBC));
-  vec2 w1 = vec2(kern(f.x, uBC), kern(f.y, uBC));
-  vec2 w2 = vec2(kern(1.0 - f.x, uBC), kern(1.0 - f.y, uBC));
-  vec2 w3 = vec2(kern(2.0 - f.x, uBC), kern(2.0 - f.y, uBC));
-  vec2 w12 = w1 + w2;
-  vec2 a = (i - 0.5) / n, b = (i + 0.5 + w2 / w12) / n, c = (i + 2.5) / n;
-  vec3 r = textureLod(uStone, vec2(a.x, a.y), 0.0).rgb * w0.x * w0.y
-         + textureLod(uStone, vec2(b.x, a.y), 0.0).rgb * w12.x * w0.y
-         + textureLod(uStone, vec2(c.x, a.y), 0.0).rgb * w3.x * w0.y
-         + textureLod(uStone, vec2(a.x, b.y), 0.0).rgb * w0.x * w12.y
-         + textureLod(uStone, vec2(b.x, b.y), 0.0).rgb * w12.x * w12.y
-         + textureLod(uStone, vec2(c.x, b.y), 0.0).rgb * w3.x * w12.y
-         + textureLod(uStone, vec2(a.x, c.y), 0.0).rgb * w0.x * w3.y
-         + textureLod(uStone, vec2(b.x, c.y), 0.0).rgb * w12.x * w3.y
-         + textureLod(uStone, vec2(c.x, c.y), 0.0).rgb * w3.x * w3.y;
-  return clamp(r, 0.0, 1.0);
-}
 vec4 castAt(vec2 p, vec4 L) {
   if (L.z <= 0.0) return vec4(0.0);
   vec2 q = vec2(p.x - L.x, p.y + uWy - L.y);
@@ -114,65 +93,71 @@ vec4 castAt(vec2 p, vec4 L) {
 }
 
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y) * (uSize / uCanvas);
-  vec3 c = vec3(20.0 / 255.0);
-  float u = (p.x - uStoneBox.x) / uStoneBox.y;
-  if (u >= 0.0 && u <= 1.0) c = stone(vec2(u, (p.y + uWy) / uStoneBox.z));
+  vec2 px = vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y);
+  vec2 p = px * (uSize / uCanvas);
+  // the relief here, and its slope (in its own points: stone.mjs measures the grain's strength so)
+  vec2 uv = vec2((p.x - uBox.x) / uBox.y, (p.y + uWy) / uBox.z);
+  vec2 t = 1.0 / uRelTex;
+  float hc = texture(uRelief, uv).r;
+  vec2 g = vec2(texture(uRelief, uv + vec2(t.x, 0.0)).r - texture(uRelief, uv - vec2(t.x, 0.0)).r,
+                texture(uRelief, uv + vec2(0.0, t.y)).r - texture(uRelief, uv - vec2(0.0, t.y)).r) * (127.5 / uEnc.x);
+  // (and the swells', from their own quarter-size picture, in the same points)
+  vec2 tl = 1.0 / uLoTex;
+  g += vec2(texture(uRelLo, uv + vec2(tl.x, 0.0)).r - texture(uRelLo, uv - vec2(tl.x, 0.0)).r,
+            texture(uRelLo, uv + vec2(0.0, tl.y)).r - texture(uRelLo, uv - vec2(0.0, tl.y)).r) * (127.5 / uEnc.y) * (uLoTex / uRelTex) * uSwell;
+  // towards the lamp; how far it is
+  vec2 d = uLampP - p;
+  float r2 = dot(d, d);
+  vec2 L = d * inversesqrt(max(r2, 1.0));
+  // the sand's slope towards it (white grain, its two neighbours either way: of a strength of one)
+  float sx = grain(px + vec2(1.0, 0.0)) - grain(px - vec2(1.0, 0.0));
+  float sy = grain(px + vec2(0.0, 1.0)) - grain(px - vec2(0.0, 1.0));
+  float F = -dot(g, L) - uLit.w * 2.449 * (sx * L.x + sy * L.y);
+  float tone = max(0.0, uLit2.x + uLit2.y * (hc * 255.0 - 128.0) / uEnc.x);
+  float near = uFall.y / (uFall.x + r2);
+  float v = uLit.x * tone * pow(max(0.0, 1.0 + uLit.y * F), uLit.z) * near;
+  if (v > uLit2.z) v = uLit2.z + (v - uLit2.z) * uLit2.w;
+  vec3 c = vec3(v / 255.0);
+  // the lily in the stone, as much as the light shows it
   vec4 k = castAt(p, uCastA);
   k += castAt(p, uCastB) * (1.0 - k.a);
-  c = c * (1.0 - 0.1 * k.a) + 0.1 * k.rgb;
-  vec2 d = p - uLamp.xy;
-  float cs = cos(uTurn), sn = sin(uTurn);
-  vec2 q = vec2(d.x * cs + d.y * sn, -d.x * sn + d.y * cs);
-  if (abs(q.x) <= uLamp.z * 0.5 && q.y >= 0.0 && q.y <= uLamp.w) {
-    float m = cone(mod(degrees(atan(q.x, -q.y)) - 160.0, 360.0)) * reach(length(q) / uReach);
-    if (m > 0.0) {
-      float A = k.a + (1.0 - k.a) * 0.38;
-      vec3 G = (k.rgb + (1.0 - k.a) * vec3(0.38)) / A;
-      float s = A * m;
-      c = (1.0 - s) * c + s * overlay(c, G);
-    }
-  }
-  c *= 1.0 - ramp(ell(p, uS3), uS3t, uS3a);
+  float s = uCastK * min(1.4, near);
+  c = c * (1.0 - s * k.a) + s * k.rgb;
+  // the room: its corners and its foot going dark, as wall.css has them (its third shade, the slides' light up and to
+  // the left, is the lamp's own here, and goes where the lamp goes)
   c *= 1.0 - ramp(p.y / uSize.y, uS2t, uS2a);
   c *= 1.0 - ramp(ell(p, uS1), uS1t, uS1a);
-  float g = ramp(ell(p, uG), uGt, uGa);
-  c = (1.0 - g) * c + g * overlay(c, vec3(1.0));
   o = vec4(c, 1.0);
 }`;
 
 type Look = {
-  W: number; H: number; vw: number; dpr: number; phone: boolean; url: string;
-  boxW: number; stoneW: number; stoneLen: number;
+  W: number; H: number; vw: number; dpr: number; phone: boolean; url: string; urlLo: string; boxW: number;
   cast: { url: string; w: number; h: number; a: [number, number]; b: [number, number] | null; across: boolean };
 };
 
-const AVIF_SET = "image-set(url('/img/wall/stone.avif') type('image/avif') 1x)";
-const PHONE_SET = "image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)";
-
-/** What wall.css draws on this screen: which stone, its strip, the lattice's tiles and where they lie. */
+/** What this screen's wall is: its relief, the strip it lies in, the lattice's tiles and where they lie. */
 function look(wall: HTMLElement): Look {
   const W = wall.clientWidth, H = wall.clientHeight, vw = innerWidth / 100;
   const phone = matchMedia('(max-width: 899px)').matches;
-  // (drawn at most twice the screen's points on a phone: its stone is the 2x strip, so a 3x phone's canvas added no
-  // grain to it, only 19 of the wall's 49 MB, the lattice it lights being a tenth of a colour. The audit's fix 4,
-  // 2026-12-10. ?walldpr= sets it, for testing)
+  // (drawn at most twice the screen's points on a phone: a 3x phone's canvas added nothing to the stone but memory.
+  // The audit's fix 4, 2026-12-10. ?walldpr= sets it, for testing)
   const want = +(new URLSearchParams(location.search).get('walldpr') || 0);
   const dpr = want > 0 ? want : Math.min(devicePixelRatio || 1, phone ? 2 : Infinity);
-  const sets = CSS.supports('background-image', AVIF_SET);
-  const strip = matchMedia('(max-width: 480px)').matches && CSS.supports('background-image', PHONE_SET);
-  // (the image-set's choice: the 2x strip for any screen denser than one to one; each address as the page names it,
-  // fingerprint and all, the one the CSS wall fetched: Wall.astro)
+  // (a phone, 480px across or less, sees only the middle of the strip, which is never narrower than 1200px: it gets
+  // only that middle of the relief, two fifths of it, laid in the middle of the strip at two fifths of its width, as
+  // its stone-p.avif is. Each address as the page names it, fingerprint and all: Wall.astro)
+  const strip = matchMedia('(max-width: 480px)').matches;
   const src = (k: string, d: string) => wall.dataset[k] || d;
-  const url = strip ? src('stoneP', '/img/wall/stone-p.avif') : sets ? (dpr > 1 ? src('stone2x', '/img/wall/stone@2x.avif') : src('stoneAvif', '/img/wall/stone.avif')) : phone ? src('stoneM', '/img/wall/stone-m.webp') : src('stone', '/img/wall/stone.webp');
+  const url = strip ? src('reliefP', '/img/wall/relief-p.avif') : src('relief', '/img/wall/relief.avif');
+  const urlLo = strip ? src('reliefLoP', '/img/wall/relief-lo-p.avif') : src('reliefLo', '/img/wall/relief-lo.avif');
   const stoneW = Math.max(innerWidth, 1200), stoneLen = stoneW * 1.1245;
-  const boxW = strip ? 480 : stoneW;
+  const boxW = strip ? stoneW * 0.4 : stoneW;
   // the lattice: on a phone a lily at each edge, half on the screen (--cast-edge); elsewhere the lattice, its tile
-  // centred (--cast, 50% 0 / --cast-size). In the stone's strip and in the lamp's alike, it lies in the same place.
+  // centred (--cast, 50% 0 / --cast-size), as wall.css lays them
   const cast = phone
     ? { url: src('lily', '/img/wall/lily.svg'), w: 44, h: stoneLen / 2, a: [W / 2 - 22 - 50 * vw, 0] as [number, number], b: [W / 2 - 22 + 50 * vw, stoneLen / 4] as [number, number], across: false }
     : { url: src('lilies', '/img/wall/lilies.svg'), w: stoneW * 0.36, h: stoneLen / 3, a: [W / 2 - (stoneW * 0.36) / 2, 0] as [number, number], b: null, across: true };
-  return { W, H, vw, dpr, phone, url, boxW, stoneW, stoneLen, cast };
+  return { W, H, vw, dpr, phone, url, urlLo, boxW, cast };
 }
 
 /** An SVG drawn at a tile's size in the screen's own pixels, as the browser draws it for a background of that size
@@ -197,18 +182,18 @@ async function tile(url: string, w: number, h: number): Promise<HTMLCanvasElemen
   }
 }
 
-/** The stone the CSS wall has fetched (or is fetching), decoded off the page's thread. */
-async function stone(url: string): Promise<ImageBitmap> {
-  // (an <img> of the same address waits on the CSS wall's own request, so the stone comes down once)
-  await new Promise<void>((res, rej) => { const im = new Image(); im.onload = () => res(); im.onerror = rej; im.src = url; });
-  const blob = await (await fetch(url)).blob();
-  return createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'default' });
+/** The relief, decoded off the page's thread: numbers, not colours (no colour management), the right way up, so it
+ *  lies exactly under the CSS wall's stone. */
+async function relief(url: string): Promise<ImageBitmap> {
+  const res = await fetch(url, { priority: 'low' } as RequestInit);
+  if (!res.ok) throw new Error(`relief ${res.status}`);
+  return createImageBitmap(await res.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 
 const breathe = () => new Promise((r) => setTimeout(r, 0));
 
-/** The wall as one canvas, put in the wall under its CSS layers (which the caller then hides), or null where it can't
- *  be. `onLost`: the graphics context has gone, the CSS wall must come back. */
+/** The wall as one canvas, laid over its CSS layers (the caller brings it up and then hides them), or null where it
+ *  can't be. `onLost`: the graphics context has gone, the CSS wall must come back. */
 export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlWall | null> {
   if (/[?&]wall=css\b/.test(location.search) || !hardwareGL() || !bitmapsOk()) return null;
   const L = look(wall);
@@ -233,33 +218,34 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
     return null;
   }
 
-  // the pictures: the stone (decoded off the page's thread), and the lattice's tile at the screen's own pixels
-  let stoneBm: ImageBitmap, castC: HTMLCanvasElement;
+  // the pictures: the relief and its swells (decoded off the page's thread), and the lattice's tile at the screen's
+  // own pixels
+  let reliefBm: ImageBitmap, loBm: ImageBitmap, castC: HTMLCanvasElement;
   try {
-    [stoneBm, castC] = await Promise.all([stone(L.url), tile(L.cast.url, L.cast.w * L.dpr, L.cast.h * L.dpr)]);
+    [reliefBm, loBm, castC] = await Promise.all([relief(L.url), relief(L.urlLo), tile(L.cast.url, L.cast.w * L.dpr, L.cast.h * L.dpr)]);
   } catch (err) {
     console.warn('wall gl', err);
     return null;
   }
   if (lost) return null;
-  const px = [stoneBm.width, stoneBm.height];
-  // (how much the stone is enlarged or shrunk on this screen: enlarged, the cubic filter; shrunk to half or less,
-  // read from the smaller copy the browser would take: the smallest still at least the size drawn)
-  const scale = (L.boxW * L.dpr) / px[0];
-  const cubic = scale > 1.001;
-  const lod = cubic ? 0 : Math.max(0, Math.floor(Math.log2(1 / scale) + 1e-6));
+  const px = [reliefBm.width, reliefBm.height], pxLo = [loBm.width, loBm.height];
   await breathe();
-  const stoneT = gl.createTexture()!;
-  gl.bindTexture(gl.TEXTURE_2D, stoneT);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, stoneBm);
-  if (lod > 0) gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lod > 0 ? gl.LINEAR_MIPMAP_NEAREST : gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  stoneBm.close();
+  // (one byte a point on the card too: a quarter of the memory a colour picture of it would take)
+  const heights = (bm: ImageBitmap) => {
+    const T = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, T);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, bm);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    bm.close();
+    return T;
+  };
+  const reliefT = heights(reliefBm);
+  const loT = heights(loBm);
   await breathe();
   const castT = gl.createTexture()!;
   gl.bindTexture(gl.TEXTURE_2D, castT);
@@ -282,17 +268,33 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
   gl.useProgram(prog);
   const u = (n: string) => gl.getUniformLocation(prog, n);
-  gl.uniform1i(u('uStone'), 0);
+  gl.uniform1i(u('uRelief'), 0);
   gl.uniform1i(u('uCast'), 1);
-  const uWy = u('uWy'), uTurn = u('uTurn');
-  // (the cubic filter's two numbers: Mitchell's, a third and a third, the closest to Chrome's own picture of the CSS
-  // wall, measured against others on 2026-12-10)
-  const bc = [1 / 3, 1 / 3];
-  const tileH = (L.boxW * px[1]) / px[0];
+  gl.uniform1i(u('uRelLo'), 2);
+  const uWy = u('uWy'), uLampP = u('uLampP');
+
+  // (?walllit=fall:.5,swell:2 sets how the stone is lit, any of LIT's numbers by name, for trying looks)
+  const lit = { ...LIT };
+  for (const kv of (new URLSearchParams(location.search).get('walllit') || '').split(',')) {
+    const [k, v] = kv.split(':');
+    if (k in LIT && v !== '' && Number.isFinite(+v)) lit[k as keyof typeof LIT] = +v;
+  }
+
+  // the lamp: it hangs on a cord as long as the screen is wide, from a point above the screen's middle, a tenth of a
+  // screen above the top edge when it hangs straight, and swings on it (draw: `lamp`, as the CSS lamp turns): at the
+  // end of its swing it is a ninth of the screen from its side, and a little higher. On a page's first screen it is up
+  // and to the left of the middle, where the stone's own pictures are lit from (stone.mjs: LX, LY), and its light
+  // gathers there; as the page scrolls it crosses to the right and back, its pool of light with it, brightest as it
+  // passes over the middle, where it hangs lowest
+  let cord = 1, pivotY = 0;
+  const lampAt = (deg: number): [number, number] => {
+    const a = (deg * Math.PI) / 180;
+    return [L.W / 2 - cord * Math.sin(a), pivotY + cord * Math.cos(a)];
+  };
 
   /** Everything that holds until the window changes. */
   const place = () => {
-    const { W, H, dpr, phone, boxW, cast } = L;
+    const { W, H, dpr, boxW, cast } = L;
     // (a canvas given its size again is wiped, even the same size: only when it changes)
     const cw = Math.max(1, Math.round(W * dpr)), ch = Math.max(1, Math.round(H * dpr));
     if (canvas.width !== cw) canvas.width = cw;
@@ -300,48 +302,52 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u('uCanvas'), canvas.width, canvas.height);
     gl.uniform2f(u('uSize'), W, H);
-    gl.uniform3f(u('uStoneBox'), W / 2 - boxW / 2, boxW, tileH);
-    gl.uniform1i(u('uCubic'), cubic ? 1 : 0);
-    gl.uniform2f(u('uBC'), bc[0] || 0, bc[1] || 0);
-    gl.uniform1f(u('uLod'), lod);
+    gl.uniform2f(u('uRelTex'), px[0], px[1]);
+    gl.uniform2f(u('uLoTex'), pxLo[0], pxLo[1]);
+    gl.uniform3f(u('uBox'), W / 2 - boxW / 2, boxW, (boxW * px[1]) / px[0]);
+    gl.uniform2f(u('uEnc'), ENC, ENC_LO);
+    gl.uniform4f(u('uLit'), lit.level, lit.strength, lit.gamma, lit.sand);
+    gl.uniform4f(u('uLit2'), lit.body, lit.tone, lit.knee, lit.slope);
+    gl.uniform1f(u('uCastK'), lit.cast);
+    gl.uniform1f(u('uSwell'), lit.swell);
     gl.uniform4f(u('uCastA'), cast.a[0], cast.a[1], cast.w, cast.h);
     gl.uniform4f(u('uCastB'), cast.b ? cast.b[0] : 0, cast.b ? cast.b[1] : 0, cast.b ? cast.w : 0, cast.h);
     gl.uniform1i(u('uCastAcross'), cast.across ? 1 : 0);
-    const lvh = H / 100, Lw = 132 * lvh, Ll = 176 * lvh;
-    gl.uniform4f(u('uLamp'), W / 2, -36 * lvh, Lw, Ll);
-    gl.uniform1f(u('uReach'), Math.hypot(Lw / 2, Ll));
-    // the shade (each an ellipse: its two radii and its centre, then its stops) and the glow, as wall.css has them
-    const r = (rx: number, ry: number, cx: number, cy: number) => [rx * W, ry * H, cx * W, cy * H] as const;
+    cord = lit.cord * W;
+    pivotY = -(cord + lit.rise * H);
+    // the light's fall with distance (a lamp's: as the square of it, softened within FALL), of a strength of one at the
+    // screen's middle when the lamp hangs as it does on a page's first screen (Wall.astro's START): there the stone is
+    // lit as its pictures are (stone.mjs)
+    const [lx, ly] = lampAt(23 * Math.sin(0.52));
+    const r = lit.fall * H, d0 = (lx - W / 2) ** 2 + (ly - H / 2) ** 2;
+    gl.uniform2f(u('uFall'), r * r, r * r + d0);
+    // the shade (each an ellipse: its two radii and its centre, then its stops), as wall.css has it
+    const phone = L.phone;
+    const e = (rx: number, ry: number, cx: number, cy: number) => [rx * W, ry * H, cx * W, cy * H] as const;
     const two = (t0: number, a0: number, t1: number, a1: number) => [[t0, t1, t1 + 1], [a0, a1, a1]] as const;
-    const S1 = phone ? r(1.6, 1.1, 0.5, 0.4) : r(1.5, 1.2, 0.5, 0.42);
+    const S1 = phone ? e(1.6, 1.1, 0.5, 0.4) : e(1.5, 1.2, 0.5, 0.42);
     const S1s = phone ? two(0.44, 0, 1, 0.6) : two(0.46, 0, 1, 0.6);
     const S2s = phone ? two(0.56, 0, 1, 0.28) : two(0.52, 0, 1, 0.3);
-    const S3 = phone ? r(1.2, 0.9, 0.42, 0.3) : r(0.92, 0.96, 0.34, 0.3);
-    const S3s = phone ? two(0.34, 0, 1, 0.4) : ([[0.3, 0.58, 1], [0, 0.2, 0.52]] as const);
-    const G = phone ? r(1.2, 0.6, 0.5, -0.06) : r(1.2, 0.8, 0.5, -0.08);
-    const Gs = phone ? two(0, 0.28, 0.58, 0) : two(0, 0.3, 0.58, 0);
     gl.uniform4f(u('uS1'), ...S1); gl.uniform3f(u('uS1t'), ...S1s[0]); gl.uniform3f(u('uS1a'), ...S1s[1]);
     gl.uniform3f(u('uS2t'), ...S2s[0]); gl.uniform3f(u('uS2a'), ...S2s[1]);
-    gl.uniform4f(u('uS3'), ...S3); gl.uniform3f(u('uS3t'), ...S3s[0]); gl.uniform3f(u('uS3a'), ...S3s[1]);
-    gl.uniform4f(u('uG'), ...G); gl.uniform3f(u('uGt'), ...Gs[0]); gl.uniform3f(u('uGa'), ...Gs[1]);
   };
   place();
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, stoneT);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, reliefT);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, castT);
-  // (first in the wall: under its CSS layers until the caller hides them)
-  wall.prepend(canvas);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, loT);
+  // (last in the wall: over its CSS layers, which it comes up over, Wall.astro and wall.css .gl-on)
+  wall.append(canvas);
 
   return {
-    len: tileH,
     draw(wy, lamp) {
       if (lost) return;
       gl.uniform1f(uWy, wy);
-      gl.uniform1f(uTurn, (lamp * Math.PI) / 180);
+      gl.uniform2f(uLampP, ...lampAt(lamp));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     resize() {
       const next = look(wall);
-      // (a new width, density or stone: its pictures are made again, by the caller)
+      // (a new width, density or relief: its pictures are made again, by the caller)
       if (next.W !== L.W || next.dpr !== L.dpr || next.url !== L.url || next.vw !== L.vw || next.phone !== L.phone) return false;
       L.H = next.H;
       place();

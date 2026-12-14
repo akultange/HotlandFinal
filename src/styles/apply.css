@@ -57,7 +57,7 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-box {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; height: 100%; min-height: 0;
   padding: clamp(18px, 2.6vw, 40px) clamp(20px, 5vw, 88px) clamp(18px, 2.6vw, 36px);
-  background-color: var(--leather); background-image: var(--stone); background-size: var(--stone-size); background-blend-mode: overlay, overlay;
+  background-color: var(--stone-ground, var(--leather)); background-image: var(--stone); background-size: var(--stone-size); background-blend-mode: overlay, overlay;
 }
 /* (the cross alone at its right: the steps are not counted in figures, 2026-12-01; the line under it says how far) */
 .apl-top { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
