@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -115,6 +115,18 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // differs (styles/posters.css, «The frame on the concrete»); the switch is at the foot of the screen on a computer
   // (HeaderTests.astro), ?frame= in the address on a phone. Settled the same day: Gio kept A, glass on standoffs.
   frame: { label: 'Poster frame', opts: [['standoff', 'A · glass on standoffs'], ['niche', 'B · set in the wall'], ['steel', 'C · steel frame']], def: 'standoff', settled: true },
+  // the pictures inside the page (2026-12-14, Gio: "I still dont like square images/videos... Im not sure how to make them
+  // more interesting, look at it as an art director"; until now each hung as a print, the finish pass's rule 1): three
+  // ways for them to belong to the wall, on trial (styles/pictures.css, scripts/pictures.ts). prints: as they are. light:
+  // each picture lights the stone round it in its own colours, a film's light changing as it plays (the wall's own
+  // shader, scripts/wallgl.ts, as it lights the stone with the lamp). step: the singers, the flame, the dancer step out of
+  // their prints onto the stone. turn: the pictures hang on pivots and turn to face you as the page carries them past.
+  // Then (Gio: "A is the best - still shitty but just a bit better - try polishing it,, and create d and e versions...
+  // something simular"): light now lights the stone through its own grain, from the whole of each picture, and comes up
+  // as the picture reaches the middle of the screen; and two more of its kind, the wall's shader too. spot: a gallery
+  // spot over each picture, its pool raking the stone round it, the picture's shadow under it. inset: each picture set
+  // into the stone, a chamfer cut round it lit by its own light and by the lamp.
+  pics: { label: 'Pictures', opts: [['prints', 'now · prints'], ['light', 'A · their light'], ['step', 'B · step out'], ['turn', 'C · turn'], ['spot', 'D · spotlit'], ['inset', 'E · set in stone']], def: 'prints' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
