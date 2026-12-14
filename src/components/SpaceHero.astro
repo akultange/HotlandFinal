@@ -17,6 +17,7 @@ import { photo } from '../data/images';
 import { keepShort } from '../data/format';
 import type { SpaceShot } from '../data/spaces';
 import SpaceLive from './SpaceLive.astro';
+import { def } from '../data/variants';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 interface Props {
@@ -34,10 +35,11 @@ const name = tr(title, lang);
 // the name's width in em in each face (one word: it stands on one line)
 const T = 0.16;
 const fits = [`--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`, ...TRIALS.map((v) => `--fit-${v}:${Math.max(2.4, trialWidth(v, 'page', name)).toFixed(2)}`)].join(';');
-// split: the picture's black keyed out where there is a keyed copy, as the prints below it (SpacePrint.astro; 2026-12-14)
+// split: the picture's black keyed out where there is a keyed copy, as the prints below it (SpacePrint.astro; 2026-12-14),
+// in Luka's versions of data/variants.ts 'cards'; in "prints" (the consistency pass) it hangs as a print, as they do
 const has = (f: string) => existsSync(path.join(process.cwd(), 'public', 'media', f));
 const cutImg = shot.img.replace(/\.webp$/, '-cut.webp');
-const cut = layout === 'split' && cutImg !== shot.img && has(cutImg);
+const cut = layout === 'split' && def('cards') !== 'prints' && cutImg !== shot.img && has(cutImg);
 const cutFilm = cut && shot.film ? shot.film.replace(/\.mp4$/, '-cut.webm') : undefined;
 const film = cutFilm && has(cutFilm) ? media(cutFilm) : undefined;
 const img = media(cut ? cutImg : shot.img);

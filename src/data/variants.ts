@@ -98,7 +98,10 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // Settled (2026-12-14, Luka: "leave all cards effect on karaoke page and leave my picks in interier page"): every
   // picture on Караоке keyed (KaraokePage.astro passes `cut` to them all), on Интерьер only his picks; "all" stays in the
   // code, hidden, switch and all.
-  cards: { label: 'Cards', opts: [['chosen', 'your six'], ['all', 'all cards']], def: 'chosen', settled: true },
+  // prints (the consistency pass, 2026-12-14, Gio: "making every detail tighter"; the photos his call to make): every
+  // picture inside the page hangs as a print, square, its hairline of steel and its shadow, none keyed into a soft cloud
+  // on the stone; Luka's "chosen" and "all" stay in the code, one flip of `def` away.
+  cards: { label: 'Cards', opts: [['prints', 'every picture a print'], ['chosen', 'your six'], ['all', 'all cards']], def: 'prints', settled: true },
   // the hand behind the glass round the pointer (2026-12-14, Luka after Simone Andreotti's "Glass Hand": "build smth
   // similar for our website"; GlassHand.astro, scripts/hand.ts): on, or the plain arrow, to compare.
   // Removed the same night (Luka: "no remove cursor i don like it"): Base.astro no longer places GlassHand, so no page

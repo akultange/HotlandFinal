@@ -46,7 +46,7 @@ const items = zones.map((z) => ({
           <li class="row zone" data-ra-i={i}>
             <h3 class="zone-name">{nb(tr(z.title, lang))}</h3>
             <p class="zone-text" set:html={keepShort(nb(tr(z.text, lang)), lang)} />
-            <a class="lnk zone-go" href={`/${lang}/booking/?type=${z.book}`}>{tr(z.cta, lang)}<span class="sr-only">: {tr(z.title, lang)}</span></a>
+            <a class="btn btn-sm zone-go" href={`/${lang}/booking/?type=${z.book}`}>{tr(z.cta, lang)}<span class="sr-only">: {tr(z.title, lang)}</span></a>
           </li>
         ))}
       </ol>

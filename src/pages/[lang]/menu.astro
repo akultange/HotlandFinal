@@ -17,6 +17,7 @@ import '../../styles/menu.css'; // after the layout, so it follows global.css
 import { type Lang, tr, langPaths } from '../../data/i18n';
 import { barMenu, bar, kitchen, entryShows, hookah, media, type Item } from '../../data/content';
 import { keepShort } from '../../data/format';
+import { def } from '../../data/variants';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -221,7 +222,7 @@ const tabs = [
   <section class="sec soot pic-room" id="hookah" data-room>
     <div class="wrap g12" style="align-items: center">
       <div style="grid-column: 1 / span 5">
-        <Photo src={media(hookah.shot.img)} loop={hookah.shot.loop && media(hookah.shot.loop)} alt={tr(hookah.shot.alt, lang)} ratio="4/5" cut />
+        <Photo src={media(hookah.shot.img)} loop={hookah.shot.loop && media(hookah.shot.loop)} alt={tr(hookah.shot.alt, lang)} ratio="4/5" cut={def('cards') !== 'prints'} />
       </div>
       <div class="stack" style="grid-column: 7 / span 6">
         <p class="ovl">{tr(ovl.hookah, lang)}</p>

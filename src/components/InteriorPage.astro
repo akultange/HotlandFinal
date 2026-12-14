@@ -22,7 +22,11 @@ import { tenorWidth } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import { keepShort } from '../data/format';
 import { interior as page } from '../data/spaces';
+import { def } from '../data/variants';
 import '../styles/spaces.css';
+// (data/variants.ts 'cards' = prints, the consistency pass: the private room's picture hangs as a print, so its name
+// stands whole over it as every room's does; split round the picture only in Luka's keyed versions)
+const splitPrivate = def('cards') !== 'prints';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -77,7 +81,16 @@ const next = page.next;
                   <SpacePrint lang={lang} shot={s.shots[0]} ratio="4 / 5" sizes="(max-width: 899px) 92vw, 44vw" class="spi-bar-film" />
                 </>
               )}
-              {s.kind === 'private' && s.split && (
+              {s.kind === 'private' && !(splitPrivate && s.split) && (
+                <>
+                  <div class="spi-head spi-private-head">
+                    <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
+                    {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
+                  </div>
+                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" cut />
+                </>
+              )}
+              {s.kind === 'private' && splitPrivate && s.split && (
                 <>
                   <div class="spi-half spi-half--l"><h2 class="t-l sp-name" style={fit(s.split[lang][0])} data-rise><span class="sr-only">{name}</span><span aria-hidden="true">{s.split[lang][0]}</span></h2></div>
                   <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" cut />
