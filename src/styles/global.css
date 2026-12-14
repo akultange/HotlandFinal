@@ -317,8 +317,8 @@ main:focus { outline: none; }
 .t-s { font: 400 var(--lead)/1.7 var(--sans); }
 .t-statement { font: 400 var(--statement)/1.4 var(--sans); letter-spacing: .01em; color: var(--fg); max-width: 34em; }
 .t-statement em { font-style: normal; color: var(--quiet); }
-.lead { font: 400 var(--lead)/1.7 var(--sans); color: var(--fg-2); max-width: 56ch; }
-.body { font: 400 16px/1.7 var(--sans); color: var(--fg-2); max-width: 56ch; }
+.lead { font: 400 var(--lead)/1.7 var(--sans); color: var(--fg-2); max-width: 46ch; } /* (46ch and the body's 60ch: the type pass, typeset.css, 2026-12-14) */
+.body { font: 400 16px/1.7 var(--sans); color: var(--fg-2); max-width: 60ch; }
 /* Reading on the concrete (2026-12-01, Luka of the house rules on О нас: "text is not that visible, either we need
    to darken the background or find some new direction"; he chose this one). The page's words carry a soft dark halo
    of their own, the concrete darkened just round the letters and never a box behind them, so a line reads wherever
@@ -532,8 +532,8 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
    page) or the section's own controls. One thing after another, read top to bottom, nothing left floating at the
    far side of the screen. (2026-11-13: the client found the old row, the title on the left with the line and the
    link spread across to the right, a bad layout, and asked for one new layout for every section.) Buttons that
-   book or request something belong to the section's content, not to its heading row. No overline labels, no
-   rules above.
+   book or request something belong to the section's content, not to its heading row. (Since 2026-12-14 an overline,
+   .ovl, may stand over the title: one small line of capitals saying what the section is; styles/typeset.css.)
    (2026-11-22: the client asked for the section's way on as a framed button at the right side; from 900px wide the
    .lnk of a heading row stands at the row's right edge, level with the foot of its line. On a phone it stays under
    the line.) */
@@ -541,12 +541,12 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
 .bighead-side { display: grid; justify-items: start; gap: clamp(16px, 1.5vw, 22px); }
 /* (one measure for every section's line, 56 characters: lines wrap, never balanced to a narrower box; no word alone
    on the last line) */
-.bighead-side .body { max-width: 56ch; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; text-wrap: pretty; }
+.bighead-side .body { max-width: 46ch; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; text-wrap: pretty; }
 .bighead-side .n { font-size: 15px; }
 @media (min-width: 900px) {
   .bighead:has(> .bighead-side > .lnk) { position: relative; }
   .bighead > .bighead-side > .lnk { position: absolute; right: 0; bottom: 0; }
-  .bighead:has(> .bighead-side > .lnk) > .bighead-side .body { max-width: min(56ch, calc(100vw - 2 * var(--pad) - 280px)); }
+  .bighead:has(> .bighead-side > .lnk) > .bighead-side .body { max-width: min(46ch, calc(100vw - 2 * var(--pad) - 280px)); }
 }
 /* (the plain heading with a link, SecIndex: the same order, the link under the title) */
 .shead { display: grid; justify-items: start; row-gap: clamp(16px, 1.5vw, 22px); margin-bottom: var(--head-gap); }
@@ -1172,7 +1172,7 @@ html.motion .sign.lit .sign-light {
 
 /* Text, rows and cards rise into view. This list is the only one: scripts/motion.ts gets it from here
    (astro.config.mjs), so keep it on one line, in this form. */
-html.motion :where(.ptitle-sub, .lead, .body, .lnk, .btns, .t-m, .t-s, .note, .promise-q, .steps-inline, .extras, .filter, .prose > *, .mcard-head, .mcard-foot, .ptitle-act, .has-ic h2, .poster, .hd-ic, .set, .mem, .dl > div, .rows > .row, .ngrid > div, .tile, .artists > *, .lookbook > *, .offer, .occ-list > li, .fact, .ft-cols > div, .ft-bottom, .faq details, .week tbody tr, .field, .consent, .choice, .invite, .msec-head, .zz-txt, .cc-label, .cc-roles, .bs-pt):not(.is-in, .hero *, .gate *, .mnav *, dialog *, .zn *, .pty-words *) { opacity: 0; }
+html.motion :where(.ovl, .ptitle-sub, .lead, .body, .lnk, .btns, .t-m, .t-s, .note, .promise-q, .steps-inline, .extras, .filter, .prose > *, .mcard-head, .mcard-foot, .ptitle-act, .has-ic h2, .poster, .hd-ic, .set, .mem, .dl > div, .rows > .row, .ngrid > div, .tile, .artists > *, .lookbook > *, .offer, .occ-list > li, .fact, .ft-cols > div, .ft-bottom, .faq details, .week tbody tr, .field, .consent, .choice, .invite, .msec-head, .zz-txt, .cc-label, .cc-roles, .bs-pt):not(.is-in, .hero *, .gate *, .mnav *, dialog *, .zn *, .pty-words *) { opacity: 0; }
 html.motion .is-in { animation: rv-up 1.1s var(--ease-out) var(--d, 0s) backwards; }
 /* (arriving from the other language, what is on screen is simply there: scripts/motion.ts marks it .is-now) */
 html.motion .is-now, html.motion .is-now > img, html.motion .is-now .ic3d, html.motion .is-now .dots, html.motion .is-now .mem-card::before { animation: none !important; }

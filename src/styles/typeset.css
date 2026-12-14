@@ -1,0 +1,268 @@
+/* =====================================================================================================================
+   TYPE, ONE HIERARCHY (2026-12-14)
+   Gio: "typography is shit - redo it completely, need better hierarchy, spacing etc. Use overline, all caps - but not
+   overuse it". It replaces the brand pass's B01 (every word in capitals, every heading spaced .3em: brand15.css), which
+   gave every line one voice, so nothing led. Loaded last (Base.astro), so this is where the type is decided.
+
+   Two faces (settled 2026-12-08: Cormorant Garamond + Manrope), one order. From the top of a section:
+
+     overline   .ovl          what the section is, in a word or two: Manrope SemiBold capitals, small, spaced wide,
+                              steel, a short hairline before it. One per section heading, never on a page's name
+     display    .t-xl .t-xxl  a page's name: Cormorant Light, as written, the largest thing on the page
+     heading    .t-l          a section's heading: Cormorant Regular, as written; its quiet half <em> italic, lighter
+     name       h3 roles      a night's, an artist's, an occasion's, a dialog's, a menu's group: Cormorant Medium
+     item       h4 roles      a rule's, a room's, a role's, an act's: Manrope SemiBold, as written
+     lead                     the line under a heading: Manrope Light, a size up, the white
+     body                     everything read: Manrope Regular, the reading grey, an easy measure
+     small                    notes, the fine print: Manrope Regular, 13px
+     label      .t-label      a fact's name (the footer's «Адрес», a unit): Manrope SemiBold capitals, 11px
+     button                   Manrope SemiBold capitals, 12px
+     figures                  hours, prices, times: Manrope ExtraLight, lining, of one width
+
+   CAPITALS, rationed: only where the words are small and name or do something: the overline, the label, the button,
+   the header's pages, the wordmark's own tag. Everything that is read, and every heading and name, is as written.
+   SPACE: the overline sits close to its heading (it belongs to it), the heading a clear step from its line, the line a
+   larger step from the buttons; a heading row a wide step from what it heads.
+   ===================================================================================================================== */
+
+:root {
+  /* ---------- the scale (a phone → a computer) ---------- */
+  --fs-display: clamp(56px, 9.6vw, 152px);   /* a page's name */
+  --fs-h2: clamp(38px, 4.5vw, 74px);         /* a section's heading */
+  --fs-h3: clamp(26px, 2.2vw, 36px);         /* a name */
+  --fs-h4: clamp(16px, 1.2vw, 18px);         /* an item */
+  --fs-lead: clamp(17px, 1.3vw, 20px);
+  --fs-body: clamp(15px, 1.08vw, 16px);
+  --fs-small: 13px;
+  --fs-ovl: clamp(11px, .84vw, 12.5px);
+  --fs-label: 11px;
+  --fs-btn: 12px;
+  /* ---------- the colours of words (on the black stone, each under the page's halo) ---------- */
+  --c-head: var(--shirt);                    /* headings, names, items: the brandbook's white */
+  --c-quiet: #b9bfc3;                        /* a heading's quiet half (as --quiet-dial) */
+  --c-lead: #e2e5e7;                         /* the line under a heading, a breath under the white */
+  --c-body: #c6cbce;                         /* the reading grey */
+  --c-small: #a9afb3;
+  --c-ovl: #bcc2c6;                          /* the overline and the labels: steel, a step up from ash (small words) */
+  /* ---------- the space ---------- */
+  --ovl-gap: clamp(14px, 1.25vw, 20px);      /* overline → heading */
+  --h-gap: clamp(16px, 1.6vw, 26px);         /* heading → its line */
+  --act-gap: clamp(24px, 2.3vw, 36px);       /* the line → its buttons or link */
+  --head-gap: clamp(40px, 4.2vw, 68px);      /* a heading row → what it heads */
+  --item-gap: 10px;                          /* an item's name → its words */
+  --quiet-dial: var(--c-quiet);
+}
+/* (the short screens keep the heading gap their own sheets give them, the room under a heading as small as their
+   sections' padding asks: a laptop under 820 px tall, global.css; a phone on its side, landscape.css) */
+@media (min-width: 900px) and (max-height: 820px) { :root { --head-gap: clamp(16px, 1.8vw, 24px); } }
+@media (orientation: landscape) and (max-height: 500px) { :root { --head-gap: 16px; } }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   THE OVERLINE: one per section heading, the word that says what the section is («Ближайшие вечера» over «Афиша»). A
+   short hairline before it, the steel of the labels; it comes in with its heading.
+   --------------------------------------------------------------------------------------------------------------------- */
+.ovl {
+  display: flex; align-items: center; gap: 14px; margin: 0;
+  font: 600 var(--fs-ovl)/1.2 var(--f-text); letter-spacing: .22em; text-transform: uppercase;
+  color: var(--c-ovl); font-variant-numeric: lining-nums;
+}
+.ovl::before { content: ''; flex: none; width: 28px; height: 1px; background: currentColor; opacity: .6; }
+/* (centred: a hairline either side, and the spacing after the last letter given back) */
+:is(.center, .bs) .ovl { justify-content: center; }
+:is(.center, .bs) .ovl::after { content: ''; flex: none; width: 28px; height: 1px; background: currentColor; opacity: .6; margin-left: -.22em; }
+@media (max-width: 599px) { .ovl { gap: 12px; } .ovl::before { width: 22px; } }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   HEADINGS: Cormorant, as written. (A word set in capitals by a part's own rule comes back to as written here; the
+   lining figures stay, as every figure on the site is lining.)
+   --------------------------------------------------------------------------------------------------------------------- */
+/* (Every list below names single classes, or a context in :where(): an :is() weighs as its heaviest member, and one
+   «.x a» in a list made the whole list outweigh the role rules after it; a month on the Афиша stayed lowercase.) */
+html[data-v-font="duo"] :is(.t-xxl, .t-xl, .t-l, .t-dial, .afisha-mname, .apl-h, .ask-h, .cta-h, .bye-h, .thanks-h, .poster-name, .mco-name, .mdv-name, .mdv-big, .shw-name, .pty-name, .drs-name, .mgroup-h, .bm-panel-h, .wwords-line, :where(.fty-index) a, :where(.mnav-links) a, .hero-tag) {
+  font-family: var(--f-serif); text-transform: none; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1;
+}
+/* a heading's quiet half: the serif's italic, a step lighter */
+html[data-v-font="duo"] :is(.t-xxl, .t-xl, .t-l, .apl-h, .ask-h, .cta-h, .bye-h, .ptitle-sub, .hero-tag, .afisha-mname) em {
+  font-style: italic; font-weight: inherit; color: var(--c-quiet); -webkit-text-fill-color: currentColor;
+}
+
+/* ---------- a page's name ---------- */
+html[data-v-font="duo"] :is(.t-xxl, .t-xl) { font-weight: 300; font-size: var(--fs-display); line-height: .9; letter-spacing: -.02em; color: var(--c-head); }
+html[data-v-font="duo"] .ptitle-name {
+  --fit: var(--fit-duo, 5) !important; --fit-m: var(--fit-duo-m, 5) !important;
+  font-size: min(var(--fs-display), var(--fit-size)); line-height: .92; padding-bottom: .06em;
+}
+/* the page's second line, said under its name: the serif's italic, a name's size, the white with its quiet half
+   (Караоке and Интерьер say theirs the same way, under their names over the film) */
+html[data-v-font="duo"] :is(.ptitle-sub, .sp-hero-sub) {
+  max-width: 26ch; font: italic 400 clamp(24px, 2.3vw, 38px)/1.12 var(--f-serif); letter-spacing: -.005em;
+  color: var(--c-head); text-transform: none;
+}
+
+/* ---------- a section's heading ---------- */
+html[data-v-font="duo"] .t-l:not(.long) { font-weight: 400; font-size: var(--fs-h2); line-height: 1.02; letter-spacing: -.015em; color: var(--c-head); max-width: 18ch; }
+html[data-v-font="duo"] .t-l.long { font-family: var(--f-serif); font-weight: 400; font-size: clamp(30px, 3vw, 48px); line-height: 1.1; letter-spacing: -.01em; text-transform: none; max-width: 24ch; }
+/* (the headings that are a section's in another dress: a month on the Афиша, the closing card's, the goodbye page's) */
+html[data-v-font="duo"] .afisha-mname { font-weight: 400; font-size: var(--fs-h2); line-height: .95; letter-spacing: -.015em; text-transform: capitalize; }
+html[data-v-font="duo"] .cta-card .cta-h { font-size: var(--fs-h2); line-height: 1.02; letter-spacing: -.015em; }
+html[data-v-font="duo"] .bye-h { font-weight: 300; font-size: clamp(46px, 6.4vw, 104px); line-height: .98; letter-spacing: -.02em; }
+
+/* ---------- a name: a night's, an artist's, an occasion's, a number's, a dialog's step, a menu's group ---------- */
+html[data-v-font="duo"] :is(.apl-h, .ask-h, .mgroup-h, .bm-panel-h) { font-weight: 500; letter-spacing: -.005em; line-height: 1.06; color: var(--c-head); }
+html[data-v-font="duo"] .apl-h { font-size: clamp(30px, 2.9vw, 46px); line-height: 1.04; }
+html[data-v-font="duo"] .ask-h { font-size: clamp(28px, 2.6vw, 38px); }
+html[data-v-font="duo"] .poster-frame { --len: var(--len-duo, 1) !important; }
+html[data-v-font="duo"] .poster-name { font-weight: 400; letter-spacing: -.01em; font-size: min(calc(var(--name) * 1.32), 86cqw / var(--len, 1)); }
+html[data-v-font="duo"] .mco { --name-len: var(--name-len-duo, 6) !important; }
+html[data-v-font="duo"] .mco-name { font-weight: 400; letter-spacing: -.015em; line-height: .98; font-size: min(clamp(46px, 4.8vw, 80px), calc(var(--mco-col) / var(--name-len, 6))); }
+@media (max-width: 899px) {
+  html[data-v-font="duo"] .mco-name { font-size: min(clamp(40px, 12vw, 60px), calc((100vw - 2 * var(--pad)) / var(--name-len, 6))); }
+}
+html[data-v-font="duo"] :is(.shw-name, .pty-name) { font-weight: 500; letter-spacing: -.005em; font-size: var(--fs-h3); line-height: 1.06; }
+html[data-v-font="duo"] .drs-name { font-weight: 500; letter-spacing: 0; font-size: clamp(20px, 1.6vw, 26px); line-height: 1.1; }
+/* the slogan thrown on the wall, the footer's page index, the phone menu's pages */
+html[data-v-font="duo"] .wwords-line { font-weight: 300; font-style: italic; letter-spacing: -.01em; }
+html[data-v-font="duo"] .fty-index a { font-weight: 300; letter-spacing: -.01em; }
+html[data-v-font="duo"] .mnav-links a { font-weight: 400; letter-spacing: -.01em; font-size: clamp(32px, min(10vw, 5.6svh), 46px); line-height: 1.05; }
+@media (min-width: 600px) and (min-height: 700px) {
+  html[data-v-font="duo"] .mnav-links a { font-size: clamp(48px, min(7.6vw, 5.6svh), 66px); }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   ITEMS: Manrope SemiBold, as written (a house rule's name, a room's, a role's, a night's act, a question)
+   --------------------------------------------------------------------------------------------------------------------- */
+html[data-v-font="duo"] :is(.t-m, .card-title, .hob-name, .bs-k, .zone-name, :where(.ab-room) dt, .rail-name, .nta-name, .gxf-t, .cr-k, .cc-role, :where(.faq) summary, .ab-rule-t, .ab-way-k, .inside-t, .gxd-t, .gxv-t, .mdl-name, .ts-name, .promise-q, .act4-title, :where(.apl-roles) span, :where(.choice-tiles) span) {
+  font-family: var(--f-text); font-weight: 600; font-size: var(--fs-h4); line-height: 1.35; letter-spacing: -.005em;
+  text-transform: none; color: var(--c-head);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   WORDS: the lead, the body, the small print. As written, always.
+   --------------------------------------------------------------------------------------------------------------------- */
+html[data-v-font="duo"] .body { font-weight: 400; font-size: var(--fs-body); line-height: 1.65; letter-spacing: 0; text-transform: none; color: var(--c-body); }
+/* (a body line straight under a section's heading is that section's lead) */
+html[data-v-font="duo"] :is(.lead, .t-s, .apl-lead, .gxf-lead, .pty-lead, .sp-words, :where(.t-l) + .body, :where(.bighead-side) .body) {
+  font-family: var(--f-text); font-weight: 300; font-size: var(--fs-lead); line-height: 1.55; letter-spacing: 0;
+  text-transform: none; color: var(--c-lead); text-wrap: pretty;
+}
+/* (the measures, 46ch for a lead and 60ch for a body, are global.css's .lead and .body: there a part's own measure,
+   the closing cards' 30ch, a rail's 40ch, a script's 44ch, the residents' column, still beats them) */
+html[data-v-font="duo"] :is(.small, .note) { font-size: var(--fs-small); line-height: 1.5; color: var(--c-small); }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   THE SMALL CAPITALS: labels, buttons, the header's pages. The only words in capitals besides the overline.
+   --------------------------------------------------------------------------------------------------------------------- */
+html[data-v-font="duo"] .t-label { font-weight: 600; font-size: var(--fs-label); letter-spacing: .16em; text-transform: uppercase; color: var(--c-ovl); }
+html[data-v-font="duo"] :is(.btn, .lnk) { font-weight: 600; font-size: var(--fs-btn); letter-spacing: .14em; text-transform: uppercase; }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   THE SPACE OF A HEADING ROW (.bighead): the overline close over the heading, the heading a step over its line, the
+   line a larger step over its link; then a wide step to what the row heads.
+   --------------------------------------------------------------------------------------------------------------------- */
+.bighead { row-gap: 0; margin-bottom: var(--head-gap); }
+.bighead > .ovl { margin-bottom: var(--ovl-gap); }
+.bighead > :is(h2, h3, .t-l) + * { margin-top: var(--h-gap); }
+.bighead-side { gap: var(--act-gap); }
+/* a heading with no row round it (.shead) keeps the same steps */
+.shead { row-gap: 0; }
+.shead > .ovl { margin-bottom: var(--ovl-gap); }
+.shead > :is(h2, .t-l) + * { margin-top: var(--h-gap); }
+
+/* ---------- a page's head: the name, its second line close under it, then the lead and the buttons ---------- */
+.ptitle-h { gap: clamp(10px, 1vw, 16px); }
+.ptitle-in { gap: clamp(26px, 2.8vw, 44px); }
+.ptitle-foot { gap: var(--act-gap) 48px; }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   PART BY PART: where a part's own rules set a role differently
+   --------------------------------------------------------------------------------------------------------------------- */
+/* the overline keeps its step over whatever heading follows it, in any part (a heading row sets it the same way) */
+.ovl { margin-bottom: var(--ovl-gap); }
+.ovl + :is(h2, h3, .t-l) { margin-top: 0; }
+
+/* the first screen: the wordmark, its tag in spaced capitals, then the club said in a line of the serif's italic */
+html[data-v-font="duo"] .hv5 .hv-lead {
+  font: italic 400 clamp(22px, 1.9vw, 30px)/1.2 var(--f-serif); letter-spacing: -.005em; text-transform: none;
+  color: var(--shirt); max-width: none;
+}
+
+/* the Афиша's posters: a night's name centred over her, as she stands in the middle of her poster */
+:root .poster-frame .poster-name { justify-self: center; text-align: center; }
+
+/* the residents: the line close under its heading, as in every heading row */
+:root .mco-top .body { margin-top: var(--h-gap); }
+
+/* the parties on a phone: each occasion's name in the serif, as on a computer */
+html[data-v-font="duo"] .pty .rail-name { font-family: var(--f-serif); font-weight: 500; font-size: var(--fs-h3); line-height: 1.06; letter-spacing: -.005em; }
+
+/* the foot of the page: only the column names stay labels; the pages, the late nights, the fine print as written */
+html[data-v-font="duo"] .ftg-a { font: 500 15px/1.3 var(--f-text); letter-spacing: 0; text-transform: none; }
+html[data-v-font="duo"] .ftg-mail { font-size: 15px; letter-spacing: 0; }
+html[data-v-font="duo"] .ftg-also { font: 400 13px/1.3 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--c-small); }
+html[data-v-font="duo"] .ftg-pol > summary { font-size: 13px; letter-spacing: 0; text-transform: none; }
+html[data-v-font="duo"] .ftg-pol-list .ftg-a { font-size: 14px; }
+@media (max-width: 899px) {
+  html[data-v-font="duo"] .ftg-a { padding: 6px 0 8px; font-size: 14px; letter-spacing: 0; }
+  html[data-v-font="duo"] .ftg-mail { font-size: 14px; }
+  html[data-v-font="duo"] .ftg-also { font-size: 12px; }
+  html[data-v-font="duo"] .ftg-pol > summary { font-size: 12px; letter-spacing: 0; }
+}
+
+/* the menu: a volume, «от» before a price, «по запросу» are words beside a figure, said as written in the small size */
+html[data-v-font="duo"] .bm .mgroup > .mrow .vol { font: 400 13px/1.05 var(--f-text); letter-spacing: .01em; text-transform: none; color: var(--c-small); }
+html[data-v-font="duo"] .mrow .pr .pr-from { text-transform: none; letter-spacing: 0; }
+html[data-v-font="duo"] :is(.bm, .hk-offers) .mrow .pr.req { font: 400 14px/1.05 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--c-small); }
+
+/* the 18+ key's words (AgeGate.astro, gate.css .gk-words; 2026-12-14, Gio of the line alone: "shitty typography"): the
+   overline, a line in the serif that says what to do (its last word in the italic), and the confirmation under it, a
+   sentence in the small size, as written. On an upright screen they stand at the key's left, flush right towards it,
+   the overline's hairline after its words, pointing at the key. */
+html[data-v-font="duo"] .gk-ovl { margin: 0 0 clamp(14px, 1.2vw, 18px); color: rgb(236 236 232 / .88); }
+html[data-v-font="duo"] .gk-take {
+  margin: 0; font: 400 clamp(40px, 3.3vw, 58px)/1 var(--f-serif); letter-spacing: -.01em; color: #f4f2ee; text-wrap: balance;
+  text-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 6px 30px rgb(0 0 0 / .55);
+}
+html[data-v-font="duo"] .gk-take em { font-style: italic; }
+html[data-v-font="duo"] .gk-note {
+  margin-top: clamp(14px, 1.2vw, 18px); max-width: 34ch; font-size: clamp(14px, .95vw, 15.5px); line-height: 1.6;
+  letter-spacing: .005em; text-transform: none; color: rgb(236 236 232 / .8); text-wrap: balance;
+}
+@media (max-aspect-ratio: 1/1) {
+  html[data-v-font="duo"] .gk-ovl { justify-content: flex-end; margin-bottom: 12px; }
+  html[data-v-font="duo"] .gk-ovl::before { order: 1; }
+  html[data-v-font="duo"] .gk-take { font-size: clamp(30px, 8.8vw, 42px); line-height: 1.02; }
+  html[data-v-font="duo"] .gk-note { margin: 12px 0 0 auto; font-size: 12px; line-height: 1.5; }
+}
+
+/* an artist's own page: her name in the serif, and the same name faint and large behind her, both as written */
+html[data-v-font="duo"] .mdv-name { font-weight: 400; font-size: clamp(42px, 4.2vw, 68px); line-height: 1; letter-spacing: -.015em; }
+html[data-v-font="duo"] .mdv-big { font-weight: 300; letter-spacing: -.02em; }
+
+/* Интерьер: the bar's name across the wall stays the largest name of its room, never larger than the page's own name */
+html[data-v-font="duo"] .sp .sp-name--huge { --nmax: var(--fs-display); }
+
+/* the menu's groups (Крепкое, Пиво, Вкусы): a step over the items they hold, in the serif */
+html[data-v-font="duo"] .mgroup-h { font-size: clamp(21px, 1.6vw, 26px); line-height: 1.1; }
+
+/* the gallery's last line, said as the page's second line is: the serif's italic */
+html[data-v-font="duo"] .gxf-end { font: italic 400 clamp(24px, 2.3vw, 36px)/1.2 var(--f-serif); letter-spacing: -.005em; color: var(--c-head); }
+
+/* An overline in a part that spaces its children with a grid's gap: the gap would stand between the overline and its
+   heading on top of the overline's own step (38–78px instead of 18). The heading takes the gap back, so the overline
+   sits the same small step over its heading everywhere. (--ovl-pull: that part's own gap, as its sheet writes it.) */
+.stack { --ovl-pull: 24px; }
+.cc-txt { --ovl-pull: clamp(18px, 1.8vw, 26px); }
+.gxf-head { --ovl-pull: clamp(14px, 1.3vw, 20px); }
+.occ-words { --ovl-pull: var(--head-gap); }
+.cr-apply-head { --ovl-pull: clamp(12px, 1.6cqw, 20px); }
+.bs .bighead { --ovl-pull: clamp(14px, 1.4vw, 20px); }
+.vs-head { --ovl-pull: clamp(10px, 1vw, 14px); }
+.cta-words { --ovl-pull: clamp(18px, 2cqw, 26px); }
+@media (max-width: 899px) { .cta-words { --ovl-pull: 22px; } }
+:is(.stack, .cc-txt, .gxf-head, .occ-words, .cr-apply-head, .bs .bighead, .vs-head, .cta-words) > .ovl + :is(h2, h3, .t-l) { margin-top: calc(-1 * var(--ovl-pull)); }
+/* (the backstage's heading row centres its lines on a gap of its own: its line keeps the heading's one step, not two) */
+.bs .bighead > :is(h2, .t-l) + * { margin-top: calc(var(--h-gap) - var(--ovl-pull)); }
+
+/* a document's parts (the legal pages): each part's name a clear step over its 18px text, in the serif */
+html[data-v-font="duo"] .prose > h2:first-child { margin-top: 0; }
+html[data-v-font="duo"] .prose h2 { margin-top: 28px; font: 500 clamp(24px, 2vw, 30px)/1.12 var(--f-serif); letter-spacing: -.005em; text-transform: none; color: var(--c-head); }

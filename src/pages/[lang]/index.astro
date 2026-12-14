@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { ovl } from '../../data/overlines';
 import Hero from '../../components/Hero.astro';
 import HeroPreload from '../../components/HeroPreload.astro';
 import Parties from '../../components/Parties.astro';
@@ -62,6 +63,7 @@ const schema = {
   <section class="sec" id="program" data-room>
     <div class="wrap">
       <div class="bighead bh-line">
+        <p class="ovl">{tr(ovl.program, lang)}</p>
         <h2 class="t-l">{t.nav.program}</h2>
         <div class="bighead-side">
           <p class="body" set:html={keepShort(tr(eventsLead, lang), lang)} />

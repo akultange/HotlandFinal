@@ -6,6 +6,7 @@
 // small, under the request's words (the glass for a birthday's toast, the cigar for the groom's night, the bottle for
 // the company's table, the door for the whole club, shut to everyone else that night).
 import Base from '../../../layouts/Base.astro';
+import { ovl } from '../../../data/overlines';
 import Photo from '../../../components/Photo.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import MemberCards from '../../../components/MemberCards.astro';
@@ -62,6 +63,7 @@ const requestSteps = [
     <div class="wrap">
       <div class="g12">
         <div class="occ-words">
+          <p class="ovl">{tr(ovl.included, lang)}</p>
           <h2 class="t-l" id="occ-in-h" set:html={ru ? 'Что входит <em>в&nbsp;праздник</em>' : zh ? '庆典<em>包含</em>' : 'What’s <em>included</em>'} />
           <div class="rows">
             {parties.included.map((x) => <div class="row"><span class="k">{keep(tr(x, lang))}</span><span></span></div>)}
@@ -80,6 +82,7 @@ const requestSteps = [
     <div class="wrap">
       <MemberCards lang={lang}>
         <div slot="head" class="bighead bh-line">
+          <p class="ovl">{tr(ovl.card, lang)}</p>
           <h2 class="t-l" set:html={tr(vip.title, lang)} />
           <div class="bighead-side">
             <p class="body">{keep(tr(vip.lead, lang))}</p>
@@ -105,6 +108,7 @@ const requestSteps = [
     <div class="wrap">
       <div class="g12">
         <div class="stack rq-words">
+          <p class="ovl">{tr(ovl.request, lang)}</p>
           <h2 class="t-l" id="rq-h" set:html={ru ? 'Заявка <em>на&nbsp;праздник</em>' : zh ? '庆典<em>预约</em>' : 'Request <em>a party</em>'} />
           <p class="body">{tr(bookingFine, lang)}</p>
           <LineArt name={art[o.slug]} class={`rq-art rq-art-${art[o.slug]}`} />

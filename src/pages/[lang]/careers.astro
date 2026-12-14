@@ -16,6 +16,7 @@
 // (It was a list of five thin lines beside one small dark picture, and under it a second, bare block that
 // repeated the title's two buttons.)
 import Base from '../../layouts/Base.astro';
+import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
 import { site, hoursLine } from '../../data/site';
 import { photo } from '../../data/images';
@@ -95,6 +96,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   <section class="sec cr-faq" id="questions" aria-labelledby="cr-faq-h">
     <div class="wrap">
       <div class="bighead bh-line">
+        <p class="ovl">{tr(ovl.faq, lang)}</p>
         <h2 class="t-l" id="cr-faq-h" set:html={tr(careers.faqTitle, lang)} />
         <div class="bighead-side"><p class="body" set:html={keepShort(tr(careers.faqLead, lang), lang)} /></div>
       </div>
@@ -120,6 +122,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
       <div class="cta-card cr-apply">
         <div class="cta-words">
           <div class="cr-apply-head">
+            <p class="ovl">{tr(ovl.apply, lang)}</p>
             <h2 class="t-l cta-h" set:html={ru ? 'Отправить <em>анкету</em>' : zh ? '提交<em>申请</em>' : 'Apply <em>in private</em>'} />
             <p class="lead">{ru ? 'Три коротких шага. Ответим в течение двух дней.' : zh ? '三个简短步骤。我们将在两天内回复。' : 'Three short steps. We reply within two days.'}</p>
           </div>

@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -104,6 +104,14 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // Removed the same night (Luka: "no remove cursor i don like it"): Base.astro no longer places GlassHand, so no page
   // carries its canvas, script or picture; the component and script stay in the code (its picture: tools/hand/make.py).
   hand: { label: 'Hand', opts: [['on', 'on'], ['off', 'off']], def: 'off', settled: true },
+  // the Афиша's posters on the concrete (2026-12-14, Gio: "remove the vignette effect on the afisha images, have some
+  // unique border that might be good on concrete"): the whole photograph and film again, edge to edge, no fade, and
+  // three ways to hang it. standoff: under glass, held off the wall by four brushed steel standoffs, its shadow on
+  // the stone; niche: set into the concrete, the stone of the cut's four sides round it, lit from above; steel: in a
+  // slim frame of blackened steel, mitred at the corners, its top rail catching the light. Only the stylesheet
+  // differs (styles/posters.css, «The frame on the concrete»); the switch is at the foot of the screen on a computer
+  // (HeaderTests.astro), ?frame= in the address on a phone. Settled the same day: Gio kept A, glass on standoffs.
+  frame: { label: 'Poster frame', opts: [['standoff', 'A · glass on standoffs'], ['niche', 'B · set in the wall'], ['steel', 'C · steel frame']], def: 'standoff', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

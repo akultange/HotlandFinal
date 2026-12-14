@@ -17,6 +17,7 @@
 // Styles: styles/about.css (and visit.css, casting.css for the shared blocks). No words on photos or drawings, no
 // long dashes in the copy.
 import Base from '../../layouts/Base.astro';
+import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
 import LineArt from '../../components/LineArt.astro';
 import RoomArt from '../../components/RoomArt.astro';
@@ -153,6 +154,7 @@ const entrySets = await Promise.all([
   <section class="sec ab-club" id="club" aria-labelledby="club-h" data-ra-host>
     <div class="wrap">
       <div class="bighead bh-line">
+        <p class="ovl">{tr(ovl.club, lang)}</p>
         <h2 class="t-l" id="club-h" set:html={ru ? 'Частная <em>территория</em>' : zh ? '私人<em>领地</em>' : 'Strictly <em>private</em>'} />
         <div class="bighead-side">
           <p class="body">{keep(ru
@@ -179,6 +181,7 @@ const entrySets = await Promise.all([
   <section class="sec soot ab-rules" id="rules" aria-labelledby="rules-h">
     <div class="wrap">
       <div class="bighead bh-line">
+        <p class="ovl">{tr(ovl.rules, lang)}</p>
         <h2 class="t-l" id="rules-h">{tr(houseRulesTitle, lang)}</h2>
         <div class="bighead-side"><p class="body">{keep(ru ? 'Их четыре, и каждое бережёт ваш вечер.' : zh ? '共四条，每一条都守护着您的夜晚。' : 'There are four, and each one protects your evening.')}</p></div>
       </div>

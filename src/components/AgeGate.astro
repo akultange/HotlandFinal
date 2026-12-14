@@ -153,7 +153,13 @@ const shape = (h: { paths: string[]; width: number }) =>
           <i class="gk-halo"></i><i class="gk-shine"></i>
         </button>
       </div>
-      <p class="gk-note" id="gate-text">{t.gate.key}</p>
+      {/* (the words beside the key: a small overline, what to do in the serif, the confirmation under it; 2026-12-14,
+          Gio of the line alone: "shitty typography". gate.css .gk-words, typeset.css) */}
+      <div class="gk-words">
+        <p class="ovl gk-ovl" aria-hidden="true">18+</p>
+        <p class="gk-take" set:html={t.gate.keyTake} />
+        <p class="gk-note" id="gate-text">{t.gate.key}</p>
+      </div>
     </div>
     {/* The flight (FLY above): over the key's picture once the key is pressed, in its box to begin with; the script moves
         the box to the door's as it plays. Its edges go into the dark as the key picture's do, and come out of it. */}

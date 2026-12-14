@@ -14,6 +14,7 @@
 // one leads to Вакансии, where the roles, the club behind the curtain and the questions are, and the second opens
 // the application where you are. Telegram stays on Вакансии.)
 import { photo } from '../data/images';
+import { ovl } from '../data/overlines';
 import { type Lang, tr } from '../data/i18n';
 import { careers } from '../data/content';
 import { headClass } from '../data/format';
@@ -44,6 +45,7 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
   </div>
   <div class="wrap cc-in">
     <div class="cc-txt">
+      <p class="ovl">{tr(ovl.casting, lang)}</p>
       <h2 class={headClass(tr(careers.title, lang))} id="cc-h" set:html={tr(careers.title, lang)} />
       <p class="body">{keep(tr(careers.lead, lang))}</p>
       <p class="t-label cc-label" id="cc-who">{ru ? 'Кого мы ищем' : zh ? '我们在找谁' : 'Who we’re looking for'}</p>

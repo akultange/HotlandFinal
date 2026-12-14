@@ -41,14 +41,19 @@
       vh = wall.offsetHeight || innerHeight;
       if (!gw) len = Math.max(1, stone.offsetHeight - vh);
     };
+    // (a page that asks for it, data-wall-still, has its wall hold still behind it: the stone and the lamp stay as on
+    // its first screen while the page scrolls over them; the gallery, 2026-12-14, Gio: "i want it to be sticky, non
+    // scrollable, the bg", its photographs walking towards you over a wall that no longer slides)
+    const still = !!document.querySelector('[data-wall-still]');
     const draw = (at: number) => {
-      const y = Math.max(0, at);
+      const y = still ? 0 : Math.max(0, at);
       const lamp = SWING * Math.sin(START + (y / vh) * ((2 * Math.PI) / TURN));
       if (gw) return gw.draw((y * DEPTH) % gw.len, lamp);
       wall.style.setProperty('--wy', ((y * DEPTH) % len).toFixed(1));
       wall.style.setProperty('--lamp', lamp.toFixed(2));
     };
-    const { ask } = follow(draw);
+    // (a still wall isn't drawn again as the page moves: only once the window has changed)
+    const { ask } = still ? { ask: () => { requestAnimationFrame(() => draw(0)); } } : follow(draw);
     measure();
     draw(pageY());
 

@@ -14,6 +14,7 @@
 // at the screen's edge, a meter under the row. (2026-12-01, Luka, of the stage over a list of the four: "tf is this
 // section on mobile?")
 import { photo } from '../data/images';
+import { ovl } from '../data/overlines';
 import { night, media } from '../data/content';
 import { type Lang, tr } from '../data/i18n';
 import { keepShort, headClass } from '../data/format';
@@ -32,6 +33,7 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
 <section class="sec nightly nta" aria-labelledby="nightly-h" data-nta data-room>
   <div class="wrap">
     <div class="bighead bh-line">
+      <p class="ovl">{tr(ovl.nightly, lang)}</p>
       <h2 class={headClass(tr(night.title, lang))} id="nightly-h">{tr(night.title, lang)}</h2>
       <div class="bighead-side"><p class="body" set:html={keepShort(nb(tr(night.lead, lang)), lang)} /></div>
     </div>

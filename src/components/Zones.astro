@@ -12,6 +12,7 @@
 // to swipe, its drawing over its name, its line and the way to book it, and the list stands down: Luka, the same
 // day, "no one will get that you need to hover titles to see the illustration change".)
 import RoomArt from './RoomArt.astro';
+import { ovl } from '../data/overlines';
 import { type Lang, tr } from '../data/i18n';
 import { zones } from '../data/content';
 import { keepShort } from '../data/format';
@@ -35,6 +36,7 @@ const items = zones.map((z) => ({
 <section class="sec zones" id="zones" aria-labelledby="zones-h" data-ra-host>
   <div class="wrap">
     <div class="bighead bh-line">
+      <p class="ovl">{tr(ovl.zones, lang)}</p>
       <h2 class="t-l" id="zones-h">{ru ? 'Зоны клуба' : zh ? '俱乐部空间' : 'The club’s rooms'}</h2>
       <div class="bighead-side"><p class="body">{ru ? 'Любую из них можно забронировать заранее.' : zh ? '每一处都可以提前预订。' : 'Any of them can be booked ahead.'}</p></div>
     </div>

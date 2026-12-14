@@ -13,6 +13,7 @@
 // does, a glint running across it and its shadow moving away from the light. A desktop has the four in a row; a
 // tablet two by two; a phone a row to swipe.
 import { type Lang, tr } from '../data/i18n';
+import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto } from '../data/content';
 import { dims } from '../data/images';
@@ -43,6 +44,7 @@ const items = await Promise.all(objects.map(async (o, i) => ({
 <section class="sec hob" id="rules" aria-labelledby="hob-h" data-hob>
   <div class="wrap">
     <div class="bighead bh-line">
+      <p class="ovl">{tr(ovl.rules, lang)}</p>
       <h2 class="t-l" id="hob-h">{tr(houseRulesTitle, lang)}</h2>
       <div class="bighead-side">
         <p class="body" set:html={keepShort(`${tr(manifesto.title, lang)}${zh ? '。' : '. '}${ru ? 'Четыре правила, и каждое бережёт ваш вечер.' : zh ? '四条规则，每一条都守护着您的夜晚。' : 'Four rules, and each one protects your evening.'}`, lang)} />

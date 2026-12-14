@@ -21,6 +21,7 @@
 // with the film; then the way to book. Without WebGL, with less motion asked for or data saved: the chapters' stills
 // (their first frames drawn), changing as the scenes do.
 import { parties, occasions, media } from '../data/content';
+import { ovl } from '../data/overlines';
 import { type Lang, ui, tr } from '../data/i18n';
 import { headClass } from '../data/format';
 import '../styles/parties.css';
@@ -45,6 +46,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
 <section class="sec pty" id={id} data-pty data-room>
   <div class="wrap">
     <div class="bighead bh-line pty-head">
+      <p class="ovl">{tr(ovl.parties, lang)}</p>
       <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
       <div class="bighead-side"><p class="body pty-lead">{keep(tr(parties.lead, lang))}</p></div>
     </div>

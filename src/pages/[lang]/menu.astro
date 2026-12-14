@@ -9,6 +9,7 @@
 // and draws itself again, the pen first and the light last, whenever its tab is chosen. The bar's list leads with
 // the spirits, whisky first: content.ts.)
 import Base from '../../layouts/Base.astro';
+import { ovl } from '../../data/overlines';
 import Photo from '../../components/Photo.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import LineArt from '../../components/LineArt.astro';
@@ -223,6 +224,7 @@ const tabs = [
         <Photo src={media(hookah.shot.img)} loop={hookah.shot.loop && media(hookah.shot.loop)} alt={tr(hookah.shot.alt, lang)} ratio="4/5" cut />
       </div>
       <div class="stack" style="grid-column: 7 / span 6">
+        <p class="ovl">{tr(ovl.hookah, lang)}</p>
         <h2 class="t-l" set:html={tr(hookah.title, lang)} />
         <p class="body" style="text-wrap: pretty" set:html={keepShort(tr(hookah.lead, lang), lang)} />
         <div style="width: 100%">

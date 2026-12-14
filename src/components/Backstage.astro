@@ -9,6 +9,7 @@
 // valance's swags from a cord at the top, the wings drawn back by their tiebacks, the footlights' red line along the
 // stage's edge (Curtain.astro). What the club gives, never a promise of pay or hours (content.ts, careers.backstage).
 import { type Lang, tr } from '../data/i18n';
+import { ovl } from '../data/overlines';
 import { careers } from '../data/content';
 import Curtain from './Curtain.astro';
 import { headClass, keepShort } from '../data/format';
@@ -24,6 +25,7 @@ const title = tr(b.title, lang);
     <Curtain class="bs-curtain" />
     <div class="bs-txt">
       <div class="bighead bh-line">
+        <p class="ovl">{tr(ovl.backstage, lang)}</p>
         <h2 class={headClass(title)} id={`${id}-h`} set:html={title} />
         <div class="bighead-side"><p class="body" set:html={keepShort(tr(b.lead, lang), lang)} /></div>
       </div>

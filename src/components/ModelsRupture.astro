@@ -15,7 +15,8 @@
 // The words stay on the left: her name, her role under it (the club's notes 1.5, R05: until 2026-12-13 two lines
 // about her), «Познакомиться» (her story), the troupe as a cast list. A click
 // on her portrait opens her story too. Without a graphics card, her portrait flat in the same place.
-import { type Lang } from '../data/i18n';
+import { type Lang, tr } from '../data/i18n';
+import { ovl } from '../data/overlines';
 import { artists } from '../data/artists';
 import ArtistStory from './ArtistStory.astro';
 import Flower from './Flower.astro';
@@ -59,6 +60,7 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
 
       <div class="mco-ui">
         <div class="wrap mco-top">
+          <p class="ovl">{tr(ovl.residents, lang)}</p>
           <h2 class="t-l" id={`${id}-title`}>{ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents'}</h2>
           <p class="body" set:html={keepShort(ru ? 'Лица HOTLAND. Здесь знакомство, остальное на сцене.' : zh ? 'HOTLAND的面孔。在这里相识，其余在舞台上。' : 'The faces of HOTLAND. You meet them here; the rest is on stage.', lang)} />
         </div>

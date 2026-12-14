@@ -9,6 +9,7 @@
 // Whatever the page puts inside <Visit> sits under the block, in the same section (About: the ways to reach us).
 import LineArt from './LineArt.astro';
 import { visit } from '../data/content';
+import { ovl } from '../data/overlines';
 import { lineArt } from '../data/lineart';
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
@@ -54,6 +55,7 @@ import '../styles/visit.css';
   <VariantSwitch name="contact" />
   <div class="wrap vs-wrap">
     <div class="vs-head">
+      <p class="ovl">{tr(ovl.visit, lang)}</p>
       <h2 class="t-l" id={`${id}-h`} set:html={tr(visit.title, lang)} />
       <p class="vs-addr" style={`--len:${street.length}`}><span class="vs-street">{street}{city && <span class="vs-sep">,</span>}</span>{city && <> <span class="vs-city">{city}</span></>}</p>
     </div>
