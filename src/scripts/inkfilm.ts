@@ -187,6 +187,9 @@ void main() {
 
 type Above = { tex: WebGLTexture; mode: 0 | 1 | 2; lv: [number, number]; video: HTMLVideoElement | null };
 
+// (drawn: its picture can be read straight after, before the page shows it; its drawing isn't kept)
+const SAID = new Event('hl:drawn');
+
 export function inkFilm(
   canvas: HTMLCanvasElement,
   clips: FilmClip[],
@@ -393,6 +396,8 @@ export function inkFilm(
     g.uniform2f(u.lv1, above ? above.lv[0] : 0, above ? above.lv[1] : 1);
     g.uniform1f(u.above, above ? above.mode : 2);
     g.drawArrays(g.TRIANGLES, 0, 3);
+    // (said on the canvas, for whoever reads its picture as it is drawn: the wall's light, scripts/pictures.ts)
+    canvas.dispatchEvent(SAID);
     drawnAt = T;
     if (!first) { first = true; o.onFirst?.(); }
   };

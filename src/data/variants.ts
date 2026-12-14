@@ -126,7 +126,13 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // as the picture reaches the middle of the screen; and two more of its kind, the wall's shader too. spot: a gallery
   // spot over each picture, its pool raking the stone round it, the picture's shadow under it. inset: each picture set
   // into the stone, a chamfer cut round it lit by its own light and by the lamp.
-  pics: { label: 'Pictures', opts: [['prints', 'now · prints'], ['light', 'A · their light'], ['step', 'B · step out'], ['turn', 'C · turn'], ['spot', 'D · spotlit'], ['inset', 'E · set in stone']], def: 'prints' },
+  // Then A was chosen (Gio: "lets try option A - but make it 10x better... do it on every image... make everything
+  // click"): every picture on the site lights the stone round it, each part of its edge in its own colours, and the rooms
+  // as wide as the page light it above and below them. It is the default; the switch keeps the prints without it beside
+  // it, for comparing; B to E are out of the switch, their code kept (scripts/pictures.ts, styles/pictures.css).
+  // Settled on the light (2026-12-15, Gio: "remove the switcher - light/no light"): no switch; the prints without
+  // light stay in the code, one flip of `settled` away, and B to E's code with them.
+  pics: { label: 'Pictures', opts: [['light', 'A · their light'], ['prints', 'no light']], def: 'light', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

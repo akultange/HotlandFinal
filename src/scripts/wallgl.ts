@@ -19,7 +19,7 @@
 
 import { hardwareGL } from './gpu';
 import { bitmapsOk } from './bitmap';
-import { glows, GRID, SLOTS, NEAR } from './lights';
+import { glows, GRID, SLOTS, NEAR, ZW } from './lights';
 
 export type GlWall = {
   /** Draw the wall with the stone slid up by `wy` (CSS px; 0 since 2026-12-14: it stands) and the lamp swung by
@@ -45,17 +45,40 @@ const ENC = 9, ENC_LO = 3;
 // straight, in screen heights; FALL how far its light carries, in screen heights (where it is nearer than that, the
 // light grows fast). SWELL: how much of the broad swells' height is lit (their relief-lo.avif is baked at its own).
 const LIT = { level: 0.3, strength: 0.72, gamma: 2.8, sand: 0.4, body: 8, tone: 0.3, knee: 30, slope: 0.28, cast: 0.05, cord: 1, rise: 0.1, fall: 0.4, swell: 1 };
-// The pictures' light, on trial (2026-12-14, data/variants.ts 'pics'; scripts/lights.ts), in three looks, each lit
+// The pictures' light (2026-12-14, data/variants.ts 'pics', settled on A, light, 2026-12-15; scripts/lights.ts), in three looks, each lit
 // through the stone's own sums, as the lamp's light is (a face of the grain turned to the light catches it, the stone's
 // high points paler): light on the stone, never a haze laid over it (the first A's, Gio: "still shitty but just a bit
 // better"). For each: GAIN how much, CAP how soon it flattens off (the stone round a big bright photograph not that much
 // lighter than round a small dark one); STRENGTH and GAMMA how the relief catches it (as LIT's); GRAIN how much of the
 // fine grain shows in it beside the broad swells; FLAT how much of it lies on the stone whatever the relief.
-//   light (A): each picture lights the stone round it in its own colours, as a lit panel standing off the wall would:
-//     REACH how far (a share of its shorter side). Its light falls as the wall's view of it: the stone at its edge lit
-//     from straight over it, evenly; further off, along the wall, where the grain shows most. Its colour: its nearest
-//     edge's, and WHOLE of the light of the whole picture (a lit panel's light comes from all of its face: these
-//     photographs' edges are mostly near black, their light in their middle)
+//   light (A, chosen; Gio: "lets try option A - but make it 10x better... do it on every image... make everything
+//     click"): its GAIN and CAP here only keep the brightest of the grain's faces from burning out; how much a
+//     picture's colours give, and how soon that flattens off, are LGAIN and LCAP, taken before its light spreads, so
+//     that a bright picture's light falls away over the stone as soon as a dim one's (flattened after, the tail of a
+//     bright one's was raised to near its edge's: a broad tint, a rust or maroon wall). Each picture lights the stone
+//     round it in its own colours, as a lit panel standing off the wall would,
+//     each part of its edge in the colours of the picture near that part (scripts/pictures.ts: ZONES along each side,
+//     read a little way into the picture, its bright parts there giving the most): red velvet at its foot, red light on
+//     the stone under it. Its light in two parts: RIM, close round its edge, falling away within RIMR of its shorter
+//     side (never under RIMMIN px, nor over four times that), in the colours of the edge right there; and WASH, wide and
+//     soft, out to about WASHR of its shorter side (WASHMAX px at most: a big picture's light carries no further than a
+//     print's) and fading as a power FALL of the distance, its colour taking FAR of
+//     the whole picture's further off (from further off, more of its face is seen); a room's wash carries ROOMR of its
+//     height. SAT: its colours a little fuller than the picture's own; GREY: how much of a grey light is kept (a colour's is
+//     kept whole: on stone this dark, light reads as light by its colour, and grey as a paler stone). KNEE: a picture's
+//     dark parts cast next to nothing (the brightness at which a part casts half its light): the light is its lamps',
+//     its velvet's, its faces', never a dim brown from its dark corners, which on black stone reads as dirt. CRISP: it
+//     lights the grain's tops and leaves its hollows black (the stone's tone to that power), light on the stone, never
+//     a haze over it; GLINT: a white light more so, on the very tops (on stone this dark, white light over the grain
+//     reads as a paler stone, coloured light as light). EMBER: a warm light grows redder as it dims (below EMBERL),
+//     as a lamp's does, wholly so from a warmth of EMBERW (a face's): its tail on the stone an ember, never brown or
+//     rust. SWELL: how much of the broad swells it rakes (the grain it rakes whole): a swell turned to a picture took
+//     its dim light up to bright smears. The light
+//     comes from the picture's face, STAND of its shorter side off the wall: at its edge from straight over the stone;
+//     further off along the stone, which shows the grain most. A room as wide as the page (lights.ts kind 2) has no
+//     rim: its light comes out of its fade into the stone. Gathered first, every picture's, at a coarser grid (CELL; the
+//     light pass, LFS, below), then laid on the stone at each of the screen's pixels: per colour, how much and from
+//     where, so that two pictures of two colours either side of a stretch of stone light its grain each from its side
 //   spot (D): a narrow spot on the ceiling out in the room, aimed at each picture, as a gallery hangs one, WARM its
 //     colour: its pool an oval of the picture's shape round it, SPREAD times its size and MARGIN more (a share of its
 //     shorter side), lifted by LIFT of its height, its edge soft from EDGE of its radius, brighter by TOP towards its
@@ -67,12 +90,129 @@ const LIT = { level: 0.3, strength: 0.72, gamma: 2.8, sand: 0.4, body: 8, tone: 
 //     and SPILL of it carries over the lip onto the wall; the lip's edge catches the lamp by RIM
 // ?wallglow=gain:.8,reach:.3 tries other numbers for the look on show.
 const LOOKS = {
-  light: { gain: 4, cap: 4.5, reach: 0.12, strength: 1, gamma: 2.6, grain: 0.6, flat: 0.08, whole: 0.6 },
+  light: { lgain: 4, lcap: 4.5, gain: 1.5, cap: 2, strength: 1, gamma: 2, grain: 0.7, flat: 0, rim: 1.8, rimR: 0.03, rimMin: 6, wash: 0.5, washR: 0.2, fall: 2.2, far: 0.3, stand: 0.03, sat: 1.35, roomR: 0.4, grey: 0.22, washMax: 180, knee: 0.05, crisp: 1.8, glint: 1.2, ember: 1, emberL: 0.15, emberW: 0.45, swell: 0.3 },
   spot: { gain: 0.75, spread: 1.15, margin: 0.05, lift: 0.04, edge: 0.45, top: 0.45, rise: 1, out: 1.4, stand: 0.035, strength: 1, gamma: 2.8, grain: 0.8, flat: 0.08 },
   inset: { gain: 1, reach: 0.1, strength: 0.72, gamma: 2, grain: 0.6, flat: 0.3, bevel: 0.05, least: 10, most: 24, slope: 2.6, lip: 1, spill: 0.25, rim: 0.08, whole: 0.6 },
 };
 // (the spots' colour: the prints' own CSS picture lamp's, spaces.css .sp-lamp)
 const WARM = [1, 0.925, 0.863] as const;
+/** A's light pass: one point of the gathered light for every CELL × CELL CSS px of the screen (its light changes
+ *  slowly across the stone; its rim is never narrower than RIMMIN, two such points and more). */
+const CELL = 3;
+
+// A's light pass: every picture's light at each point of a coarse grid over the screen, gathered: how much of each
+// colour (oA, as L / (1 + L)), and where it comes from (oB: a direction along the wall, as long as the light comes
+// along it rather than from over it, as 0.5 + half of it; the brightest picture's the most, so that the grain is raked
+// from the side its main light is on. One for its three colours: each colour its own way, two pictures of two colours
+// either side of a stretch of stone set the grain glittering in false colours)
+const LFS = `#version 300 es
+precision highp float;
+uniform vec2 uLs;
+uniform float uCell;
+uniform int uGN;
+uniform vec4 uQA[${NEAR}];
+uniform vec4 uQB[${NEAR}];
+uniform vec4 uGK[${NEAR}];
+uniform vec3 uGT[${NEAR}];
+uniform sampler2D uZ;
+uniform vec4 uA;
+uniform vec4 uA2;
+uniform vec4 uA3;
+uniform vec4 uA4;
+uniform vec2 uLt;
+layout(location = 0) out vec4 oA;
+layout(location = 1) out vec4 oB;
+
+// (the picture's colour, as light, at s round its edge: its side, and how far along it, clockwise from its top left
+// corner: lights.ts ZW)
+vec3 zone(float slot, float s) {
+  vec3 z = texture(uZ, vec2(s * 0.25, (slot + 0.5) / ${SLOTS}.0)).rgb;
+  return z * z;
+}
+
+// (the nearest point to p of the side from a to b, side n of the picture: kept in q, s and dd where it is nearer than
+// the nearest so far; and which side of it p is, in out_: outside every side, p is off the picture)
+void side(vec2 p, vec2 a, vec2 b, float n, inout vec2 q, inout float s, inout float dd, inout int out_) {
+  vec2 e = b - a;
+  float t = clamp(dot(p - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
+  vec2 c = a + t * e;
+  vec2 w = p - c;
+  float d2 = dot(w, w);
+  if (d2 < dd) { dd = d2; q = c; s = n + t; }
+  if (e.x * (p.y - a.y) - e.y * (p.x - a.x) < 0.0) out_ = 1;
+}
+
+// (how much of a part's light it casts: next to none from its dark parts, KNEE; by its brightest colour, so that a
+// red is as bright as it looks)
+vec3 emit(vec3 c) {
+  float v = max(max(c.r, c.g), c.b);
+  return c * (v * v / max(v * v + uA4.x * uA4.x, 1e-12));
+}
+
+// (a part's light as the stone takes it, LGAIN of it, flattening off by LCAP (the stone round a big bright photograph
+// not that much lighter than round a small dark one); before it spreads, so that it falls away over the stone as soon
+// as a dim one's: flattened after, a bright one's tail would be raised to near its edge's, a broad tint of the stone)
+vec3 lit(vec3 c) {
+  float v = max(max(c.r, c.g), c.b);
+  return c * (uLt.x / (1.0 + uLt.y * uLt.x * v));
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uLs.y - gl_FragCoord.y) * uCell;
+  vec3 L = vec3(0.0);
+  vec2 P = vec2(0.0);
+  float Pw = 0.0;
+  for (int i = 0; i < ${NEAR}; i++) {
+    if (i >= uGN) break;
+    vec4 K = uGK[i];
+    if (K.x <= 0.0) continue;
+    // (its corners as the page shows them: a turned picture's light comes from its edges as they are)
+    vec2 c0 = uQA[i].xy, c1 = uQA[i].zw, c2 = uQB[i].xy, c3 = uQB[i].zw;
+    vec2 q = c0;
+    float s = 0.0, dd = 1e20;
+    int out_ = 0;
+    side(p, c0, c1, 0.0, q, s, dd, out_);
+    side(p, c1, c2, 1.0, q, s, dd, out_);
+    side(p, c2, c3, 2.0, q, s, dd, out_);
+    side(p, c3, c0, 3.0, q, s, dd, out_);
+    if (out_ == 0) q = p;
+    vec2 dv = q - p;
+    float d = length(dv);
+    float m = max(1.0, min(length(c1 - c0), length(c3 - c0)));
+    // the wash, wide and soft (a room's out to ROOMR of its height, as wide as the page); the rim, close round the edge (a
+    // room has none)
+    float wr = K.z > 1.5 ? uA3.y * m : min(uA.w * m, uA3.w);
+    float W = uA.z * pow(1.0 + (d * d) / (wr * wr), -uA2.x);
+    float rr = clamp(uA.y * m, uA2.w, 4.0 * uA2.w);
+    float R = K.z > 1.5 ? 0.0 : uA.x * exp(-d / rr);
+    if ((W + R) * K.x < 0.0004) continue;
+    vec3 z = lit(emit(zone(K.y, s)));
+    vec3 Li = K.x * (R * z + W * mix(z, lit(emit(uGT[i])), uA2.y * smoothstep(0.0, 2.0 * wr, d)));
+    // (from the edge, out of the picture's face STAND off the wall: along the wall as far off as it is from over it)
+    float zs = uA2.z * m;
+    vec2 dir = dv * inversesqrt(d * d + zs * zs);
+    L += Li;
+    float y = dot(Li, vec3(0.2126, 0.7152, 0.0722));
+    P += (y * y) * dir; Pw += y * y;
+  }
+  P = clamp(P / max(Pw, 1e-12), -1.0, 1.0);
+  // (a warm light grows redder as it dims, as a lamp's does, EMBER: its tail on the stone an ember, never brown or rust;
+  // below EMBERL it is on its way there, and wholly so from a warmth of EMBERW (a face's, a candle's). A white or a cool
+  // light keeps its colour)
+  float v = max(max(L.r, L.g), L.b);
+  if (v > 1e-6 && L.r >= v) {
+    float warm = smoothstep(0.1, uA4.w, (L.r - min(L.g, L.b)) / L.r);
+    float e = mix(1.0, smoothstep(0.0, uA4.z, v), uA4.y * warm);
+    L.gb *= e;
+  }
+  // (its colours a little fuller, SAT; and its grey kept down to GREY of it: light on stone this dark reads as light by
+  // its colour, grey light on it as a paler stone)
+  L = max(vec3(0.0), mix(vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))), L, uA3.x));
+  float hi = max(max(L.r, L.g), L.b), lo = min(min(L.r, L.g), L.b);
+  L *= mix(uA3.z, 1.0, hi > 1e-6 ? (hi - lo) / hi : 0.0);
+  oA = vec4(L / (1.0 + L), 1.0);
+  oB = vec4(P * 0.5 + 0.5, 0.5, 1.0);
+}`;
 
 const VS = `#version 300 es
 in vec2 aP;
@@ -117,6 +257,11 @@ uniform vec3 uGT[${NEAR}];
 uniform float uGH;
 uniform float uGQ;
 uniform float uGR;
+uniform int uLon;
+uniform vec3 uLk;
+uniform sampler2D uLA;
+uniform sampler2D uLB;
+uniform vec2 uLext;
 out vec4 o;
 
 float ramp(float t, vec3 ts, vec3 as) {
@@ -211,11 +356,30 @@ void main() {
   c *= 1.0 - ramp(p.y / uSize.y, uS2t, uS2a);
   c *= 1.0 - ramp(ell(p, uS1), uS1t, uS1a);
   // the pictures' light (scripts/lights.ts), through the same relief and on the same stone as the lamp's
-  if (uGM > 0 && uGN > 0) {
+  vec2 sl = vec2(sx, sy) * (uLit.w * 2.449);
+  // (the relief it finds: the swells, and the grain by GRAIN)
+  vec2 gP = gl + gh * uGG.x;
+  if (uLon == 1) {
+    // A: every picture's, gathered by the light pass (LFS): how much of each colour, and from where along the wall (each
+    // face of the grain turned to the light catches it)
+    vec2 luv = vec2(p.x / uLext.x, 1.0 - p.y / uLext.y);
+    vec3 a = texture(uLA, luv).rgb;
+    vec3 Lc = a / max(vec3(1.0) - a, vec3(0.004));
+    vec2 B = texture(uLB, luv).xy * 2.0 - 1.0;
+    // (the broad swells by SWELL of theirs: a picture's light is near the stone, and the grain is what it rakes; a
+    // swell turned to it would take a dim light up to a bright smear)
+    float F = -dot(gl * uLk.z + gh * uGG.x + sl, B);
+    float sh = mix(1.0, pow(max(0.0, 1.0 + uGL.z * F), uGL.w), 1.0 - uGG.y);
+    // (on the grain's tops, its hollows left black: CRISP; a white light only on the very tops, glints, GLINT: on stone
+    // this dark a white light over the grain reads as a paler stone, a coloured one as light)
+    float lh = max(max(Lc.r, Lc.g), Lc.b), ll = min(min(Lc.r, Lc.g), Lc.b);
+    float lk = uLk.x * (1.0 + uLk.y * (lh > 1e-6 ? ll / lh : 0.0));
+    vec3 h = Lc * sh * (uGL.x * pow(tone / max(uLit2.x, 0.001), lk));
+    // (however bright, never burnt out: CAP, the same for its three colours, so that red light stays red)
+    c += h / (1.0 + uGQ * max(max(h.r, h.g), h.b));
+  }
+  if (uGM > 1 && uGN > 0) {
     vec3 h = vec3(0.0);
-    vec2 sl = vec2(sx, sy) * (uLit.w * 2.449);
-    // (the relief it finds: the swells, and the grain by GRAIN)
-    vec2 gP = gl + gh * uGG.x;
     for (int i = 0; i < ${NEAR}; i++) {
       if (i >= uGN) break;
       float k = uGK[i].x;
@@ -255,9 +419,9 @@ void main() {
         float sh = mix(1.0, pow(max(0.0, 1.0 + uGL.z * (ld / r) * F), uGL.w), 1.0 - uGG.y);
         h += uGW * (k * E * sh);
       } else {
-        // A: the picture's own light, as a lit panel standing off the wall gives it: the wall's view of it falls away
-        // (1 at its edge, half at REACH, then as the square of the distance); at its edge it comes from straight over
-        // the stone, further off along it, where the grain shows most
+        // E: the picture's own light (as the first A had it, before the light pass), as a lit panel standing off the
+        // wall gives it: the wall's view of it falls away (1 at its edge, half at REACH, then as the square of the
+        // distance); at its edge it comes from straight over the stone, further off along it
         float d = sqrt(d2);
         float s0 = uGL.y * m;
         float graze = d / sqrt(d2 + s0 * s0);
@@ -356,18 +520,29 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   let lost = false;
   canvas.addEventListener('webglcontextlost', () => { if (!lost) { lost = true; onLost(); } });
 
-  // the program, compiled while the page goes on, where the browser can (KHR_parallel_shader_compile)
+  // the programs (the stone's, and A's light pass), compiled while the page goes on, where the browser can
+  // (KHR_parallel_shader_compile)
   const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram()!;
-  const fs = sh(gl.FRAGMENT_SHADER, FS);
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
+  const vs = sh(gl.VERTEX_SHADER, VS);
+  const program = (src: string) => {
+    const p = gl.createProgram()!;
+    const f = sh(gl.FRAGMENT_SHADER, src);
+    gl.attachShader(p, vs); gl.attachShader(p, f);
+    gl.bindAttribLocation(p, 0, 'aP');
+    gl.linkProgram(p);
+    return { p, f };
+  };
+  const main = program(FS), pass = program(LFS);
+  const prog = main.p, lprog = pass.p;
   const par = gl.getExtension('KHR_parallel_shader_compile');
-  if (par) for (let i = 0; i < 300 && !gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR); i++) await new Promise((r) => setTimeout(r, 16));
+  if (par) for (let i = 0; i < 300 && !(gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR) && gl.getProgramParameter(lprog, par.COMPLETION_STATUS_KHR)); i++) await new Promise((r) => setTimeout(r, 16));
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    console.warn('wall gl', gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(prog));
+    console.warn('wall gl', gl.getShaderInfoLog(main.f) || gl.getProgramInfoLog(prog));
     return null;
   }
+  // (without its light pass the wall still stands: A's light is then not drawn)
+  let passOk = !!gl.getProgramParameter(lprog, gl.LINK_STATUS);
+  if (!passOk) console.warn('wall gl light', gl.getShaderInfoLog(pass.f) || gl.getProgramInfoLog(lprog));
 
   // the pictures: the relief and its swells (decoded off the page's thread), and the lattice's tile at the screen's
   // own pixels
@@ -410,36 +585,87 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, L.cast.across ? gl.REPEAT : gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
 
-  // the pictures' colours (scripts/lights.ts): GRID × GRID for each, side by side
-  const glowT = gl.createTexture()!;
-  gl.activeTexture(gl.TEXTURE3);
-  gl.bindTexture(gl.TEXTURE_2D, glowT);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, GRID * SLOTS, GRID, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.activeTexture(gl.TEXTURE0);
+  // the pictures' colours (scripts/lights.ts): E's GRID × GRID for each, side by side; A's ZW along each side of each,
+  // a row each (wrapping round its corners: its last part, the left side's top, meets its first, the top's left)
+  const colours = (unit: number, w: number, h: number, wrap: number) => {
+    const T = gl.createTexture()!;
+    gl.activeTexture(unit);
+    gl.bindTexture(gl.TEXTURE_2D, T);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return T;
+  };
+  colours(gl.TEXTURE3, GRID * SLOTS, GRID, gl.CLAMP_TO_EDGE);
+  colours(gl.TEXTURE4, ZW, SLOTS, gl.REPEAT);
+
+  // A's light pass: two pictures of the gathered light, a point for each CELL × CELL of the screen (lights in half
+  // floats where the card can draw them, else in bytes: the light is kept as L / (1 + L) either way)
+  const lightT = [0, 1].map((i) => {
+    const T = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE5 + i);
+    gl.bindTexture(gl.TEXTURE_2D, T);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return T;
+  });
+  const lfb = gl.createFramebuffer()!;
+  let halfOk = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+  let gw = 0, gh = 0;
+  const sizeLight = () => {
+    const w = Math.max(1, Math.ceil(L.W / CELL)), h = Math.max(1, Math.ceil(L.H / CELL));
+    if (w === gw && h === gh) return;
+    gw = w; gh = h;
+    for (;;) {
+      lightT.forEach((T, i) => {
+        gl.activeTexture(gl.TEXTURE5 + i);
+        gl.bindTexture(gl.TEXTURE_2D, T);
+        gl.texImage2D(gl.TEXTURE_2D, 0, halfOk ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, halfOk ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, lfb);
+      lightT.forEach((T, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, T, 0));
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (ok) break;
+      if (halfOk) { halfOk = false; continue; }
+      console.warn('wall gl light: no target');
+      passOk = false;
+      break;
+    }
+  };
 
   // one triangle over the whole canvas
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.bindVertexArray(gl.createVertexArray());
-  const aP = gl.getAttribLocation(prog, 'aP');
-  gl.enableVertexAttribArray(aP);
-  gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const lu = (n: string) => gl.getUniformLocation(lprog, n);
+  const lGN = lu('uGN'), lQA = lu('uQA'), lQB = lu('uQB'), lGK = lu('uGK'), lGT = lu('uGT');
+  if (passOk) {
+    gl.useProgram(lprog);
+    gl.uniform1i(lu('uZ'), 4);
+  }
   gl.useProgram(prog);
   const u = (n: string) => gl.getUniformLocation(prog, n);
   gl.uniform1i(u('uRelief'), 0);
   gl.uniform1i(u('uCast'), 1);
   gl.uniform1i(u('uRelLo'), 2);
   gl.uniform1i(u('uGC'), 3);
+  gl.uniform1i(u('uLA'), 5);
+  gl.uniform1i(u('uLB'), 6);
   gl.uniform2f(u('uGCs'), GRID * SLOTS, GRID);
   const uWy = u('uWy'), uLampP = u('uLampP');
-  const uGM = u('uGM'), uGN = u('uGN'), uGB = u('uGB'), uGK = u('uGK');
-  const gB = new Float32Array(NEAR * 4), gK = new Float32Array(NEAR * 4), gT = new Float32Array(NEAR * 3);
+  const uGM = u('uGM'), uGN = u('uGN'), uGB = u('uGB'), uGK = u('uGK'), uLon = u('uLon');
+  const gB = new Float32Array(NEAR * 4), gK = new Float32Array(NEAR * 4), gT = new Float32Array(NEAR * 3), lK = new Float32Array(NEAR * 4);
+  const qA = new Float32Array(NEAR * 4), qB = new Float32Array(NEAR * 4);
   const uGT = u('uGT');
-  let gWas = 0, lookWas = -1;
+  let gWas = 0, lookWas = -1, litWas = false;
 
   // (?walllit=fall:.5,swell:2 sets how the stone is lit, any of LIT's numbers by name, for trying looks)
   const lit = { ...LIT };
@@ -454,8 +680,18 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
     gl.uniform1i(uGM, n);
     const name = NAMES[n];
     if (!name) return;
-    const o: Record<string, number> = { cap: 1.8, whole: 0, reach: 0, spread: 0, margin: 0, lift: 0, edge: 0, top: 0, rise: 0, out: 1, stand: 0, bevel: 0, least: 0, most: 0, slope: 0, lip: 0, spill: 0, rim: 0, ...LOOKS[name] };
+    const o: Record<string, number> = { cap: 1.8, whole: 0, reach: 0, spread: 0, margin: 0, lift: 0, edge: 0, top: 0, rise: 0, out: 1, stand: 0, bevel: 0, least: 0, most: 0, slope: 0, lip: 0, spill: 0, rim: 0, rimR: 0.03, rimMin: 6, wash: 0, washR: 0.4, fall: 1.4, far: 0, sat: 1, roomR: 0.4, grey: 1, washMax: 1e4, knee: 0, crisp: 1, glint: 0, ember: 0, emberL: 0.25, emberW: 0.45, lgain: 1, lcap: 0, swell: 1, ...LOOKS[name] };
     for (const [k, v] of tries) if (k in LOOKS[name] && v && Number.isFinite(+v)) o[k] = +v;
+    if (n === 1 && passOk) {
+      gl.useProgram(lprog);
+      gl.uniform4f(lu('uA'), o.rim, o.rimR, o.wash, o.washR);
+      gl.uniform4f(lu('uA2'), o.fall, o.far, o.stand, o.rimMin);
+      gl.uniform4f(lu('uA3'), o.sat, o.roomR, o.grey, o.washMax);
+      gl.uniform4f(lu('uA4'), o.knee, o.ember, o.emberL, o.emberW);
+      gl.uniform2f(lu('uLt'), o.lgain, o.lcap);
+      gl.useProgram(prog);
+    }
+    gl.uniform3f(u('uLk'), o.crisp, o.glint, o.swell);
     gl.uniform4f(u('uGL'), o.gain, o.reach, o.strength, o.gamma);
     gl.uniform4f(u('uGG'), o.grain, o.flat, o.spill, o.lip);
     gl.uniform4f(u('uGS'), o.spread, o.margin, o.rise, o.out);
@@ -508,6 +744,15 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
     const [lx, ly] = lampAt(23 * Math.sin(0.52));
     const r = lit.fall * H, d0 = (lx - W / 2) ** 2 + (ly - H / 2) ** 2;
     gl.uniform2f(u('uFall'), r * r, r * r + d0);
+    // (A's light pass, at its grid over this screen)
+    sizeLight();
+    if (passOk) {
+      gl.useProgram(lprog);
+      gl.uniform2f(lu('uLs'), gw, gh);
+      gl.uniform1f(lu('uCell'), CELL);
+      gl.useProgram(prog);
+      gl.uniform2f(u('uLext'), gw * CELL, gh * CELL);
+    }
     // the shade (each an ellipse: its two radii and its centre, then its stops), as wall.css has it
     const phone = L.phone;
     const e = (rx: number, ry: number, cx: number, cy: number) => [rx * W, ry * H, cx * W, cy * H] as const;
@@ -525,28 +770,67 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   // (last in the wall: over its CSS layers, which it comes up over, Wall.astro and wall.css .gl-on)
   wall.append(canvas);
 
+  let args: [number, number, number] = [0, 0, 0];
+  let pending = false;
+  const render = () => {
+    pending = false;
+    if (lost) return;
+    const [wy, lamp, at] = args;
+    gl.uniform1f(uWy, wy);
+    gl.uniform2f(uLampP, ...lampAt(lamp));
+    // the pictures that light it (in the look on show), nearest the screen first, and any colours of theirs that have
+    // changed
+    if (glows.look !== lookWas) { setLook(glows.look); lookWas = glows.look; }
+    const near = glows.look && glows.list.length ? glows.at(at, L.W, L.H) : [];
+    let lit = false;
+    if (near.length || gWas) {
+      for (const g of glows.list) {
+        if (!g.dirty || g.slot < 0) continue;
+        gl.activeTexture(gl.TEXTURE3);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, g.slot * GRID, 0, GRID, GRID, gl.RGBA, gl.UNSIGNED_BYTE, g.px);
+        gl.activeTexture(gl.TEXTURE4);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, g.slot, ZW, 1, gl.RGBA, gl.UNSIGNED_BYTE, g.zones);
+        g.dirty = false;
+      }
+      gB.fill(0); gK.fill(0); lK.fill(0);
+      gT.fill(0); qA.fill(0); qB.fill(0);
+      near.forEach((n, i) => {
+        gB.set(n.b, i * 4); gK.set([n.k, n.slot, n.o, n.kind], i * 4); lK.set([n.k, n.slot, n.kind, 0], i * 4); gT.set(n.whole, i * 3);
+        qA.set(n.q.slice(0, 4), i * 4); qB.set(n.q.slice(4, 8), i * 4);
+      });
+      gl.uniform4fv(uGB, gB);
+      gl.uniform4fv(uGK, gK);
+      gl.uniform3fv(uGT, gT);
+      gl.uniform1i(uGN, near.length);
+      gWas = near.length;
+      // A: every picture's light gathered first, at its grid
+      if (glows.look === 1 && near.length && passOk) {
+        gl.useProgram(lprog);
+        gl.uniform1i(lGN, near.length);
+        gl.uniform4fv(lQA, qA);
+        gl.uniform4fv(lQB, qB);
+        gl.uniform4fv(lGK, lK);
+        gl.uniform3fv(lGT, gT);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, lfb);
+        gl.viewport(0, 0, gw, gh);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(prog);
+        lit = true;
+      }
+    }
+    if (lit !== litWas) { gl.uniform1i(uLon, lit ? 1 : 0); litWas = lit; }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
   return {
     draw(wy, lamp, at) {
-      if (lost) return;
-      gl.uniform1f(uWy, wy);
-      gl.uniform2f(uLampP, ...lampAt(lamp));
-      // the pictures that light it (in the look on show), nearest the screen first, and any colours of theirs that have
-      // changed
-      if (glows.look !== lookWas) { setLook(glows.look); lookWas = glows.look; }
-      const near = glows.look && glows.list.length ? glows.at(at, L.W, L.H) : [];
-      if (near.length || gWas) {
-        gl.activeTexture(gl.TEXTURE3);
-        for (const g of glows.list) if (g.dirty) { gl.texSubImage2D(gl.TEXTURE_2D, 0, g.slot * GRID, 0, GRID, GRID, gl.RGBA, gl.UNSIGNED_BYTE, g.px); g.dirty = false; }
-        gB.fill(0); gK.fill(0);
-        gT.fill(0);
-        near.forEach((n, i) => { gB.set(n.b, i * 4); gK.set([n.k, n.slot, n.o, 0], i * 4); gT.set(n.whole, i * 3); });
-        gl.uniform4fv(uGB, gB);
-        gl.uniform4fv(uGK, gK);
-        gl.uniform3fv(uGT, gT);
-        gl.uniform1i(uGN, near.length);
-        gWas = near.length;
-      }
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      args = [wy, lamp, at];
+      // (with pictures that move by themselves on the page (the gallery's walk, its films' strip), once the rest of the
+      // page has moved this frame: their boxes as they will be seen)
+      if (glows.live && glows.look) { if (!pending) { pending = true; queueMicrotask(render); } }
+      else render();
     },
     resize() {
       const next = look(wall);
