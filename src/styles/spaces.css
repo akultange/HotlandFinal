@@ -183,6 +183,15 @@ html.motion .sp.is-live .spk-song-text .w::after {
   clip-path: inset(-20% calc(100% - var(--f, 0%)) -20% 0); text-shadow: 0 0 3px rgb(0 0 0 / .6), 0 0 22px rgb(232 32 20 / .22);
 }
 html.motion .sp.is-live .spk-ball.is-on { opacity: 1; }
+/* (the review call of 15 December: the song took too long to open, «долго крутить», and filled a phone's whole screen,
+   a black wall the rest of the site doesn't have. On a computer it is held for a shorter run; on a phone it is not
+   held at all, its words lighting as they pass up the screen (scripts/spaces.ts), at a heading's size) */
+html.motion .sp.is-live .spk-song { height: calc(100svh + 55vh); }
+@media (max-width: 899px) {
+  html.motion .sp.is-live .spk-song { height: auto; padding: var(--st-y) 0 0; }
+  html.motion .sp.is-live .spk-song-stage { position: relative; height: auto; display: block; }
+  html .sp .spk-song-text.t-xl { font-size: min(28px, calc(100cqw / var(--fitw, 6))) !important; line-height: 1.2; }
+}
 /* the stage, the voice and the bar: three prints at three heights */
 .spk-trio { padding: var(--st-y) 0 0; }
 .spk-trio-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 48px); align-items: start; }

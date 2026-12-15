@@ -32,6 +32,10 @@
 @media (min-width: 900px) {
   .pty-show { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .pty-stage { order: 2; min-height: clamp(420px, 36vw, 640px); }
+  /* (the review call of 15 December, «весь раздел в один экран»: from the overline to the button the section fits the
+     screen under the bar: the stage, which sets the section's height, gives way to the screen's height, less the bar,
+     the heading over it (about 112px) and a little air) */
+  .pty-stage { min-height: min(clamp(420px, 36vw, 640px), calc(100svh - var(--hdr-row, 76px) - 140px)); }
 }
 
 /* ---------- The stage ---------- */

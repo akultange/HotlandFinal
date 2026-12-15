@@ -132,6 +132,7 @@ function song(root: HTMLElement) {
   const words = Array.from(sec.querySelectorAll<HTMLElement>('.w'));
   const ball = sec.querySelector<HTMLElement>('.spk-ball');
   const box = sec.querySelector<HTMLElement>('.spk-song-in');
+  const stage = sec.querySelector<HTMLElement>('.spk-song-stage');
   if (!words.length || !box) return;
   // each word's share of the song, by its length (a long word takes longer to sing)
   const len = words.map((w) => Math.max(2, (w.dataset.w || '').length));
@@ -142,8 +143,16 @@ function song(root: HTMLElement) {
     raf = 0;
     const r = sec.getBoundingClientRect();
     const run = r.height - innerHeight;
-    // (the song begins as its screen settles and ends a little before the screen lets go)
-    const p = run > 0 ? Math.max(0, Math.min(1, (-r.top) / (run * 0.86))) : 1;
+    // (held, on a computer: the song begins as its screen settles and ends a little before the screen lets go. Not
+    // held, on a phone since the review call of 15 December: its words light as they pass up the screen, from four
+    // fifths of the way down until the last line is two fifths down)
+    const held = stage ? getComputedStyle(stage).position === 'sticky' : true;
+    let p: number;
+    if (held) p = run > 0 ? Math.max(0, Math.min(1, (-r.top) / (run * 0.86))) : 1;
+    else {
+      const t = box.getBoundingClientRect();
+      p = Math.max(0, Math.min(1, (innerHeight * 0.8 - t.top) / (innerHeight * 0.4 + t.height)));
+    }
     let cur = -1;
     words.forEach((w, i) => {
       const f = Math.max(0, Math.min(1, (p - starts[i]) / (len[i] / total)));
