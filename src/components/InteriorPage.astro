@@ -42,7 +42,13 @@ const next = page.next;
     <SpaceHero lang={lang} title={page.title} sub={page.sub} lead={page.lead} shot={page.hero} layout="full" live="night" book={{ href: book, label: t.bookTable }} />
 
     <div class="spi-route" data-route>
-      <div class="wrap spi-line-wrap" aria-hidden="true"><div class="spi-line"><i class="spi-line-lit"></i><i class="spi-line-head"></i></div></div>
+      <div class="wrap spi-line-wrap" aria-hidden="true"><div class="spi-line"><i class="spi-line-lit"></i><i class="spi-line-head"></i>
+        {/* the crack the line becomes once the script has measured the walk (scripts/crack.ts): the stone splitting
+            down the wall as the page goes down, sharp at both ends and at its running tip */}
+        <svg class="spi-crack" focusable="false"><defs><clipPath id="spi-crack-cut"><rect x="-40" y="0" width="80" height="0" /></clipPath></defs>
+          <g clip-path="url(#spi-crack-cut)"><path class="spi-crack-d" /><path class="spi-crack-o" /><path class="spi-crack-tw" /><path class="spi-crack-i" /></g>
+          <path class="spi-crack-d spi-crack-tip-d" /><path class="spi-crack-o spi-crack-tip" /><path class="spi-crack-i spi-crack-tip-i" /></svg>
+      </div></div>
 
       {page.stations.map((s) => {
         const name = s.name ? tr(s.name, lang) : '';

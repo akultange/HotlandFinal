@@ -116,6 +116,27 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
   background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 5px rgb(232 32 20 / .5); opacity: 0; transition: opacity .4s;
 }
 html.motion .sp.is-live .spi-line-head { opacity: 1; }
+/* (2026-12-16, the review call of 15 December: the line becomes the stone's crack, scripts/crack.ts: once the script has
+   laid it out the straight line goes, and so does any trace of it ahead: the stone is whole until the crack reaches
+   it. What stays of the line is its light on the stone; its head is the heat at the crack's running point, no bead) */
+.spi-crack { display: none; position: absolute; left: 50%; top: 0; width: 80px; max-width: none; height: 100%; margin-left: -40px; overflow: visible; pointer-events: none; }
+.spi-line.has-crack { background: none; }
+.spi-line.has-crack .spi-crack { display: block; }
+.spi-crack-o, .spi-crack-tw { fill: var(--light); }
+.spi-crack-tw { opacity: .8; }
+.spi-crack-i { fill: var(--light-core); }
+.spi-crack-d { fill: rgb(0 0 0 / .62); } /* (the broken stone's edges either side of the light) */
+.spi-line.has-crack .spi-line-lit { background: transparent; box-shadow: 0 0 8px 1px rgb(227 22 11 / .32), 0 0 22px 5px rgb(227 22 11 / .12); }
+.spi-line.has-crack .spi-line-head {
+  width: 12px; height: 60px; margin: -54px 0 0 -6px; border-radius: 50%; translate: var(--tip-x, 0px) 0;
+  background: radial-gradient(50% 50% at 50% 72%, rgb(255 226 212 / .6), rgb(227 22 11 / .38) 46%, transparent 100%); box-shadow: none;
+}
+/* a room's mark: where the crack reaches the room it branches to it, a split of light sharp at its end, leaving the
+   crack by the hollow curve the logo's L makes with its slit (as the form's marks on Вакансии); it runs out once the
+   crack has reached the room */
+:root .spi-mark { height: 10px; margin-top: -5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ffe2d4'/%3E%3Cstop offset='.12' stop-color='%23ff8a70'/%3E%3Cstop offset='.3' stop-color='%23e3160b'/%3E%3Cstop offset='1' stop-color='%23e3160b' stop-opacity='.85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 0C1.2 3 3 4 8 4.1L120 5L8 5.9C3 6 1.2 7 0 10Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; box-shadow: none;
+  filter: drop-shadow(0 0 2px rgb(227 22 11 / .85)) drop-shadow(0 0 7px rgb(227 22 11 / .35)); }
+:root .spi-mark::before { content: none; }
 .spi-st { position: relative; padding-top: var(--st-y); }
 .spi-st-in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-left: calc(var(--pad) + var(--rgap)); }
 /* a room's mark on the line: a point of light and a short line out to the room */

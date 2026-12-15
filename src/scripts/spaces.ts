@@ -13,6 +13,7 @@
    With less motion asked for (html without .motion) everything stands lit and in place. If anything here fails, the
    same. */
 import { seeThrough } from './seethrough';
+import { crack } from './crack';
 
 const msk = () => new Date(Date.now() + 3 * 3600e3); // Moscow is UTC+3 all year
 const mins = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
@@ -97,7 +98,11 @@ function route(root: HTMLElement) {
   const line = walk.querySelector<HTMLElement>('.spi-line');
   const rooms = Array.from(walk.querySelectorAll<HTMLElement>('[data-st]'));
   const marks = rooms.map((r) => r.querySelector<HTMLElement>('.spi-mark') || r);
-  let raf = 0;
+  // the line as the stone's crack (scripts/crack.ts), laid out for the walk's height; with less motion asked for it
+  // stands open its whole length
+  const ck = line ? crack(line, marks.filter((m) => m.classList.contains('spi-mark'))) : null;
+  const still = !document.documentElement.classList.contains('motion');
+  let laid = false, raf = 0, lay = 0;
   let open = false;
   const draw = () => {
     raf = 0;
@@ -108,11 +113,19 @@ function route(root: HTMLElement) {
     const lit = Math.max(0, Math.min(box.height, head - box.top));
     line.style.setProperty('--lit', (box.height ? lit / box.height : 0).toFixed(4));
     marks.forEach((m, i) => rooms[i].classList.toggle('is-lit', m.getBoundingClientRect().top < head));
+    if (laid) ck?.draw(still ? Infinity : lit);
   };
   const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  const relay = () => { lay = 0; laid = !!ck?.layout(); ask(); };
+  const askLay = () => { if (!lay) lay = requestAnimationFrame(relay); };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
-  afterGate(() => { open = true; ask(); });
+  afterGate(() => {
+    open = true; relay();
+    // (again when the walk's height changes: the faces arriving, the window resized)
+    if (ck && 'ResizeObserver' in window) new ResizeObserver(askLay).observe(walk);
+    document.fonts?.ready.then(askLay);
+  });
 }
 
 /** Lit as it comes into view: a part outside the walk (Караоке's prints). */
