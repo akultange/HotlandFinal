@@ -23,11 +23,11 @@ html.js:not(.age-ok) body:not(.bare) { overflow: hidden; }
 /* (keyed on the page's own classes: .has-gate where the door is in the page, Base.astro; .gate-out once it opens,
    AgeGate.astro. Until 2026-12-01 it asked the body whether it held a door not yet open, with :has(), and the browser
    asked again, and styled the whole page again, at nearly every change anywhere on it: speed) */
-html.js.has-gate:not(.age-ok, .door-set, .gate-out) body > :not(.gate, .svg-defs) { visibility: hidden; }
-html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .svg-defs),
-html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .svg-defs) *,
-html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .svg-defs) *::before,
-html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .svg-defs) *::after { animation-play-state: paused !important; }
+html.js.has-gate:not(.age-ok, .door-set, .gate-out) body > :not(.gate, .gk-under, .svg-defs) { visibility: hidden; }
+html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .gk-under, .svg-defs),
+html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .gk-under, .svg-defs) *,
+html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .gk-under, .svg-defs) *::before,
+html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .gk-under, .svg-defs) *::after { animation-play-state: paused !important; }
 /* A page change while the door is shut (its language links, its privacy link): the header's parts and the phone's
    dock are pictured on their own by the browser (nav.css names them, so they hold still between pages) and were
    drawn above the door for the length of the change. No names until the door has gone. */
@@ -419,16 +419,36 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
    on the screen's foot or below it, the key's foot kept 16 px over the screen's where it can be. The line stands beside the key, as on a computer, and
    the links at the top (below). (Until then the picture stood 120 px short of the foot, the line and links under it.) */
 @media (max-aspect-ratio: 1/1) {
+  .gk {
+    --H: max(100cqh, min(177.62cqw, 106cqh));
+    /* how far the picture's sides go into the dark: only as far as the screen is wider than the picture (a tablet's dark
+       sides), so never on a phone, where the picture is as wide as the screen or a little wider. There the fades, 6% of
+       the picture at each side, stood on the screen as dark bands down both edges, and its foot, a breath darker, as a
+       third under it (2026-12-15, Luka on his iPhone: "why we have that black shadows ... on left right and bottom") */
+    --fade: clamp(0px, (100cqw - var(--H) * .563) * 2, var(--H) * .563 * .06);
+  }
   .gk-stage {
-    --kx0: 41.78%; --kx1: 61.18%; --H: max(100cqh, min(177.62cqw, 106cqh));
+    --kx0: 41.78%; --kx1: 61.18%;
     height: var(--H); width: calc(var(--H) * .563); top: max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .9472 - 16px));
   }
-  /* (the picture's sides go into the dark where the screen is wider than the picture, its very foot a breath darker) */
   .gk-cam > :is(.gk-first, .gk-film, .gk-rest) {
-    -webkit-mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 97.5%, transparent 100%);
-    mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, #000 97.5%, transparent 100%);
-    -webkit-mask-composite: source-in; mask-composite: intersect;
+    -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+    mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
   }
+}
+/* Safari 26 on an iPhone shows what lies under its floating bar, below the window, and the door ended there: a black band
+   under the picture's foot (the same day, the same shot). The key picture runs on into it: its foot carried down
+   (key-under-p.webp, made from its last rows: mirrored for a breath so there is no seam, then smoothed across and
+   darkening as it goes), as wide as the screen, from the window's foot. Anywhere else that lies below the window,
+   unseen. It goes as the key is pressed: the flight carries the picture away. */
+.gk-under { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  html.js:not(.age-ok) .gk-under {
+    display: block; position: fixed; z-index: 99; left: 0; top: 100%; width: 100%; height: 55.6vw; pointer-events: none;
+    background: #070606 url('/img/key/key-under-p.webp') 50% 0 / 100% 100% no-repeat;
+    transition: opacity .2s ease;
+  }
+  html.js:not(.age-ok) .gate:is(.keyed, .out) ~ .gk-under { opacity: 0; }
 }
 .gk-cam, .gk-first, .gk-rest, .gk-film { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* (no drift: a slow push-in on the film, tried on 2026-12-13, read as the whole screen shaking; the film simply keeps
@@ -521,7 +541,8 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
   .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) 7%, rgb(7 6 6 / 0) 93%, #070606 100%); }
 }
 @media (max-aspect-ratio: 1/1) {
-  .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) 6%, rgb(7 6 6 / 0) 94%, #070606 100%), linear-gradient(180deg, rgb(7 6 6 / 0) 97.5%, #070606 100%); }
+  /* (as far in as the key picture's own, --fade above: none on a phone; no darker foot) */
+  .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) var(--fade), rgb(7 6 6 / 0) calc(100% - var(--fade)), #070606 100%); }
 }
 /* (the scene is made ready under the film, framed as its last frame: no fading in from the poster) */
 .gate.gk-door-3d .d3-poster { opacity: 0; }

@@ -117,7 +117,12 @@
   .mco-stage::after { display: none; }
   .mco-top { padding-top: clamp(76px, 10vh, 100px); }
   .mco-top .body { display: none; }
-  .mco-foot { padding-bottom: calc(var(--dock, 76px) + 12px + env(safe-area-inset-bottom)); padding-top: 56px; background: linear-gradient(transparent, rgb(14 13 13 / .86) 38%); }
+  /* (the shade her words stand in rises behind her name and goes again under the cast, into the stone, on the curve
+     the room's own picture fades by at its top and its foot, finish.css --fade-room; it was held to the section's last
+     pixel and stopped there in a hard line: 2026-12-15, Luka: "this bottom edge must be same as we have on top") */
+  .mco-foot { padding-bottom: calc(var(--dock, 76px) + 12px + env(safe-area-inset-bottom)); padding-top: 56px;
+    background: linear-gradient(180deg, transparent, rgb(14 13 13 / .86) 38%, rgb(14 13 13 / .86) 50%,
+      rgb(14 13 13 / .67) calc(50% + 50% * .294), rgb(14 13 13 / .36) calc(50% + 50% * .588), rgb(14 13 13 / .1) calc(50% + 50% * .853), transparent); }
   .mco-name { font-size: min(clamp(30px, 9.6vw, 46px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4))); }
   .mco-role { font-size: 12px; margin-top: 10px; }
   .mco-meet { display: none; }

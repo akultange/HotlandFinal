@@ -160,6 +160,16 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
   /* a phone's screen is a narrow slice of the wall: the cone a little wider for it, and brighter at its heart */
   :root { --lamp-w: 132lvh; }
 }
+/* Changing page (Base.astro sets html.vt while the change lasts): the new page fades up out of the dark, and while it
+   does, Safari draws the layers laid over the stone in overlay without their blending (WebKit bug 258007): the lamp's
+   white and the glow from above lay over the top of the screen as a plain veil, three to four times the wall's own
+   light, and went out the moment the change ended (2026-12-15, Luka on his iPhone: "it feels like light turns on from
+   top and instantly switches off"; his shot of Медиа in that second measures what the two layers give unblended).
+   They sit the change out and come back softly once it is over (the words of light between the home page's
+   sections, .wwords, below, do the same) */
+.wall-lamp, .wall-shade::before { transition: opacity .6s ease; }
+html.vt .wall-lamp, html.vt .wall-shade::before { opacity: 0; transition: none; }
+
 /* printed, the page is black on white: no wall */
 @media print { .wall, .wfill { display: none; } }
 
@@ -179,7 +189,8 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
    wall is only on one side of the meeting line: the filler is told how far to move there, --wf-y-s) */
 @media (max-width: 899px) { .wfill { --wf: var(--wf-y-s, var(--wf-y, 0px)); } }
 
-.wwords { mix-blend-mode: overlay; overflow-x: clip; }
+.wwords { mix-blend-mode: overlay; overflow-x: clip; transition: opacity .6s ease; }
+html.vt .wwords { opacity: 0; transition: none; } /* (a change of page: as the wall's lamp, above) */
 .wwords-line {
   position: absolute; left: 0; top: var(--wf); margin: 0; padding-left: var(--pad); translate: 0 -50%; display: flex; align-items: center; gap: .5em; white-space: nowrap;
   font: 400 clamp(54px, 8.6vw, 168px)/1 var(--f-text); letter-spacing: var(--track-display); text-transform: uppercase;

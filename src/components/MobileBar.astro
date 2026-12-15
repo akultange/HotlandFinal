@@ -68,7 +68,11 @@ const label = lang === 'ru' ? 'Забронировать' : lang === 'zh' ? '�
   // its own main action in red (Вакансии's «Заполнить анкету»), the bar steps down (nav.css, .is-away), so there are
   // never two at once (only where the bar is shown: a phone). From the moment the button comes on screen, the part
   // the bar would cover included: counted only above the bar, a button at the screen's foot stayed half under it
-  // (Караоке's first screen, the form's «Отправить» on /booking/; 2026-12-15)
+  // (Караоке's first screen, the form's «Отправить» on /booking/; 2026-12-15). The room the page keeps at its foot for
+  // the bar goes with it (html.dock-away, nav.css), or the page ended in an empty band under its footer (Караоке, whose
+  // «Забронировать стол» is still on screen at the end; 2026-12-15, Luka: "big space below footer"). A button comes on
+  // screen while the page's end is still more than that room below the screen's foot, so the page never shortens
+  // under what is on screen and nothing moves.
   const own = Array.from(document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk), .btn-crimson'))
     .filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
   if (bar && own.length && 'IntersectionObserver' in window && matchMedia('(max-width: 899px)').matches) {
@@ -76,6 +80,7 @@ const label = lang === 'ru' ? 'Забронировать' : lang === 'zh' ? '�
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
       bar.classList.toggle('is-away', seen.size > 0);
+      document.documentElement.classList.toggle('dock-away', seen.size > 0);
     });
     own.forEach((a) => io.observe(a));
   }

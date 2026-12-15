@@ -58,6 +58,7 @@
 .ft-host :is(.fv4, .fv5) { border-top: 0; }
 .ft-host .ft-cols { border-top: 0; }
 @media (max-width: 899px) { .ft-host::before { bottom: calc(-1 * (var(--dock) + 14px)); } }
+@media (max-width: 899px) { html.dock-away .ft-host::before { bottom: 0; } } /* (no room kept for the bar: MobileBar.astro) */
 /* in the house lights (global.css, scripts/house.ts) the footer is the last of the page's dark rooms, the night
    outside: it paints no surface and no hairline of its own; the house's black comes up under it out of the wall */
 html.house-on .ft-host::before { background: none; border-top: 0; }

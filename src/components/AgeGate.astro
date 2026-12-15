@@ -187,6 +187,9 @@ const shape = (h: { paths: string[]; width: number }) =>
     <a href={`/${lang}/privacy/`}>{t.footer.privacy}</a>
   </div>
 </div>
+{/* the key picture carried on under the window's foot, for Safari 26's floating bar (gate.css, .gk-under): after the
+    door, so it can follow the door's states */}
+<i class="gk-under" aria-hidden="true"></i>
 <script>
   // While the question shows, the page behind it is out of reach (inert: the keyboard and screen readers stay in the
   // question; nothing changes on screen) and the question has the focus.

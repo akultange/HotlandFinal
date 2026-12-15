@@ -140,8 +140,12 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
   /* the film from edge to edge of the screen, 4:3 (its sides cut), going into the room's dark at its top and foot */
   .pty-stage {
     --into-dark: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 84%, transparent 100%);
-    margin: 0 calc(-1 * var(--pad)) 4px; aspect-ratio: 4 / 3; height: auto;
+    margin: 0 calc(-1 * var(--pad)) 4px; height: auto; align-self: start;
   }
+  /* its 4:3 held by a box of its own: everything in the stage lies over it, out of the flow, and an iPhone's Safari
+     sized the stretched stage from that empty flow instead of from its aspect-ratio, so it came out 0 tall and the
+     film and its stills were never seen (2026-12-15, Luka on the live site: "videos in this section doesnt load") */
+  .pty-stage::before { content: ''; display: block; padding-top: 75%; }
   .pty-card .rail-cap { padding-top: 6px; }
   .pty-cta { margin-top: 30px; }
 }
