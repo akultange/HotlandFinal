@@ -58,8 +58,10 @@
 /* (global.css's band and its reading line along the bottom: the bar is both now, .hdr-bar) */
 .hdr::before, .hdr::after { content: none; }
 /* tucked away on the way down (global.css, html.hdr-hide): far enough up that the current page's seam, whose bloom
-   reaches a little below the line, goes with it */
-html.hdr-hide .hdr { translate: 0 calc(-100% - 24px); }
+   reaches a little below the line, goes with it. It fades as it goes: Safari 26 on an iPhone paints the strip above
+   the window's top edge under the clock, where the tucked bar stood as half a logo behind the time (2026-12-15). On
+   the way back it is whole at once and only slides (global.css eases the slide alone) */
+html.hdr-hide .hdr { translate: 0 calc(-100% - 24px); opacity: 0; transition: translate .4s var(--ease-out), opacity .2s linear .2s; }
 
 /* the bar: the full width of the window, whatever the page's column. Over the top of a page it is clear, only its
    line across (the hero's film and the page titles run up under it untouched); once the page moves under it, it
@@ -356,11 +358,18 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
   padding: clamp(2px, 1svh, 10px) var(--pad) calc(clamp(14px, 2.6svh, 28px) + env(safe-area-inset-bottom));
 }
 /* the sections in the text face, large, each over a hairline; the page you are on is lit as on a desktop: a seam of
-   the light on its line, under the word. --mn-y: a row's air above and below its word (the seam is placed by it) */
-.mnav-links { --mn-y: clamp(5px, 1.3svh, 13px); display: grid; }
+   the light on its line, under the word. --mn-y: a row's air above and below its word (the seam is placed by it).
+   --mn-fit: the most a name can be for all the sections (--mn-n, Header.astro) to fit the screen's height with the
+   top row, the buttons and the foot (188px) and the air between them (7svh); never bigger than that (2026-12-15: in
+   a phone's Safari, whose bars take a good part of the screen, the eight names ran the foot off the screen, the
+   address and the channels cut, on every iPhone from the SE to the Pro Max) */
+.mnav-links {
+  --mn-y: clamp(5px, 1.3svh, 13px); display: grid;
+  --mn-fit: calc(((93svh - 188px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8) - 2 * var(--mn-y) - 1px) / 1.08);
+}
 .mnav-links a {
   display: flex; padding: var(--mn-y) 0; border-bottom: 1px solid var(--rule);
-  font: 500 clamp(24px, min(8.2vw, 4.6svh), 38px)/1.08 var(--f-text); letter-spacing: .01em;
+  font: 500 min(clamp(24px, min(8.2vw, 4.6svh), 38px), max(22px, var(--mn-fit)))/1.08 var(--f-text); letter-spacing: .01em;
   color: var(--fg); transition: color .25s ease;
 }
 .mnav-links a span { position: relative; min-width: 0; }
@@ -370,7 +379,7 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
 .mnav-lily { flex: none; height: .82em; width: auto; margin-left: .42em; }
 .mnav-links a:active { color: var(--shirt); }
 /* (a phone held sideways: landscape.css sets the rows' air to 4px; the seam follows it) */
-@media (orientation: landscape) and (max-height: 500px) { .mnav-links { --mn-y: 4px; } }
+@media (orientation: landscape) and (max-height: 500px) { .mnav-links { --mn-y: 4px; --mn-fit: 999px; } }
 
 /* at the foot (2026-12-13, the club's notes 1.5, N05/N06): the booking and the call side by side, as on the phone's
    bar (the call at the right, the bar's frame with «Звонок»: .mbar-call); under them, over a hairline, the sheet's
@@ -394,8 +403,8 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
 .mnav-visit { margin: 0; font: 400 14px/1.45 var(--f-text); color: var(--fg-2); }
 /* tablets held upright: the same sheet, a size up */
 @media (min-width: 600px) and (min-height: 700px) {
-  .mnav-links { --mn-y: clamp(10px, 1.6svh, 16px); }
-  .mnav-links a { font-size: clamp(40px, min(6.4vw, 4.6svh), 56px); }
+  .mnav-links { --mn-y: clamp(10px, 1.6svh, 16px); --mn-fit: calc(((97.4svh - 252px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8) - 2 * var(--mn-y) - 1px) / 1.08); }
+  .mnav-links a { font-size: min(clamp(40px, min(6.4vw, 4.6svh), 56px), max(36px, var(--mn-fit))); }
   .mnav-body { gap: 40px; padding-top: 24px; }
 }
 

@@ -405,7 +405,7 @@ export const visit = {
     // (the usual night, then the nights that close later: «21:00–06:00, пт–сб до 07:00»; «каждую ночь» when all are alike)
     { k: { ru: 'Часы', en: 'Hours', zh: '营业时间' }, v: { ru: `${usualNight.open}–${usualNight.close}, ${hoursOther('ru') || 'каждую ночь'}`, en: `${usualNight.open}–${usualNight.close}, ${hoursOther('en') || 'every night'}`, zh: `${usualNight.open}–${usualNight.close}，${hoursOther('zh') || '每晚'}` } },
     { k: { ru: 'Шоу', en: 'Shows', zh: '演出' }, v: { ru: '23:30 и 01:30', en: '23:30 and 01:30', zh: '23:30和01:30' } },
-    { k: { ru: 'Дресс-код', en: 'Dress code', zh: '着装要求' }, v: { ru: 'Элегантно, без\u00a0спортивного. Кроме адидасов', en: 'Smart, no sportswear. Adidas excepted', zh: '优雅得体，谢绝运动装。阿迪达斯除外' } },
+    { k: { ru: 'Дресс-код', en: 'Dress code', zh: '着装要求' }, v: { ru: 'Элегантно, без\u00a0спортивного', en: 'Smart, no sportswear', zh: '优雅得体，谢绝运动装' } },
     { k: { ru: 'Вход', en: 'Entry', zh: '入场' }, v: { ru: 'Строго 18+, с паспортом', en: 'Strictly 18+, with ID', zh: '仅限18岁以上，凭护照入场' } },
   ] as { k: L; v: L }[],
   shot: { img: 'contacts-door.webp', loop: 'contacts-door-loop.mp4', alt: { ru: 'Вход в клуб: чёрная дверь, бархатный канат, снег на мокрой брусчатке', en: 'The way in: a black door, a velvet rope, snow on wet cobbles', zh: '俱乐部入口：黑色的门、天鹅绒围绳、湿漉漉的石板路上落着雪' } } as Shot,

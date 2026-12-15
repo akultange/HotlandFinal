@@ -123,9 +123,10 @@ html[data-v-font="duo"] .drs-name { font-weight: 500; letter-spacing: 0; font-si
 /* the slogan thrown on the wall, the footer's page index, the phone menu's pages */
 html[data-v-font="duo"] .wwords-line { font-weight: 300; font-style: italic; letter-spacing: -.01em; }
 html[data-v-font="duo"] .fty-index a { font-weight: 300; letter-spacing: -.01em; }
-html[data-v-font="duo"] .mnav-links a { font-weight: 400; letter-spacing: -.01em; font-size: clamp(32px, min(10vw, 5.6svh), 46px); line-height: 1.05; }
+/* (never bigger than the screen's height leaves them, --mn-fit: nav.css) */
+html[data-v-font="duo"] .mnav-links a { font-weight: 400; letter-spacing: -.01em; font-size: min(clamp(32px, min(10vw, 5.6svh), 46px), max(22px, var(--mn-fit, 999px))); line-height: 1.05; }
 @media (min-width: 600px) and (min-height: 700px) {
-  html[data-v-font="duo"] .mnav-links a { font-size: clamp(48px, min(7.6vw, 5.6svh), 66px); }
+  html[data-v-font="duo"] .mnav-links a { font-size: min(clamp(48px, min(7.6vw, 5.6svh), 66px), max(36px, var(--mn-fit, 999px))); }
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------

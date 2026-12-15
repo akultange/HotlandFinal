@@ -37,8 +37,11 @@
   .bs-x { font-size: 15px; }
   .bs-txt { max-width: 560px; }
 }
-/* a phone: the wings are strips at the screen's edges; the words keep clear of them */
+/* a phone: the wings are strips at the screen's edges, half out of the screen; the words keep clear of them. The
+   section cuts the curtain at the screen's edges (sideways only: its cord and footlights still reach into the air
+   above and below), or the page grows wider than the phone and slides sideways (2026-12-15) */
 @media (max-width: 699px) {
+  .bs { overflow-x: clip; }
   .bs-curtain { left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); }
   .bs-txt { padding-inline: 22px; }
 }

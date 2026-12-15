@@ -41,12 +41,15 @@ const street = (cut > 0 ? addr.slice(0, cut) : addr)
 const city = cut > 0 ? addr.slice(cut + 1).trim() : '';
 
 // Each fact: its value up to the first comma, the rest as a note under it ("21:00–06:00" + "пт–сб до 07:00").
-// A value without spaces (a time range) never breaks, not even at its dash.
+// A value without spaces (a time range) never breaks, not even at its dash. Chinese writes its comma full width
+// ("21:00–06:00，周五–周六至07:00"): split there too, and keep it, or the whole line is one unbreakable value
+// that runs off a phone's screen (2026-12-15).
 const facts = visit.rows.slice(0, factCount).map((r) => {
   const all = tr(r.v, lang);
-  const i = all.indexOf(',');
+  const m = /[,，]/.exec(all);
+  const i = m ? m.index : -1;
   const v = i > 0 ? all.slice(0, i) : all;
-  return { k: tr(r.k, lang), v, whole: !/\s/.test(v), note: i > 0 ? all.slice(i + 1).trim() : '' };
+  return { k: tr(r.k, lang), v, whole: !/\s/.test(v), sep: m?.[0] === '，' ? '，' : ', ', note: i > 0 ? all.slice(i + 1).trim() : '' };
 });
 import VariantSwitch from './VariantSwitch.astro';
 import { choosing, show } from '../data/variants';
@@ -66,7 +69,7 @@ import '../styles/visit.css';
     </figure>
     <!-- the facts in the order a guest asks: when, the show, what to wear, the door (--n: how many, for the row) -->
     <dl class="vs-facts" style={`--n:${facts.length}`}>
-      {facts.map((f) => <div class="vs-fact"><dt>{f.k}</dt><dd><b class:list={{ whole: f.whole }}>{f.v}</b>{f.note && <span>, {f.note}</span>}</dd></div>)}
+      {facts.map((f) => <div class="vs-fact"><dt>{f.k}</dt><dd><b class:list={{ whole: f.whole }}>{f.v}</b>{f.note && <span>{f.sep}{f.note}</span>}</dd></div>)}
     </dl>
     <div class="btns vs-btns">
       <a class="btn btn-crimson" href={site.mapUrl} target="_blank" rel="noopener">{t.directions}</a>

@@ -39,7 +39,10 @@
   /* (the 18+ door keeps its own short-screen layout: styles/gate.css) */
 
   /* ---------- The menu sheet: the sections on the left, booking and contacts on the right ---------- */
-  .mnav-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 20px clamp(24px, 5vw, 56px); padding-top: 4px; }
+  /* (a grid of its own: the sheet's column, nav.css, would set the two one under the other, the sections in a narrow
+     strip at the left and the button under the screen's foot, 2026-12-15) */
+  .mnav-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 20px clamp(24px, 5vw, 56px); padding-top: 4px; }
+  .mnav-info { margin-top: 0; }
   .mnav-links { --ic: 34px; }
   .mnav-links a { column-gap: 12px; padding: 4px 10px; font-size: clamp(26px, 8.4svh, 34px); }
   .mnav-info { gap: 18px; }
