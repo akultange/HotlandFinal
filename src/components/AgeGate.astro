@@ -154,11 +154,12 @@ const shape = (h: { paths: string[]; width: number }) =>
           <i class="gk-halo"></i><i class="gk-shine"></i>
         </button>
       </div>
-      {/* (the words beside the key: a small overline, what to do in the serif, the confirmation under it; 2026-12-14,
-          Gio of the line alone: "shitty typography". gate.css .gk-words, typeset.css) */}
+      {/* (the picture carried on under its foot, now that it stands a little higher: gate.css, .gk-foot) */}
+      <i class="gk-foot" aria-hidden="true"></i>
+      {/* (one small line under the key, the confirmation alone, on one row: the club's review call of 15 December,
+          «возьмите ключ» and the 18+ over it gone, «вы» for «я». Until then a small overline, a line in the serif and
+          the confirmation stood beside the key. gate.css .gk-words) */}
       <div class="gk-words">
-        <p class="ovl gk-ovl" aria-hidden="true">18+</p>
-        <p class="gk-take" set:html={t.gate.keyTake} />
         <p class="gk-note" id="gate-text">{t.gate.key}</p>
       </div>
     </div>
@@ -180,11 +181,11 @@ const shape = (h: { paths: string[]; width: number }) =>
     </div>
   )}
   <div class="gate-foot">
-    {/* (the languages as their flags, the header's own: the club's notes 1.5, H03, no «Rus / English» words) */}
+    {/* (the languages as their flags, the header's own: the club's notes 1.5, H03, no «Rus / English» words. The
+        privacy page is no longer here: the footer has it, the review call of 15 December) */}
     <a class="gate-lang" href={altPath(path, 'ru')} hreflang="ru" lang="ru" aria-label="Русский" aria-current={lang === 'ru' ? 'true' : undefined}><Fragment set:html={FLAGS.ru} /></a>
     <a class="gate-lang" href={altPath(path, 'en')} hreflang="en" lang="en" aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}><Fragment set:html={FLAGS.en} /></a>
     <a class="gate-lang" href={altPath(path, 'zh')} hreflang="zh-Hans" lang="zh-Hans" aria-label="中文" aria-current={lang === 'zh' ? 'true' : undefined}><Fragment set:html={FLAGS.zh} /></a>
-    <a href={`/${lang}/privacy/`}>{t.footer.privacy}</a>
   </div>
 </div>
 {/* the key picture carried on under the window's foot, for Safari 26's floating bar (gate.css, .gk-under): after the

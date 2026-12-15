@@ -220,8 +220,8 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 .gate-foot .gate-lang { min-width: 40px; padding: 0 9px; }
 .gate-foot .gate-lang .lgf-flag { opacity: .45; transition: opacity .3s; }
 .gate-foot .gate-lang:is(:hover, :active, :focus-visible, [aria-current]) .lgf-flag { opacity: 1; }
-/* a short rule between the two languages and the privacy page */
-.gate-foot a:last-child { margin-left: 12px; padding-left: 26px; background: linear-gradient(var(--rule-2), var(--rule-2)) 0 50% / 1px 12px no-repeat; }
+/* (a short rule before a last link that is not a language: the privacy page stood there until 15 December) */
+.gate-foot a:last-child:not(.gate-lang) { margin-left: 12px; padding-left: 26px; background: linear-gradient(var(--rule-2), var(--rule-2)) 0 50% / 1px 12px no-repeat; }
 /* (the door's second button is the black concrete block like every other: global.css, Buttons; until 2026-11-23 it
    was a translucent frame over the door's concrete) */
 
@@ -234,7 +234,7 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 @media (max-width: 389px) {
   .gate-foot { gap: 2px; }
   .gate-foot a { padding: 0 8px; font-size: 11px; }
-  .gate-foot a:last-child { margin-left: 6px; padding-left: 16px; }
+  .gate-foot a:last-child:not(.gate-lang) { margin-left: 6px; padding-left: 16px; }
 }
 /* an upright phone: the line is as tall as the header's gap */
 @media (max-width: 899px) and (orientation: portrait) {
@@ -408,10 +408,13 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
      key at the bottom stays whole, her nose goes off the top first), its sides going into the dark only past that
      (2026-12-13, Luka of black bars at 1920 x 880: "why its cut") */
   --W: max(177.778cqh, min(100cqw, 216.889cqh));
-  position: absolute; left: 50%; top: calc(100cqh - var(--W) * .5625); width: var(--W); height: calc(var(--W) * .5625); translate: -50% 0;
+  /* (and a little higher than the screen's foot, for the line under the key: the review call of 15 December, «ключ
+     чуть повыше». What it leaves under the picture is the picture carried on, .gk-foot below) */
+  --lift: clamp(24px, 5cqh, 56px);
+  position: absolute; left: 50%; top: calc(100cqh - var(--W) * .5625 - var(--lift)); width: var(--W); height: calc(var(--W) * .5625); translate: -50% 0;
 }
 @media (min-aspect-ratio: 217/100) {
-  .gk-cam > :is(.gk-first, .gk-film, .gk-rest) { -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
+  .gk-cam > :is(.gk-first, .gk-film, .gk-rest), .gk-stage > .gk-foot { -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
 }
 /* a screen taller than wide: the upright cut, filling the screen to its foot (2026-12-14, Luka of the strip of black
    left under it for the key's line and the links: "on phone we have this black bar on bottom???"): as tall as the
@@ -429,28 +432,38 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
   }
   .gk-stage {
     --kx0: 41.78%; --kx1: 61.18%;
-    height: var(--H); width: calc(var(--H) * .563); top: max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .9472 - 16px));
+    --lift: clamp(36px, 5.6cqh, 52px);
+    height: var(--H); width: calc(var(--H) * .563); top: calc(max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .9472 - 16px)) - var(--lift));
   }
-  .gk-cam > :is(.gk-first, .gk-film, .gk-rest) {
+  .gk-cam > :is(.gk-first, .gk-film, .gk-rest), .gk-stage > .gk-foot {
     -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
     mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
   }
 }
 /* Safari 26 on an iPhone shows what lies under its floating bar, below the window, and the door ended there: a black band
    under the picture's foot (the same day, the same shot). The key picture runs on into it: its foot carried down
-   (key-under-p.webp, made from its last rows: mirrored for a breath so there is no seam, then smoothed across and
-   darkening as it goes), as wide as the screen, from the window's foot. Anywhere else that lies below the window,
+   (key-under-p.webp, filled in from its last rows, smoothed and darkening as it goes: tools/key/under.py), as wide as
+   the screen, from the window's foot, going on from where the picture's foot (.gk-foot) leaves it. Anywhere else that lies below the window,
    unseen. It goes as the key is pressed: the flight carries the picture away. */
 .gk-under { display: none; }
 @media (max-aspect-ratio: 1/1) {
   html.js:not(.age-ok) .gk-under {
     display: block; position: fixed; z-index: 99; left: 0; top: 100%; width: 100%; height: 55.6vw; pointer-events: none;
-    background: #070606 url('/img/key/key-under-p.webp') 50% 0 / 100% 100% no-repeat;
+    background: #070606 url('/img/key/key-under-p.webp') 50% calc(-1 * clamp(36px, 5.6svh, 52px)) / 100% auto no-repeat;
     transition: opacity .2s ease;
   }
   html.js:not(.age-ok) .gate:is(.keyed, .out) ~ .gk-under { opacity: 0; }
 }
 .gk-cam, .gk-first, .gk-rest, .gk-film { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The picture carried on under its foot, where it stands higher than the screen's (--lift): filled in from its last
+   rows, then smoothed and darkening into the door's black (key-under-w.webp, tools/key/under.py; key-under-p.webp on an
+   upright screen). As the key is pressed it fades, the flight's film growing over it. */
+.gk-foot {
+  position: absolute; left: 0; top: 100%; width: 100%; height: 40%; pointer-events: none;
+  background: #070606 url('/img/key/key-under-w.webp') 50% 0 / 100% auto no-repeat;
+}
+@media (max-aspect-ratio: 1/1) { .gk-foot { background-image: url('/img/key/key-under-p.webp'); } }
+.gk.gk-flying .gk-foot { visibility: visible; opacity: 0; transition: opacity .45s ease; }
 /* (no drift: a slow push-in on the film, tried on 2026-12-13, read as the whole screen shaking; the film simply keeps
    its last frame, the key at rest) */
 .gk-first img, .gk-rest img, .gk-film { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -484,26 +497,20 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
 @keyframes gk-strike-shine { 0% { opacity: 0; } 7% { opacity: .16; } 11% { opacity: 0; } 20% { opacity: .2; } 26% { opacity: .03; } 44% { opacity: .16; } 100% { opacity: .06; } }
 /* (under the pointer, or in the keyboard's focus, the key's light brightens) */
 .gk.is-rest .gk-key:is(:hover, :focus-visible) .gk-halo { filter: brightness(1.7); }
-/* the words beside the key: K04, «рядом с ключом виден текст подтверждения». Since 2026-12-14 (Gio, of the line alone:
-   "shitty typography") a small overline, a line in the serif that says what to do, and the confirmation under it in
-   the small size (their type: typeset.css), beside the key and flush towards it, their middle at the key's bow: on a
-   screen wider than tall at the key's right, on one taller than wide at its left (its right leaves a column of some
-   110 px there, the confirmation alone took six lines in it). (Luka, 2026-12-13: "make this text ... little bigger on
-   desktop version": the confirmation stays 14 to 16 px on a computer.) */
+/* The line under the key (K04, «рядом с ключом виден текст подтверждения»): since the review call of 15 December the
+   confirmation alone, small, on one row, centred under the key's foot («возьмите ключ» and the 18+ over it gone; until
+   then they stood beside the key with it). On an upright screen a step smaller, over her skin, with a deeper shadow. */
 .gk-words {
-  position: absolute; left: calc(var(--kx1) + 2.6%); top: calc(var(--ky0) + (var(--ky1) - var(--ky0)) * .42); width: min(30%, 420px);
-  margin: 0; color: rgb(236 236 232 / .82); text-shadow: 0 1px 12px rgb(0 0 0 / .7);
-  opacity: 0; translate: 0 calc(-50% + 6px); transition: opacity .8s ease, translate .8s cubic-bezier(.2, .7, .2, 1);
+  position: absolute; left: calc((var(--kx0) + var(--kx1)) / 2); top: calc(var(--ky1) + clamp(10px, 1.6cqh, 16px));
+  margin: 0; color: rgb(236 236 232 / .84); text-align: center; white-space: nowrap;
+  text-shadow: 0 1px 12px rgb(0 0 0 / .8), 0 0 2px rgb(0 0 0 / .6);
+  opacity: 0; translate: -50% 6px; transition: opacity .8s ease, translate .8s cubic-bezier(.2, .7, .2, 1);
 }
-.gk.is-rest .gk-words { opacity: 1; translate: 0 -50%; }
-.gk-note { margin: 0; font: 400 clamp(14px, .92vw, 16px)/1.6 var(--f-text); text-wrap: balance; }
+.gk.is-rest .gk-words { opacity: 1; translate: -50% 0; }
+.gk-note { margin: 0; font: 400 clamp(13px, .9vw, 15px)/1.4 var(--f-text); }
 @media (max-aspect-ratio: 1/1) {
-  /* (from the screen's left edge plus 20 px, the stage may be wider than the screen, to 12 px short of the key; over her
-     skin, so with a deeper shadow) */
-  .gk-words {
-    left: calc(50% - 50cqw + 20px); width: calc(var(--kx0) - 32px - 50% + 50cqw); text-align: right;
-    text-shadow: 0 1px 10px rgb(0 0 0 / .9), 0 0 2px rgb(0 0 0 / .7);
-  }
+  .gk-words { text-shadow: 0 1px 10px rgb(0 0 0 / .9), 0 0 2px rgb(0 0 0 / .7); }
+  .gk-note { font-size: min(12.5px, 3.05cqw); }
 }
 /* the small links, over the key's picture: on a computer at the top right corner, clear of the key (as the door as a
    place has them); on a phone where the page's dock will be */

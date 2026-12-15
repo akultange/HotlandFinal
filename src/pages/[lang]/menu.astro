@@ -217,7 +217,7 @@ const tabs = [
   {/* Bottle sets (TableSets.astro) are hidden at the client's request (2026-11-13); the component stays: to bring
       them back, import it and put <TableSets lang={lang} /> here */}
 
-  <!-- Hookah lounge -->
+  <!-- Hookah lounge («Паровые коктейли» on the page since 15 December: the word «кальянная» is off it) -->
   <!-- (a room since 2026-12-01: its photograph hangs in the dark, global.css «A picture in a room») -->
   <section class="sec soot pic-room" id="hookah" data-room>
     <div class="wrap g12" style="align-items: center">
@@ -237,7 +237,8 @@ const tabs = [
             <div class="mrow"><span class="nm">{tr(it.name, lang)}</span><span class="pr" set:html={cost(it)} />{it.desc && <small class="ds">{tr(it.desc, lang)}</small>}</div>
           ))}
         </div>
-        <a class="btn btn-crimson" href={`/${lang}/booking/?type=lounge`}>{tr(hookah.cta, lang)}</a>
+        {/* (a plain booking, «Забронировать»: the review call of 15 December) */}
+        <a class="btn btn-crimson" href={`/${lang}/booking/`}>{tr(hookah.cta, lang)}</a>
       </div>
     </div>
   </section>

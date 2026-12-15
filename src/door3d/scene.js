@@ -311,7 +311,9 @@ async function build() {
   scene.add(block(-5.2, 5.2, GROUND - 0.3, 0, INSIDE - 0.1, LAND_Z, landMat));
 
   // ---- the club's flower, twice: dark steel, taller than two men, on a plinth either side of the door and turned
-  // a little towards it, so the joint's light lies on its face
+  // a little towards it, so the joint's light lies on its face. Off since the club's review call of 15 December («на
+  // дверях мы убираем два лого по бокам»: they took the eye from the door); FLOWERS brings them back.
+  const FLOWERS = false;
   const FLOWER_H = 3.9, PLINTH = 0.8, fk = FLOWER_H / 140.99;
   // (a plate of steel, its edge a fine bevel, and the pair a mirror of each other about the door, as flanking pieces
   // are. 2026-12-09, Luka of the left flower's right leaf: "this is a bug on the loader, go check and fix it". The
@@ -349,7 +351,7 @@ async function build() {
   const LINE_H = num('gapline', UPRIGHT ? 0.02 : 0.008);
   const lineGeo = new THREE.BoxGeometry(1.1, LINE_H, 0.7);
   const lilyGeo = upright(new THREE.ExtrudeGeometry(shapes([FLOWER.d]), { depth: 2, bevelEnabled: true, bevelThickness: 0.7, bevelSize: 0.45, bevelOffset: -0.45, bevelSegments: 3, curveSegments: 18 }), fk);
-  const flowers = [-1, 1].map((s) => {
+  const flowers = (FLOWERS ? [-1, 1] : []).map((s) => {
     const g = new THREE.Group();
     const lily = new THREE.Mesh(lilyGeo, stone);
     lily.position.set(-24 * fk, GROUND + PLINTH + FLOWER_H, -1 * fk);
@@ -826,7 +828,8 @@ function update(t) {
   hemi.intensity = 0.3 * (0.25 + 0.75 * keyOn) * dim;
   steel.envMapIntensity = (1.5 * keyOn + 0.15 * power) * dim;
   stone.envMapIntensity = (1.25 * keyOn + 0.12 * power) * dim;
-  parts.floor.material.uniforms.uPlinth.value = PLINTH_FLOOR * power;
+  // (the red under the plinths' feet, only while there are plinths: the flowers are off since 15 December)
+  parts.floor.material.uniforms.uPlinth.value = parts.flowers.length ? PLINTH_FLOOR * power : 0;
   hazeMat.uniforms.uKey.value = keyOn;
   dust.material.uniforms.uKey.value = keyOn; grit.material.uniforms.uKey.value = keyOn;
   grit.material.uniforms.uFall.value = opening ? Math.max(o - 0.05, 0) * 1.6 : -1;

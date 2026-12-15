@@ -157,3 +157,7 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
   .pty-stage.is-dimming .pty-dark { animation: none; }
   html.motion .pty-stage.is-in { animation: none; }
 }
+
+/* (the heading on one line on a computer, now that it stands alone: the review call of 15 December. Its box as wide as
+   the line, as the steel of its letters is painted across the box) */
+@media (min-width: 1100px) { :root .pty-head .pty-title.t-l { max-width: none; white-space: nowrap; } }

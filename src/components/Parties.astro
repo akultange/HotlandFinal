@@ -20,9 +20,11 @@
 // styles/rail.css), one scene to a card (its name over the line of light, its words, the way to its page), in step
 // with the film; then the way to book. Without WebGL, with less motion asked for or data saved: the chapters' stills
 // (their first frames drawn), changing as the scenes do.
+// 2026-12-15, the club's review call: the heading alone on one line (the three lines under it went, so the section fits
+// one screen on a computer), and each occasion its name alone (its words and «Подробнее» went; the club's texts to come).
 import { parties, occasions, media } from '../data/content';
 import { ovl } from '../data/overlines';
-import { type Lang, ui, tr } from '../data/i18n';
+import { type Lang, tr } from '../data/i18n';
 import { headClass } from '../data/format';
 import '../styles/parties.css';
 import '../styles/rail.css';
@@ -35,9 +37,6 @@ const { lang, id = 'events' } = Astro.props;
 const ru = lang === 'ru';
 const zh = lang === 'zh';
 const p = (s: string) => `/${lang}/${s}/`;
-// Russian typesetting: a short word stays on the line of the word after it ("на сцену", "и своя"), and a hyphenated
-// word never breaks at its hyphen ("шоу-программа").
-const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без)\s/gi, '$1 ') : s).replace(/(\S)-(?=\S)/g, '$1‑');
 // the film's chapters, for the script (scripts/inkfilm.ts, FilmClip), and what each shows
 const film = occasions.map((o) => ({ src: media(o.film), lo: o.lv[0], hi: o.lv[1], real: o.real }));
 const labels = occasions.map((o) => tr(o.filmAlt, lang));
@@ -45,10 +44,11 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
 <!-- PARTIES: the heading row as every section's, then the evening's script beside one stage -->
 <section class="sec pty" id={id} data-pty data-room>
   <div class="wrap">
+    {/* (the heading alone, on one line: the review call of 15 December took off the three lines under it, so the section
+        fits one screen on a computer) */}
     <div class="bighead bh-line pty-head">
       <p class="ovl">{tr(ovl.parties, lang)}</p>
       <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
-      <div class="bighead-side"><p class="body pty-lead">{keep(tr(parties.lead, lang))}</p></div>
     </div>
     <div class="pty-show">
       <figure class="pty-stage" data-pty-stage role="img" aria-label={labels[0]} data-film={JSON.stringify(film)} data-labels={JSON.stringify(labels)}>
@@ -64,8 +64,6 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
           <article class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
             <div class="rail-cap">
               <h3 class="rail-name" id={`pty-${id}-c${i}`}>{tr(o.title, lang)}</h3>
-              <p class="body">{keep(tr(o.text, lang))}</p>
-              <a class="lnk" href={p(`membership/${o.slug}`)}>{ui[lang].more}<span class="sr-only">: {tr(o.title, lang)}</span></a>
             </div>
           </article>
         ))}
@@ -75,15 +73,11 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
         <ol class="pty-scenes" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}>
           {occasions.map((o, i) => (
             <li class:list={['pty-scene', { on: i === 0 }]} data-pty-scene>
-              <button class="pty-tab" type="button" id={`pty-${id}-${o.slug}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`pty-${id}-${o.slug}-words`} data-pty-tab>
+              {/* (the occasion's name alone: its words and «Подробнее» went in the review call of 15 December, «оставляем
+                  просто День рождения, Мальчишник…», the club's own texts to come) */}
+              <button class="pty-tab" type="button" id={`pty-${id}-${o.slug}`} aria-pressed={i === 0 ? 'true' : 'false'} data-pty-tab>
                 <span class="pty-name">{tr(o.title, lang)}</span>
               </button>
-              <div class="pty-words" id={`pty-${id}-${o.slug}-words`} inert={i === 0 ? undefined : true}>
-                <div class="pty-words-in">
-                  <p class="body">{keep(tr(o.text, lang))}</p>
-                  <a class="lnk pty-more" href={p(`membership/${o.slug}`)}>{ui[lang].more}<span class="sr-only">: {tr(o.title, lang)}</span></a>
-                </div>
-              </div>
               <i class="pty-fuse" aria-hidden="true"></i>
             </li>
           ))}
@@ -145,8 +139,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
     const mark = (n: number) => {
       scenes.forEach((s, i) => {
         s.classList.toggle('on', i === n);
-        tabs[i].setAttribute('aria-expanded', String(i === n));
-        s.querySelector('.pty-words')!.toggleAttribute('inert', i !== n);
+        tabs[i].setAttribute('aria-pressed', String(i === n));
       });
       if (labels[n]) stage.setAttribute('aria-label', labels[n]);
     };

@@ -13,14 +13,14 @@
 // to rest on whoever is nearest. A step to the next is one close, turn and open; a jump across the troupe closes,
 // turns, and opens on her.
 // The words stay on the left: her name, her role under it (the club's notes 1.5, R05: until 2026-12-13 two lines
-// about her), «Познакомиться» (her story), the troupe as a cast list. A click
+// about her), «Познакомиться» (her story), the troupe as a cast list. Over them «Резиденты» alone (the line under it,
+// «Лица HOTLAND…», went in the review call of 15 December; the phone never had it). A click
 // on her portrait opens her story too. Without a graphics card, her portrait flat in the same place.
 import { type Lang, tr } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { artists } from '../data/artists';
 import ArtistStory from './ArtistStory.astro';
 import Flower from './Flower.astro';
-import { keepShort } from '../data/format';
 import { tenorWidth } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/colonnade.css';
@@ -62,7 +62,6 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
         <div class="wrap mco-top">
           <p class="ovl">{tr(ovl.residents, lang)}</p>
           <h2 class="t-l" id={`${id}-title`}>{ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents'}</h2>
-          <p class="body" set:html={keepShort(ru ? 'Лица HOTLAND. Здесь знакомство, остальное на сцене.' : zh ? 'HOTLAND的面孔。在这里相识，其余在舞台上。' : 'The faces of HOTLAND. You meet them here; the rest is on stage.', lang)} />
         </div>
         <div class="wrap mco-foot">
           <div class="mco-her" data-her aria-live="polite">
@@ -259,7 +258,11 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
       // a throw (fast at the end) or a slide past a sixth of the way goes on to the next; less springs back
       const thrown = Math.abs(speed) > 0.45 ? -Math.sign(speed) : 0;
       const base = Math.round(was.p);
-      const t = clamp(thrown || Math.abs(moved) > 0.17 ? base + (thrown || Math.sign(moved)) : base, 0, N - 1);
+      const want = thrown || Math.abs(moved) > 0.17 ? base + (thrown || Math.sign(moved)) : base;
+      // past the last (or before the first) the hand goes round the troupe as the buttons do: on from the last to the
+      // first (the review call of 15 December, Radik on his phone at Рэйвен: it stopped there, and a swipe did nothing)
+      if (want > N - 1 || want < 0) { goTo(want, want > N - 1 ? 1 : -1); return; }
+      const t = want;
       cur = t;
       mark(t);
       tween(t, STEP * Math.max(0.35, Math.min(1, Math.abs(t - pos))), easeOut);
@@ -276,6 +279,8 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
       setPos(clamp(pos + e.deltaX / reach(), -0.3, N - 1 + 0.3));
       clearTimeout(wheelRest);
       wheelRest = window.setTimeout(() => {
+        // (pushed on past either end: round the troupe, as the hand and the buttons go)
+        if (pos > N - 1 + 0.2 || pos < -0.2) { goTo(pos > 0 ? N : -1, pos > 0 ? 1 : -1); return; }
         const t = clamp(Math.round(pos), 0, N - 1);
         cur = t;
         mark(t);

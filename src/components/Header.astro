@@ -15,6 +15,7 @@
 // the club.
 import { type Lang, ui } from '../data/i18n';
 import { site, hoursLine } from '../data/site';
+import { phoneCode } from '../data/phone';
 import Logo from './Logo.astro';
 import Ic from './FooterIcon.astro';
 import BrandIcon from './BrandIcon.astro';
@@ -80,7 +81,10 @@ import { show } from '../data/variants';
       </div>
     </nav>
     <div class="hdr-r">
-      <a class="btn btn-sm hdr-book" href={`/${lang}/booking/`}>{t.book}</a>
+      {/* (the club's number where «Забронировать» stood, its digits alone in the bar's type, on a computer: the review
+          call of 15 December, "на десктоп версии сто процентов нужен номер телефона". A phone has its bar's «Звонок».
+          Put together by the script below; the page's HTML carries no number) */}
+      <a class="btn btn-sm hdr-book hdr-tel" href="#" data-tel={phoneCode} data-tel-text hidden aria-label={`${t.call}`}></a>
       {/* (three lines and no word: the club's notes 1.5, H01; the word stays for screen readers) */}
       <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="mnav" data-open><span class="sr-only">{t.menuOpen}</span><i aria-hidden="true"></i></button>
       {/* a document opened from the 18+ door before its question is answered (html.door-unasked, Base.astro): the
@@ -116,7 +120,8 @@ import { show } from '../data/variants';
            three words: call back, WhatsApp, Telegram) */}
       <div class="mnav-act" style="--i:8">
         <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
-        {show('contact', 'luka') && <button class="mbar-call mnav-call" type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : zh ? '预约回电' : 'Request a call'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : zh ? '回电' : 'Call'}</span></button>}
+        {/* (the call rings the club at a tap since the review call of 15 December; it asked for a call back until then) */}
+        {show('contact', 'luka') && <a class="mbar-call mnav-call" href="#" data-tel={phoneCode} data-v="contact:luka" aria-label={ru ? 'Позвонить в клуб' : zh ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : zh ? '致电' : 'Call'}</span></a>}
         {show('contact', 'gio') && <a class="mbar-call mnav-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
       </div>
       {/* (the menu's foot, under a hairline: where and when on the left, the club's channel and its VK group as their
@@ -134,6 +139,21 @@ import { show } from '../data/variants';
     </div>
   </div>
 </div>
+
+<script>
+  // The club's number, put together from data that is not a number (site.ts, phoneCode): the header's digits on a
+  // computer, the call in the phone's bar and its menu (MobileBar.astro). Until it is, the digits stay hidden and the
+  // calls go nowhere.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-tel]').forEach((a) => {
+    try {
+      const n = atob(a.dataset.tel || '');
+      if (!n) return;
+      a.href = `tel:${n.replace(/[^\d+]/g, '')}`;
+      if (a.hasAttribute('data-tel-text')) { a.textContent = n; a.setAttribute('aria-label', `${a.getAttribute('aria-label') || ''}: ${n}`); }
+      a.hidden = false;
+    } catch { /* (it stays as it was) */ }
+  });
+</script>
 
 <script>
   import { follow, pageY } from '../scripts/place';

@@ -34,9 +34,7 @@ export const ui = {
     entry: 'Вход',
     priceOnRequest: 'Цена по запросу',
     gate: {
-      key: 'Нажимая на ключ, я\u00a0подтверждаю, что мне исполнилось 18\u00a0лет.',
-      // (the line in the serif over it, that says what to do: AgeGate.astro, 2026-12-14)
-      keyTake: 'Возьмите <em>ключ</em>',
+      key: 'Нажимая на ключ, вы\u00a0подтверждаете, что вам исполнилось 18',
       keyLabel: 'Ключ: войти в HOTLAND',
       title: 'Вам есть 18?',
       text: 'За этой дверью мужской клуб',
@@ -97,8 +95,7 @@ export const ui = {
     entry: 'Entry',
     priceOnRequest: 'Price on request',
     gate: {
-      key: 'By pressing the key, I\u00a0confirm that I\u00a0am 18 or over.',
-      keyTake: 'Take the <em>key</em>',
+      key: 'By pressing the key, you confirm that you are 18 or\u00a0over',
       keyLabel: 'The key: enter HOTLAND',
       title: 'Are you 18 or over?',
       text: 'Behind this door is a gentlemen’s club',
@@ -156,8 +153,7 @@ export const ui = {
     entry: '入场',
     priceOnRequest: '价格面议',
     gate: {
-      key: '按下钥匙，即表示我确认已年满18岁。',
-      keyTake: '取下钥匙',
+      key: '按下钥匙，即表示您确认已年满18岁',
       keyLabel: '钥匙：进入HOTLAND',
       title: '您已年满18岁吗？',
       text: '门后是一家绅士俱乐部',

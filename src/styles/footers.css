@@ -471,14 +471,18 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
 .ftg-pol-list .ftg-a { font-size: 11px; }
 html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-out); }
 
-/* A phone: the hours on one line (the label at the left, the figures in steel at the right), the six pages as three
-   columns of two, the email with the round icons beside it, the address, then the print. No labels over the lists:
-   the words say what they are. (The phone's bar books: no button here.) */
+/* A phone: the hours on one line (the label at the left, the figures in steel at the right), the address under them,
+   the email, then the pages in three columns read downwards (Афиша, Караоке, Меню in the first) with the icons in the
+   last row's empty place, beside Членство; then the print. No labels over the lists: the words say what they are. (The
+   phone's bar books and calls: no button here.) Since the review call of 15 December: «адрес должен идти под временем
+   работы… и в подвале уже афиша, медиа, интерьер»; until then the pages came first, across in rows, and the address
+   last. The icons with the pages: the same evening, Luka, "i want that icons to be with this navigation ... in line next
+   to членство" (they stood beside the email). */
 @media (max-width: 899px) {
   .ftg { padding-top: 4px; }
   .ftg-bill {
     grid-template-columns: minmax(0, 1fr); row-gap: 18px;
-    grid-template-areas: "night" "nav" "reach" "where";
+    grid-template-areas: "night" "where" "mail" "nav";
     padding: 16px 0 18px;
   }
   .ftg-bill .ftg-k { display: none; }
@@ -490,9 +494,12 @@ html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-ou
   .ftg-also { grid-column: 2; grid-row: 2; justify-self: end; margin: 8px 0 0; font-size: 10px; }
   .ftg-book { display: none; }
   .ftg-nav { grid-area: nav; }
-  .ftg-nav .ftg-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; gap: 2px 12px; align-self: stretch; }
-  .ftg-reach { grid-area: reach; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; align-self: stretch; }
-  .ftg-ics { margin-top: 0; }
+  .ftg-nav .ftg-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 2px 12px; align-self: stretch; }
+  .ftg-reach { display: contents; }
+  .ftg-mail { grid-area: mail; justify-self: start; }
+  .ftg-ics { grid-area: nav; align-self: end; justify-self: end; gap: 8px; margin: 0 0 -3px; }
+  .ftg-ics .ic-btn { width: 36px; height: 36px; }
+  .ftg-ics .ic-btn .fic { width: 17px; height: 17px; }
   .ftg-where { grid-area: where; justify-self: stretch; align-items: flex-start; text-align: left; }
   .ftg-a { padding: 5px 0 7px; font-size: 11px; letter-spacing: .16em; }
   .ftg-mail { font-size: 12px; }

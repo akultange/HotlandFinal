@@ -105,7 +105,7 @@ const copy = {
   // (2026-11-19: the club found the second sentence, «Шоу, ужин и бар каждую ночь с 22:00 до 06:00», one too many: the
   // line under the motto only says what the place is; the hours are in the menu sheet, the footer and «О нас»)
   // (2026-11-22: «премиальный» went: the line says what the place is; the black, the steel and the cuff say the rest)
-  lead: ru ? 'Мужской клуб в Москве' : zh ? '莫斯科绅士俱乐部' : 'A gentlemen’s club in Moscow',
+  // (2026-12-15, the review call: the line itself went from the screen, «Мужской клуб в Москве»; the page's title keeps it)
   book: t.bookTable,
 };
 // Before the first paint: which take shows (dev and preview builds only).
@@ -179,11 +179,11 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
             </svg>
           </div>
         )}
+        {/* (one button, «Забронировать стол», at the middle: the review call of 15 December took off the line over it,
+            «Мужской клуб в Москве», and «Афиша» beside it; the name and «Men’s Club & Karaoke» say what the place is) */}
         <div class="hv-copy">
-          <p class="lead hv-lead">{copy.lead}</p>
           <div class="hv-act">
             <a class="btn btn-crimson" href={p('booking')}>{copy.book}</a>
-            <a class="btn btn-line" href={p('program')}>{t.nav.program}</a>
           </div>
         </div>
         {take === 'v1' && (

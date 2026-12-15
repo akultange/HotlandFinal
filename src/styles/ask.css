@@ -70,7 +70,10 @@ html.ask-lock { overflow: hidden; }
 .ask .field label { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
 .ask-h:focus { outline: none; }
 .ask-lead { margin: 0; font: 400 16px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
-.ask-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 18px; }
+/* the name over the phone, on every screen (the review call of 15 December, Radik: guests often type their whole name,
+   with the patronymic, and in a half-width field it ran out of sight, "лишняя возня"; side by side on a computer until
+   then) */
+.ask-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .ask .field textarea { min-height: 84px; }
 .ask .apl-via { margin-top: 0; }
 

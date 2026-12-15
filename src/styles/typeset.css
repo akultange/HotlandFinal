@@ -214,25 +214,14 @@ html[data-v-font="duo"] .bm .mgroup > .mrow .vol { font: 400 13px/1.05 var(--f-t
 html[data-v-font="duo"] .mrow .pr .pr-from { text-transform: none; letter-spacing: 0; }
 html[data-v-font="duo"] :is(.bm, .hk-offers) .mrow .pr.req { font: 400 14px/1.05 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--c-small); }
 
-/* the 18+ key's words (AgeGate.astro, gate.css .gk-words; 2026-12-14, Gio of the line alone: "shitty typography"): the
-   overline, a line in the serif that says what to do (its last word in the italic), and the confirmation under it, a
-   sentence in the small size, as written. On an upright screen they stand at the key's left, flush right towards it,
-   the overline's hairline after its words, pointing at the key. */
-html[data-v-font="duo"] .gk-ovl { margin: 0 0 clamp(14px, 1.2vw, 18px); color: rgb(236 236 232 / .88); }
-html[data-v-font="duo"] .gk-take {
-  margin: 0; font: 400 clamp(40px, 3.3vw, 58px)/1 var(--f-serif); letter-spacing: -.01em; color: #f4f2ee; text-wrap: balance;
-  text-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 6px 30px rgb(0 0 0 / .55);
-}
-html[data-v-font="duo"] .gk-take em { font-style: italic; }
+/* the 18+ key's line (AgeGate.astro, gate.css .gk-words): since the review call of 15 December the confirmation alone,
+   small, on one row under the key, as written */
 html[data-v-font="duo"] .gk-note {
-  margin-top: clamp(14px, 1.2vw, 18px); max-width: 34ch; font-size: clamp(14px, .95vw, 15.5px); line-height: 1.6;
-  letter-spacing: .005em; text-transform: none; color: rgb(236 236 232 / .8); text-wrap: balance;
+  margin: 0; font-size: clamp(13px, .9vw, 15px); line-height: 1.4;
+  letter-spacing: .005em; text-transform: none; color: rgb(236 236 232 / .84);
 }
 @media (max-aspect-ratio: 1/1) {
-  html[data-v-font="duo"] .gk-ovl { justify-content: flex-end; margin-bottom: 12px; }
-  html[data-v-font="duo"] .gk-ovl::before { order: 1; }
-  html[data-v-font="duo"] .gk-take { font-size: clamp(30px, 8.8vw, 42px); line-height: 1.02; }
-  html[data-v-font="duo"] .gk-note { margin: 12px 0 0 auto; font-size: 12px; line-height: 1.5; }
+  html[data-v-font="duo"] .gk-note { font-size: min(12.5px, 3.05cqw); }
 }
 
 /* an artist's own page: her name in the serif, and the same name faint and large behind her, both as written */

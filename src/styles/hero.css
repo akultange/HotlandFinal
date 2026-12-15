@@ -438,10 +438,14 @@ html:not(.motion) .hv4-run { display: none; }
 /* on its way up into the bar (--fly, 0 to 1) the needle draws in towards the name, to the header's short one */
 .hv5-logo .logo-sign { transform-box: fill-box; transform-origin: 50% 50%; scale: 1 calc(1 - .76 * var(--fly, 0)); }
 .hv5-logo .logo-letters { filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6)); }
-/* «Men’s Club & Karaoke» under the name's right half, its last letter under the D (the club's notes 1.5, H06): in the
-   flow after the name, so it stays with the hero while the name flies up to the header, and goes as the page moves on */
+/* «Men’s Club & Karaoke» under the name's right half (the club's notes 1.5, H06): in the flow after the name, so it
+   stays with the hero while the name flies up to the header, and goes as the page moves on. Since the review call of
+   15 December further under the name, so the brand and the line read apart («они должны видеть раздельно бренд»), and
+   centred under LAND, from the needle at the screen's middle to the D's end (2026-12-15, Luka of it ending under the N:
+   "align it to center ... move mens club and karaoke little right"); the padding at its left answers the spacing after
+   its last letter, so the letters themselves stand centred. */
 .hv5-sub {
-  width: var(--lw); margin: calc(var(--ch) * .62) 0 0 calc(50cqw - .46292 * var(--lw)); text-align: right;
+  width: calc(var(--lw) * .53708); margin: calc(var(--ch) * 1.15) 0 0 50cqw; padding-left: .32em; text-align: center;
   font: var(--label-wght) clamp(11px, .82cqw, 14px)/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: .32em; text-transform: uppercase;
   color: var(--fg); text-shadow: 0 1px 14px rgb(0 0 0 / .85); white-space: nowrap;
   /* (gone with the page's first move, as the name rises into the bar: Hero.astro, --lift) */
@@ -449,7 +453,13 @@ html:not(.motion) .hv4-run { display: none; }
 }
 .hv5-lily { position: absolute; z-index: 2; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: .7; }
 .hv5 .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
+/* (2026-12-15, the review call: the logo a step lower, toward the middle of the screen, «чуть ниже к центру», so it
+   balances the one button left under it; «Мужской клуб в Москве» and «Афиша» went from under it) */
+.hv5 { --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh) + clamp(40px, 11cqh, 130px)); }
 .hv5 .hv-copy { pointer-events: auto; }
+/* (the one button a step lower than the words over it used to leave it, so the logo, the line and the button share the
+   screen evenly: the review call of 15 December) */
+.hv5 .hv-act { margin-top: clamp(24px, 5cqh, 56px); }
 .hv5 .hv-lead { color: var(--fg); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; line-height: 1.6; text-shadow: 0 1px 16px rgb(0 0 0 / .8); }
 .hv5 > .vid-toggle { right: calc(var(--inl) + clamp(48px, 4.4cqw, 70px)); bottom: var(--hv-pb); }
 /* the film's switch and the lily at its foot go with the film's light as the page moves on: they ride up into the
@@ -472,10 +482,12 @@ html.motion:not(.age-ok):not(.gate-out) :is(.hv5-logo, .hv5-sub, .hv5 .hv-copy) 
    visitor's film is simply there) */
 html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5-film video { animation: hv-settle 3.4s var(--ease-out) backwards; }
 @media (max-width: 899px) and (orientation: portrait) {
+  /* (the logo lower here too, now that nothing stands under it but «Men’s Club & Karaoke»: the review call of 15 December) */
+  .hv5 { --ny: calc((100cqh - var(--hv-pb) - 60px) * .53); }
   .hv5-lily { height: 36px; }
   .hv5 > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; }
   /* (the name is narrower on a phone: the line set smaller and closer, so it starts clear of the needle under the L) */
-  .hv5-sub { font-size: 9.5px; letter-spacing: .2em; margin-top: calc(var(--ch) * .7); }
+  .hv5-sub { font-size: 9.5px; letter-spacing: .2em; margin-top: calc(var(--ch) * 1.15); padding-left: .2em; }
   /* (up here, under the bar, it would ride up into the bar's «Меню» within a few pixels: it goes at once) */
   .hv5 > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 26), 1); }
 }

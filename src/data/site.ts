@@ -8,11 +8,13 @@ export const site = {
   tagline: 'Just between us',
   city: { ru: 'Москва', en: 'Moscow', zh: '莫斯科' } as L,
   address: { ru: 'ул. Новый Арбат, 21, Москва', en: '21 Novy Arbat Street, Moscow', zh: '莫斯科新阿尔巴特街21号' } as L,
-  // The club's number is never shown on the site (visitors ask for a call back or send a question instead,
-  // Ask.astro), and the club's own number stays off it (Luka, 2026-12-11: it would only draw spam); this one is the
-  // old placeholder, kept for the phone's version of the contacts (data/variants.ts, 'contact'), which is switched off.
-  phone: '+7 495 000-00-00',
-  phoneHref: 'tel:+74950000000',
+  // The club's number (the club, 11 December 2026). Since the review call of 15 December it is in sight on a computer, in
+  // the header's top right where «Забронировать» stood, and on a phone the bar's «Звонок» calls it at a tap (it asked for
+  // a call back until then): guests ring to ask whether the club is open, and a call is quicker than a form. It is put
+  // together in the browser from phoneCode (data/phone.ts), data that is not a number, so the pages' HTML never carries
+  // it for the robots that harvest numbers off pages. The footer still offers «Заказать звонок».
+  phone: '+7 495 004-13-13',
+  phoneHref: 'tel:+74950041313',
   // The club's WhatsApp, Telegram and the castings' Telegram: still PLACEHOLDERS, kept on the site so the club sees
   // its buttons (Luka, 2026-12-11: the real numbers come in a few days). Each one, emptied (''), takes every link,
   // button and line that names it off the site, and brings them back once filled in: 'https://wa.me/7XXXXXXXXXX',
@@ -28,10 +30,8 @@ export const site = {
   // still a PLACEHOLDER, VK's own front page, until the group exists (the club, 11 December 2026: "ждём покупку
   // номеров и регистрацию ВК"; Luka, 2026-12-13: "just put official page redirection till we have exact link").
   vk: 'https://vk.com/',
-  // The club's own number (the club, 11 December 2026), shown in one place only: Вакансии, for the people who apply
-  // (the club's notes 1.5, C03: "видимый номер телефона"). Guests everywhere else ask for a call back (Luka,
-  // 2026-12-13: "keep the call back form"). On that page it is put together in the browser, so the page's own HTML
-  // never carries it for the robots that harvest numbers.
+  // The same number on Вакансии, for the people who apply (the club's notes 1.5, C03: "видимый номер телефона"), put
+  // together in the browser in the same way (CareersCall.astro).
   careersPhone: '+7 495 004-13-13',
   // (no Instagram: the club doesn't have one)
   mapUrl: 'https://yandex.ru/maps/-/CXH9vV5f',
@@ -63,6 +63,7 @@ export const site = {
     edition: { ru: '11 декабря 2026 года', en: '11 December 2026', zh: '2026年12月11日' } as L,
   },
 };
+
 
 /* ---------- The hours in words ---------- */
 // Most nights keep the same hours: the usual night, the one the site quotes as «каждую ночь». The nights that keep

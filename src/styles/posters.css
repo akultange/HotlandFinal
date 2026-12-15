@@ -154,10 +154,8 @@
 
 /* ---------- Response: the film plays (scripts/site.ts), the picture comes a little closer, the name brightens;
    the poster straightens (cut.css) ---------- */
-@media (hover: hover) {
-  .poster-link:hover .poster-shot > :is(img, video) { scale: 1.035; }
-  .poster-link:hover .poster-name { color: #fff; }
-}
+/* (no longer under the pointer: since the review call of 15 December a poster is a picture to look at, not a link, so it
+   doesn't come closer as a thing to press would; its film still plays) */
 /* the foot of the night: a hairline under the throw, and under the mouse the line of light struck along it from its
    middle (the one gesture for what you press: global.css --needle-line) */
 .poster-row { position: relative; padding-top: 14px; border-top: 1px solid var(--rule); }

@@ -174,11 +174,11 @@ export const tiers: { name: L; sub: L; items: L[] }[] = [
 
 /** The club's zones (the membership page). `book`: the booking form's choice that a zone's link opens with; `cta`: that link's
  *  words, naming what you book (a zone may be a room, not a table). */
-export const zones: ({ title: L; text: L; book: 'table' | 'card' | 'lounge'; cta: L } & Shot)[] = [
+export const zones: ({ title: L; text: L; book: 'table' | 'card' | 'lounge' | 'karaoke'; cta: L } & Shot)[] = [
   { book: 'table', cta: { ru: 'Забронировать', en: 'Book', zh: '预订' }, title: { ru: 'Стол в зале', en: 'A table in the main room', zh: '大厅桌位' }, text: { ru: 'Главный зал. Вся сцена перед вами.', en: 'The main room. The whole stage in front of you.', zh: '主厅。整个舞台尽在眼前。' }, img: 'gallery-05-three-fans.webp', alt: { ru: 'Шоу-балет: три артистки с веерами из перьев на сцене', en: 'Show ballet: three artists with feather fans on stage', zh: '舞蹈秀：三位艺人手持羽毛扇站在舞台上' } },
   { book: 'table', cta: { ru: 'Забронировать', en: 'Book', zh: '预订' }, title: { ru: 'Ложа у сцены', en: 'A booth by the stage', zh: '舞台边包厢' }, text: { ru: 'Ближе к сцене только артистки.', en: 'Only the artists are closer to the stage.', zh: '比这里更靠近舞台的，只有艺人。' }, img: 'night-3-0130-second-show.webp', alt: { ru: 'Артистка в кристаллах на краю сцены у пилона', en: 'An artist in crystals on the edge of the stage by the pole', zh: '一身水晶装饰的艺人站在舞台边缘的钢管旁' } },
   { book: 'card', cta: { ru: 'Забронировать', en: 'Book', zh: '预订' }, title: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' }, text: { ru: 'Дверь закрыта. Вечер ваш.', en: 'The door is closed. The evening is yours.', zh: '门已关上。夜晚属于您。' }, img: 'gallery-03-vip-sofa.webp', alt: { ru: 'Отдельный кабинет: девушка в атласном платье на бархатном диване', en: 'A private room: a woman in a satin dress on a velvet sofa', zh: '私人包间：身着缎面裙的女子坐在天鹅绒沙发上' } },
-  { book: 'card', cta: { ru: 'Забронировать', en: 'Book', zh: '预订' }, title: { ru: 'Караоке-зал', en: 'A karaoke room', zh: '卡拉OK包间' }, text: { ru: 'Зал только для вашей компании. Плейлист ваш.', en: 'A room for your company only. The playlist is yours.', zh: '只属于您和朋友的包间。歌单由您决定。' }, img: 'gallery-09-singer.webp', alt: { ru: 'Певица в платье с пайетками у винтажного микрофона', en: 'A singer in a sequin gown at a vintage microphone', zh: '身着亮片礼服的歌手站在复古麦克风前' } },
+  { book: 'karaoke', cta: { ru: 'Забронировать', en: 'Book', zh: '预订' }, title: { ru: 'Караоке-зал', en: 'A karaoke room', zh: '卡拉OK包间' }, text: { ru: 'Зал только для вашей компании. Плейлист ваш.', en: 'A room for your company only. The playlist is yours.', zh: '只属于您和朋友的包间。歌单由您决定。' }, img: 'gallery-09-singer.webp', alt: { ru: 'Певица в платье с пайетками у винтажного микрофона', en: 'A singer in a sequin gown at a vintage microphone', zh: '身着亮片礼服的歌手站在复古麦克风前' } },
   { book: 'lounge', cta: { ru: 'Забронировать', en: 'Book', zh: '预订' }, title: { ru: 'Кальянная', en: 'The hookah lounge', zh: '水烟室' }, text: { ru: 'Диваны и кальян между двумя шоу.', en: 'Sofas and a hookah between the two shows.', zh: '两场演出之间，沙发与水烟。' }, img: 'hookah-lounge.webp', loop: 'hookah-lounge-loop.mp4', alt: { ru: 'Кальянный лаунж: девушка в чёрном атласе выдыхает дым на бархатном диване', en: 'Hookah lounge: a woman in black satin exhales smoke on a velvet banquette', zh: '水烟休息室：身着黑色缎面服装的女子坐在天鹅绒长沙发上吐出烟雾' } },
 ];
 
@@ -377,8 +377,10 @@ export const sets = {
 
 /* ---------- Hookah lounge ---------- */
 
+// (2026-12-15, the club's review call: the word «кальянная» off the page, a legal risk where the club serves full meals;
+// on the phone the club says «паровые коктейли». The booking from here is a plain one: hookahs are in every room)
 export const hookah = {
-  title: { ru: 'Кальянная', en: 'Hookah lounge', zh: '水烟室' } as L,
+  title: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' } as L,
   lead: { ru: 'Отдельный зал с диванами и мягким светом. Сюда уходят между двумя шоу.', en: 'A room of its own, with sofas and low light, for the hour between the two shows.', zh: '独立的房间，沙发与柔和的灯光。两场演出之间，客人们来这里小憩。' } as L,
   flavorsTitle: { ru: 'Вкусы', en: 'Flavours', zh: '口味' } as L,
   flavors: [
@@ -390,11 +392,11 @@ export const hookah = {
     { ru: 'Лесные ягоды', en: 'Wild berries', zh: '野莓' },
   ] as L[],
   offers: [
-    it('Кальян', 'Hookah', '水烟', 4500, { desc: d('Любой вкус, на всю компанию', 'Any flavour, for the whole table', '任选口味，供全桌共享') }),
-    it('Артистка за вашим столом', 'An artist at your table', '艺人陪坐', 12000, { desc: d('Час беседы, кальян за счёт клуба', 'An hour’s conversation; the hookah is on the house', '一小时的陪聊，水烟由俱乐部招待') }),
+    it('Паровой коктейль', 'Steam cocktail', '蒸汽鸡尾酒', 4500, { desc: d('Любой вкус, на всю компанию', 'Any flavour, for the whole table', '任选口味，供全桌共享') }),
+    it('Артистка за вашим столом', 'An artist at your table', '艺人陪坐', 12000, { desc: d('Час беседы, паровой коктейль за счёт клуба', 'An hour’s conversation; the steam cocktail is on the house', '一小时的陪聊，蒸汽鸡尾酒由俱乐部招待') }),
   ],
-  cta: { ru: 'Забронировать кальянную', en: 'Book the lounge', zh: '预订水烟室' } as L,
-  shot: zones[4] as Shot,
+  cta: { ru: 'Забронировать', en: 'Book', zh: '预订' } as L,
+  shot: { ...zones[4], alt: { ru: 'Девушка в чёрном атласе выдыхает пар на бархатном диване', en: 'A woman in black satin exhales vapour on a velvet banquette', zh: '身着黑色缎面服装的女子坐在天鹅绒长沙发上吐出蒸汽' } } as Shot,
 };
 
 /* ---------- Visit ---------- */
@@ -467,6 +469,9 @@ export const bookingTypes: { id: string; label: L }[] = [
   { id: 'table', label: { ru: 'Стол', en: 'Table', zh: '桌位' } },
   { id: 'card', label: { ru: 'Карта клуба', en: 'Club card', zh: '会员卡' } },
   { id: 'lounge', label: { ru: 'Кальянная', en: 'Hookah lounge', zh: '水烟室' } },
+  // (Караоке: what a booking from the karaoke page says under «Забронировать», and the managers read, so the club's CRM
+  // can tell the club's, the karaoke's and the parties' bookings apart: the review call of 15 December)
+  { id: 'karaoke', label: { ru: 'Караоке', en: 'Karaoke', zh: '卡拉OK' } },
   { id: 'event', label: { ru: 'Праздник', en: 'A party', zh: '庆典' } },
   { id: 'ticket', label: { ru: 'Особый вечер', en: 'Special night', zh: '特别之夜' } },
 ];

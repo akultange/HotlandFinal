@@ -27,7 +27,8 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const title = tr(page.title, lang);
-const book = `/${lang}/booking/`;
+// (booked as «Караоке»: the line under the form's «Забронировать», and what the managers read. The review call of 15 December)
+const book = `/${lang}/booking/?type=karaoke`;
 // a name's width in em in each face (`role`: a section's heading, 'name', or a page's name, 'page'), for sizing it to
 // its column
 const fit = (s: string, role: 'name' | 'page' = 'name', prop = 'fit') =>
