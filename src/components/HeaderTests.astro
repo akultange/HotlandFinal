@@ -1,0 +1,30 @@
+---
+// The trials while the club chooses (data/variants.ts 'hover' and 'cursor', the club's notes 1.5, H04 and H07; and
+// 'frame', the Афиша's posters on the concrete, 2026-12-14): a small smoked strip at the foot of the screen on the left, on a computer only, in dev and preview builds,
+// until both are settled; then it renders nothing. The pictures' trial ('pics', 2026-12-14) shows on a phone and in a
+// narrow window too (Gio, looking in one: "dont see switcher"), just under the header: at the foot it would lie over the
+// cookie card's buttons.
+import VariantSwitch from './VariantSwitch.astro';
+import { choosing } from '../data/variants';
+const any = choosing('hover') || choosing('cursor') || choosing('frame') || choosing('pics');
+---
+{any && (
+  <div class="hx-tests" data-lenis-prevent>
+    <VariantSwitch name="hover" />
+    <VariantSwitch name="cursor" />
+    <VariantSwitch name="frame" />
+    <VariantSwitch name="pics" />
+  </div>
+)}
+
+<style>
+  .hx-tests { position: fixed; z-index: 95; left: 12px; bottom: 12px; display: grid; gap: 6px; justify-items: start; }
+  .hx-tests :global(.vx-switch) { position: static; }
+  @media (max-width: 899px) {
+    .hx-tests { left: 8px; right: 8px; top: calc(var(--hdr, 58px) + 8px); bottom: auto; }
+    .hx-tests :global(.vx-switch:not([data-vx="pics"])) { display: none; }
+    .hx-tests :global(.vx-switch) { flex-wrap: wrap; max-width: 100%; }
+  }
+  :global(html.mnav-open) .hx-tests { display: none; }
+  @media print { .hx-tests { display: none; } }
+</style>

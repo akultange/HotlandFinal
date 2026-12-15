@@ -12,11 +12,14 @@
 // sliding the room sideways (a finger, a trackpad, a mouse held down), the column turning under the hand and coming
 // to rest on whoever is nearest. A step to the next is one close, turn and open; a jump across the troupe closes,
 // turns, and opens on her.
-// The words stay on the left: her name, two lines, «Познакомиться» (her story), the troupe as a cast list. A click
+// The words stay on the left: her name, her role under it (the club's notes 1.5, R05: until 2026-12-13 two lines
+// about her), «Познакомиться» (her story), the troupe as a cast list. A click
 // on her portrait opens her story too. Without a graphics card, her portrait flat in the same place.
-import { type Lang } from '../data/i18n';
+import { type Lang, tr } from '../data/i18n';
+import { ovl } from '../data/overlines';
 import { artists } from '../data/artists';
 import ArtistStory from './ArtistStory.astro';
+import Flower from './Flower.astro';
 import { keepShort } from '../data/format';
 import { tenorWidth } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
@@ -29,16 +32,17 @@ import stillDesk from '../assets/rooms/artists-desk.webp?url';
 interface Props { lang: Lang; id?: string }
 const { lang, id = 'models' } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 /** What the script and the scene need, in the page's language. */
-const data = artists.map((a) => ({ name: a.name[lang], lines: a[lang], src: `/media/${a.photo}.webp` }));
+const data = artists.map((a) => ({ name: a.name[lang], role: a.role, src: `/media/${a.photo}.webp` }));
 const first = data[0];
 // the longest name, in em, as her name is set (Tenor's capitals, spaced .12em: data/tenor.ts), so every name fits
 const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2);
 // (and in each face on trial: data/faces.ts, styles/type.css)
 const nameLens = TRIALS.map((v) => `;--name-len-${v}:${Math.max(...data.map((a) => trialWidth(v, 'name', a.name))).toFixed(2)}`).join('');
-const meet = ru ? 'Познакомиться' : 'Meet her';
+const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
 ---
-<section class="sec mco mco-slider" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}${nameLens}`}>
+<section class="sec mco mco-slider" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : zh ? '轮播' : 'carousel'} data-mco style={`--mco-n:${artists.length};--name-len:${nameLen}${nameLens}`}>
   <div class="mco-track" data-track>
     <div class="mco-stage" data-stage data-lenis-prevent-horizontal>
       <img class="mco-still" alt="" aria-hidden="true" decoding="async" data-phone={stillPhone} data-laptop={stillLaptop} data-desk={stillDesk} />
@@ -56,31 +60,32 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
 
       <div class="mco-ui">
         <div class="wrap mco-top">
-          <h2 class="t-l" id={`${id}-title`}>{ru ? 'Артистки' : 'Artists'}</h2>
-          <p class="body" set:html={keepShort(ru ? 'Лица HOTLAND. Здесь знакомство, остальное на сцене.' : 'The faces of HOTLAND. You meet them here; the rest is on stage.', lang)} />
+          <p class="ovl">{tr(ovl.residents, lang)}</p>
+          <h2 class="t-l" id={`${id}-title`}>{ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents'}</h2>
+          <p class="body" set:html={keepShort(ru ? 'Лица HOTLAND. Здесь знакомство, остальное на сцене.' : zh ? 'HOTLAND的面孔。在这里相识，其余在舞台上。' : 'The faces of HOTLAND. You meet them here; the rest is on stage.', lang)} />
         </div>
         <div class="wrap mco-foot">
           <div class="mco-her" data-her aria-live="polite">
             <button type="button" class="mco-name" data-name>{first.name}</button>
-            <p class="mco-lines" data-lines><span>{first.lines[0]}</span> <span>{first.lines[1]}</span></p>
+            <p class="mco-role" data-role>{first.role}</p>
             <button type="button" class="lnk mco-meet" data-meet>{meet}</button>
           </div>
-          <p class="mco-cast" data-cast role="group" aria-label={ru ? 'Труппа' : 'The troupe'}>
+          <p class="mco-cast" data-cast role="group" aria-label={ru ? 'Труппа' : zh ? '艺人阵容' : 'The troupe'}>
             {data.map((a, i) => (
               <span class="mco-ci"><button type="button" class:list={['mco-c', { on: i === 0 }]} data-go={i} aria-current={i === 0 ? 'true' : undefined}>{a.name}</button>{i < data.length - 1 && <span class="mco-dot" aria-hidden="true">·</span>}</span>
             ))}
           </p>
         </div>
-        <!-- the switcher (2026-12-01, Luka: "feels off… make it fit our branding, more stunning, everyone must see it's
-             a button they can press"): two keys of the logo's steel, the one before and the one after (round the
-             troupe: after the last, the first), and between them which of the troupe she is -->
-        <div class="mco-arrows" role="group" aria-label={ru ? 'Артистки' : 'Artists'}>
-          <button type="button" class="mco-key mco-key-prev" data-prev aria-label={ru ? 'Предыдущая артистка' : 'Previous artist'}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>
+        <!-- the switcher: the arrow before and the arrow after (round the troupe: after the last, the first), cut in
+             the logo's steel, and between them the club's lily (the club's notes 1.5, 2026-12-13, R03 and R04: no
+             more steel squares under the arrows; until then, between them, which of the troupe she was) -->
+        <div class="mco-arrows" role="group" aria-label={ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents'}>
+          <button type="button" class="mco-key mco-key-prev" data-prev aria-label={ru ? 'Предыдущий резидент' : zh ? '上一位艺人' : 'Previous resident'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6" stroke="url(#g-steel)" /></svg>
           </button>
-          <p class="mco-count" aria-hidden="true"><b data-count>01</b><span>/&nbsp;{String(artists.length).padStart(2, '0')}</span></p>
-          <button type="button" class="mco-key mco-key-next" data-next aria-label={ru ? 'Следующая артистка' : 'Next artist'}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+          <Flower class="mco-lily" />
+          <button type="button" class="mco-key mco-key-next" data-next aria-label={ru ? 'Следующий резидент' : zh ? '下一位艺人' : 'Next resident'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" stroke="url(#g-steel)" /></svg>
           </button>
         </div>
       </div>
@@ -98,7 +103,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
   import { roomStill } from '../scripts/still';
   import { afterDoor, box as pageBox, calm, follow, nearing, pageY, screen, slowLine } from '../scripts/place';
 
-  type A = { name: string; lines: [string, string]; src: string };
+  type A = { name: string; role: string; src: string };
   type Box = { left: number; top: number; width: number; height: number };
   type Ctl = {
     set: (s: { pos?: number; intro?: number; enter?: number; leave?: number; clear?: number; direct?: boolean }) => void;
@@ -117,7 +122,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     const from = sec.querySelector<HTMLElement>('[data-from]')!;
     const her = sec.querySelector<HTMLElement>('[data-her]')!;
     const nameEl = sec.querySelector<HTMLButtonElement>('[data-name]')!;
-    const linesEl = sec.querySelector<HTMLElement>('[data-lines]')!;
+    const roleEl = sec.querySelector<HTMLElement>('[data-role]')!;
     const meetEl = sec.querySelector<HTMLButtonElement>('[data-meet]')!;
     const cast = Array.from(sec.querySelectorAll<HTMLButtonElement>('.mco-c'));
     const count = sec.querySelector<HTMLElement>('[data-count]');
@@ -286,8 +291,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
       const a = data[i];
       const swap = () => {
         nameEl.textContent = a.name;
-        linesEl.innerHTML = '';
-        a.lines.forEach((l, k) => { const s = document.createElement('span'); s.textContent = l; linesEl.append(s, k ? '' : ' '); });
+        roleEl.textContent = a.role;
       };
       // (with the 3D the words are out of sight by the time the column is half way round, where this happens)
       if (first || still || ctl) swap();

@@ -318,7 +318,9 @@ function handleForm(string $kind): void
     // The site never shows the club's number: a visitor asks for a call back or sends a question (Ask.astro),
     // through the same address as a booking.
     $ask = clean($b['type'] ?? '', 20);
-    $foot = '<i>' . esc($page) . ' · ' . esc($lang) . '</i>';
+    // (a guest from the English or the Chinese site: the managers see which language to answer in)
+    $guestLang = ['en' => 'английский', 'zh' => 'китайский'][$lang] ?? '';
+    $foot = ($guestLang !== '' ? line('Язык гостя', $guestLang) . "\n" : '') . '<i>' . esc($page) . ' · ' . esc($lang) . '</i>';
     if ($kind === 'booking' && ($ask === 'callback' || $ask === 'question')) {
         $subject = $ask === 'callback' ? 'Заказ звонка — HOTLAND' : 'Вопрос — HOTLAND';
         $lines = [

@@ -9,7 +9,7 @@ export function track(e: string): void {
     const body = JSON.stringify({
       e,
       p: location.pathname,
-      l: document.documentElement.lang,
+      l: document.documentElement.lang.slice(0, 2),
       r: document.referrer ? new URL(document.referrer).hostname : '',
       m: matchMedia('(max-width: 899px)').matches,
     });

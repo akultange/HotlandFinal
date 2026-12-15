@@ -187,14 +187,23 @@ Nothing runs by the clock, nothing follows the pointer; with reduced motion the 
 
 ## Type
 
-Tenor Sans, one weight, as the brandbook sets it. Hierarchy comes from size, case and spacing, never from weight:
+Cormorant Garamond for what is named, Manrope for what is said (since 2026-12-14; one sheet, styles/typeset.css,
+loaded last, sets every role; data/overlines.ts holds the overlines' words). Words are set as written; capitals are
+rationed to the small words that point, so the eye reads the order before the words:
 
-- **Display** (a page's name): capitals, spaced .16em, the largest size on the page.
-- **Heading** (a section): capitals, spaced .12em.
-- **Item** (a card, a room, a rule): Tenor as written, a step up from the text.
-- **Label** (dates, prices, buttons, small facts): capitals, small, spaced .2em.
-- **Text**: Tenor as written, generous leading.
-- Large figures (dates, prices, numbers on cards and tags) are steel: the brandbook's steel gradient in the letter.
+- **Overline** (over a section's heading: what the section is, «Ближайшие вечера», «Труппа»): Manrope SemiBold,
+  12px, capitals spaced .22em, steel, after a short hairline; 18px over its heading (14 on a phone). One per section,
+  never over a page's name.
+- **Display** (a page's name): Cormorant Light, the largest size on the page; the page's second line under it in the
+  serif's italic.
+- **Heading** (a section): Cormorant Regular, a step down; its quiet half in the italic, a shade dimmer.
+- **Name** (a night, an artist, an occasion, a menu's group, a dialog's step): Cormorant, between heading and text.
+- **Item** (a rule, a room, a role, a question): Manrope SemiBold, 16–18px, as written.
+- **Lead** (the line under a heading): Manrope Light, 17–20px. **Text**: Manrope Regular, 15–16px, generous leading.
+- **Capitals**, only: the overline, the label (a fact's name, a step), the button, the header's pages, the wordmark's
+  tag. Never a heading, a name, a sentence or a unit.
+- Figures are always the sans's lining figures; large ones (hours, dates) are steel: the brandbook's gradient in the
+  letter.
 
 ## Colour
 

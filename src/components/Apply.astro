@@ -23,6 +23,7 @@ import { keepShort } from '../data/format';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const f = ui[lang].form;
 const L = ru
   ? {
@@ -35,6 +36,18 @@ const L = ru
       failH: 'Не получилось отправить', failText: 'Анкета сохранена: попробуйте отправить ещё раз.', failWa: ' Или напишите нам в WhatsApp, анкета уже в сообщении.', retry: 'Отправить ещё раз',
       needContact: 'Укажите имя и телефон.', needConsent: 'Отметьте согласие на обработку данных.',
       hello: 'Здравствуйте. Хочу работать в HOTLAND.',
+    }
+  : zh
+  ? {
+      title: '申请表', close: '关闭', back: '返回', next: '下一步', send: '提交',
+      h1: '选择岗位', lead1: '我们将在两天内回复。一切只在你我之间。',
+      h2: '如何联系您？', as: '岗位', change: '更改', via: '在哪里回复您更方便',
+      h3: '简单介绍一下自己', about: '关于您', aboutPh: '经验、曾经工作或演出的地方、作品集链接',
+      tg: '照片和视频通过Telegram发送更方便：', tgLink: '发消息',
+      doneH: '谢谢，我们已收到您的申请', doneText: '我们将在两天内回复。只有俱乐部经理能看到您的电话号码。', ok: '完成',
+      failH: '发送失败', failText: '申请已保存：请再次尝试发送。', failWa: '或者通过WhatsApp联系我们，申请内容已写在消息中。', retry: '再次发送',
+      needContact: '请填写姓名和电话。', needConsent: '请勾选同意处理个人数据。',
+      hello: '您好，我想在HOTLAND工作。',
     }
   : {
       title: 'Application', close: 'Close', back: 'Back', next: 'Next', send: 'Send',
@@ -51,7 +64,7 @@ const vias = ['WhatsApp', 'Telegram', f.call];
 // The consent's sentence is i18n's; only the policy's own name in it is the link, so a tap on the rest ticks the box
 // (were the sentence ever reworded without that name, its last two words would be the link). «18 лет» stays together.
 const [, consentA, consentLink, consentB] =
-  f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
+  f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data|处理我的个人数据)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
 const unit = (t: string) => t.replace(/(\d) (?=\p{L})/gu, '$1\u00a0');
 // (the picture covers a panel as tall as the screen, so a 16:9 photograph is drawn 178vh wide, whatever the panel's
 // width: its copy is chosen by that, not by the panel's own width, which "auto" would measure; a phone shows none)
@@ -76,7 +89,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
           <p class="apl-lead" set:html={keepShort(L.lead1, lang)} />
           <div class="apl-roles">
             {careers.roles.map((r, i) => (
-              <label><input type="radio" name="role" value={tr(r, lang)} data-i={i} /><span>{tr(r, lang)}</span></label>
+              <label><input type="radio" name="role" value={tr(r, lang)} data-i={i} data-ru={r.ru} /><span>{tr(r, lang)}</span></label>
             ))}
           </div>
         </fieldset>
@@ -105,7 +118,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
           <div class="field full"><label for="apl-about">{L.about}</label><textarea id="apl-about" name="about" rows="5" maxlength="800" placeholder={L.aboutPh}></textarea></div>
           {site.telegramCasting && <p class="apl-hint">{L.tg} <a href={site.telegramCasting} target="_blank" rel="noopener">{L.tgLink}</a></p>}
           <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-          <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
+          <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA).replace(/\s+$/, '\u00a0')}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
         </fieldset>
 
         <!-- sent -->
@@ -296,7 +309,8 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
         const r = await fetch('/api/careers', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...data, elapsed: Date.now() - opened, lang: root.lang, page: location.pathname }),
+          // (the role and the way to answer as the managers read them, in Russian: the guest chose them in their own language)
+          body: JSON.stringify({ ...data, role: role()?.dataset.ru || data.role, messenger: data.messenger && !['WhatsApp', 'Telegram'].includes(data.messenger) ? 'Звонок' : data.messenger, elapsed: Date.now() - opened, lang: root.lang.slice(0, 2), page: location.pathname }),
           signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined,
         });
         const res = await r.json().catch(() => ({}));

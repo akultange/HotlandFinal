@@ -1,41 +1,47 @@
 /* =====================================================================
    «За кулисами» (Backstage.astro: on Вакансии after the roles, on О нас before the casting call; 2026-12-11).
-   A room: the brandbook's apron hangs in the dark (global.css, «A picture in a room»: no frame, its edges going into
-   the room's black, its lamp coming on as it arrives); beside it the heading row and the four points, two by two,
-   each a name and one line under a steel hairline (no numerals). Phones: the apron cut wide round its plate, then the
-   words, the points one under another.
+   Since 2026-12-13 (Luka: "remove that image, align that text to center", and the curtain drawn round it): the heading,
+   its line and the four points in the middle of the page, two by two, each a name and one line under a steel hairline
+   (no numerals); round them the stage's curtain in line art (Curtain.astro), its cord at the section's top, its
+   footlights at its foot, its wings at the page's column's edges. Phones: the points one under another, the wings
+   narrow strips at the screen's edges, the words kept clear of them.
    ===================================================================== */
 
-.bs-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
-.bs-pic { grid-column: 1 / span 5; }
-/* (held to 440px wide: the photograph is 894px, so it stays sharp on a Retina screen) */
-.bs-shot.photo { display: block; width: 100%; max-width: 440px; aspect-ratio: 4 / 5; }
-.bs-shot img { object-position: 50% 40%; }
-.bs-txt { grid-column: 7 / span 6; }
-.bs .bighead { margin-bottom: clamp(22px, 2.4vw, 36px); }
+.bs { position: relative; }
+.bs-in { position: relative; }
+/* the curtain: as wide as the page's column, from the section's top to its foot (over its air above and below) */
+.bs-curtain { position: absolute; left: 0; right: 0; top: calc(-1 * var(--sec-y)); bottom: calc(-1 * var(--sec-y)); z-index: 0; }
+.bs-txt { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; text-align: center; padding-top: clamp(56px, 6vw, 104px); padding-bottom: clamp(24px, 2.4vw, 40px); }
+.bs .bighead { display: grid; justify-items: center; row-gap: clamp(14px, 1.4vw, 20px); margin-bottom: clamp(26px, 2.6vw, 40px); }
+.bs .bighead-side { justify-self: center; }
+.bs .bighead-side .body { max-width: 52ch; margin-inline: auto; text-wrap: balance; }
 
 /* the four points, two by two: the head row's hairline steel, the next row's quieter, as a list's are */
-.bs-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 2.4vw, 40px); }
-.bs-pt { display: grid; align-content: start; row-gap: 8px; padding: clamp(16px, 1.6vw, 22px) 0 clamp(18px, 1.8vw, 26px); border-top: 1px solid var(--rule); }
+.bs-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 48px); }
+.bs-pt { display: grid; justify-items: center; align-content: start; row-gap: 8px; padding: clamp(16px, 1.6vw, 22px) 0 clamp(18px, 1.8vw, 26px); border-top: 1px solid var(--rule); }
 .bs-pt:nth-child(-n + 2) { border-top-color: var(--rule-2); }
 .bs-k { margin: 0; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg); text-wrap: balance; }
-.bs-x { margin: 0; max-width: 36ch; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+.bs-x { margin: 0; max-width: 36ch; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); text-wrap: balance; }
 
-/* a small laptop: the apron a column narrower, the words a column wider */
+/* a small laptop: the words a little narrower, inside the wings */
 @media (min-width: 900px) and (max-width: 1099px) {
-  .bs-pic { grid-column: 1 / span 4; }
-  .bs-txt { grid-column: 6 / span 7; }
+  .bs-txt { max-width: 720px; }
 }
 
-/* phones and tablets */
+/* phones and tablets: the points one under another */
 @media (max-width: 899px) {
-  .bs-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(22px, 6vw, 34px); }
-  .bs-pic, .bs-txt { grid-column: 1; }
-  .bs-shot.photo { max-width: 560px; aspect-ratio: 16 / 11; }
-  .bs-shot img { object-position: 62% 50%; }
   .bs-list { grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
   .bs-pt { padding: 15px 0 17px; row-gap: 6px; }
   .bs-pt:nth-child(2) { border-top-color: var(--rule); }
   .bs-k { font-size: 19px; }
-  .bs-x { font-size: 15px; max-width: none; }
+  .bs-x { font-size: 15px; }
+  .bs-txt { max-width: 560px; }
+}
+/* a phone: the wings are strips at the screen's edges, half out of the screen; the words keep clear of them. The
+   section cuts the curtain at the screen's edges (sideways only: its cord and footlights still reach into the air
+   above and below), or the page grows wider than the phone and slides sideways (2026-12-15) */
+@media (max-width: 699px) {
+  .bs { overflow-x: clip; }
+  .bs-curtain { left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); }
+  .bs-txt { padding-inline: 22px; }
 }

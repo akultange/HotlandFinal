@@ -1,0 +1,10 @@
+---
+// Караоке: the club's karaoke room told in its photographs and films (components/KaraokePage.astro, data/spaces.ts),
+// reached from the menu only (the club's notes 1.5, N01 and G02, 2026-12-13); its texts come from the club later.
+import KaraokePage from '../../components/KaraokePage.astro';
+import { type Lang, langPaths } from '../../data/i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+---
+<KaraokePage lang={lang} />

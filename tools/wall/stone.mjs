@@ -82,8 +82,13 @@ for (let y = T; y < CH; y++) for (let x = 0; x < CW; x++) {
 // goes truly black and the grain stands out of it in crisp points of light. The broad faces no longer light the wall
 // themselves; they only make the grain's light stronger or weaker across it (BROAD, MOD), so the wall still has its
 // lie without one grey patch. KNEE (with KNEE_SLOPE above it) keeps the brightest points from glittering.
-const BODY = 8, GRAIN = 0.15, STRENGTH = 0.72, GAMMA = 2.8, KNEE = 42, KNEE_SLOPE = 0.28;
-const RELIEF = [[1, 0.25], [1.6, 0.3], [2.5, 0.15], [5, 0.2], [12, 0.1]], BROAD = [[30, 0.5], [60, 0.5]], MOD = 0.3;
+// Darker and calmer since 2026-12-14 (Gio: "too much, it fucks up the contrast ... dividers are not visible ... make it
+// darker"): the light at less than half (LEVEL, below: .3 where it was .75), the brightest points held lower (KNEE 30
+// where it was 42), the broad swells under the stones kept at three quarters of their height (SWELL, below) and their
+// long streaks of light no longer laid over the wall (MOD 0 where it was .3). The same numbers light the wall on the
+// graphics card (scripts/wallgl.ts, LIT), so the two are the same wall where the lamp hangs on a page's first screen.
+const BODY = 8, GRAIN = 0.15, STRENGTH = 0.72, GAMMA = 2.8, KNEE = 30, KNEE_SLOPE = 0.28;
+const RELIEF = [[1, 0.25], [1.6, 0.3], [2.5, 0.15], [5, 0.2], [12, 0.1]], BROAD = [[30, 0.5], [60, 0.5]], MOD = 0;
 const LX = -0.45, LY = -0.89; // towards the lamp, in the picture (y runs down): above, a little to the left
 // a blur, across held at the edges, along the strip wrapping round (the strip meets itself)
 const blur = (src, sigma) => {
@@ -115,7 +120,6 @@ const facingOf = (sizes) => {
   for (let i = 0; i < CW * SH; i++) f[i] *= k;
   return f;
 };
-const facing = facingOf(RELIEF), broad = facingOf(BROAD);
 // Lit at the screen's own pixel since 2026-12-08 (Gio: the wall is "what I wanted, but it looks bad quality, like it
 // needs upscaling"). Until then the strip was lit at the picture's own size, 1690 pixels across, and then stretched:
 // to 1920 in the file, then by the screen, one and a half times again on a Retina screen and three times on a phone,
@@ -129,7 +133,42 @@ const facing = facingOf(RELIEF), broad = facingOf(BROAD);
 // points of light come down, and a word laid over a lit patch of stone still has its contrast.
 // (Trials: node tools/wall/stone.mjs '{"micro":.5,"level":.8,"out":"/tmp","files":[["t.avif",2880,45]]}')
 const OPT = JSON.parse(process.argv[2] || '{}');
-const MICRO = OPT.micro ?? 0.4, SAND = OPT.sand ?? [[0.6, 0.6], [1.1, 0.4]], LEVEL = OPT.level ?? 0.75;
+const MICRO = OPT.micro ?? 0.4, SAND = OPT.sand ?? [[0.6, 0.6], [1.1, 0.4]], LEVEL = OPT.level ?? 0.3;
+// THE RELIEF (2026-12-14): what the light falls on, worked out once, for the lit pictures below and for the wall the
+// graphics card lights as the page scrolls (scripts/wallgl.ts: see the end of this file). Its sizes (RELIEF) summed as
+// heights, each at its share of the slope, the sum's slope one in strength whichever way the light comes from; then
+// parted in two at SPLIT: the grain and the stones (hi), and the broad swells under them (lo), kept at SWELL of their
+// height. How much each point faces the lamp is its slope towards it.
+const SPLIT = OPT.split ?? 10, SWELL = OPT.swell ?? 0.75;
+const slopeRms = (h) => {
+  let q = 0;
+  for (let y = 0; y < SH; y++) for (let x = 0; x < CW; x++) {
+    const dx = (h[y * CW + Math.min(CW - 1, x + 1)] - h[y * CW + Math.max(0, x - 1)]) / 2;
+    const dy = (h[((y + 1) % SH) * CW + x] - h[((y - 1 + SH) % SH) * CW + x]) / 2;
+    q += dx * dx + dy * dy;
+  }
+  return Math.sqrt(q / (2 * CW * SH));
+};
+const reliefHi = new Float32Array(CW * SH);
+for (const [sigma, share] of RELIEF) {
+  const h = blur(out, sigma), k = share / slopeRms(h);
+  for (let i = 0; i < CW * SH; i++) reliefHi[i] += h[i] * k;
+}
+{
+  const k = 1 / slopeRms(reliefHi);
+  let m = 0; for (let i = 0; i < CW * SH; i++) m += reliefHi[i]; m /= CW * SH;
+  for (let i = 0; i < CW * SH; i++) reliefHi[i] = (reliefHi[i] - m) * k;
+}
+const reliefLo = blur(reliefHi, SPLIT);
+for (let i = 0; i < CW * SH; i++) { reliefHi[i] -= reliefLo[i]; reliefLo[i] *= SWELL; }
+const facing = new Float32Array(CW * SH);
+for (let y = 0; y < SH; y++) for (let x = 0; x < CW; x++) {
+  const at = (yy, xx) => reliefHi[yy * CW + xx] + reliefLo[yy * CW + xx];
+  const dx = (at(y, Math.min(CW - 1, x + 1)) - at(y, Math.max(0, x - 1))) / 2;
+  const dy = (at((y + 1) % SH, x) - at((y - 1 + SH) % SH, x)) / 2;
+  facing[y * CW + x] = -(dx * LX + dy * LY);
+}
+const broad = MOD ? facingOf(BROAD) : null;
 // cubic (Catmull-Rom) resampling, across held at the edges, along wrapping round (the strip meets itself)
 const cubic = (t) => { t = Math.abs(t); return t < 1 ? 1.5 * t ** 3 - 2.5 * t * t + 1 : t < 2 ? -0.5 * t ** 3 + 2.5 * t * t - 4 * t + 2 : 0; };
 const resample = (src, w, h) => {
@@ -172,11 +211,11 @@ const sand = (w, h) => {
 };
 const render = (w) => {
   const h = Math.round(SH * w / CW);
-  const C = resample(out, w, h), F = resample(facing, w, h), Bd = resample(broad, w, h), S = MICRO ? sand(w, h) : null;
+  const C = resample(out, w, h), F = resample(facing, w, h), Bd = broad ? resample(broad, w, h) : null, S = MICRO ? sand(w, h) : null;
   const bytes = Buffer.alloc(w * h);
   for (let i = 0; i < w * h; i++) {
     const colour = Math.max(0, BODY + (C[i] - mid) * GRAIN);
-    let v = LEVEL * colour * Math.pow(Math.max(0, 1 + STRENGTH * (F[i] + (S ? MICRO * S[i] : 0))), GAMMA) * Math.min(2.2, Math.max(0.25, 1 + MOD * Bd[i]));
+    let v = LEVEL * colour * Math.pow(Math.max(0, 1 + STRENGTH * (F[i] + (S ? MICRO * S[i] : 0))), GAMMA) * (Bd ? Math.min(2.2, Math.max(0.25, 1 + MOD * Bd[i])) : 1);
     if (v > KNEE) v = KNEE + (v - KNEE) * KNEE_SLOPE;
     bytes[i] = Math.max(0, Math.min(255, Math.round(v)));
   }
@@ -209,3 +248,47 @@ for (const [name, w, q, from = w, keep = 1] of OPT.files ?? [['stone@2x.avif', 2
   report.push(await save(name, img, q));
 }
 console.log('mid tone', mid.toFixed(1), '|', report.join(' | '));
+
+// THE RELIEF'S FILES (2026-12-14, Gio: the wall is "too much, it fucks up the contrast, dividers are not visible ...
+// just have it 1 viewport fixed, no scroll, make it darker, but have light / shadow effect on scroll so it's not too
+// static"). The wall stands still now and the light moves over it instead: scripts/wallgl.ts lights the relief above on
+// the graphics card, at each of the screen's pixels, from a lamp that swings as the page scrolls, so the grain's lit
+// faces and its shadows turn with it. One byte a point, 128 + ENC × height (wallgl.ts reads them back with the same
+// numbers): the grain and the stones at the picture's own size (relief.avif); the swells under them, about three times
+// the grain's height at their tallest and far gentler (one byte could hold both only by losing the grain's finest
+// steps), and smooth, so at a quarter of the size (LOW) and at their own scale (ENC_LO: relief-lo.avif). A phone's
+// copies are their middle two fifths across, as stone-p.avif is.
+// (Trials: node tools/wall/stone.mjs '{"files":[],"out":"/tmp","relief":[["relief.avif",60]]}')
+const ENC = OPT.enc ?? 9, ENC_LO = OPT.encLo ?? 3, LOW = 4;
+if (OPT.relief !== false) {
+  const encode = (src, w, h, enc) => {
+    const bytes = Buffer.alloc(w * h);
+    let clipped = 0;
+    for (let i = 0; i < w * h; i++) {
+      const v = Math.round(128 + enc * src[i]);
+      if (v < 0 || v > 255) clipped++;
+      bytes[i] = Math.max(0, Math.min(255, v));
+    }
+    return { bytes, clipped: (100 * clipped / (w * h)).toFixed(3) + '%' };
+  };
+  // (the swells at a quarter of the size: each point the mean of its four by four)
+  const LW = Math.ceil(CW / LOW), LH = Math.ceil(SH / LOW), lo = new Float32Array(LW * LH);
+  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
+    let a = 0, n = 0;
+    for (let yy = y * LOW; yy < Math.min(SH, y * LOW + LOW); yy++) for (let xx = x * LOW; xx < Math.min(CW, x * LOW + LOW); xx++) { a += reliefLo[yy * CW + xx]; n++; }
+    lo[y * LW + x] = a / n;
+  }
+  const hiB = encode(reliefHi, CW, SH, ENC), loB = encode(lo, LW, LH, ENC_LO);
+  let loMax = 0; for (const v of lo) loMax = Math.max(loMax, Math.abs(v));
+  const made = [];
+  for (const [name, q, keep = 1] of Array.isArray(OPT.relief) ? OPT.relief : [['relief.avif', 60], ['relief-p.avif', 60, 0.4], ['relief-lo.avif', 80], ['relief-lo-p.avif', 80, 0.4]]) {
+    const isLo = name.includes('-lo'), w = isLo ? LW : CW, h = isLo ? LH : SH;
+    let img = sharp((isLo ? loB : hiB).bytes, { raw: { width: w, height: h, channels: 1 } });
+    if (keep < 1) {
+      const cw = Math.round(w * keep), left = Math.round((w - cw) / 2);
+      img = img.extract({ left, top: 0, width: cw, height: h });
+    }
+    made.push(await save(name, img, q));
+  }
+  console.log(`relief: ENC ${ENC} clipped ${hiB.clipped}, ENC_LO ${ENC_LO} clipped ${loB.clipped} (swells to ±${loMax.toFixed(1)} of ±${(127 / ENC_LO).toFixed(1)}) |`, made.join(' | '));
+}

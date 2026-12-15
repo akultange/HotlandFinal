@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -61,6 +61,78 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // the switcher and just hide it"): the other two stay in type.css and the switch in the code; flip `settled` off
   // to bring the switch back.
   font: { label: 'Font', opts: [['manrope', 'Manrope'], ['duo', 'Cormorant + Manrope'], ['tenor', 'Tenor · before']], def: 'duo', settled: true },
+  // the phone menu's ways to reach the club (2026-12-13, the club's notes 1.5, N06, «варианты для выбора»): under the
+  // booking and the round call, B the club's channel and its VK group as icons; A the same and WhatsApp. The club
+  // chooses (N05-в: whether WhatsApp belongs in the menu is still open; the footer has none, F08). B meanwhile.
+  // Settled on B (2026-12-13, Luka: "let it be tg vk only"); WhatsApp's mark stays in the code, hidden.
+  reach: { label: 'Menu contacts', opts: [['b', 'B · TG + VK'], ['a', 'A · TG + VK + WhatsApp']], def: 'b', settled: true },
+  // the phone's bar (2026-12-13, Luka of the red booking and the round of steel at its right: "i don't like it, do
+  // different versions and show me"; the club's notes 1.5, F05/N04: the call at the right, easy to see, and a new look
+  // for the booking). now: that one; A the capsule, floating, a red pill and a white round; B two blocks edge to edge,
+  // the booking in shirt white and the call in red; C the brooch, a bar of the brandbook's steel with the call in red
+  // enamel at its end; D the booking in red and the call framed, its word beside the phone; E the booking across the
+  // bar and the call a white round floating over its corner. Only the stylesheet changes (nav.css).
+  // Settled on D, the call in words (2026-12-13, Luka: "go D"); the others stay in nav.css, hidden.
+  bar: { label: 'Bar', opts: [['steel', 'now'], ['capsule', 'A'], ['duo', 'B'], ['plate', 'C'], ['words', 'D'], ['fab', 'E']], def: 'words', settled: true },
+  // the header's sections under the pointer (2026-12-13, the club's notes 1.5, H04, «показать два варианта наведения»):
+  // A the club's own, a dark-red needle with its notch at the left of the word; B the slit of light through the word,
+  // as «Забронировать» has it (H05); now, the needle lying under the word and its red rising from below, only to
+  // compare. The page you are on holds the same light. Only the stylesheet changes (nav.css).
+  // Settled on A (2026-12-13, Luka: "hover - left"); B and the old one stay in nav.css, hidden.
+  hover: { label: 'Hover', opts: [['needle', 'A · needle left'], ['slit', 'B · slit through'], ['under', 'now · from below']], def: 'needle', settled: true },
+  // the pointer (H07, «попробовать фирменную лилию вместо курсора-стрелки», a proposal to show, not yet approved): the
+  // club's lily in steel, lit red over what can be pressed; or the system's own arrow (meanwhile).
+  // Settled on the arrow (2026-12-13, Luka: "cursor arrow"); the lily's rules and images stay, hidden.
+  cursor: { label: 'Cursor', opts: [['arrow', 'arrow'], ['lily', 'lily']], def: 'arrow', settled: true },
+  // the entrance's key, once it has stopped (the club's notes 1.5, K05, «попробовать пульсацию ключа или зажигание белой
+  // подсветки; показать варианты и выбрать»): A the key's light pulses, slowly, as a call; B a white light comes on
+  // behind it, once, as a lamp is struck, and stays. Only the stylesheet changes (gate.css, The key).
+  // Settled on A, the pulse (2026-12-13, Luka: "remove that white light switcher, pulse is better"); the white light
+  // stays in gate.css, hidden.
+  key: { label: 'Key', opts: [['pulse', 'A · pulse'], ['glow', 'B · white light']], def: 'pulse', settled: true },
+  // Интерьер's and Караоке's pictures with their black keyed out, on the stone itself, as the Афиша's posters (2026-12-14,
+  // Luka's screenshots: "make this cards same transparent effect as we have on afisha cards"): chosen, only the six he
+  // showed (Караоке's first screen, До утра, the private room, the hookah lounge, the two ways on), the rest hung as
+  // prints; all, every picture on the two pages keyed (made first by mistake; Luka: "dont delete this just show me only
+  // that cards, if i liked ur all cards effect more we bring it back"). SpacePrint.astro; the switch: CardsSwitch.astro.
+  // Settled (2026-12-14, Luka: "leave all cards effect on karaoke page and leave my picks in interier page"): every
+  // picture on Караоке keyed (KaraokePage.astro passes `cut` to them all), on Интерьер only his picks; "all" stays in the
+  // code, hidden, switch and all.
+  // prints (the consistency pass, 2026-12-14, Gio: "making every detail tighter"; the photos his call to make): every
+  // picture inside the page hangs as a print, square, its hairline of steel and its shadow, none keyed into a soft cloud
+  // on the stone; Luka's "chosen" and "all" stay in the code, one flip of `def` away.
+  cards: { label: 'Cards', opts: [['prints', 'every picture a print'], ['chosen', 'your six'], ['all', 'all cards']], def: 'prints', settled: true },
+  // the hand behind the glass round the pointer (2026-12-14, Luka after Simone Andreotti's "Glass Hand": "build smth
+  // similar for our website"; GlassHand.astro, scripts/hand.ts): on, or the plain arrow, to compare.
+  // Removed the same night (Luka: "no remove cursor i don like it"): Base.astro no longer places GlassHand, so no page
+  // carries its canvas, script or picture; the component and script stay in the code (its picture: tools/hand/make.py).
+  hand: { label: 'Hand', opts: [['on', 'on'], ['off', 'off']], def: 'off', settled: true },
+  // the Афиша's posters on the concrete (2026-12-14, Gio: "remove the vignette effect on the afisha images, have some
+  // unique border that might be good on concrete"): the whole photograph and film again, edge to edge, no fade, and
+  // three ways to hang it. standoff: under glass, held off the wall by four brushed steel standoffs, its shadow on
+  // the stone; niche: set into the concrete, the stone of the cut's four sides round it, lit from above; steel: in a
+  // slim frame of blackened steel, mitred at the corners, its top rail catching the light. Only the stylesheet
+  // differs (styles/posters.css, «The frame on the concrete»); the switch is at the foot of the screen on a computer
+  // (HeaderTests.astro), ?frame= in the address on a phone. Settled the same day: Gio kept A, glass on standoffs.
+  frame: { label: 'Poster frame', opts: [['standoff', 'A · glass on standoffs'], ['niche', 'B · set in the wall'], ['steel', 'C · steel frame']], def: 'standoff', settled: true },
+  // the pictures inside the page (2026-12-14, Gio: "I still dont like square images/videos... Im not sure how to make them
+  // more interesting, look at it as an art director"; until now each hung as a print, the finish pass's rule 1): three
+  // ways for them to belong to the wall, on trial (styles/pictures.css, scripts/pictures.ts). prints: as they are. light:
+  // each picture lights the stone round it in its own colours, a film's light changing as it plays (the wall's own
+  // shader, scripts/wallgl.ts, as it lights the stone with the lamp). step: the singers, the flame, the dancer step out of
+  // their prints onto the stone. turn: the pictures hang on pivots and turn to face you as the page carries them past.
+  // Then (Gio: "A is the best - still shitty but just a bit better - try polishing it,, and create d and e versions...
+  // something simular"): light now lights the stone through its own grain, from the whole of each picture, and comes up
+  // as the picture reaches the middle of the screen; and two more of its kind, the wall's shader too. spot: a gallery
+  // spot over each picture, its pool raking the stone round it, the picture's shadow under it. inset: each picture set
+  // into the stone, a chamfer cut round it lit by its own light and by the lamp.
+  // Then A was chosen (Gio: "lets try option A - but make it 10x better... do it on every image... make everything
+  // click"): every picture on the site lights the stone round it, each part of its edge in its own colours, and the rooms
+  // as wide as the page light it above and below them. It is the default; the switch keeps the prints without it beside
+  // it, for comparing; B to E are out of the switch, their code kept (scripts/pictures.ts, styles/pictures.css).
+  // Settled on the light (2026-12-15, Gio: "remove the switcher - light/no light"): no switch; the prints without
+  // light stay in the code, one flip of `settled` away, and B to E's code with them.
+  pics: { label: 'Pictures', opts: [['light', 'A · their light'], ['prints', 'no light']], def: 'light', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

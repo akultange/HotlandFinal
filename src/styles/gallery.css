@@ -239,7 +239,7 @@ html.house-on :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage { back
   .gxf:not(.is-strip) .gxf-media { aspect-ratio: var(--r); }
   .gxf:not(.is-strip) .gxf-foot { display: none; }
 }
-/* desktop with motion: the strip stays and slides; the film in the middle plays, the others wait dimmed */
+/* desktop with motion: the strip stays and slides; the film in the middle plays, the others wait beside it */
 /* (the held stage's own top clears the header, and the photos' stage ends with some 40px of air of its own: the
    two make up the rest of the air above the heading, twice --sec-y as between any two sections) */
 .gxf.is-strip { --gxf-top: max(0px, calc(2 * var(--sec-y) - var(--hdr) - 50px)); padding-top: var(--gxf-top); }
@@ -253,7 +253,9 @@ html.house-on :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage { back
 /* (the films start the heading gap under the heading row, as every section's content does; the spare height of
    the screen falls under them, above the counter) */
 .gxf.is-strip .gxf-rail { justify-self: start; align-self: start; width: max-content; margin-top: var(--head-gap); padding: 0; gap: clamp(40px, 4.4vw, 76px); align-items: flex-start; overflow: visible; scroll-snap-type: none; will-change: transform; }
-.gxf.is-strip .gxf-card { width: auto; opacity: calc(.32 + .68 * var(--f, 1)); }
+/* (every film at its whole light, the ones waiting either side too: 2026-12-14, Gio: "Фильмы ночи, keep full opacity
+   on them"; they still turn and stand a little smaller than the one in the middle) */
+.gxf.is-strip .gxf-card { width: auto; }
 .gxf.is-strip .gxf-media { height: min(50svh, 560px); width: auto; aspect-ratio: var(--r); }
 /* (the turn is the button's, frame and line of light together) */
 .gxf.is-strip .gxf-open { transform: perspective(1500px) rotateY(calc(var(--d, 0) * -18deg)) scale(calc(.88 + .12 * var(--f, 1))); }

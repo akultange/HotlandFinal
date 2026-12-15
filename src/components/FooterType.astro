@@ -66,7 +66,7 @@ const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' :
     <nav class="fty-small" aria-label={ru ? 'Ещё' : 'More'}>
       {[...L.more, ...L.legal].map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
-    <p class="label">© {new Date().getFullYear()} {site.name} · {f.credit}</p>
+    <p class="label">© {new Date().getFullYear()} {site.name}</p>
   </div>
   {/* the brandbook ends on the lily alone, the club's secret symbol: small, in steel, at the very foot, and it lights
       for whoever finds it (as v4's did: footers.css, .fv4-lily) */}

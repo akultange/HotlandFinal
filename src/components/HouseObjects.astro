@@ -13,6 +13,7 @@
 // does, a glint running across it and its shadow moving away from the light. A desktop has the four in a row; a
 // tablet two by two; a phone a row to swipe.
 import { type Lang, tr } from '../data/i18n';
+import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto } from '../data/content';
 import { dims } from '../data/images';
@@ -20,12 +21,18 @@ import { dims } from '../data/images';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
-/** Each object as it lies: how wide (a share of its place), turned how far, how high, how fast it drifts. */
+const zh = lang === 'zh';
+/** Each object as it lies: how wide (a share of its place), turned how far, how high, how fast it drifts; and where one
+ *  needs it, its size against the others (`s`) and a step aside, a share of its own width (`x`, side by side only). */
 const objects = [
-  { img: '/media/brand-envelope-lift.webp', w: 0.84, rot: -5, y: 6, drift: -26, alt: { ru: 'Чёрный конверт под сургучной печатью с лилией', en: 'A black envelope under a wax seal with the lily' } },
-  { img: '/media/brand-stamp-lift.webp', w: 0.86, rot: 4, y: -14, drift: 18, alt: { ru: 'Печать HOTLAND и её оттиск на льняной ткани', en: 'The HOTLAND stamp and its print on linen' } },
-  { img: '/media/brand-badge-lift.webp', w: 0.92, rot: -3, y: 34, drift: -12, alt: { ru: 'Именной значок HOTLAND', en: 'A HOTLAND staff badge' } },
-  { img: '/media/brand-tag-lift.webp', w: 0.56, rot: 6, y: -6, drift: 30, alt: { ru: 'Металлический номерок гардероба HOTLAND с номером 105', en: 'A HOTLAND steel cloakroom tag, number 105' } },
+  { img: '/media/brand-envelope-lift.webp', w: 0.84, rot: -5, y: 6, drift: -26, alt: { ru: 'Чёрный конверт под сургучной печатью с лилией', en: 'A black envelope under a wax seal with the lily', zh: '盖着百合火漆印的黑色信封' } },
+  { img: '/media/brand-stamp-lift.webp', w: 0.86, rot: 4, y: -14, drift: 18, alt: { ru: 'Печать HOTLAND и её оттиск на льняной ткани', en: 'The HOTLAND stamp and its print on linen', zh: 'HOTLAND印章及其在亚麻布上的印痕' } },
+  { img: '/media/brand-badge-lift.webp', w: 0.92, rot: -3, y: 34, drift: -12, alt: { ru: 'Именной значок HOTLAND', en: 'A HOTLAND staff badge', zh: 'HOTLAND员工名牌' } },
+  // (the fourth, by «18+ и дресс-код»: the brandbook's brooch, the club's lily in steel on its red bar; until 2026-12-13 the
+  // cloakroom's steel tag No. 105, which the club read as a condom wrapper and took off, notes 1.5, P04)
+  // (a fifth smaller and a step left, its lily's tips back over its words: 2026-12-13, Luka, "too big when i compare with
+  // others… its too right")
+  { img: '/media/brand-brooch-lift.webp', w: 0.7, s: 0.8, x: -17, rot: -8, y: 4, drift: 30, alt: { ru: 'Стальная брошь HOTLAND в виде лилии на красной планке', en: 'A HOTLAND brooch: the lily in steel on a red bar', zh: 'HOTLAND胸针：红色横条上的钢制百合' } },
 ];
 const items = await Promise.all(objects.map(async (o, i) => ({
   ...o,
@@ -37,15 +44,16 @@ const items = await Promise.all(objects.map(async (o, i) => ({
 <section class="sec hob" id="rules" aria-labelledby="hob-h" data-hob>
   <div class="wrap">
     <div class="bighead bh-line">
+      <p class="ovl">{tr(ovl.rules, lang)}</p>
       <h2 class="t-l" id="hob-h">{tr(houseRulesTitle, lang)}</h2>
       <div class="bighead-side">
-        <p class="body" set:html={keepShort(`${tr(manifesto.title, lang)}. ${ru ? 'Четыре правила, и каждое бережёт ваш вечер.' : 'Four rules, and each one protects your evening.'}`, lang)} />
-        <a class="lnk" href={`/${lang}/about/#rules`}>{ru ? 'О клубе' : 'About the club'}</a>
+        <p class="body" set:html={keepShort(`${tr(manifesto.title, lang)}${zh ? '。' : '. '}${ru ? 'Четыре правила, и каждое бережёт ваш вечер.' : zh ? '四条规则，每一条都守护着您的夜晚。' : 'Four rules, and each one protects your evening.'}`, lang)} />
+        <a class="lnk" href={`/${lang}/about/#rules`}>{ru ? 'О клубе' : zh ? '关于俱乐部' : 'About the club'}</a>
       </div>
     </div>
     <ul class="hob-row" role="list" data-lenis-prevent-horizontal>
       {items.map((o, i) => (
-        <li class="hob-obj" style={`--i:${i};--w:${o.w};--rot:${o.rot}deg;--y:${o.y}px;--drift:${o.drift}`}>
+        <li class="hob-obj" style={`--i:${i};--w:${o.w};--s:${o.s ?? 1};--x0:${o.x ?? 0}%;--rot:${o.rot}deg;--y:${o.y}px;--drift:${o.drift}`}>
           <div class="hob-place">
             <span class="hob-thing" style={`--src:url(${o.img})`}>
               <img src={o.img} width={o.own.width} height={o.own.height} alt={tr(o.alt, lang)} loading="lazy" decoding="async" draggable="false" />
@@ -61,12 +69,12 @@ const items = await Promise.all(objects.map(async (o, i) => ({
 
 <style>
   .hob-row { list-style: none; margin: clamp(8px, 1.4vw, 20px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
-  .hob-obj { --tx: 0; --ty: 0; --py: 0px; min-width: 0; display: grid; grid-template-rows: auto auto 1fr; }
+  .hob-obj { --tx: 0; --ty: 0; --py: 0px; --x: var(--x0, 0%); min-width: 0; display: grid; grid-template-rows: auto auto 1fr; }
   /* its place on the table: the object in the middle of it, at its own size, angle and height */
   .hob-place { height: clamp(210px, 19vw, 290px); display: grid; place-items: center; perspective: 900px; }
   .hob-thing {
     position: relative; display: block; width: calc(var(--w) * 100%); max-height: 100%;
-    transform: translateY(calc(var(--y) + var(--py))) rotate(var(--rot)) rotateX(calc(var(--ty) * -10deg)) rotateY(calc(var(--tx) * 12deg));
+    transform: translate(var(--x), calc(var(--y) + var(--py))) rotate(var(--rot)) scale(var(--s, 1)) rotateX(calc(var(--ty) * -10deg)) rotateY(calc(var(--tx) * 12deg));
     transform-style: preserve-3d;
     transition: transform 1.1s var(--ease-out);
   }
@@ -112,7 +120,8 @@ const items = await Promise.all(objects.map(async (o, i) => ({
       -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade);
     }
     .hob-row::-webkit-scrollbar { display: none; }
-    .hob-obj { scroll-snap-align: start; }
+    /* (one at a time here: each in the middle of its own card) */
+    .hob-obj { scroll-snap-align: start; --x: 0%; }
     .hob-place { height: 52vw; }
     .hob-thing img { max-height: 52vw; }
   }

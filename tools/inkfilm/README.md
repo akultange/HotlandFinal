@@ -1,0 +1,65 @@
+# The drawn film of «Ваш праздник, ваш сценарий»
+
+Phase 8 of the club's notes (edition 1.5, pp. 14–15), our version for the call (2026-12-13). The stage of the parties
+section (Parties.astro) is one film, a chapter for each occasion; `src/scripts/inkfilm.ts` draws it in the GPU as it
+plays. What each chapter does, in the chapter's seconds (the clips play at 0.85 of their speed):
+
+| | |
+|---|---|
+| 0 – 1.25 | a line of light rises from the floor over what was there before; under it the pen draws the clip: the contours as it passes, the hatching after them, then the light, then the red (all of it drawn some 1.5 s after the line passed) |
+| until 3.5 | the drawing, the camera still moving round the hero (`real` in content.ts moves this for a clip whose camera cuts: bachelor 2.8, corporate 2.9, so the cut falls in the room as it is) |
+| + 1.25 | the line rises again: under it the room as it is, the drawing burning off it |
+| to the end | the room as it is, until the next chapter's line rises over it |
+
+The first chapter begins drawn (it is the still on the stage, come alive). A guest's choice plays that chapter at once
+(or as soon as the line on its way has crossed), and again after itself. The script beside the stage and a phone's
+cards follow the film.
+
+## The look
+
+The club's dark as the page (the rooms' black, #0e0d0d), the light in paper white where it is full and hatched where it
+falls off (two slants, the second across the first where the light is lower, the strokes lifting and swelling as an
+inker's do), crisp contours (white in the dark, ink lines inside the light) and only the club's red (velvet, the
+curtains). `ink.py` is the same look in Python, for a still (where it was worked out). The line of light is the logo's:
+a white-hot core (#fff1d5) in the club's red (#ff2d2d), and for a moment a mesh of light on what it passes (Darya's
+video's scan, `/mnt/user-data/uploads/dd309d6f-…mp4`, rebuilt in our colours).
+
+## The clips (Higgsfield, 2026-12-13)
+
+Our own hero, between Harry of «Гангстерленд» and John Wick (notes V05): candidate 3 of four (Soul Cinema), swept-back
+dark hair with grey, a grey beard, a black suit (job e2e60eb0-3865-41e2-bb2d-b4f101e8bc35). With him, a keyframe for each
+occasion (Nano Banana): bachelor at the bar a4b0bb66-…, birthday in the booth 0b446246-…, corporate at the head of the
+banquet 7696b277-…, the whole club before the main stage f9983777-…. Each clip is Seedance 2.0 Mini, 720p, 7 s, opening
+on its keyframe (`start_image`), "one continuous slow cinematic orbit shot, the camera travels to the right in a smooth
+arc …": club babb326e-…, bachelor 27a7d894-…, birthday 19fa631f-…, corporate 96df5a1a-… (the first try failed and was
+not charged). Credits: some 36.5 in all (heroes and keyframes ~8.5, the four clips 28, 7 each).
+
+Made for the site (`public/media/pty-film-*.mp4`):
+
+    ffmpeg -i in.mp4 -an -vf "hqdn3d=1.5:1.5:6:6" -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p \
+      -profile:v high -level 4.0 -g 48 -movflags +faststart pty-film-NAME.mp4
+
+The bachelor clip had the model's own dissolve between two angles at frames 82–84 (a ghost of two men): those three
+frames are cut (`-vf "select='not(between(n\,82\,84))',setpts=N/24/TB,hqdn3d=…" -r 24`), a clean cut in the room as it
+is. The corporate clip cuts by itself at frame 88. Their `real` times put both cuts after the second line.
+
+`levels.py clip.mp4` gives a clip's `lv` for content.ts (the light that is its black and its white).
+
+## The stills
+
+`public/media/pty-film-*.webp`: each chapter's first frame drawn by the film itself, 1280×720 (the stage before the
+film, and without it: no WebGL, less motion asked for, data saved). `frames.py stills` draws them through the built
+site (`?ptydebug`), then:
+
+    python3 -c "from PIL import Image; Image.open('still-NAME.png').convert('RGB').save('pty-film-NAME.webp', 'WEBP', quality=80, method=6)"
+
+## When the club's own film comes (end of January, notes V04)
+
+The clips are the only thing that changes: their own camera moves round the rooms (720p or 1080p, 16:9, some 7 s,
+one continuous move), made as above, `levels.py` for each, new stills. The same pen draws them.
+
+## Tests
+
+`?ptydebug` on any page with the section: the film waits, and `window.__ptyFilm.at(k, t, before)` /
+`frame(k, t, src, before)` draw the frame at chapter k, t seconds in (`frame` takes the clips' frames as pictures: a
+headless browser never shows a seek's frame). `frames.py preview` films the loop from the shader that way.

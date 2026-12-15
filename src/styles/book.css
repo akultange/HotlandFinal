@@ -1,100 +1,35 @@
 /* =====================================================================
-   The booking (Book.astro): the job application's full-screen page (apply.css: the picture on the left, the
-   count and the cross, the line of light, the step under it, the buttons at the foot), and every control as
-   apply.css draws it for all the windows: the steps on the site's leather, the count in the Label, the kinds one to
-   a row over hairlines (the chosen one lit along its left edge), the pills and the cross as frames, the fields, the
-   consent, what is wrong; a pill that is chosen framed in shirt white over its lit seam (global.css, Forms).
-   This file has only what the booking adds.
-   The final pass (2026-11-22): the booking used to carry its own copy of all of that, scoped to .bk; the
-   application was dressed the booking's way the same day (apply.css), so the windows share one set of rules and
-   the copies are gone. What stays:
-   - the picture: the club's photograph of a table waiting by the stage; its light comes up with the request (a
-     step at a time, full when it has gone), as a lamp on a dimmer;
-   - the night line and the chosen kind over the guests;
-   - the guests: a minus, the number in the Dial (a real field: it can be typed into), a plus;
-   - shorter wishes, so the step fits a laptop's screen;
-   - the sent step: the table with its lamp, drawn (LineArt.astro), lit amber, over the words, on every screen.
+   The booking (Book.astro): since 2026-12-13 the call-back's card (ask.css: a card in the middle of the screen, a
+   sheet rising from the bottom on phones, the fields, the consent, the button at the foot), cut to the club's notes
+   1.5, L01–L02: the heading, the guest's name and phone, the consent, «Отправить». This file has only what the
+   booking adds: the cross in the card's corner (there are no plates to share its row), the one quiet line of what a
+   link brought, and the cloakroom tag that swings to rest when the request has gone.
+   (Until then a full-screen window in three steps, the job application's: apply.css; its picture, the guests' count
+   and the steps' own rules are gone with it.)
    ===================================================================== */
 
-html.bk-lock { overflow: hidden; background: var(--lacquer); } /* (the window's own black in the scrollbar's strip: apply.css) */
-/* (a scroll that reaches the end of a step stays in the dialog; the page behind never moves) */
+html.bk-lock { overflow: hidden; }
+/* (a scroll that reaches the card's end stays in it; the page behind never moves) */
 .bk { overscroll-behavior: contain; }
 
-/* ---------- The picture: an evening at a table ----------
-   A computer's: the left of the window, shown whole, as the application's dressing room is (apply.css): hands in
-   dark suits raising their whisky over the ice bucket, the lamp behind them; the frame keeps the glasses at its
-   middle. Its light comes up with the request, a step at a time (its own filter starts with the site's grade:
-   global.css, Photos), and is full when the request has gone (and if sending fails, the request is still in hand). */
-/* (2026-12-01, Luka: "this is from the previous version, we can do better with the current branding": the left of
-   the window is the wall now, the concrete in its own fall of light, and on it the choice in hand drawn in steel
-   (RoomArt.astro), drawn in again as the pointer or the keyboard comes to another. Its light still comes up with the
-   request, a step at a time.) */
-.bk .bk-pic {
-  --bk-light: .88;
-  /* (the steps' own ground, apply.css's .apl-box: the wall's stone over the leather, a little darker towards the
-     edges, so the window reads as one wall with the drawing standing at its middle) */
-  background-color: var(--leather);
-  background-image: radial-gradient(84% 68% at 50% 42%, transparent 34%, rgb(0 0 0 / .42) 100%), var(--stone);
-  background-size: 100% 100%, var(--stone-size);
-  background-blend-mode: normal, overlay;
-  filter: brightness(var(--bk-light)); transition: filter 1.6s cubic-bezier(.4, 0, .2, 1) .15s;
-}
-/* (the drawing at the panel's middle: the panel shows only where the window is wide enough, apply.css) */
-@media (min-width: 900px) { .bk .bk-pic { display: grid; place-items: center; } }
-/* (the choices are things in the hand more than rooms: each stands at the place's middle, not on a floor) */
-.bk .bk-art { width: min(76%, 420px); aspect-ratio: 4 / 5; }
-.bk .bk-art .ra-one { align-items: center; }
-.bk:has(.apl-box[data-step="2"]) .bk-pic { --bk-light: .93; }
-.bk:has(.apl-box:is([data-step="3"], [data-step="fail"])) .bk-pic { --bk-light: .97; }
-.bk:has(.apl-box[data-step="done"]) .bk-pic { --bk-light: 1; }
-
-/* ---------- 2: what and which night, then the guests ----------
-   The kind chosen and the night a poster brought you for, in a line each; then the guests: the number in the Dial
-   on its own line (a real field: it can be typed into, and it keeps to 1 to 200), a square frame either side for the
-   minus and the plus, as every control in the windows is framed. The Dial's figures are hairlines, so the number is
-   set large and at the voice's heaviest (200): smaller, a 4 or a 1 read as a stray stroke. The field is only a
-   little taller than the figure, so the figure stands centred between the frames with its line just under it. */
-.bk-chosen { display: grid; gap: 6px; }
-.bk-guests { display: grid; justify-items: start; gap: 12px; margin-top: 6px; }
-.bk-count { display: flex; align-items: center; gap: 18px; }
-.bk-pm {
-  display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 0; color: var(--fg);
-  background: var(--plate); box-shadow: var(--plate-edge);
-  transition: box-shadow .2s ease, opacity .2s ease;
-}
-@media (hover: hover) { .bk-pm:hover { box-shadow: var(--plate-edge-lit); } }
-.bk-pm[aria-disabled="true"] { opacity: .32; cursor: default; }
-.bk-pm[aria-disabled="true"]:hover { box-shadow: var(--plate-edge); }
-.bk-pm svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.25; }
-.bk-count input {
-  box-sizing: border-box; width: calc(3ch + 28px); height: 88px; margin: 0; padding: 0;
-  border: 0; border-bottom: 1px solid var(--rule-2); border-radius: 0; background: none; color: var(--fg); text-align: center;
-  font: 400 84px/1 var(--f-flex); font-variant-numeric: lining-nums; caret-color: var(--lit);
-  appearance: textfield; -moz-appearance: textfield; transition: border-color .3s ease;
-}
-.bk-count input::-webkit-inner-spin-button, .bk-count input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.bk-count input:focus { outline: none; border-bottom-color: var(--lit); }
-
-/* the wishes: three lines to start with (the application's few words have five); two on a low screen, so the
-   whole step is there without a scroll */
-.bk .apl-step .field textarea { min-height: calc(3 * 1.4em + 18px); }
-@media (min-width: 600px) and (max-height: 860px) {
-  .bk .apl-step .field textarea { min-height: calc(2 * 1.4em + 18px); }
+/* the cross in the corner, the heading level with it */
+.bk .ask-top { position: absolute; z-index: 1; top: 18px; right: var(--ask-pad); }
+.bk .ask-head { min-height: 48px; padding-right: 60px; align-content: center; }
+/* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января», in the Label's small capitals */
+.bk-for {
+  margin: 0; font: var(--label-wght) 13px/1.45 var(--f-label); font-stretch: var(--label-wdth);
+  letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2);
 }
 
 /* ---------- Sent ---------- */
-/* (HotlandFinal: the club's cloakroom tag in the table's place; it swings to rest as the step appears) */
-.bk .bk-done-tag { width: min(40vw, 150px); margin: 0 0 6px; transform-origin: 53% 5%; }
-@media (min-width: 900px) { .bk .bk-done-tag { width: 170px; } }
+/* (the club's cloakroom tag, the brandbook's «Номерок»; it swings to rest as the thanks appear) */
+.bk .bk-done-tag { width: 112px; margin: 0 0 4px; transform-origin: 53% 5%; }
 @keyframes bk-tag-swing { 0% { rotate: 8deg; } 25% { rotate: -5deg; } 50% { rotate: 2.6deg; } 75% { rotate: -1deg; } 100% { rotate: 0deg; } }
 html.motion .bk .apl-end:not([hidden]) .bk-done-tag { animation: bk-tag-swing 2.6s cubic-bezier(.37, 0, .63, 1) .15s both; }
 
-/* ---------- Phones ---------- */
 @media (max-width: 599px) {
-  .bk-count input { height: 76px; font-size: 72px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bk .bk-pic { transition: none; }
+  .bk .ask-head { min-height: 44px; padding-right: 56px; }
+  .bk .bk-done-tag { width: 96px; }
 }
 
 /* ---------- The booking form in a page (BookingForm.astro: kept for a page that wants the form in place, shown on

@@ -1,149 +1,95 @@
 ---
-// The footer, «Сетка» (styles in styles/footers.css, .ftg): the take shown since 2026-12-01.
-// Luka, that night: "complete redesign of this footer. First of all, in the last spot of scroll everything in the
-// footer must be visible; atm it's cut", with Stripe's developer footer as the reference. Its foot came out as he
-// wanted it and stays as it is: the name, the logo itself in the brandbook's steel, the needle alight at the L,
-// standing on its own depth (the letters' outlines repeated in steel hairlines, step after step, down off the foot
-// of the screen, the L's in the needle's red), drawn out as the footer comes into view (scripts below).
-// Its top (a grid of crosshairs, small labels after a slash, every link a bordered tag) did not: "below this red
-// line footer is perfect, but on top it sucks, complete redesign, leave the bottom part and make the top part fit"
-// (the same morning). So the top is now set as the club's own bill over its sign, in five columns standing over the
-// letters: the sections and the rest of the site on the left; in the middle, over the L, the night itself (every
-// night, its hours large in the same steel as the letters, the two shows, and the red button over the red L); how
-// to reach the club and where it is on the right. Plain words in the brandbook's spaced capitals, no boxes; the
-// line of light struck under a word as the pointer finds it. Then, over a hairline, the print: 18+, the legal
-// pages, the year and who made the site. The last screen is exactly one screen under the header, never more.
+// The footer, «Сетка» (styles in styles/footers.css, .ftg): the take shown since 2026-12-01, cut to the club's notes
+// 1.5 (11 December 2026) on 2026-12-13: a compact footer of what a guest needs and nothing else.
+//   F03  the sections (the list still to be agreed), the hours, the address, the email, the booking button, a way to
+//        call, the VK and Telegram icons; quieter at the foot, the privacy policy and © HOTLAND.
+//   F06  off: «Каждую ночь», the two shows, «Маршрут», «18+», «Только для совершеннолетних». (The address itself
+//        opens the map, so the way there is still a tap away without a word of its own.)
+//   F07  the four legal links are one «Политика конфиденциальности», which opens onto all four (the agreement, the
+//        privacy page, cookies, the cookie settings), beside the © at the foot.
+//   F08  off «Связаться»: «Задать вопрос», «Заказать звонок», WhatsApp and the Telegram link; in their place the
+//        Telegram icon (the club's channel, not a manager) and the VK icon (the club's group: site.ts, still VK's
+//        front page until the group exists).
+//   The way to call: the club's number stays off the site for guests (Luka, 2026-12-13: "keep the call back form"), so
+//   the round phone opens «Заказать звонок» (Ask.astro), as the phone's bar and menu do.
+//   F09  «Сайт сделали в LADZE studio» came off (2026-12-13, Luka: remove it), and with it the studio's contacts.
+// (Before: five columns over the club's name in steel on its falling depth, F04 took that off the same day; the night
+// with its two shows, the messengers as words, 18+ and the four legal links in the print.)
 import { type Lang, ui } from '../data/i18n';
 import { site, usualNight, hoursOther } from '../data/site';
 import { show } from '../data/variants';
 import { footerLinks } from '../data/footer';
-import { logoSteel } from '../data/art-steel';
+import Ic from './FooterIcon.astro';
+import BrandIcon from './BrandIcon.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const t = ui[lang];
-const f = t.footer;
 const L = footerLinks(lang);
 const p = (s: string) => `/${lang}/${s}/`;
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' : undefined);
-const shows = site.showTimes;
 // the usual night large, and under it the nights that close later («пт–сб до 07:00»; nothing when all are alike)
 const also = hoursOther(lang);
-
-// the name: the steel logo's own parts (data/art-steel.ts; its gradients and masks are in every page, Base.astro),
-// and its letters' outlines for the depth, the L's apart (the needle's)
-const W = logoSteel.box[2];
-const outlines = [...logoSteel.letters.matchAll(/<(path|polygon)\b[^>]*?(?:d|points)="([^"]+)"[^>]*?stroke="[^"]+"[^>]*\/>/g)].map((m) => {
-  const xs = (m[2].match(/-?\d*\.?\d+/g) ?? []).map(Number);
-  const isL = m[1] === 'polygon' && xs[0] > 250 && xs[0] < 290;
-  return { el: m[1] === 'path' ? `<path d="${m[2]}"/>` : `<polygon points="${m[2]}"/>`, isL };
-});
-const letters = outlines.filter((o) => !o.isL).map((o) => o.el).join('');
-const ell = outlines.filter((o) => o.isL).map((o) => o.el).join('');
-const STEPS = 56;                       // how many times the outline repeats down its depth
-const TOP = logoSteel.top - 3;          // the box: the letters, a breath above them, and the depth under them
-const DEPTH = 132;                      // (in the logo's units; the script stretches it to run off the screen)
-const H = logoSteel.foot - TOP + DEPTH;
-const ids = { o: `ftg-o-${lang}`, l: `ftg-l-${lang}` };
 ---
 <div class="ftg" data-ftg>
   <div class="ftg-bill">
-    <nav class="ftg-col ftg-nav" aria-label={ru ? 'Разделы' : 'Sections'}>
-      <p class="ftg-k">{ru ? 'Разделы' : 'Sections'}</p>
+    <nav class="ftg-col ftg-nav" aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
+      <p class="ftg-k">{ru ? 'Разделы' : zh ? '栏目' : 'Sections'}</p>
       <ul class="ftg-list" role="list">
-        {L.sections.map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
-      </ul>
-    </nav>
-    <nav class="ftg-col ftg-more" aria-label={ru ? 'Ещё' : 'More'}>
-      <p class="ftg-k">{ru ? 'Ещё' : 'More'}</p>
-      <ul class="ftg-list" role="list">
-        {L.more.map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
+        {L.pages.map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
       </ul>
     </nav>
     <div class="ftg-col ftg-night">
-      <p class="ftg-k">{ru ? 'Каждую ночь' : 'Every night'}</p>
-      <p class="ftg-hours"><time>{usualNight.open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{ru ? ' до ' : ' to '}</span><time>{usualNight.close}</time></p>
+      <p class="ftg-k">{ru ? 'Время работы' : zh ? '营业时间' : 'Opening hours'}</p>
+      <p class="ftg-hours"><time>{usualNight.open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{ru ? ' до ' : zh ? '至' : ' to '}</span><time>{usualNight.close}</time></p>
       {also && <p class="ftg-also">{also}</p>}
-      <p class="ftg-shows">{ru ? `Шоу-программа в ${shows[0]} и ${shows[1]}` : `The show at ${shows[0]} and ${shows[1]}`}</p>
       <a class="btn btn-crimson ftg-book" href={p('booking')}>{t.bookTable}</a>
     </div>
-    <div class="ftg-col ftg-reach">
-      <p class="ftg-k">{ru ? 'Связаться' : 'Reach us'}</p>
-      <ul class="ftg-list" role="list">
-        {site.whatsapp && <li><a class="ftg-a" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>}
-        {site.telegram && <li><a class="ftg-a" href={site.telegram} target="_blank" rel="noopener">Telegram</a></li>}
-        <li><a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a></li>
-        {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-a" type="button" data-contact="callback">{ru ? 'Заказать звонок' : 'Request a call'}</button></li>}
-        {show('contact', 'luka') && <li data-v="contact:luka"><button class="ftg-a" type="button" data-contact="question">{ru ? 'Задать вопрос' : 'Ask a question'}</button></li>}
-        {show('contact', 'gio') && <li data-v="contact:gio"><a class="ftg-a" href={site.phoneHref}>{site.phone}</a></li>}
-        {/* (the club's channel: last, as it is followed rather than written to; counted apart, scripts/track.ts) */}
-        {site.telegramChannel && <li><a class="ftg-a" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel">{ru ? 'Telegram-канал' : 'Telegram channel'}</a></li>}
-      </ul>
-    </div>
+    {/* (the address and, under it, the ways to reach the club, together on the right as the pages are on the left: the
+         hours and the booking stand between them at the page's middle, as they did over the L of the name. 2026-12-13,
+         Luka: the contacts under the address, "ui ux wise it will be cleaner") */}
+    <div class="ftg-side">
     <div class="ftg-col ftg-where">
-      <p class="ftg-k">{ru ? 'Адрес' : 'Address'}</p>
-      <p class="ftg-addr">{site.address[lang]}</p>
-      <a class="ftg-a ftg-route" href={site.mapUrl} target="_blank" rel="noopener">{ru ? 'Маршрут' : 'Directions'}<span aria-hidden="true">→</span></a>
+      <p class="ftg-k">{ru ? 'Адрес' : zh ? '地址' : 'Address'}</p>
+      <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">{site.address[lang]}</a>
+    </div>
+    <div class="ftg-col ftg-reach">
+      <p class="ftg-k">{ru ? 'Связаться' : zh ? '联系' : 'Reach us'}</p>
+      <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a>
+      {/* (the round phone first, as the way a guest reaches a manager; then the channel and the group, which are followed) */}
+      <div class="ftg-ics">
+        {show('contact', 'luka') && <button class="ic-btn" type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : zh ? '预约回电' : 'Request a call'}><Ic name="phone" /></button>}
+        {show('contact', 'gio') && <a class="ic-btn" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
+        {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : zh ? '俱乐部Telegram频道' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
+        {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : zh ? '俱乐部VK主页' : 'The club on VK'}><BrandIcon name="vk" /></a>}
+      </div>
+    </div>
     </div>
   </div>
   <div class="ftg-print">
-    <p class="ftg-adult"><span class="ftg-18">18+</span>{f.adults}</p>
-    <ul class="ftg-legal" role="list">
-      {L.legal.map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
-    </ul>
-    <p class="ftg-copy">© {new Date().getFullYear()} {site.name} · {f.credit}</p>
-  </div>
-  <div class="ftg-name">
-    <svg class="ftg-mark" viewBox={`0 ${TOP} ${W} ${H}`} role="img" aria-label="HOTLAND" focusable="false" style={`--steps:${STEPS}`}>
-      <defs>
-        <g id={ids.o} set:html={letters} />
-        <g id={ids.l} set:html={ell} />
-      </defs>
-      <g class="ftg-depth" aria-hidden="true">
-        {Array.from({ length: STEPS }, (_, i) => STEPS - i).map((k) => (
-          <g class="ftg-step" style={`--k:${k};--a:${(0.6 * Math.pow(1 - k / (STEPS + 1), 1.6) + 0.03).toFixed(3)}`}>
-            <use href={`#${ids.o}`} />
-            <use class="ftg-step-l" href={`#${ids.l}`} />
-          </g>
-        ))}
-      </g>
-      <g class="ftg-face">
-        <g class="logo-sign" mask="url(#hx-tight)">
-          <g class="logo-aura" set:html={logoSteel.aura} />
-          <g class="logo-blade" set:html={logoSteel.sign} />
-          <g class="logo-core" set:html={logoSteel.core} />
-        </g>
-        <g class="logo-letters" set:html={logoSteel.letters} />
-        <g class="logo-heat" set:html={logoSteel.reflect} />
-      </g>
-    </svg>
+    <div class="ftg-fine">
+      <p class="ftg-copy">© {new Date().getFullYear()} {site.name}</p>
+      <details class="ftg-pol" data-ftg-pol>
+        <summary class="ftg-a">{ru ? 'Политика конфиденциальности' : zh ? '隐私政策' : 'Privacy policy'}<svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 5 5 1l4 4" /></svg></summary>
+        <ul class="ftg-pol-list" role="list">
+          {L.legal.map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </details>
+    </div>
   </div>
 </div>
 
 <script>
-  // The name's depth: long enough to run off the foot of the screen whatever its height (each step measured from
-  // the room the name has under its letters), and drawn out as the footer comes into view (once; with less motion
-  // asked for it is simply there).
-  document.querySelectorAll<HTMLElement>('[data-ftg]').forEach((ft) => {
-    const band = ft.querySelector<HTMLElement>('.ftg-name');
-    const mark = ft.querySelector<SVGSVGElement>('.ftg-mark');
-    const steps = Number(mark?.style.getPropertyValue('--steps')) || 56;
-    const fit = () => {
-      if (!band || !mark) return;
-      const unit = mark.clientWidth / mark.viewBox.baseVal.width;          // a unit of the logo, in px
-      if (!unit) return;
-      const face = 37 * unit + parseFloat(getComputedStyle(band).paddingTop);
-      const room = Math.max(band.clientHeight - face, 40 * unit);
-      ft.style.setProperty('--ftg-step', `${((room * 1.12) / steps / unit).toFixed(3)}px`);
-    };
-    fit();
-    if ('ResizeObserver' in window && band) new ResizeObserver(fit).observe(band);
-    const on = () => ft.classList.add('is-on');
-    if (!document.documentElement.classList.contains('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return on();
-    const name = ft.querySelector('.ftg-name');
-    if (!name) return on();
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { on(); io.disconnect(); } }, { threshold: 0.35 });
-    io.observe(name);
+  // The policy's four links open over the foot and close again with a tap anywhere else, Esc, or a choice made
+  document.querySelectorAll<HTMLDetailsElement>('[data-ftg-pol]').forEach((d) => {
+    document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
+    d.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !d.open) return;
+      d.open = false;
+      d.querySelector('summary')?.focus();
+    });
+    d.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { d.open = false; }));
   });
 </script>

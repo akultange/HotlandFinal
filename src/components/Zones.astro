@@ -12,6 +12,7 @@
 // to swipe, its drawing over its name, its line and the way to book it, and the list stands down: Luka, the same
 // day, "no one will get that you need to hover titles to see the illustration change".)
 import RoomArt from './RoomArt.astro';
+import { ovl } from '../data/overlines';
 import { type Lang, tr } from '../data/i18n';
 import { zones } from '../data/content';
 import { keepShort } from '../data/format';
@@ -20,6 +21,7 @@ import '../styles/zones.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 // a hyphenated word never breaks at its hyphen ("караоке-зал")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
 // each room's drawing, in the list's order: a table and its lamp; a guest in his armchair by the stage's light; the
@@ -34,8 +36,9 @@ const items = zones.map((z) => ({
 <section class="sec zones" id="zones" aria-labelledby="zones-h" data-ra-host>
   <div class="wrap">
     <div class="bighead bh-line">
-      <h2 class="t-l" id="zones-h">{ru ? 'Зоны клуба' : 'The club’s rooms'}</h2>
-      <div class="bighead-side"><p class="body">{ru ? 'Любую из них можно забронировать заранее.' : 'Any of them can be booked ahead.'}</p></div>
+      <p class="ovl">{tr(ovl.zones, lang)}</p>
+      <h2 class="t-l" id="zones-h">{ru ? 'Зоны клуба' : zh ? '俱乐部空间' : 'The club’s rooms'}</h2>
+      <div class="bighead-side"><p class="body">{ru ? 'Любую из них можно забронировать заранее.' : zh ? '每一处都可以提前预订。' : 'Any of them can be booked ahead.'}</p></div>
     </div>
     <div class="zones-in">
       <ol class="rows zones-list">
@@ -43,11 +46,11 @@ const items = zones.map((z) => ({
           <li class="row zone" data-ra-i={i}>
             <h3 class="zone-name">{nb(tr(z.title, lang))}</h3>
             <p class="zone-text" set:html={keepShort(nb(tr(z.text, lang)), lang)} />
-            <a class="lnk zone-go" href={`/${lang}/booking/?type=${z.book}`}>{tr(z.cta, lang)}<span class="sr-only">: {tr(z.title, lang)}</span></a>
+            <a class="btn btn-sm zone-go" href={`/${lang}/booking/?type=${z.book}`}>{tr(z.cta, lang)}<span class="sr-only">: {tr(z.title, lang)}</span></a>
           </li>
         ))}
       </ol>
-      <div class="zones-pic"><RoomArt names={[...arts]} class="zones-art" items={items} label={ru ? 'Зоны клуба' : 'The club’s rooms'} /></div>
+      <div class="zones-pic"><RoomArt names={[...arts]} class="zones-art" items={items} label={ru ? 'Зоны клуба' : zh ? '俱乐部空间' : 'The club’s rooms'} /></div>
     </div>
   </div>
 </section>

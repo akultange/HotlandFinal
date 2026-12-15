@@ -1,15 +1,17 @@
 // Date formatting for the program. Dates are 'YYYY-MM-DD' and read as local dates.
-import type { Lang } from './i18n';
+import { type Lang, intlLocale } from './i18n';
 
 const parse = (s: string) => {
   const [y, m, d] = s.split('-').map(Number);
   return new Date(y, m - 1, d);
 };
-const loc = (lang: Lang) => (lang === 'ru' ? 'ru-RU' : 'en-GB');
+const loc = intlLocale;
 
 export const dayNum = (s: string) => String(parse(s).getDate()).padStart(2, '0');
 export const monthName = (s: string, lang: Lang) =>
-  parse(s).toLocaleDateString(loc(lang), { day: 'numeric', month: 'long' }).replace(/^\d+\s*/, '');
+  lang === 'zh'
+    ? parse(s).toLocaleDateString(loc(lang), { month: 'long' }) // («一月»: Chinese has one form of a month's name)
+    : parse(s).toLocaleDateString(loc(lang), { day: 'numeric', month: 'long' }).replace(/^\d+\s*/, '');
 export const weekdayName = (s: string, lang: Lang) => parse(s).toLocaleDateString(loc(lang), { weekday: 'long' });
 export const fullDate = (s: string, lang: Lang) =>
   parse(s).toLocaleDateString(loc(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });

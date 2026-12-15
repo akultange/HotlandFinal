@@ -9,10 +9,11 @@ import Ic from './FooterIcon.astro';
 interface Props { lang: Lang; class?: string }
 const { lang, class: cls = '' } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 ---
 <ul class:list={['freach', cls]}>
-  {show('contact', 'luka') && <li data-v="contact:luka"><button class="freach-a" type="button" data-contact="callback"><Ic name="phone" /><span>{ru ? 'Заказать звонок' : 'Request a call'}</span></button></li>}
-  {show('contact', 'luka') && <li data-v="contact:luka"><button class="freach-a" type="button" data-contact="question"><Ic name="ask" /><span>{ru ? 'Задать вопрос' : 'Ask a question'}</span></button></li>}
+  {show('contact', 'luka') && <li data-v="contact:luka"><button class="freach-a" type="button" data-contact="callback"><Ic name="phone" /><span>{ru ? 'Заказать звонок' : zh ? '预约回电' : 'Request a call'}</span></button></li>}
+  {show('contact', 'luka') && <li data-v="contact:luka"><button class="freach-a" type="button" data-contact="question"><Ic name="ask" /><span>{ru ? 'Задать вопрос' : zh ? '咨询问题' : 'Ask a question'}</span></button></li>}
   {show('contact', 'gio') && <li data-v="contact:gio"><a class="freach-a" href={site.phoneHref}><Ic name="phone" /><span>{site.phone}</span></a></li>}
   {site.whatsapp && <li><a class="freach-a" href={site.whatsapp} target="_blank" rel="noopener"><Ic name="whatsapp" /><span>WhatsApp</span></a></li>}
   {site.telegram && <li><a class="freach-a" href={site.telegram} target="_blank" rel="noopener"><Ic name="telegram" /><span>Telegram</span></a></li>}

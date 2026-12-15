@@ -6,16 +6,17 @@ import LineArt from '../components/LineArt.astro';
 // light between them, the sealed pouches on the counter, on a plate torn out all round as the page after "No" has
 // it (cut.css, .ab-plate). The words say the rest.
 ---
-<Base lang="ru" title="Страница не найдена" description="Такой страницы нет. This page does not exist." noindex closing={false}>
+<Base lang="ru" title="Страница не найдена" description="Такой страницы нет. This page does not exist. 此页面不存在。" noindex closing={false}>
   <section class="thanks thanks-lost">
     <div class="wrap stack center">
       <figure class="lost-door ab-plate"><LineArt name="door" /></figure>
       <h1 class="t-xl">Эта дверь <em>закрыта</em></h1>
-      {/* the page serves both languages: the line in Russian, and the same in English, more quietly, under it
+      {/* the page serves every language: the line in Russian, and the same in English and Chinese, more quietly, under it
           (each sentence keeps to one line, so the line can break only between the two) */}
       <p class="lead lost-lead">
         <span><span class="lost-nw">Такой страницы нет.</span> <span class="lost-nw">Остальные открыты.</span></span>
         <span class="lost-en" lang="en"><span class="lost-nw">This door is closed.</span> <span class="lost-nw">The others are open.</span></span>
+        <span class="lost-en" lang="zh-Hans"><span class="lost-nw">此门已关闭。</span><span class="lost-nw">其他门都开着。</span></span>
       </p>
       <div class="btns">
         <a class="btn btn-crimson" href="/ru/booking/">Забронировать стол</a>

@@ -1,15 +1,14 @@
 ---
-// Phone action dock (styles: nav.css, "Phone dock"). Since 2026-12-01 (the client: "only book now, floating, no
-// need for the full footer") one button floating at the foot of the screen, «Забронировать» / "Book now" in red
-// enamel, which opens the booking where you are (Book.astro), on the booking page too. It is the page's one booking
-// button from the first screen on: on a phone the home header carries no buttons of its own (first-screen.css).
-// Hidden from 900px up. The three cells it had beside the button (call back, WhatsApp, directions) stay below,
-// switched off (CELLS), as the client keeps what it sets aside. Since 2026-12-01 (Luka: "maybe we must have the call
-// button as well, call and book?", chosen from three) one cell is back at the bar's left, which opens «Заказать
-// звонок» (Ask.astro). (It was a square of the header's black, and on the phone it sat in the red like a hole: Safari
-// carries the bar's red on under the page, round the square's foot. Luka: "this call button still feels off, be
-// creative".) Now the bar is one piece of red enamel, the phone drawn in white at its left, and between the phone
-// and «Забронировать» the logo's own L stands as a seam of white light, its spur pointing to the booking (nav.css).
+// Phone action dock (styles: nav.css, "Phone dock"). Since 2026-12-13 (the club's notes 1.5, F05 and N04; Luka chose
+// from six versions, "go D") two buttons on the header's black at the foot of the screen: «Забронировать», the site's
+// red enamel button, which opens the booking where you are (Book.astro), and at its right «Звонок», a frame of shirt
+// white with the phone beside the word, which opens «Заказать звонок» (Ask.astro): the club's number stays off the
+// site for guests (Luka, 2026-12-13: "keep the call back form"). (Until then the phone sat white on the black at the
+// left, the logo's L glowing between it and the booking's white letters; then for a few hours a round of steel at the
+// right. The other versions stay in nav.css, data/variants.ts 'bar'.) It is the page's one booking button from the
+// first screen on: on a phone the home header carries no buttons of its own (first-screen.css). Hidden from 900px up.
+// The three cells it once had (call back, WhatsApp, directions) stay below, switched off (CELLS), as the client keeps
+// what it sets aside.
 // The bar steps down while the page's own red «Забронировать» is on screen (the Афиша's head, the closing
 // invitation, a party's, the hookah lounge's), so there are never two at once (Luka: "two book buttons on one
 // screen"), and while you type in a form.
@@ -20,19 +19,19 @@ const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 import { show } from '../data/variants';
 const CELLS = false;
-const label = lang === 'ru' ? 'Забронировать' : 'Book now';
+const label = lang === 'ru' ? 'Забронировать' : lang === 'zh' ? '预订' : 'Book now';
 ---
-<nav class="mbar" aria-label={lang === 'ru' ? 'Быстрые действия' : 'Quick actions'}>
+<nav class="mbar" aria-label={lang === 'ru' ? 'Быстрые действия' : lang === 'zh' ? '快捷操作' : 'Quick actions'}>
   {CELLS && show('contact', 'luka') && (
-  <button class="mbar-act" type="button" data-contact="callback" data-v="contact:luka" aria-label={lang === 'ru' ? 'Заказать звонок' : 'Request a call'}>
+  <button class="mbar-act" type="button" data-contact="callback" data-v="contact:luka" aria-label={lang === 'ru' ? 'Заказать звонок' : lang === 'zh' ? '预约回电' : 'Request a call'}>
     <Ic name="phone" />
-    <span class="sr-only">{lang === 'ru' ? 'Звонок' : t.call}</span>
+    <span class="sr-only">{lang === 'ru' ? 'Звонок' : lang === 'zh' ? '回电' : t.call}</span>
   </button>
   )}
   {CELLS && show('contact', 'gio') && (
   <a class="mbar-act" data-v="contact:gio" href={site.phoneHref}>
     <Ic name="phone" />
-    <span class="sr-only">{lang === 'ru' ? 'Звонок' : t.call}</span>
+    <span class="sr-only">{lang === 'ru' ? 'Звонок' : lang === 'zh' ? '回电' : t.call}</span>
   </a>
   )}
   {CELLS && <>
@@ -45,15 +44,15 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
     <span class="sr-only">{t.directions}</span>
   </a>
   </>}
+  {/* (its letters set out across the red block, as the header's name spreads its own: nav.css) */}
+  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}><span class="mbar-word" aria-hidden="true">{[...label].map((c) => (c === ' ' ? <i></i> : <span>{c}</span>))}</span></a>
+  {/* (the call at the right, the club's notes 1.5, F05: a round of steel that asks for a call back) */}
   {show('contact', 'luka') && (
-    <button class="mbar-call" type="button" data-contact="callback" data-v="contact:luka" aria-label={lang === 'ru' ? 'Заказать звонок' : 'Request a call'}><Ic name="phone" /></button>
+    <button class="mbar-call" type="button" data-contact="callback" data-v="contact:luka" aria-label={lang === 'ru' ? 'Заказать звонок' : lang === 'zh' ? '预约回电' : 'Request a call'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{lang === 'ru' ? 'Звонок' : lang === 'zh' ? '回电' : 'Call'}</span></button>
   )}
   {show('contact', 'gio') && (
     <a class="mbar-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>
   )}
-  {/* (its letters set out across the bar, from the seam's spur to the bar's far edge, as the header's name spreads its
-       own: nav.css) */}
-  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}><span class="mbar-word" aria-hidden="true">{[...label].map((c) => (c === ' ' ? <i></i> : <span>{c}</span>))}</span></a>
 </nav>
 
 <script>
@@ -65,9 +64,11 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
     document.addEventListener('focusin', (e) => bar.classList.toggle('is-typing', typing(e.target)));
     document.addEventListener('focusout', () => setTimeout(() => bar.classList.toggle('is-typing', typing(document.activeElement)), 0));
   }
-  // While the page's own way to book is on screen above the bar (a red «Забронировать», a room's «Забронировать» on
-  // its card), or its own main action in red (Вакансии's «Заполнить анкету»), the bar steps down (nav.css, .is-away),
-  // so there are never two at once (only where the bar is shown: a phone)
+  // While the page's own way to book is on screen (a red «Забронировать», a room's «Забронировать» on its card), or
+  // its own main action in red (Вакансии's «Заполнить анкету»), the bar steps down (nav.css, .is-away), so there are
+  // never two at once (only where the bar is shown: a phone). From the moment the button comes on screen, the part
+  // the bar would cover included: counted only above the bar, a button at the screen's foot stayed half under it
+  // (Караоке's first screen, the form's «Отправить» on /booking/; 2026-12-15)
   const own = Array.from(document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk), .btn-crimson'))
     .filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
   if (bar && own.length && 'IntersectionObserver' in window && matchMedia('(max-width: 899px)').matches) {
@@ -75,7 +76,7 @@ const label = lang === 'ru' ? 'Забронировать' : 'Book now';
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
       bar.classList.toggle('is-away', seen.size > 0);
-    }, { rootMargin: '0px 0px -76px 0px' });
+    });
     own.forEach((a) => io.observe(a));
   }
 </script>

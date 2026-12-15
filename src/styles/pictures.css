@@ -1,0 +1,65 @@
+/* ============================================================================================================
+   THE PICTURES, ON TRIAL (2026-12-14, Gio: "I still dont like square images/videos... Im not sure how to make them
+   more interesting, look at it as an art director"; data/variants.ts 'pics', scripts/pictures.ts).
+   Each picture inside the page hangs as a print (finish.css, rule 1): one flat box after another on a wall that now
+   has depth and a moving light. Three ways for them to belong to that wall; the prints as they are stay the default.
+   ============================================================================================================ */
+
+/* ---------- A · light, D · spot, E · inset: the wall's light round each picture ----------
+   The wall draws it, through the same relief the lamp lights (scripts/wallgl.ts, scripts/lights.ts): in A each picture
+   lights the stone round it in its own colours, a film's changing as it plays; in D a spot hung over each lights it
+   from above; in E each lies in the stone, a chamfer cut round it. The print's own shadow and its CSS picture lamp stand
+   for another light, and go: a picture that gives light casts no shadow; under D's spot the wall casts the picture's
+   shadow itself; a picture set into the stone casts none. */
+:root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) :is(.sp-print:not(.is-cut), .cr-shot, .ab-entry-ph, .ptitle-media.ptitle-band, :is(.trio, .pa) .photo:not(.ph)) { box-shadow: none; }
+:root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) :is(.pty-stage, .nta-stage) { box-shadow: none !important; }
+:root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) .sp-lamp,
+:root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) .sp-print::after { display: none; }
+/* (A, chosen, lights every picture on the site (scripts/pictures.ts PICS): none of them casts a shadow on the stone it
+   lights) */
+:root[data-v-pics="light"] :is(.sp-hero--split .sp-hero-media:not(.is-cut), .pic-room .photo:not(.ph, .is-cut), .gxd-ph, .gxf-media) { box-shadow: none !important; }
+/* (E: nor its hairline: the chamfer is its edge) */
+:root[data-v-pics="inset"] :is(.sp-print:not(.is-cut), .pty-stage, .nta-stage, .cr-shot, .ab-entry-ph, .ptitle-media.ptitle-band, :is(.trio, .pa) .photo:not(.ph)) { outline-color: transparent !important; }
+
+/* ---------- B · step: the figure steps out of its print ----------
+   The print's top becomes stone (the picture's window shorter by `--cut` of the photograph, held at its foot), and the
+   figure, cut out of the same photograph, rises out of the window into the print's old place, over its top edge and
+   onto the stone, its shadow under it (scripts/pictures.ts lays it; tools/pictures/step.mjs cuts it). The print takes
+   the same room on the page as before. */
+:root[data-v-pics="step"] .sp-hang.has-step { padding-top: calc(var(--cut) / var(--ir) * 100%); }
+:root[data-v-pics="step"] .sp-hang.has-step > .sp-print { aspect-ratio: var(--rs); }
+:root[data-v-pics="step"] .sp-hang.has-step > .sp-print > :is(img, video) { object-position: 50% 100% !important; }
+.sp-step {
+  position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: auto; pointer-events: none;
+  filter: drop-shadow(0 18px 16px rgb(0 0 0 / .7)) drop-shadow(0 4px 5px rgb(0 0 0 / .55));
+  transition: filter 1.6s var(--ease-o), opacity 1.6s var(--ease-o);
+}
+:root:not([data-v-pics="step"]) .sp-step { display: none; }
+/* (dark with its room until the walk reaches it, as its print is: spaces.css) */
+html.motion .sp.is-live [data-st]:not(.is-lit) .sp-step { opacity: .2; }
+
+/* ---------- C · turn: the pictures on pivots ----------
+   Each picture turns about its upright middle as the page carries it past (scripts/pictures.ts: --turn, 1 as it comes
+   in at the foot of the screen, 0 with its middle on the screen's, -1 as it goes out at the top), and faces you in the
+   middle; a picture left of the screen's middle turns the other way from one on the right. Its shadow on the stone
+   moves with it, and the light crosses its glass as it turns. Wide pictures turn less, so that none comes far out
+   of the wall. */
+:root[data-v-pics="turn"] :is(.sp-print:not(.is-cut), .pty-stage, .nta-stage, .cr-shot, .ab-entry-ph, .ptitle-media.ptitle-band, :is(.trio, .pa) .photo:not(.ph)) {
+  --deg: calc(var(--turn, 0) * var(--side, 1) * var(--turn-max, 22) * 1deg);
+  transform: perspective(var(--persp, 1400px)) rotateY(var(--deg));
+  transform-origin: 50% 50%;
+  box-shadow:
+    calc(var(--turn, 0) * var(--side, 1) * -16px) 30px 56px -30px rgb(0 0 0 / .88),
+    calc(var(--turn, 0) * var(--side, 1) * -6px) 8px 18px -8px rgb(0 0 0 / .5);
+}
+.pic-glint {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  background: linear-gradient(104deg, rgb(255 255 255 / 0) 40%, rgb(255 255 255 / .05) 47%, rgb(255 255 255 / .015) 52%, rgb(255 255 255 / 0) 58%) no-repeat;
+  background-size: 300% 100%;
+  background-position: calc(50% - var(--turn, 0) * var(--side, 1) * 55%) 0;
+  mix-blend-mode: screen;
+}
+:root:not([data-v-pics="turn"]) .pic-glint { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-v-pics="turn"] :is(.sp-print, .pty-stage, .nta-stage, .cr-shot, .ab-entry-ph, .ptitle-band, .photo) { transform: none; }
+}

@@ -77,13 +77,15 @@ async function handleForm(kind: 'booking' | 'careers', req: Request, env: Env): 
   // The site never shows the club's number: a visitor asks for a call back or sends a question (Ask.astro),
   // through the same endpoint as a booking.
   const ask = clean(b.type, 20);
+  // (a guest from the English or the Chinese site: the managers see which language to answer in)
+  const guestLang = ({ en: 'английский', zh: 'китайский' } as Record<string, string>)[lang] || '';
   const text = (kind === 'booking' && (ask === 'callback' || ask === 'question')
     ? [ask === 'callback' ? '📞 <b>Заказ звонка — HOTLAND</b>' : '❓ <b>Вопрос — HOTLAND</b>',
        line('Имя', name),
        line('Телефон', phone),
        ask === 'question' ? line('Ответить', clean(b.messenger, 30)) : '',
        ask === 'question' ? line('Вопрос', clean(b.wishes, 800)) : '',
-       `<i>${esc(page)} · ${esc(lang)}</i>`]
+       line('Язык гостя', guestLang), `<i>${esc(page)} · ${esc(lang)}</i>`]
     : kind === 'booking'
     ? ['🔔 <b>Новая заявка — HOTLAND</b>',
        line('Что', clean(b.typeLabel || b.type, 60)),
@@ -94,14 +96,14 @@ async function handleForm(kind: 'booking' | 'careers', req: Request, env: Env): 
        line('Телефон', phone),
        line('Связаться', clean(b.messenger, 30)),
        line('Пожелания', clean(b.wishes, 600)),
-       `<i>${esc(page)} · ${esc(lang)}</i>`]
+       line('Язык гостя', guestLang), `<i>${esc(page)} · ${esc(lang)}</i>`]
     : ['💼 <b>Анкета — работа в HOTLAND</b>',
        line('Должность', clean(b.role, 60)),
        line('Имя', name),
        line('Телефон', phone),
        line('Связаться', clean(b.messenger, 30)),
        line('О себе', clean(b.about, 800)),
-       `<i>${esc(page)} · ${esc(lang)}</i>`]
+       line('Язык гостя', guestLang), `<i>${esc(page)} · ${esc(lang)}</i>`]
   ).filter(Boolean).join('\n');
 
   const result = await toTelegram(env, text);

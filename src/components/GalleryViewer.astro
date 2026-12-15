@@ -14,6 +14,7 @@ import '../styles/gallery.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 // Russian typesetting: in the line under a film's name a short word stays with the word after it. (The line is set
 // as plain text, so a no-break space does it, not format.ts's span.)
 const tie = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|из|от|для|без|под)\s/gi, '$1\u00a0') : s);
@@ -25,19 +26,19 @@ const data = {
     cap: f.time ? `${f.time} · ${tr(f.cap, lang)}` : tr(f.cap, lang), alt: tr(f.alt, lang), line: tie(tr(f.alt, lang)),
   })),
 };
-const label = { photos: ru ? 'Фото на весь экран' : 'Photo, full screen', films: ru ? 'Фильм на весь экран' : 'Film, full screen' };
+const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏照片' : 'Photo, full screen', films: ru ? 'Фильм на весь экран' : zh ? '全屏影片' : 'Film, full screen' };
 ---
 <div class="gxv" id="gxv" role="dialog" aria-modal="true" aria-label={label.photos} data-label-photos={label.photos} data-label-films={label.films} hidden data-lenis-prevent>
   <div class="gxv-veil"></div>
   <div class="gxv-stage"></div>
   <div class="gxv-ui">
     <p class="gxv-n" aria-hidden="true"><b></b><span></span></p>
-    <button class="gxv-close" type="button"><span>{ru ? 'Закрыть' : 'Close'}</span><i aria-hidden="true"></i></button>
-    <button class="gxv-nav gxv-prev" type="button" aria-label={ru ? 'Предыдущее' : 'Previous'}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+    <button class="gxv-close" type="button"><span>{ru ? 'Закрыть' : zh ? '关闭' : 'Close'}</span><i aria-hidden="true"></i></button>
+    <button class="gxv-nav gxv-prev" type="button" aria-label={ru ? 'Предыдущее' : zh ? '上一个' : 'Previous'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>
     </button>
-    <button class="gxv-nav gxv-next" type="button" aria-label={ru ? 'Следующее' : 'Next'}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg>
+    <button class="gxv-nav gxv-next" type="button" aria-label={ru ? 'Следующее' : zh ? '下一个' : 'Next'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
     </button>
     <div class="gxv-cap" aria-live="polite"><p class="gxv-t"></p><p class="gxv-d"></p></div>
   </div>

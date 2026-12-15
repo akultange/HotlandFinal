@@ -13,45 +13,55 @@
 // menu is a full-screen sheet: the language, the logo and the cross on its top row (where the header's row was),
 // then the sections in large type (the current one lit the same way), booking, address, hours and the ways to reach
 // the club.
-import { type Lang, ui, altPath } from '../data/i18n';
+import { type Lang, ui } from '../data/i18n';
 import { site, hoursLine } from '../data/site';
 import Logo from './Logo.astro';
+import Ic from './FooterIcon.astro';
+import BrandIcon from './BrandIcon.astro';
+import LangFlag from './LangFlag.astro';
+import Flower from './Flower.astro';
 interface Props { lang: Lang; solid?: boolean }
 const { lang } = Astro.props;
 const t = ui[lang];
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const path = Astro.url.pathname;
 // About and Contacts are one page now (/about/, with #contacts); /contacts/ redirects there
 // (the show page, /artists/, is hidden at the client's request: pages/[lang]/_artists.astro)
-const keys = ['program', 'vip', 'menu', 'gallery', 'about'] as const;
-// (the membership page's key is still vip, as in the strings; its address is /membership/)
-const items = keys.map((k) => ({ k, href: `/${lang}/${k === 'vip' ? 'membership' : k}/`, label: t.nav[k] }));
-const active = (href: string) => path.startsWith(href);
-const home = path === `/${lang}/`;
-// the header's six, Home first; the logo stands between the third and the fourth
-const links = [
-  { href: `/${lang}/`, label: ru ? 'Главная' : 'Home', on: home },
-  ...items.map((i) => ({ href: i.href, label: i.label, on: active(i.href) })),
+// The sections in the club's own order (the club's notes 1.5, N01, 2026-12-13): four left of HOTLAND, four right of it,
+// and the same order in the phone menu (N02); no «Главная», the logo is the way home. Медиа is the gallery and Работа
+// the careers page under their new names; Караоке and Интерьер are the club's two new sections (G02), simple pages of
+// its photographs until it sends their texts (pages/[lang]/karaoke.astro, interior.astro). A section without a page
+// (href '') would stay out of the bar.
+const p = (s: string) => `/${lang}/${s}/`;
+const sections = [
+  { href: p('program'), label: t.nav.program },
+  { href: p('karaoke'), label: ru ? 'Караоке' : zh ? '卡拉OK' : 'Karaoke' },
+  { href: p('menu'), label: t.nav.menu },
+  { href: p('gallery'), label: t.nav.gallery },
+  { href: p('careers'), label: t.footer.careers },
+  { href: p('membership'), label: t.nav.vip },
+  { href: p('interior'), label: ru ? 'Интерьер' : zh ? '空间' : 'Interior' },
+  { href: p('about'), label: t.nav.about },
 ];
-const [left, right] = [links.slice(0, 3), links.slice(3)];
-// where the current section stands among the six: on a phone its seam is lit at that place on the line, on the
-// logo's right from the fourth on (-1: a page that is none of them, booking or a document, lights nothing)
+const active = (href: string) => path.startsWith(href);
+const shown = (s: typeof sections) => s.filter((i) => i.href).map((i) => ({ ...i, on: active(i.href) }));
+const left = shown(sections.slice(0, 4));
+const right = shown(sections.slice(4));
+const links = [...left, ...right];
+// where the current section stands among them (the phone's seam on the line, switched off since 2026-12-01; -1: a
+// page that is none of them, the home page, booking or a document, lights nothing)
 const at = links.findIndex((l) => l.on);
 const hours = hoursLine(lang); // «21:00–06:00, пт–сб до 07:00»
-const homeLabel = `${site.name}, ${ru ? 'главная' : 'home'}`;
-const langs = [
-  { code: 'ru', label: 'Рус', href: altPath(path, 'ru') },
-  { code: 'en', label: 'Eng', href: altPath(path, 'en') },
-] as const;
+const homeLabel = `${site.name}, ${ru ? 'главная' : zh ? '首页' : 'home'}`;
 import { show } from '../data/variants';
 ---
 <header class="hdr" id="hdr">
-  <span class="hdr-bar" aria-hidden="true">{at >= 0 && <span class:list={['hdr-at', { 'hdr-at-r': at > 2 }]} style={`--at:${at}`}></span>}</span>
+  <span class="hdr-bar" aria-hidden="true">{at >= 0 && <span class:list={['hdr-at', { 'hdr-at-r': at >= left.length }]} style={`--at:${at}`}></span>}</span>
   <div class="hdr-in">
-    <div class="seg hdr-lang" role="group" aria-label={ru ? 'Язык' : 'Language'}>
-      {langs.map((l) => <a href={l.href} class:list={{ on: lang === l.code }} hreflang={l.code} lang={l.code} aria-current={lang === l.code ? 'true' : undefined}>{l.label}</a>)}
-    </div>
-    <nav class="hdr-nav" aria-label={ru ? 'Разделы' : 'Sections'}>
+    {/* (the language as its flag, at the top left on every screen: the club's notes 1.5, H03) */}
+    <LangFlag lang={lang} path={path} class="hdr-lang" />
+    <nav class="hdr-nav" aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
       <span class="hdr-hl" aria-hidden="true"></span>
       <div class="hdr-links hdr-links-l">
         {left.map((l) => (
@@ -71,28 +81,28 @@ import { show } from '../data/variants';
     </nav>
     <div class="hdr-r">
       <a class="btn btn-sm hdr-book" href={`/${lang}/booking/`}>{t.book}</a>
-      <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="mnav" data-open><span>{t.menuOpen}</span><i aria-hidden="true"></i></button>
+      {/* (three lines and no word: the club's notes 1.5, H01; the word stays for screen readers) */}
+      <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="mnav" data-open><span class="sr-only">{t.menuOpen}</span><i aria-hidden="true"></i></button>
       {/* a document opened from the 18+ door before its question is answered (html.door-unasked, Base.astro): the
           bar's one way on is back to the door (nav.css) */}
-      <a class="hdr-back" href={`/${lang}/`} data-door-back><i aria-hidden="true"></i><span>{ru ? 'Назад' : 'Back'}</span></a>
+      <a class="hdr-back" href={`/${lang}/`} data-door-back><i aria-hidden="true"></i><span>{ru ? 'Назад' : zh ? '返回' : 'Back'}</span></a>
     </div>
   </div>
 </header>
 
 <div class="mnav" id="mnav" hidden data-lenis-prevent role="dialog" aria-modal="true" aria-label={t.menuOpen}>
   <div class="mnav-top">
-    <div class="seg" role="group" aria-label={ru ? 'Язык' : 'Language'}>
-      {langs.map((l) => <a href={l.href} class:list={{ on: lang === l.code }} hreflang={l.code} lang={l.code} aria-current={lang === l.code ? 'true' : undefined}>{l.label}</a>)}
-    </div>
+    <LangFlag lang={lang} path={path} class="mnav-lang" />
     <a class="hdr-name" href={`/${lang}/`} aria-label={homeLabel}><Logo sign="tight" /></a>
-    <button class="hdr-menu is-close" type="button" data-close><span>{t.menuClose}</span><i aria-hidden="true"></i></button>
+    <button class="hdr-menu is-close" type="button" data-close><span class="sr-only">{t.menuClose}</span><i aria-hidden="true"></i></button>
   </div>
   <div class="mnav-body">
-    <nav class="mnav-links" aria-label={ru ? 'Разделы' : 'Sections'}>
-      <a href={`/${lang}/`} class:list={{ on: home }} aria-current={home ? 'page' : undefined} style="--i:0"><span>{ru ? 'Главная' : 'Home'}</span></a>
-      {items.map((i, n) => (
-        <a href={i.href} class:list={{ on: active(i.href) }} aria-current={active(i.href) ? 'page' : undefined} style={`--i:${n + 1}`}>
-          <span>{i.label}</span>
+    {/* (the same sections in the same order as the bar, N02; the page you are on with the club's lily at its right in
+         place of the line of light under it, N03: the lily glowing red, as the brandbook's «Flower Glow», 2026-12-13) */}
+    <nav class="mnav-links" style={`--mn-n:${links.length}`} aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
+      {links.map((i, n) => (
+        <a href={i.href} class:list={{ on: i.on }} aria-current={i.on ? 'page' : undefined} style={`--i:${n}`}>
+          <span>{i.label}</span>{i.on && <Flower class="mnav-lily" />}
         </a>
       ))}
     </nav>
@@ -100,16 +110,27 @@ import { show } from '../data/variants';
          vacancies: "feels extra, simplify, and make sure it's not scrollable"): under the button, the ways to reach
          the club as one frame of three, then where and when in one quiet line; the sheet fits the screen -->
     <div class="mnav-info">
-      <a class="btn btn-crimson mnav-book" style="--i:8" href={`/${lang}/booking/`}>{t.bookTable}</a>
-      <div class="mnav-reach" style="--i:9">
-        {show('contact', 'luka') && <button type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : 'Request a call'}>{ru ? 'Звонок' : 'Call back'}</button>}
-        {show('contact', 'gio') && <a data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}>{t.call}</a>}
-        {site.whatsapp && <a href={site.whatsapp} target="_blank" rel="noopener">{t.whatsapp}</a>}
-        {site.telegram && <a href={site.telegram} target="_blank" rel="noopener">{t.telegram}</a>}
-        {/* (until the club has its messengers, the frame's second way is a question, as in the footer and on About) */}
-        {!site.whatsapp && !site.telegram && show('contact', 'luka') && <button type="button" data-contact="question" data-v="contact:luka" aria-label={ru ? 'Задать вопрос' : 'Ask a question'}>{ru ? 'Вопрос' : 'Question'}</button>}
+      {/* (2026-12-13, the club's notes 1.5, N05/N06: the booking and the call side by side, the call at the right as on
+           the phone's bar, a round of steel that asks for a call back; under them the club's channel and its VK group
+           as icons, and in version A WhatsApp too: the club chooses, data/variants.ts, 'reach'. Until then a frame of
+           three words: call back, WhatsApp, Telegram) */}
+      <div class="mnav-act" style="--i:8">
+        <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
+        {show('contact', 'luka') && <button class="mbar-call mnav-call" type="button" data-contact="callback" data-v="contact:luka" aria-label={ru ? 'Заказать звонок' : zh ? '预约回电' : 'Request a call'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : zh ? '回电' : 'Call'}</span></button>}
+        {show('contact', 'gio') && <a class="mbar-call mnav-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
       </div>
-      <p class="mnav-visit" style="--i:10">{site.address[lang]} · {hours}</p>
+      {/* (the menu's foot, under a hairline: where and when on the left, the club's channel and its VK group as their
+           marks on the right, so both edges hold. 2026-12-13, Luka: "let it be tg vk only, but ui ux wise it looks
+           disgusting, find a better place or align": they stood alone under the buttons. WhatsApp's mark stays in the
+           code for version A, data/variants.ts 'reach', settled on B) */}
+      <div class="mnav-foot" style="--i:9">
+        <p class="mnav-visit"><span>{site.address[lang]}</span><span>{hours}</span></p>
+        <div class="mnav-reach">
+          {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : zh ? '俱乐部Telegram频道' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
+          {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : zh ? '俱乐部VK主页' : 'The club on VK'}><BrandIcon name="vk" /></a>}
+          {show('reach', 'a') && site.whatsapp && <a class="ic-btn ic-brand" data-v="reach:a" href={site.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><BrandIcon name="whatsapp" /></a>}
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -206,7 +227,8 @@ import { show } from '../data/variants';
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   // Close the menu if the window grows past the phone layout.
-  matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches && mnav && !mnav.hidden) setOpen(false); });
+  // (the sections stand on the bar from 1150px up: nav.css, eight sections since 2026-12-13)
+  matchMedia('(min-width: 1150px)').addEventListener('change', (e) => { if (e.matches && mnav && !mnav.hidden) setOpen(false); });
   // Coming back with the browser's Back button: the page returns as it was left, so shut the sheet at once.
   addEventListener('pageshow', (e) => { if (e.persisted && mnav && !mnav.hidden) setOpen(false, true); });
 </script>

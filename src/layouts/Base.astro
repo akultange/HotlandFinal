@@ -14,6 +14,10 @@ import '../styles/tune.css';
 import '../styles/footers.css';
 import '../styles/type.css';
 import '../styles/landscape.css';
+import '../styles/brand15.css'; // (the club's notes 1.5: the red, the concrete)
+import '../styles/typeset.css'; // (the type, one hierarchy: the sizes, the case, the overlines, the space; last, so it decides)
+import '../styles/finish.css'; // (the finish, round 47: one rule for each kind of thing; after the type, so it decides)
+import '../styles/pictures.css'; // (the pictures on trial, 2026-12-14: data/variants.ts 'pics')
 import Header from '../components/Header.astro';
 import Wall from '../components/Wall.astro';
 import Footer from '../components/Footer.astro';
@@ -25,8 +29,9 @@ import Apply from '../components/Apply.astro';
 import Book from '../components/Book.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import FontSwitch from '../components/FontSwitch.astro';
+import HeaderTests from '../components/HeaderTests.astro';
 import { site } from '../data/site';
-import { type Lang, altPath, ui } from '../data/i18n';
+import { type Lang, altPath, ui, langTag, say } from '../data/i18n';
 import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV, def as defV } from '../data/variants';
 import fonts from '../data/fonts.json';
 import { LILY, WORDMARK, WORDMARK_BOX, LILY_MARK, LILY_MARK_BOX } from '../data/brand';
@@ -55,7 +60,7 @@ interface Props {
 const { lang, title, description = '', bare = false, gate = true, solidHeader = false, schema, noindex: noindexPage = false, waContext, closing = true } = Astro.props;
 // Preview builds (GitHub Pages) are kept out of search engines.
 const noindex = noindexPage || import.meta.env.PUBLIC_NOINDEX === '1';
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${lang === 'ru' ? 'Только между нами' : site.tagline}`;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${say(lang, 'Только между нами', site.tagline, '只在你我之间')}`;
 const path = Astro.url.pathname;
 const abs = (p: string) => new URL(p, Astro.site).href;
 // The face the first screen needs (styles/fonts.css: Tenor Sans, the brandbook's one face), fetched alongside the
@@ -77,7 +82,7 @@ const sx = (() => {
 })();
 ---
 <!doctype html>
-<html lang={lang} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} data-v-font={fontV}>
+<html lang={langTag(lang)} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} data-v-font={fontV}>
   <head>
     <meta charset="utf-8" />
     {/* Page changes cross-fade (the rules are in global.css and nav.css). The opt-in stands here, first in the head:
@@ -88,22 +93,23 @@ const sx = (() => {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
-    <meta name="theme-color" content="#141414" />
+    <meta name="theme-color" content="#070707" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={abs(path)} />
     <link rel="alternate" hreflang="ru" href={abs(altPath(path, 'ru'))} />
     <link rel="alternate" hreflang="en" href={abs(altPath(path, 'en'))} />
+    <link rel="alternate" hreflang="zh-Hans" href={abs(altPath(path, 'zh'))} />
     <link rel="alternate" hreflang="x-default" href={abs(altPath(path, 'ru'))} />
     <meta property="og:title" content={fullTitle} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HOTLAND" />
     <meta property="og:url" content={abs(path)} />
-    <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'en_US'} />
-    <meta property="og:image" content={abs(`/og/hotland-${lang}.jpg`)} />
+    <meta property="og:locale" content={say(lang, 'ru_RU', 'en_US', 'zh_CN')} />
+    <meta property="og:image" content={abs(`/og/hotland-${lang === 'zh' ? 'en' : lang}.jpg`)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={lang === 'ru' ? 'HOTLAND. Только между нами' : 'HOTLAND. Just between us'} />
+    <meta property="og:image:alt" content={say(lang, 'HOTLAND. Только между нами', 'HOTLAND. Just between us', 'HOTLAND。只在你我之间')} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -267,6 +273,10 @@ const sx = (() => {
         else the door shows (the dark one too, on a first visit: its light is struck); then what the scene needs, its
         scripts and its pictures, alongside the page instead of after its scripts (their addresses are filled in by
         the build: tools/build/assets.mjs). A returning visitor's door is marked (.d3-seen): its poster is simply there. */}
+    {/* The entrance's first picture, now the key's (AgeGate.astro, the club's notes 1.5, K01): its first frame for this
+        shape of window, before anything else; the door's own pictures come after it, quietly (below). */}
+    {!bare && gate && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {!bare && gate && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
     {!bare && gate && (
       <script is:inline define:vars={{ d3frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]) }}>
         var r = document.documentElement;
@@ -276,7 +286,8 @@ const sx = (() => {
             var l = document.createElement('link');
             if (as) { l.rel = 'preload'; l.as = as; if (!first) l.crossOrigin = 'anonymous'; } else l.rel = 'modulepreload';
             l.href = href;
-            l.setAttribute('fetchpriority', first ? 'high' : 'low');
+            // (the door's poster is no longer the first picture: the key's is, and the door shows only after the key)
+            l.setAttribute('fetchpriority', 'low');
             document.head.appendChild(l);
           };
           var shape = innerWidth / Math.max(1, innerHeight), f = d3frames[d3frames.length - 1];
@@ -369,7 +380,7 @@ const sx = (() => {
       </defs>
     </svg>
     {!bare && gate && <AgeGate lang={lang} />}
-    {!bare && <a class="skip" href="#main">{lang === 'ru' ? 'К содержанию' : 'Skip to content'}</a>}
+    {!bare && <a class="skip" href="#main">{say(lang, 'К содержанию', 'Skip to content', '跳至正文')}</a>}
     {!bare && <Header lang={lang} solid={solidHeader} />}
     <main id="main" tabindex="-1"><slot /></main>
     {/* the house lights: the rooms' dark over the wall, behind the page (scripts/house.ts, global.css) */}
@@ -378,6 +389,7 @@ const sx = (() => {
     {!bare && <MobileBar lang={lang} />}
     <SiteSwitch />
     <FontSwitch />
+    <HeaderTests />
     {!bare && <Ask lang={lang} />}
     {!bare && <Apply lang={lang} />}
     {!bare && <Book lang={lang} />}
@@ -386,6 +398,7 @@ const sx = (() => {
     <script>import '../scripts/site';</script>
     <script>import '../scripts/house';</script>
     <script>import '../scripts/motion';</script>
+    <script>import '../scripts/pictures';</script>
     <!-- arriving from the other language: back to the same place before the page is first drawn (see the head) -->
     <script is:inline>
       (function () {

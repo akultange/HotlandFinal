@@ -6,6 +6,7 @@
 // middle plays, its neighbours wait dimmed on their first frame. Phones: a row you swipe, and only the film
 // on screen plays. Reduced motion: the posters only. A click opens the film full screen (GalleryViewer).
 import { type Lang, tr } from '../data/i18n';
+import { ovl } from '../data/overlines';
 import { galleryFilms, galleryText } from '../data/gallery';
 import { keepShort, headClass } from '../data/format';
 import '../styles/gallery.css';
@@ -13,6 +14,7 @@ import '../styles/gallery.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const n = galleryFilms.length;
 const num = (r: string) => { const [a, b] = r.split('/').map(Number); return (a / b).toFixed(4); };
 // the last film's shape on a phone: the row keeps room after it, so it too can rest on the left edge (gallery.css)
@@ -23,6 +25,7 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
   <div class="gxf-pin">
   <div class="gxf-stage">
     <div class="wrap gxf-head">
+      <p class="ovl">{tr(ovl.films, lang)}</p>
       <h2 class={headClass(tr(galleryText.films, lang))} id="gxf-h">{tr(galleryText.films, lang)}</h2>
       <p class="gxf-lead" set:html={keepShort(tr(galleryText.filmsLead, lang), lang)} />
     </div>
@@ -32,7 +35,7 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
         const cap = tr(f.cap, lang);
         return (
           <li class="gxf-card" style={`--r:${f.ratio};--rp:${rp};--rn:${num(f.ratio)};--rpn:${num(rp)}`} data-src={f.src} data-src-phone={f.srcPhone}>
-            <button class="gxf-open" type="button" aria-label={`${ru ? 'Смотреть' : 'Watch'}: ${f.time ? `${f.time}, ` : ''}${cap}`}>
+            <button class="gxf-open" type="button" aria-label={`${ru ? 'Смотреть' : zh ? '观看' : 'Watch'}: ${f.time ? `${f.time}, ` : ''}${cap}`}>
               <span class="gxf-media">
                 <picture>
                   {f.posterPhone && <source media="(max-width: 899px)" srcset={f.posterPhone} />}

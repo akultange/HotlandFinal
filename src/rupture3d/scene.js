@@ -588,7 +588,10 @@ export async function start(canvas, { artists, lit = '#ff2d2d', small = false, s
     frame();
   }
 
-  function render(now = performance.now()) { update(now); composer.render(); }
+  // (drawn: said on the canvas, for whoever reads its picture as it is drawn (the wall's light, scripts/pictures.ts): its
+  // drawing isn't kept once the page shows it)
+  const DRAWN = new Event('hl:drawn');
+  function render(now = performance.now()) { update(now); composer.render(); canvas.dispatchEvent(DRAWN); }
   // (when nothing has moved for a moment, only the haze and the grain drift: the films' own rate is enough, and the
   // page's own scrolling keeps the rest of the machine; anything that moves brings it back to about 75 a second.
   // Asked by the clock, not by the screen's refreshes, and only once the card has finished the frame before:

@@ -2,7 +2,8 @@
 // "Request a call" and "Ask a question" (styles in styles/ask.css; its controls are the booking window's,
 // styles/apply.css). The club's own number is never shown on the site: a visitor leaves theirs, and a manager
 // calls back or answers the question. One dialog for the whole site (Base.astro), opened by any button with
-// data-contact="callback" or data-contact="question"; two plates at the top go from one to the other. It sends to
+// data-contact="callback" or data-contact="question", each opening its own form alone (the two plates at the top
+// that went from one to the other are hidden since 2026-12-15, the club's notes 1.5, F08). It sends to
 // /api/booking like the booking (the managers' Telegram); if that fails, everything typed stays to send again, and
 // the same words are ready to send in WhatsApp. While it is open the page behind is held still, as under the
 // booking. Personal data is never put in the URL.
@@ -13,11 +14,12 @@ import { keepShort } from '../data/format';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const f = ui[lang].form;
 // The consent's sentence is i18n's; only the policy's own name in it is the link, so a tap on the rest ticks the box
 // (were the sentence ever reworded without that name, its last two words would be the link). «18 лет» stays together.
 const [, consentA, consentLink, consentB] =
-  f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
+  f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data|处理我的个人数据)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
 const unit = (t: string) => t.replace(/(\d) (?=\p{L})/gu, '$1 ');
 const L = ru
   ? {
@@ -33,6 +35,20 @@ const L = ru
       close: 'Закрыть',
       // (the booking's own two messages, and one for a question left empty)
       needContact: 'Укажите имя и телефон.', needQuestion: 'Напишите ваш вопрос.', needConsent: 'Отметьте согласие на обработку данных.',
+    }
+  : zh
+  ? {
+      callback: '预约回电', question: '咨询问题',
+      hCallback: '我们给您回电', hQuestion: '请提出您的问题',
+      leadCallback: '留下姓名和电话，俱乐部经理会主动给您打电话。',
+      leadQuestion: '写下您的问题，并选择回复渠道。',
+      text: '您的问题', via: '如何回复您', call: '电话',
+      sendCallback: '预约回电', sendQuestion: '发送问题',
+      doneCallback: '谢谢。经理很快会给您打电话。', doneQuestion: '谢谢。经理很快会回复您。',
+      doneText: '只有俱乐部经理能看到您的电话号码。其余只在你我之间。', ok: '好的',
+      failTitle: '发送失败', failText: '您填写的内容都已保存：请再试一次。', failWa: '或者通过WhatsApp联系我们，内容已写在消息中。', retry: '再次发送',
+      close: '关闭',
+      needContact: '请填写姓名和电话。', needQuestion: '请写下您的问题。', needConsent: '请勾选同意处理个人数据。',
     }
   : {
       callback: 'Request a call', question: 'Ask a question',
@@ -54,7 +70,9 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
 <dialog class="ask" id="ask" aria-labelledby="ask-h" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)}>
   <form class="ask-box" method="dialog" novalidate data-mode="callback" data-state="form">
     <header class="ask-top">
-      <div class="ask-switch" role="group" aria-label={ru ? 'Что вы хотите' : 'What you’d like'}>
+      {/* (no longer shown, 2026-12-15, the club's notes 1.5, F08: «Задать вопрос» came out of the ways to call, so a
+           call button opens the call back alone and a question button the question alone) */}
+      <div class="ask-switch" role="group" aria-label={ru ? 'Что вы хотите' : zh ? '您需要什么' : 'What you’d like'} hidden>
         <button type="button" data-mode="callback" aria-pressed="true">{L.callback}</button>
         <button type="button" data-mode="question" aria-pressed="false">{L.question}</button>
       </div>
@@ -83,7 +101,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
           </div>
         </div>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-        <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA)}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
+        <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA).replace(/\s+$/, '\u00a0')}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
       </div>
 
       <!-- sent -->
@@ -126,8 +144,8 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
     const form = dlg.querySelector<HTMLFormElement>('form')!;
     const L = JSON.parse(dlg.dataset.l || '{}') as Record<string, string>;
     const ru = root.lang === 'ru';
+    const zh = root.lang.startsWith('zh');
     const err = form.querySelector<HTMLElement>('.apl-err')!;
-    const top = form.querySelector<HTMLElement>('.ask-switch')!;
     const body = form.querySelector<HTMLElement>('.ask-form')!;
     const done = form.querySelector<HTMLElement>('.ask-done')!;
     const fail = form.querySelector<HTMLElement>('.ask-fail')!;
@@ -179,7 +197,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       body.hidden = s !== 'form';
       done.hidden = s !== 'done';
       fail.hidden = s !== 'fail';
-      top.hidden = foot.hidden = s !== 'form';
+      foot.hidden = s !== 'form';
       form.querySelector<HTMLElement>('.ask-body')!.scrollTop = 0;
     }
     const setMode = (m: Mode) => {
@@ -255,8 +273,8 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       };
     };
     const asMessage = (d: ReturnType<typeof collect>) => (mode === 'callback'
-      ? [ru ? 'Здравствуйте. Перезвоните мне, пожалуйста.' : 'Hello. Please call me back.', `${d.name}, ${d.phone}`]
-      : [ru ? 'Здравствуйте. У меня вопрос:' : 'Hello. I have a question:', d.wishes, `${d.name}, ${d.phone}`]
+      ? [ru ? 'Здравствуйте. Перезвоните мне, пожалуйста.' : zh ? '您好，请给我回电。' : 'Hello. Please call me back.', `${d.name}, ${d.phone}`]
+      : [ru ? 'Здравствуйте. У меня вопрос:' : zh ? '您好，我有一个问题：' : 'Hello. I have a question:', d.wishes, `${d.name}, ${d.phone}`]
     ).filter(Boolean).join('\n');
 
     form.addEventListener('submit', async (e) => {
@@ -269,10 +287,16 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       send.disabled = true;
       send.textContent = L.sending || '…';
       try {
+        // (a name and a number filled in by the browser's autofill can be sent sooner than the spam check's 2.5
+        // seconds: such a visitor waits that out here, under «Отправляем…», instead of being turned away; a script that
+        // posts at once is still turned away at the server. 2026-12-13, with the booking cut to the same two fields)
+        const wait = 2700 - (Date.now() - opened);
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         const r = await fetch('/api/booking', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...data, elapsed: Date.now() - opened, lang: root.lang, page: location.pathname }),
+          // (a call back reads «Звонок» for the managers, whatever the guest's language)
+          body: JSON.stringify({ ...data, messenger: data.messenger && !['WhatsApp', 'Telegram'].includes(data.messenger) ? 'Звонок' : data.messenger, elapsed: Date.now() - opened, lang: root.lang.slice(0, 2), page: location.pathname }),
           signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined,
         });
         const res = await r.json().catch(() => ({}));

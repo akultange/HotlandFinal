@@ -52,27 +52,32 @@
 }
 .mco-name:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 6px; }
 @media (hover: hover) { .mco-name:hover { color: #fff; } }
-.mco-lines { margin: clamp(14px, 2vh, 20px) 0 0; font: 400 clamp(18px, 1.5vw, 23px)/1.3 var(--f-text); letter-spacing: .01em; color: var(--fg-2); text-wrap: balance; }
-.mco-lines > * { display: block; }
+/* her role under her name (the club's notes 1.5, R05: «Камилла» / «diva»): the label's spaced capitals */
+.mco-role {
+  margin: clamp(12px, 1.8vh, 18px) 0 0; font: var(--label-wght) clamp(12px, .95vw, 14px)/1 var(--f-label); font-stretch: var(--label-wdth);
+  letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2);
+}
 .mco-meet { margin-top: clamp(20px, 3vh, 30px); }
 
 /* the troupe, as a programme names it: names as written, a dot between, hers white with the rupture's light under it */
 .mco-cast { margin: clamp(26px, 4.4vh, 44px) 0 0; padding-top: clamp(16px, 2.4vh, 22px); border-top: 1px solid var(--rule-2, rgb(255 255 255 / .1)); line-height: 1.9; font: 400 15px/1.9 var(--f-text); letter-spacing: .02em; color: var(--ash); }
 .mco-ci { white-space: nowrap; }
 .mco-c { position: relative; margin: 0; padding: 2px 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; transition: color .3s ease; }
-.mco-c { --needle-glow: radial-gradient(70% 90% at 50% 100%, color-mix(in srgb, var(--needle-red) 38%, transparent), color-mix(in srgb, var(--needle-red) 10%, transparent) 52%, transparent 84%); }
-/* hers lit as the header lights the current page (nav.css): the logo's needle on its side under the name, struck from
-   its middle, its red glow rising onto the letters (2026-12-01: every current thing lit from below) */
-.mco-c::before { content: ''; position: absolute; inset: -2px -6px 0; z-index: -1; pointer-events: none; background: var(--needle-glow); opacity: 0; transition: opacity .45s var(--ease-on); }
+/* hers lit as the header lights the current page (nav.css, A): the logo's needle upright at the name's left, its notch
+   turned to the name, in the header's deeper red, rising from its foot; it stands in the gap where the dot before her
+   name was (2026-12-14, the club: not lit from below, from the left as in the header menu; until then the needle on its
+   side under the name, its red rising onto the letters) */
 .mco-c::after {
-  content: ''; position: absolute; z-index: 1; left: 50%; bottom: 0; width: 150%; aspect-ratio: 596.58 / 127.8; translate: -50% 46%; pointer-events: none;
-  background: var(--needle-h) 0 0 / 100% 100% no-repeat;
-  filter: brightness(1.35) drop-shadow(0 0 2px rgb(255 40 48 / .9)) drop-shadow(0 0 7px rgb(241 7 23 / .55));
-  opacity: 0; transform: scaleX(.04); transform-origin: 50.6% 54%; transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+  content: ''; position: absolute; z-index: 1; left: -12.5px; top: 50%; height: 28px; width: auto; aspect-ratio: 127.8 / 596.58;
+  translate: 0 -54%; pointer-events: none;
+  background: var(--needle) 50% 50% / 100% 100% no-repeat;
+  filter: brightness(.8) saturate(1.2) drop-shadow(0 0 2px rgb(150 6 16 / .85)) drop-shadow(0 0 6px rgb(120 4 12 / .5));
+  opacity: 0; transform: scaleY(.15); transform-origin: 50% 100%; transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
 }
 .mco-c.on { color: var(--shirt); }
-.mco-c.on::before { opacity: 1; }
-.mco-c.on::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
+.mco-c.on::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .8s var(--ease-grow) .03s; }
+.mco-dot { transition: opacity .3s ease; }
+.mco-ci:has(+ .mco-ci > .mco-c.on) > .mco-dot { opacity: 0; }
 @media (hover: hover) { .mco-c:not(.on):hover { color: var(--fg); } }
 .mco-c:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
 .mco-dot { margin: 0 .55em; opacity: .5; }
@@ -114,8 +119,7 @@
   .mco-top .body { display: none; }
   .mco-foot { padding-bottom: calc(var(--dock, 76px) + 12px + env(safe-area-inset-bottom)); padding-top: 56px; background: linear-gradient(transparent, rgb(14 13 13 / .86) 38%); }
   .mco-name { font-size: min(clamp(30px, 9.6vw, 46px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4))); }
-  .mco-lines { font-size: clamp(16px, 4.4vw, 19px); margin-top: 10px; }
-  .mco-lines > * { display: inline; }
+  .mco-role { font-size: 12px; margin-top: 10px; }
   .mco-meet { display: none; }
   .mco-foot > .mco-cast { max-width: none; }
   .mco-cast { margin-top: 16px; padding-top: 12px; padding-bottom: 8px; font-size: 13px; line-height: 1.8; display: flex; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
@@ -149,61 +153,46 @@
   right: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad)));
   display: flex; align-items: center; pointer-events: none;
 }
-/* The switcher (2026-12-01, Luka: "this switcher feels off… fits our branding, more stunning, everyone gets it's a
-   button they can press"). Two keys of the logo's own steel: a brushed face with the brandbook's gradient running
-   across it, its top edge catching the lamp, its foot in shadow, standing a little off the room on its own shadow,
-   the arrow cut into it in the room's black. Under the pointer the face brightens, the arrow steps the way it goes
-   and the line of light is struck along the key's foot, as on every button; pressed, the key goes down into its
-   bed. Between the two, which of the troupe she is: her number in steel, the troupe's count after it. */
+/* The switcher: the arrow before and the arrow after, cut in the logo's steel (the shared gradient, url(#g-steel),
+   on their strokes) and standing on the room itself, with the club's lily between them (2026-12-13, the club's notes
+   1.5, R03 and R04: «убрать большие серебристые квадраты и плотную заливку кнопок; оставить металлические стрелки»,
+   «между левой и правой стрелками — фирменная лилия»; until then two keys of brushed steel, and between them her
+   number in the troupe). A key keeps a finger's room around its arrow. Under the pointer the arrow brightens and steps
+   the way it goes, and the line of light is struck under it, as on every button; pressed, it gives a little. */
 .mco-key {
   position: relative; display: grid; place-items: center; flex: none;
-  width: clamp(58px, 4.4vw, 70px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 0;
-  color: #141619; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / .36), rgb(255 255 255 / 0) 36%, rgb(0 0 0 / 0) 64%, rgb(0 0 0 / .2)),
-    repeating-linear-gradient(90deg, rgb(255 255 255 / .06) 0 1px, rgb(0 0 0 / .035) 1px 2px, transparent 2px 4px),
-    var(--steel-grad-x);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .78), inset 0 -1px 0 rgb(0 0 0 / .42),
-    inset 1px 0 0 rgb(255 255 255 / .22), inset -1px 0 0 rgb(0 0 0 / .22),
-    0 1px 0 rgb(0 0 0 / .7), 0 18px 32px -12px rgb(0 0 0 / .95), 0 4px 10px -2px rgb(0 0 0 / .6);
-  transition: translate .16s var(--ease-on), box-shadow .3s var(--ease-on), filter .45s var(--ease-on);
+  width: clamp(52px, 4vw, 64px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; background: none;
+  cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / .85));
+  transition: translate .16s var(--ease-on), filter .45s var(--ease-on);
 }
-.mco-key svg { width: 38%; height: 38%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: square; stroke-linejoin: miter; transition: translate .5s var(--ease-grow); }
-/* the line of light on its foot (global.css, --needle-line), struck from the middle */
+.mco-key svg { width: 62%; height: 62%; fill: none; stroke-width: 1.4; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; transition: translate .5s var(--ease-grow); }
+/* the line of light under the arrow (global.css, --needle-line), struck from the middle */
 .mco-key::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2); height: var(--needle-line-h); pointer-events: none;
+  content: ''; position: absolute; left: 18%; right: 18%; bottom: 14%; height: var(--needle-line-h); pointer-events: none;
   background: var(--needle-line); opacity: 0; transform: scaleX(.04);
   transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
 }
 @media (hover: hover) {
-  .mco-key:hover { filter: brightness(1.1) contrast(1.04); }
+  .mco-key:hover { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .85)) brightness(1.25); }
   .mco-key:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
-  .mco-key-next:hover svg { translate: 3px 0; }
-  .mco-key-prev:hover svg { translate: -3px 0; }
+  .mco-key-next:hover svg { translate: 4px 0; }
+  .mco-key-prev:hover svg { translate: -4px 0; }
 }
-.mco-key:active {
-  translate: 0 2px; filter: brightness(.96);
-  box-shadow:
-    inset 0 2px 6px rgb(0 0 0 / .38), inset 0 -1px 0 rgb(255 255 255 / .35),
-    0 1px 0 rgb(0 0 0 / .7), 0 8px 16px -10px rgb(0 0 0 / .95);
-}
-.mco-key:focus-visible { outline: 1px solid var(--lit); outline-offset: 5px; }
+.mco-key:active { translate: 0 1px; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .85)) brightness(.95); }
+.mco-key:focus-visible { outline: 1px solid var(--lit); outline-offset: 2px; }
 .mco-key:focus-visible::after { opacity: 1; transform: none; }
-.mco-count {
-  display: flex; align-items: baseline; gap: 8px; margin: 0 clamp(16px, 1.5vw, 24px); pointer-events: none;
-  font: 400 11px/1 var(--f-label); letter-spacing: var(--label-track); color: var(--ash); white-space: nowrap;
-}
-.mco-count b {
-  font: 400 clamp(26px, 2.1vw, 34px)/1 var(--f-text); letter-spacing: .06em; font-variant-numeric: tabular-nums;
-  background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+/* the lily between them: the club's own flower, its glow on the wall (Flower.astro) */
+.mco-lily { flex: none; height: clamp(34px, 2.8vw, 44px); width: auto; margin: 0 clamp(10px, 1vw, 16px); pointer-events: none; overflow: visible; }
 @media (max-width: 899px) {
   /* a phone: either side of her portrait, the room's middle (the scene's tall shot puts her there); her number is
      the cast's own line under her (the count stands out) */
   .mco-arrows { left: 10px; right: 10px; bottom: auto; top: 40%; translate: 0 -50%; justify-content: space-between; }
-  .mco-key { width: 50px; }
-  .mco-count { display: none; }
+  /* (over her portrait and the next one's: the arrow a little heavier, a dark breath round it, no square) */
+  .mco-key { width: 50px; filter: drop-shadow(0 0 5px rgb(0 0 0 / .95)) drop-shadow(0 1px 2px rgb(0 0 0 / .9)); }
+  .mco-key svg { stroke-width: 2; }
+  /* (the lily is the computer's: on a phone the two arrows stand either side of her portrait, R04) */
+  .mco-lily { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mco-key, .mco-key svg { transition: none; } }
 

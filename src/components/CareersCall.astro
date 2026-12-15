@@ -1,0 +1,42 @@
+---
+// The club's number on Вакансии, for the people who apply (the club's notes 1.5, C03: "видимый номер телефона и прямой
+// переход в Telegram"; the Telegram is the page's own second button). This page is the one place the number is shown
+// (site.ts, careersPhone): guests everywhere else ask for a call back (Luka, 2026-12-13: "keep the call back form").
+// It is put together in the browser from data that is not a number, so the page's HTML never carries it for the
+// robots that harvest numbers off pages; without scripts the line stays hidden, and the form and Telegram are still
+// there. On a phone the number is a tap to call.
+import { site } from '../data/site';
+import type { Lang } from '../data/i18n';
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls = '' } = Astro.props;
+const ru = lang === 'ru';
+const zh = lang === 'zh';
+const code = site.careersPhone ? btoa(site.careersPhone) : '';
+---
+{code && <p class:list={['cr-call', cls]} data-cr-call={code} hidden>{ru ? 'Или позвоните: ' : zh ? '或致电：' : 'Or call us: '}<a class="cr-tel" href="#"></a></p>}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cr-call]').forEach((p) => {
+    const a = p.querySelector<HTMLAnchorElement>('.cr-tel');
+    if (!a) return;
+    try {
+      const n = atob(p.dataset.crCall || '');
+      a.textContent = n;
+      a.href = `tel:${n.replace(/[^\d+]/g, '')}`;
+      p.hidden = false;
+    } catch { /* (it stays hidden) */ }
+  });
+</script>
+
+<style>
+  /* (a line of its own under the buttons: in the title's row of actions, and in the closing card) */
+  .cr-call { flex-basis: 100%; margin: 2px 0 0; font: 400 15px/1.5 var(--f-text); color: var(--fg-2); }
+  .cr-call[hidden] { display: none; }
+  .cr-tel {
+    color: var(--shirt); white-space: nowrap; font-variant-numeric: lining-nums;
+    text-decoration: underline; text-decoration-color: rgb(236 236 232 / .32); text-underline-offset: 4px; text-decoration-thickness: 1px;
+    transition: text-decoration-color .3s var(--ease-on);
+  }
+  @media (hover: hover) { .cr-tel:hover { text-decoration-color: currentColor; } }
+  .cr-tel:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
+</style>

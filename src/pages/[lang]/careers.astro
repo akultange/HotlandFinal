@@ -16,6 +16,7 @@
 // (It was a list of five thin lines beside one small dark picture, and under it a second, bare block that
 // repeated the title's two buttons.)
 import Base from '../../layouts/Base.astro';
+import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
 import { site, hoursLine } from '../../data/site';
 import { photo } from '../../data/images';
@@ -24,11 +25,13 @@ import { careers, media } from '../../data/content';
 import { keepShort } from '../../data/format';
 import LineArt from '../../components/LineArt.astro';
 import Backstage from '../../components/Backstage.astro';
+import CareersCall from '../../components/CareersCall.astro';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 
 // Each role's picture, from the gallery: which one, and how it is cut for a card. The pictures are dark at their
 // edges, so each is drawn larger than its frame (zoom) around the part that matters (at: where that part is in the
@@ -48,7 +51,7 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   src: media(shots[i].img),
   set: await photo(media(shots[i].img), '(min-width: 900px) min(19vw, 260px), (min-width: 600px) 46vw, 92vw'),
 })));
-const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : ['The role', 'How to reach you', 'A few words about you'];
+const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : zh ? ['岗位', '联系方式', '自我介绍'] : ['The role', 'How to reach you', 'A few words about you'];
 // The questions, in two columns: before applying, then after. An answer may name the club's night ({hours}).
 const hours = hoursLine(lang);
 const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lang).replace('{hours}', hours), lang) }));
@@ -62,21 +65,23 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     lead={tr(careers.lead, lang)}
   >
     <!-- the main action is the form, as in the casting call on the other pages; Telegram is the second one -->
-    <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
+    <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : zh ? '填写申请表' : 'Apply'}</a>
     {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
+    {/* (the club's notes 1.5, C03: the number too, for those who would rather call) */}
+    <CareersCall lang={lang} />
   </PageTitle>
 
   <!-- 01 The roles -->
   <!-- (a room since 2026-12-01: the roles' photographs hang in the dark, global.css «A picture in a room») -->
   <section class="sec-t cr-sec pic-room" data-room>
     <div class="wrap">
-      <ul class="cr-roles" role="list" aria-label={ru ? 'Кого мы ищем' : 'Who we’re looking for'}>
+      <ul class="cr-roles" role="list" aria-label={ru ? 'Кого мы ищем' : zh ? '我们在找谁' : 'Who we’re looking for'}>
         {roles.map((r, i) => (
           <li>
             <a class="cr-role" href="#apply" data-apply data-apply-role={i}>
               <span class="photo cr-shot" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}><img src={r.src} {...r.set} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></span>
               <span class="cr-k">{r.name}</span>
-              <span class="cr-go">{ru ? 'Откликнуться' : 'Apply'}<i aria-hidden="true">→</i></span>
+              <span class="cr-go">{ru ? 'Откликнуться' : zh ? '申请' : 'Apply'}<i aria-hidden="true">→</i></span>
             </a>
           </li>
         ))}
@@ -91,6 +96,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   <section class="sec cr-faq" id="questions" aria-labelledby="cr-faq-h">
     <div class="wrap">
       <div class="bighead bh-line">
+        <p class="ovl">{tr(ovl.faq, lang)}</p>
         <h2 class="t-l" id="cr-faq-h" set:html={tr(careers.faqTitle, lang)} />
         <div class="bighead-side"><p class="body" set:html={keepShort(tr(careers.faqLead, lang), lang)} /></div>
       </div>
@@ -116,17 +122,19 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
       <div class="cta-card cr-apply">
         <div class="cta-words">
           <div class="cr-apply-head">
-            <h2 class="t-l cta-h" set:html={ru ? 'Отправить <em>анкету</em>' : 'Apply <em>in private</em>'} />
-            <p class="lead">{ru ? 'Три коротких шага. Ответим в течение двух дней.' : 'Three short steps. We reply within two days.'}</p>
+            <p class="ovl">{tr(ovl.apply, lang)}</p>
+            <h2 class="t-l cta-h" set:html={ru ? 'Отправить <em>анкету</em>' : zh ? '提交<em>申请</em>' : 'Apply <em>in private</em>'} />
+            <p class="lead">{ru ? 'Три коротких шага. Ответим в течение двух дней.' : zh ? '三个简短步骤。我们将在两天内回复。' : 'Three short steps. We reply within two days.'}</p>
           </div>
           <div class="cta-act">
-            <ol class="cr-steps" role="list" aria-label={ru ? 'Анкета: три шага' : 'The form: three steps'}>
+            <ol class="cr-steps" role="list" aria-label={ru ? 'Анкета: три шага' : zh ? '申请表：三个步骤' : 'The form: three steps'}>
               {steps.map((s) => <li><span>{s}</span></li>)}
             </ol>
             <div class="btns">
-              <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : 'Apply'}</a>
+              <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : zh ? '填写申请表' : 'Apply'}</a>
               {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
             </div>
+            <CareersCall lang={lang} />
           </div>
         </div>
         <div class="cta-art cr-art"><LineArt name="door" class="cta-guest cr-door" /></div>

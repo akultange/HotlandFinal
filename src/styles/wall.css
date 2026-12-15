@@ -21,6 +21,15 @@
    the page scrolls, and the lily set in the wall with a line of steel drawing out from it.
    Nothing here runs by the clock: it all moves with the page and rests when the page rests. With reduced motion, or
    with no script, the wall simply stands, lit, the lamp to one side (scripts in components/Wall.astro).
+   STILL, DARKER, LIT (2026-12-14, Gio: the wall is "too much, it fucks up the contrast ... dividers are not visible ...
+   just have it 1 viewport fixed, no scroll all the time, make it darker, but have light / shadow effect on scroll so
+   it's not too static"). The stone no longer travels: one screen of it stands behind the page. It is darker, its light
+   at less than half, and calmer: its broad swells at three quarters of their height, the long streaks of light they
+   laid across it gone (stone.mjs). What moves is the light: the lamp swings as before, and once the page has loaded
+   the wall is drawn by the graphics card (scripts/wallgl.ts), which lights the stone's relief from wherever the lamp
+   hangs: its light gathers in a pool under it that crosses the top of the screen as the page scrolls, brightest as it
+   passes over the middle, and the lit faces of the grain and their shadows turn with it. Here, in CSS (until that
+   wall is up, and where it can't be), the stone is lit once, as on a page's first screen, and the lamp's cone swings.
    ===================================================================== */
 :root {
   /* the stone's strip is as wide as the screen (never narrower than 1200px: on a phone the stone keeps its scale and
@@ -35,6 +44,10 @@
   --lamp-rise: 36lvh;
   --lamp-len: 176lvh;
   --lamp-w: 132lvh;
+  /* what the phone menu and the casting form lay the stone over (overlay: twice the ground times the stone, so the
+     ground itself is never seen). The stone went darker on 2026-12-14, 2.3 times (stone.mjs, LEVEL), and their ground
+     lighter by as much, so their grain is as it was: those panels were never too much */
+  --stone-ground: #2e2e2e;
 }
 @media (max-width: 899px) { :root { --stone: url('/img/wall/stone-m.webp'); } }
 /* The stone at the screen's own pixel (2026-12-08, stone.mjs): a screen of two pixels or more to the page's one (every
@@ -77,7 +90,8 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
 }
 /* the wall as one picture (scripts/wallgl.ts, 2026-12-10): once its first frame is up it stands for the layers below,
    which go; they come back if it is lost */
-.wall-gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.wall-gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease-on); }
+.wall.gl-on .wall-gl { opacity: 1; }
 .wall.is-gl > :not(.wall-gl) { display: none; }
 /* the stone, and what is cast in it: one strip longer than the screen by its own length, slid up by --wy (0 to that
    length, then round again: components/Wall.astro) */

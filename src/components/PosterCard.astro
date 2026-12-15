@@ -5,11 +5,12 @@
 // their black is lifted to the room's (tools/grade/floor.sh, global.css «A picture in a room»), so the figure stands in the room itself. Black and
 // white or with its red kept, as colour.css decides by the picture's name. Its
 // short film takes over from it: with a mouse while the pointer is on the poster, on a phone while the poster is the
-// one on screen (scripts/site.ts, data-loop). Every night's photograph keeps its black above the figure, so the type
-// stands there, in one block at the top left, and the figure below it stays clear: the day, a large numeral in the
-// brand's steel; beside it the month and the weekday small in the label, level with the top of the figures; under
-// both, the night's name in spaced capitals (the brandbook's heading). Under the poster, in the Label: the weekday and
-// doors time, and the entry; then one short line about the night. The whole card books that night: the booking page
+// one on screen (scripts/site.ts, data-loop). Every night's photograph keeps its black above the figure, so the
+// night's name stands there, at the top left, in spaced capitals (the brandbook's heading), and the figure below it
+// stays clear. Nothing else is on the card (2026-12-13, the club's notes 1.5, A01: «оставить название сверху и саму
+// афишу»; until then the day as a large steel numeral, the month and weekday, and under the poster the doors, the
+// entry and a line about the night). The date stays in the card's data (a night that has passed hides) and, with the
+// doors and the entry, in its link's label for a screen reader. The whole card books that night: the booking page
 // opens with "Особый вечер" and the night's date already chosen. With a mouse, a small smoked plate reading "Бронь"
 // follows beside the pointer over the poster. On a phone the row of posters is a row to swipe (its hold while the
 // page scrolled on, sliding from poster to poster, is switched off: holdRow).
@@ -17,88 +18,63 @@ import { photo, dims } from '../data/images';
 import { type Lang, tr, ui } from '../data/i18n';
 import { media, type Event } from '../data/content';
 import { site, price } from '../data/site';
-import { fullDate, keepShort } from '../data/format';
+import { fullDate } from '../data/format';
 import { tenorWidth } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/posters.css';
-/** here: this is the night whose page you are on (its card says so instead of the price).
- *  past: a night that has been: its picture dimmed and still (no film), the date and the name in ash, «Прошёл»
- *  instead of the price, the year in the line under it, and it leads to the gallery instead of booking. */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+/** here: this is the night whose page you are on (its link says so, aria-current).
+ *  past: a night that has been: its picture dimmed and still (no film), its name in ash, and it leads to the gallery
+ *  instead of booking. */
 interface Props { e: Omit<Event, 'loop'> & { loop?: string }; lang: Lang; here?: boolean; past?: boolean }
 const { e, lang, here = false, past = false } = Astro.props;
 const t = ui[lang];
 const ru = lang === 'ru';
+const zh = lang === 'zh';
 const title = tr(e.title, lang);
 const [y, m, d] = e.date.split('-').map(Number);
 const date = new Date(y, m - 1, d);
-const loc = ru ? 'ru-RU' : 'en-GB';
 
-/** The night's name stands on its own line under the day, in Tenor's capitals spaced as a heading is (.12em), at one
+/** The night's name stands at the top of the poster, in Tenor's capitals spaced as a heading is (.12em), at one
  *  size on every poster; only a name too long for the poster's width comes down to fit it: --len, its width in em,
  *  measured sign by sign in the font (data/tenor.ts). */
 const len = Math.max(tenorWidth(title, 0.12), 1).toFixed(3);
 // (and in each face on trial: data/faces.ts, styles/type.css)
 const lens = TRIALS.map((v) => `;--len-${v}:${Math.max(trialWidth(v, 'name', title), 1).toFixed(3)}`).join('');
 
-/** One short line for under the poster: as many whole sentences of the night's text as fit (Velvet's dress code
- *  comes with its first sentence), or, when even the first runs long, the words before its colon or dash. A past
- *  night's poster is narrower, so its line is cut sooner: the line always ends whole within its two lines, in both
- *  languages. */
-const shortLine = (s: string, max = 60) => {
-  const sentences = s.match(/[^.!?…]+[.!?…]+(?=\s|$)/g) ?? [s];
-  let line = '';
-  for (const x of sentences) {
-    const next = `${line} ${x.trim()}`.trim();
-    if (next.length > max) break;
-    line = next;
-  }
-  if (line) return line;
-  const first = sentences[0].trim();
-  const head = first.split(/:\s|\s[—–]\s/)[0].trim();
-  return head.length >= 12 && head.length < first.length ? `${head.replace(/[,;]$/, '')}.` : first;
-};
-
-// beside the day: the month and the weekday, short ("дек", "сб"; "Dec", "Sat"), set in capitals by the CSS
-const short = (o: Intl.DateTimeFormatOptions) => date.toLocaleDateString(loc, o).replace(/\.$/, '');
-const mon = short({ month: 'short' });
-const wd = short({ weekday: 'short' });
-const day = String(d).padStart(2, '0');
+// (the doors and the entry: only in the link's label now, for a screen reader; the card shows none of it, A01)
 const doors = site.hours[(date.getDay() + 6) % 7].open; // site.hours starts on Monday
-const when = past
-  ? date.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.$/, '')
-  : `${wd} · ${doors}`;
 const entry = price(e.entry, lang);
-const lineId = `poster-${e.slug}-line`;
-// in Russian a short word ("и", "в") never ends a line: it goes down with the word after it
-// (and a hyphenated word never breaks at its hyphen: "Дресс-код")
-const line = keepShort(shortLine(tr(e.text, lang), past ? 50 : 60).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(\S)-(?=\S)/g, '$1\u2011'), lang);
 
 // The picture: the night's photograph, a phone's copy for a phone (data/images.ts), and its film (not for a night
 // that has been: its light is off). How the photo and the film sit in the poster (content.ts: zoom and drop, pos), so
 // each night's figure stands at the height and size of the figures on the posters beside it.
-const src = media(e.img);
+// (a coming night's photo and film with their black keyed out, if the files are there: tools/brand/cutposter.py;
+// 2026-12-13, Luka: the poster's foot fading into the wall, "cant we make it fully". The figure stands on the
+// concrete; the name keeps its dark. The film only where a browser plays a see-through film: scripts/site.ts)
+// (2026-12-14, Gio: "remove the vignette effect on the afisha images, have some unique border that might be good on
+// concrete": the whole photograph and film again, edge to edge, hung in a frame on the wall, styles/posters.css «The
+// frame on the concrete». The keyed-out files stay in public/media: CUT = true brings the figures on the stone back.)
+const CUT = false;
+const cutOf = (file: string, to: string) => { const f = file.replace(/(\.webp|-loop\.mp4)$/, to); return CUT && !past && existsSync(path.join(process.cwd(), 'public', 'media', f)) ? f : undefined; };
+const cutImg = cutOf(e.img, '-cut.webp');
+const cutLoop = e.loop ? cutOf(e.loop, '-loop-cut.webm') : undefined;
+const src = media(cutImg ?? e.img);
 const own = (await dims(src)) ?? { width: 1100, height: 1956 };
 const shot = await photo(src, past ? '(max-width: 699px) 62vw, (max-width: 899px) 31vw, 23vw' : '(max-width: 699px) 78vw, 31vw');
 const shotStyle = [e.zoom || e.drop ? `--pz:${e.zoom ?? 1};--pdy:${e.drop ?? 0}%` : '', e.pos ? `--ppos:${e.pos}` : ''].filter(Boolean).join(';') || undefined;
 const loop = !past && e.loop ? media(e.loop) : undefined;
+const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
 ---
 <article class:list={['poster', { 'is-here': here, 'is-past': past }]} data-event-date={past ? undefined : e.date}>
-  <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/?type=ticket&date=${e.date}`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : 'Photos of the night'}: ${title}, ${fullDate(e.date, lang)}` : `${ru ? 'Забронировать вечер' : 'Book the night'}: ${title}, ${fullDate(e.date, lang)}, ${doors}. ${t.entry} ${entry}`} aria-describedby={lineId}>
-    <span class="poster-frame" style={`--len:${len}${lens}`}>
-      <span class="poster-shot" data-loop={loop} style={shotStyle}><img src={src} {...shot} alt={tr(e.alt, lang)} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
-      <span class="poster-top" aria-hidden="true">
-        <span class="poster-day">{day}</span>
-        <span class="poster-head">
-          <span class="poster-mw">{mon} · {wd}</span>
-          <span class="poster-name">{title}</span>
-        </span>
-      </span>
+  <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/?type=ticket&date=${e.date}`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : zh ? '当晚照片' : 'Photos of the night'}: ${title}, ${fullDate(e.date, lang)}` : `${ru ? 'Забронировать вечер' : zh ? '预订这一夜' : 'Book the night'}: ${title}, ${fullDate(e.date, lang)}, ${doors}. ${t.entry} ${entry}`}>
+    <span class:list={['poster-frame', { 'is-cut': cutImg }]} style={`--len:${len}${lens}`}>
+      <span class:list={['poster-shot', { 'is-cut': cutImg }]} data-loop={loop} data-loop-cut={loopCut} style={shotStyle}><img src={src} {...shot} alt={tr(e.alt, lang)} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
+      <span class="poster-top" aria-hidden="true"><span class="poster-name">{title}</span></span>
+      <!-- (the four steel standoffs that hold the glass off the wall, in the frame on trial that has them: styles/posters.css) -->
+      <span class="poster-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </span>
-    <span class="poster-row" aria-hidden="true">
-      <span class="poster-when">{when}</span>
-      {past ? <span class="poster-past">{ru ? 'Прошёл' : 'Past'}</span> : here ? <span class="poster-here">{ru ? 'Вы здесь' : 'You are here'}</span> : <span class="poster-price">{t.entry} {entry}</span>}
-    </span>
-    <span class="poster-line" id={lineId} set:html={line} />
   </a>
 </article>
 
@@ -113,7 +89,7 @@ const loop = !past && e.loop ? media(e.loop) : undefined;
     const disc = document.createElement('div');
     disc.className = 'poster-cursor';
     disc.setAttribute('aria-hidden', 'true');
-    disc.innerHTML = `<span>${document.documentElement.lang === 'ru' ? 'Бронь' : 'Book'}</span>`;
+    disc.innerHTML = `<span>${document.documentElement.lang === 'ru' ? 'Бронь' : document.documentElement.lang.startsWith('zh') ? '预订' : 'Book'}</span>`;
     document.body.append(disc);
     const xTo = gsap.quickTo(disc, 'x', { duration: still ? 0 : 0.42, ease: 'power3' });
     const yTo = gsap.quickTo(disc, 'y', { duration: still ? 0 : 0.42, ease: 'power3' });

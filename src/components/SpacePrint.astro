@@ -1,0 +1,75 @@
+---
+// A picture of Интерьер or Караоке on the wall (styles/spaces.css): a print cut clean, a hairline of steel round it and
+// its shadow on the stone, as every picture on the site hangs since the club's notes 1.5 (F02, styles/brand15.css), with
+// a lamp over it whose light falls on the stone and the print; its film plays, muted and looping, while it is on screen
+// (scripts/site.ts), its photograph its poster. `cut`: the pictures Luka chose (2026-12-14, his screenshots: "make this
+// cards same transparent effect as we have on afisha cards"; then "leave all cards effect on karaoke page and leave my
+// picks in interier page": every picture on Караоке, and on Интерьер the private room, the hookah lounge and the way on)
+// have their black keyed out (tools/brand/cutposter.py: <name>-cut.webp, <film>-cut.webm), as the Афиша's
+// posters: no frame, no shadow, no lamp, the picture on the stone itself, every edge going softly into the wall, its
+// film, where a browser shows a film's transparency, taking the photograph's place while on screen (scripts/spaces.ts;
+// Safari keeps the photograph, still). Dark until its room's light comes on (scripts/spaces.ts); without the script, or
+// with less motion asked for, lit.
+// Since the consistency pass (2026-12-14, data/variants.ts 'cards' = prints) every picture hangs as a print again, `cut`
+// or not: the keyed copies show only in Luka's "chosen" (his picks) and "all".
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { type Lang, tr } from '../data/i18n';
+import { media } from '../data/content';
+import { photo } from '../data/images';
+import type { SpaceShot } from '../data/spaces';
+import { choosing, def } from '../data/variants';
+interface Props {
+  lang: Lang;
+  shot: SpaceShot;
+  /** the print's proportions, width / height */
+  ratio: string;
+  /** how wide it shows (for the browser's choice of copy) */
+  sizes: string;
+  class?: string;
+  /** its black keyed out, on the stone itself (where there is a keyed copy) */
+  cut?: boolean;
+}
+const { lang, shot, ratio, sizes, class: cls = '', cut: keyed = false } = Astro.props;
+const has = (f: string) => existsSync(path.join(process.cwd(), 'public', 'media', f));
+const cutImg = shot.img.replace(/\.webp$/, '-cut.webp');
+const cutFilm = shot.film ? shot.film.replace(/\.mp4$/, '-cut.webm') : undefined;
+const canCut = cutImg !== shot.img && has(cutImg);
+const filmCut = canCut && cutFilm && has(cutFilm) ? media(cutFilm) : undefined;
+// the print as it hangs, and keyed (data/variants.ts 'cards'): the print in "prints", and in "chosen" for a picture
+// Luka didn't pick; the keyed copy in "all", and in "chosen" for one he picked. With the switch out, each version gets
+// its own copy, named for it (data-v); settled, only the chosen version's.
+const printIn = canCut ? ['prints', ...(keyed ? [] : ['chosen'])] : [];
+const cutIn = canCut ? ['all', ...(keyed ? ['chosen'] : [])] : [];
+const C = choosing('cards');
+const prints: (string | undefined)[] = !canCut ? [undefined] : C ? printIn.map((o) => `cards:${o}`) : printIn.includes(def('cards')) ? [undefined] : [];
+const cuts: (string | undefined)[] = !canCut ? [] : C ? cutIn.map((o) => `cards:${o}`) : cutIn.includes(def('cards')) ? [undefined] : [];
+const asPrint = prints.length > 0;
+const asCut = cuts.length > 0;
+const plain = media(shot.img);
+const plainSet = asPrint ? await photo(plain, sizes) : {};
+const cutSrc = media(cutImg);
+const cutSet = asCut ? await photo(cutSrc, sizes) : {};
+const pos = shot.pos ? `object-position:${shot.pos}` : undefined;
+const alt = tr(shot.alt, lang);
+---
+<div class:list={['sp-hang', cls, { 'is-cut': !asPrint }]} style={`--r:${ratio}`} data-rise>
+  {prints.map((v) => (
+    <>
+      <i class="sp-lamp" aria-hidden="true" data-v={v}></i>
+      <figure class="sp-print" data-v={v}>
+        {shot.film ? (
+          <video muted loop playsinline preload="none" poster={plain} data-autoplay aria-label={alt} style={pos}><source src={media(shot.film)} type="video/mp4" /></video>
+        ) : (
+          <img src={plain} {...plainSet} alt={alt} loading="lazy" decoding="async" style={pos} />
+        )}
+      </figure>
+    </>
+  ))}
+  {cuts.map((v) => (
+    <figure class="sp-print is-cut" data-v={v}>
+      <img src={cutSrc} {...cutSet} alt={alt} loading="lazy" decoding="async" style={pos} />
+      {filmCut && <video class="sp-film" muted loop playsinline preload="none" aria-hidden="true" data-film-cut={filmCut} style={pos}></video>}
+    </figure>
+  ))}
+</div>
