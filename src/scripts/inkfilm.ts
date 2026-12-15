@@ -459,7 +459,11 @@ export function inkFilm(
     raf = requestAnimationFrame(loop);
   };
 
-  const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { size(); if (paused && first) render(); }) : null;
+  // (a new size clears the canvas, so it is drawn again at once, in the same frame, playing or not: on a computer the
+  // stage stands as tall as the script beside it, whose words close and open over .6 s at every change of chapter, and
+  // until the next picture came, up to two frames later at FPS, each step showed the cleared canvas, black; 2026-12-15,
+  // Luka's recording: "it blinks twice while changing on next video")
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { size(); if (first) render(); }) : null;
   ro?.observe(canvas);
   size();
 
