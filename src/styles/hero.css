@@ -457,11 +457,15 @@ html:not(.motion) .hv4-run { display: none; }
    balances the one button left under it; «Мужской клуб в Москве» and «Афиша» went from under it) */
 .hv5 { --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh) + clamp(40px, 11cqh, 130px)); }
 .hv5 .hv-copy { pointer-events: auto; }
-/* (the one button a step lower than the words over it used to leave it, so the logo, the line and the button share the
-   screen evenly: the review call of 15 December) */
-.hv5 .hv-act { margin-top: clamp(24px, 5cqh, 56px); }
+/* The one button on the hero's foot line, where the lily and the film's switch stand: the screen's three parts are then
+   the bar at its top, the logo with its line in the middle, the action at its foot (2026-12-15, Luka of the button left
+   under the logo's line once the logo came down: "didnt move down enough book table ... do ui ux audit pass on that
+   screen"; until then it stood a fixed step under the door's skeleton, where the door's buttons were). */
+.hv5 .hv-copy { top: auto; bottom: calc(var(--hv-pb) + 4px); }
+.hv5 .hv-act { margin-top: 0; }
 .hv5 .hv-lead { color: var(--fg); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; line-height: 1.6; text-shadow: 0 1px 16px rgb(0 0 0 / .8); }
-.hv5 > .vid-toggle { right: calc(var(--inl) + clamp(48px, 4.4cqw, 70px)); bottom: var(--hv-pb); }
+/* (the film's switch on the foot line too, its middle level with the button's and the lily's: 15 December) */
+.hv5 > .vid-toggle { right: calc(var(--inl) + clamp(48px, 4.4cqw, 70px)); bottom: calc(var(--hv-pb) + 30px); translate: 0 50%; }
 /* the film's switch and the lily at its foot go with the film's light as the page moves on: they ride up into the
    black where the film fades, and shouldn't stand there on their own */
 .hv5 > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1); }
@@ -485,7 +489,7 @@ html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5-film video { animation:
   /* (the logo lower here too, now that nothing stands under it but «Men’s Club & Karaoke»: the review call of 15 December) */
   .hv5 { --ny: calc((100cqh - var(--hv-pb) - 60px) * .53); }
   .hv5-lily { height: 36px; }
-  .hv5 > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; }
+  .hv5 > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; translate: none; }
   /* (the name is narrower on a phone: the line set smaller and closer, so it starts clear of the needle under the L) */
   .hv5-sub { font-size: 9.5px; letter-spacing: .2em; margin-top: calc(var(--ch) * 1.15); padding-left: .2em; }
   /* (up here, under the bar, it would ride up into the bar's «Меню» within a few pixels: it goes at once) */
