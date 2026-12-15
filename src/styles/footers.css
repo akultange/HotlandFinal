@@ -477,14 +477,14 @@ html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-ou
    phone's bar books and calls: no button here.) Since the review call of 15 December: «адрес должен идти под временем
    работы… и в подвале уже афиша, медиа, интерьер»; until then the pages came first, across in rows, and the address
    last. The icons with the pages: the same evening, Luka, "i want that icons to be with this navigation ... in line next
-   to членство" (they stood beside the email). And the address and the email on one line under the hours, the address
-   at the left, the email at the right (Luka: "cant u make it in one line? ... below it, in one line with contact
-   email"). */
+   to членство" (they stood beside the email). And the email and the address on one line under the hours, the email at
+   the left, the address at the right (Luka: "cant u make it in one line? ... below it, in one line with contact
+   email", then "swap with places, contact email and adress"). */
 @media (max-width: 899px) {
   .ftg { padding-top: 4px; }
   .ftg-bill {
-    grid-template-columns: minmax(0, 1fr) auto; row-gap: 18px; column-gap: 12px;
-    grid-template-areas: "night night" "where mail" "nav nav";
+    grid-template-columns: auto minmax(0, 1fr); row-gap: 18px; column-gap: 12px;
+    grid-template-areas: "night night" "mail where" "nav nav";
     padding: 16px 0 18px;
   }
   .ftg-bill .ftg-k { display: none; }
@@ -498,11 +498,11 @@ html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-ou
   .ftg-nav { grid-area: nav; }
   .ftg-nav .ftg-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 2px 12px; align-self: stretch; }
   .ftg-reach { display: contents; }
-  .ftg-mail { grid-area: mail; justify-self: end; align-self: baseline; }
+  .ftg-mail { grid-area: mail; justify-self: start; align-self: baseline; }
   .ftg-ics { grid-area: nav; align-self: end; justify-self: end; gap: 8px; margin: 0 0 -3px; }
   .ftg-ics .ic-btn { width: 36px; height: 36px; }
   .ftg-ics .ic-btn .fic { width: 17px; height: 17px; }
-  .ftg-where { grid-area: where; justify-self: stretch; align-self: baseline; align-items: flex-start; text-align: left; min-width: 0; }
+  .ftg-where { grid-area: where; justify-self: stretch; align-self: baseline; align-items: flex-end; text-align: right; min-width: 0; }
   .ftg-a { padding: 5px 0 7px; font-size: 11px; letter-spacing: .16em; }
   .ftg-mail { font-size: min(12px, 3.2vw); white-space: nowrap; }
   .ftg-addr { max-width: none; font-size: min(15px, 3.8vw); white-space: nowrap; }
