@@ -50,6 +50,12 @@ const RATE = 0.85;      // the clips play a little slower than they were made: r
 const CROSS = 1.25;     // the line's crossing, in seconds
 const REAL = 3.5;       // when the second line sets out (a clip's own `real` may say otherwise)
 const DRAWN = 3;        // (age that is surely drawn)
+// At most this many pictures a second (2026-12-15, Luka: "i hear how my pc gets louder on that section"): while a line
+// crossed or the pen was at work it drew one for every frame of the screen, 60 to 165 a second, each pixel 49 reads of
+// the clip; the clips themselves have 24 frames a second, and the line moves as smoothly at this
+const FPS = 30;
+// A chapter waits for its clip's first frame before its line sets out, this long at most (then it goes anyway)
+const WAIT = 1.6;
 
 const VS = `attribute vec2 a_p; varying vec2 v_uv; void main() { v_uv = a_p * 0.5 + 0.5; gl_Position = vec4(a_p, 0.0, 1.0); }`;
 const FS = (hi: boolean) => `precision ${hi ? 'highp' : 'mediump'} float;
@@ -279,6 +285,17 @@ export function inkFilm(
   const texs = clips.map(() => texture());
   let spare = texture();
   const dark = texture();
+  // Each clip's picture kept ready while it waits its turn: its first frame, put in its texture as soon as it is there
+  // (loaded, or wound back to its start after it has played), so a chapter's line never rises over an empty texture.
+  // That was the black second on every change (2026-12-15, Luka of the computer: "on every change of video 1 second
+  // this black screen appears"): the line set out over a clip still loading or still winding back, and under it
+  // the pen drew the texture's dark.
+  vids.forEach((v, i) => {
+    const prime = () => { if (i !== k && above?.video !== v && v.readyState >= 2) upload(texs[i], v); };
+    v.addEventListener('loadeddata', prime);
+    v.addEventListener('seeked', prime);
+  });
+  const rewind = (v: HTMLVideoElement) => { if (v.currentTime > 0.05) try { v.currentTime = 0; } catch { /* (not loaded) */ } };
 
   let k = -1;                       // the chapter under the line
   let phase: 'draw' | 'real' = 'draw';
@@ -292,6 +309,11 @@ export function inkFilm(
   let raf = 0;
   let ahead = 0;                    // (the first chapter: drawn already, its line long gone)
   let frozen = false;               // (tests: the clips' frames come as pictures)
+  let waiting = -1;                 // a chapter waiting for its clip's first frame (begin), since when, and how it came
+  let waitSince = 0;
+  let waitAuto = false;
+  let got = false;                  // the first chapter's clip has given the canvas a picture (until then: the still)
+  let drewAt = -1e9;                // (the wall clock, ms, of the last picture: FPS)
   // the chapter's clock: the clip's own time (so nothing runs ahead of a clip that waits for the network), carried
   // between its frames by the wall clock (a clip's time can move in its frames' steps, and a line moved by it would
   // jump some thirty pixels a step)
@@ -324,10 +346,21 @@ export function inkFilm(
   // drawn: it is the still on the stage, come alive.
   const begin = (n: number, auto: boolean) => {
     n = ((n % clips.length) + clips.length) % clips.length;
+    want(n);
+    want((n + 1) % clips.length);
+    // (a clip with no frame yet: the chapter waits for it, the one on the stage holding, WAIT at most: loop)
+    if (k >= 0 && n !== k && vids[n].readyState < 2) {
+      if (waiting !== n) { waiting = n; waitSince = performance.now(); waitAuto = auto; }
+      if (performance.now() - waitSince < WAIT * 1000) return;
+    }
+    waiting = -1;
     ahead = 0;
     if (k < 0) {
       above = null;
       ahead = 99;
+      // (on a computer the other clips are fetched once the first has begun, so a guest's choice never waits for one;
+      // a phone fetches the next only)
+      if (matchMedia('(min-width: 900px)').matches) setTimeout(() => { if (!dead) clips.forEach((_, i) => want(i)); }, 2500);
     } else {
       const lv: [number, number] = [clips[k].lo, clips[k].hi];
       const mode = phase === 'real' ? 0 : 1;
@@ -343,11 +376,11 @@ export function inkFilm(
     phase = 'draw';
     T = 0;
     lastV = -1;
-    want(n);
-    want((n + 1) % clips.length);
     const v = vids[n];
     if (!v.paused) v.pause();
-    try { v.currentTime = 0; } catch { /* (not loaded yet: it starts there) */ }
+    // (wound back only if it has moved: a clip waiting at its start keeps its first frame, where winding it back lost it
+    // for as long as the seek took)
+    rewind(v);
     if (!paused) play(v);
     o.onChapter?.(n, auto);
   };
@@ -360,8 +393,14 @@ export function inkFilm(
       above = { tex: texs[k], mode: 1, lv: [clips[k].lo, clips[k].hi], video: null };
     }
     if (above && ft() > CROSS + 0.1) {
-      if (above.video && above.video !== vids[k]) above.video.pause();
+      // (the chapter that has gone, wound back to its start at once: its first frame is ready for its next turn)
+      if (above.video && above.video !== vids[k]) { above.video.pause(); rewind(above.video); }
       above = null;
+    }
+    // (a chapter waiting for its clip: its line sets out as soon as the clip has a frame, or WAIT has passed)
+    if (waiting >= 0) {
+      if (vids[waiting].readyState >= 2 || performance.now() - waitSince >= WAIT * 1000) begin(waiting, waitAuto);
+      return;
     }
     if (queued >= 0 && !crossing()) { const n = queued; queued = -1; begin(n, false); return; }
     if (phase === 'real' && !above && (T >= length(k) || vids[k].ended)) begin(held ? k : k + 1, !held);
@@ -383,7 +422,7 @@ export function inkFilm(
   const render = () => {
     if (k < 0 || dead) return;
     const v = vids[k];
-    if (!frozen && v.readyState >= 2) upload(texs[k], v);
+    if (!frozen && v.readyState >= 2) { upload(texs[k], v); got = true; }
     g.activeTexture(g.TEXTURE0);
     g.bindTexture(g.TEXTURE_2D, texs[k]);
     g.uniform2f(u.lv0, clips[k].lo, clips[k].hi);
@@ -399,7 +438,9 @@ export function inkFilm(
     // (said on the canvas, for whoever reads its picture as it is drawn: the wall's light, scripts/pictures.ts)
     canvas.dispatchEvent(SAID);
     drawnAt = T;
-    if (!first) { first = true; o.onFirst?.(); }
+    // (shown only once the clip has given it a picture: before that the canvas was the texture's dark, laid over the
+    // stage's still)
+    if (!first && got) { first = true; o.onFirst?.(); }
   };
 
   const loop = () => {
@@ -409,9 +450,11 @@ export function inkFilm(
     course();
     // a new picture every frame of the screen while a line crosses or the pen is at work; otherwise only when the
     // clip has a new frame or the lines boil (a drawing that holds costs a third as much)
+    // (and never more than FPS pictures a second)
     const vt = vids[k].currentTime;
     const busy = !!above || ft() < CROSS + 2;
-    if (T !== drawnAt && (busy || vt !== lastV || Math.floor(T * 8) !== Math.floor(drawnAt * 8))) { lastV = vt; render(); }
+    const now = performance.now();
+    if (now - drewAt >= 1000 / FPS - 4 && T !== drawnAt && (busy || vt !== lastV || Math.floor(T * 8) !== Math.floor(drawnAt * 8))) { lastV = vt; drewAt = now; render(); }
     o.onTick?.(k, Math.min(1, Math.max(0, T / length(k))));
     raf = requestAnimationFrame(loop);
   };
@@ -510,6 +553,7 @@ export function inkFilm(
       cancelAnimationFrame(raf);
       vids.forEach((x) => x.pause());
       upload(texs[n], await picture(src));
+      got = true;
       k = n;
       queued = -1;
       ahead = 0;

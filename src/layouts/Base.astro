@@ -269,6 +269,36 @@ const sx = (() => {
         } catch (e) {}
       })(document.documentElement);
     </script>
+    {/* Will the wall be drawn by the graphics card here (Wall.astro, scripts/wallgl.ts: the same questions, asked the
+        same way, gpu.ts and bitmap.ts)? Then the CSS wall shown until it comes keeps its swinging lamp off (wall.css,
+        html.gl-wall): Safari drew that lamp unblended while the drawn wall faded in over it, a white veil at the top of
+        every first screen, gone as the fade ended (2026-12-15, Luka on his iPhone: "still have this bug on first load").
+        Wall.astro takes the class off again if the drawn wall can't be had after all. */}
+    <script is:inline>
+      (function (r) {
+        try {
+          var q = location.search;
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]wall=css\b/.test(q)) return;
+          if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return;
+          var ua = navigator.userAgent, v;
+          if (/^((?!chrome|android).)*safari/i.test(ua) && (v = ua.match(/Version\/(\d+)/)) && +v[1] < 17) return;
+          if ((v = ua.match(/Firefox\/(\d+)/)) && +v[1] < 98) return;
+          var hw = /[?&](gl|door)=3d\b/.test(q) ? '1' : null;
+          if (hw === null) try { hw = sessionStorage.getItem('hl-gl'); } catch (e) {}
+          if (hw === null) {
+            hw = '0';
+            var g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+            if (g) {
+              var info = g.getExtension('WEBGL_debug_renderer_info');
+              if (!/swiftshader|llvmpipe|software|basic render/i.test(String(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER)))) hw = '1';
+              var lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+            }
+            try { sessionStorage.setItem('hl-gl', hw); } catch (e) {}
+          }
+          if (hw === '1') r.classList.add('gl-wall');
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
     {/* The 18+ door as a place (AgeGate.astro): the poster for this shape of window is asked for now, before anything
         else the door shows (the dark one too, on a first visit: its light is struck); then what the scene needs, its
         scripts and its pictures, alongside the page instead of after its scripts (their addresses are filled in by

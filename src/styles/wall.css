@@ -50,6 +50,9 @@
   --stone-ground: #2e2e2e;
 }
 @media (max-width: 899px) { :root { --stone: url('/img/wall/stone-m.webp'); } }
+/* the glow from above, over one screen of the stone (.wall-stone): a phone's a little shorter */
+:root { --glow: radial-gradient(120% 80% at 50% -8%, rgb(255 255 255 / .3), transparent 58%); }
+@media (max-width: 899px) { :root { --glow: radial-gradient(120% 60% at 50% -6%, rgb(255 255 255 / .28), transparent 58%); } }
 /* The stone at the screen's own pixel (2026-12-08, stone.mjs): a screen of two pixels or more to the page's one (every
    phone, a Retina screen) gets the strip drawn 2880 wide, any other the 1920 one; AVIF where it can be had. A browser
    that cannot choose by type keeps the plain WebP above (and a phone its 1100 strip) */
@@ -99,13 +102,17 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
   position: absolute; top: 0; left: 50%; width: var(--stone-w); height: calc(100lvh + var(--stone-len)); margin-left: calc(var(--stone-w) / -2);
   transform: translate3d(0, calc(var(--wy, 0) * -1px), 0); will-change: transform;
 }
-.wall-stone { background: var(--stone) 0 0 / 100% auto repeat-y; }
+/* (over it, the glow from above, as light falls: one screen of it at the top, laid on in overlay so it brightens what
+   the grain has caught and leaves its black black; until 2026-12-08 it was laid on in white, a veil that greyed the
+   black under it: Gio, "high contrast, almost black, not grey like we have now". Blended as the stone is painted, not as
+   a layer of its own over the wall: below, html.gl-wall) */
+.wall-stone { background: var(--glow) 50% 0 / 100vw 100lvh no-repeat, var(--stone) 0 0 / 100% auto repeat-y; background-blend-mode: overlay, normal; }
 /* (a phone's middle strip, stone-p.avif above: laid in the middle of the strip at two fifths of its width) */
 @media (max-width: 480px) {
   @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
     /* (and the strip itself no wider than that picture, 480px: until 2026-12-09 it was the whole 1200, a layer two
        and a half times the size for the same pixels; its lilies stand at the screen's edges either way) */
-    .wall-stone { width: 480px; margin-left: -240px; background-position: 50% 0; background-size: 100% auto; }
+    .wall-stone { width: 480px; margin-left: -240px; background-position: 50% 0, 50% 0; background-size: 100vw 100lvh, 100% auto; }
   }
 }
 /* (in the dark the lily is only just there: a stamp you find when you look. Half as strong since 2026-12-05: on the
@@ -142,15 +149,8 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
     linear-gradient(180deg, transparent 52%, rgb(0 0 0 / .3) 100%),
     radial-gradient(92% 96% at 34% 30%, transparent 30%, rgb(0 0 0 / .2) 58%, rgb(0 0 0 / .52) 100%);
 }
-/* the glow from above, as light falls: over the stone (overlay) it brightens what the stone's grain has caught and
-   leaves its black black. (Until 2026-12-08 it was laid on in white, a veil over the top of every screen that greyed
-   the black under it: Gio, "high contrast, almost black, not grey like we have now") */
-.wall-shade::before {
-  content: ''; position: absolute; inset: 0; mix-blend-mode: overlay;
-  background: radial-gradient(120% 80% at 50% -8%, rgb(255 255 255 / .3), transparent 58%);
-}
+/* (the glow from above is painted into the stone itself: .wall-stone and --glow, above) */
 @media (max-width: 899px) {
-  .wall-shade::before { background: radial-gradient(120% 60% at 50% -6%, rgb(255 255 255 / .28), transparent 58%); }
   .wall-shade {
     background:
       radial-gradient(160% 110% at 50% 40%, transparent 44%, rgb(0 0 0 / .6) 100%),
@@ -160,15 +160,18 @@ html.has-gate:not(.age-ok, .gate-out, .wall-go) .wall-stone { background-image: 
   /* a phone's screen is a narrow slice of the wall: the cone a little wider for it, and brighter at its heart */
   :root { --lamp-w: 132lvh; }
 }
-/* Changing page (Base.astro sets html.vt while the change lasts): the new page fades up out of the dark, and while it
-   does, Safari draws the layers laid over the stone in overlay without their blending (WebKit bug 258007): the lamp's
-   white and the glow from above lay over the top of the screen as a plain veil, three to four times the wall's own
-   light, and went out the moment the change ended (2026-12-15, Luka on his iPhone: "it feels like light turns on from
-   top and instantly switches off"; his shot of Медиа in that second measures what the two layers give unblended).
-   They sit the change out and come back softly once it is over (the words of light between the home page's
-   sections, .wwords, below, do the same) */
-.wall-lamp, .wall-shade::before { transition: opacity .6s ease; }
-html.vt .wall-lamp, html.vt .wall-shade::before { opacity: 0; transition: none; }
+/* Safari and the lights laid on in overlay (2026-12-15, Luka on his iPhone: "it feels like light turns on from top and
+   instantly switches off", then, the change of page mended, "still have this bug on first load ... it blinks"): while
+   anything near them fades (the new page coming up out of the dark in a change of page, the drawn wall coming up over
+   the CSS one, a light of their own fading back), Safari draws such a layer unblended (WebKit bug 258007), its white
+   a plain veil over the top of the screen, gone at once when the fade ends; his shots of Медиа in that second measure
+   exactly what the lamp and the glow give unblended. So: the glow from above is painted into the stone itself
+   (background-blend-mode, .wall-stone above: blended as it is painted, never by the compositor); the swinging lamp
+   stays off wherever the wall drawn by the graphics card is coming (html.gl-wall, from the page's head, Base.astro;
+   taken off again if that wall can't be drawn, Wall.astro), which brings its own lamp; and where the CSS wall is the
+   wall, its lamp sits a change of page out, back at once afterwards (a fade back would be one of those fades). */
+html.gl-wall .wall-lamp { display: none; }
+html.vt .wall-lamp { opacity: 0; }
 
 /* printed, the page is black on white: no wall */
 @media print { .wall, .wfill { display: none; } }
@@ -189,8 +192,8 @@ html.vt .wall-lamp, html.vt .wall-shade::before { opacity: 0; transition: none; 
    wall is only on one side of the meeting line: the filler is told how far to move there, --wf-y-s) */
 @media (max-width: 899px) { .wfill { --wf: var(--wf-y-s, var(--wf-y, 0px)); } }
 
-.wwords { mix-blend-mode: overlay; overflow-x: clip; transition: opacity .6s ease; }
-html.vt .wwords { opacity: 0; transition: none; } /* (a change of page: as the wall's lamp, above) */
+.wwords { mix-blend-mode: overlay; overflow-x: clip; }
+html.vt .wwords { opacity: 0; } /* (a change of page: as the wall's lamp, above) */
 .wwords-line {
   position: absolute; left: 0; top: var(--wf); margin: 0; padding-left: var(--pad); translate: 0 -50%; display: flex; align-items: center; gap: .5em; white-space: nowrap;
   font: 400 clamp(54px, 8.6vw, 168px)/1 var(--f-text); letter-spacing: var(--track-display); text-transform: uppercase;

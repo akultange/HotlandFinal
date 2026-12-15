@@ -81,6 +81,8 @@
       gw = null;
       clearTimeout(upT);
       wall.classList.remove('gl-on', 'is-gl');
+      // (and with it the CSS wall's own lamp, which stays off while this one is coming: Base.astro, wall.css html.gl-wall)
+      document.documentElement.classList.remove('gl-wall');
       was?.dispose();
       wall.querySelectorAll('.wall-gl').forEach((c) => c.remove());
       measure();
@@ -99,7 +101,8 @@
         console.warn('wall gl', err);
       }
       making = false;
-      if (!made) return;
+      // (it can't be drawn here after all: the CSS wall is the wall, its own lamp on again)
+      if (!made) { document.documentElement.classList.remove('gl-wall'); return; }
       // (the window changed while it was being made: made again, for the window as it is now)
       if (my !== gen) { made.dispose(); later(); return; }
       gw = made;
@@ -110,6 +113,7 @@
       requestAnimationFrame(() => {
         if (gw !== made) return;
         draw(pageY());
+        document.documentElement.classList.add('gl-wall');
         wall.classList.add('gl-on');
         upT = window.setTimeout(() => { if (gw === made) wall.classList.add('is-gl'); }, 900);
       });

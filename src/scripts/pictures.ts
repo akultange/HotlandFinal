@@ -352,8 +352,11 @@ const toward = (a: number, to: number, by = 0.14) => (Math.abs(to - a) < 0.004 ?
 /** How often a film's colours are read (ms), and a change of colour alone (a film's, eased) has the wall drawn again
  *  at most (HUE_MS; the page's own movement draws it every frame anyway): a phone's less often, for its battery. */
 const PHONE = matchMedia('(max-width: 899px)').matches;
-const EVERY = PHONE ? 140 : 90;
-const HUE_MS = PHONE ? 66 : 33;
+// (a computer's were 90 and 33 until 2026-12-15, Luka: "i hear how my pc gets louder on that section", of the parties'
+// film: each read of a film drawn by the card waits for the card, and each colour step redrew the whole wall; the light
+// eases between them, so these steps don't show)
+const EVERY = PHONE ? 140 : 150;
+const HUE_MS = PHONE ? 66 : 50;
 let hueAt = 0;
 
 function tick(now: number) {
