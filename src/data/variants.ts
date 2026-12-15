@@ -80,8 +80,10 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // A the club's own, a dark-red needle with its notch at the left of the word; B the slit of light through the word,
   // as «Забронировать» has it (H05); now, the needle lying under the word and its red rising from below, only to
   // compare. The page you are on holds the same light. Only the stylesheet changes (nav.css).
-  // Settled on A (2026-12-13, Luka: "hover - left"); B and the old one stay in nav.css, hidden.
-  hover: { label: 'Hover', opts: [['needle', 'A · needle left'], ['slit', 'B · slit through'], ['under', 'now · from below']], def: 'needle', settled: true },
+  // Settled on A (2026-12-13, Luka: "hover - left"); then on B (2026-12-15, the review call: the club chose the slit
+  // through the word's middle, as the logo's cut, «чуть-чуть раздвинуть выше и ниже»); A and the old one stay in
+  // nav.css, hidden.
+  hover: { label: 'Hover', opts: [['needle', 'A · needle left'], ['slit', 'B · slit through'], ['under', 'now · from below']], def: 'slit', settled: true },
   // the pointer (H07, «попробовать фирменную лилию вместо курсора-стрелки», a proposal to show, not yet approved): the
   // club's lily in steel, lit red over what can be pressed; or the system's own arrow (meanwhile).
   // Settled on the arrow (2026-12-13, Luka: "cursor arrow"); the lily's rules and images stay, hidden.

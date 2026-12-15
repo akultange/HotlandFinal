@@ -74,6 +74,9 @@ const abs = (p: string) => new URL(p, Astro.site).href;
 // the faces it needs are the ones fetched early; in dev and preview builds the switch may choose another before the
 // first paint, whose faces then come with the stylesheet.)
 const fontV = defV('font');
+// (the header's hover, settled on B, the slit through the word: its rules stand on the attribute, so it is written here
+// too, as the font's is, for a build that runs no version switch)
+const hoverV = defV('hover');
 const faces = fontV === 'tenor' ? ['tenor-sans'] : fontV === 'duo' ? ['manrope', 'cormorant'] : ['manrope'];
 const preload = faces.flatMap((f) => (lang === 'ru' ? [`${f}-cyr`, `${f}-lat`] : [`${f}-lat`])).map((k) => fonts[k as keyof typeof fonts]);
 // The steel logo's two fades (Logo.astro, sign "short" and "tight"), measured as the light logo's are below, in
@@ -86,7 +89,7 @@ const sx = (() => {
 })();
 ---
 <!doctype html>
-<html lang={langTag(lang)} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} data-v-font={fontV}>
+<html lang={langTag(lang)} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} data-v-font={fontV} data-v-hover={hoverV}>
   <head>
     <meta charset="utf-8" />
     {/* Page changes cross-fade (the rules are in global.css and nav.css). The opt-in stands here, first in the head:

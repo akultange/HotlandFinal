@@ -128,6 +128,11 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
   color: var(--ash); white-space: nowrap;
   transition: color .2s ease;
 }
+/* (the review call of 15 December, phase 3: the words got lost over the moving film, «либо крупнее, либо светлей»:
+   a size up and near the white, with a soft dark halo of their own that holds them off whatever moves behind) */
+.hdr-links a { font-size: 13px; color: #d9dcde; text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
+.hdr-nav { --lk-pad: 11px; }
+.hdr-in { column-gap: clamp(16px, 1.6vw, 28px); }
 .hdr-tx { display: block; }
 @media (hover: hover) {
   .hdr-links a:not(.on):hover { color: var(--shirt); }
@@ -160,7 +165,8 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::before, html[data-v-hover="slit
   background: radial-gradient(46% 62% at 50% 50%, color-mix(in srgb, var(--needle-red) 30%, transparent), transparent 74%);
 }
 html[data-v-hover="slit"] .hdr-links a::after, html[data-v-hover="slit"] .hdr-light::after {
-  left: 50%; z-index: -1; height: 36px; translate: -50% -50%;
+  /* (as the cut runs through the logo's L: well above and below the letters, «раздвинуть выше и ниже») */
+  left: 50%; z-index: -1; height: 50px; translate: -50% -50%;
   filter: brightness(1.15) drop-shadow(0 0 2px rgb(240 46 30 / .85)) drop-shadow(0 0 7px rgb(214 18 11 / .5));
   transform-origin: 50% 50%;
 }
@@ -291,14 +297,14 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
    «Забронировать» and the three lines. */
 @media (max-width: 1439px) {
   .hdr-nav { --lk-pad: 8px; }
-  .hdr-links a { letter-spacing: .1em; }
+  .hdr-links a { letter-spacing: .1em; font-size: 12.5px; }
   .hdr .hdr-book { padding: 0 10px; letter-spacing: .1em; }
   .hdr, .mnav { --logo-h: 10px; }
 }
 @media (max-width: 1279px) {
   .hdr-in { column-gap: 16px; }
   .hdr-nav { --lk-pad: 6px; }
-  .hdr-links a, .hdr .hdr-book { font-size: 11px; }
+  .hdr-links a, .hdr .hdr-book { font-size: 11.5px; }
   .hdr-name { padding: 0 4px; }
 }
 @media (min-width: 900px) and (max-width: 1149px) {

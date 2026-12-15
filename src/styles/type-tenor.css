@@ -56,8 +56,8 @@ html[data-v-font="tenor"] :is(.t-xxl, .t-xl, .t-l, .t-dial, .ptitle-name, .apl-h
 html[data-v-font="tenor"] :is(.t-xxl, .t-xl, .t-l, .apl-h, .ask-h, .cta-h, .bye-h, .thanks-h, .wwords-line, .ptitle-sub) em { color: var(--c-quiet, #b9bfc3); -webkit-text-fill-color: currentColor; }
 
 /* ---------- names: a menu's pages, the names in a list ---------- */
-html[data-v-font="tenor"] :is(.pty-name, .shw-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .drs-name, .nta-name, .ev-title, .pt-name, .ab-rule-t, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .act4-title, .cr-k, .cc-role, .hdr-links a, .mnav-links a, .fty-index a, .ftg-a, .tabs button, .poster-name),
-html[data-v-font="tenor"] :is(.pty-name, .shw-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .drs-name, .nta-name, .ev-title, .pt-name, .ab-rule-t, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .act4-title, .cr-k, .cc-role, .hdr-links a, .mnav-links a, .fty-index a, .ftg-a, .tabs button, .poster-name) * {
+html[data-v-font="tenor"] :is(.pty-name, .shw-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .drs-name, .nta-name, .ev-title, .pt-name, .ab-rule-t, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .act4-title, .cr-k, .cc-role, .mnav-links a, .fty-index a, .ftg-a, .tabs button, .poster-name),
+html[data-v-font="tenor"] :is(.pty-name, .shw-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .drs-name, .nta-name, .ev-title, .pt-name, .ab-rule-t, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .act4-title, .cr-k, .cc-role, .mnav-links a, .fty-index a, .ftg-a, .tabs button, .poster-name) * {
   letter-spacing: var(--track-n) !important;
 }
 
@@ -116,3 +116,11 @@ html[data-v-font="tenor"] :is(.t-xxl, .t-xl, .t-l, .t-dial, .ptitle-name, .apl-h
 /* (Караоке's song on the black wall is a statement, as the words thrown on the wall are: capitals at the face's own
    spacing, not a heading's) */
 html[data-v-font="tenor"] .sp .spk-song-text, html[data-v-font="tenor"] .sp .spk-song-text * { letter-spacing: 0 !important; }
+
+/* ---------- the header's sections: menu items, spaced, as tight as the bar's width needs ----------
+   (the bar's right half holds four words and the club's number: from 1440px down the spacing tightens, as nav.css
+   tightens their room, so the last word never meets the number) */
+html[data-v-font="tenor"] { --track-nav: .2em; }
+@media (max-width: 1439px) { html[data-v-font="tenor"] { --track-nav: .13em; } }
+@media (max-width: 1279px) { html[data-v-font="tenor"] { --track-nav: .09em; } }
+html[data-v-font="tenor"] .hdr-links a, html[data-v-font="tenor"] .hdr-links a * { letter-spacing: var(--track-nav) !important; }
