@@ -45,3 +45,7 @@
   .bs-curtain { left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); }
   .bs-txt { padding-inline: 22px; }
 }
+
+/* (the preview's switch between the chains and the drawn curtain, data/variants.ts 'backstage': at the stage's foot,
+   between the wings, over the footlights, where it hides neither rail) */
+.bs > .vx-switch { top: auto; bottom: calc(var(--sec-y) * .5); left: 50%; translate: -50% 0; }

@@ -1,0 +1,234 @@
+---
+// «За кулисами» hung with the club's chains (2026-12-16; the review call of 15 December, Levonika: «шторы рисованные, а
+// можем их сделать типа цепями ... у нас просто в интерьере типа цепочки вместо штор»): the club hangs chains where
+// another would hang curtains, so the stage round the section's words is hung with them, in the site's line art (pale
+// steel lines, a band of black under the nearest, the pen drawing them in the first time they are in view: LineArt.astro's
+// script, which every page with a drawing carries). From a lamp on its chain at the top's middle, three chains fall in
+// swags to either side, the nearest the lowest; behind them, at the page's edges, the wings: strands of chain from the
+// top to the floor, gathered to the side by a tieback of chain with the logo's slit hanging from it as a pendant, and
+// fanning out below it; along the stage's edge, the footlights' red line. A phone's: two swags a side and three strands
+// at each edge of the screen, half out of it.
+// The links keep their shape at any size: the drawing is laid out in the page's own pixels for the box it has (the
+// section's height changes with its words), when the page loads and whenever the box changes, the swags kept clear of
+// the heading and the wings of the words (measured). The drawn curtain (Curtain.astro) is the other version
+// (data/variants.ts 'backstage').
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<div class:list={['chains', cls]} aria-hidden="true" data-chains>
+  <svg class="la la-chains" viewBox="0 0 1440 900" data-draw focusable="false"></svg>
+</div>
+
+<style>
+  .chains { pointer-events: none; view-timeline: --chains block; }
+  .chains .la { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  /* The wings part as the page scrolls through the section, as the curtain's did (a scroll-driven animation: where a
+     browser has none, they simply hang; none for less motion) */
+  /* (on a computer: a phone's strands are already at the screen's edges, half out of it) */
+  @supports (animation-timeline: view()) { @media (min-width: 700px) {
+    :global(html.motion) .chains :global(.chain-wing) { animation: linear both; animation-timeline: --chains; animation-range: entry 30% exit 70%; }
+    :global(html.motion) .chains :global(.chain-wing-l) { animation-name: chain-part-l; }
+    :global(html.motion) .chains :global(.chain-wing-r) { animation-name: chain-part-r; }
+  } }
+  @keyframes chain-part-l { to { transform: translateX(-64px); } }
+  @keyframes chain-part-r { to { transform: translateX(64px); } }
+  /* a link is small: the black under the nearest chains is a narrower band than under a drawing's contour */
+  .chains :global(.la .la-case .la-1),
+  :global(html.motion) .chains :global(.la.la-in:not(.la-done) .la-case .la-1) { stroke-width: 3.25px; }
+  .chains :global(.chain-foot) { stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .chains :global(.chain-glow) { stroke-width: 9px; vector-effect: non-scaling-stroke; opacity: .35; }
+  /* the lamp comes on as a filament does: a beat after the rest of the light, one flicker, then steady */
+  :global(html.motion) .chains :global(.la.la-in:not(.la-done) .chain-lamp) { animation: chain-lamp .9s linear 1.25s both; }
+  @keyframes chain-lamp { 0% { opacity: 0; } 18% { opacity: 1; } 30% { opacity: .25; } 46%, 100% { opacity: 1; } }
+</style>
+
+<script>
+  type Pt = { x: number; y: number };
+  type Seg = [Pt, Pt, Pt, Pt];
+  const f = (n: number) => Math.round(n * 10) / 10;
+  const pt = (x: number, y: number): Pt => ({ x, y });
+
+  // A path of cubic pieces, measured so that a point (and the way the path runs there) can be found at any distance
+  // along it.
+  const along = (segs: Seg[]) => {
+    const xs: number[] = [], ys: number[] = [], ss: number[] = [];
+    let s = 0;
+    segs.forEach(([a, b, c, d], j) => {
+      for (let i = j ? 1 : 0; i <= 64; i++) {
+        const t = i / 64, u = 1 - t;
+        const x = u * u * u * a.x + 3 * u * u * t * b.x + 3 * u * t * t * c.x + t * t * t * d.x;
+        const y = u * u * u * a.y + 3 * u * u * t * b.y + 3 * u * t * t * c.y + t * t * t * d.y;
+        if (xs.length) s += Math.hypot(x - xs[xs.length - 1], y - ys[ys.length - 1]);
+        xs.push(x); ys.push(y); ss.push(s);
+      }
+    });
+    const at = (q: number) => {
+      let lo = 0, hi = ss.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ss[m] < q) lo = m; else hi = m; }
+      const k = ss[hi] > ss[lo] ? (q - ss[lo]) / (ss[hi] - ss[lo]) : 0;
+      return { x: xs[lo] + (xs[hi] - xs[lo]) * k, y: ys[lo] + (ys[hi] - ys[lo]) * k, a: Math.atan2(ys[hi] - ys[lo], xs[hi] - xs[lo]) };
+    };
+    return { len: s, at };
+  };
+
+  // A chain along a path: links of length L, every other one seen face on (an oval) and the next edge on (a bar
+  // through the holes of the ovals either side of it), in order along the path, so the pen draws it link by link.
+  const chain = (segs: Seg[], L: number, wd: number, phase = 0) => {
+    const p = along(segs), step = L * 0.72, hl = L / 2, r = wd / 2, e = hl - r;
+    let d = '', i = 0;
+    for (let s = hl + phase; s <= p.len - hl; s += step, i++) {
+      const { x, y, a } = p.at(s), c = Math.cos(a), n = Math.sin(a);
+      const P = (u: number, v: number) => `${f(x + u * c - v * n)} ${f(y + u * n + v * c)}`;
+      d += i % 2 === 0
+        ? `M${P(-e, -r)}L${P(e, -r)}A${r} ${r} 0 0 1 ${P(e, r)}L${P(-e, r)}A${r} ${r} 0 0 1 ${P(-e, -r)}Z`
+        : `M${P(-(hl - 1.6), 0)}L${P(hl - 1.6, 0)}`;
+    }
+    return d;
+  };
+  const line = (a: Pt, b: Pt): Seg => [a, pt(a.x + (b.x - a.x) / 3, a.y + (b.y - a.y) / 3), pt(a.x + (b.x - a.x) * 2 / 3, a.y + (b.y - a.y) * 2 / 3), b];
+  const mirror = (segs: Seg[], W: number) => segs.map((s) => s.map((q) => pt(W - q.x, q.y)) as Seg);
+
+  // a drawn path turned over left to right (the commands these drawings use: M L H C A a Z)
+  const mirrorD = (d: string, W: number) => d.replace(/([MLHCAaZ])([^MLHCAaZ]*)/g, (_m, c: string, args: string) => {
+    const n = args.trim() ? args.trim().split(/[\s,]+/).map(Number) : [];
+    if (c === 'Z') return 'Z';
+    if (c === 'H') return 'H' + n.map((x) => f(W - x)).join(' ');
+    if (c === 'A') return `A${n[0]} ${n[1]} ${n[2]} ${n[3]} ${1 - n[4]} ${f(W - n[5])} ${n[6]}`;
+    if (c === 'a') return `a${n[0]} ${n[1]} ${n[2]} ${n[3]} ${1 - n[4]} ${f(-n[5])} ${n[6]}`;
+    return c + n.map((v, k) => (k % 2 === 0 ? f(W - v) : v)).join(' ');
+  });
+  // the same strands every time the drawing is laid out again (a small seeded random for where each one's links fall)
+  const seeded = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  type Line = { d: string; w: 1 | 2 | 3 };
+  const paths = (ls: Line[], cased = true) =>
+    (cased ? `<g class="la-case">${ls.filter((l) => l.w === 1).map((l) => `<path class="la-s la-1" d="${l.d}" pathLength="1"/>`).join('')}</g>` : '')
+    + ls.map((l) => `<path class="la-s la-${l.w}" d="${l.d}" pathLength="1"/>`).join('');
+
+  let uid = 0;
+  const build = (host: HTMLElement) => {
+    const svg = host.querySelector('svg');
+    const sec = host.closest('section');
+    if (!svg || !sec) return;
+    const box = host.getBoundingClientRect();
+    const W = Math.round(box.width), H = Math.round(box.height);
+    if (W < 60 || H < 60) return; // out of the page (the other version is shown), or not laid out yet
+    const phone = matchMedia('(max-width: 699px)').matches;
+    // where the words are, in the drawing's pixels: the heading's top (the swags hang above it) and the column's side
+    const ovl = sec.querySelector('.bighead .ovl') || sec.querySelector('.bighead');
+    const list = sec.querySelector('.bs-list') || sec.querySelector('.bs-txt');
+    const headTop = ovl ? ovl.getBoundingClientRect().top - box.top : H * 0.25;
+    const side = list ? Math.max(24, list.getBoundingClientRect().left - box.left) : W * 0.12;
+    const cx = W / 2, rnd = seeded(7);
+    const valance: Line[] = [], wingL: Line[] = [];
+    let lamp: [number, number, number, number, number]; // the shade's mouth (x, y, half its width), how far its light falls, how wide
+
+    if (!phone) {
+      // the lamp on its chain, and the ring the swags hang from
+      const G = pt(cx, 50);
+      valance.push({ d: chain([line(pt(cx, 0), pt(cx, G.y - 6))], 11, 5.6), w: 2 });
+      valance.push({ d: `M${f(cx - 6)} ${G.y}a6 6 0 1 0 12 0a6 6 0 1 0 -12 0`, w: 1 });
+      valance.push({ d: chain([line(pt(cx, G.y + 6), pt(cx, G.y + 28))], 9, 4.8), w: 2 });
+      valance.push({ d: `M${f(cx - 13)} ${G.y + 48}C${f(cx - 12)} ${G.y + 36} ${f(cx - 6)} ${G.y + 29} ${f(cx)} ${G.y + 29}C${f(cx + 6)} ${G.y + 29} ${f(cx + 12)} ${G.y + 36} ${f(cx + 13)} ${G.y + 48}Z`, w: 2 });
+      valance.push({ d: `M${f(cx - 15)} ${G.y + 48}H${f(cx + 15)}`, w: 2 });
+      lamp = [cx, G.y + 48, 13, 300, 200];
+      // the wings: as wide as the room beside the words allows
+      const wt = Math.max(40, Math.min(118, side - 34)), n = Math.max(4, Math.min(8, Math.round(wt / 16) + 1));
+      const ty = Math.round(H * 0.6), gx = 16 + wt * 0.2, gap = 5, g0 = gx - ((n - 1) * gap) / 2;
+      const floor = Math.min(W * 0.13, side + 24, 190), fy = H - 8;
+      // the rail the strands hang from, a steel rod from the wall with a ball at its end (the swags hang from it too)
+      const rx = 10 + wt + 22, ry = 13;
+      wingL.push({ d: `M0 ${ry - 2.5}H${f(rx - 4)}M0 ${ry + 2.5}H${f(rx - 4)}`, w: 2 });
+      wingL.push({ d: `M${f(rx - 4.5)} ${ry}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0`, w: 1 });
+      for (let k = 0; k < n; k++) {
+        const top = pt(10 + (k * wt) / (n - 1), ry + 2), g = pt(g0 + k * gap, ty), fl = pt(6 + (k * floor) / (n - 1), fy);
+        const segs: Seg[] = [
+          [top, pt(top.x, top.y + (ty - top.y) * 0.42), pt(g.x + (top.x - g.x) * 0.3, ty - (ty - top.y) * 0.16), g],
+          [g, pt(g.x + (fl.x - g.x) * 0.1, ty + (fy - ty) * 0.2), pt(fl.x, fy - (fy - ty) * 0.5), fl],
+        ];
+        wingL.push({ d: chain(segs, 12, 6.4, rnd() * 17), w: k === n - 1 ? 1 : k % 2 ? 2 : 3 });
+      }
+      // the tieback: a loop of chain from the wall round the gathered strands, the slit hanging from it
+      const gr = g0 + (n - 1) * gap + 20;
+      wingL.push({ d: chain([[pt(0, ty - 12), pt(gx * 0.7, ty - 17), pt(gr - 2, ty - 15), pt(gr, ty)], [pt(gr, ty), pt(gr - 2, ty + 15), pt(gx * 0.7, ty + 17), pt(0, ty + 12)]], 9, 5), w: 1 });
+      wingL.push({ d: chain([line(pt(gr, ty + 3), pt(gr, ty + 26))], 8, 4.4), w: 2 });
+      wingL.push({ d: `M${f(gr)} ${ty + 27}C${f(gr + 2.6)} ${ty + 36} ${f(gr + 2.6)} ${ty + 43} ${f(gr)} ${ty + 56}C${f(gr - 2.6)} ${ty + 43} ${f(gr - 2.6)} ${ty + 36} ${f(gr)} ${ty + 27}Z`, w: 1 });
+      // the swags: from the ring out to the wing's top, the nearest the deepest, each kept above the heading
+      const deep = Math.max(50, Math.min(150, headTop - 30 - 42, H * 0.2));
+      [[1, 0], [0.68, 1], [0.42, 2]].forEach(([k, j]) => {
+        const a = pt(cx - 4, G.y + 4), b = pt(10 + wt + 26, 16), span = a.x - b.x, s = deep * k;
+        const segs: Seg[] = [[a, pt(a.x - span * 0.28, a.y + s * 1.33), pt(b.x + span * 0.28, b.y + s * 1.33), b]];
+        const line1 = chain(segs, 12, 6.4, rnd() * 17), line2 = chain(mirror(segs, W), 12, 6.4, rnd() * 17);
+        valance.push({ d: line1 + line2, w: (j + 1) as 1 | 2 | 3 });
+      });
+      valance.push({ d: `M${f(W * 0.16)} ${H - 10}H${f(W * 0.84)}`, w: 3 }); // (and the stage's edge)
+    } else {
+      // a phone's: the lamp smaller, two swags a side, three strands at each edge of the screen, half out of it
+      const G = pt(cx, 36), vx = Math.max(0, -box.left), ry = 13;
+      // a short rail at each edge for the strands, its ball where the swags hang
+      wingL.push({ d: `M${f(vx - 14)} ${ry - 2}H${f(vx + 22)}M${f(vx - 14)} ${ry + 2}H${f(vx + 22)}`, w: 2 });
+      wingL.push({ d: `M${f(vx + 22)} ${ry}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0`, w: 1 });
+      valance.push({ d: chain([line(pt(cx, 0), pt(cx, G.y - 4))], 9, 4.8), w: 2 });
+      valance.push({ d: `M${f(cx - 4)} ${G.y}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0`, w: 1 });
+      valance.push({ d: chain([line(pt(cx, G.y + 4), pt(cx, G.y + 16))], 7, 4), w: 2 });
+      valance.push({ d: `M${f(cx - 8)} ${G.y + 30}C${f(cx - 7)} ${G.y + 23} ${f(cx - 4)} ${G.y + 18} ${f(cx)} ${G.y + 18}C${f(cx + 4)} ${G.y + 18} ${f(cx + 7)} ${G.y + 23} ${f(cx + 8)} ${G.y + 30}Z`, w: 2 });
+      valance.push({ d: `M${f(cx - 9)} ${G.y + 30}H${f(cx + 9)}`, w: 2 });
+      lamp = [cx, G.y + 30, 8, 190, 90];
+      for (let k = 0; k < 3; k++) {
+        const x = vx - 8 + k * 10;
+        wingL.push({ d: chain([line(pt(x, ry + 2), pt(x, H - 6))], 11, 6, rnd() * 15), w: k === 2 ? 1 : k ? 2 : 3 });
+      }
+      const deep = Math.max(30, Math.min(78, headTop - 26 - 30));
+      [[1, 0], [0.6, 1]].forEach(([k, j]) => {
+        const a = pt(cx - 3, G.y + 3), b = pt(vx + 25.5, ry + 3), span = a.x - b.x, s = deep * k;
+        const segs: Seg[] = [[a, pt(a.x - span * 0.28, a.y + s * 1.33), pt(b.x + span * 0.28, b.y + s * 1.33), b]];
+        valance.push({ d: chain(segs, 11, 6, rnd() * 15) + chain(mirror(segs, W), 11, 6, rnd() * 15), w: (j + 1) as 1 | 2 });
+      });
+      valance.push({ d: `M48 ${H - 8}H${W - 48}`, w: 3 });
+    }
+
+    // the right wing is the left one turned over (a mirrored oval is still an oval: only its arcs turn the other way)
+    const wingR: Line[] = wingL.map((l) => ({ ...l, d: mirrorD(l.d, W) }));
+
+    const id = svg.dataset.cid || (svg.dataset.cid = 'ch' + (++uid) + Math.random().toString(36).slice(2, 6));
+    const [lx, ly, lw, ll, lr] = lamp;
+    const foot = phone ? [W * 0.17, W * 0.83, H - 4] : [W * 0.21, W * 0.79, H - 6];
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML =
+      `<defs>
+        <linearGradient id="${id}-foot" gradientUnits="userSpaceOnUse" x1="${f(foot[0])}" x2="${f(foot[1])}" y1="${foot[2]}" y2="${foot[2]}">
+          <stop offset="0" stop-color="#e3160b" stop-opacity="0"/><stop offset=".22" stop-color="#e3160b" stop-opacity=".75"/>
+          <stop offset=".5" stop-color="#ffb3a8" stop-opacity=".95"/><stop offset=".78" stop-color="#e3160b" stop-opacity=".75"/>
+          <stop offset="1" stop-color="#e3160b" stop-opacity="0"/></linearGradient>
+        <radialGradient id="${id}-bulb"><stop offset="0" stop-color="#fff7ea"/><stop offset=".3" stop-color="#ffd9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${id}-cone" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe2bf" stop-opacity=".34"/><stop offset=".45" stop-color="#ffd6aa" stop-opacity=".12"/><stop offset="1" stop-color="#ffd6aa" stop-opacity="0"/></linearGradient>
+        <filter id="${id}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${phone ? 4 : 7}"/></filter>
+        <filter id="${id}-glow" x="-10%" y="-400%" width="120%" height="900%"><feGaussianBlur stdDeviation="5"/></filter>
+      </defs>`
+      + `<g class="chain-wing chain-wing-l">${paths(wingL)}</g>`
+      + `<g class="chain-wing chain-wing-r">${paths(wingR)}</g>`
+      + `<g class="chain-valance">${paths(valance)}</g>`
+      + `<g class="la-light"><path class="la-g chain-glow" d="M${f(foot[0])} ${foot[2]}H${f(foot[1])}" stroke="url(#${id}-foot)" filter="url(#${id}-glow)"/>`
+      + `<path class="la-g chain-foot" d="M${f(foot[0])} ${foot[2]}H${f(foot[1])}" stroke="url(#${id}-foot)"/></g>`
+      + `<g class="la-light chain-lamp"><path fill="url(#${id}-cone)" filter="url(#${id}-soft)" d="M${f(lx - lw)} ${ly}C${f(lx - lw - lr * 0.3)} ${f(ly + ll * 0.4)} ${f(lx - lr * 0.8)} ${f(ly + ll * 0.8)} ${f(lx - lr)} ${f(ly + ll)}Q${f(lx)} ${f(ly + ll * 1.08)} ${f(lx + lr)} ${f(ly + ll)}C${f(lx + lr * 0.8)} ${f(ly + ll * 0.8)} ${f(lx + lw + lr * 0.3)} ${f(ly + ll * 0.4)} ${f(lx + lw)} ${ly}Z"/>`
+      + `<ellipse cx="${f(lx)}" cy="${ly + 1}" rx="${f(lw * 2.2)}" ry="${f(lw * 1.3)}" fill="url(#${id}-bulb)"/></g>`;
+    // (in the page's pixels: a pen's line is as wide as it will stay)
+    svg.style.setProperty('--la-u', '1');
+  };
+
+  const hosts = Array.from(document.querySelectorAll<HTMLElement>('[data-chains]'));
+  if (hosts.length) {
+    const sizes = new WeakMap<HTMLElement, string>();
+    const lay = (h: HTMLElement) => {
+      const r = h.getBoundingClientRect(), k = `${Math.round(r.width)}x${Math.round(r.height)}`;
+      if (sizes.get(h) === k) return;
+      sizes.set(h, k); build(h);
+    };
+    hosts.forEach(lay);
+    let queued = false;
+    const ro = new ResizeObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; hosts.forEach(lay); }); });
+    hosts.forEach((h) => ro.observe(h));
+    // (the heading moves a little when the club's face arrives: lay the swags out again over it)
+    document.fonts?.ready.then(() => hosts.forEach((h) => { sizes.delete(h); lay(h); }));
+  }
+</script>

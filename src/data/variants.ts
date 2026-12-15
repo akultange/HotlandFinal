@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -137,6 +137,11 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // Settled on the light (2026-12-15, Gio: "remove the switcher - light/no light"): no switch; the prints without
   // light stay in the code, one flip of `settled` away, and B to E's code with them.
   pics: { label: 'Pictures', opts: [['light', 'A · their light'], ['prints', 'no light']], def: 'light', settled: true },
+  // «За кулисами» (2026-12-16; the review call of 15 December, Levonika: the drawn curtains as chains, «у нас просто в
+  // интерьере типа цепочки вместо штор ... я попробую»): A, the club's chains (Chains.astro): swags from the lamp, the
+  // wings strands of chain gathered by a tieback; B, the drawn curtain (Curtain.astro), as it was. Both in the preview,
+  // with the switch, until the club chooses.
+  backstage: { label: 'Backstage', opts: [['chains', 'A · chains'], ['curtain', 'B · drawn curtain']], def: 'chains' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
