@@ -477,35 +477,34 @@ html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-ou
    phone's bar books and calls: no button here.) Since the review call of 15 December: «адрес должен идти под временем
    работы… и в подвале уже афиша, медиа, интерьер»; until then the pages came first, across in rows, and the address
    last. The icons with the pages: the same evening, Luka, "i want that icons to be with this navigation ... in line next
-   to членство" (they stood beside the email). And the address on the line under the hours, at the left of «пт–сб до
-   07:00» (Luka: "cant u make it in one line? adress bar under that working days"): the hours' block lends its three
-   parts to the footer's own grid (display: contents), so the address can stand in their second row. */
+   to членство" (they stood beside the email). And the address and the email on one line under the hours, the address
+   at the left, the email at the right (Luka: "cant u make it in one line? ... below it, in one line with contact
+   email"). */
 @media (max-width: 899px) {
   .ftg { padding-top: 4px; }
   .ftg-bill {
     grid-template-columns: minmax(0, 1fr) auto; row-gap: 18px; column-gap: 12px;
-    grid-template-areas: "k hours" "where also" "mail mail" "nav nav";
+    grid-template-areas: "night night" "where mail" "nav nav";
     padding: 16px 0 18px;
   }
   .ftg-bill .ftg-k { display: none; }
   .ftg-side { display: contents; }
-  .ftg-night { display: contents; text-align: left; }
-  .ftg-night .ftg-k { grid-area: k; align-self: center; justify-self: start; display: block; margin: 0; }
-  .ftg-hours { grid-area: hours; gap: 10px; font-size: clamp(28px, 8.2vw, 34px); }
+  .ftg-night { grid-area: night; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; text-align: left; }
+  .ftg-night .ftg-k { display: block; margin: 0; }
+  .ftg-hours { grid-column: 2; grid-row: 1; gap: 10px; font-size: clamp(28px, 8.2vw, 34px); }
   .ftg-dash { width: 20px; }
-  /* (the second row, close under the hours: the address at the left, the later nights at the right, on one line) */
-  .ftg-also { grid-area: also; justify-self: end; align-self: center; margin: -8px 0 0; font-size: 10px; white-space: nowrap; }
+  .ftg-also { grid-column: 2; grid-row: 2; justify-self: end; margin: 8px 0 0; font-size: 10px; }
   .ftg-book { display: none; }
   .ftg-nav { grid-area: nav; }
   .ftg-nav .ftg-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 2px 12px; align-self: stretch; }
   .ftg-reach { display: contents; }
-  .ftg-mail { grid-area: mail; justify-self: start; }
+  .ftg-mail { grid-area: mail; justify-self: end; align-self: baseline; }
   .ftg-ics { grid-area: nav; align-self: end; justify-self: end; gap: 8px; margin: 0 0 -3px; }
   .ftg-ics .ic-btn { width: 36px; height: 36px; }
   .ftg-ics .ic-btn .fic { width: 17px; height: 17px; }
-  .ftg-where { grid-area: where; justify-self: stretch; align-self: center; align-items: flex-start; margin-top: -8px; text-align: left; min-width: 0; }
+  .ftg-where { grid-area: where; justify-self: stretch; align-self: baseline; align-items: flex-start; text-align: left; min-width: 0; }
   .ftg-a { padding: 5px 0 7px; font-size: 11px; letter-spacing: .16em; }
-  .ftg-mail { font-size: 12px; }
+  .ftg-mail { font-size: min(12px, 3.2vw); white-space: nowrap; }
   .ftg-addr { max-width: none; font-size: min(15px, 3.8vw); white-space: nowrap; }
   .ftg-print { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 0; }
   .ftg-fine { gap: 4px 18px; }
