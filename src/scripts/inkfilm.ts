@@ -25,6 +25,9 @@ export type FilmClip = {
   hi: number;
   /** when its second line (to the room as it is) sets out, in seconds of the chapter */
   real?: number;
+  /** its camera's motion, a sample every quarter second of the clip: the picture's slide (its width and height a
+   *  second, right and down) and growth (ln(scale) a second); src/data/inkmotion.ts, tools/inkfilm/motion.py */
+  mv?: [number, number, number][];
 };
 export type Film = {
   /** begins with chapter k, already drawn: its still on the stage comes alive (the stage's stills are the chapters'
@@ -56,6 +59,17 @@ const DRAWN = 3;        // (age that is surely drawn)
 const FPS = 30;
 // A chapter waits for its clip's first frame before its line sets out, this long at most (then it goes anyway)
 const WAIT = 1.6;
+// The join (2026-12-16, the review call of 15 December, Levonika: «на повороте динамику соединить, а то он живет
+// отдельной жизнью»; Luka: the loops don't meet): each clip is its own camera move, and at a change the new one set out
+// from its own start as the old one still swung or pushed in, two moves at once. Now the new chapter's picture starts
+// moving as the old one was (its slide and growth at that moment, from the clips' measured motion: mv) and comes round
+// to its own move over this many seconds, so the turn runs on through the change as one move. Where that asks for more
+// of the clip than the frame shows, the picture starts a little grown, and lets it go slowly over the chapter.
+const JOIN = 0.8;
+const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const joinLeft = (t: number) => (t >= 2.6 ? 0 : Math.exp(-Math.max(0, t) / JOIN) * (1 - sstep(1.6, 2.6, t)));
+const marginLeft = (t: number) => 1 - sstep(0, 5.5, t);
+const NONE = [0, 0, 0, 0];
 
 const VS = `attribute vec2 a_p; varying vec2 v_uv; void main() { v_uv = a_p * 0.5 + 0.5; gl_Position = vec4(a_p, 0.0, 1.0); }`;
 const FS = (hi: boolean) => `precision ${hi ? 'highp' : 'mediump'} float;
@@ -70,12 +84,17 @@ uniform float u_above;     // 0: the room as it is, 1: drawn, 2: the dark
 uniform float u_ft;        // seconds since the line set out from under the frame
 uniform vec2 u_res;        // the canvas, in pixels
 uniform float u_boil;      // the lines' boil: a whole number, a few times a second
+uniform vec4 u_j0, u_j1;   // each one's join to the move before it: its slide and growth at the start, its margin
+uniform vec2 u_fg0, u_fg1; // how much of the join is left (it dies away), and of the margin (more slowly)
 
 const vec3 ROOM = vec3(0.0549, 0.0510, 0.0510);    // the rooms' black (global.css, --room-black)
 const vec3 PAPER = vec3(0.925, 0.925, 0.929);      // the brand's white
-const vec3 LIGHT = vec3(1.0, 0.176, 0.176);        // the light (--light)
-const vec3 CORE = vec3(1.0, 0.945, 0.835);         // its white-hot core (the logo's #fff1d5)
-const vec3 VELVET = vec3(0.78, 0.08, 0.13);
+// (the review call of 15 December: «когда графика поднимается, тоже этот цвет углубить»: the line, the pen's heat and
+// the red the drawing keeps are the glow's deeper red now, Levonika's, as the rest of the site's: --light #e3160b, its
+// core --light-core, and a velvet that goes to #960c08 in the dark, where it was a pinkish crimson)
+const vec3 LIGHT = vec3(0.890, 0.086, 0.043);      // the light (--light, #e3160b)
+const vec3 CORE = vec3(1.0, 0.886, 0.831);         // its white-hot core (--light-core, #ffe2d4)
+const vec3 VELVET = vec3(0.70, 0.055, 0.035);
 const float Y0 = -0.16;
 const float Y1 = 1.16;
 const float CROSS = ${CROSS.toFixed(3)};
@@ -106,6 +125,8 @@ vec3 hsv(vec3 c) {
   return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-6)), d / (q.x + 1e-6), q.x);
 }
 vec3 room(sampler2D t, vec2 uv) { return max(texture2D(t, uv).rgb, ROOM); }
+// a clip's picture as its join to the move before it shows it: grown about its middle and slid (scripts: join())
+vec2 xf(vec2 uv, vec4 j, vec2 fg) { float S = exp(j.z * fg.x) * (1.0 + j.w * fg.y); return 0.5 + (uv - 0.5) / S - j.xy * fg.x; }
 
 // The drawing of a clip at uv, \`age\` seconds after the pen passed: its colour; how much of it is line (the pen's
 // heat lights the lines) and its light.
@@ -157,6 +178,7 @@ vec3 drawn(sampler2D t, vec2 uv, vec2 lv, float age, out float line, out float l
 
 void main() {
   vec2 uv = (v_uv - 0.5) * u_map.xy + 0.5 + u_map.zw;
+  vec2 uv0 = xf(uv, u_j0, u_fg0), uv1 = xf(uv, u_j1, u_fg1);
   // the line: ragged, rising from under the frame
   float yf = v_uv.y + (noise(vec2(v_uv.x * 5.0, u_ft * 0.8)) - 0.5) * 0.08 + (noise(vec2(v_uv.x * 21.0, u_ft * 2.3 + 7.0)) - 0.5) * 0.022;
   float front = Y0 + u_ft / CROSS * (Y1 - Y0);
@@ -169,20 +191,20 @@ void main() {
   float dots = 1.0 - sstep(0.17, 0.32, length(q));
   if (age >= 0.0) {
     if (u_below < 0.5) {
-      col = drawn(u_t0, uv, u_lv0, age, line, lum);
+      col = drawn(u_t0, uv0, u_lv0, age, line, lum);
       float pen = exp(-age / 0.22);
       col = mix(col, mix(LIGHT, CORE, pen * pen), clamp(line * pen * 1.4, 0.0, 1.0));
       col += LIGHT * pen * 0.07 + mix(LIGHT, CORE, 0.25) * dots * exp(-age / 0.14) * (0.12 + 0.88 * lum) * 0.9;
     } else if (age < 0.8) {
-      vec3 ink = drawn(u_t0, uv, u_lv0, ${DRAWN.toFixed(1)}, line, lum);
+      vec3 ink = drawn(u_t0, uv0, u_lv0, ${DRAWN.toFixed(1)}, line, lum);
       float burn = exp(-age / 0.12);
-      col = mix(room(u_t0, uv), ink, burn * 0.85);
+      col = mix(room(u_t0, uv0), ink, burn * 0.85);
       col = mix(col, mix(LIGHT, CORE, burn * burn), clamp(line * burn, 0.0, 1.0));
       col += mix(LIGHT, CORE, 0.25) * dots * exp(-age / 0.12) * (0.12 + 0.88 * lum) * 0.7;
-    } else col = room(u_t0, uv);
+    } else col = room(u_t0, uv0);
   } else {
-    if (u_above < 0.5) col = room(u_t1, uv);
-    else if (u_above < 1.5) col = drawn(u_t1, uv, u_lv1, ${DRAWN.toFixed(1)}, line, lum);
+    if (u_above < 0.5) col = room(u_t1, uv1);
+    else if (u_above < 1.5) col = drawn(u_t1, uv1, u_lv1, ${DRAWN.toFixed(1)}, line, lum);
     else col = ROOM;
     col += LIGHT * 0.32 * exp(age / 0.05) * (0.3 + col);  // the heat ahead of the line
   }
@@ -191,7 +213,7 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-type Above = { tex: WebGLTexture; mode: 0 | 1 | 2; lv: [number, number]; video: HTMLVideoElement | null };
+type Above = { tex: WebGLTexture; mode: 0 | 1 | 2; lv: [number, number]; video: HTMLVideoElement | null; same?: boolean; j?: number[]; fg?: [number, number] };
 
 // (drawn: its picture can be read straight after, before the page shows it; its drawing isn't kept)
 const SAID = new Event('hl:drawn');
@@ -242,7 +264,7 @@ export function inkFilm(
   g.enableVertexAttribArray(ap);
   g.vertexAttribPointer(ap, 2, g.FLOAT, false, 0, 0);
   const U = (n: string) => g.getUniformLocation(prog, n);
-  const u = { t0: U('u_t0'), t1: U('u_t1'), px: U('u_px'), map: U('u_map'), lv0: U('u_lv0'), lv1: U('u_lv1'), below: U('u_below'), above: U('u_above'), ft: U('u_ft'), res: U('u_res'), boil: U('u_boil') };
+  const u = { t0: U('u_t0'), t1: U('u_t1'), px: U('u_px'), map: U('u_map'), lv0: U('u_lv0'), lv1: U('u_lv1'), below: U('u_below'), above: U('u_above'), ft: U('u_ft'), res: U('u_res'), boil: U('u_boil'), j0: U('u_j0'), j1: U('u_j1'), fg0: U('u_fg0'), fg1: U('u_fg1') };
   g.uniform1i(u.t0, 0);
   g.uniform1i(u.t1, 1);
   g.uniform2f(u.px, 1 / 1280, 1 / 720);
@@ -296,6 +318,27 @@ export function inkFilm(
     v.addEventListener('seeked', prime);
   });
   const rewind = (v: HTMLVideoElement) => { if (v.currentTime > 0.05) try { v.currentTime = 0; } catch { /* (not loaded) */ } };
+
+  // each chapter's join to the move before it: the slide (in the clip's uv) and growth (ln) it starts with, and its margin
+  const jj: number[][] = clips.map(() => NONE.slice());
+  let win: [number, number] = [1, 1];  // how much of a clip the canvas shows, across and up (size())
+  const vel = (n: number, t: number) => {
+    const mv = clips[n].mv;
+    if (!mv || !mv.length) return [0, 0, 0];
+    const x = Math.min(mv.length - 1, Math.max(0, t / 0.25)), i = Math.floor(x), j = Math.min(mv.length - 1, i + 1), f = x - i;
+    return [0, 1, 2].map((c) => mv[i][c] + (mv[j][c] - mv[i][c]) * f);
+  };
+  // chapter n begins over chapter k as it is now: n's picture starts with what k's move has and n's lacks, dying away
+  const join = (n: number) => {
+    const vo = vel(k, vids[k].currentTime), vi = vel(n, 0);
+    const cap = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+    // (per second of the screen; the slide right and down in the picture is, in the clip's uv, right and up)
+    const ex = cap(-(vo[0] - vi[0]) * RATE * JOIN, 0.06), ey = cap((vo[1] - vi[1]) * RATE * JOIN, 0.06);
+    const lz = cap(-(vo[2] - vi[2]) * RATE * JOIN, 0.12);
+    const need = Math.max(win[0] / (1 - 2 * Math.abs(ex)), win[1] / (1 - 2 * Math.abs(ey)));
+    const m = need > Math.exp(lz) ? need / Math.exp(lz) - 1 + 0.006 : 0;
+    jj[n] = [ex, ey, lz, m];
+  };
 
   let k = -1;                       // the chapter under the line
   let phase: 'draw' | 'real' = 'draw';
@@ -369,9 +412,10 @@ export function inkFilm(
         const t = texs[k];
         texs[k] = spare;
         spare = t;
-        above = { tex: t, mode, lv, video: null };
+        above = { tex: t, mode, lv, video: null, j: jj[k].slice(), fg: [joinLeft(T), marginLeft(T)] };
       } else above = { tex: texs[k], mode, lv, video: vids[k] };
     }
+    if (k >= 0) join(n); else jj[n] = NONE.slice();
     k = n;
     phase = 'draw';
     T = 0;
@@ -390,7 +434,7 @@ export function inkFilm(
   const course = () => {
     if (phase === 'draw' && T >= realAt(k) && queued < 0) {
       phase = 'real';
-      above = { tex: texs[k], mode: 1, lv: [clips[k].lo, clips[k].hi], video: null };
+      above = { tex: texs[k], mode: 1, lv: [clips[k].lo, clips[k].hi], video: null, same: true };
     }
     if (above && ft() > CROSS + 0.1) {
       // (the chapter that has gone, wound back to its start at once: its first frame is ready for its next turn)
@@ -415,7 +459,8 @@ export function inkFilm(
     // the clip covers the canvas (its sides cut, or its top and foot)
     const A = 16 / 9, C = w / h;
     g.viewport(0, 0, w, h);
-    g.uniform4f(u.map, C > A ? 1 : C / A, C > A ? A / C : 1, 0, 0);
+    win = [C > A ? 1 : C / A, C > A ? A / C : 1];
+    g.uniform4f(u.map, win[0], win[1], 0, 0);
     g.uniform2f(u.res, w, h);
   };
 
@@ -429,6 +474,16 @@ export function inkFilm(
     g.uniform1f(u.below, phase === 'draw' ? 0 : 1);
     g.uniform1f(u.ft, Math.max(0, ft()));
     g.uniform1f(u.boil, Math.floor(T * 8) % 3);
+    // (each picture as its join shows it: the chapter's own; over the line, the chapter before, at its own moment)
+    const j0 = jj[k];
+    g.uniform4f(u.j0, j0[0], j0[1], j0[2], j0[3]);
+    g.uniform2f(u.fg0, joinLeft(T), marginLeft(T));
+    let j1 = NONE, fg1: [number, number] = [0, 0];
+    if (above?.same) { j1 = j0; fg1 = [joinLeft(T), marginLeft(T)]; }
+    else if (above?.video) { const ka = vids.indexOf(above.video), ta = above.video.currentTime / RATE; if (ka >= 0) { j1 = jj[ka]; fg1 = [joinLeft(ta), marginLeft(ta)]; } }
+    else if (above?.j && above.fg) { j1 = above.j; fg1 = above.fg; }
+    g.uniform4f(u.j1, j1[0], j1[1], j1[2], j1[3]);
+    g.uniform2f(u.fg1, fg1[0], fg1[1]);
     if (!frozen && above?.video && above.video.readyState >= 2 && above.tex !== texs[k]) upload(above.tex, above.video);
     g.activeTexture(g.TEXTURE1);
     g.bindTexture(g.TEXTURE_2D, above ? above.tex : dark);
