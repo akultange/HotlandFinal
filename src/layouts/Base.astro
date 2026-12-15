@@ -54,6 +54,9 @@ interface Props {
   gate?: boolean;
   /** Header starts solid instead of transparent. */
   solidHeader?: boolean;
+  /** A finger's scroll is the smooth scrolling's too, heavier and calmer (scripts/motion.ts; Работа, the review call of
+   *  15 December: «слишком резкий по прокрутке»). */
+  heavyScroll?: boolean;
   schema?: Record<string, unknown>;
   noindex?: boolean;
   /** Added to prefilled WhatsApp messages, e.g. the event or occasion name. */
@@ -61,7 +64,7 @@ interface Props {
   /** The footer's "your table is waiting" block. Off on pages that end in their own form. */
   closing?: boolean;
 }
-const { lang, title, description = '', bare = false, gate = true, solidHeader = false, schema, noindex: noindexPage = false, waContext, closing = true } = Astro.props;
+const { lang, title, description = '', bare = false, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, waContext, closing = true } = Astro.props;
 // Preview builds (GitHub Pages) are kept out of search engines.
 const noindex = noindexPage || import.meta.env.PUBLIC_NOINDEX === '1';
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${say(lang, 'Только между нами', site.tagline, '只在你我之间')}`;
@@ -359,7 +362,7 @@ const sx = (() => {
     )}
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
-  <body class:list={{ bare }} data-page={isHome ? 'home' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
+  <body class:list={{ bare }} data-page={isHome ? 'home' : undefined} data-scroll={heavyScroll ? 'heavy' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
     {/* the wall: the ground of every page, first in the body and behind everything (Wall.astro, styles/wall.css) */}
     <Wall />
     <svg class="svg-defs" aria-hidden="true" focusable="false">

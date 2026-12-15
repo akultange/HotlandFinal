@@ -78,12 +78,39 @@ const label = lang === 'ru' ? 'Забронировать' : lang === 'zh' ? '�
   // under what is on screen and nothing moves.
   const own = Array.from(document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk), .btn-crimson'))
     .filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
+  // (2026-12-16; the review call of 15 December, Radik: «кнопки то открываются, то закрываются при быстрой прокрутке»,
+  // the bar dropped and came back as a quick scroll swept a button past, around Праздники): it steps down or comes
+  // back only once the page goes slowly, a beat after the button has come or gone (a little longer to come back), so
+  // a button swept past by a flick leaves the bar where it is; and it moves in one eased step, its fade with its slide.
   if (bar && own.length && 'IntersectionObserver' in window && matchMedia('(max-width: 899px)').matches) {
     const seen = new Set<Element>();
+    const html = document.documentElement;
+    const FAST = 1.1; // px a millisecond: quicker than reading, a flick's sweep
+    let want = false, away = false, timer = 0, idle = 0, speed = 0, lastY = scrollY, lastT = performance.now();
+    const apply = () => {
+      timer = 0;
+      if (speed > FAST) return decide();
+      if (want === away) return;
+      away = want;
+      bar.classList.toggle('is-away', away);
+      html.classList.toggle('dock-away', away);
+    };
+    const decide = () => {
+      if (want === away || speed > FAST) { clearTimeout(timer); timer = 0; return; }
+      if (!timer) timer = window.setTimeout(apply, want ? 120 : 300);
+    };
+    addEventListener('scroll', () => {
+      const now = performance.now();
+      speed = speed * 0.55 + (0.45 * Math.abs(scrollY - lastY)) / Math.max(1, now - lastT);
+      lastY = scrollY; lastT = now;
+      decide();
+      clearTimeout(idle);
+      idle = window.setTimeout(() => { speed = 0; decide(); }, 140);
+    }, { passive: true });
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-      bar.classList.toggle('is-away', seen.size > 0);
-      document.documentElement.classList.toggle('dock-away', seen.size > 0);
+      want = seen.size > 0;
+      decide();
     });
     own.forEach((a) => io.observe(a));
   }

@@ -57,7 +57,7 @@ const hours = hoursLine(lang);
 const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lang).replace('{hours}', hours), lang) }));
 const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(faq.length / 2))];
 ---
-<Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} closing={false}>
+<Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} closing={false} heavyScroll>
   <PageTitle
     crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.footer.careers }]}
     title={t.footer.careers}

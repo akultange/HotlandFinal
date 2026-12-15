@@ -120,7 +120,10 @@
   /* (the shade her words stand in rises behind her name and goes again under the cast, into the stone, on the curve
      the room's own picture fades by at its top and its foot, finish.css --fade-room; it was held to the section's last
      pixel and stopped there in a hard line: 2026-12-15, Luka: "this bottom edge must be same as we have on top") */
-  .mco-foot { padding-bottom: calc(var(--dock, 76px) + 12px + env(safe-area-inset-bottom)); padding-top: 56px;
+  /* (clear of the phone's bar: --dock is its height with the iPhone's bottom inset already in it; the inset added here
+     again made the gap under the troupe 34px taller on an iPhone with no home button, 2026-12-16, the review call:
+     «на телефоне Радика отступ от Резидентов до Праздников огромный») */
+  .mco-foot { padding-bottom: calc(var(--dock, 76px) + 12px); padding-top: 56px;
     background: linear-gradient(180deg, transparent, rgb(14 13 13 / .86) 38%, rgb(14 13 13 / .86) 50%,
       rgb(14 13 13 / .67) calc(50% + 50% * .294), rgb(14 13 13 / .36) calc(50% + 50% * .588), rgb(14 13 13 / .1) calc(50% + 50% * .853), transparent); }
   .mco-name { font-size: min(clamp(30px, 9.6vw, 46px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4))); }

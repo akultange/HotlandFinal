@@ -16,7 +16,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { follow, pageY } from './place';
 import { SplitText } from 'gsap/SplitText';
-// (the smooth scrolling is fetched only with a mouse or trackpad, the only place it runs: smooth() below)
+// (the smooth scrolling is fetched only with a mouse or trackpad, and on Работа for a finger too: smooth() below)
 import type Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -345,9 +345,32 @@ function fillers() {
   });
 }
 
-/* ---------- Smooth scrolling with a mouse or trackpad ---------- */
-function smooth(L: typeof Lenis) {
-  const lenis = new L({ lerp: 0.12, anchors: true, allowNestedScroll: true, stopInertiaOnNavigate: true });
+/* ---------- Smooth scrolling with a mouse or trackpad (and, on Работа, a finger) ----------
+   On a touchscreen the page scrolls as the phone scrolls it, everywhere but Работа (2026-12-16; the review call of 15
+   December, Radik on a phone: «сайт какой-то слишком резкий по прокрутке ... чуть лишнего крутанешься — ты уже в
+   самом внизу, в футере ... добавить немножко пафоса при прокрутке»; Luka: only on Работа, the page that goes into the
+   ads): there the finger's scroll is the smooth scrolling's too. Under the finger the page follows it exactly; let
+   go, it glides on and comes to rest more slowly than a phone's own throw (about a second and a half), and a flick
+   carries it less far: a quick one some 300 px past the finger, a hard one about half a screen, where a phone's own
+   throw went a thousand and more; so a flick is a screen, not the whole page (measured with flicks made in the page,
+   a touch a frame). The throw is the finger's speed in pixels a frame to a power; a screen that draws 120 frames a
+   second halves those pixels, so there the power is raised to throw as far. */
+function smooth(L: typeof Lenis, touch = false) {
+  const EXP = 1.6;
+  const lenis = new L({ lerp: 0.12, anchors: true, allowNestedScroll: true, stopInertiaOnNavigate: true,
+    ...(touch ? { syncTouch: true, syncTouchLerp: 0.055, touchInertiaExponent: EXP } : {}) });
+  if (touch) {
+    // (the screen's frame, measured over half a second: at 60 a second the power stays; faster, it is raised so that a
+    // quick flick, some 33 px a frame at 60, throws as far as it does there)
+    let n = 0, t0 = 0;
+    const count = (t: number) => {
+      if (!n) t0 = t;
+      if (++n < 32) { requestAnimationFrame(count); return; }
+      const dt = (t - t0) / 31;
+      if (dt > 4 && dt < 13) lenis.options.touchInertiaExponent = (EXP * Math.log(33)) / Math.log(33 * (dt / (1000 / 60)));
+    };
+    requestAnimationFrame(count);
+  }
   // (for the parts of the page that take it somewhere: the column's names, ModelsColumn.astro)
   (window as unknown as { __lenis?: unknown }).__lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
@@ -515,7 +538,8 @@ if (motion) {
     gsap.globalTimeline.timeScale(40);
     setTimeout(() => { gsap.globalTimeline.timeScale(1); root.classList.remove('lang-in'); }, 1600);
   }
-  if (mouse) import('lenis').then(({ default: L }) => safely(() => smooth(L)), (err) => console.error(err));
+  const heavy = !mouse && document.body.dataset.scroll === 'heavy';
+  if (mouse || heavy) import('lenis').then(({ default: L }) => safely(() => smooth(L, heavy)), (err) => console.error(err));
   // else afterGate(() => safely(restOnTouch)); // (resting places: switched off, above)
   safely(header);
   // (The home hero's entrance is pure CSS; see styles/hero.css.)

@@ -89,7 +89,7 @@
   .mcl-top .body { display: none; }
   .mcl-foot { padding-top: 10px; }
   .mcl-foot .mcl-names { max-width: none; }
-  .mcl-her { grid-row: 4; padding-bottom: calc(var(--dock, 76px) + 14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(14 13 13 / .82) 42%); padding-top: 40px; }
+  .mcl-her { grid-row: 4; padding-bottom: calc(var(--dock, 76px) + 14px); /* (the inset is in --dock already) */ background: linear-gradient(transparent, rgb(14 13 13 / .82) 42%); padding-top: 40px; }
   .mcl-her > * { max-width: 100%; }
   .mcl-name { font-size: min(clamp(32px, 11vw, 56px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4))); }
   .mcl-lines { font-size: clamp(17px, 4.6vw, 21px); margin-top: 10px; }
