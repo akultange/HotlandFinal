@@ -1,0 +1,118 @@
+/* =====================================================================================================================
+   ONE FACE, IN CAPITALS (the review call of 15 December, phase 2; the club's notes 1.5, B01)
+   Tenor Sans, the brandbook's one face, everywhere (data/variants.ts 'font': tenor), in place of the pair on trial
+   since 8 December (Cormorant Garamond + Manrope: styles/type.css and typeset.css, both kept in the code).
+
+     headings    a page's name, a section's heading, a dialog's: capitals spaced as the brandbook's «ИНТЕРЬЕР» (its
+                 page 12: capitals 39px tall with some 30px of stone between them), --track-h
+     names       a menu's pages, the names in a list (an occasion, a number, a room, a tier, a house rule): capitals
+                 spaced a step less, --track-n
+     labels      the small capitals that name or do something (an overline, a field's name, a button): --track-s
+     the rest    capitals at the face's own spacing, ordinary spaces between words («капс без дополнительной
+                 разрядки»)
+
+   Kept as written: what a guest types into a field, and a legal document (pages of capitals would not be read; long
+   text in capitals is still on the club's list to confirm). Tenor has one weight and no italic: the browser draws
+   nothing bolder or slanted (font-synthesis), and a heading's quiet half is said in ash.
+   Loaded last (Base.astro), and every rule stands on html[data-v-font="tenor"], so it decides over the parts' own.
+   ===================================================================================================================== */
+html[data-v-font="tenor"] {
+  --track-h: .36em;   /* (data/tenor.ts TRACK.h: the parts that size a name to fit read the same value) */
+  --track-n: .26em;
+  --track-s: .14em;
+  font-synthesis: none;
+}
+@media (max-width: 599px) {
+  html[data-v-font="tenor"] { --track-h: .24em; --track-n: .2em; --track-s: .12em; }
+}
+/* (Chinese: Tenor draws no Chinese, so its signs come from the reader's system, a Hei sans as Tenor is a sans; the
+   Latin and the figures stay in Tenor) */
+html[lang="zh-Hans"][data-v-font="tenor"] {
+  --f-text: 'Tenor Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+  --f-flex: var(--f-text); --f-label: var(--f-text); --sans: var(--f-text); --display: var(--f-text); --title: var(--f-text);
+}
+
+/* ---------- every word: capitals, the face's own spacing, its one weight, upright ----------
+   (the exceptions inside :where add no weight, so the roles below still win; the hero's wordmark and its line keep
+   the spacing of the logo they belong to) */
+html[data-v-font="tenor"] body,
+html[data-v-font="tenor"] body *:not(:where(svg, svg *, input, textarea, select, option, .legal .prose, .legal .prose *, .hv5-rail, .hv5-rail *, [href^="mailto:"], [href^="mailto:"] *)) {
+  text-transform: uppercase !important;
+  letter-spacing: 0 !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+}
+html[data-v-font="tenor"] :is(.legal .prose, .legal .prose *, input, textarea, select, option) { text-transform: none !important; }
+/* (an email address is an address, not a word: as it is written, lower case, so it reads and copies as itself) */
+html[data-v-font="tenor"] :is([href^="mailto:"], [href^="mailto:"] *) { text-transform: none !important; letter-spacing: .02em !important; font-weight: 400 !important; }
+html[data-v-font="tenor"] :is(input, textarea)::placeholder { text-transform: uppercase; }
+
+/* ---------- headings: spaced as «ИНТЕРЬЕР» ---------- */
+html[data-v-font="tenor"] :is(.t-xxl, .t-xl, .t-l, .t-dial, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .bye-h, .thanks-h, .gx-title, .mco-name, .mdv-name, .sp-name, .spk-dawn-name),
+html[data-v-font="tenor"] :is(.t-xxl, .t-xl, .t-l, .t-dial, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .bye-h, .thanks-h, .gx-title, .mco-name, .mdv-name, .sp-name, .spk-dawn-name) * {
+  letter-spacing: var(--track-h) !important;
+}
+/* (a heading's quieter half: ash, upright, as the sample's letters are) */
+html[data-v-font="tenor"] :is(.t-xxl, .t-xl, .t-l, .apl-h, .ask-h, .cta-h, .bye-h, .thanks-h, .wwords-line, .ptitle-sub) em { color: var(--c-quiet, #b9bfc3); -webkit-text-fill-color: currentColor; }
+
+/* ---------- names: a menu's pages, the names in a list ---------- */
+html[data-v-font="tenor"] :is(.pty-name, .shw-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .drs-name, .nta-name, .ev-title, .pt-name, .ab-rule-t, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .act4-title, .cr-k, .cc-role, .hdr-links a, .mnav-links a, .fty-index a, .ftg-a, .tabs button, .poster-name),
+html[data-v-font="tenor"] :is(.pty-name, .shw-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .drs-name, .nta-name, .ev-title, .pt-name, .ab-rule-t, .inside-t, .gxd-t, .gxv-t, .gxf-t, .mdl-name, .ts-name, .act4-title, .cr-k, .cc-role, .hdr-links a, .mnav-links a, .fty-index a, .ftg-a, .tabs button, .poster-name) * {
+  letter-spacing: var(--track-n) !important;
+}
+
+/* ---------- labels: the small capitals ---------- */
+html[data-v-font="tenor"] :is(.ovl, .t-label, .btn, .lnk, .skip, .n, .hdr-book, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier),
+html[data-v-font="tenor"] :is(.ovl, .t-label, .btn, .lnk, .skip, .n, .hdr-book, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) * {
+  letter-spacing: var(--track-s) !important;
+}
+/* (the club's number in the header is figures, not a label: as written, the face's own spacing) */
+html[data-v-font="tenor"] .hdr-tel { letter-spacing: .04em !important; }
+
+/* ---------- a heading never breaks inside a word ----------
+   Spaced capitals are wide: where a heading meets the edge of its column it comes down to the column, or takes a new
+   line between words, never between letters */
+html[data-v-font="tenor"] :is(.t-xxl, .t-xl, .t-l, .t-dial, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .bye-h, .thanks-h, .mco-name, .sp-name) {
+  overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important;
+}
+/* (the residents' heading stands in their narrow column: held to it by its own width, --head-len: ModelsRupture) */
+@media (min-width: 900px) {
+  html[data-v-font="tenor"] .mco-top .t-l { font-size: min(var(--dial-head), calc(var(--mco-col) / var(--head-len, 7))); }
+}
+
+/* ---------- the footer on a phone: the email on the left, the address on the right, one row ----------
+   (in capitals the address no longer fits beside the email on one line: it keeps its row, right-aligned, and takes a
+   second line after «21,» where the phone is narrow) */
+@media (max-width: 899px) {
+  html[data-v-font="tenor"] .ftg-mail { font-size: min(12.5px, 3.3vw); }
+  html[data-v-font="tenor"] .ftg-addr { font-size: min(13px, 3.4vw); line-height: 1.35; white-space: normal; max-width: 15.5em; text-wrap: balance; }
+}
+
+/* ---------- a phone: a heading's longest word always fits the screen ----------
+   (the longest heading words are thirteen capitals, «ЗАБРОНИРОВАТЬ»: about 12.6em at the phone's spacing; a heading
+   comes down from its size only where the screen is too narrow for that, a card's heading also by the card's padding) */
+@media (max-width: 599px) {
+  html[data-v-font="tenor"] :is(.t-l:not(.long), .apl-h, .ask-h, .afisha-mname) { font-size: min(var(--dial-head), calc((100vw - 2 * var(--pad)) / 12.6)) !important; }
+  html[data-v-font="tenor"] .cta-h { font-size: min(var(--dial-head), calc((100vw - 2 * var(--pad) - 40px) / 12.6)) !important; }
+}
+
+/* ---------- the 18+ key's line (AgeGate.astro, gate.css .gk-words) ----------
+   On a computer it stays one row under the key. On an upright phone, in capitals, the whole sentence is wider than the
+   screen: there it takes two short centred lines, still the one line of words on the screen (the call: «Phone: only that
+   line»), rather than shrinking past reading size */
+@media (max-aspect-ratio: 1/1) {
+  html[data-v-font="tenor"] .gk-words { white-space: normal; width: min(88cqw, 25em); text-align: center; }
+  html[data-v-font="tenor"] .gk-note { font-size: min(12px, 3.2cqw); line-height: 1.5; text-wrap: balance; }
+}
+
+/* ---------- the space pages on a phone: a room's name and the page's name fitted to the screen ----------
+   (on a phone a room's name may take a line a word, its longest word fitted to the screen beside the timeline:
+   --fit-ph, InteriorPage.astro and KaraokePage.astro; the page's own name on one line: SpaceHero.astro) */
+@media (max-width: 599px) {
+  html[data-v-font="tenor"] .sp .sp-name.t-l { white-space: normal; font-size: min(var(--nmax, 34px), 34px, calc((100vw - 2 * var(--pad) - 30px) / var(--fit-ph, 8))) !important; }
+  html[data-v-font="tenor"] .sp .sp-title.t-xl { font-size: min(var(--fs-display, 56px), calc((100vw - 2 * var(--pad)) / var(--fit-ph, 6))) !important; }
+}
+
+/* (Караоке's song on the black wall is a statement, as the words thrown on the wall are: capitals at the face's own
+   spacing, not a heading's) */
+html[data-v-font="tenor"] .sp .spk-song-text, html[data-v-font="tenor"] .sp .spk-song-text * { letter-spacing: 0 !important; }

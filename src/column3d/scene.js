@@ -52,7 +52,7 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const mix = (a, b, t) => a + (b - a) * t;
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-export async function start(canvas, { artists, lit = '#ff2d2d', small = false, still = false }) {
+export async function start(canvas, { artists, lit = '#e3160b', small = false, still = false }) {
   const N = artists.length;
   const Q = new URLSearchParams(location.search);
   const MSAA = Q.has('msaa') ? +Q.get('msaa') : small ? 2 : 4, REFL = Q.has('refl') ? +Q.get('refl') : small ? 512 : 1024;

@@ -275,7 +275,7 @@ html.house-on .ft-host::before { background: none; border-top: 0; }
 .fv4-lily { display: grid; place-items: center; padding: clamp(18px, 2.4vw, 34px) 0 clamp(26px, 3vw, 44px); }
 .fv4-lily svg { height: 44px; width: auto; fill: url(#g-steel); opacity: .55; transition: opacity .5s ease, filter .6s ease; }
 @media (hover: hover) {
-  .fv4-lily:hover svg { opacity: 1; filter: drop-shadow(0 0 2px #ff6c62) drop-shadow(0 0 12px rgb(255 45 45 / .75)) drop-shadow(0 0 30px rgb(159 13 20 / .6)); }
+  .fv4-lily:hover svg { opacity: 1; filter: drop-shadow(0 0 2px #ff6c62) drop-shadow(0 0 12px rgb(232 32 20 / .75)) drop-shadow(0 0 30px rgb(150 12 8 / .6)); }
 }
 @media (max-width: 899px) { .fv4-lily { padding-bottom: 6px; } }
 

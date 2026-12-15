@@ -27,3 +27,8 @@ export const TENOR: Record<string, number> = {
  *  `track` em of letter-spacing (as CSS adds it, after every sign). An unknown sign counts as a wide capital. */
 export const tenorWidth = (s: string, track = 0, caps = true): number =>
   [...(caps ? s.toUpperCase() : s)].reduce((w, c) => w + (TENOR[c] ?? 0.85) + track, 0);
+
+/** The spacing of the capitals since the review call of 15 December (styles/type-tenor.css): a heading as the
+ *  brandbook's «ИНТЕРЬЕР» (its page 12, measured from the club's notes: the stone between two letters three quarters
+ *  of a capital's height, .52em, less Tenor's own .17em), on a phone a step closer; a name in a list a step less. */
+export const TRACK = { h: 0.36, hPhone: 0.24, n: 0.26 };

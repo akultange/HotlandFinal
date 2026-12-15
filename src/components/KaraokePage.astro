@@ -18,7 +18,7 @@ import LineArt from './LineArt.astro';
 import { type Lang, ui, tr } from '../data/i18n';
 import { bookingFine } from '../data/content';
 import { ovl } from '../data/overlines';
-import { tenorWidth } from '../data/tenor';
+import { tenorWidth, TRACK } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import { keepShort } from '../data/format';
 import { karaoke as page } from '../data/spaces';
@@ -31,8 +31,9 @@ const title = tr(page.title, lang);
 const book = `/${lang}/booking/?type=karaoke`;
 // a name's width in em in each face (`role`: a section's heading, 'name', or a page's name, 'page'), for sizing it to
 // its column
-const fit = (s: string, role: 'name' | 'page' = 'name', prop = 'fit') =>
-  [`--${prop}:${Math.max(1, tenorWidth(s, role === 'page' ? 0.16 : 0.12)).toFixed(2)}`, ...TRIALS.map((v) => `--${prop}-${v}:${Math.max(1, trialWidth(v, role, s)).toFixed(2)}`)].join(';');
+// (a heading at the headings' spacing; the song's words on the wall are a statement, said at the face's own spacing)
+const fit = (s: string, role: 'name' | 'page' = 'name', prop = 'fit', track = TRACK.h, trackPh = TRACK.hPhone) =>
+  [`--${prop}:${Math.max(1, tenorWidth(s, track)).toFixed(2)}`, `--${prop}-ph:${Math.max(1, ...s.split(/\s+/).map((w) => tenorWidth(w, trackPh))).toFixed(2)}`, ...TRIALS.map((v) => `--${prop}-${v}:${Math.max(1, trialWidth(v, role, s)).toFixed(2)}`)].join(';');
 // the song's words: Chinese a word at a time (its words, not its signs, so no word breaks between lines); in Russian a
 // short word holds to the next (never alone at a line's end)
 const song = tr(page.song, lang);
@@ -49,7 +50,7 @@ const dawn = page.dawn;
     <section class="spk-song" data-song aria-label={song}>
       <div class="spk-song-stage">
         <div class="wrap spk-song-in">
-          <p class="t-xl spk-song-text" style={fit(longest, 'page', 'fitw')} aria-hidden="true">{words.map((w) => <><span class="w" data-w={w}>{w}</span>{gap(w)}</>)}</p>
+          <p class="t-xl spk-song-text" style={fit(longest, 'page', 'fitw', 0, 0)} aria-hidden="true">{words.map((w) => <><span class="w" data-w={w}>{w}</span>{gap(w)}</>)}</p>
           <i class="spk-ball" aria-hidden="true"></i>
         </div>
       </div>

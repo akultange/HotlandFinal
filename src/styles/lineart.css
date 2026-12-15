@@ -7,7 +7,7 @@
 
 .la {
   --la-line: #e3e7e9;   /* (steel's pale band: the drawings are engravings on steel now, HotlandFinal; a step brighter since 2026-12-08) */
-  --la-red: var(--light, #ff2d2d);
+  --la-red: var(--light, #e3160b);
   --la-core: var(--light-core, #ffe4de);
   /* (each drawing's light fades out before its edge; nothing is drawn outside its box) */
   overflow: hidden;

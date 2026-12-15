@@ -60,7 +60,9 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // Settled on duo (2026-12-08, Gio: "cormorant + manrope is the good version, we will 90% go with that, but keep
   // the switcher and just hide it"): the other two stay in type.css and the switch in the code; flip `settled` off
   // to bring the switch back.
-  font: { label: 'Font', opts: [['manrope', 'Manrope'], ['duo', 'Cormorant + Manrope'], ['tenor', 'Tenor · before']], def: 'duo', settled: true },
+  // Settled on tenor (2026-12-15, the review call: «один шрифт везде — Tenor Sans из брендбука»): the brandbook's one face
+  // everywhere, in capitals, the headings spaced as its «ИНТЕРЬЕР» (styles/type-tenor.css). The pair stays in the code.
+  font: { label: 'Font', opts: [['manrope', 'Manrope'], ['duo', 'Cormorant + Manrope'], ['tenor', 'Tenor Sans']], def: 'tenor', settled: true },
   // the phone menu's ways to reach the club (2026-12-13, the club's notes 1.5, N06, «варианты для выбора»): under the
   // booking and the round call, B the club's channel and its VK group as icons; A the same and WhatsApp. The club
   // chooses (N05-в: whether WhatsApp belongs in the menu is still open; the footer has none, F08). B meanwhile.

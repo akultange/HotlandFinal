@@ -18,6 +18,8 @@ import '../styles/brand15.css'; // (the club's notes 1.5: the red, the concrete)
 import '../styles/typeset.css'; // (the type, one hierarchy: the sizes, the case, the overlines, the space; last, so it decides)
 import '../styles/finish.css'; // (the finish, round 47: one rule for each kind of thing; after the type, so it decides)
 import '../styles/pictures.css'; // (the pictures on trial, 2026-12-14: data/variants.ts 'pics')
+import '../styles/type-tenor.css'; // (one face in capitals, the review call of 15 December: last, so it decides)
+import '../styles/buttons.css'; // (the buttons in the club's card materials: bordeaux lacquer, brushed silver)
 import Header from '../components/Header.astro';
 import Wall from '../components/Wall.astro';
 import Footer from '../components/Footer.astro';
@@ -38,6 +40,8 @@ import { LILY, WORDMARK, WORDMARK_BOX, LILY_MARK, LILY_MARK_BOX } from '../data/
 import { logoLight, signGlow, flowerGlow } from '../data/art';
 import { logoSteel } from '../data/art-steel';
 import { FRAMES, posterUrl } from '../door3d/frames.js';
+// (the home page: the burgundy buttons are tried there first, styles/buttons.css)
+const isHome = /\/(ru|en|zh)\/?$/.test(Astro.url.pathname);
 
 interface Props {
   lang: Lang;
@@ -352,7 +356,7 @@ const sx = (() => {
     )}
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
-  <body class:list={{ bare }} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
+  <body class:list={{ bare }} data-page={isHome ? 'home' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
     {/* the wall: the ground of every page, first in the body and behind everything (Wall.astro, styles/wall.css) */}
     <Wall />
     <svg class="svg-defs" aria-hidden="true" focusable="false">

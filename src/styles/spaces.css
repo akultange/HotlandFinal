@@ -65,7 +65,7 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
 
 /* ---------- the night as it is now ---------- */
 .sp-live { display: flex; align-items: baseline; gap: 10px; margin: 0; font: 400 13px/1.5 var(--sans); color: var(--ash); }
-.sp-live-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; translate: 0 -1px; background: var(--light-core); box-shadow: 0 0 3px 1px var(--light), 0 0 10px 2px rgb(255 45 45 / .4); }
+.sp-live-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; translate: 0 -1px; background: var(--light-core); box-shadow: 0 0 3px 1px var(--light), 0 0 10px 2px rgb(232 32 20 / .4); }
 @media (prefers-reduced-motion: no-preference) { .sp-live.is-now .sp-live-dot { animation: sp-breathe 2.8s ease-in-out infinite; } }
 @keyframes sp-breathe { 50% { opacity: .45; } }
 
@@ -109,18 +109,18 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
 .spi-route { position: relative; padding-bottom: clamp(24px, 4vw, 64px); }
 .spi-line-wrap { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 /* the line on the content's left edge (the page's name stands on it), from the door to the way on */
-.spi-line { position: absolute; left: var(--pad); top: calc(-1 * clamp(20px, 4svh, 48px)); bottom: 0; width: 2px; margin-left: -1px; background: rgb(255 45 45 / .16); --lit: 1; }
+.spi-line { position: absolute; left: var(--pad); top: calc(-1 * clamp(20px, 4svh, 48px)); bottom: 0; width: 2px; margin-left: -1px; background: rgb(232 32 20 / .16); --lit: 1; }
 .spi-line-lit { position: absolute; inset: 0; transform-origin: 50% 0; transform: scaleY(var(--lit)); background: var(--light); box-shadow: var(--seam-glow); }
 .spi-line-head {
   position: absolute; left: 50%; top: calc(var(--lit) * 100%); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
-  background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 5px rgb(255 45 45 / .5); opacity: 0; transition: opacity .4s;
+  background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 5px rgb(232 32 20 / .5); opacity: 0; transition: opacity .4s;
 }
 html.motion .sp.is-live .spi-line-head { opacity: 1; }
 .spi-st { position: relative; padding-top: var(--st-y); }
 .spi-st-in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-left: calc(var(--pad) + var(--rgap)); }
 /* a room's mark on the line: a point of light and a short line out to the room */
 .spi-mark { position: absolute; left: var(--pad); top: .5em; width: calc(var(--rgap) - 10px); height: 2px; margin-top: -1px; background: var(--light); box-shadow: var(--seam-glow); transform-origin: 0 50%; transition: transform .8s var(--ease-o), opacity .6s; font-size: clamp(34px, 4.6vw, 84px); }
-.spi-mark::before { content: ''; position: absolute; left: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 14px 3px rgb(255 45 45 / .45); }
+.spi-mark::before { content: ''; position: absolute; left: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 14px 3px rgb(232 32 20 / .45); }
 .spi-head { display: grid; gap: clamp(10px, 1.2vw, 16px); align-content: start; }
 
 /* the main room: its name and words over one print across the wall */
@@ -174,13 +174,13 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 .spk-song-in { position: relative; }
 .spk-song-text { margin: 0; color: var(--shirt); }
 .spk-song-text .w { position: relative; display: inline-block; white-space: nowrap; }
-.spk-ball { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 6px rgb(255 45 45 / .5); opacity: 0; transform: translate(var(--bx, 0), var(--by, 0)); transition: opacity .3s, transform .12s linear; }
+.spk-ball { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 6px rgb(232 32 20 / .5); opacity: 0; transform: translate(var(--bx, 0), var(--by, 0)); transition: opacity .3s, transform .12s linear; }
 html.motion .sp.is-live .spk-song { height: calc(100svh + 130vh); padding: 0; }
 html.motion .sp.is-live .spk-song-stage { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
 html.motion .sp.is-live .spk-song-text .w { color: rgb(236 236 237 / .15); text-shadow: none; }
 html.motion .sp.is-live .spk-song-text .w::after {
   content: attr(data-w); position: absolute; left: 0; top: 0; color: var(--shirt);
-  clip-path: inset(-20% calc(100% - var(--f, 0%)) -20% 0); text-shadow: 0 0 3px rgb(0 0 0 / .6), 0 0 22px rgb(255 45 45 / .22);
+  clip-path: inset(-20% calc(100% - var(--f, 0%)) -20% 0); text-shadow: 0 0 3px rgb(0 0 0 / .6), 0 0 22px rgb(232 32 20 / .22);
 }
 html.motion .sp.is-live .spk-ball.is-on { opacity: 1; }
 /* the stage, the voice and the bar: three prints at three heights */

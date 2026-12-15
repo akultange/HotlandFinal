@@ -53,7 +53,7 @@ const CAP = 705 * K;                             // a capital's height
 const U = CAP / 47.4;                            // one unit of the club's logo artwork (a capital is 47.4 of them)
 const INSIDE = -2.4;                             // how far behind the door's face the doorway's light (and the page) stands
 const THROUGH = -0.6;                            // where going in ends: inside the doorway, the page filling the view
-const RED = new THREE.Color(1.0, 0.07, 0.11);
+const RED = new THREE.Color(1.0, 0.05, 0.026); // (the club's deeper glow, 2026-12-15: warm, no pink; it was 1, .07, .11)
 // The ground before the door (2026-12-09, Luka, of the floor under the question: "below it it's too dark, maybe
 // brighten it with the red line's reflections", and on a computer "the middle is bright but left and right too dark";
 // "don't make it so bright the text and buttons get hard to read"). The joint's red now lies on the ground as a lamp
@@ -218,7 +218,7 @@ async function build() {
   const glow = (color, power, pos, size) => { const m = new THREE.Mesh(new THREE.SphereGeometry(size, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power) })); m.position.set(...pos); envScene.add(m); };
   glow(0xaab8d8, 0.62, [0, 3, 13], 8);
   glow(0xa9c2ff, 9, [-9, 9, 6], 2.6);
-  glow(0xff1f33, 5, [0, 1, -7], 1.5);
+  glow(0xff2410, 5, [0, 1, -7], 1.5);
   const env = pm.fromScene(envScene, 0.04).texture;
   pm.dispose();
 
@@ -247,7 +247,7 @@ async function build() {
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uPower;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        { float z = max(vWp.z - 0.5, 0.0); totalEmissiveRadiance += vec3(1.0, 0.07, 0.1) * exp(-abs(vWp.x) / (3.4 + z * 0.5)) * exp(-z * 0.05) * uPower * ${(WASH * LAND_K).toFixed(4)}; }`);
+        { float z = max(vWp.z - 0.5, 0.0); totalEmissiveRadiance += vec3(1.0, 0.05, 0.026) * exp(-abs(vWp.x) / (3.4 + z * 0.5)) * exp(-z * 0.05) * uPower * ${(WASH * LAND_K).toFixed(4)}; }`);
   };
   const steel = new THREE.MeshStandardMaterial({ color: 0xd6d9df, metalness: 1, roughness: 0.34, envMap: env, envMapIntensity: 0 });
   const stone = new THREE.MeshStandardMaterial({ color: 0xb4b7c0, metalness: 1, roughness: 0.4, envMap: env, envMapIntensity: 0 });
@@ -279,10 +279,12 @@ async function build() {
           float d = ${R ? 'vUv.x' : '(1.0 - vUv.x)'} * ${GLOW_W.toFixed(2)};                 // metres from the joint
           // (the glare at the edge as it was; what the stone gives back further out is less, as the stone is darker:
           // black concrete, the red keeping close to the joint rather than washing the whole door)
-          float g = (0.85 * exp(-d / 0.16) + ${Math.sqrt(DARK).toFixed(3)} * (0.36 * exp(-d / 0.62) + 0.085 * exp(-d / 1.7))) * smoothstep(${GLOW_W.toFixed(2)}, ${(GLOW_W * 0.6).toFixed(2)}, d);
+          // (2026-12-15, the club's deeper glow: the light held closer still and the stone further out left dark, so the red
+          // reads deep and not washed over the door: the middle fall .36 → .2 over .5 m, the far one .085 → .03)
+          float g = (0.85 * exp(-d / 0.16) + ${Math.sqrt(DARK).toFixed(3)} * (0.2 * exp(-d / 0.5) + 0.03 * exp(-d / 1.7))) * smoothstep(${GLOW_W.toFixed(2)}, ${(GLOW_W * 0.6).toFixed(2)}, d);
           float y = vUv.y, j = jointAt(y) * jointLit(y, uExtent);
           float grain = texture2D(uMap, vec2(1.0 - d / ${SLAB_W.toFixed(2)}, ${R ? '1.0 - y' : 'y'})).r;
-          gl_FragColor = vec4(vec3(1.0, 0.04, 0.075) * g * j * (0.35 + 1.5 * grain) * uPower, 1.0);
+          gl_FragColor = vec4(vec3(1.0, 0.032, 0.016) * g * j * (0.35 + 1.5 * grain) * uPower, 1.0);
         }`,
       ...ADD, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     }));
@@ -337,7 +339,7 @@ async function build() {
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uPower;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(1.0, 0.07, 0.1) * exp(-max(vWp.y - ${(GROUND + SHADOW_GAP).toFixed(3)}, 0.0) / 0.18) * uPower * 0.2 * (0.6 + 0.8 * diffuseColor.g / max(${(DARK).toFixed(4)}, 0.001));`);
+        totalEmissiveRadiance += vec3(1.0, 0.05, 0.026) * exp(-max(vWp.y - ${(GROUND + SHADOW_GAP).toFixed(3)}, 0.0) / 0.18) * uPower * 0.2 * (0.6 + 0.8 * diffuseColor.g / max(${(DARK).toFixed(4)}, 0.001));`);
   };
   const plinthGeo = worldUV(new RoundedBoxGeometry(1.2, PLINTH - SHADOW_GAP, 0.8, 4, 0.025));
   const plinthBase = new THREE.BoxGeometry(1.06, SHADOW_GAP, 0.66);
@@ -380,7 +382,10 @@ async function build() {
       ${PROFILE}
       void main() {
         float j = jointAt(vUv.y);
-        vec3 col = mix(vec3(1.0, 0.045, 0.085), vec3(1.0, 0.3, 0.22), j * j * 0.85) * (0.9 + 2.6 * j * j) * jointLit(vUv.y, uExtent);
+        // (the club's new glow, 2026-12-15: a deep red seam with a thin white-hot thread down its middle where it burns
+        // hottest, so what blooms round it is red, not orange or peach)
+        float across = pow(1.0 - abs(vUv.x * 2.0 - 1.0), 5.0);
+        vec3 col = mix(vec3(1.0, 0.035, 0.018), vec3(1.0, 0.62, 0.5), j * j * across) * (0.9 + 2.6 * j * j) * jointLit(vUv.y, uExtent);
         gl_FragColor = vec4(col * uPower, uFade);
       }`,
     transparent: true, depthWrite: false, toneMapped: false, fog: false,
@@ -409,8 +414,8 @@ async function build() {
         // the source: a blade of white-hot light deep inside, where the joint was, widening as the door opens
         float blade = exp(-sq(x / (0.22 + 0.8 * uOpen))) * exp(-sq((y - 3.2) / 5.5));
         float heat = clamp(across * up * (0.45 + 0.7 * folds) * (0.7 + 0.5 * smoke) + 0.5 * blade, 0.0, 1.15);
-        vec3 col = mix(vec3(0.4, 0.01, 0.035), vec3(1.0, 0.07, 0.11), smoothstep(0.0, 0.55, heat));
-        col = mix(col, vec3(1.0, 0.42, 0.34), smoothstep(0.7, 1.15, heat)) * (0.45 + 1.8 * heat * heat);
+        vec3 col = mix(vec3(0.4, 0.012, 0.006), vec3(1.0, 0.05, 0.026), smoothstep(0.0, 0.55, heat));
+        col = mix(col, vec3(1.0, 0.42, 0.28), smoothstep(0.7, 1.15, heat)) * (0.45 + 1.8 * heat * heat);
         float r = length(vec2(x / 2.2, (y - 1.55) / 2.4)) + (smoke - 0.5) * 0.55 + (folds - 0.5) * 0.35;
         float R = uClear * 3.9 - 0.6;
         float cover = smoothstep(R - 0.4, R + 0.18, r);
@@ -439,7 +444,7 @@ async function build() {
         float x = abs(vUv.x - 0.5) * 2.0, y = abs(vUv.y - 0.5) * 2.0;
         float thin = exp(-y * y * 420.0), soft = exp(-y * y * 12.0);
         float a = (exp(-x * 3.4) * (thin + 0.07 * soft) + exp(-x * 16.0) * soft * 0.35) * uOn;
-        vec3 col = mix(vec3(1.0, 0.07, 0.11), vec3(1.0, 0.72, 0.66), exp(-x * 7.0) * thin);
+        vec3 col = mix(vec3(1.0, 0.05, 0.026), vec3(1.0, 0.74, 0.6), exp(-x * 7.0) * thin);
         gl_FragColor = vec4(col * a * 1.5, 1.0);
       }`,
     ...ADD, toneMapped: false, fog: false,
@@ -490,7 +495,7 @@ async function build() {
         float lit = jointLit(mix(y, uFoot, along * 0.5), uExtent);
         float facing = abs(dot(normalize(vNrm), normalize(vView)));
         float a = fall * prof * (0.35 + 1.25 * haze) * (0.7 + 0.6 * bands) * lit * smoothstep(0.015, 0.4, facing);
-        vec3 col = mix(vec3(1.0, 0.05, 0.09), vec3(1.0, 0.3, 0.22), clamp(fall * prof * 0.9 + uOpen * 0.3, 0.0, 1.0));
+        vec3 col = mix(vec3(1.0, 0.04, 0.02), vec3(1.0, 0.3, 0.17), clamp(fall * prof * 0.9 + uOpen * 0.3, 0.0, 1.0));
         gl_FragColor = vec4(col * a * uPower * (0.006 + 0.028 * uOpen) * uNear, 1.0);
       }`,
     ...ADD, side: THREE.DoubleSide, toneMapped: false, fog: false,
@@ -516,7 +521,7 @@ async function build() {
         float off = abs(r.x * d.y - r.y * d.x), t = dot(r, d);
         float beam = exp(-sq(off / 4.2)) * smoothstep(0.0, 6.0, t) * exp(-max(vW.z, 0.0) * 0.08);
         float red = exp(-abs(vW.x) / (2.0 + vW.z * 0.2 + uOpen * 6.0)) * exp(-max(vW.z - 0.5, 0.0) * 0.12) * (0.35 + 0.65 * exp(-sq((vW.y - 4.0) / 6.0)));
-        vec3 col = vec3(0.48, 0.58, 0.82) * beam * uKey * 0.013 + vec3(1.0, 0.05, 0.09) * red * uPower * (0.008 + 0.035 * uOpen);
+        vec3 col = vec3(0.48, 0.58, 0.82) * beam * uKey * 0.013 + vec3(1.0, 0.04, 0.02) * red * uPower * (0.008 + 0.035 * uOpen);
         float edge = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x) * smoothstep(0.0, 0.1, vUv.y) * smoothstep(1.0, 0.8, vUv.y);
         float near = smoothstep(0.6, 4.0, distance(cameraPosition, vW));
         gl_FragColor = vec4(col * dens * edge * near, 1.0);
@@ -560,7 +565,7 @@ async function build() {
           float red = exp(-abs(p.x) / (1.4 + p.z * 0.3 + uOpen * 5.0)) * exp(-p.z * 0.1) * uPower;
           vec2 d = normalize(vec2(1.0, -0.95)); vec2 r = p.xy - vec2(-13.0, 19.0);
           float beam = exp(-sq(abs(r.x * d.y - r.y * d.x) / 3.6)) * uKey;
-          vCol = vec3(1.0, 0.1, 0.14) * red * ${falling ? '2.6' : '1.1'} + vec3(0.62, 0.72, 0.95) * beam * ${falling ? '0.3' : '0.1'};
+          vCol = vec3(1.0, 0.075, 0.04) * red * ${falling ? '2.6' : '1.1'} + vec3(0.62, 0.72, 0.95) * beam * ${falling ? '0.3' : '0.1'};
           vA = life * (0.3 + 0.7 * seed.w);
           gl_PointSize = uPx * (${falling ? '1.3 + 1.8' : '0.9 + 1.7'} * seed.y) * 13.0 / max(-mv.z, 1.5);
           gl_Position = projectionMatrix * mv;
@@ -595,7 +600,7 @@ async function build() {
           vec4 uv = vUv; uv.xy += rip * mix(0.045, 0.012, wet) * uv.w;
           vec4 seen = texture2DProj(tDiffuse, uv);
           vec4 uv2 = vUv; uv2.xy += rip.yx * mix(0.08, 0.018, wet) * uv2.w;
-          vec3 refl = mix(seen.rgb, texture2DProj(tDiffuse, uv2).rgb, 0.4) + (1.0 - clamp(seen.a, 0.0, 1.0)) * vec3(0.05, 0.012, 0.016);
+          vec3 refl = mix(seen.rgb, texture2DProj(tDiffuse, uv2).rgb, 0.4) + (1.0 - clamp(seen.a, 0.0, 1.0)) * vec3(0.05, 0.012, 0.008);
           float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.4);
           float mirror = mix(uMirror, 0.92, fres) * mix(0.32, 1.0, wet) * (1.0 - 0.7 * m.g);
           // the stone's own surface: nearly black, the joint's red lying on it and fading with distance from the door
@@ -612,7 +617,7 @@ async function build() {
             float d = length(max(abs(q) - vec2(0.55, 0.35), 0.0));
             halo += exp(-d / 0.16) + 0.35 * exp(-d / 0.6);
           }
-          vec3 col = vec3(0.008, 0.009, 0.012) * (0.55 + 0.9 * m.b) * (0.5 + uKey) + vec3(1.0, 0.06, 0.1) * redOn * (0.04 + 0.07 * uOpen) + vec3(1.0, 0.07, 0.1) * wash * uWash + vec3(1.0, 0.07, 0.1) * halo * uPlinth * (0.6 + 0.6 * m.b) + refl * mirror;
+          vec3 col = vec3(0.008, 0.009, 0.012) * (0.55 + 0.9 * m.b) * (0.5 + uKey) + vec3(1.0, 0.045, 0.024) * redOn * (0.04 + 0.07 * uOpen) + vec3(1.0, 0.05, 0.026) * wash * uWash + vec3(1.0, 0.05, 0.026) * halo * uPlinth * (0.6 + 0.6 * m.b) + refl * mirror;
           col *= 1.0 - 0.35 * m.g;
           float f = 1.0 - exp(-uFog.w * uFog.w * dist * dist);
           gl_FragColor = vec4(mix(col, uFog.rgb, f), 1.0);
@@ -640,7 +645,7 @@ async function build() {
   const sill = new THREE.PointLight(RED, 0, 9, 1.5);
   sill.position.set(0, 0.9, 1.1);
   scene.add(sill);
-  const spill = new THREE.PointLight(new THREE.Color(1, 0.16, 0.14), 0, 30, 1.5);    // the flood, once the door opens
+  const spill = new THREE.PointLight(new THREE.Color(1, 0.14, 0.08), 0, 30, 1.5);    // the flood, once the door opens
   spill.position.set(0, 1.4, 4.2);
   scene.add(spill);
 

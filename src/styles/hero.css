@@ -371,16 +371,16 @@ html[data-hero="v3"] .hx-switch [data-hero-set="v3"] { background: var(--shirt);
 .hv4-logo .logo { width: 100%; height: 100%; }
 /* the broken edges, alight: the needle's red, white-hot at the break */
 .hv4-edge { position: absolute; top: 0; bottom: 0; width: clamp(60px, 7cqw, 120px); opacity: var(--ea); }
-.hv4-l .hv4-edge { left: calc(50% - clamp(60px, 7cqw, 120px)); background: linear-gradient(90deg, rgb(159 13 20 / 0), rgb(159 13 20 / .12) 50%, rgb(255 45 45 / .3) 88%, rgb(255 120 104 / .85) 99%, #ffe4de); }
-.hv4-r .hv4-edge { left: 50%; background: linear-gradient(270deg, rgb(159 13 20 / 0), rgb(159 13 20 / .12) 50%, rgb(255 45 45 / .3) 88%, rgb(255 120 104 / .85) 99%, #ffe4de); }
+.hv4-l .hv4-edge { left: calc(50% - clamp(60px, 7cqw, 120px)); background: linear-gradient(90deg, rgb(150 12 8 / 0), rgb(150 12 8 / .12) 50%, rgb(232 32 20 / .3) 88%, rgb(255 120 104 / .85) 99%, #ffe4de); }
+.hv4-r .hv4-edge { left: 50%; background: linear-gradient(270deg, rgb(150 12 8 / 0), rgb(150 12 8 / .12) 50%, rgb(232 32 20 / .3) 88%, rgb(255 120 104 / .85) 99%, #ffe4de); }
 /* the lily, small, at the foot of the wall's right half, as on the brandbook's cover */
 .hv4-lily { position: absolute; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: .62; }
 /* the needle grown to the wall's height, from the sign's own middle */
 .hv4-seam { position: absolute; z-index: 3; left: 50cqw; top: 0; bottom: 0; width: 0; pointer-events: none; opacity: var(--sa); }
 .hv4-seam i {
   position: absolute; left: -1px; top: 0; bottom: 0; width: 2px;
-  background: linear-gradient(180deg, rgb(255 45 45 / 0), #ff8a7e 14%, #ffe4de 40%, #fff1d5 50%, #ffe4de 60%, #ff8a7e 86%, rgb(255 45 45 / 0));
-  box-shadow: 0 0 4px 1px rgb(255 45 45 / .9), 0 0 22px 4px rgb(255 45 45 / .45), 0 0 90px 18px rgb(159 13 20 / .38);
+  background: linear-gradient(180deg, rgb(232 32 20 / 0), #ff8a7e 14%, #ffe4de 40%, #fff1d5 50%, #ffe4de 60%, #ff8a7e 86%, rgb(232 32 20 / 0));
+  box-shadow: 0 0 4px 1px rgb(232 32 20 / .9), 0 0 22px 4px rgb(232 32 20 / .45), 0 0 90px 18px rgb(150 12 8 / .38);
   transform-origin: 50% calc(var(--ny) + .44 * var(--nh)); scale: 1 calc(.08 + .92 * var(--ln));
 }
 /* the words: over the wall, then over the film (the buttons: from 900px up, first-screen.css) */

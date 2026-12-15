@@ -236,7 +236,7 @@ const meet = ru ? 'Познакомиться' : 'Meet her';
     function load() {
       if (loading || !gl || lowData) return;
       loading = true;
-      const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#ff2d2d';
+      const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#e3160b';
       const small = Math.min(innerWidth, innerHeight) < 600;
       import('../colonnade3d/scene.js')
         .then((m) => m.start(canvas, { artists: data, lit, small, still }))

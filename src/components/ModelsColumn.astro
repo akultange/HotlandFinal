@@ -209,7 +209,7 @@ const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2
     function load() {
       if (loading || !gl || lowData) return;
       loading = true;
-      const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#ff2d2d';
+      const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#e3160b';
       const small = Math.min(innerWidth, innerHeight) < 600;
       import('../column3d/scene.js')
         .then((m) => m.start(canvas, { artists: data, lit, small, still }))

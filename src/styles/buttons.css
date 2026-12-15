@@ -1,0 +1,60 @@
+/* =====================================================================================================================
+   THE BUTTONS IN THE CLUB'S OWN MATERIALS (the review call of 15 December, phase 2)
+     the main action    bordeaux lacquer, as the club's burgundy card (styles/vip.css .vtier-bordeaux): the same gloss
+                        from its top corner into its foot, a steel rim, and under its words the card's own pattern, the
+                        club's lily tiled in a light varnish (public/img/brand/lily-tile.svg: the card's spot-UV tile,
+                        MemberCards.astro). Every red button takes it (2026-12-15, Luka: "put that burg red
+                        everywhere on buttons", after the club's «на одной странице» try on the home page).
+     the call           brushed silver, as the club's first card (.vtier-silver): light falling from above onto the
+                        brushed metal, pressed dark words. Everywhere it stands (the phone's bar and its menu).
+   The light that comes on under the pointer stays the site's one gesture (global.css): the needle along the foot and
+   the warm light rising from it; on the lacquer it lies over the pattern instead of covering it.
+   ===================================================================================================================== */
+
+/* ---------- the main action: bordeaux lacquer with the lily in varnish ---------- */
+html:root :is(.btn-crimson, .btn-cuff, .hdr-book:not(.hdr-tel)) {
+  --lac: #3e0005;
+  color: var(--shirt);
+  background:
+    url('/img/brand/lily-tile.svg') 50% 50% / 30px 48px repeat,
+    linear-gradient(158deg, rgb(255 255 255 / .17) 0%, rgb(255 255 255 / 0) 36%, rgb(0 0 0 / .44) 100%),
+    radial-gradient(80% 140% at 82% 125%, rgb(150 12 8 / .5), rgb(150 12 8 / 0) 72%),
+    var(--lac);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(214 220 224 / .26), 0 1px 0 rgb(0 0 0 / .5);
+  text-shadow: 0 1px 0 rgb(0 0 0 / .45);
+}
+/* lit: the lacquer a shade warmer, the rim brighter, the warm light rising from the foot over the pattern */
+html:root :is(.btn-crimson, .btn-cuff, .hdr-book:not(.hdr-tel))::before {
+  background: radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .24), rgb(255 150 140 / .09) 50%, transparent 80%);
+}
+html:root :is(.btn-crimson, .btn-cuff, .hdr-book:not(.hdr-tel)):is(:focus-visible, :active) {
+  --lac: #4a0208;
+  background-color: var(--lac);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(226 230 233 / .42), 0 1px 0 rgb(0 0 0 / .5);
+}
+@media (hover: hover) {
+  html:root :is(.btn-crimson, .btn-cuff, .hdr-book:not(.hdr-tel)):hover {
+    --lac: #4a0208;
+    background-color: var(--lac);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(226 230 233 / .42), 0 1px 0 rgb(0 0 0 / .5);
+  }
+}
+
+/* ---------- the call: brushed silver ---------- */
+html:root :is(.mbar-call, .mnav-call) {
+  color: #18191b;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .42) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / .16) 100%),
+    var(--brushed) 50% 50% / 420px auto,
+    #c3c6cb;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), inset 0 -1px 0 rgb(0 0 0 / .28), inset 0 0 0 1px rgb(139 143 149 / .55);
+  text-shadow: 0 1px 0 rgb(255 255 255 / .5);
+}
+html:root :is(.mbar-call, .mnav-call) .fic { color: #18191b; filter: drop-shadow(0 1px 0 rgb(255 255 255 / .5)); }
+html:root :is(.mbar-call, .mnav-call):active {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .2) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / .24) 100%),
+    var(--brushed) 50% 50% / 420px auto,
+    #b4b8bd;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(139 143 149 / .6);
+}

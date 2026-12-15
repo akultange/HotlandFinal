@@ -18,7 +18,7 @@ import LineArt from './LineArt.astro';
 import { type Lang, ui, tr } from '../data/i18n';
 import { bookingFine } from '../data/content';
 import { ovl } from '../data/overlines';
-import { tenorWidth } from '../data/tenor';
+import { tenorWidth, TRACK } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import { keepShort } from '../data/format';
 import { interior as page } from '../data/spaces';
@@ -33,7 +33,7 @@ const t = ui[lang];
 const title = tr(page.title, lang);
 const book = `/${lang}/booking/`;
 // a name's width in em in each face, as a section's heading sets it (spaced capitals), for sizing it to its column
-const fit = (s: string) => [`--fit:${Math.max(2, tenorWidth(s, 0.12)).toFixed(2)}`, ...TRIALS.map((v) => `--fit-${v}:${Math.max(2, trialWidth(v, 'name', s)).toFixed(2)}`)].join(';');
+const fit = (s: string) => [`--fit:${Math.max(2, tenorWidth(s, TRACK.h)).toFixed(2)}`, `--fit-ph:${Math.max(2, ...s.split(/\s+/).map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2)}`, ...TRIALS.map((v) => `--fit-${v}:${Math.max(2, trialWidth(v, 'name', s)).toFixed(2)}`)].join(';');
 const say = (s: string) => keepShort(s, lang);
 const next = page.next;
 ---

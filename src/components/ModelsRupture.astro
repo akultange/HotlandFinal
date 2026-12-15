@@ -21,7 +21,7 @@ import { ovl } from '../data/overlines';
 import { artists } from '../data/artists';
 import ArtistStory from './ArtistStory.astro';
 import Flower from './Flower.astro';
-import { tenorWidth } from '../data/tenor';
+import { tenorWidth, TRACK } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/colonnade.css';
 // the room's own stills, until its 3D is ready (tools/stills/render.mjs; scripts/still.ts)
@@ -36,8 +36,13 @@ const zh = lang === 'zh';
 /** What the script and the scene need, in the page's language. */
 const data = artists.map((a) => ({ name: a.name[lang], role: a.role, src: `/media/${a.photo}.webp` }));
 const first = data[0];
-// the longest name, in em, as her name is set (Tenor's capitals, spaced .12em: data/tenor.ts), so every name fits
-const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, 0.12))).toFixed(2);
+// the longest name, in em, as her name is set (Tenor's capitals at the heading's spacing: data/tenor.ts TRACK), so
+// every name fits
+const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, TRACK.h))).toFixed(2);
+// the section's heading, which stands in the same narrow column: its width in em at the heading's spacing, so the word
+// comes down to the column instead of breaking in two
+const heading = ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents';
+const headLen = Math.max(4, tenorWidth(heading, TRACK.h)).toFixed(2);
 // (and in each face on trial: data/faces.ts, styles/type.css)
 const nameLens = TRIALS.map((v) => `;--name-len-${v}:${Math.max(...data.map((a) => trialWidth(v, 'name', a.name))).toFixed(2)}`).join('');
 const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
@@ -61,7 +66,7 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
       <div class="mco-ui">
         <div class="wrap mco-top">
           <p class="ovl">{tr(ovl.residents, lang)}</p>
-          <h2 class="t-l" id={`${id}-title`}>{ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents'}</h2>
+          <h2 class="t-l" id={`${id}-title`} style={`--head-len:${headLen}`}>{heading}</h2>
         </div>
         <div class="wrap mco-foot">
           <div class="mco-her" data-her aria-live="polite">
@@ -384,7 +389,7 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
     function load() {
       if (loading || !gl || lowData) return;
       loading = true;
-      const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#ff2d2d';
+      const lit = getComputedStyle(root).getPropertyValue('--lit').trim() || '#e3160b';
       const small = Math.min(innerWidth, innerHeight) < 600;
       // (the graphics context taken back, as a phone short of memory can: the room let go of and the still one back,
       // as the wall's CSS comes back (scripts/wallgl.ts). The room lets go of its pictures once they are on the

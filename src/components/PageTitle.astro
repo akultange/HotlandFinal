@@ -8,7 +8,7 @@
 // under the header, fading into the black (graded as its picture is: styles/colour.css).
 // `crumbs` and `label` are accepted but not shown.
 import { keepShort } from '../data/format';
-import { tenorWidth } from '../data/tenor';
+import { tenorWidth, TRACK } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 interface Props {
   crumbs?: { href?: string; label: string }[];
@@ -29,17 +29,19 @@ interface Props {
 }
 const { title, sub, lead, img, film, imgAlt = '', imgPos, band = false } = Astro.props;
 const hasActions = Astro.slots.has('default');
-// Size the name so it always fits its column: Tenor's capitals, spaced as the page's name is spaced (.t-xl,
-// --track-display: .16em), measured sign by sign (data/tenor.ts). On a wide screen a name of two or three words stands
-// on one line, never a word to a line (the client, 2026-11-23), so the whole name is fitted there; on a phone its
-// words may take a line each, and only the longest word is fitted (the whole name on one line would be too small to
-// read as a name). (A no-break space joins its words into one that never breaks, "и&nbsp;контакты": it counts as one.)
+// Size the name so it always fits its column: Tenor's capitals, spaced as the page's name is spaced (.t-xl: the
+// heading's spacing, data/tenor.ts TRACK; on a phone a step closer), measured sign by sign (data/tenor.ts). On a wide
+// screen a name of two or three words stands on one line, never a word to a line (the client, 2026-11-23), so the whole
+// name is fitted there; on a phone its words may take a line each, and only the longest word is fitted (the whole name
+// on one line would be too small to read as a name). (A no-break space joins its words into one that never breaks,
+// "и&nbsp;контакты": it counts as one.)
 const plain = title.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, '\u00a0').replace(/&[a-z#0-9]+;/gi, ' ');
-const T = 0.16;
-const longest = Math.max(...plain.split(/[ \t\n\r\f\v–-]+/).filter(Boolean).map((w) => tenorWidth(w.replace(/\u00a0/g, ' '), T)));
+const T = TRACK.h;
+const words = plain.split(/[ \t\n\r\f\v–-]+/).filter(Boolean).map((w) => w.replace(/\u00a0/g, ' '));
+const longest = Math.max(...words.map((w) => tenorWidth(w, T)));
 const whole = plain.trim().split(/\s+/).length <= 3 ? tenorWidth(plain.trim().replace(/\s+/g, ' ').replace(/\u00a0/g, ' '), T) : 0;
 const fit = Math.max(2.4, longest, whole).toFixed(2);
-const fitM = Math.max(2.4, longest).toFixed(2);
+const fitM = Math.max(2.4, ...words.map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2);
 // the same two widths in each face on trial (data/faces.ts; styles/type.css picks the one shown)
 const trialFits = TRIALS.map((v) => {
   const w = (s: string) => trialWidth(v, 'page', s.replace(/ /g, ' '));
