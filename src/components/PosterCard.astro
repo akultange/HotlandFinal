@@ -7,11 +7,13 @@
 // short film takes over from it: with a mouse while the pointer is on the poster, on a phone while the poster is the
 // one on screen (scripts/site.ts, data-loop). Since the review call of 15 December the poster is the picture alone, a
 // window for the club's own poster, which carries the night's name and date in it («в саму афишу будем закладывать и
-// название, и дату»), so that changing a night changes nothing on the site but the picture; and it is not a link («раздел
-// оставим как информационный, а не как кликабельный»: no booking of a night, so no dates in the booking form to keep up).
-// Until then the night's name stood at its top in spaced capitals, the whole card booked that night, and a smoked plate
-// reading "Бронь" followed the pointer over it. The date stays in the card's data (a night that has passed hides). On a
-// phone the row of posters is a row to swipe (its hold while the page scrolled on is switched off: holdRow).
+// название, и дату»), so that changing a night changes nothing on the site but the picture. The whole card books, a
+// plain booking: the form no longer opens with "Особый вечер" and the night's date chosen, which the club would have
+// had to keep up for every poster (Luka, the same evening: "goal was it has just to book ... delete that details from
+// that booking form"). Until then the night's name also stood at the poster's top in spaced capitals. With a mouse, a
+// small smoked plate reading "Бронь" follows beside the pointer over the poster. A night that has passed hides (its
+// date stays in the card's data). On a phone the row of posters is a row to swipe (its hold while the page scrolled on
+// is switched off: holdRow).
 import { photo, dims } from '../data/images';
 import { type Lang, tr } from '../data/i18n';
 import { media, type Event } from '../data/content';
@@ -20,10 +22,13 @@ import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/posters.css';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-/** here: this is the night whose page you are on.
- *  past: a night that has been: its picture dimmed and still (no film). */
+/** here: this is the night whose page you are on (its link says so, aria-current).
+ *  past: a night that has been: its picture dimmed and still (no film), and it leads to the gallery instead of
+ *  booking. */
 interface Props { e: Omit<Event, 'loop'> & { loop?: string }; lang: Lang; here?: boolean; past?: boolean }
 const { e, lang, here = false, past = false } = Astro.props;
+const ru = lang === 'ru';
+const zh = lang === 'zh';
 const title = tr(e.title, lang);
 
 /** The night's name stands at the top of the poster, in Tenor's capitals spaced as a heading is (.12em), at one
@@ -55,16 +60,66 @@ const loop = !past && e.loop ? media(e.loop) : undefined;
 const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
 ---
 <article class:list={['poster', { 'is-here': here, 'is-past': past }]} data-event-date={past ? undefined : e.date}>
-  <div class="poster-link">
+  <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : zh ? '当晚照片' : 'Photos of the night'}: ${title}` : `${ru ? 'Забронировать' : zh ? '预订' : 'Book'}: ${title}`}>
     <span class:list={['poster-frame', { 'is-cut': cutImg }]} style={`--len:${len}${lens}`}>
       <span class:list={['poster-shot', { 'is-cut': cutImg }]} data-loop={loop} data-loop-cut={loopCut} style={shotStyle}><img src={src} {...shot} alt={`${title}: ${tr(e.alt, lang)}`} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
       <!-- (the four steel standoffs that hold the glass off the wall, in the frame on trial that has them: styles/posters.css) -->
       <span class="poster-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </span>
-  </div>
+  </a>
 </article>
 
 <script>
+  import { gsap } from 'gsap';
+
+  // With a mouse: over a poster a small plate beside the pointer reads "Бронь" (the card books that night). It
+  // glides after the pointer; for reduced motion it simply sits by it. When a scroll moves the poster from under a
+  // still pointer the plate goes, and the next move over a poster brings it back.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !document.querySelector('.poster-cursor')) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const disc = document.createElement('div');
+    disc.className = 'poster-cursor';
+    disc.setAttribute('aria-hidden', 'true');
+    disc.innerHTML = `<span>${document.documentElement.lang === 'ru' ? 'Бронь' : document.documentElement.lang.startsWith('zh') ? '预订' : 'Book'}</span>`;
+    document.body.append(disc);
+    const xTo = gsap.quickTo(disc, 'x', { duration: still ? 0 : 0.42, ease: 'power3' });
+    const yTo = gsap.quickTo(disc, 'y', { duration: still ? 0 : 0.42, ease: 'power3' });
+    const show = (on: boolean) => {
+      disc.classList.toggle('on', on);
+    };
+    let px = -1, py = -1, rq = 0;
+    const appear = (e: PointerEvent) => {
+      px = e.clientX;
+      py = e.clientY;
+      gsap.set(disc, { x: e.clientX, y: e.clientY });
+      xTo(e.clientX);
+      yTo(e.clientY);
+      show(true);
+    };
+    // (not on a night that has been: it leads to the gallery, not to a booking)
+    document.querySelectorAll<HTMLElement>('.poster:not(.is-past) .poster-frame').forEach((frame) => {
+      frame.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') appear(e); });
+      frame.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (!disc.classList.contains('on')) { appear(e); return; } // back after a scroll
+        px = e.clientX;
+        py = e.clientY;
+        xTo(e.clientX);
+        yTo(e.clientY);
+      });
+      frame.addEventListener('pointerleave', () => show(false));
+    });
+    // the page moved under a still pointer (smooth scrolling): the plate stays while a poster is still under the
+    // pointer and goes the moment none is, rather than float over the wrong thing
+    addEventListener('scroll', () => {
+      if (rq || !disc.classList.contains('on')) return;
+      rq = requestAnimationFrame(() => {
+        rq = 0;
+        if (!document.elementFromPoint(px, py)?.closest('.poster:not(.is-past) .poster-frame')) show(false);
+      });
+    }, { passive: true });
+  }
+
   // A poster's film takes over from its photograph on its first frame, where the two match (Courchevel's film then
   // moves in close on her and back out). So once a film has stopped and faded out (the pointer left the poster, or on
   // a phone the poster left the middle of the screen), it goes back to its start, and the next time it takes over
