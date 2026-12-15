@@ -49,3 +49,8 @@ html.motion .bk .apl-end:not([hidden]) .bk-done-tag { animation: bk-tag-swing 2.
   box-shadow: inset 0 0 0 1px var(--shirt);
 }
 #book-form .consent input:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
+
+/* (the heading in spaced capitals ran under the cross on a computer, «ЗАБРОНИРОВАТЬ» wider than the room left of it:
+   it comes down to that room, --fit its longest word's width in em at the headings' spacing, Book.astro; 2026-12-16) */
+.bk .ask-head { container-type: inline-size; }
+html[data-v-font="tenor"] .bk .ask-head .ask-h { font-size: min(var(--dial-head), 100cqw / var(--fit, 13.6)) !important; }

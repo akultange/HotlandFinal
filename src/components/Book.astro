@@ -18,12 +18,16 @@ import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
 import { bookingTypes, events } from '../data/content';
 import { keepShort } from '../data/format';
+import { tenorWidth, TRACK } from '../data/tenor';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
 const zh = lang === 'zh';
 const t = ui[lang];
+// (the heading's longest word in em, in spaced capitals: it comes down to the room beside the cross, book.css; the
+// karaoke's «Забронировать караоке» has the same longest word)
+const headFit = Math.max(4, ...`${t.book}`.split(/\s+/).map((w) => tenorWidth(w, TRACK.h))).toFixed(2);
 const f = t.form;
 // the nights a poster can book (date → name), the kinds (id → name) and the occasions (key → name), for the line
 // under the heading and the request
@@ -77,7 +81,7 @@ const script = {
     <div class="ask-body">
       <div class="ask-form">
         <div class="ask-head">
-          <h2 class="ask-h" id="bk-h" tabindex="-1">{t.book}</h2>
+          <h2 class="ask-h" id="bk-h" tabindex="-1" style={`--fit:${headFit}`}>{t.book}</h2>
           {/* (what a link brought: «Карта клуба», «Courchevel, пятница, 29 января», «Праздник · День рождения») */}
           <p class="bk-for" data-bk-for hidden></p>
         </div>
