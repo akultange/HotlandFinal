@@ -4,7 +4,7 @@
 // (site.ts, careersPhone): guests everywhere else ask for a call back (Luka, 2026-12-13: "keep the call back form").
 // It is put together in the browser from data that is not a number, so the page's HTML never carries it for the
 // robots that harvest numbers off pages; without scripts the line stays hidden, and the form and Telegram are still
-// there. On a phone the number is a tap to call.
+// there. On a phone or a tablet the number is a tap to call; on a computer, text to read and copy (scripts/call.ts).
 import { site } from '../data/site';
 import type { Lang } from '../data/i18n';
 interface Props { lang: Lang; class?: string }
@@ -16,13 +16,16 @@ const code = site.careersPhone ? btoa(site.careersPhone) : '';
 {code && <p class:list={['cr-call', cls]} data-cr-call={code} hidden>{ru ? 'Или позвоните: ' : zh ? '或致电：' : 'Or call us: '}<a class="cr-tel" href="#"></a></p>}
 
 <script>
+  import { canCall } from '../scripts/call';
+
   document.querySelectorAll<HTMLElement>('[data-cr-call]').forEach((p) => {
     const a = p.querySelector<HTMLAnchorElement>('.cr-tel');
     if (!a) return;
     try {
       const n = atob(p.dataset.crCall || '');
       a.textContent = n;
-      a.href = `tel:${n.replace(/[^\d+]/g, '')}`;
+      if (canCall()) a.href = `tel:${n.replace(/[^\d+]/g, '')}`;
+      else a.removeAttribute('href');
       p.hidden = false;
     } catch { /* (it stays hidden) */ }
   });
@@ -39,4 +42,6 @@ const code = site.careersPhone ? btoa(site.careersPhone) : '';
   }
   @media (hover: hover) { .cr-tel:hover { text-decoration-color: currentColor; } }
   .cr-tel:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
+  /* (on a computer: no link, so no underline) */
+  .cr-tel:not([href]) { text-decoration: none; cursor: text; }
 </style>

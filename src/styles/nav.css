@@ -260,6 +260,11 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
 .hdr .hdr-book:is(:focus-visible, :active) { background: none; box-shadow: none; }
 .hdr .hdr-book:focus-visible::before, .hdr .hdr-book:focus-visible::after { opacity: 1; transform: none; }
 .hdr .hdr-book:active { scale: 1; }
+/* The club's number in its place (2026-12-15, the review call): on a computer only to read, an <a> without a link (the
+   script in Header.astro), so no glow and no line of light under the pointer, which promise a press; a text cursor,
+   and the digits can be selected to copy */
+.hdr .hdr-tel:not([href]) { cursor: text; user-select: text; -webkit-user-select: text; }
+.hdr .hdr-tel:not([href])::before, .hdr .hdr-tel:not([href])::after { content: none; }
 
 /* phones: three lines at the bar's right, no word (2026-12-13, the club's notes 1.5, H01; the word stays for screen
    readers); in the open sheet the lines fold into a cross. 1px lines, like every line. */

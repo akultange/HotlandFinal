@@ -141,15 +141,25 @@ import { show } from '../data/variants';
 </div>
 
 <script>
-  // The club's number, put together from data that is not a number (site.ts, phoneCode): the header's digits on a
-  // computer, the call in the phone's bar and its menu (MobileBar.astro). Until it is, the digits stay hidden and the
-  // calls go nowhere.
+  import { canCall } from '../scripts/call';
+
+  // The club's number, put together from data that is not a number (site.ts, phoneCode): the header's digits, the call
+  // in the phone's bar and its menu (MobileBar.astro). Until it is, the digits stay hidden and the calls go nowhere.
+  // The digits in the bar call only on a phone or a tablet; on a computer they are text, with no link and nothing to
+  // press (scripts/call.ts; nav.css, .hdr-tel).
   document.querySelectorAll<HTMLAnchorElement>('a[data-tel]').forEach((a) => {
     try {
       const n = atob(a.dataset.tel || '');
       if (!n) return;
-      a.href = `tel:${n.replace(/[^\d+]/g, '')}`;
-      if (a.hasAttribute('data-tel-text')) { a.textContent = n; a.setAttribute('aria-label', `${a.getAttribute('aria-label') || ''}: ${n}`); }
+      const digits = a.hasAttribute('data-tel-text');
+      if (digits) a.textContent = n;
+      if (!digits || canCall()) {
+        a.href = `tel:${n.replace(/[^\d+]/g, '')}`;
+        if (digits) a.setAttribute('aria-label', `${a.getAttribute('aria-label') || ''}: ${n}`);
+      } else {
+        a.removeAttribute('href');
+        a.removeAttribute('aria-label');
+      }
       a.hidden = false;
     } catch { /* (it stays as it was) */ }
   });
