@@ -150,7 +150,9 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // night); B, the line drawings as they were (the lamp, the door ajar). With the switch, until the club chooses.
   // (2026-12-16, Luka, of the first ink drawings, photographs put through the film's look: "remove this dogshit inks ...
   // deliver better one"; now A is a panel drawn in the Sin City way for each card, InkArt.astro)
-  drawings: { label: 'Drawings', opts: [['ink', 'A · Sin City panels'], ['line', 'B · line art']], def: 'ink' },
+  // Settled on A (2026-12-16, Luka: "remove switches from rabota interier i like sin city panels there"); the line
+  // drawings (LineArt.astro) stay in the code, out of the page.
+  drawings: { label: 'Drawings', opts: [['ink', 'A · Sin City panels'], ['line', 'B · line art']], def: 'ink', settled: true },
   // The house rules' pictures (HouseObjects.astro; 2026-12-16, Luka: "can u do that comic art on this 4 aswell try more
   // into - ig : miss_kulik style direction", then "dont forget that jhon wicks / moblands charracters and MAN like they
   // want, its gentlemen club"): A, a panel for each rule in that ink, with the men of that world (made with AI on
