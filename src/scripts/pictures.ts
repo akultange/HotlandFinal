@@ -37,7 +37,7 @@ const PICS = [
   '.ab-entry-ph', // О нас: the entrance, the reception
   '.ptitle-media.ptitle-band', // an occasion's or a night's picture under its name
   ':is(.trio, .pa) .photo:not(.ph)', // an occasion's three
-  '.pic-room .photo:not(.ph, .is-cut)', // the booking page's, an occasion's, the menu's rooms
+  '.pic-room .photo:not(.ph, .is-cut, .cr-shot)', // the booking page's, an occasion's, the menu's rooms (not Работа's roles)
   '.gxd-ph', // the gallery's walk
   '.gxf-media', // the gallery's films
 ];

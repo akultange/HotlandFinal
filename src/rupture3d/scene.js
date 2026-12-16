@@ -180,7 +180,12 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // (2026-12-16, Luka, from Darya: black concrete that stands out from the page's own black concrete: the stone dark,
   // and sealed, a clear coat over it that takes the lamp and the red as a sheen, where the page's stone is raw and
   // matte; the light as it was)
-  const concrete = new THREE.MeshPhysicalMaterial({ map: pc, normalMap: pn, aoMap: po, roughnessMap: po, roughness: 0.55, metalness: 0, color: 0x727276, normalScale: new THREE.Vector2(1.6, 1.6), envMap: env, envMapIntensity: 1.3, clearcoat: 0.85, clearcoatRoughness: 0.42 });
+  // (on a phone the camera stands close and the column's red-lit inner face fills the screen: the coat made it a slab of
+  // red light, "glowing sticks" again (2026-12-16, Luka: "on phone it feels worse than we had"). There the stone stays
+  // matte, as it was, a step darker, and its red as much as it was)
+  const concrete = small
+    ? new THREE.MeshStandardMaterial({ map: pc, normalMap: pn, aoMap: po, roughnessMap: po, roughness: 1, metalness: 0, color: 0xa4a4a8, normalScale: new THREE.Vector2(1.6, 1.6), envMap: env, envMapIntensity: 0.22 })
+    : new THREE.MeshPhysicalMaterial({ map: pc, normalMap: pn, aoMap: po, roughnessMap: po, roughness: 0.55, metalness: 0, color: 0x727276, normalScale: new THREE.Vector2(1.6, 1.6), envMap: env, envMapIntensity: 1.3, clearcoat: 0.85, clearcoatRoughness: 0.42 });
   concrete.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = (modelMatrix * vec4(transformed, 1.0)).y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vY;')
@@ -576,14 +581,14 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     const sputter = flick > 0 ? (hash(Math.floor(t * 22)) > 0.45 + 0.5 * (1 - flick) ? 1 : 0.18) : 1;
     const keyOn = (struck ? 1 : 0) * smooth(0.04, 0.3, st.intro) * sputter * (1 - 0.9 * smooth(0, 1, st.leave));
     key.intensity = 120 * keyOn;
-    side.intensity = 39 * on; // (the glow's deeper red: a touch more of it, as much light as the brighter red gave)
+    side.intensity = (small ? 34 : 39) * on; // (the glow's deeper red: a touch more of it on a computer, as much light as the brighter red gave)
     rim.intensity = 60 * on;
     hemi.intensity = 0.25 * (0.3 + 0.7 * on);
-    for (const l of reds) l.intensity = 5.7 * l.userData.k * on;
+    for (const l of reds) l.intensity = (small ? 5 : 5.7) * l.userData.k * on;
     rupU.uPower.value = on;
     rupU.uOpen.value = open;
     heart.intensity = 3.6 * open * on;
-    heartRed.intensity = 1.6 * open * on;
+    heartRed.intensity = (small ? 1.4 : 1.6) * open * on;
     for (const fc of faces) fc.u.uLight.value = open * on;
     seamU.uPower.value = on;
     seamU.uTime.value = t;

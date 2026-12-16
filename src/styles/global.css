@@ -442,6 +442,8 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
    property holding them would be worked out once, at the root): the point white-hot at --run, the red round it, and
    the rule lit up to it; animation: run-light <its time> linear both. */
 @property --run { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+/* (the one pulse of a word under the pointer, run by scripts/pulse.ts: the menu's words, nav.css; the buttons', buttons.css) */
+@property --hp { syntax: '<number>'; inherits: true; initial-value: 0; }
 @keyframes run-light { from { --run: 0%; } to { --run: 100%; } }
 .btn, .lnk {
   /* the lamp's own pace: on over about half a second, the needle's growth slowing as it reaches its length; off a

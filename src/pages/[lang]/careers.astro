@@ -42,11 +42,11 @@ const zh = lang === 'zh';
 // wide too. (2026-11-22: the artists' card shows the stage, three dancers against the light, in place of an artist
 // in a bodysuit at the pole: a content card, not the gallery.)
 const shots = [
-  { img: 'gallery-23-eclipse.webp', at: '59% 60%', zoom: 1.08, aura: '226 34 30' },
-  { img: 'gallery-08-hostess-door.webp', at: '50% 46%', zoom: 1.38, aura: '196 92 44' },
-  { img: 'gallery-07-glove-champagne.webp', at: '52% 46%', zoom: 1.18, aura: '170 26 22' },
-  { img: 'gallery-21-flame-bar.webp', at: '50% 50%', zoom: 1.08, aura: '232 104 38' },
-  { img: 'gallery-20-laser-hall.webp', at: '34% 60%', zoom: 1, aura: '128 88 214' },
+  { img: 'gallery-23-eclipse.webp', at: '59% 60%', zoom: 1.08 },
+  { img: 'gallery-08-hostess-door.webp', at: '50% 46%', zoom: 1.38 },
+  { img: 'gallery-07-glove-champagne.webp', at: '52% 46%', zoom: 1.18 },
+  { img: 'gallery-21-flame-bar.webp', at: '50% 50%', zoom: 1.08 },
+  { img: 'gallery-20-laser-hall.webp', at: '34% 60%', zoom: 1 },
 ];
 const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   name: tr(r, lang),
@@ -80,7 +80,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     <div class="wrap">
       <ul class="cr-roles" role="list" aria-label={ru ? 'Кого мы ищем' : zh ? '我们在找谁' : 'Who we’re looking for'}>
         {roles.map((r, i) => (
-          <li style={`--aura:${r.shot.aura}`}>
+          <li>
             <a class="cr-role" href="#apply" data-apply data-apply-role={i}>
               <span class="photo cr-shot" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}><img src={r.src} {...r.set} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></span>
               <span class="cr-k">{r.name}</span>
@@ -159,19 +159,20 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
      the two one dark) */
   .sec-t.cr-sec { padding-bottom: 0; }
   /* (2026-12-16, Luka: "i dont like lighting here, this 5 cards feel like one flat card": the wall's light from all five
-     ran together into one red field round the row, the stone between them as lit as their edges. Now each card is a
-     print of its own: the stone dark between them, and wider; each with a hairline of steel at its edge, its own light
-     close round it in its own colour (its picture's edge, scripts/pictures.ts no longer lights the wall for these),
-     gone before the next card begins, and its shadow under it, so it hangs on the stone, off it) */
+     ran together into one red field round the row, the stone between them as lit as their edges; then each card's own
+     light in its own colour was "too much ... feels like a strip club". Now each card is a print of its own and only
+     that: the stone dark between them, and wider; a hairline of steel at its edge; its shadow under it, so it hangs on
+     the stone, off it; under the pointer, a breath of the club's red behind it (scripts/pictures.ts no longer lights the
+     wall for these)) */
   .cr-sec .cr-roles { gap: clamp(22px, 2.2vw, 40px); }
   .cr-sec .cr-roles .cr-shot.photo {
     /* (!important: the rooms' rule for every picture in them (brand15.css) is written with an id in it) */
     outline: 1px solid rgb(236 236 237 / .16) !important; outline-offset: -1px;
-    box-shadow: 0 0 22px -2px rgb(var(--aura, 214 18 11) / .5), 0 0 3px rgb(var(--aura, 214 18 11) / .55), 0 26px 30px -16px rgb(0 0 0 / .95) !important;
+    box-shadow: 0 28px 34px -18px rgb(0 0 0 / .95), 0 6px 14px -6px rgb(0 0 0 / .7) !important;
     transition: scale .25s var(--ease-out), box-shadow .5s var(--ease-out);
   }
   @media (hover: hover) {
-    .cr-sec .cr-role:hover .cr-shot.photo { box-shadow: 0 0 30px 0 rgb(var(--aura, 214 18 11) / .66), 0 0 4px rgb(var(--aura, 214 18 11) / .7), 0 30px 34px -16px rgb(0 0 0 / .95) !important; }
+    .cr-sec .cr-role:hover .cr-shot.photo { box-shadow: 0 0 26px -8px rgb(214 18 11 / .38), 0 28px 34px -18px rgb(0 0 0 / .95), 0 6px 14px -6px rgb(0 0 0 / .7) !important; }
   }
   .cr-roles { list-style: none; margin: clamp(10px, 1.7vw, 26px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 22px); }
   .cr-role { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: 6px 10px; color: var(--fg); -webkit-tap-highlight-color: transparent; }

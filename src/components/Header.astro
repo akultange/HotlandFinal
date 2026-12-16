@@ -145,27 +145,9 @@ import { show } from '../data/variants';
 </div>
 
 <script>
-  // one pulse of the word under the pointer (the review call of 15 December, Darya and Levonika: «не маятник, а одну
-  // пульсацию», signed off 2026-12-16): the light of the slit strikes the word's middle, its letters are pushed out
-  // from it and settle back, once; the slit flares white and its glow blooms for the moment (--hp, nav.css). It plays
-  // to its end, even if the pointer moves on, so a sweep along the bar runs as a wave through the words.
-  const hdrPulse = () => {
-    if (!('CSSPropertyRule' in window)) return;
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    document.querySelectorAll<HTMLAnchorElement>('.hdr-links a:not(.on)').forEach((a) => {
-      let run: Animation | null = null;
-      const beat = () => {
-        if (still.matches || (run && run.playState === 'running')) return;
-        run = a.animate(
-          [{ '--hp': 0, easing: 'cubic-bezier(.2, .8, .3, 1)' }, { '--hp': 1, offset: 0.22, easing: 'cubic-bezier(.4, 0, .2, 1)' }, { '--hp': 0 }],
-          { duration: 720 },
-        );
-      };
-      a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') beat(); });
-      a.addEventListener('focus', () => { if (a.matches(':focus-visible')) beat(); });
-    });
-  };
-  hdrPulse();
+  // one pulse of the word under the pointer, the menu's and every button's (scripts/pulse.ts)
+  import { pulses } from '../scripts/pulse';
+  pulses();
 </script>
 
 <script>

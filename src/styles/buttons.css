@@ -65,3 +65,11 @@ html:root :is(.mbar-call, .mnav-call):active {
    under the words now, where it lay over them, and it is never wider than it is on an ordinary button: on the wide
    booking button it grew with the block, and its aura, whitened on the lacquer, covered the words.) */
 html:root :is(.btn, .lnk)::after { z-index: -1; width: min(120%, 380px); }
+
+/* ---------- the pulse under the pointer, as the menu's words have it ----------
+   (2026-12-16, Luka: "why this buttons doesnt have same hover text pulse effects as we have in header": scripts/pulse.ts
+   sets a button's words letter by letter and runs --hp once as the pointer comes: the letters pushed out from the
+   middle, where the needle rises into the block, and settling back; a breath of light on them) */
+.btn .pl-w { display: inline; white-space: inherit; }
+.btn .pl-ch { position: relative; left: calc(var(--d, 0) * var(--hp, 0) * 1.1px); }
+.btn { text-shadow: 0 0 calc(var(--hp, 0) * 8px) rgb(255 226 214 / calc(var(--hp, 0) * .5)); }

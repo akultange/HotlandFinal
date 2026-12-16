@@ -213,7 +213,6 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
 /* one pulse under the pointer (the script in Header.astro runs --hp from 0 to 1 and back, once): the letters pushed
    out from the slit, each by its place from the word's middle; the slit flaring white, its glow blooming; a breath of
    light on the letters */
-@property --hp { syntax: '<number>'; inherits: true; initial-value: 0; }
 .hdr-links a:not(.on) .hdr-ch { translate: calc(var(--d, 0) * var(--hp) * 1.15px) 0; }
 .hdr-links a:not(.on) .hdr-tx { text-shadow: 0 0 calc(var(--hp) * 8px) rgb(255 226 214 / calc(var(--hp) * .55)), 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
 html[data-v-hover="slit"] .hdr-links a:not(.on)::before { scale: calc(1 + var(--hp) * .4); }
