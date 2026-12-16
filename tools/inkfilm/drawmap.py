@@ -20,6 +20,7 @@ from skimage.graph import MCP_Geometric
 ap = argparse.ArgumentParser()
 ap.add_argument('panel'); ap.add_argument('out')
 ap.add_argument('--seed', type=int, default=5)
+ap.add_argument('--sketch', action='store_true', help='a pen sketch: the long strokes (outlines) first, then the short ones (hatching)')
 a = ap.parse_args()
 
 rgba = np.asarray(Image.open(a.panel).convert('RGBA')).astype(np.float32) / 255
@@ -27,8 +28,9 @@ H, W = rgba.shape[:2]
 h, w = H // 2, W // 2
 small = cv2.resize(rgba, (w, h), interpolation=cv2.INTER_AREA)
 alpha, col = small[..., 3], small[..., :3]
-ink = alpha > 0.12
-red = ink & ((col[..., 0] - col[..., 1:].max(axis=2)) > 0.25)
+light = col.max(axis=2) * alpha                                         # (see-through: its alpha; solid: its colour)
+ink = light > (0.2 if a.sketch else 0.12)
+red = ink & ((col[..., 0] - col[..., 1:].max(axis=2)) / np.maximum(col.max(axis=2), 1e-3) > 0.6)   # (red over its own light)
 lines = ink & ~red
 rng = np.random.default_rng(a.seed)
 
@@ -51,7 +53,22 @@ def grow(mask):
 
 T = np.full((h, w), np.nan, np.float32)
 lab, n, g, length, tops = grow(lines)
-if n:
+if n and a.sketch:
+    # (a pen sketch, as an illustrator draws it: its strokes all touch, so they are told apart by their light. The
+    # bright edges, the outlines and highlights, laid first, each growing along itself from its top; then the dimmer
+    # hatching scribbled in over them, patch by patch, roughly from the top down)
+    strong = lines & (light > 0.5)
+    lab_a, n_a, g_a, len_a, tops_a = grow(strong)
+    if n_a:
+        start = 0.4 * np.clip(0.8 * tops_a[:, 0] / h + 0.2 * rng.random(n_a), 0, 1)
+        t = start[lab_a - 1] + g_a / (max(len_a.max(), 1) / 0.3)
+        T[strong] = t[strong] * (0.55 / max(float(t[strong].max()), 1e-6))
+    weak = lines & ~strong
+    patch = cv2.GaussianBlur(rng.random((h, w)).astype(np.float32), (0, 0), 0.06 * w)
+    patch = (patch - patch.min()) / max(float(np.ptp(patch)), 1e-6)
+    rows = (np.arange(h, dtype=np.float32) / h)[:, None]
+    T[weak] = (0.35 + 0.47 * np.clip(0.6 * rows + 0.4 * patch, 0, 1))[weak]
+elif n:
     start = 0.58 * np.clip(0.78 * tops[:, 0] / h + 0.22 * rng.random(n), 0, 1)
     speed = max(length.max(), 1) / 0.32                                   # the longest stroke takes a third of the time
     t = start[lab - 1] + g / speed

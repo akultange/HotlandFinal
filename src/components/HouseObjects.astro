@@ -19,11 +19,20 @@
 // pouch; a palm to the lens; the manager leading a guest down the corridor to the door; a man tying his bow tie, his
 // passport in his pocket. Ink on the stone, so no shadow and no glint, and level: they drift and tilt to the pointer
 // as the objects do. B is the objects as they were.
+// 2026-12-16, then: "house rules feels like game or smth atm ... we need more like drawing there ... style (v05 is
+// pointing at that) like levonika gave us ... so it feels like more MAN rather than game and childish one": the four
+// redrawn as pen sketches in that reference's way (contours, hatching, the features drawn hard), white ink on black
+// paper, solid on the stone; the second rule is now the guest no one sees, a man deep in a wingback with his face in
+// shadow (Luka didn't want the palm). And they are drawn live as the row comes into view, one after another (Luka:
+// "brainstorm on reveal effect"): each dark sheet first, then the pen, the bright edges and then the hatching, the
+// burgundy last, the rule's name and words coming once its drawing is done (scripts/inkdraw.ts, tools/inkfilm/
+// drawmap.py --sketch).
 import { type Lang, tr } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto } from '../data/content';
 import { dims } from '../data/images';
+import { media } from '../data/content';
 import VariantSwitch from './VariantSwitch.astro';
 import { show as showV, choosing as choosingV } from '../data/variants';
 
@@ -45,10 +54,10 @@ const objects = [
 ];
 /** A's panels, one to each rule, in the same order. */
 const panels = [
-  { img: '/media/rule-pouch.webp', alt: { ru: 'Рисунок тушью: швейцар в чёрных перчатках запирает телефон гостя в чехол, гость отпускает его', en: 'An ink drawing: a doorman in black gloves locks a guest’s phone into its pouch as the guest lets go', zh: '墨线画：戴黑手套的门童把客人的手机锁进封袋，客人松开了手' } },
-  { img: '/media/rule-nophoto.webp', alt: { ru: 'Рисунок тушью: охранник в чёрном костюме закрывает объектив ладонью в перчатке', en: 'An ink drawing: a security man in a black suit holds his gloved palm up to the lens', zh: '墨线画：身穿黑西装的保安用戴手套的手掌挡住镜头' } },
-  { img: '/media/rule-manager.webp', alt: { ru: 'Рисунок тушью: менеджер ведёт гостя в пальто по коридору к двери с полосой бордового света', en: 'An ink drawing: the manager leads a guest in an overcoat down the corridor to a door lit by a slit of burgundy light', zh: '墨线画：经理引领身穿大衣的客人穿过走廊，走向透出一道酒红色光的门' } },
-  { img: '/media/rule-bowtie.webp', alt: { ru: 'Рисунок тушью: мужчина поправляет бабочку, стальные запонки, паспорт в нагрудном кармане', en: 'An ink drawing: a man straightens his bow tie, steel cufflinks, a passport in his breast pocket', zh: '墨线画：男士整理领结，钢制袖扣，胸袋里放着护照' } },
+  { img: '/media/rule-pouch.webp', draw: 'rule-pouch-draw.webp', alt: { ru: 'Рисунок пером: швейцар в перчатках запирает телефон гостя в чехол, гость отпускает его', en: 'A pen drawing: a doorman in gloves locks a guest’s phone into its pouch as the guest lets go', zh: '钢笔画：戴手套的门童把客人的手机锁进封袋，客人松开了手' } },
+  { img: '/media/rule-lounge.webp', draw: 'rule-lounge-draw.webp', alt: { ru: 'Рисунок пером: мужчина в кожаном кресле в полумраке лаунжа, его лицо скрыто тенью', en: 'A pen drawing: a man deep in a leather wingback in the dim lounge, his face lost in shadow', zh: '钢笔画：昏暗的休息室里，男人深坐在皮质高背椅中，脸隐没在阴影里' } },
+  { img: '/media/rule-manager.webp', draw: 'rule-manager-draw.webp', alt: { ru: 'Рисунок пером: менеджер ведёт гостя в пальто по коридору к двери с полосой бордового света', en: 'A pen drawing: the manager leads a guest in an overcoat down the corridor to a door lit by a slit of burgundy light', zh: '钢笔画：经理引领身穿大衣的客人穿过走廊，走向透出一道酒红色光的门' } },
+  { img: '/media/rule-bowtie.webp', draw: 'rule-bowtie-draw.webp', alt: { ru: 'Рисунок пером: мужчина поправляет бабочку, стальные запонки, паспорт в нагрудном кармане', en: 'A pen drawing: a man straightens his bow tie, steel cufflinks, a passport in his breast pocket', zh: '钢笔画：男士整理领结，钢制袖扣，胸袋里放着护照' } },
 ];
 const items = await Promise.all(objects.map(async (o, i) => ({
   ...o,
@@ -75,8 +84,9 @@ const items = await Promise.all(objects.map(async (o, i) => ({
           <div class="hob-place">
             {showV('rules', 'comic') && (
               <span class="vx-part" data-v="rules:comic">
-                <span class="hob-thing hob-ink">
+                <span class="hob-thing hob-ink" data-draw={media(o.panel.draw)}>
                   <img src={o.panel.img} width={o.panel.own.width} height={o.panel.own.height} alt={tr(o.panel.alt, lang)} loading="lazy" decoding="async" draggable="false" />
+                  <canvas class="hob-draw" aria-hidden="true"></canvas>
                 </span>
               </span>
             )}
@@ -128,9 +138,18 @@ const items = await Promise.all(objects.map(async (o, i) => ({
   }
   /* A's panels: ink on the stone, level and all one size, a little wider than their place, as their edges fade into
      it; no shadow under them and no glint across them (they are not things lying there) */
-  .hob-ink { --w: 1.08; --rot: 0deg; --y: 0px; --s: 1; --x: 0%; }
-  .hob-ink img { filter: none; }
+  /* (as wide as the place lets it be without its height cut, so the drawing canvas lies exactly over it) */
+  .hob-ink { --w: 1.08; --rot: 0deg; --y: 0px; --s: 1; --x: 0%; width: min(calc(var(--w) * 100%), clamp(210px, 19vw, 290px) * 1.3267); }
+  .hob-ink img { filter: none; max-height: none; }
   .hob-ink::after { display: none; }
+  /* drawn live: the canvas draws it, the picture kept back until it's done, the rule's words after it */
+  .hob-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+  .hob-ink.is-drawing .hob-draw { opacity: 1; }
+  :global(html.motion) .hob-ink[data-draw]:not(.is-drawn) img { opacity: 0; }
+  .hob-ink.is-drawn .hob-draw { opacity: 0; transition: opacity .8s ease; }
+  .hob-ink.is-drawn img { transition: opacity .8s ease; }
+  :global(html.motion) .hob-obj:not(.is-set) .hob-ink { translate: none; rotate: none; }
+  :global(html.motion) .hob-obj.is-inked:not(.is-told) :is(.hob-name, .hob-text) { opacity: 0; translate: 0 10px; transition-delay: 0s; }
   .hob-name { margin: clamp(18px, 2vw, 28px) 0 0; font: 400 var(--item-s)/1.25 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
   .hob-text { margin: 10px 0 0; max-width: 30ch; font: 400 15px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 
@@ -158,12 +177,14 @@ const items = await Promise.all(objects.map(async (o, i) => ({
     .hob-obj { scroll-snap-align: start; --x: 0%; }
     .hob-place { height: 52vw; }
     .hob-thing img { max-height: 52vw; }
+    .hob-ink { width: min(calc(var(--w) * 100%), 52vw * 1.3267); }
   }
   @media (prefers-reduced-motion: reduce) { .hob-thing, .hob-thing img, .hob-thing::after { transition: none; } }
 </style>
 
 <script>
   import { box as place, follow, screen } from '../scripts/place';
+  import { drawLive, loadImage, release } from '../scripts/inkdraw';
   // The objects settle as the section comes into view, drift at their own pace as the page scrolls, and under the
   // pointer tilt toward it (with the glint and the shadow following). Nothing of this for anyone who asks for less
   // motion: they simply lie there.
@@ -171,8 +192,33 @@ const items = await Promise.all(objects.map(async (o, i) => ({
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   document.querySelectorAll<HTMLElement>('[data-hob]').forEach((sec) => {
     const objs = Array.from(sec.querySelectorAll<HTMLElement>('.hob-obj'));
-    if (still || !('IntersectionObserver' in window)) { objs.forEach((o) => o.classList.add('is-set')); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-set'); io.unobserve(e.target); } }), { threshold: 0.25 });
+    const inks = Array.from(sec.querySelectorAll<HTMLElement>('.hob-ink[data-draw]'));
+    if (still || !('IntersectionObserver' in window)) { objs.forEach((o) => o.classList.add('is-set')); inks.forEach((k) => k.classList.add('is-drawn')); return; }
+    // the drawings, live: each panel and its map fetched as the section nears, then drawn as its place comes into view,
+    // those that come together one after another; its words once it's done (or at once, if it can't be drawn here)
+    const preps = new Map<HTMLElement, Promise<HTMLImageElement[]>>();
+    const prep = (k: HTMLElement) => {
+      if (!preps.has(k)) { const img = k.querySelector('img')!; preps.set(k, Promise.all([loadImage(img.currentSrc || img.src), loadImage(k.dataset.draw!)])); }
+      return preps.get(k)!;
+    };
+    const told = (o: HTMLElement, k: HTMLElement) => { k.classList.remove('is-drawing'); k.classList.add('is-drawn'); o.classList.add('is-told'); };
+    const drawOne = async (o: HTMLElement, k: HTMLElement) => {
+      const cv = k.querySelector<HTMLCanvasElement>('.hob-draw');
+      try {
+        const [im, tm] = await prep(k);
+        if (cv && (await drawLive(cv, im, tm, { paper: true, ms: 2600, onStart: () => k.classList.add('is-drawing') }))) setTimeout(() => release(cv), 1000);
+      } catch { /* shown as it is */ }
+      told(o, k);
+    };
+    new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { inks.forEach((k) => { if (k.offsetParent) prep(k); }); ob.disconnect(); } }, { rootMargin: '900px 0px' }).observe(sec);
+    const io = new IntersectionObserver((es) => {
+      const now = es.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement).sort((a, b) => objs.indexOf(a) - objs.indexOf(b));
+      now.forEach((o, n) => {
+        o.classList.add('is-set'); io.unobserve(o);
+        const k = o.querySelector<HTMLElement>('.hob-ink[data-draw]');
+        if (k && k.offsetParent) { o.classList.add('is-inked'); setTimeout(() => drawOne(o, k), n * 450); }
+      });
+    }, { threshold: 0.25 });
     objs.forEach((o) => io.observe(o));
     // the drift: each its own pace, by how far it is from the middle of the screen
     // (2026-12-01, "everything faster, smoother": the four were measured and written one after another on every frame of

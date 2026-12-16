@@ -159,7 +159,7 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // Higgsfield; the club's red laid in its burgundy, tools/inkfilm/panel.py): the doorman locking the phone in its
   // pouch, the palm to the lens, the manager leading a guest to the door, the bow tie; B, the brandbook's objects as
   // they were. With the switch, until the club chooses.
-  rules: { label: 'House rules', opts: [['comic', 'A · comic panels'], ['objects', 'B · objects']], def: 'comic' },
+  rules: { label: 'House rules', opts: [['comic', 'A · pen drawings'], ['objects', 'B · objects']], def: 'comic' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
