@@ -85,3 +85,9 @@ matches, a red velvet armchair; job 55656297-c390-434a-a753-2d5debfe362b) and `c
 ajar, its red slit poured across the wet cobbles, the rope, snow; job 1aa3c30c-1b16-4ab6-9fa1-23218c9da680). Their black
 made see-through (alpha from the brightest channel, the colour kept at full strength) and their edges faded into the
 stone over 7.5% of the panel.
+
+Alive (2026-12-16, Luka: "cant we make patterns moving on that comics style art so it feels more alive?"): each panel's
+lines boil as a hand-drawn cartoon's do, three drawings of it in turn eight times a second (`comic-*-boil.webp`: the
+panel and two copies of it pushed about by a smooth random field of 1.6 px, one over another), fetched when the card
+first comes into view; the snow falls before the door and specks of dust turn in the lamp's cone (CSS layers, only
+while on the screen), and the light breathes (the red slit flickering, the lamp's halo swelling).

@@ -142,7 +142,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
         </div>
         <div class:list={['cta-art cr-art', { 'vx-host': choosingV('drawings') }]}>
           <VariantSwitch name="drawings" />
-          {showV('drawings', 'ink') && <div class="vx-part cta-guest" data-v="drawings:ink"><InkArt src="comic-door.webp" w={896} h={1120} alt={ru ? 'Рисунок тушью: дверь клуба приоткрыта, из щели льётся красный свет по мокрой брусчатке, бархатный канат, снег' : zh ? '墨线画：俱乐部的门半开，红光从门缝流到湿漉漉的石板路上，天鹅绒围绳，飘雪' : 'An ink drawing: the club’s door ajar, red light pouring from the gap across the wet cobbles, the velvet rope, falling snow'} /></div>}
+          {showV('drawings', 'ink') && <div class="vx-part cta-guest" data-v="drawings:ink"><InkArt src="comic-door.webp" boil="comic-door-boil.webp" fx="snow" w={896} h={1120} alt={ru ? 'Рисунок тушью: дверь клуба приоткрыта, из щели льётся красный свет по мокрой брусчатке, бархатный канат, снег' : zh ? '墨线画：俱乐部的门半开，红光从门缝流到湿漉漉的石板路上，天鹅绒围绳，飘雪' : 'An ink drawing: the club’s door ajar, red light pouring from the gap across the wet cobbles, the velvet rope, falling snow'} /></div>}
           {showV('drawings', 'line') && <div class="vx-part cta-guest" data-v="drawings:line"><LineArt name="door" class="cta-guest cr-door" /></div>}
         </div>
       </div>

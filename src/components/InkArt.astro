@@ -7,11 +7,20 @@
 // into the stone (tools/inkfilm/README.md). The first time it is in view a line of light rises through it and leaves
 // the drawing behind it, as the film's line does.
 import { media } from '../data/content';
-interface Props { src: string; alt: string; w: number; h: number; class?: string }
-const { src, alt, w, h, class: cls } = Astro.props;
+// (2026-12-16, Luka: "cant we make patterns moving on that comics style art so it feels more alive?": the drawing
+// breathes as a hand-drawn one does, its lines boiling, three drawings of it in turn eight times a second, as a cartoon
+// is drawn on twos (`boil`: the three, one over another, tools/inkfilm/README.md); and its world moves: the snow falls
+// before the door, dust turns in the lamp's light (`fx`), and its light breathes, the red slit, the lamp's cone)
+interface Props { src: string; alt: string; w: number; h: number; class?: string; boil?: string; fx?: 'snow' | 'dust' }
+const { src, alt, w, h, class: cls, boil, fx } = Astro.props;
 ---
-<figure class:list={['ink-art', cls]} data-ink-art style={`--ar:${(w / h).toFixed(4)}`}>
-  <span class="ink-pic"><img src={media(src)} width={w} height={h} alt={alt} loading="lazy" decoding="async" /></span>
+<figure class:list={['ink-art', cls, fx && `ink-fx-${fx}`]} data-ink-art data-boil={boil ? media(boil) : undefined} style={`--ar:${(w / h).toFixed(4)}`}>
+  <span class="ink-pic">
+    <img src={media(src)} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
+    {boil && <span class="ink-boil" aria-hidden="true"></span>}
+    {fx && <span class="ink-fx" aria-hidden="true"></span>}
+    {fx && <span class="ink-glow" aria-hidden="true"></span>}
+  </span>
 </figure>
 
 <style is:global>
@@ -37,13 +46,71 @@ const { src, alt, w, h, class: cls } = Astro.props;
   html.motion .ink-art.is-in .ink-pic::after { animation: ink-line 1.9s cubic-bezier(.45, .05, .25, 1) both; }
   @keyframes ink-rise { from { --ink-rise: 0%; } to { --ink-rise: 104%; } }
   @keyframes ink-line { 0% { opacity: 0; } 8% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+  /* ---------- alive: the lines boiling, the snow, the dust, the light breathing (only while it is on the screen) ---------- */
+  .ink-pic > :is(.ink-boil, .ink-fx, .ink-glow) {
+    position: absolute; inset: 0; pointer-events: none;
+    -webkit-mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%));
+    mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%));
+  }
+  .ink-boil { background: var(--boil) 0 0 / 100% 300% no-repeat; opacity: 0; }
+  .ink-art.is-boil .ink-boil { opacity: 1; }
+  .ink-art.is-boil img { opacity: 0; }
+  .ink-art.is-boil.is-on .ink-boil { animation: ink-boil .375s steps(1, end) infinite; }
+  @keyframes ink-boil { 0% { background-position: 0 0; } 33.333% { background-position: 0 50%; } 66.667% { background-position: 0 100%; } 100% { background-position: 0 100%; } }
+  /* the snow before the door: two depths of strokes falling along the panel's own slant, gone at its edges */
+  .ink-fx { overflow: hidden; }
+  .ink-fx-snow .ink-fx {
+    -webkit-mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%)), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 12%, #000 84%, transparent);
+    -webkit-mask-composite: source-in, source-in;
+    mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%)) intersect, linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 12%, #000 84%, transparent);
+  }
+  .ink-fx-snow .ink-fx::before, .ink-fx-snow .ink-fx::after { content: ''; position: absolute; left: -240px; right: -240px; top: -720px; bottom: -240px; background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='480'%20viewBox='0%200%20160%20480'%3E%3Cpath%20d='M97.7%20351.2l-4.61%2013.83'%20stroke='%23fff'%20stroke-opacity='0.97'%20stroke-width='1.42'%20stroke-linecap='round'/%3E%3Cpath%20d='M140.8%2023.3l-3.88%2011.64'%20stroke='%23fff'%20stroke-opacity='0.97'%20stroke-width='1.35'%20stroke-linecap='round'/%3E%3Cpath%20d='M137.7%2062.1l-3.89%2011.66'%20stroke='%23fff'%20stroke-opacity='0.66'%20stroke-width='1.28'%20stroke-linecap='round'/%3E%3Cpath%20d='M90.6%2016.0l-3.33%209.98'%20stroke='%23fff'%20stroke-opacity='0.68'%20stroke-width='1.54'%20stroke-linecap='round'/%3E%3Cpath%20d='M118.3%2083.4l-4.61%2013.84'%20stroke='%23fff'%20stroke-opacity='0.61'%20stroke-width='1.33'%20stroke-linecap='round'/%3E%3Cpath%20d='M26.2%2010.8l-4.78%2014.34'%20stroke='%23fff'%20stroke-opacity='0.64'%20stroke-width='1.05'%20stroke-linecap='round'/%3E%3Cpath%20d='M149.5%20411.3l-3.49%2010.47'%20stroke='%23fff'%20stroke-opacity='0.98'%20stroke-width='1.28'%20stroke-linecap='round'/%3E%3Cpath%20d='M105.6%20104.2l-4.93%2014.80'%20stroke='%23fff'%20stroke-opacity='0.86'%20stroke-width='1.58'%20stroke-linecap='round'/%3E%3Cpath%20d='M136.7%20147.4l-3.65%2010.94'%20stroke='%23fff'%20stroke-opacity='0.62'%20stroke-width='1.00'%20stroke-linecap='round'/%3E%3C/svg%3E"); will-change: transform; }
+  .ink-fx-snow .ink-fx::before { background-size: 160px 480px; opacity: .8; }
+  .ink-fx-snow .ink-fx::after { background-size: 228px 684px; opacity: .45; }
+  .ink-art.is-on.ink-fx-snow .ink-fx::before { animation: ink-snow-a 1.7s linear infinite; }
+  .ink-art.is-on.ink-fx-snow .ink-fx::after { animation: ink-snow-b 2.9s linear infinite; }
+  @keyframes ink-snow-a { to { transform: translate(-160px, 480px); } }
+  @keyframes ink-snow-b { to { transform: translate(-228px, 684px); } }
+  /* the dust turning in the lamp's cone (the cone as the panel draws it): specks of ink in its white, as the panel would draw them */
+  .ink-fx-dust .ink-fx { clip-path: polygon(36% 33%, 72% 33%, 86% 67%, 22% 67%); }
+  .ink-fx-dust .ink-fx::before, .ink-fx-dust .ink-fx::after { content: ''; position: absolute; left: -240px; right: -240px; top: -240px; bottom: -240px; background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='120'%20viewBox='0%200%20120%20120'%3E%3Ccircle%20cx='55.9'%20cy='45.8'%20r='0.60'%20fill='%23141010'%20fill-opacity='0.84'/%3E%3Ccircle%20cx='4.7'%20cy='60.3'%20r='1.13'%20fill='%23141010'%20fill-opacity='0.49'/%3E%3Ccircle%20cx='66.1'%20cy='73.1'%20r='0.53'%20fill='%23141010'%20fill-opacity='0.62'/%3E%3Ccircle%20cx='82.8'%20cy='54.6'%20r='1.01'%20fill='%23141010'%20fill-opacity='0.52'/%3E%3Ccircle%20cx='30.7'%20cy='16.4'%20r='0.85'%20fill='%23141010'%20fill-opacity='0.87'/%3E%3Ccircle%20cx='70.1'%20cy='90.7'%20r='0.77'%20fill='%23141010'%20fill-opacity='0.79'/%3E%3Ccircle%20cx='15.4'%20cy='36.6'%20r='0.97'%20fill='%23141010'%20fill-opacity='0.78'/%3E%3Ccircle%20cx='51.2'%20cy='13.8'%20r='0.69'%20fill='%23141010'%20fill-opacity='0.54'/%3E%3C/svg%3E"); will-change: transform; }
+  .ink-fx-dust .ink-fx::before { background-size: 120px 120px; opacity: .85; }
+  .ink-fx-dust .ink-fx::after { background-size: 170px 170px; opacity: .5; }
+  .ink-art.is-on.ink-fx-dust .ink-fx::before { animation: ink-dust-a 9s linear infinite; }
+  .ink-art.is-on.ink-fx-dust .ink-fx::after { animation: ink-dust-b 14s linear infinite; }
+  @keyframes ink-dust-a { to { transform: translate(120px, -120px); } }
+  @keyframes ink-dust-b { to { transform: translate(-170px, -170px); } }
+  /* the light breathing: the slit and its pool flickering as a light behind a door does; the lamp's cone swelling */
+  .ink-glow { mix-blend-mode: screen; opacity: .45; }
+  .ink-fx-snow .ink-glow { background: radial-gradient(7% 44% at 39.5% 44%, rgb(255 60 40 / .5), transparent 72%), radial-gradient(24% 12% at 45% 88%, rgb(227 22 11 / .42), transparent 72%); }
+  .ink-fx-dust .ink-glow { background: radial-gradient(46% 34% at 54% 46%, rgb(255 236 214 / .3), transparent 74%); }
+  .ink-art.is-on.ink-fx-snow .ink-glow { animation: ink-flicker 5.2s steps(1, end) infinite; }
+  .ink-art.is-on.ink-fx-dust .ink-glow { animation: ink-breathe 4.8s ease-in-out infinite; }
+  @keyframes ink-flicker { 0% { opacity: .45; } 9% { opacity: .9; } 11% { opacity: .5; } 13% { opacity: 1; } 30% { opacity: .7; } 52% { opacity: .4; } 54% { opacity: .85; } 78% { opacity: .6; } }
+  @keyframes ink-breathe { 0%, 100% { opacity: .4; } 50% { opacity: .95; } }
+  @media (prefers-reduced-motion: reduce) { .ink-fx, .ink-glow, .ink-boil { display: none; } .ink-art.is-boil img { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { html.motion .ink-art:not(.is-in), html.motion .ink-art.is-in { --ink-rise: 100%; animation: none; } .ink-pic::after { display: none; } }
 </style>
 
 <script>
   // the first time the drawing is in view, its line rises (behind the 18+ door it waits for the door, as LineArt does)
   const arts = document.querySelectorAll<HTMLElement>('[data-ink-art]:not(.is-in)');
+  // (alive only while on the screen; the boil's three drawings fetched the first time it comes, then laid over it)
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wake = (a: HTMLElement) => {
+    const src = a.dataset.boil;
+    if (!src || still || a.dataset.boiled) return;
+    a.dataset.boiled = '1';
+    const im = new Image();
+    im.onload = () => { a.style.setProperty('--boil', `url("${src}")`); requestAnimationFrame(() => a.classList.add('is-boil')); };
+    im.src = src;
+  };
   if (arts.length && 'IntersectionObserver' in window) {
+    const on = new IntersectionObserver((es) => es.forEach((e) => {
+      e.target.classList.toggle('is-on', e.isIntersecting);
+      if (e.isIntersecting) wake(e.target as HTMLElement);
+    }), { rootMargin: '120px 0px' });
+    arts.forEach((a) => on.observe(a));
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
     }, { threshold: 0.35 });
