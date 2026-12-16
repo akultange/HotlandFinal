@@ -27,7 +27,8 @@ interface Props {
   lead: L;
   shot: SpaceShot;
   layout: 'full' | 'split';
-  live: 'night' | 'close';
+  /** the night as it is now under the words; none on Интерьер since 2026-12-16 (Luka: "remove this") */
+  live?: 'night' | 'close';
   book: { href: string; label: string };
 }
 const { lang, title, sub, lead, shot, layout, live, book } = Astro.props;
@@ -75,7 +76,7 @@ const leadHtml = keepShort(tr(lead, lang), lang);
     <div class="sp-hero-foot">
       <div class="sp-hero-words" data-rise>
         <p class="lead" set:html={leadHtml} />
-        <SpaceLive lang={lang} live={live} />
+        {live && <SpaceLive lang={lang} live={live} />}
       </div>
       <div class="sp-hero-act" data-rise><a class="btn btn-crimson" href={book.href}>{book.label}</a></div>
     </div>
