@@ -25,8 +25,8 @@
 // paper, solid on the stone; the second rule is now the guest no one sees, a man deep in a wingback with his face in
 // shadow (Luka didn't want the palm). And they are drawn live as the row comes into view, one after another (Luka:
 // "brainstorm on reveal effect"): each dark sheet first, then the pen, the bright edges and then the hatching, the
-// burgundy last, the rule's name and words coming once its drawing is done (scripts/inkdraw.ts, tools/inkfilm/
-// drawmap.py --sketch).
+// burgundy last; its words come as its drawing is done, while the next one starts (scripts/inkdraw.ts,
+// tools/inkfilm/drawmap.py --sketch).
 import { type Lang, tr } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
@@ -150,6 +150,9 @@ const items = await Promise.all(objects.map(async (o, i) => ({
   .hob-ink.is-drawn img { transition: opacity .8s ease; }
   :global(html.motion) .hob-obj:not(.is-set) .hob-ink { translate: none; rotate: none; }
   :global(html.motion) .hob-obj.is-inked:not(.is-told) :is(.hob-name, .hob-text) { opacity: 0; translate: 0 10px; transition-delay: 0s; }
+  /* (its words the moment its drawing is done, the name and then the lines under it) */
+  :global(html.motion) .hob-obj.is-inked :is(.hob-name, .hob-text) { transition: opacity .7s var(--ease-out), translate .7s var(--ease-out); }
+  :global(html.motion) .hob-obj.is-inked.is-told .hob-text { transition-delay: .12s; }
   .hob-name { margin: clamp(18px, 2vw, 28px) 0 0; font: 400 var(--item-s)/1.25 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
   .hob-text { margin: 10px 0 0; max-width: 30ch; font: 400 15px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 
@@ -206,18 +209,33 @@ const items = await Promise.all(objects.map(async (o, i) => ({
       const cv = k.querySelector<HTMLCanvasElement>('.hob-draw');
       try {
         const [im, tm] = await prep(k);
-        if (cv && (await drawLive(cv, im, tm, { paper: true, ms: 2600, onStart: () => k.classList.add('is-drawing') }))) setTimeout(() => release(cv), 1000);
+        if (cv && (await drawLive(cv, im, tm, { paper: true, ms: 1800, onStart: () => k.classList.add('is-drawing') }))) setTimeout(() => release(cv), 1000);
       } catch { /* shown as it is */ }
       told(o, k);
     };
+    // (2026-12-16, Luka: "first loads > than loads text below it > than second loads and etc": one queue for the
+    // section, in the rules' order: a drawing, and as it's done its words come while the next one starts. Those that
+    // come into view later, a phone's swipe or a tablet's second row, join the same queue)
+    const queue: HTMLElement[] = [];
+    let running = false;
+    const run = async () => {
+      if (running) return;
+      running = true;
+      while (queue.length) {
+        queue.sort((a, b) => objs.indexOf(a) - objs.indexOf(b));
+        const o = queue.shift()!, k = o.querySelector<HTMLElement>('.hob-ink[data-draw]');
+        if (k && k.offsetParent) await drawOne(o, k); else o.classList.add('is-told');
+      }
+      running = false;
+    };
     new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { inks.forEach((k) => { if (k.offsetParent) prep(k); }); ob.disconnect(); } }, { rootMargin: '900px 0px' }).observe(sec);
     const io = new IntersectionObserver((es) => {
-      const now = es.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement).sort((a, b) => objs.indexOf(a) - objs.indexOf(b));
-      now.forEach((o, n) => {
+      es.filter((e) => e.isIntersecting).forEach((e) => {
+        const o = e.target as HTMLElement, k = o.querySelector<HTMLElement>('.hob-ink[data-draw]');
         o.classList.add('is-set'); io.unobserve(o);
-        const k = o.querySelector<HTMLElement>('.hob-ink[data-draw]');
-        if (k && k.offsetParent) { o.classList.add('is-inked'); setTimeout(() => drawOne(o, k), n * 450); }
+        if (k && k.offsetParent) { o.classList.add('is-inked'); queue.push(o); }
       });
+      run();
     }, { threshold: 0.25 });
     objs.forEach((o) => io.observe(o));
     // the drift: each its own pace, by how far it is from the middle of the screen
