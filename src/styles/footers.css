@@ -512,4 +512,13 @@ html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-ou
   .ftg-pol > summary { font-size: 10px; letter-spacing: .14em; }
   .ftg-pol-list { left: 0; }
 }
+/* (2026-12-16, Luka, of the phone's footer: "shorten lower circle ... and give more space to that top circle": the pages
+   get air, over them, between their rows and under them; the print closes the page with no hairline and no room under
+   it, the bar coming straight after) */
+@media (max-width: 899px) {
+  .ftg-bill { padding-bottom: 28px; }
+  .ftg-nav { margin-top: 14px; }
+  .ftg-nav .ftg-list { row-gap: 10px; }
+  .ftg-print { padding: 12px 0 0; border-bottom: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .ftg-a, .ftg-a::after, .ftg-addr, .ftg-pol-v { transition: none; } }
