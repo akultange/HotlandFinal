@@ -39,6 +39,16 @@ def hang(f, fade):
     return np.dstack([np.clip(col, 0, 1) * 255, a0 * fade * 255]).round().astype(np.uint8)
 
 
+def hang_solid(f, h, w):
+    # (a shaded drawing, the house rules': kept whole, its darks opaque so the stone's grain doesn't show through the men,
+    # only its rim melting into the stone: the empty black over the outer 15% of each side, the lit parts held to within
+    # 4.5% of the edge. 2026-12-16, Luka: "why its transparent?")
+    m = f.max(axis=2)
+    lit = np.clip(np.clip((m - 0.07) / 0.93, 0, 1) ** 0.85 * 1.6, 0, 1)
+    alpha = np.maximum(edge_fade(h, w, 0.15), lit) * edge_fade(h, w, 0.045)
+    return np.dstack([np.clip(f, 0, 1) * 255, alpha * 255]).round().astype(np.uint8)
+
+
 def edge_fade(h, w, width=0.075):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     d = np.minimum(np.minimum(xx, w - 1 - xx) / w, np.minimum(yy, h - 1 - yy) / h)
@@ -82,6 +92,7 @@ ap.add_argument('--burgundy', nargs='?', const=','.join(map(str, BURGUNDY)), def
 ap.add_argument('--boil', default=None, metavar='OUT')
 ap.add_argument('--unwhite', action='store_true', help='make a white surround joined to the edges black again')
 ap.add_argument('--long', type=int, default=None, help='its longer side, in px')
+ap.add_argument('--solid', action='store_true', help='keep the drawing whole, only its rim see-through (shaded drawings)')
 ap.add_argument('--q', type=int, default=84, help='WebP quality of the colour')
 ap.add_argument('--aq', type=int, default=100, help='WebP quality of the alpha (100: kept exactly)')
 a = ap.parse_args()
@@ -98,7 +109,7 @@ if a.burgundy:
     f = to_burgundy(f, [int(v) for v in a.burgundy.split(',')])
 H, W = f.shape[:2]
 fade = edge_fade(H, W)
-Image.fromarray(hang(f, fade), 'RGBA').save(a.out, 'WEBP', quality=a.q, alpha_quality=a.aq, method=6)
+Image.fromarray(hang_solid(f, H, W) if a.solid else hang(f, fade), 'RGBA').save(a.out, 'WEBP', quality=a.q, alpha_quality=a.aq, method=6)
 print(a.out, W, H)
 if a.boil:
     frames = [hang(f, fade)] + [hang(push(f, seed), fade) for seed in (7, 11)]

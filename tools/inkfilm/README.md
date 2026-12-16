@@ -108,11 +108,28 @@ door's bright red and the armchair's deeper crimson come out the same wine. The 
     python3 -I tools/inkfilm/panel.py hf_…55656297….png public/media/comic-table.webp --burgundy --boil public/media/comic-table-boil.webp
 
 The house rules (HouseObjects.astro, variant 'rules' A) have a panel each, made the same way, 800 px wide and lighter
-(`--long 800 --q 76 --aq 70`, ~80 KB each; they show about 325 px wide), no boil: `rule-pouch.webp` (the doorman's
+(`--solid --long 800 --q 76 --aq 70`, 20 to 50 KB each; they show about 325 px wide), no boil: `rule-pouch.webp` (the doorman's
 gloves lock the guest's phone in its pouch; job 79afdd8e-0c4d-478b-8acd-a5ae4fd16fc2), `rule-nophoto.webp` (a palm to
 the lens; a5be4841-8bcd-4d7d-bcd5-e0d2b001befe), `rule-manager.webp` (the manager leads a guest to the door; first
 208b2e47-f232-4ba5-bebd-077b9629997f, its outstretched arm redrawn with Seedream 5.5 in 796e5b34-406b-4c36-a64f-
 ef59e2c8fc06, which painted the source's see-through surround white: `--unwhite` makes it black again and melts the
 steps it left), `rule-bowtie.webp` (the bow tie and the passport; 9429fe98-28d6-412f-959d-1a0a43fc410f). Men in the
 spirit the club wants for its guests (The Gentlemen, MobLand, John Wick), made-up faces, not the films' actors.
+
+Solid (2026-12-16, Luka, of the house rules: "why its transparent?"): the closing cards' panels are drawn in solid black,
+white and red, so their black can be the night of the stone; the house rules' are shaded drawings, and with their darks
+see-through the stone's grain showed through the men's suits and gloves. `--solid` keeps the drawing whole, only its
+rim melting into the stone (the empty black over the outer 15% of each side, the lit parts held to within 4.5%).
+
+## Drawn live (2026-12-16)
+
+Luka: "i dont like this transition when this comic art appears, i think better will be, drawing, like they are drawing
+in live effect". `drawmap.py` gives each panel a map of when the pen reaches each pixel (`comic-*-draw.webp`, half
+size, grey, ~20 KB): each white stroke grows along itself from its top end at one pen speed, the strokes started from
+the top of the panel down with some jumping about; the burgundy is poured after the ink from the top of each of its
+shapes; the faint pixels take the moment of the nearest mark. InkArt.astro draws the panel by it on a canvas (WebGL,
+3.4 s) the first time it is in view, then hands over to the panel, its boil, snow and light.
+
+    python3 -I tools/inkfilm/drawmap.py public/media/comic-door.webp public/media/comic-door-draw.webp
+    python3 -I tools/inkfilm/drawmap.py public/media/comic-table.webp public/media/comic-table-draw.webp
 

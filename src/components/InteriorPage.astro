@@ -150,7 +150,7 @@ const next = page.next;
           </div>
           <div class:list={['cta-art', { 'vx-host': choosingV('drawings') }]}>
             <VariantSwitch name="drawings" />
-            {showV('drawings', 'ink') && <div class="vx-part cta-guest" data-v="drawings:ink"><InkArt class="ink-end" src="comic-table.webp" boil="comic-table-boil.webp" fx="dust" w={896} h={1120} alt={lang === 'ru' ? 'Рисунок тушью: лампа под чёрным куполом светит на столик, на нём виски и спички, рядом красное бархатное кресло' : lang === 'zh' ? '墨线画：黑色圆顶台灯照亮小桌，桌上有威士忌和火柴，旁边是红色天鹅绒扶手椅' : 'An ink drawing: a black dome lamp lights a small table with a whisky and matches, a red velvet armchair beside it'} /></div>}
+            {showV('drawings', 'ink') && <div class="vx-part cta-guest" data-v="drawings:ink"><InkArt class="ink-end" src="comic-table.webp" boil="comic-table-boil.webp" draw="comic-table-draw.webp" fx="dust" w={896} h={1120} alt={lang === 'ru' ? 'Рисунок тушью: лампа под чёрным куполом светит на столик, на нём виски и спички, рядом красное бархатное кресло' : lang === 'zh' ? '墨线画：黑色圆顶台灯照亮小桌，桌上有威士忌和火柴，旁边是红色天鹅绒扶手椅' : 'An ink drawing: a black dome lamp lights a small table with a whisky and matches, a red velvet armchair beside it'} /></div>}
             {showV('drawings', 'line') && <div class="vx-part cta-guest" data-v="drawings:line"><LineArt name="lamp" class="cta-guest" /></div>}
           </div>
         </div>

@@ -12,12 +12,18 @@ import { media } from '../data/content';
 // breathes as a hand-drawn one does, its lines boiling, three drawings of it in turn eight times a second, as a cartoon
 // is drawn on twos (`boil`: the three, one over another, tools/inkfilm/README.md); and its world moves: the snow falls
 // before the door, dust turns in the lamp's light (`fx`), and its light breathes, the red slit, the lamp's cone)
-interface Props { src: string; alt: string; w: number; h: number; class?: string; boil?: string; fx?: 'snow' | 'dust' }
-const { src, alt, w, h, class: cls, boil, fx } = Astro.props;
+// (2026-12-16, Luka: "i dont like this transition when this comic art appears, i think better will be, drawing, like
+// they are drawing in live effect": with `draw`, the first time it is in view the panel is drawn live on a canvas over
+// it, each stroke growing along itself from its top end and the burgundy poured in after the ink, by its map
+// (tools/inkfilm/drawmap.py: the moment the pen reaches each pixel), then the canvas hands over to the panel itself.
+// Without WebGL, the line of light as before; asking for less motion, the panel at once.)
+interface Props { src: string; alt: string; w: number; h: number; class?: string; boil?: string; fx?: 'snow' | 'dust'; draw?: string }
+const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
 ---
-<figure class:list={['ink-art', cls, fx && `ink-fx-${fx}`]} data-ink-art data-boil={boil ? media(boil) : undefined} style={`--ar:${(w / h).toFixed(4)}`}>
+<figure class:list={['ink-art', cls, fx && `ink-fx-${fx}`]} data-ink-art data-boil={boil ? media(boil) : undefined} data-draw={draw ? media(draw) : undefined} style={`--ar:${(w / h).toFixed(4)}`}>
   <span class="ink-pic">
     <img src={media(src)} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
+    {draw && <canvas class="ink-draw" aria-hidden="true"></canvas>}
     {boil && <span class="ink-boil" aria-hidden="true"></span>}
     {fx && <span class="ink-fx" aria-hidden="true"></span>}
     {fx && <span class="ink-glow" aria-hidden="true"></span>}
@@ -91,6 +97,15 @@ const { src, alt, w, h, class: cls, boil, fx } = Astro.props;
   .ink-art.is-on.ink-fx-dust .ink-glow { animation: ink-breathe 4.8s ease-in-out infinite; }
   @keyframes ink-flicker { 0% { opacity: .45; } 9% { opacity: .9; } 11% { opacity: .5; } 13% { opacity: 1; } 30% { opacity: .7; } 52% { opacity: .4; } 54% { opacity: .85; } 78% { opacity: .6; } }
   @keyframes ink-breathe { 0%, 100% { opacity: .4; } 50% { opacity: .95; } }
+  /* the live drawing: the canvas draws the panel, the panel and its life kept back until it is done, then the canvas
+     goes and they come, together */
+  .ink-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+  html.motion .ink-art.is-draw.is-in { animation: none; --ink-rise: 104%; }
+  .ink-art.is-draw .ink-pic::after { display: none; }
+  .ink-art.is-drawing .ink-draw { opacity: 1; }
+  .ink-art.is-drawing .ink-pic > :is(img, .ink-boil, .ink-fx, .ink-glow) { opacity: 0 !important; }
+  .ink-art.is-drawn .ink-draw { opacity: 0; transition: opacity .8s ease; }
+  .ink-art.is-drawn .ink-pic > :is(img, .ink-boil, .ink-fx) { transition: opacity .8s ease; }
   @media (prefers-reduced-motion: reduce) { .ink-fx, .ink-glow, .ink-boil { display: none; } .ink-art.is-boil img { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { html.motion .ink-art:not(.is-in), html.motion .ink-art.is-in { --ink-rise: 100%; animation: none; } .ink-pic::after { display: none; } }
 </style>
@@ -108,14 +123,79 @@ const { src, alt, w, h, class: cls, boil, fx } = Astro.props;
     im.onload = () => { a.style.setProperty('--boil', `url("${src}")`); requestAnimationFrame(() => a.classList.add('is-boil')); };
     im.src = src;
   };
+  // the live drawing: the panel and its map as two textures, a pixel shown once the pen's moment has passed it (the
+  // freshest ink a little lighter, as wet ink catches the light), over 3.2 s; then the panel itself
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  const FS = 'precision mediump float;varying vec2 v;uniform sampler2D img,tm;uniform float t;const float soft=.035;void main(){vec4 c=texture2D(img,v);float k=texture2D(tm,v).r;float s=1.-smoothstep(t-soft,t,k);float pen=smoothstep(t-soft*3.,t-soft,k)*s;vec3 col=mix(c.rgb,vec3(1.),pen*.55);float a=c.a*s;gl_FragColor=vec4(col*a,a);}';
+  const load = (src: string) => new Promise<HTMLImageElement>((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  // (the panel and its map fetched while it is still on its way into view, so the pen starts as soon as it is seen)
+  const preps = new WeakMap<HTMLElement, Promise<HTMLImageElement[]>>();
+  const prep = (a: HTMLElement) => {
+    const map = a.dataset.draw, pic = a.querySelector<HTMLImageElement>('.ink-pic img');
+    if (!map || !pic) return null;
+    if (!preps.has(a)) preps.set(a, Promise.all([load(pic.currentSrc || pic.src), load(map)]));
+    return preps.get(a)!;
+  };
+  const drawLive = async (a: HTMLElement): Promise<boolean> => {
+    const cv = a.querySelector<HTMLCanvasElement>('.ink-draw');
+    if (!cv) return false;
+    const [im, tm] = await (prep(a) ?? Promise.reject(new Error('no panel')));
+    const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, depth: false, stencil: false });
+    if (!gl) return false;
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.min(im.naturalWidth, Math.round(r.width * dpr)));
+    cv.height = Math.max(1, Math.min(im.naturalHeight, Math.round(r.height * dpr)));
+    gl.viewport(0, 0, cv.width, cv.height);
+    const sh = (type: number, src: string) => { const x = gl.createShader(type)!; gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const pr = gl.createProgram()!;
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    [[im, 'img'], [tm, 'tm']].forEach(([src, name], unit) => {
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src as HTMLImageElement);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.uniform1i(gl.getUniformLocation(pr, name as string), unit);
+    });
+    const ut = gl.getUniformLocation(pr, 't');
+    gl.clearColor(0, 0, 0, 0);
+    const frame = (t: number) => { gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(ut, t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    frame(0);
+    a.classList.add('is-draw', 'is-drawing', 'is-in');
+    // (the pen at once, slowing as the burgundy pours at the end)
+    const D = 3200, t0 = performance.now();
+    await new Promise<void>((done) => {
+      const step = (now: number) => {
+        const x = Math.min(1, (now - t0) / D);
+        frame((1 - Math.pow(1 - x, 1.5)) * 1.04);
+        if (x < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+    a.classList.add('is-drawn'); a.classList.remove('is-drawing');
+    setTimeout(() => { gl.getExtension('WEBGL_lose_context')?.loseContext(); cv.remove(); }, 1000);
+    return true;
+  };
+  const reveal = (a: HTMLElement) => {
+    const map = a.dataset.draw;
+    if (!map || still) { a.classList.add('is-in'); return; }
+    const back = () => { a.classList.remove('is-draw', 'is-drawing'); a.classList.add('is-in'); };
+    drawLive(a).then((ok) => { if (!ok) back(); }, back);
+  };
   if (arts.length && 'IntersectionObserver' in window) {
     const on = new IntersectionObserver((es) => es.forEach((e) => {
       e.target.classList.toggle('is-on', e.isIntersecting);
       if (e.isIntersecting) wake(e.target as HTMLElement);
     }), { rootMargin: '120px 0px' });
     arts.forEach((a) => on.observe(a));
+    const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !still) { prep(e.target as HTMLElement); near.unobserve(e.target); } }), { rootMargin: '900px 0px' });
+    arts.forEach((a) => { if (a.dataset.draw) near.observe(a); });
     const io = new IntersectionObserver((es) => {
-      es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      es.forEach((e) => { if (e.isIntersecting) { reveal(e.target as HTMLElement); io.unobserve(e.target); } });
     }, { threshold: 0.35 });
     const watch = () => arts.forEach((a) => io.observe(a));
     const gate = document.getElementById('gate');
