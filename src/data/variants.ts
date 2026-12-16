@@ -148,7 +148,9 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // Luka: «that sin city / comic effect» of the parties film tried instead of the line art): A, the club's own
   // photographs drawn in the film's ink (InkArt.astro: Интерьер the table before the stage, Работа the club's door at
   // night); B, the line drawings as they were (the lamp, the door ajar). With the switch, until the club chooses.
-  drawings: { label: 'Drawings', opts: [['ink', 'A · ink (Sin City)'], ['line', 'B · line art']], def: 'ink' },
+  // (2026-12-16, Luka, of the first ink drawings: "remove this dogshit inks ... deliver better one": the line drawings
+  // back alone, no switch, until the new drawings are in)
+  drawings: { label: 'Drawings', opts: [['ink', 'A · ink (Sin City)'], ['line', 'B · line art']], def: 'line', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
