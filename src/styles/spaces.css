@@ -80,6 +80,12 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
 .sp-hero-words { display: grid; gap: 14px; }
 .sp-hero-words .lead { max-width: 52ch; color: var(--shirt); }
 .sp-hero-act { display: flex; flex-wrap: wrap; gap: 12px; }
+/* (no words under the slogan, Интерьер's since 2026-12-16: the slogan out of the name's heading into the button's row,
+   at the name's distance under it, the button at its right, its word on the slogan's line; on a phone the button under it) */
+.sp-hero-foot.is-short { align-items: baseline; }
+.sp-hero-foot.is-short > .sp-hero-sub { margin: 0; }
+.sp-hero-in:has(> .sp-hero-foot.is-short) { row-gap: clamp(8px, 1.4svh, 16px); }
+@media (max-width: 899px) { .sp-hero-foot.is-short { row-gap: 26px; } }
 /* full: the doors over the whole screen, the film going into the wall at its foot, darker where the words stand */
 .sp-hero--full { display: grid; align-items: end; min-height: max(560px, 100svh); }
 .sp-hero--full .sp-hero-media {
@@ -100,7 +106,7 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
 @media (min-width: 900px) {
   html[data-v-font="tenor"] .sp-hero--full .sp-hero-in { container-type: inline-size; --ink-px: calc(min(var(--fs-display), 100cqw / var(--fit-t, 6)) * var(--ink-w, 6)); }
   html[data-v-font="tenor"] .sp-hero--full .sp-title { width: max-content; margin-left: calc((100cqw - var(--ink-w, 6) * 1em) / 2 - var(--ink-l, 0) * 1em); }
-  html[data-v-font="tenor"] .sp-hero--full .sp-hero-sub { margin-left: max(0px, calc((100cqw - var(--ink-px)) / 2)); }
+  html[data-v-font="tenor"] .sp-hero--full .sp-hero-h .sp-hero-sub { margin-left: max(0px, calc((100cqw - var(--ink-px)) / 2)); }
   html[data-v-font="tenor"] .sp-hero--full .sp-hero-foot { width: min(100%, var(--ink-px)); margin-inline: auto; align-items: baseline; }
 }
 

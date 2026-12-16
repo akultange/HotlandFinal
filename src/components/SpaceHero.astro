@@ -24,7 +24,9 @@ interface Props {
   lang: Lang;
   title: L;
   sub: L;
-  lead: L;
+  /** the words under the slogan; none on Интерьер since 2026-12-16 (Luka: "remove this text, in both versions"):
+   *  then the slogan stands with the button, in one row under the name */
+  lead?: L;
   shot: SpaceShot;
   layout: 'full' | 'split';
   /** the night as it is now under the words; none on Интерьер since 2026-12-16 (Luka: "remove this") */
@@ -53,7 +55,7 @@ const film = cutFilm && has(cutFilm) ? media(cutFilm) : undefined;
 const img = media(cut ? cutImg : shot.img);
 const sizes = layout === 'full' ? '100vw' : '(max-width: 899px) 92vw, 44vw';
 const set = await photo(img, sizes, false);
-const leadHtml = keepShort(tr(lead, lang), lang);
+const leadHtml = lead ? keepShort(tr(lead, lang), lang) : '';
 ---
 <section class:list={['sp-hero', `sp-hero--${layout}`]} data-sp-hero>
   <figure class:list={['sp-hero-media', { 'is-cut': cut }]} data-rise>
@@ -71,13 +73,16 @@ const leadHtml = keepShort(tr(lead, lang), lang);
   <div class="wrap sp-hero-in" style={ink}>
     <h1 class="sp-hero-h">
       <span class="t-xl sp-title" style={fits} data-rise>{name}</span>
-      <span class="sp-hero-sub" data-rise>{tr(sub, lang)}</span>
+      {leadHtml && <span class="sp-hero-sub" data-rise>{tr(sub, lang)}</span>}
     </h1>
-    <div class="sp-hero-foot">
-      <div class="sp-hero-words" data-rise>
-        <p class="lead" set:html={leadHtml} />
-        {live && <SpaceLive lang={lang} live={live} />}
-      </div>
+    <div class:list={['sp-hero-foot', { 'is-short': !leadHtml }]}>
+      {!leadHtml && <p class="sp-hero-sub" data-rise>{tr(sub, lang)}</p>}
+      {(leadHtml || live) && (
+        <div class="sp-hero-words" data-rise>
+          {leadHtml && <p class="lead" set:html={leadHtml} />}
+          {live && <SpaceLive lang={lang} live={live} />}
+        </div>
+      )}
       <div class="sp-hero-act" data-rise><a class="btn btn-crimson" href={book.href}>{book.label}</a></div>
     </div>
   </div>

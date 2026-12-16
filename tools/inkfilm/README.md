@@ -75,9 +75,13 @@ Each now keeps its first shot alone, drawn out 1.6x with motion-compensated fram
       mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=1.6*PTS,fps=24" -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p \
       -profile:v high -level 4.0 -g 48 -movflags +faststart pty-film-bachelor-one.mp4   (corporate: end_frame=88)
 
-## Stills on the stone (2026-12-16)
+## The closing cards' panels (2026-12-16)
 
-The closing cards of Интерьер and Работа try the film's look in place of their line drawings (data/variants.ts
-'drawings', components/InkArt.astro): the club's own photographs drawn by `ink.py`, their black made see-through and
-their edges faded into the stone by `still.py` (the two commands are in its header): `ink-table.webp` (Интерьер: the
-table before the stage) and `ink-door.webp` (Работа: the club's door at night).
+The closing cards of Интерьер and Работа try the film's Sin City look in place of their line drawings (data/variants.ts
+'drawings', components/InkArt.astro). A first try put the club's photographs through `ink.py` and `still.py` (the tool
+stays); Luka dropped it ("remove this dogshit inks"). Now each card has a graphic-novel panel made with AI on Higgsfield
+(gpt-image, 4:5, a credit each): `comic-table.webp` (Интерьер: the dome lamp's cone of light on a table, a whisky,
+matches, a red velvet armchair; job 55656297-c390-434a-a753-2d5debfe362b) and `comic-door.webp` (Работа: the club's door
+ajar, its red slit poured across the wet cobbles, the rope, snow; job 1aa3c30c-1b16-4ab6-9fa1-23218c9da680). Their black
+made see-through (alpha from the brightest channel, the colour kept at full strength) and their edges faded into the
+stone over 7.5% of the panel.
