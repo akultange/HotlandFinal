@@ -129,10 +129,17 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
   transition: color .2s ease;
 }
 /* (the review call of 15 December, phase 3: the words got lost over the moving film, «либо крупнее, либо светлей»:
-   a size up and near the white, with a soft dark halo of their own that holds them off whatever moves behind) */
-.hdr-links a { font-size: 13px; color: #d9dcde; text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
+   a soft dark halo of their own holds them off whatever moves behind. A half size up from the first and a step
+   brighter, and no more: at a full size up and near the white they stood as large and as bright as the logo, and
+   HOTLAND, the bar's centre, was lost among them (2026-12-16, Luka: "main eye and view point must be that"). So they
+   stay a step under the logo's own grey (#b0b1b3), and the logo has the widest air in the bar round it.) */
+.hdr-links a { font-size: 12.5px; color: #a7acb0; text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
 .hdr-nav { --lk-pad: 11px; }
-.hdr-in { column-gap: clamp(16px, 1.6vw, 28px); }
+.hdr-in { column-gap: clamp(20px, 2.5vw, 42px); }
+/* (the word's letters, each its own box for the pulse; the spacing after the last letter is given back, so the word
+   stands in the middle of its room and the slit runs through its middle) */
+.hdr-ch { display: inline-block; }
+html[data-v-font="tenor"] .hdr-links .hdr-tx { margin-right: calc(-1 * var(--track-nav)); }
 .hdr-tx { display: block; }
 @media (hover: hover) {
   .hdr-links a:not(.on):hover { color: var(--shirt); }
@@ -166,14 +173,21 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::before, html[data-v-hover="slit
 }
 html[data-v-hover="slit"] .hdr-links a::after, html[data-v-hover="slit"] .hdr-light::after {
   /* (as the cut runs through the logo's L: well above and below the letters, «раздвинуть выше и ниже». Just the line:
-     a straight slit of light, white-hot in its middle and fading to sharp ends, as «Забронировать» had it, taller and
-     brighter; not the logo's needle with the notch of the L's foot on it, which the deeper red had made stand out:
-     2026-12-16, Luka: "it was just a line, point was to make it more visible and bigger") */
-  left: 50%; z-index: -1; width: 4px; height: 58px; aspect-ratio: auto; translate: -50% -50%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='x' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23d6120b'/%3E%3Cstop offset='.36' stop-color='%23f02e1e'/%3E%3Cstop offset='.5' stop-color='%23fff3ea'/%3E%3Cstop offset='.64' stop-color='%23f02e1e'/%3E%3Cstop offset='1' stop-color='%23d6120b'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.2' stop-color='%23fff'/%3E%3Cstop offset='.8' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='8' height='100' fill='url(%23y)'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23m)' fill='url(%23x)' d='M4 0C5 28 5.6 42 5.6 50C5.6 58 5 72 4 100C3 72 2.4 58 2.4 50C2.4 42 3 28 4 0Z'/%3E%3C/svg%3E") 50% 50% / 100% 100% no-repeat;
-  filter: drop-shadow(0 0 2px rgb(240 46 30 / .95)) drop-shadow(0 0 9px rgb(214 18 11 / .6));
-  transform-origin: 50% 50%;
+     a straight slit of light, white-hot in its middle and fading to its ends, in its own soft red glow, taller and
+     brighter than «Забронировать» had it; not the logo's needle with the notch of the L's foot on it (2026-12-16, Luka:
+     "it was just a line, point was to make it more visible and bigger"). Drawn in gradients, the line and its glow, so
+     it is as crisp at every moment as at rest: a picture of it scaled up as it came in showed soft and orange for its
+     first moments, then sharpened to red ("orange first second and than becomes red ... pixeleted"); it opens from its
+     middle by a cut that widens, nothing scaled) */
+  left: 50%; z-index: -1; width: 18px; height: 60px; aspect-ratio: auto; translate: -50% -50%;
+  background:
+    linear-gradient(180deg, transparent 0%, #c9120a 12%, #ee2416 32%, #fff1ea 50%, #ee2416 68%, #c9120a 88%, transparent 100%) 50% 50% / 2px 100% no-repeat,
+    radial-gradient(closest-side, rgb(227 22 11 / .5), rgb(227 22 11 / .16) 55%, rgb(227 22 11 / 0));
+  filter: none; transform: none;
 }
+html[data-v-hover="slit"] .hdr-links a:not(.on)::after { transform: none; clip-path: inset(50% 0 50% 0); transition: opacity .3s var(--on), clip-path .45s var(--on); }
+@media (hover: hover) { html[data-v-hover="slit"] .hdr-links a:not(.on):hover::after { transform: none; clip-path: inset(0); transition: opacity .25s var(--on), clip-path .7s var(--grow) .02s; } }
+html[data-v-hover="slit"] .hdr-links a:not(.on):focus-visible::after { transform: none; clip-path: inset(0); }
 html[data-v-hover="slit"] .hdr-links a:not(.on)::before { opacity: 0; transition: opacity .45s var(--on); }
 @media (hover: hover) { html[data-v-hover="slit"] .hdr-links a:not(.on):hover::before { opacity: 1; transition: opacity .6s var(--on); } }
 html[data-v-hover="slit"] .hdr-links a:not(.on):focus-visible::before { opacity: 1; }
@@ -196,6 +210,14 @@ html[data-v-hover="under"] .hdr-links a:not(.on)::after { transform: scaleX(.04)
 }
 html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::before { opacity: 1; }
 html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transform: none; }
+/* one pulse under the pointer (the script in Header.astro runs --hp from 0 to 1 and back, once): the letters pushed
+   out from the slit, each by its place from the word's middle; the slit flaring white, its glow blooming; a breath of
+   light on the letters */
+@property --hp { syntax: '<number>'; inherits: true; initial-value: 0; }
+.hdr-links a:not(.on) .hdr-ch { translate: calc(var(--d, 0) * var(--hp) * 1.15px) 0; }
+.hdr-links a:not(.on) .hdr-tx { text-shadow: 0 0 calc(var(--hp) * 8px) rgb(255 226 214 / calc(var(--hp) * .55)), 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
+html[data-v-hover="slit"] .hdr-links a:not(.on)::before { scale: calc(1 + var(--hp) * .4); }
+html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc(1 + var(--hp) * .9)); }
 .hdr-hl { display: none; }
 /* (the keyboard's line goes round the word, not round the bar's whole height) */
 .hdr-links a:focus-visible { outline: none; }
@@ -274,6 +296,9 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
    script in Header.astro), so no glow and no line of light under the pointer, which promise a press; a text cursor,
    and the digits can be selected to copy */
 .hdr .hdr-tel:not([href]) { cursor: text; user-select: text; -webkit-user-select: text; }
+/* (its digits end on the page's edge, as the flag on the left begins on it: the room round them is for a press, and
+   on a computer there is none) */
+.hdr .hdr-tel:not([href]) { padding-right: 0; }
 .hdr .hdr-tel:not([href])::before, .hdr .hdr-tel:not([href])::after { content: none; }
 
 /* phones: three lines at the bar's right, no word (2026-12-13, the club's notes 1.5, H01; the word stays for screen
@@ -301,14 +326,14 @@ html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transfor
    «Забронировать» and the three lines. */
 @media (max-width: 1439px) {
   .hdr-nav { --lk-pad: 8px; }
-  .hdr-links a { letter-spacing: .1em; font-size: 12.5px; }
+  .hdr-links a { letter-spacing: .1em; font-size: 12px; }
   .hdr .hdr-book { padding: 0 10px; letter-spacing: .1em; }
   .hdr, .mnav { --logo-h: 10px; }
 }
 @media (max-width: 1279px) {
   .hdr-in { column-gap: 16px; }
   .hdr-nav { --lk-pad: 6px; }
-  .hdr-links a, .hdr .hdr-book { font-size: 11.5px; }
+  .hdr-links a, .hdr .hdr-book { font-size: 11px; }
   .hdr-name { padding: 0 4px; }
 }
 @media (min-width: 900px) and (max-width: 1149px) {

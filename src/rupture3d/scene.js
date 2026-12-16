@@ -20,6 +20,9 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bitmap } from '../scripts/bitmap';
 import { pacer, cardGuard } from '../scripts/pace';
+import pillarC from '../column3d/assets/pillar-c.webp?url';
+import pillarN from '../column3d/assets/pillar-n.webp?url';
+import pillarO from '../column3d/assets/pillar-o.webp?url';
 import floorM from '../door3d/assets/floor-m.webp?url';
 import floorR from '../door3d/assets/floor-r.webp?url';
 import hazeT from '../door3d/assets/haze.webp?url';
@@ -27,6 +30,9 @@ import wallC from '../door3d/assets/wall-c.webp?url';
 import wallN from '../door3d/assets/wall-n.webp?url';
 import wallO from '../door3d/assets/wall-o.webp?url';
 // (a phone's copies, half the width: tools/textures/phone.mjs)
+import pillarCp from '../column3d/assets/pillar-c.phone.webp?url';
+import pillarNp from '../column3d/assets/pillar-n.phone.webp?url';
+import pillarOp from '../column3d/assets/pillar-o.phone.webp?url';
 import floorMp from '../door3d/assets/floor-m.phone.webp?url';
 import wallCp from '../door3d/assets/wall-c.phone.webp?url';
 import wallNp from '../door3d/assets/wall-n.phone.webp?url';
@@ -34,8 +40,8 @@ import wallOp from '../door3d/assets/wall-o.phone.webp?url';
 
 /** The maps it fetches first, for the door's seconds (scripts/warm.ts): the very addresses start() asks for. */
 export const maps = (small) => (small
-  ? [floorMp, floorR, hazeT, wallCp, wallNp, wallOp]
-  : [floorM, floorR, hazeT, wallC, wallN, wallO]);
+  ? [pillarCp, pillarNp, pillarOp, floorMp, floorR, hazeT, wallCp, wallNp, wallOp]
+  : [pillarC, pillarN, pillarO, floorM, floorR, hazeT, wallC, wallN, wallO]);
 
 // ---------- measures (metres) ----------
 const S = 1.6;                       // the pillar's side
@@ -94,9 +100,10 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   scene.fog = new THREE.FogExp2(GROUND.getHex(), 0.052);
   const camera = new THREE.PerspectiveCamera(28, 1, 0.3, 120);
   const RED = new THREE.Color(lit);
-  // (the red light thrown on the stone: the glow's deeper red, Levonika's of the review call, #CC130C falling to #960C08,
-  // so the stone it lights goes crimson, not the brown the club's bright red made of it under the warm lamp)
-  const DEEP = RED.clone().lerp(new THREE.Color(0x960c08), 0.55);
+  // (the red the room's lights throw: the glow's own colour from the club's palette, #CC130C, which falls to #960C08
+  // and #5C0804 at its edges (Levonika's file, the review call of 15 December); the crack itself keeps the brighter red
+  // of its edge, white-hot in the middle)
+  const GLOW = new THREE.Color(0xcc130c);
 
   // ---------- pictures ----------
   const loader = new THREE.TextureLoader();
@@ -136,18 +143,19 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // the floor's at 512. At that distance the graphics card reads the smaller copies of the full-size maps anyway, so
   // the room looks the same, with a quarter of the memory. Since 2026-12-10 (the audit's fix 3) a phone fetches the
   // half-size files themselves, made by tools/textures/phone.mjs: 1.2 MB less to download; the widths stay as a guard)
-  const ROOM_W = small ? 512 : 0;
+  const PILLAR_W = small ? 608 : 0, ROOM_W = small ? 512 : 0;
   const M = small
-    ? { fm: floorMp, wc: wallCp, wn: wallNp, wo: wallOp }
-    : { fm: floorM, wc: wallC, wn: wallN, wo: wallO };
-  const [fm, fr, hz, wc, wn, wo] = await Promise.all([
+    ? { pc: pillarCp, pn: pillarNp, po: pillarOp, fm: floorMp, wc: wallCp, wn: wallNp, wo: wallOp }
+    : { pc: pillarC, pn: pillarN, po: pillarO, fm: floorM, wc: wallC, wn: wallN, wo: wallO };
+  const [pc, pn, po, fm, fr, hz, wc, wn, wo] = await Promise.all([
+    tex(M.pc, { srgb: true, repeat: true, width: PILLAR_W }), tex(M.pn, { repeat: true, width: PILLAR_W }), tex(M.po, { repeat: true, width: PILLAR_W }),
     tex(M.fm, { repeat: true, width: ROOM_W }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }),
     tex(M.wc, { srgb: true, repeat: true, width: ROOM_W }), tex(M.wn, { repeat: true, width: ROOM_W }), tex(M.wo, { repeat: true, width: ROOM_W }),
   ]);
   // (each sent up, and the room's light below made, at a calm moment, a step to a frame: the page still, or the room
   // about to be seen (scripts/place.ts calm(), given by ModelsRupture.astro); 2026-12-10)
   const quiet = calm || breathe;
-  for (const t of [fm, fr, hz, wc, wn, wo]) { await quiet(); send(t); }
+  for (const t of [pc, pn, po, fm, fr, hz, wc, wn, wo]) { await quiet(); send(t); }
   await quiet(true);
   const pm = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
@@ -163,17 +171,16 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   await breathe();
 
   // ---------- the column, in two halves ----------
-  // The wall's stone (below), split down the middle of the face toward us and of the one behind: two halves, each half the
-  // face wide and the column deep, that close into one column and part to show what is inside. Each half: its share of
-  // the front and the back, its outer side, and its broken inner face (the same stone), lit from inside when it opens.
+  // The pillar's own concrete (pillar-c/n/o: two faces side by side, repeating upward every 4.8 m), split down the
+  // middle of the face toward us and of the one behind: two halves, each half the face wide and the column deep, that
+  // close into one column and part to show what is inside. Each half: its share of the front and the back, its outer
+  // side, and its broken inner face (the same stone), lit from inside when it opens.
   const pillar = new THREE.Group();
   scene.add(pillar);
-  // (2026-12-16, the review call of 15 December, Levonika: «как будто это стена раздвигается»: the column is the wall's own
-  // stone now, the graphite concrete of the wall behind it, its grain at the wall's scale and its colour (wallMat, below:
-  // the same maps, the same tint), no longer a formwork pillar of its own; so it reads as the wall opening and turning,
-  // the deeper red of the opening on its broken faces. The maps repeat over the wall at 40 by 20 m to the picture, so
-  // the column's faces are mapped in metres over 40 and 20: the grain is the same size on both)
-  const concrete = new THREE.MeshStandardMaterial({ map: wc, normalMap: wn, aoMap: wo, roughnessMap: wo, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(1.4, 1.4), color: 0x9a9ca0, envMap: env, envMapIntensity: 0.14 });
+  // (2026-12-16, Luka, from Darya: black concrete that stands out from the page's own black concrete: the stone dark,
+  // and sealed, a clear coat over it that takes the lamp and the red as a sheen, where the page's stone is raw and
+  // matte; the light as it was)
+  const concrete = new THREE.MeshPhysicalMaterial({ map: pc, normalMap: pn, aoMap: po, roughnessMap: po, roughness: 0.55, metalness: 0, color: 0x727276, normalScale: new THREE.Vector2(1.6, 1.6), envMap: env, envMapIntensity: 1.3, clearcoat: 0.85, clearcoatRoughness: 0.42 });
   concrete.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = (modelMatrix * vec4(transformed, 1.0)).y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vY;')
@@ -186,16 +193,14 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     g.setAttribute('uv1', g.attributes.uv.clone());
     return g;
   };
-  // a face's stone in the wall's picture: across it u metres (from an offset of its own, so no two faces are alike)
-  // over 40, up it v metres over 20 (the front's two halves run on from each other: closed, it is one face)
-  const at = (u, v) => [u / 40, v / 20];
+  const strip = (u0, x) => u0 + 0.5 * (x + S / 2) / S;   // a face's strip of the picture, x across the face
   function half(sgn) {
     const x0 = sgn < 0 ? -S / 2 : 0, x1 = sgn < 0 ? 0 : S / 2, cx = (x0 + x1) / 2, w = S / 2;
     return mergeGeometries([
-      plane(w, TALL, (lx, ly) => at(cx + lx + S / 2 + 3.1, TALL / 2 + ly)).translate(cx, TALL / 2, S / 2),
-      plane(w, TALL, (lx, ly) => at(-(cx + lx) + S / 2 + 9.7, TALL / 2 + ly + 1.9)).rotateY(Math.PI).translate(cx, TALL / 2, -S / 2),
-      plane(S, TALL, (lx, ly) => at(lx + S / 2 + (sgn > 0 ? 17.3 : 13.6), TALL / 2 + ly + 0.9)).rotateY((sgn * Math.PI) / 2).translate((sgn * S) / 2, TALL / 2, 0),
-      plane(S, TALL, (lx, ly) => at(lx + S / 2 + (sgn > 0 ? 25.4 : 21.8), TALL / 2 + ly + 2.7)).rotateY((-sgn * Math.PI) / 2).translate(0, TALL / 2, 0),
+      plane(w, TALL, (lx, ly) => [strip(0, cx + lx), (TALL / 2 + ly) / 4.8]).translate(cx, TALL / 2, S / 2),
+      plane(w, TALL, (lx, ly) => [strip(0, -(cx + lx)), (TALL / 2 + ly) / 4.8 + 0.37]).rotateY(Math.PI).translate(cx, TALL / 2, -S / 2),
+      plane(S, TALL, (lx, ly) => [strip(0.5, lx), (TALL / 2 + ly) / 4.8 + 0.18]).rotateY((sgn * Math.PI) / 2).translate((sgn * S) / 2, TALL / 2, 0),
+      plane(S, TALL, (lx, ly) => [strip(0.5, lx) + 0.11, (TALL / 2 + ly) / 4.8 + 0.53]).rotateY((-sgn * Math.PI) / 2).translate(0, TALL / 2, 0),
     ]);
   }
   const halves = [-1, 1].map((sgn) => {
@@ -276,7 +281,7 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   const heart = new THREE.PointLight(0xffdcc8, 0, 3.2, 2);
   heart.position.set(0, PY, 0);
   pillar.add(heart);
-  const heartRed = new THREE.PointLight(DEEP, 0, 4, 1.6);
+  const heartRed = new THREE.PointLight(GLOW, 0, 4, 1.6);
   heartRed.position.set(0, 0.5, 0);
   pillar.add(heartRed);
 
@@ -363,7 +368,7 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // ---------- the light ----------
   // the lamp: warm white, high in front on the left, narrow, on the face that looks at us; it throws the pillar's
   // shadow back across the floor
-  const key = new THREE.SpotLight(0xf7f1ea, 0, 30, KEY_ANGLE, 1.0, 1.6);
+  const key = new THREE.SpotLight(0xfff0e2, 0, 30, KEY_ANGLE, 1.0, 1.6);
   key.position.set(-1.3, 9.8, 4.4);
   key.target.position.set(0.05, PY - 0.1, 0.4);
   key.castShadow = true;
@@ -373,9 +378,9 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.camera.near = 3; key.shadow.camera.far = 20; key.shadow.radius = 3;
   scene.add(key, key.target);
   // the seam's light: red on the faces turned toward it, and the edge of the one in front
-  const reds = [[SEAM_X - 0.1, 0.9, BACK_Z + 0.6, 1.0], [SEAM_X - 0.1, 3.0, BACK_Z + 0.6, 0.8], [SEAM_X - 0.6, 1.8, -2.4, 0.55]].map(([x, y, z, k]) => { const l = new THREE.PointLight(DEEP, 0, 14, 1.6); l.position.set(x, y, z); l.userData.k = k; scene.add(l); return l; });
+  const reds = [[SEAM_X - 0.1, 0.9, BACK_Z + 0.6, 1.0], [SEAM_X - 0.1, 3.0, BACK_Z + 0.6, 0.8], [SEAM_X - 0.6, 1.8, -2.4, 0.55]].map(([x, y, z, k]) => { const l = new THREE.PointLight(GLOW, 0, 14, 1.6); l.position.set(x, y, z); l.userData.k = k; scene.add(l); return l; });
   // the club's red from the right, low: on the face that comes round next, and grazing the edge of the one in front
-  const side = new THREE.SpotLight(DEEP, 0, 24, 0.42, 0.85, 1.6);
+  const side = new THREE.SpotLight(GLOW, 0, 24, 0.42, 0.85, 1.6);
   side.position.set(4.6, 2.6, 3.4);
   side.target.position.set(0.3, 2.0, 0);
   scene.add(side, side.target);
@@ -570,15 +575,15 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     flick = Math.max(0, flick - dt * 1.6);
     const sputter = flick > 0 ? (hash(Math.floor(t * 22)) > 0.45 + 0.5 * (1 - flick) ? 1 : 0.18) : 1;
     const keyOn = (struck ? 1 : 0) * smooth(0.04, 0.3, st.intro) * sputter * (1 - 0.9 * smooth(0, 1, st.leave));
-    key.intensity = 104 * keyOn;
-    side.intensity = 46 * on;
+    key.intensity = 120 * keyOn;
+    side.intensity = 39 * on; // (the glow's deeper red: a touch more of it, as much light as the brighter red gave)
     rim.intensity = 60 * on;
     hemi.intensity = 0.25 * (0.3 + 0.7 * on);
-    for (const l of reds) l.intensity = 6.5 * l.userData.k * on;
+    for (const l of reds) l.intensity = 5.7 * l.userData.k * on;
     rupU.uPower.value = on;
     rupU.uOpen.value = open;
     heart.intensity = 3.6 * open * on;
-    heartRed.intensity = 2.4 * open * on;
+    heartRed.intensity = 1.6 * open * on;
     for (const fc of faces) fc.u.uLight.value = open * on;
     seamU.uPower.value = on;
     seamU.uTime.value = t;

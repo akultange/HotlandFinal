@@ -8,6 +8,9 @@
    ===================================================================== */
 
 .bs { position: relative; }
+/* (on Работа, straight after the roles: a breath of stone between the roles' last line and the chains' rail, which hung
+   from the very foot of the cards' words; 2026-12-16, Luka: "add little space there") */
+.cr-sec + .bs { margin-top: clamp(36px, 3.6vw, 60px); }
 .bs-in { position: relative; }
 /* the curtain: as wide as the page's column, from the section's top to its foot (over its air above and below) */
 .bs-curtain { position: absolute; left: 0; right: 0; top: calc(-1 * var(--sec-y)); bottom: calc(-1 * var(--sec-y)); z-index: 0; }

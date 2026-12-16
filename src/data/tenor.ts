@@ -23,6 +23,24 @@ export const TENOR: Record<string, number> = {
   "%": 0.742,
 };
 
+/** Each capital's side bearings in em, [left, right]: the room the face leaves between a sign's box and its ink
+ *  (read from the same files with fontTools). For setting a large name flush with what stands under it: its first
+ *  stem on the page's edge, its last letter's ink where its end is measured (an И leaves .12em on each side). */
+export const TENOR_SB: Record<string, [number, number]> = {
+  "A": [0.03, 0.03], "B": [0.12, 0.05], "C": [0.05, 0.02], "D": [0.13, 0.03], "E": [0.12, 0.03], "F": [0.12, 0.03],
+  "G": [0.06, 0.058], "H": [0.12, 0.12], "I": [0.16, 0.16], "J": [0.01, 0.12], "K": [0.12, 0.03], "L": [0.12, 0.03],
+  "M": [0.12, 0.12], "N": [0.12, 0.12], "O": [0.05, 0.05], "P": [0.12, 0.03], "Q": [0.065, 0.055], "R": [0.12, 0.03],
+  "S": [0.037, 0.068], "T": [0.02, 0.02], "U": [0.08, 0.08], "V": [0.03, 0.03], "W": [0.03, 0.03], "X": [0.03, 0.03],
+  "Y": [0.03, 0.03], "Z": [0.03, 0.03], "0": [0.06, 0.06], "1": [0.03, 0.1], "2": [0.05, 0.03], "3": [0.05, 0.06],
+  "4": [0.03, 0.04], "5": [0.03, 0.06], "6": [0.06, 0.06], "7": [0.03, 0.03], "8": [0.06, 0.06], "9": [0.06, 0.06],
+  "А": [0.03, 0.03], "Б": [0.12, 0.06], "В": [0.12, 0.03], "Г": [0.12, 0.03], "Д": [0.03, 0.03], "Е": [0.12, 0.03],
+  "Ё": [0.12, 0.03], "Ж": [0.03, 0.03], "З": [0.06, 0.06], "И": [0.12, 0.12], "Й": [0.12, 0.12], "К": [0.12, 0.03],
+  "Л": [0.03, 0.03], "М": [0.12, 0.12], "Н": [0.12, 0.12], "О": [0.05, 0.05], "П": [0.12, 0.12], "Р": [0.12, 0.06],
+  "С": [0.062, 0.03], "Т": [0.02, 0.02], "У": [0.03, 0.03], "Ф": [0.06, 0.06], "Х": [0.02, 0.02], "Ц": [0.12, 0.06],
+  "Ч": [0.06, 0.12], "Ш": [0.12, 0.12], "Щ": [0.12, 0.06], "Ъ": [0.03, 0.06], "Ы": [0.12, 0.12], "Ь": [0.12, 0.06],
+  "Э": [0.03, 0.06], "Ю": [0.12, 0.06], "Я": [0.03, 0.12]
+};
+
 /** The width of a line in em, as the site sets it: in capitals by default (headings), each sign followed by
  *  `track` em of letter-spacing (as CSS adds it, after every sign). An unknown sign counts as a wide capital. */
 export const tenorWidth = (s: string, track = 0, caps = true): number =>

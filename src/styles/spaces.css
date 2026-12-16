@@ -92,6 +92,15 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
   background: linear-gradient(90deg, rgb(7 7 7 / .66) 0%, rgb(7 7 7 / .3) 38%, rgb(7 7 7 / 0) 66%), linear-gradient(180deg, rgb(7 7 7 / .55) 0%, rgb(7 7 7 / 0) 24%);
 }
 .sp-hero--full .sp-hero-in { padding-top: calc(var(--hdr) + 32px); padding-bottom: clamp(30px, 6svh, 72px); }
+/* (2026-12-16, Luka: "that book button is off, align, and align that interier title text aswell": the name's first stem
+   stands on the page's edge, flush with the slogan and the words under it, where Tenor's own room before the И set it
+   in by a finger's width; and the words and the button under it are exactly as wide as the name, so the button ends
+   where the name ends, its word on the line of the words' first line, as one line read across) */
+@media (min-width: 900px) {
+  html[data-v-font="tenor"] .sp-hero--full .sp-title { margin-left: calc(var(--ink-l, 0) * -1em); }
+  .sp-hero--full .sp-hero-in { container-type: inline-size; }
+  html[data-v-font="tenor"] .sp-hero--full .sp-hero-foot { width: min(100%, calc(min(var(--fs-display), 100cqw / var(--fit-t, 6)) * var(--ink-w, 6))); align-items: baseline; }
+}
 /* split: the name and the words on the wall, the film beside them a tall print */
 .sp-hero--split { min-height: max(600px, 100svh); display: grid; align-items: center; }
 .sp-hero--split .sp-hero-in { padding-top: calc(var(--hdr) + 24px); padding-bottom: clamp(40px, 8svh, 96px); }

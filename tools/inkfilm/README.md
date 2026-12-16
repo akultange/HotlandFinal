@@ -7,7 +7,7 @@ plays. What each chapter does, in the chapter's seconds (the clips play at 0.85 
 | | |
 |---|---|
 | 0 – 1.25 | a line of light rises from the floor over what was there before; under it the pen draws the clip: the contours as it passes, the hatching after them, then the light, then the red (all of it drawn some 1.5 s after the line passed) |
-| until 3.5 | the drawing, the camera still moving round the hero (`real` in content.ts moves this for a clip whose camera cuts: bachelor 2.8, corporate 2.9, so the cut falls in the room as it is) |
+| until 3.5 | the drawing, the camera still moving round the hero (`real` in content.ts moves this for a shorter clip: bachelor 2.9, corporate 3.0) |
 | + 1.25 | the line rises again: under it the room as it is, the drawing burning off it |
 | to the end | the room as it is, until the next chapter's line rises over it |
 
@@ -63,3 +63,14 @@ one continuous move), made as above, `levels.py` for each, new stills. The same 
 `?ptydebug` on any page with the section: the film waits, and `window.__ptyFilm.at(k, t, before)` /
 `frame(k, t, src, before)` draw the frame at chapter k, t seconds in (`frame` takes the clips' frames as pictures: a
 headless browser never shows a seek's frame). `frames.py preview` films the loop from the shader that way.
+
+## One shot each (2026-12-16)
+
+Seedance cut the bachelor and corporate clips halfway (frame 82 of 166, frame 89 of 169) and played the toast again from
+another angle, so those two chapters showed it twice before the next (Luka: "it gets repeated before it goes to next").
+Each now keeps its first shot alone, drawn out 1.6x with motion-compensated frames, as `pty-film-bachelor-one.mp4`
+(5.4 s) and `pty-film-corporate-one.mp4` (5.9 s); `motion.py` was run again for all four:
+
+    ffmpeg -i pty-film-bachelor.mp4 -an -vf "trim=end_frame=81,setpts=PTS-STARTPTS,minterpolate=fps=38.4:mi_mode=mci:\
+      mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=1.6*PTS,fps=24" -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p \
+      -profile:v high -level 4.0 -g 48 -movflags +faststart pty-film-bachelor-one.mp4   (corporate: end_frame=88)

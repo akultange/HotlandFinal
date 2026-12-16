@@ -10,7 +10,7 @@ import PosterCard from '../../../components/PosterCard.astro';
 import NightActs from '../../../components/NightActs.astro';
 import LineArt from '../../../components/LineArt.astro';
 import { type Lang, ui, tr, langPaths } from '../../../data/i18n';
-import { events, eventsLead, night, media, type Event } from '../../../data/content';
+import { events, night, media, type Event } from '../../../data/content';
 import { site } from '../../../data/site';
 import { keepShort, headClass } from '../../../data/format';
 
@@ -56,7 +56,6 @@ const empty = ru
     crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.nav.program }]}
     title={ru ? 'Афиша' : zh ? '活动' : 'Events'}
     sub={ru ? 'Один вечер, <em>одна тема</em>' : zh ? '一个夜晚，<em>一个主题</em>' : 'One night, <em>one theme</em>'}
-    lead={tr(eventsLead, lang)}
   >
     <a class="btn btn-crimson" href={`/${lang}/booking/`}>{t.bookTable}</a>
   </PageTitle>

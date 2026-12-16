@@ -141,7 +141,9 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // интерьере типа цепочки вместо штор ... я попробую»): A, the club's chains (Chains.astro): swags from the lamp, the
   // wings strands of chain gathered by a tieback; B, the drawn curtain (Curtain.astro), as it was. Both in the preview,
   // with the switch, until the club chooses.
-  backstage: { label: 'Backstage', opts: [['chains', 'A · chains'], ['curtain', 'B · drawn curtain']], def: 'chains' },
+  // Settled on A (2026-12-16, Luka: "chains are good here, remove that second option or switcher"); the drawn curtain
+  // (Curtain.astro) stays in the code, out of the page.
+  backstage: { label: 'Backstage', opts: [['chains', 'A · chains'], ['curtain', 'B · drawn curtain']], def: 'chains', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

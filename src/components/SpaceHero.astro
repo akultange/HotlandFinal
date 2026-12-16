@@ -9,7 +9,7 @@
 // The night as it is now (scripts/spaces.ts): what comes next in the club by Moscow's clock (`night`: the doors, the
 // shows, the bar until closing; `close`: how long the room is open yet), from the club's own hours (data/site.ts);
 // without the script, the hours as the footer says them.
-import { tenorWidth, TRACK } from '../data/tenor';
+import { tenorWidth, TRACK, TENOR_SB } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import { type Lang, type L, tr } from '../data/i18n';
 import { media } from '../data/content';
@@ -34,6 +34,13 @@ const { lang, title, sub, lead, shot, layout, live, book } = Astro.props;
 const name = tr(title, lang);
 // the name's width in em in each face, at the headings' spacing (one word: it stands on one line)
 const T = TRACK.h;
+// the name's ink, for what stands under it (spaces.css, full): its first stem set on the page's edge (Tenor's room before
+// the first capital given back), and its width from that stem to the last letter's ink, the spacing after it left out
+const capsOf = [...name.toUpperCase()];
+const fitT = Math.max(2.4, tenorWidth(name, T));
+const inkL = TENOR_SB[capsOf[0]]?.[0] ?? 0;
+const inkR = T + (TENOR_SB[capsOf[capsOf.length - 1]]?.[1] ?? 0);
+const ink = `--fit-t:${fitT.toFixed(2)};--ink-l:${inkL};--ink-w:${Math.max(1, fitT - inkL - inkR).toFixed(3)}`;
 const fits = [`--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`, `--fit-ph:${Math.max(2.4, tenorWidth(name, TRACK.hPhone)).toFixed(2)}`, ...TRIALS.map((v) => `--fit-${v}:${Math.max(2.4, trialWidth(v, 'page', name)).toFixed(2)}`)].join(';');
 // split: the picture's black keyed out where there is a keyed copy, as the prints below it (SpacePrint.astro; 2026-12-14),
 // in Luka's versions of data/variants.ts 'cards'; in "prints" (the consistency pass) it hangs as a print, as they do
@@ -60,7 +67,7 @@ const leadHtml = keepShort(tr(lead, lang), lang);
     {film && <video class="sp-film" muted loop playsinline preload="none" aria-hidden="true" data-film-cut={film} style={shot.pos ? `object-position:${shot.pos}` : undefined}></video>}
     {!cut && shot.imgPhone && <script is:inline>(function (v) { if (v && v.dataset.posterPhone && matchMedia('(max-width: 899px) and (orientation: portrait)').matches) v.poster = v.dataset.posterPhone; })(document.currentScript.parentElement.querySelector('video'));</script>}
   </figure>
-  <div class="wrap sp-hero-in">
+  <div class="wrap sp-hero-in" style={ink}>
     <h1 class="sp-hero-h">
       <span class="t-xl sp-title" style={fits} data-rise>{name}</span>
       <span class="sp-hero-sub" data-rise>{tr(sub, lang)}</span>

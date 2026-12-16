@@ -975,6 +975,16 @@ a.row:hover .k { color: #fff; }
 .ptitle-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: end; }
 .ptitle-foot .lead { max-width: 54ch; text-wrap: pretty; } /* (pretty: no word left alone on the lead's last line) */
 .ptitle-act { display: flex; flex-wrap: wrap; gap: 12px; }
+/* (a title with no lead, the Афиша's since 2026-12-16: on a phone its button under the line; on a computer it stands at
+   the line's right, in the line's row under the name, not alone at the far side of an empty row over the month's) */
+.ptitle-foot:not(:has(> .lead)) { grid-template-columns: auto; justify-content: start; }
+@media (min-width: 900px) {
+  .ptitle-in:has(> .ptitle-foot):not(:has(> .ptitle-foot > .lead)) { grid-template-columns: minmax(0, 1fr) auto; }
+  .ptitle-in:has(> .ptitle-foot):not(:has(> .ptitle-foot > .lead)) > .ptitle-h { grid-column: 1 / -1; grid-row: 1 / span 2; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+  .ptitle-in:has(> .ptitle-foot):not(:has(> .ptitle-foot > .lead)) > .ptitle-h > .ptitle-name { grid-column: 1 / -1; grid-row: 1; }
+  .ptitle-in:has(> .ptitle-foot):not(:has(> .ptitle-foot > .lead)) > .ptitle-h > .ptitle-sub { grid-column: 1; grid-row: 2; align-self: center; }
+  .ptitle-in:has(> .ptitle-foot):not(:has(> .ptitle-foot > .lead)) > .ptitle-foot { grid-column: 2; grid-row: 2; align-self: center; }
+}
 .ptitle-media { position: relative; overflow: clip; margin: 0; min-width: 0; background: var(--lacquer); }
 .ptitle-media img, .ptitle-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ptitle-band { aspect-ratio: 21 / 8; max-height: 52svh; width: 100%; }

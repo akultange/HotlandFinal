@@ -11,13 +11,13 @@
    from above; in E each lies in the stone, a chamfer cut round it. The print's own shadow and its CSS picture lamp stand
    for another light, and go: a picture that gives light casts no shadow; under D's spot the wall casts the picture's
    shadow itself; a picture set into the stone casts none. */
-:root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) :is(.sp-print:not(.is-cut), .cr-shot, .ab-entry-ph, .ptitle-media.ptitle-band, :is(.trio, .pa) .photo:not(.ph)) { box-shadow: none; }
+:root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) :is(.sp-print:not(.is-cut), .ab-entry-ph, .ptitle-media.ptitle-band, :is(.trio, .pa) .photo:not(.ph)) { box-shadow: none; }
 :root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) :is(.pty-stage, .nta-stage) { box-shadow: none !important; }
 :root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) .sp-lamp,
 :root:is([data-v-pics="light"], [data-v-pics="spot"], [data-v-pics="inset"]) .sp-print::after { display: none; }
 /* (A, chosen, lights every picture on the site (scripts/pictures.ts PICS): none of them casts a shadow on the stone it
    lights) */
-:root[data-v-pics="light"] :is(.sp-hero--split .sp-hero-media:not(.is-cut), .pic-room .photo:not(.ph, .is-cut), .gxd-ph, .gxf-media) { box-shadow: none !important; }
+:root[data-v-pics="light"] :is(.sp-hero--split .sp-hero-media:not(.is-cut), .pic-room .photo:not(.ph, .is-cut, .cr-shot), .gxd-ph, .gxf-media) { box-shadow: none !important; }
 /* (E: nor its hairline: the chamfer is its edge) */
 :root[data-v-pics="inset"] :is(.sp-print:not(.is-cut), .pty-stage, .nta-stage, .cr-shot, .ab-entry-ph, .ptitle-media.ptitle-band, :is(.trio, .pa) .photo:not(.ph)) { outline-color: transparent !important; }
 

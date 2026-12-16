@@ -225,7 +225,7 @@ export const occasions: Occasion[] = [
     slug: 'bachelor', title: { ru: 'Мальчишник', en: 'Bachelor party', zh: '单身派对' },
     text: { ru: 'Отдельный кабинет и программа для жениха, в конце машина до дома. Без телефонов и фотографий.', en: 'A private room and a programme for the groom, then a car home. No phones, no photographs.', zh: '私人包间和为新郎准备的节目，结束后专车送回家。没有手机，也没有照片。' },
     img: 'party-scene-2-bachelor.webp', alt: { ru: 'Мальчишник: два бокала виски со льдом, сигара в пепельнице и стальная зажигалка на бетонном столе', en: 'Bachelor party: two tumblers of whisky on ice, a cigar in its ashtray and a steel lighter on the concrete table', zh: '单身派对：两杯加冰威士忌、烟灰缸里的雪茄和钢制打火机放在混凝土桌上' },
-    film: 'pty-film-bachelor.mp4', still: 'pty-film-bachelor.webp', lv: [0.004, 0.788], real: 2.8,
+    film: 'pty-film-bachelor-one.mp4', still: 'pty-film-bachelor.webp', lv: [0.004, 0.788], real: 2.9,
     filmAlt: { ru: 'Мальчишник: мужчина в чёрном костюме у мраморной стойки бара чокается виски с друзьями, все смеются, за стойкой полки с бутылками в янтарном свете. Сначала рисунок тушью, потом та же сцена вживую', en: 'Bachelor party: a man in a black suit at the marble bar clinks whisky glasses with his friends, all of them laughing, the shelves of bottles glowing amber behind the bar. First drawn in ink, then the same scene as it is', zh: '单身派对：身穿黑西装的男子在大理石吧台边与朋友们碰杯威士忌，大家都在笑，吧台后的酒架泛着琥珀色的光。先是水墨线描，然后是同一场景的实景' },
     scene: { img: 'party-2-whisky.webp', pos: '50% 56%', alt: { ru: 'Бокал виски и дым сигары на тёмном столе', en: 'A glass of whisky and cigar smoke on a dark table', zh: '深色桌上的一杯威士忌和雪茄烟雾' } },
     more: [
@@ -238,7 +238,7 @@ export const occasions: Occasion[] = [
     slug: 'corporate', title: { ru: 'Корпоратив', en: 'Corporate night', zh: '公司聚会' },
     text: { ru: 'Закрытый зал, банкет и шоу-программа для команды. Один счёт на компанию.', en: 'A room closed to other guests, a banquet and a show for your team. One invoice for the company.', zh: '不对外开放的大厅、宴会和为团队准备的演出。整个公司一张账单。' },
     img: 'party-scene-3-corporate.webp', alt: { ru: 'Корпоратив: девять бокалов шампанского в три ряда и магнум во льду на бетонном столе', en: 'Corporate night: nine coupes of champagne in three rows and a magnum on ice on the concrete table', zh: '公司聚会：九杯香槟排成三排，大瓶香槟冰镇在混凝土桌上' },
-    film: 'pty-film-corporate.mp4', still: 'pty-film-corporate.webp', lv: [0.008, 0.925], real: 2.9,
+    film: 'pty-film-corporate-one.mp4', still: 'pty-film-corporate.webp', lv: [0.008, 0.925], real: 3.0,
     filmAlt: { ru: 'Корпоратив: мужчина в чёрном костюме во главе длинного банкетного стола поднимает бокал, гости поднимают бокалы в ответ; свечи на красной дорожке, кресла с высокими спинками, люстра. Сначала рисунок тушью, потом та же сцена вживую', en: 'Corporate night: a man in a black suit at the head of a long banquet table raises his glass and the guests raise theirs; candles on the red runner, high-backed chairs, a chandelier. First drawn in ink, then the same scene as it is', zh: '公司聚会：身穿黑西装的男子站在长长的宴会桌首举杯，宾客们举杯回应；红色桌旗上点着蜡烛，高背椅，吊灯。先是水墨线描，然后是同一场景的实景' },
     scene: { img: 'gallery-20-laser-hall.webp', alt: { ru: 'Главный зал во время шоу: лазеры, круглые сцены, люстры', en: 'The main room during the show: lasers, round stages, chandeliers', zh: '演出中的主厅：激光、圆形舞台、吊灯' } },
     more: [

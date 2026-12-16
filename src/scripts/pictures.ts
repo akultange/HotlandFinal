@@ -33,7 +33,7 @@ const PICS = [
   '.sp-hero--split .sp-hero-media:not(.is-cut)', // Караоке's first screen, its singer's film
   '.pty-stage', // the parties' film (the home page, Членство)
   '.nta-stage', // the night's four acts (О нас)
-  '.cr-shot', // Работа's roles
+  // (Работа's roles light only round themselves since 2026-12-16, careers.astro: five lights side by side ran into one)
   '.ab-entry-ph', // О нас: the entrance, the reception
   '.ptitle-media.ptitle-band', // an occasion's or a night's picture under its name
   ':is(.trio, .pa) .photo:not(.ph)', // an occasion's three
