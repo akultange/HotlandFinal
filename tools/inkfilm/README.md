@@ -74,3 +74,10 @@ Each now keeps its first shot alone, drawn out 1.6x with motion-compensated fram
     ffmpeg -i pty-film-bachelor.mp4 -an -vf "trim=end_frame=81,setpts=PTS-STARTPTS,minterpolate=fps=38.4:mi_mode=mci:\
       mc_mode=aobmc:me_mode=bidir:vsbmc=1,setpts=1.6*PTS,fps=24" -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p \
       -profile:v high -level 4.0 -g 48 -movflags +faststart pty-film-bachelor-one.mp4   (corporate: end_frame=88)
+
+## Stills on the stone (2026-12-16)
+
+The closing cards of Интерьер and Работа try the film's look in place of their line drawings (data/variants.ts
+'drawings', components/InkArt.astro): the club's own photographs drawn by `ink.py`, their black made see-through and
+their edges faded into the stone by `still.py` (the two commands are in its header): `ink-table.webp` (Интерьер: the
+table before the stage) and `ink-door.webp` (Работа: the club's door at night).

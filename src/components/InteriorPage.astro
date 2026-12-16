@@ -15,6 +15,9 @@ import SpacePrint from './SpacePrint.astro';
 import CardsSwitch from './CardsSwitch.astro';
 import SpaceNext from './SpaceNext.astro';
 import LineArt from './LineArt.astro';
+import InkArt from './InkArt.astro';
+import VariantSwitch from './VariantSwitch.astro';
+import { show as showV, choosing as choosingV } from '../data/variants';
 import { type Lang, ui, tr } from '../data/i18n';
 import { bookingFine } from '../data/content';
 import { ovl } from '../data/overlines';
@@ -145,7 +148,11 @@ const next = page.next;
               <div class="btns"><a class="btn btn-crimson" href={book}>{t.bookTable}</a></div>
             </div>
           </div>
-          <div class="cta-art"><LineArt name="lamp" class="cta-guest" /></div>
+          <div class:list={['cta-art', { 'vx-host': choosingV('drawings') }]}>
+            <VariantSwitch name="drawings" />
+            {showV('drawings', 'ink') && <div class="vx-part cta-guest" data-v="drawings:ink"><InkArt class="ink-end" src="ink-table.webp" w={1023} h={1200} alt={lang === 'ru' ? 'Рисунок тушью: шампанское во льду и бокалы на столе, за ними сцена в красном свете' : lang === 'zh' ? '墨线画：桌上冰镇香槟与酒杯，身后是红光中的舞台' : 'An ink drawing: champagne on ice and glasses on the table, the stage in red light behind'} /></div>}
+            {showV('drawings', 'line') && <div class="vx-part cta-guest" data-v="drawings:line"><LineArt name="lamp" class="cta-guest" /></div>}
+          </div>
         </div>
       </div>
     </section>

@@ -24,6 +24,9 @@ import { type Lang, ui, tr, langPaths } from '../../data/i18n';
 import { careers, media } from '../../data/content';
 import { keepShort } from '../../data/format';
 import LineArt from '../../components/LineArt.astro';
+import InkArt from '../../components/InkArt.astro';
+import VariantSwitch from '../../components/VariantSwitch.astro';
+import { show as showV, choosing as choosingV } from '../../data/variants';
 import Backstage from '../../components/Backstage.astro';
 import CareersCall from '../../components/CareersCall.astro';
 
@@ -137,7 +140,11 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
             <CareersCall lang={lang} />
           </div>
         </div>
-        <div class="cta-art cr-art"><LineArt name="door" class="cta-guest cr-door" /></div>
+        <div class:list={['cta-art cr-art', { 'vx-host': choosingV('drawings') }]}>
+          <VariantSwitch name="drawings" />
+          {showV('drawings', 'ink') && <div class="vx-part cta-guest" data-v="drawings:ink"><InkArt src="ink-door.webp" w={1001} h={1300} alt={ru ? 'Рисунок тушью: дверь клуба ночью, бархатный канат, снег на мокрой брусчатке' : zh ? '墨线画：夜里的俱乐部大门，天鹅绒围绳，湿漉漉的石板路上的雪' : 'An ink drawing: the club’s door at night, the velvet rope, snow on the wet cobbles'} /></div>}
+          {showV('drawings', 'line') && <div class="vx-part cta-guest" data-v="drawings:line"><LineArt name="door" class="cta-guest cr-door" /></div>}
+        </div>
       </div>
     </div>
   </section>

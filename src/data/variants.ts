@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage' | 'drawings';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -144,6 +144,11 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // Settled on A (2026-12-16, Luka: "chains are good here, remove that second option or switcher"); the drawn curtain
   // (Curtain.astro) stays in the code, out of the page.
   backstage: { label: 'Backstage', opts: [['chains', 'A · chains'], ['curtain', 'B · drawn curtain']], def: 'chains', settled: true },
+  // The drawings in the closing cards of Интерьер and Работа (2026-12-16; the review call of 15 December, Darya, through
+  // Luka: «that sin city / comic effect» of the parties film tried instead of the line art): A, the club's own
+  // photographs drawn in the film's ink (InkArt.astro: Интерьер the table before the stage, Работа the club's door at
+  // night); B, the line drawings as they were (the lamp, the door ajar). With the switch, until the club chooses.
+  drawings: { label: 'Drawings', opts: [['ink', 'A · ink (Sin City)'], ['line', 'B · line art']], def: 'ink' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
