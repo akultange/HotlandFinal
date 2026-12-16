@@ -179,10 +179,11 @@ html[data-v-hover="slit"] .hdr-links a::after, html[data-v-hover="slit"] .hdr-li
      it is as crisp at every moment as at rest: a picture of it scaled up as it came in showed soft and orange for its
      first moments, then sharpened to red ("orange first second and than becomes red ... pixeleted"); it opens from its
      middle by a cut that widens, nothing scaled) */
-  left: 50%; z-index: -1; width: 18px; height: 60px; aspect-ratio: auto; translate: -50% -50%;
-  background:
-    linear-gradient(180deg, transparent 0%, #c9120a 12%, #ee2416 32%, #fff1ea 50%, #ee2416 68%, #c9120a 88%, transparent 100%) 50% 50% / 2px 100% no-repeat,
-    radial-gradient(closest-side, rgb(227 22 11 / .5), rgb(227 22 11 / .16) 55%, rgb(227 22 11 / 0));
+  /* (2026-12-16, Luka, of the line with its ends fading round: "it must be cutty like we have in that logo ... top and
+     bottom of that line": the logo's needle without its foot, a spindle sharp at both ends, white-hot in its middle, in
+     a soft haze of the club's red; drawn as a picture at the size it is shown, nothing scaled, so it stays crisp) */
+  left: 50%; z-index: -1; width: 12px; height: 64px; aspect-ratio: auto; translate: -50% -50%;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2012%20120'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient%20id='h'%20cx='.5'%20cy='.5'%20r='.5'%3E%3Cstop%20offset='0'%20stop-color='%23e3160b'%20stop-opacity='.42'/%3E%3Cstop%20offset='.55'%20stop-color='%23cc130c'%20stop-opacity='.14'/%3E%3Cstop%20offset='1'%20stop-color='%23cc130c'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient%20id='c'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b5100a'/%3E%3Cstop%20offset='.3'%20stop-color='%23ee2416'/%3E%3Cstop%20offset='.5'%20stop-color='%23ff6a52'/%3E%3Cstop%20offset='.7'%20stop-color='%23ee2416'/%3E%3Cstop%20offset='1'%20stop-color='%23b5100a'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='w'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23fff1ea'%20stop-opacity='0'/%3E%3Cstop%20offset='.5'%20stop-color='%23fff4ee'/%3E%3Cstop%20offset='1'%20stop-color='%23fff1ea'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx='6'%20cy='60'%20rx='6'%20ry='52'%20fill='url(%23h)'/%3E%3Cpath%20d='M6%200C6.35%2034%207.7%2050%207.7%2060S6.35%2086%206%20120C5.65%2086%204.3%2070%204.3%2060S5.65%2034%206%200Z'%20fill='url(%23c)'/%3E%3Cpath%20d='M6%2018C6.2%2042%206.75%2054%206.75%2060S6.2%2078%206%20102C5.8%2078%205.25%2066%205.25%2060S5.8%2042%206%2018Z'%20fill='url(%23w)'/%3E%3C/svg%3E") 50% 50% / 100% 100% no-repeat;
   filter: none; transform: none;
 }
 html[data-v-hover="slit"] .hdr-links a:not(.on)::after { transform: none; clip-path: inset(50% 0 50% 0); transition: opacity .3s var(--on), clip-path .45s var(--on); }
