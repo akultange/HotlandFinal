@@ -3,8 +3,9 @@
 // through Luka: the Sin City look of «Ваш праздник, ваш сценарий» tried instead of the line art on Интерьер and
 // Работа; data/variants.ts 'drawings'). A graphic-novel panel for each card, made with AI on Higgsfield (gpt-image,
 // 2026-12-16; the first try, the club's photographs put through the film's look, was dropped): solid blacks, the light
-// in white, the club's red alone on the velvet, the light and the rope; its black made see-through and its edges faded
-// into the stone (tools/inkfilm/README.md). The first time it is in view a line of light rises through it and leaves
+// in white, the club's red alone on the velvet, the light and the rope (since 2026-12-16 laid in its burgundy, the hue of
+// the buttons' lacquer, so the button stays the brightest red on the card); its black made see-through and its edges
+// faded into the stone (tools/inkfilm/panel.py, README.md). The first time it is in view a line of light rises through it and leaves
 // the drawing behind it, as the film's line does.
 import { media } from '../data/content';
 // (2026-12-16, Luka: "cant we make patterns moving on that comics style art so it feels more alive?": the drawing
@@ -82,7 +83,9 @@ const { src, alt, w, h, class: cls, boil, fx } = Astro.props;
   @keyframes ink-dust-b { to { transform: translate(-170px, -170px); } }
   /* the light breathing: the slit and its pool flickering as a light behind a door does; the lamp's cone swelling */
   .ink-glow { mix-blend-mode: screen; opacity: .45; }
-  .ink-fx-snow .ink-glow { background: radial-gradient(7% 44% at 39.5% 44%, rgb(255 60 40 / .5), transparent 72%), radial-gradient(24% 12% at 45% 88%, rgb(227 22 11 / .42), transparent 72%); }
+  /* (in the panel's burgundy, as its slit and pool now are: 2026-12-16, Luka, "this red is too much ... change it more into
+     burgundy so main accent still stays on button"; it was the club's bright red, rgb(255 60 40) and rgb(227 22 11)) */
+  .ink-fx-snow .ink-glow { background: radial-gradient(7% 44% at 39.5% 44%, rgb(132 14 30 / .45), transparent 72%), radial-gradient(24% 12% at 45% 88%, rgb(100 6 15 / .4), transparent 72%); }
   .ink-fx-dust .ink-glow { background: radial-gradient(46% 34% at 54% 46%, rgb(255 236 214 / .3), transparent 74%); }
   .ink-art.is-on.ink-fx-snow .ink-glow { animation: ink-flicker 5.2s steps(1, end) infinite; }
   .ink-art.is-on.ink-fx-dust .ink-glow { animation: ink-breathe 4.8s ease-in-out infinite; }

@@ -91,3 +91,28 @@ lines boil as a hand-drawn cartoon's do, three drawings of it in turn eight time
 panel and two copies of it pushed about by a smooth random field of 1.6 px, one over another), fetched when the card
 first comes into view; the snow falls before the door and specks of dust turn in the lamp's cone (CSS layers, only
 while on the screen), and the light breathes (the red slit flickering, the lamp's halo swelling).
+
+## Burgundy, and the house rules' panels (2026-12-16)
+
+`panel.py` makes a panel ready for the stone from the original Higgsfield file, as the two closing-card panels were
+made (alpha from the brightest channel on still.py's curve, the colour at full strength, a smoothstep fade over the
+outer 7.5% of each side; the rebuild matches the old files to within WebP's own noise), and the boil's three drawings
+with `--boil`. With `--burgundy` the red ink goes to the club's burgundy first, `#64060f`, the hue of the buttons'
+lacquer, lit (Luka: "this red is too much ... change it more into burgundy so main accent still stays on button"): the
+panels are drawn in black, white and red, so each pixel is read as some white (its least channel) and some red (what
+its red has over that), and the red is laid again in burgundy at its strength against the panel's own full red, so the
+door's bright red and the armchair's deeper crimson come out the same wine. The door's breathing light
+(InkArt.astro, `.ink-glow`) went to burgundy with it.
+
+    python3 -I tools/inkfilm/panel.py hf_…1aa3c30c….png public/media/comic-door.webp --burgundy --boil public/media/comic-door-boil.webp
+    python3 -I tools/inkfilm/panel.py hf_…55656297….png public/media/comic-table.webp --burgundy --boil public/media/comic-table-boil.webp
+
+The house rules (HouseObjects.astro, variant 'rules' A) have a panel each, made the same way, 800 px wide and lighter
+(`--long 800 --q 76 --aq 70`, ~80 KB each; they show about 325 px wide), no boil: `rule-pouch.webp` (the doorman's
+gloves lock the guest's phone in its pouch; job 79afdd8e-0c4d-478b-8acd-a5ae4fd16fc2), `rule-nophoto.webp` (a palm to
+the lens; a5be4841-8bcd-4d7d-bcd5-e0d2b001befe), `rule-manager.webp` (the manager leads a guest to the door; first
+208b2e47-f232-4ba5-bebd-077b9629997f, its outstretched arm redrawn with Seedream 5.5 in 796e5b34-406b-4c36-a64f-
+ef59e2c8fc06, which painted the source's see-through surround white: `--unwhite` makes it black again and melts the
+steps it left), `rule-bowtie.webp` (the bow tie and the passport; 9429fe98-28d6-412f-959d-1a0a43fc410f). Men in the
+spirit the club wants for its guests (The Gentlemen, MobLand, John Wick), made-up faces, not the films' actors.
+

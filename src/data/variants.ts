@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage' | 'drawings';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage' | 'drawings' | 'rules';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -151,6 +151,13 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // (2026-12-16, Luka, of the first ink drawings, photographs put through the film's look: "remove this dogshit inks ...
   // deliver better one"; now A is a panel drawn in the Sin City way for each card, InkArt.astro)
   drawings: { label: 'Drawings', opts: [['ink', 'A · Sin City panels'], ['line', 'B · line art']], def: 'ink' },
+  // The house rules' pictures (HouseObjects.astro; 2026-12-16, Luka: "can u do that comic art on this 4 aswell try more
+  // into - ig : miss_kulik style direction", then "dont forget that jhon wicks / moblands charracters and MAN like they
+  // want, its gentlemen club"): A, a panel for each rule in that ink, with the men of that world (made with AI on
+  // Higgsfield; the club's red laid in its burgundy, tools/inkfilm/panel.py): the doorman locking the phone in its
+  // pouch, the palm to the lens, the manager leading a guest to the door, the bow tie; B, the brandbook's objects as
+  // they were. With the switch, until the club chooses.
+  rules: { label: 'House rules', opts: [['comic', 'A · comic panels'], ['objects', 'B · objects']], def: 'comic' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

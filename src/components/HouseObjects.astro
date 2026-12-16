@@ -12,11 +12,20 @@
 // view; as the page scrolls each drifts at its own pace; under the pointer one tilts toward it as metal in the hand
 // does, a glint running across it and its shadow moving away from the light. A desktop has the four in a row; a
 // tablet two by two; a phone a row to swipe.
+// 2026-12-16, Luka: the comic art of the closing cards on these four too, "try more into - ig : miss_kulik style
+// direction", and "jhon wicks / moblands charracters and MAN like they want, its gentlemen club": A (data/variants.ts
+// 'rules') has a panel for each rule, drawn in that ink with the men of that world, made with AI on Higgsfield, the
+// club's red laid in its burgundy (tools/inkfilm/panel.py): the doorman's gloves locking the guest's phone in its
+// pouch; a palm to the lens; the manager leading a guest down the corridor to the door; a man tying his bow tie, his
+// passport in his pocket. Ink on the stone, so no shadow and no glint, and level: they drift and tilt to the pointer
+// as the objects do. B is the objects as they were.
 import { type Lang, tr } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto } from '../data/content';
 import { dims } from '../data/images';
+import VariantSwitch from './VariantSwitch.astro';
+import { show as showV, choosing as choosingV } from '../data/variants';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -34,14 +43,23 @@ const objects = [
   // others… its too right")
   { img: '/media/brand-brooch-lift.webp', w: 0.7, s: 0.8, x: -17, rot: -8, y: 4, drift: 30, alt: { ru: 'Стальная брошь HOTLAND в виде лилии на красной планке', en: 'A HOTLAND brooch: the lily in steel on a red bar', zh: 'HOTLAND胸针：红色横条上的钢制百合' } },
 ];
+/** A's panels, one to each rule, in the same order. */
+const panels = [
+  { img: '/media/rule-pouch.webp', alt: { ru: 'Рисунок тушью: швейцар в чёрных перчатках запирает телефон гостя в чехол, гость отпускает его', en: 'An ink drawing: a doorman in black gloves locks a guest’s phone into its pouch as the guest lets go', zh: '墨线画：戴黑手套的门童把客人的手机锁进封袋，客人松开了手' } },
+  { img: '/media/rule-nophoto.webp', alt: { ru: 'Рисунок тушью: охранник в чёрном костюме закрывает объектив ладонью в перчатке', en: 'An ink drawing: a security man in a black suit holds his gloved palm up to the lens', zh: '墨线画：身穿黑西装的保安用戴手套的手掌挡住镜头' } },
+  { img: '/media/rule-manager.webp', alt: { ru: 'Рисунок тушью: менеджер ведёт гостя в пальто по коридору к двери с полосой бордового света', en: 'An ink drawing: the manager leads a guest in an overcoat down the corridor to a door lit by a slit of burgundy light', zh: '墨线画：经理引领身穿大衣的客人穿过走廊，走向透出一道酒红色光的门' } },
+  { img: '/media/rule-bowtie.webp', alt: { ru: 'Рисунок тушью: мужчина поправляет бабочку, стальные запонки, паспорт в нагрудном кармане', en: 'An ink drawing: a man straightens his bow tie, steel cufflinks, a passport in his breast pocket', zh: '墨线画：男士整理领结，钢制袖扣，胸袋里放着护照' } },
+];
 const items = await Promise.all(objects.map(async (o, i) => ({
   ...o,
   own: (await dims(o.img)) ?? { width: 1000, height: 600 },
+  panel: { ...panels[i], own: (await dims(panels[i].img)) ?? { width: 800, height: 600 } },
   name: tr(houseRuleNames[i], lang),
   text: keepShort(tr(houseRules[i], lang).replace(/&/g, '&amp;').replace(/</g, '&lt;'), lang),
 })));
 ---
-<section class="sec hob" id="rules" aria-labelledby="hob-h" data-hob>
+<section class:list={['sec hob', { 'vx-host': choosingV('rules') }]} id="rules" aria-labelledby="hob-h" data-hob>
+  <VariantSwitch name="rules" />
   <div class="wrap">
     <div class="bighead bh-line">
       <p class="ovl">{tr(ovl.rules, lang)}</p>
@@ -55,9 +73,20 @@ const items = await Promise.all(objects.map(async (o, i) => ({
       {items.map((o, i) => (
         <li class="hob-obj" style={`--i:${i};--w:${o.w};--s:${o.s ?? 1};--x0:${o.x ?? 0}%;--rot:${o.rot}deg;--y:${o.y}px;--drift:${o.drift}`}>
           <div class="hob-place">
-            <span class="hob-thing" style={`--src:url(${o.img})`}>
-              <img src={o.img} width={o.own.width} height={o.own.height} alt={tr(o.alt, lang)} loading="lazy" decoding="async" draggable="false" />
-            </span>
+            {showV('rules', 'comic') && (
+              <span class="vx-part" data-v="rules:comic">
+                <span class="hob-thing hob-ink">
+                  <img src={o.panel.img} width={o.panel.own.width} height={o.panel.own.height} alt={tr(o.panel.alt, lang)} loading="lazy" decoding="async" draggable="false" />
+                </span>
+              </span>
+            )}
+            {showV('rules', 'objects') && (
+              <span class="vx-part" data-v="rules:objects">
+                <span class="hob-thing" style={`--src:url(${o.img})`}>
+                  <img src={o.img} width={o.own.width} height={o.own.height} alt={tr(o.alt, lang)} loading="lazy" decoding="async" draggable="false" />
+                </span>
+              </span>
+            )}
           </div>
           <h3 class="hob-name">{o.name}</h3>
           <p class="hob-text" set:html={o.text} />
@@ -97,6 +126,11 @@ const items = await Promise.all(objects.map(async (o, i) => ({
     .hob-obj.is-near .hob-thing, .hob-obj.is-near .hob-thing img { transition-duration: .5s; }
     .hob-obj.is-near .hob-thing::after { opacity: 1; }
   }
+  /* A's panels: ink on the stone, level and all one size, a little wider than their place, as their edges fade into
+     it; no shadow under them and no glint across them (they are not things lying there) */
+  .hob-ink { --w: 1.08; --rot: 0deg; --y: 0px; --s: 1; --x: 0%; }
+  .hob-ink img { filter: none; }
+  .hob-ink::after { display: none; }
   .hob-name { margin: clamp(18px, 2vw, 28px) 0 0; font: 400 var(--item-s)/1.25 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
   .hob-text { margin: 10px 0 0; max-width: 30ch; font: 400 15px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 
