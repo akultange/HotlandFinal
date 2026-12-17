@@ -74,7 +74,7 @@ const KEY = {
   first: { w: '/img/key/key-first-w.webp', p: '/img/key/key-first-p.webp' },
   last: { w: '/img/key/key-last-w.webp', p: '/img/key/key-last-p.webp' },
 };
-const testing = choosing('key');
+const testing = choosing('key') || choosing('phonefit');
 const shape = (h: { paths: string[]; width: number }) =>
   `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${nm.box(h.width)}'><path d='${h.paths.join(' ')}'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23')}")`;
 ---
@@ -181,6 +181,7 @@ const shape = (h: { paths: string[]; width: number }) =>
   {testing && (
     <div class="gk-tests" data-lenis-prevent>
       <VariantSwitch name="key" />
+      <VariantSwitch name="phonefit" />
     </div>
   )}
   <div class="gate-foot">

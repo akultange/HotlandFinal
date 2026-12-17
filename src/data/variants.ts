@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage' | 'drawings' | 'rules';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage' | 'drawings' | 'rules' | 'phonefit';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -160,6 +160,10 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // pouch, the palm to the lens, the manager leading a guest to the door, the bow tie; B, the brandbook's objects as
   // they were. With the switch, until the club chooses.
   rules: { label: 'House rules', opts: [['comic', 'A · pen drawings'], ['objects', 'B · objects']], def: 'comic' },
+  // The key's picture on a phone taller than 9:16 (2026-12-17): A as tall as the screen, its sides cut, so on an iPhone
+  // the gate behind her left shoulder goes off the edge; B as wide as the screen (its whole width but 5% a side), her
+  // whole face, the gate and its red line in, the black under the key carried on below it (gate.css, .gk-foot).
+  phonefit: { label: 'Phone picture', opts: [['cover', 'A · as now'], ['fit', 'B · whole width']], def: 'cover' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

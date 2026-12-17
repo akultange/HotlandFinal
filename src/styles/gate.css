@@ -442,6 +442,10 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
     -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
     mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
   }
+  /* (B, while the club chooses, data/variants.ts 'phonefit': as wide as the screen but 5% a side rather than as tall,
+     standing at its top, the black under the key carried on below it by .gk-foot) */
+  html[data-v-phonefit="fit"] .gk { --H: min(100cqh, 199.57cqw); }
+  html[data-v-phonefit="fit"] .gk-stage { top: 0; }
 }
 /* Safari 26 on an iPhone shows what lies under its floating bar, below the window, and the door ended there: a black band
    under the picture's foot (the same day, the same shot). The key picture runs on into it: its foot carried down
@@ -525,11 +529,15 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
 :root .gk ~ .gate-foot { z-index: 6; }
 @media (min-width: 900px) { :root .gk ~ .gate-foot { top: 16px; bottom: auto; left: auto; right: 22px; height: auto; justify-content: flex-end; } }
 /* (a phone: at the top, over the dark above her lips, now that the picture goes down to the screen's foot) */
-@media (max-width: 899px) { :root .gk ~ .gate-foot { top: env(safe-area-inset-top, 0px); bottom: auto; height: 56px; text-shadow: 0 1px 8px rgb(0 0 0 / .8); } }
+/* (a phone: at the top left corner, off her face: in the middle they stood on her nose, 2026-12-17, Luka: "move those
+   language switchers to the left or right, now they are undr her nose on phone"; the left, as the right corner is the
+   testing switch's in preview builds) */
+@media (max-width: 899px) { :root .gk ~ .gate-foot { top: env(safe-area-inset-top, 0px); bottom: auto; left: max(4px, env(safe-area-inset-left, 0px)); right: auto; height: 56px; text-shadow: 0 1px 8px rgb(0 0 0 / .8); } }
 /* the club's two choices while it chooses (preview builds only: AgeGate.astro) */
 .gk-tests { position: absolute; z-index: 7; right: 12px; bottom: 12px; display: grid; gap: 6px; justify-items: end; }
 .gk-tests .vx-switch { position: static; }
-@media (max-width: 899px) { .gk-tests { top: 12px; bottom: auto; } }
+/* (on a phone at the foot, under the key's line: the top is the languages') */
+@media (max-width: 899px) { .gk-tests { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); } }
 
 /* Pressed (.keyed): the key's light goes, and the flight's film (AgeGate.astro, flight) takes the key picture's place:
    the same picture, its first frame being the key film's last. It plays once, its box moving from the key picture's
