@@ -155,4 +155,14 @@ gate's red line, the gate far behind her left shoulder, so that the key can fly 
 - Its name doubled for a moment: over frames 63 to 68 the generator cross-faded two sets of HOTLAND a little apart
   (its own and the poster's). Rebuilt there from the clean frames either side, letter by letter
   (`flight_letters.py fly_c fly_fix 62 69`), before encoding.
-- The upright cut keeps the earlier film until its own (a 9:16 first and last frame of the same shot) is made.
+- The upright cut (p), the same day: the first frame reframed 9:16 from the wide one (Nano Banana 3, 1293c735: her
+  face filling the width, the far gate beside her neck on the left, everything under her collarbones in black), the
+  last frame with a longer chain, the key low, its foot in the dark (9a772d08; Luka: "put this key lower, almost where
+  black starts maybe even more"). Key film: Kling 3.0 Omni (Frames) pro, 03b9afaa, 1080 x 1920, CRF 20, 1.8 MB, stills
+  WebP 84; its button `key_mask.py first.png last.png p 400 720 1160 1760`; `key-under-p.webp` from its last frame.
+- The upright flight: Kling 4.5 Preview, draft 1b99f15f finished as 883b7a90, ending on `door-p-916.webp`, rebuilt
+  first around today's poster (its middle the poster exactly, its carried-on wall brought to the same light). 1072 x
+  1888 stretched to 1080 x 1920; its first frame lands on the key film's last (`key_carry.py`, 10); it arrives on the
+  poster at frame 90 (3.7083 s, within 0.05 %), its letters single throughout. Its last frame held for two more
+  frames, so 0.4 s follow the hand-over; CRF 22, 2.6 MB. The lily key's mask and glow (key-mask.png, key-glow.png),
+  no longer used, are gone.

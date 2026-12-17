@@ -432,10 +432,11 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
     --fade: clamp(0px, (100cqw - var(--H) * .563) * 2, var(--H) * .563 * .06);
   }
   .gk-stage {
-    /* (the upright cut is still the earlier film, the lily key, until its own new film is made: its own key box) */
-    --kx0: 41.78%; --kx1: 61.18%; --ky0: 66.20%; --ky1: 94.72%;
+    /* (the upright cut's own key box, key-mask-p.png: its key hangs lower, its foot in the dark under her collarbones,
+       Luka of the phone frame, 2026-12-17: "put this key lower, almost where black starts maybe even more") */
+    --kx0: 44.17%; --kx1: 56.02%; --ky0: 66.56%; --ky1: 88.12%;
     --lift: clamp(36px, 5.6cqh, 52px);
-    height: var(--H); width: calc(var(--H) * .563); top: calc(max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .9472 - 16px)) - var(--lift));
+    height: var(--H); width: calc(var(--H) * .563); top: calc(max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .8812 - 16px)) - var(--lift));
   }
   .gk-cam > :is(.gk-first, .gk-film, .gk-rest), .gk-stage > .gk-foot {
     -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
@@ -489,8 +490,8 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 /* (the glow is the key's shape widened and blurred, 50 px of the film's 1080 beyond its box on every side) */
 .gk-halo { inset: -12.594% -38.168%; -webkit-mask: url('/img/key/key-glow-w.png') center / 100% 100% no-repeat; mask: url('/img/key/key-glow-w.png') center / 100% 100% no-repeat; }
 @media (max-aspect-ratio: 1/1) {
-  .gk-shine { -webkit-mask-image: url('/img/key/key-mask.png'); mask-image: url('/img/key/key-mask.png'); }
-  .gk-halo { inset: -16.234% -42.373%; -webkit-mask-image: url('/img/key/key-glow.png'); mask-image: url('/img/key/key-glow.png'); }
+  .gk-shine { -webkit-mask-image: url('/img/key/key-mask-p.png'); mask-image: url('/img/key/key-mask-p.png'); }
+  .gk-halo { inset: -12.077% -39.062%; -webkit-mask-image: url('/img/key/key-glow-p.png'); mask-image: url('/img/key/key-glow-p.png'); }
 }
 /* A: the key's light pulses, slowly, as a call */
 html:not([data-v-key="glow"]) .gk.is-rest .gk-halo { animation: gk-pulse 2.4s ease-in-out -.5s infinite both; }
