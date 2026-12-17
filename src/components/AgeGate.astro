@@ -40,15 +40,18 @@ const wr = 735 / line('HOTLAND').width;
 const SIGN_BOX = art.box.join(' ');
 // the door's posters (door3d/frames.js): the first whose shape the window is no wider than
 const ratio = (v: number) => `${Math.round(v * 1000)}/1000`;
-// The key's film and its stills (public/img/key): w for a screen wider than tall (1920 x 1080), p for one taller (its
-// middle, 608 x 1080); the film's first frame shows at once, its last stands once it has played. The film: Higgsfield,
-// MAGI-2, from a first frame (the key's ring between her lips) to a last (the key fallen on its chain, still), both made
-// for it after Darya's reference (2026-12-13); the stills are the film's own frames, and the key's shape and glow
-// (key-mask.png, key-glow.png) were cut from its last frame, where gate.css's --kx/--ky place the button.
-// The flight (K07), once the key is pressed: a film of the camera's way to the door, one shot, from the key film's last
-// frame (her lips, the key still) past her and out through the haze of the hall to the door, ending on the door exactly
-// as the scene frames it (its poster). Higgsfield, MAGI-2, 2026-12-13, a cut for each shape of screen (w: 1920 x 1080;
-// p: 1080 x 1920, whose middle 720/878 is the upright door's poster), then retimed (tools/key/flight.md): brisker from
+// The key's film and its stills (public/img/key): w for a screen wider than tall (1920 x 1080), p for one taller (1080 x
+// 1920); the film's first frame shows at once, its last stands once it has played. The film (w, 2026-12-17, after
+// Levonika's black-and-white reference): Higgsfield, Kling 3.0 Omni (Frames), from a first frame (the plain steel key's
+// ring between her lips, black and white, our gate far behind her left shoulder, its red line the only colour) to a
+// last (the key dropped onto a coarse chain held in her lips); the stills are the film's own frames, and the key's shape
+// and glow (key-mask-w.png, key-glow-w.png) were cut from its last frame, where gate.css's --kx/--ky place the button.
+// The upright cut (p) is still the earlier film (MAGI-2, 2026-12-13, the lily key, key-mask.png) until its own is made.
+// The flight (K07), once the key is pressed: a film of the camera's way to the door, one shot, ending on the door exactly
+// as the scene frames it (its poster). w (2026-12-17): Higgsfield, Kling 4.5 Preview, from the key film's last frame to
+// the door's poster: the key turns, pulls its chain out from her lips and flies with it over her shoulder, low over the
+// wet yard and into the door's red line, the camera chasing it (tools/key/flight.md, 7). p: the earlier film (MAGI-2,
+// 2026-12-13, 1080 x 1920, whose middle 720/878 is the upright door's poster), retimed (tools/key/flight.md): brisker from
 // the press, the film's own frames through the turn round her, and arriving still moving. drift: how it is moving as
 // it arrives (a second: zoom, how much the picture grows; x and y, how far it moves, in the door frame's widths and
 // heights), for the scene to carry on (door3d/scene.js, open). door: the door's picture for each cut, which opens in
@@ -61,9 +64,9 @@ const ratio = (v: number) => `${Math.round(v * 1000)}/1000`;
 // rush in ... we need one continuos movement with little zoom in").
 const FLY = {
   film: { w: '/img/key/fly-w.mp4', p: '/img/key/fly-p.mp4' },
-  hand: { w: 3.6, p: 3.7333 },
+  hand: { w: 3.5417, p: 3.7333 },
   push: { rate: 0.26, ramp: 1 },
-  drift: { w: { zoom: 0.09, x: -0.088, y: 0.024 }, p: { zoom: 0.115, x: 0, y: 0 } },
+  drift: { w: { zoom: 0.02, x: 0, y: 0 }, p: { zoom: 0.115, x: 0, y: 0 } },
   door: { w: posterUrl('w', 'lit'), p: posterUrl('p', 'lit') },
 };
 const KEY = {

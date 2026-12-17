@@ -127,3 +127,32 @@ a second-order polynomial in R, G, B (`key_colorfit.py`, the reds weighted six t
 against what went into Topaz, the three films together; red back to within half a level (`key_colorfix.json`).
 Put on every frame (`key_colorfix.py`) before the flights' first frames were carried over and everything encoded
 again as in step 6.
+
+## 7. The black-and-white key and the flight with its chain (w, 2026-12-17)
+
+Levonika's reference (a black-and-white film of a plain key between a woman's lips, dropping onto a chain) and the
+review call of 15 December: a plain key, no lily; the picture in black and white with grain, the only colour our
+gate's red line, the gate far behind her left shoulder, so that the key can fly to it. All on Higgsfield:
+
+| what | model | job |
+|---|---|---|
+| first frame (from the old first frame, then our gate's poster as a reference, then the gate pushed far back) | Nano Banana 3 | d202bc11-d521-4792-98b5-141adf64e0fa |
+| last frame (the key dropped onto a short coarse chain held in her lips) | Nano Banana 3 | 9c7796f7-1e05-48d1-8ebd-12e214e88a27 |
+| the key film, 4 s, 1920 x 1080, 24 a second (Seedance 2.0 Mini's draft put a chain round her neck: not used) | Kling 3.0 Omni (Frames), pro | c6ddee49-5aba-4b6c-9b88-14c7a71ef8c0 |
+| the flight, from the key film's last frame to `door-w-lit.webp`: the key turns, pulls its chain out from her lips and flies with it over her shoulder, low over the wet yard and into the red line (draft 0563f1d9, finished at 1080p) | Kling 4.5 Preview | 560bb40f-0cbd-440c-9aff-0caa86778c58 |
+
+- The key film: its own 97 frames at 24 a second, x264 CRF 19 (`-preset slow -tune film -x264-params aq-mode=3`),
+  2.3 MB; the stills its first and last frames at WebP 86 (the grain doubles a still's weight at 92 for no visible gain).
+- The key's button: `key_mask.py first.png last.png w 840 1100 560 1040` (the shape from what changed between the
+  first and last frames), giving gate.css's box and halo inset; `key-under-w.webp` from the new last frame (`under.py`).
+- The flight: Kling makes it 1888 x 1072; stretched back to 1920 x 1080 (cubic) its first frame lands on the key
+  film's last within 0.002 % and 0.03 px, so `key_carry.py fly1080 fly_c key-last.png 10` only carries the grain's
+  difference. Its camera arrives on the poster at frame 86 (within 0.04 % and 0.1 px: no settling needed) and stands
+  still after it, slowing as it comes (1.7 % a frame at 68, nothing by 86). Cut at frame 96: the hand-over at frame 86
+  (3.5417 s), the ten still frames after it the 0.4 s carried on under the scene (they hold the yard's own sparks;
+  the arriving drift is nearly nothing, zoom 0.02 a second). The page's push (`FLY.push`) gives the way in its
+  movement. x264 CRF 22 at 24 a second, 2.6 MB.
+- Its name doubled for a moment: over frames 63 to 68 the generator cross-faded two sets of HOTLAND a little apart
+  (its own and the poster's). Rebuilt there from the clean frames either side, letter by letter
+  (`flight_letters.py fly_c fly_fix 62 69`), before encoding.
+- The upright cut keeps the earlier film until its own (a 9:16 first and last frame of the same shot) is made.

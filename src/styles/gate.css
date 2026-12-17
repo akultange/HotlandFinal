@@ -399,10 +399,11 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
    Her lips and the key (AgeGate.astro): a film played once over its first frame, its last frame standing once it has
    played. The picture fills the screen as a cover picture does, on a stage of the film's own shape (16:9, or 9:16 on a
    screen taller than wide), so the key's button, laid over the key in the film's own proportions, stays on it at any
-   size. --kx0/--kx1 and --ky0/--ky1: the key's box in the last frame (work/key: measured from its mask). */
+   size. --kx0/--kx1 and --ky0/--ky1: the key's box in the last frame, measured from its mask (key-mask-w.png: the plain
+   steel key of the film of 2026-12-17, hanging on its chain from her lips; the upright cut keeps its own, below). */
 .gk { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #070606; }
 .gk-stage {
-  --kx0: 47.40%; --kx1: 53.54%; --ky0: 66.20%; --ky1: 94.72%;
+  --kx0: 46.77%; --kx1: 53.59%; --ky0: 55.83%; --ky1: 92.59%;
   /* a screen wider than tall (cq: the door's own box, gate.css): narrower than 16:9, the picture as tall as the screen,
      cut at the sides; wider, as wide as the screen up to 1.22 times its 16:9 width, standing on the screen's foot (the
      key at the bottom stays whole, her nose goes off the top first), its sides going into the dark only past that
@@ -431,7 +432,8 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
     --fade: clamp(0px, (100cqw - var(--H) * .563) * 2, var(--H) * .563 * .06);
   }
   .gk-stage {
-    --kx0: 41.78%; --kx1: 61.18%;
+    /* (the upright cut is still the earlier film, the lily key, until its own new film is made: its own key box) */
+    --kx0: 41.78%; --kx1: 61.18%; --ky0: 66.20%; --ky1: 94.72%;
     --lift: clamp(36px, 5.6cqh, 52px);
     height: var(--H); width: calc(var(--H) * .563); top: calc(max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .9472 - 16px)) - var(--lift));
   }
@@ -483,8 +485,13 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 .gk-key::before { content: ''; position: absolute; inset: -14px -26px; }
 .gk-key:focus-visible { outline: 1px solid rgb(255 255 255 / .55); outline-offset: 10px; }
 .gk-halo, .gk-shine { position: absolute; pointer-events: none; background: #fff; mix-blend-mode: screen; opacity: 0; }
-.gk-shine { inset: 0; -webkit-mask: url('/img/key/key-mask.png') center / 100% 100% no-repeat; mask: url('/img/key/key-mask.png') center / 100% 100% no-repeat; }
-.gk-halo { inset: -16.234% -42.373%; -webkit-mask: url('/img/key/key-glow.png') center / 100% 100% no-repeat; mask: url('/img/key/key-glow.png') center / 100% 100% no-repeat; }
+.gk-shine { inset: 0; -webkit-mask: url('/img/key/key-mask-w.png') center / 100% 100% no-repeat; mask: url('/img/key/key-mask-w.png') center / 100% 100% no-repeat; }
+/* (the glow is the key's shape widened and blurred, 50 px of the film's 1080 beyond its box on every side) */
+.gk-halo { inset: -12.594% -38.168%; -webkit-mask: url('/img/key/key-glow-w.png') center / 100% 100% no-repeat; mask: url('/img/key/key-glow-w.png') center / 100% 100% no-repeat; }
+@media (max-aspect-ratio: 1/1) {
+  .gk-shine { -webkit-mask-image: url('/img/key/key-mask.png'); mask-image: url('/img/key/key-mask.png'); }
+  .gk-halo { inset: -16.234% -42.373%; -webkit-mask-image: url('/img/key/key-glow.png'); mask-image: url('/img/key/key-glow.png'); }
+}
 /* A: the key's light pulses, slowly, as a call */
 html:not([data-v-key="glow"]) .gk.is-rest .gk-halo { animation: gk-pulse 2.4s ease-in-out -.5s infinite both; }
 html:not([data-v-key="glow"]) .gk.is-rest .gk-shine { animation: gk-pulse-shine 2.4s ease-in-out -.5s infinite both; }
