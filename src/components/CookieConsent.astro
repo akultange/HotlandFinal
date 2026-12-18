@@ -11,7 +11,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
 const t = ru
-  ? { label: 'Cookie', text: 'Сайт использует cookie. С вашего согласия — ещё и Яндекс Метрику, чтобы мы понимали, что интересно гостям.', more: 'Подробнее', yes: 'Принять', no: 'Только необходимые' }
+  ? { label: 'Файлы cookie', text: 'Сайт использует cookie. С вашего согласия — ещё и Яндекс Метрику, чтобы мы понимали, что интересно гостям.', more: 'Подробнее', yes: 'Принять', no: 'Только необходимые' }
   : lang === 'zh'
   ? { label: 'Cookie', text: '本网站使用Cookie。经您同意，还会使用Yandex Metrica，以便我们了解宾客的兴趣。', more: '详情', yes: '接受', no: '仅必要Cookie' }
   : { label: 'Cookies', text: 'This site uses cookies. With your consent, Yandex Metrica too, so we can see what guests look for.', more: 'Details', yes: 'Accept', no: 'Necessary only' };

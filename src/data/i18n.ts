@@ -55,7 +55,7 @@ export const ui = {
     },
     footer: {
       club: 'Клуб', visit: 'Визит', contact: 'Связь', other: 'Ещё',
-      careers: 'Работа', terms: 'Пользовательское соглашение', privacy: 'Конфиденциальность', cookies: 'Cookies', cookieSettings: 'Настройки cookie',
+      careers: 'Работа', terms: 'Пользовательское соглашение', privacy: 'Конфиденциальность', cookies: 'Файлы cookie', cookieSettings: 'Настройки cookie',
       rules: 'Правила дома', map: 'Карта', parties: 'Праздники',
       adults: 'Только для совершеннолетних.',
     },

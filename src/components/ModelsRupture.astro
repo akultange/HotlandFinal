@@ -34,7 +34,7 @@ const { lang, id = 'models' } = Astro.props;
 const ru = lang === 'ru';
 const zh = lang === 'zh';
 /** What the script and the scene need, in the page's language. */
-const data = artists.map((a) => ({ name: a.name[lang], role: a.role, src: `/media/${a.photo}.webp` }));
+const data = artists.map((a) => ({ name: a.name[lang], role: tr(a.role, lang), src: `/media/${a.photo}.webp` }));
 const first = data[0];
 // the longest name, in em, as her name is set (Tenor's capitals at the heading's spacing: data/tenor.ts TRACK), so
 // every name fits
