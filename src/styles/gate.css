@@ -574,3 +574,29 @@ html.d3-on .gate.gk-door-3d .d3-scene { transition: none; opacity: 1; }
    slabs stay out of it) */
 .gate.gk-split :is(.gate-slab, .gate-in) { visibility: hidden; }
 .gk.gk-gone { display: none; }
+
+/* ---------- The key alone (data/variants.ts 'entry', A; 2026-12-18) ----------
+   No film of its own (AgeGate.astro, ALONE). Its lights-down copy (.gk-first: the gate's line, its glow and reflection,
+   the sparks, on the door's black) stands first; its picture (.gk-rest) comes up over it once it has arrived (.is-lit),
+   slowly, as a house's lights come up, the camera settling a little meanwhile (once, ending at rest: not the slow drift
+   of 2026-12-13, which read as the screen shaking); the key calls once the light has settled (.is-rest, as above). The
+   picture carried on under its foot is its own, and comes up with it. */
+html[data-v-entry="alone"] .gk-rest { transition: opacity 1.6s cubic-bezier(.4, 0, .2, 1); }
+html[data-v-entry="alone"] .gk.is-lit .gk-rest { opacity: 1; }
+html.motion[data-v-entry="alone"] .gk-cam { transform: scale(1.03); transform-origin: 50% 62%; }
+html.motion[data-v-entry="alone"] .gk.is-lit .gk-cam { transform: none; transition: transform 2.8s cubic-bezier(.22, .6, .25, 1); }
+html[data-v-entry="alone"] .gk-foot { background-image: url('/img/key/key-alone-under-w.webp'); opacity: 0; transition: opacity 1.6s cubic-bezier(.4, 0, .2, 1); }
+@media (max-aspect-ratio: 1/1) { html[data-v-entry="alone"] .gk-foot { background-image: url('/img/key/key-alone-under-p.webp'); } }
+html[data-v-entry="alone"] .gk.is-lit .gk-foot { opacity: 1; }
+html[data-v-entry="alone"] .gk.gk-flying .gk-foot { opacity: 0; transition: opacity .2s ease; }
+@media (max-aspect-ratio: 1/1) {
+  html.js[data-v-entry="alone"]:not(.age-ok) .gk-under { background-image: url('/img/key/key-alone-under-p.webp'); opacity: 0; transition: opacity 1.6s cubic-bezier(.4, 0, .2, 1); }
+  html.js[data-v-entry="alone"]:not(.age-ok) .gate.gk-lit:not(.keyed, .out) ~ .gk-under { opacity: 1; }
+}
+html:not(.motion)[data-v-entry="alone"] :is(.gk-rest, .gk-foot, .gk-under) { transition: none; }
+/* Pressed: the lights go down (its lights-down copy, .gk-fly-dark, over the picture, which turns with it while it can
+   still be seen: .gk-turn), the camera turns to the gate's line in the dark, and Luka's flight comes up round that line
+   where she has left it (the script, turnIn: the copy follows the line in the film until the film has it all) */
+.gk-fly-dark { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; opacity: 0; transform-origin: 0 0; }
+html[data-v-entry="alone"] .gk-fly video { opacity: 0; }
+.gk.gk-flying.gk-turn .gk-stage { visibility: visible; }

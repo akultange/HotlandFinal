@@ -80,6 +80,9 @@ const fontV = defV('font');
 // (the header's hover, settled on B, the slit through the word: its rules stand on the attribute, so it is written here
 // too, as the font's is, for a build that runs no version switch)
 const hoverV = defV('hover');
+// (the entrance's version, data/variants.ts 'entry': its rules in gate.css hang on it, so a production build, which has
+// no chooser, names it here; a preview build's chooser puts the chosen one in its place)
+const entryV = defV('entry');
 const faces = fontV === 'tenor' ? ['tenor-sans'] : fontV === 'duo' ? ['manrope', 'cormorant'] : ['manrope'];
 const preload = faces.flatMap((f) => (lang === 'ru' ? [`${f}-cyr`, `${f}-lat`] : [`${f}-lat`])).map((k) => fonts[k as keyof typeof fonts]);
 // The steel logo's two fades (Logo.astro, sign "short" and "tight"), measured as the light logo's are below, in
@@ -92,7 +95,7 @@ const sx = (() => {
 })();
 ---
 <!doctype html>
-<html lang={langTag(lang)} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} data-v-font={fontV} data-v-hover={hoverV}>
+<html lang={langTag(lang)} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} data-v-font={fontV} data-v-hover={hoverV} data-v-entry={entryV}>
   <head>
     <meta charset="utf-8" />
     {/* Page changes cross-fade (the rules are in global.css and nav.css). The opt-in stands here, first in the head:
@@ -315,8 +318,14 @@ const sx = (() => {
         the build: tools/build/assets.mjs). A returning visitor's door is marked (.d3-seen): its poster is simply there. */}
     {/* The entrance's first picture, now the key's (AgeGate.astro, the club's notes 1.5, K01): its first frame for this
         shape of window, before anything else; the door's own pictures come after it, quietly (below). */}
-    {!bare && gate && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
-    {!bare && gate && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {!bare && gate && showV('entry', 'girl') && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {!bare && gate && showV('entry', 'girl') && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {/* (the key alone, data/variants.ts 'entry': its lights-down copy, a few kilobytes, then its picture, for the
+        screen's density as the picture asks for it: AgeGate.astro) */}
+    {!bare && gate && showV('entry', 'alone') && <link rel="preload" as="image" imagesrcset="/img/key/key-alone-dark-w.webp 1920w, /img/key/key-alone-dark-w-2k.webp 2720w" imagesizes="max(100vw, 177.8vh)" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {!bare && gate && showV('entry', 'alone') && <link rel="preload" as="image" imagesrcset="/img/key/key-alone-dark-p.webp 1080w, /img/key/key-alone-dark-p-2k.webp 1530w" imagesizes="max(100vw, 56.3vh)" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {!bare && gate && showV('entry', 'alone') && <link rel="preload" as="image" imagesrcset="/img/key/key-alone-w.webp 1920w, /img/key/key-alone-w-2k.webp 2720w" imagesizes="max(100vw, 177.8vh)" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {!bare && gate && showV('entry', 'alone') && <link rel="preload" as="image" imagesrcset="/img/key/key-alone-p.webp 1080w, /img/key/key-alone-p-2k.webp 1530w" imagesizes="max(100vw, 56.3vh)" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
     {!bare && gate && (
       <script is:inline define:vars={{ d3frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]) }}>
         var r = document.documentElement;

@@ -166,3 +166,35 @@ gate's red line, the gate far behind her left shoulder, so that the key can fly 
   poster at frame 90 (3.7083 s, within 0.05 %), its letters single throughout. Its last frame held for two more
   frames, so 0.4 s follow the hand-over; CRF 22, 2.6 MB. The lily key's mask and glow (key-mask.png, key-glow.png),
   no longer used, are gone.
+
+## 8. The key alone (2026-12-18)
+
+The club saw the film of 2026-12-17 and didn't like her (Luka, the evening of the 18th, Luka then away); David asked for
+the way to the door to be faster. A version without her, behind a switch (`data/variants.ts` 'entry': A the key alone,
+B her lips as above), made from what was already there, with no new film:
+
+- The stills: Nano Banana 3 (2k, thinking high, PNG) edits of the key film's last frames, `key-last-w/p`, with her
+  taken out and everything else kept where it was: the yard and its wet floor, the far gate, its red line and
+  reflection, the sparks, the grade and grain, and the plain steel key and its chain, the chain now going straight up
+  out of the picture. Wide e786820f (2720 x 1530), upright 103093e0 (1530 x 2720), 0.75 credits each. The key stayed
+  where it was in both, so its button, glow and mask (`key-mask-w/p.png`, `key-glow-w/p.png`) and gate.css's key box
+  are unchanged.
+- `node tools/key/alone.mjs <wide.png> <upright.png>` (the two PNGs as Higgsfield gave them: `higgsfield generate get
+  <id>`): `key-alone-w/p.webp` (1920 / 1080 wide) and `-2k` (the drawing's own size, for a dense screen);
+  `key-alone-dark-w/p` (and `-2k`): the same with its lights down, only what burns red kept (its red over its brightest
+  other channel, 14 to 60) on the door's black #070606, so that it can move with nothing showing at its edges;
+  `key-alone-under-w/p`: the foot carried on, as `under.py` does (the last rows' average in place of the inpainting).
+- The flight: Luka's own (`fly-w/p.mp4`, as in 7), from the first frame without her: 1.5 s wide; 1.625 s upright,
+  where her shoulder clears the picture last. Both films repeat every third frame (16 pictures a second in 24).
+- The gate's red line, measured (`x`, top, length, in the cut's own pixels): in the stills 307.4, 272, 268 (w) and
+  97.8, 508, 181 (p); in the films from those frames on, frame by frame, AgeGate.astro's `ALONE.turn`. Wide, the
+  film's line stands 217 px to the right of the still's, the same size; upright 392 px (from the far left edge, where
+  the cover crop of a phone cuts it, to the middle) and 8 % larger.
+- In the page: the lights-down copy first (only the line burning, as the door's own dark poster), the picture coming
+  up over it in 1.6 s once it has arrived (not before 0.45 s), the camera settling from 1.03; the key calls 1.1 s
+  after. Pressed: the copy over it in 0.2 s (the lights go down), the camera turns to the film's line in the dark (0.32 s
+  wide, 0.4 upright, arriving at the line's own speed in the film), and the film comes up round the line in 0.2 s, the
+  copy following the line frame by frame. The film runs on unseen from the turn's length before its first frame
+  without her, and drives the turn. Measured on a production build in headless Chrome: the line at 0.3 s, the
+  picture up by 1.5 s, the key calling at 2 s (her film: 3.9 s); pressed, the flight all there at 0.6 s, the door
+  opening at 3.0 s (her version: 4.3 s).

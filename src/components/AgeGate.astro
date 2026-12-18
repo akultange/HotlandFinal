@@ -25,7 +25,7 @@ import { line, nameHalves, FLOWER } from '../data/wordmark';
 import { signGlow as art } from '../data/art';
 import { FRAMES, posterUrl } from '../door3d/frames.js';
 import VariantSwitch from './VariantSwitch.astro';
-import { choosing } from '../data/variants';
+import { choosing, show } from '../data/variants';
 import '../styles/first-screen.css';
 import '../styles/gate.css';
 const { lang } = Astro.props as { lang: Lang };
@@ -74,7 +74,31 @@ const KEY = {
   first: { w: '/img/key/key-first-w.webp', p: '/img/key/key-first-p.webp' },
   last: { w: '/img/key/key-last-w.webp', p: '/img/key/key-last-p.webp' },
 };
-const testing = choosing('key') || choosing('phonefit');
+// The key alone (data/variants.ts 'entry', A; 2026-12-18): no film of its own. Its picture (key-alone-w/p, the drawing's
+// own 2k for a dense screen) comes up out of its lights-down copy (key-alone-dark-w/p: only what burns red, on the
+// door's black), the key where it was in her pictures, so its button, glow and line stay as they were (tools/key/alone.mjs).
+// Pressed, the lights go down again (the dark copy over it), the camera turns to the gate's line in the dark, and Luka's
+// flight comes up round that line where she has left the picture: from (the film's first frame without her: 1.5 s wide,
+// 1.625 s upright, where her shoulder clears last), its own camera already going, and on as it was to the door.
+// turn: the turn in the dark (d, seconds: the film runs on unseen meanwhile, from d before its first frame without her,
+// and drives it); line: the gate's red line in the still (x, top, length, in the cut's own pixels); film: the same line
+// in the film's frames from there (time, x, top, length), measured (tools/key/flight.md, 8), so that the dark copy turns
+// onto the line exactly and follows it while the film comes up over it (fade, seconds).
+const ALONE = {
+  lit: { w: '/img/key/key-alone-w.webp', w2: '/img/key/key-alone-w-2k.webp', p: '/img/key/key-alone-p.webp', p2: '/img/key/key-alone-p-2k.webp' },
+  dark: { w: '/img/key/key-alone-dark-w.webp', w2: '/img/key/key-alone-dark-w-2k.webp', p: '/img/key/key-alone-dark-p.webp', p2: '/img/key/key-alone-dark-p-2k.webp' },
+  from: { w: 1.5, p: 1.625 },
+  turn: {
+    w: { d: 0.32, fade: 0.2, size: [1920, 1080], line: [307.4, 272, 268],
+      film: [[1.5, 524.7, 268, 266], [1.541667, 546.5, 256, 280], [1.583333, 546.5, 256, 280], [1.625, 595.4, 253, 281], [1.666667, 609.2, 251, 286], [1.708333, 609.2, 251, 286], [1.75, 655.7, 248, 288], [1.791667, 666.3, 245, 290]] },
+    p: { d: 0.4, fade: 0.2, size: [1080, 1920], line: [97.8, 508, 181],
+      film: [[1.625, 490, 527, 196], [1.666667, 499.2, 535, 197], [1.708333, 499.2, 535, 197], [1.75, 514.5, 552, 204], [1.791667, 520.4, 562, 205], [1.833333, 520.4, 562, 205], [1.875, 529.9, 585, 214], [1.916667, 533, 599, 219]] },
+  },
+};
+const alone = show('entry', 'alone'), girl = show('entry', 'girl');
+// (both while the club chooses, each named for its version: Base.astro's rules show the chosen one)
+const vx = (o: string) => (choosing('entry') ? `entry:${o}` : undefined);
+const testing = choosing('key') || choosing('phonefit') || choosing('entry');
 const shape = (h: { paths: string[]; width: number }) =>
   `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${nm.box(h.width)}'><path d='${h.paths.join(' ')}'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23')}")`;
 ---
@@ -144,15 +168,33 @@ const shape = (h: { paths: string[]; width: number }) =>
       {/* (the picture and its key, together: the camera drifts slowly in on the key the whole time, so the picture never
           stands still once the film has stopped: gate.css, .gk-cam) */}
       <div class="gk-cam">
-        <picture class="gk-first" aria-hidden="true">
-          <source media="(max-aspect-ratio: 1/1)" srcset={KEY.first.p} />
-          <img src={KEY.first.w} alt="" decoding="async" fetchpriority="high" />
-        </picture>
-        <video class="gk-film" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" data-w={KEY.film.w} data-p={KEY.film.p}></video>
-        <picture class="gk-rest" aria-hidden="true">
-          <source media="(max-aspect-ratio: 1/1)" srcset={KEY.last.p} />
-          <img src={KEY.last.w} alt="" decoding="async" />
-        </picture>
+        {girl && (
+          <>
+            <picture class="gk-first" aria-hidden="true" data-v={vx('girl')}>
+              <source media="(max-aspect-ratio: 1/1)" srcset={KEY.first.p} />
+              <img src={KEY.first.w} alt="" decoding="async" fetchpriority="high" />
+            </picture>
+            <video class="gk-film" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" data-v={vx('girl')} data-w={KEY.film.w} data-p={KEY.film.p}></video>
+            <picture class="gk-rest" aria-hidden="true" data-v={vx('girl')}>
+              <source media="(max-aspect-ratio: 1/1)" srcset={KEY.last.p} />
+              <img src={KEY.last.w} alt="" decoding="async" />
+            </picture>
+          </>
+        )}
+        {/* (the key alone: its lights-down copy first, the gate's line burning in the dark; its picture comes up over it
+            once it has arrived: the script, gate.css) */}
+        {alone && (
+          <>
+            <picture class="gk-first gk-alone" aria-hidden="true" data-v={vx('alone')}>
+              <source media="(max-aspect-ratio: 1/1)" srcset={`${ALONE.dark.p} 1080w, ${ALONE.dark.p2} 1530w`} sizes="max(100vw, 56.3vh)" />
+              <img src={ALONE.dark.w} srcset={`${ALONE.dark.w} 1920w, ${ALONE.dark.w2} 2720w`} sizes="max(100vw, 177.8vh)" alt="" decoding="async" fetchpriority="high" />
+            </picture>
+            <picture class="gk-rest gk-alone" aria-hidden="true" data-v={vx('alone')}>
+              <source media="(max-aspect-ratio: 1/1)" srcset={`${ALONE.lit.p} 1080w, ${ALONE.lit.p2} 1530w`} sizes="max(100vw, 56.3vh)" />
+              <img src={ALONE.lit.w} srcset={`${ALONE.lit.w} 1920w, ${ALONE.lit.w2} 2720w`} sizes="max(100vw, 177.8vh)" alt="" decoding="async" fetchpriority="high" />
+            </picture>
+          </>
+        )}
         <button class="gk-key" type="button" data-gate-yes aria-label={t.gate.keyLabel} aria-describedby="gate-text">
           <i class="gk-halo"></i><i class="gk-shine"></i>
         </button>
@@ -170,7 +212,14 @@ const shape = (h: { paths: string[]; width: number }) =>
         the box to the door's as it plays. Its edges go into the dark as the key picture's do, and come out of it. */}
     <div class="gk-fly" aria-hidden="true">
       <div class="gk-fly-zoom">
+        {alone && (
+          <picture aria-hidden="true" data-v={vx('alone')}>
+            <source media="(max-aspect-ratio: 1/1)" srcset={`${ALONE.dark.p} 1080w, ${ALONE.dark.p2} 1530w`} sizes="max(100vw, 56.3vh)" />
+            <img class="gk-fly-dark" src={ALONE.dark.w} srcset={`${ALONE.dark.w} 1920w, ${ALONE.dark.w2} 2720w`} sizes="max(100vw, 177.8vh)" alt="" decoding="async" />
+          </picture>
+        )}
         <video muted playsinline preload="none" disablepictureinpicture data-w={FLY.film.w} data-p={FLY.film.p}
+          data-from-w={ALONE.from.w} data-from-p={ALONE.from.p} data-turn-w={JSON.stringify(ALONE.turn.w)} data-turn-p={JSON.stringify(ALONE.turn.p)}
           data-hand-w={FLY.hand.w} data-hand-p={FLY.hand.p} data-drift-w={JSON.stringify(FLY.drift.w)} data-drift-p={JSON.stringify(FLY.drift.p)}
           data-door-w={FLY.door.w} data-door-p={FLY.door.p} data-push={JSON.stringify(FLY.push)}></video>
         <i class="gk-fly-edge"></i>
@@ -180,6 +229,7 @@ const shape = (h: { paths: string[]; width: number }) =>
   </div>
   {testing && (
     <div class="gk-tests" data-lenis-prevent>
+      <VariantSwitch name="entry" />
       <VariantSwitch name="key" />
       <VariantSwitch name="phonefit" />
     </div>
@@ -248,17 +298,53 @@ const shape = (h: { paths: string[]; width: number }) =>
   const flyFilm = keyStage?.querySelector<HTMLVideoElement>('.gk-fly video') ?? null;
   const saving = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   let flyCut: 'w' | 'p' = 'w';
+  // The key alone (data/variants.ts 'entry', A): its flight is Luka's from where she has left the picture, less the turn
+  // in the dark, which it runs on unseen (flight and turnIn, below); the film is made ready there.
+  // (the page has only its own version's pictures, but a preview has both, and the chosen one named on the page)
+  const alone = !!keyStage?.querySelector('.gk-alone') && (!keyStage.querySelector('.gk-film') || root.getAttribute('data-v-entry') !== 'girl');
+  type Turn = { d: number; fade: number; size: [number, number]; line: [number, number, number]; film: [number, number, number, number][] };
+  const turnOf = (cut: 'w' | 'p'): Turn | null => {
+    try { return alone ? JSON.parse(flyFilm?.dataset[cut === 'p' ? 'turnP' : 'turnW'] || '') : null; } catch { return null; }
+  };
+  const fromOf = (cut: 'w' | 'p') => (alone ? parseFloat(flyFilm?.dataset[cut === 'p' ? 'fromP' : 'fromW'] || '') || 0 : 0);
+  const startOf = (cut: 'w' | 'p') => Math.max(0, fromOf(cut) - (turnOf(cut)?.d || 0));
   const askFlight = () => {
     if (!flyFilm || flyFilm.getAttribute('src') || saving || !root.classList.contains('motion')) return;
     flyCut = matchMedia('(max-aspect-ratio: 1/1)').matches ? 'p' : 'w';
     flyFilm.preload = 'auto';
     flyFilm.src = flyFilm.dataset[flyCut] || '';
+    const start = startOf(flyCut);
+    if (start) flyFilm.addEventListener('loadedmetadata', () => { if (!keyStage?.classList.contains('gk-flying')) flyFilm.currentTime = start; }, { once: true });
     flyFilm.load();
   };
   // The key's film: the right cut for the screen (taller than wide: p), played once; its last frame then stands (.is-rest)
   // and the key calls (gate.css, The key: the club's two ways, data/variants.ts 'key'). Where no film plays by itself
   // (less motion asked for, a phone saving power, or nothing within four seconds), the key stands at once.
-  if (keyStage && behind.length) {
+  // (a preview: flipping the entrance's switch begins the door again, as its pictures and film are chosen as it begins)
+  if (keyStage && gate?.querySelector('[data-vx-set^="entry:"]')) {
+    gate.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('[data-vx-set^="entry:"]')) setTimeout(() => location.reload(), 30); });
+  }
+  if (keyStage && behind.length && alone) {
+    // The key alone: its lights-down copy first, the gate's line burning in the dark; its picture comes up over it once
+    // it has arrived, and not before the dark has been seen a moment (gate.css, .is-lit); the key calls as the light
+    // settles. The flight is asked for as the light comes up. With less motion asked for, it is simply there.
+    const motion = root.classList.contains('motion');
+    const up = () => {
+      if (keyStage.classList.contains('is-lit')) return;
+      keyStage.classList.add('is-lit');
+      gate!.classList.add('gk-lit');
+      askFlight();
+      setTimeout(() => keyStage.classList.add('is-rest'), motion ? 1100 : 0);
+    };
+    if (!motion) up();
+    else {
+      const t0 = performance.now();
+      const go = () => setTimeout(up, Math.max(0, 450 - (performance.now() - t0)));
+      const lit = keyStage.querySelector<HTMLImageElement>('.gk-rest.gk-alone img');
+      if (lit) lit.decode().then(go, go); else up();
+      setTimeout(up, 5000);
+    }
+  } else if (keyStage && behind.length) {
     const film = keyStage.querySelector<HTMLVideoElement>('.gk-film')!;
     const rest = () => { keyStage.classList.add('is-rest'); askFlight(); };
     if (!root.classList.contains('motion')) rest();
@@ -371,6 +457,13 @@ const shape = (h: { paths: string[]; width: number }) =>
     const g = gk.getBoundingClientRect(), st = gk.querySelector<HTMLElement>('.gk-stage')!.getBoundingClientRect();
     const x0 = st.left - g.left, y0 = st.top - g.top;
     Object.assign(box.style, { left: `${x0}px`, top: `${y0}px`, width: `${st.width}px`, height: `${st.height}px` });
+    // (where it begins: her film's first frame; the key alone's, the turn before its first frame without her. Its
+    // times below are counted from there)
+    const start = startOf(cut), turn = turnOf(cut);
+    const seek = () => { if (Math.abs(film.currentTime - start) > 0.01) film.currentTime = start; };
+    seek();
+    // (the key alone: the lights go down at once, and the turn waits for the film)
+    if (turn) turnIn(gk, film, turn, fromOf(cut));
     // (it can play once it has its first frame and enough to go on; the key's picture stands until then, a second and a
     // half at most: then the door simply opens)
     if (film.readyState < 3) {
@@ -392,29 +485,31 @@ const shape = (h: { paths: string[]; width: number }) =>
     const at = parseFloat(film.dataset[cut === 'p' ? 'handP' : 'handW'] || '') || Math.max(0, (film.duration || 3.8) - 0.4);
     let push = { rate: 0, ramp: 1 };
     try { push = { ...push, ...JSON.parse(film.dataset.push || '{}') }; } catch {}
-    if (film.currentTime) film.currentTime = 0;
+    seek();
     gk.classList.add('gk-flying');
+    // (how long it has to go, from where it begins)
+    const span = Math.max(0.5, at - start);
     film.addEventListener('playing', () => {
       // (most of the way while the film turns round her, where its own movement is greatest; settled by its arrival. Its
       // dark edges stay while the box has the screen's edges still to reach, and go as it reaches them)
-      box.animate([{ transform: 'none' }, { transform: to }], { duration: at * 1000, easing: 'cubic-bezier(.33, 0, .15, 1)', fill: 'forwards' });
-      box.querySelector('.gk-fly-edge')?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0, offset: 0.85 }], { duration: at * 1000, fill: 'forwards' });
+      box.animate([{ transform: 'none' }, { transform: to }], { duration: span * 1000, easing: 'cubic-bezier(.33, 0, .15, 1)', fill: 'forwards' });
+      box.querySelector('.gk-fly-edge')?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0, offset: 0.85 }], { duration: span * 1000, fill: 'forwards' });
       // the push over the film's last second, about the screen's middle (the door's box is centred on it), quickening to
       // its rate as the film arrives and going on at it under the scene's first moments
       const zoom = box.querySelector<HTMLElement>('.gk-fly-zoom');
       if (zoom && push.rate > 0) {
-        const N = 24, span = push.ramp + 0.4;
+        const N = 24, whole = push.ramp + 0.4;
         const frames = Array.from({ length: N + 1 }, (_, i) => {
-          const t = (i / N) * span;
+          const t = (i / N) * whole;
           const lz = t <= push.ramp ? push.rate * t * t * t / (3 * push.ramp * push.ramp) : push.rate * push.ramp / 3 + push.rate * (t - push.ramp);
           return { transform: `scale(${Math.exp(lz).toFixed(5)})` };
         });
-        zoom.animate(frames, { delay: Math.max(0, at - push.ramp) * 1000, duration: span * 1000, easing: 'linear', fill: 'both' });
+        zoom.animate(frames, { delay: Math.max(0, span - push.ramp) * 1000, duration: (push.ramp + 0.4) * 1000, easing: 'linear', fill: 'both' });
       }
       // the door, made ready half a second before the film arrives: the scene draws one frame, framed as the film's last
       // and not leaning with the pointer, and holds it (unseen, under the film) until it takes over; with no scene, the
       // door's picture is decoded
-      const lead = Math.max(0, at - 0.55) * 1000;
+      const lead = Math.max(0, span - 0.55) * 1000;
       setTimeout(() => {
         const d = root.classList.contains('d3') ? door3d : null;
         if (d && !gate!.classList.contains('out')) {
@@ -474,6 +569,70 @@ const shape = (h: { paths: string[]; width: number }) =>
     const run = gk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'linear', fill: 'forwards' });
     const gone = () => gk.classList.add('gk-gone');
     run.finished.then(gone, gone);
+  }
+  /** The key alone, pressed: the lights go down (its lights-down copy over the picture, a fifth of a second: only the
+   *  gate's line goes on burning), the camera turns in the dark to that line as the film has it in its first frame without
+   *  her, and the film comes up round the line as it flies on, the dark copy following the line in it until the film has
+   *  it all. The film drives it all: it runs on unseen from the turn's length before that frame (flight, start), and the
+   *  turn is its own time, from each frame it shows; the turn arrives at the line's own speed in the film (its first
+   *  frames), so the camera never stops. (turn: AgeGate.astro's ALONE; the line measured in the still and the film) */
+  function turnIn(gk: HTMLElement, film: HTMLVideoElement, turn: Turn, from: number) {
+    const dark = gk.querySelector<HTMLElement>('.gk-fly-dark'), cam = gk.querySelector<HTMLElement>('.gk-cam');
+    if (!dark || !turn.film.length) { film.style.opacity = '1'; return; }
+    const [FW, FH] = turn.size, [xs, ys, ls] = turn.line, f = turn.film;
+    // where the dark copy stands for the film's frame at time t: the still's line laid on the film's
+    const on = (t: number) => {
+      let i = 0;
+      while (i < f.length - 1 && f[i + 1][0] <= t + 1e-3) i++;
+      const k = f[i][3] / ls;
+      return { k, x: f[i][1] - k * xs, y: f[i][2] - k * ys };
+    };
+    const put = (el: HTMLElement | null, a: { k: number; x: number; y: number }) => {
+      if (el) el.style.transform = `translate(${((a.x / FW) * 100).toFixed(3)}%, ${((a.y / FH) * 100).toFixed(3)}%) scale(${a.k.toFixed(5)})`;
+    };
+    // the turn's ease: from rest, arriving at the speed the line has in the film's first frames (a Hermite curve, its
+    // end slope that speed against the turn's own)
+    const a0 = on(from), n = Math.min(3, f.length - 1);
+    const reach = a0.x + a0.k * xs - xs, speed = (f[n][1] - f[0][1]) / Math.max(1e-3, f[n][0] - f[0][0]);
+    const sl = Math.min(2.5, Math.max(0, (speed * turn.d) / (Math.abs(reach) > 1 ? reach : 1)));
+    const ease = (u: number) => 3 * u * u - 2 * u * u * u + sl * (u * u * u - u * u);
+    // the lights going down at the press, the picture under the dark copy turning with it while it can still be seen
+    // (the picture's own settling, a transition, would hold it back: it turns as the copy does, at once)
+    if (cam) Object.assign(cam.style, { transition: 'none', transformOrigin: '0 0' });
+    gk.classList.add('gk-turn', 'gk-flying');
+    dark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
+    setTimeout(() => gk.classList.remove('gk-turn'), 230);
+    // the film's own time: from each frame it shows (and when), run on smoothly between them
+    let clock = { m: film.currentTime, t: performance.now() }, shown = -1, going = false, done = false;
+    const rv = (film as HTMLVideoElement & { requestVideoFrameCallback?: (cb: (now: number, m: { mediaTime: number; expectedDisplayTime?: number }) => void) => number }).requestVideoFrameCallback?.bind(film);
+    if (rv) {
+      const tick = (now: number, m: { mediaTime: number; expectedDisplayTime?: number }) => {
+        clock = { m: m.mediaTime, t: m.expectedDisplayTime ?? now };
+        shown = m.mediaTime;
+        if (!done) rv(tick);
+      };
+      rv(tick);
+    }
+    film.addEventListener('playing', () => { going = true; clock = { m: film.currentTime, t: performance.now() }; }, { once: true });
+    const step = (now: number) => {
+      if (done) return;
+      if (going) {
+        const m = clock.m + Math.max(0, now - clock.t) / 1000;
+        if (m < from) {
+          const p = ease(Math.min(1, Math.max(0, (m - (from - turn.d)) / turn.d)));
+          const a = { k: 1 + (a0.k - 1) * p, x: a0.x * p, y: a0.y * p };
+          put(dark, a);
+          if (gk.classList.contains('gk-turn')) put(cam, a);
+        } else {
+          put(dark, on(shown >= from ? shown : m));
+          const o = Math.min(1, (m - from) / turn.fade);
+          film.style.opacity = o.toFixed(3);
+          if (o >= 1) { done = true; dark.style.visibility = 'hidden'; return; }
+        }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   // (the scene's handover from the flight: the movement it carries on, and what it does once it shows: enter, below)
   let hand: { drift: Drift; scale: number; lag: () => number; shown: () => void } | null = null;

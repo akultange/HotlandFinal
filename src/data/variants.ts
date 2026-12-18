@@ -10,7 +10,7 @@
 // them again).
 export const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
 
-export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage' | 'drawings' | 'rules' | 'phonefit';
+export type VarName = 'footer' | 'contact' | 'gallery' | 'models' | 'font' | 'reach' | 'bar' | 'hover' | 'cursor' | 'key' | 'cards' | 'hand' | 'frame' | 'pics' | 'backstage' | 'drawings' | 'rules' | 'phonefit' | 'entry';
 export type Opt = string;
 
 export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; def: Opt; settled?: boolean }> = {
@@ -164,6 +164,13 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // the gate behind her left shoulder goes off the edge; B as wide as the screen (its whole width but 5% a side), her
   // whole face, the gate and its red line in, the black under the key carried on below it (gate.css, .gk-foot).
   phonefit: { label: 'Phone picture', opts: [['cover', 'A · as now'], ['fit', 'B · whole width']], def: 'cover' },
+  // The entrance itself (2026-12-18, after the club saw Luka's film of 2026-12-17 and didn't like her, Luka away): A the
+  // key alone, hanging on its chain in the yard, the gate far behind it (the same yard and key, drawn by Higgsfield from
+  // the film's last frames with her taken out: tools/key/alone.mjs). It comes up out of the dark, only the gate's line
+  // burning, and pressed, the lights go down again, the camera turns to the line in the dark and comes up in Luka's
+  // flight where she has left it, so the way to the door is a second shorter (David: faster). B her lips and the key,
+  // Luka's film, as it was. With the switch, until the club chooses.
+  entry: { label: 'Entrance', opts: [['alone', 'A · key alone'], ['girl', 'B · her lips']], def: 'alone' },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];
