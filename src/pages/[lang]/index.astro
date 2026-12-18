@@ -15,7 +15,7 @@ import { choosing, show } from '../../data/variants';
 import HouseObjects from '../../components/HouseObjects.astro';
 import LineArt from '../../components/LineArt.astro';
 import WallMark from '../../components/WallMark.astro';
-import { type Lang, tr, langPaths, ui } from '../../data/i18n';
+import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
 import { site, usualNight, hoursOther } from '../../data/site';
 import { events } from '../../data/content';
@@ -36,7 +36,7 @@ const schema = {
   '@context': 'https://schema.org',
   '@type': 'NightClub',
   name: site.name,
-  slogan: site.tagline,
+  slogan: say(lang, 'Только между нами', site.tagline, '只在你我之间'),
   address: site.address[lang],
   url: new URL(`/${lang}/`, Astro.site).href,
   hasMap: site.mapUrl,
