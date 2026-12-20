@@ -240,6 +240,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { follow, pageY, screen } from '../scripts/place';
   import { frugal, warmRooms } from '../scripts/warm';
+  import { glitchIn } from '../scripts/logoGlitch';
   gsap.registerPlugin(ScrollTrigger);
 
   const root = document.documentElement;
@@ -627,6 +628,42 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     again();
   }
   cover();
+
+  /* ---------- v5: the logo's entrance, broken in the club's steel (scripts/logoGlitch.ts) ----------
+     Where the CSS would land the logo (hero.css hv5-land: the door answered now or earlier in this visit, and not a
+     return to the home page), the script plays this instead (2026-12-20, Levonika's "CINEMATIC" reference, Luka:
+     "lets try"): .glx stands the CSS landing and strike aside and .is-glx keeps the letters back until the canvas
+     hands them over. It begins when the landing did, 0.85 s after the door opens, and the needle strikes (hv5-strike's
+     own steps) as the letters come whole. */
+  function logoIn() {
+    const part = parts.get('v5');
+    if (!part || !motion || root.classList.contains('hero-again')) return;
+    const el = part.el;
+    const logo = el.querySelector<HTMLElement>('.hv5-logo');
+    const svg = logo?.querySelector<SVGSVGElement>('svg.logo');
+    const sign = svg?.querySelector<SVGGElement>('.logo-sign');
+    if (!logo || !svg || !('decode' in HTMLImageElement.prototype)) return;
+    el.classList.add('glx');
+    logo.classList.add('is-glx');
+    if (sign) sign.style.opacity = '0';
+    const strike = () => {
+      if (!sign) return;
+      const run = sign.animate(
+        [{ opacity: 0 }, { opacity: 0.85, offset: 0.12 }, { opacity: 0.08, offset: 0.18 }, { opacity: 1, offset: 0.36 }, { opacity: 0.45, offset: 0.42 }, { opacity: 1, offset: 0.58 }, { opacity: 1 }],
+        { duration: 900, easing: 'linear', fill: 'both' },
+      );
+      sign.style.removeProperty('opacity');
+      run.finished.then(() => run.cancel(), () => {});
+    };
+    const go = () => setTimeout(() => glitchIn(logo, svg, { strike }), 850);
+    const answered = () => root.classList.contains('age-ok') || root.classList.contains('gate-out');
+    if (answered()) go();
+    else {
+      const ob = new MutationObserver(() => { if (answered()) { ob.disconnect(); go(); } });
+      ob.observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+  logoIn();
 
   /* ---------- v4: the wall that opens (Hero.astro's notes at the top; styles in hero.css) ----------
      The hero is the screen and a run of the page after it (.hv4-run); the screen holds (sticky) while the page
