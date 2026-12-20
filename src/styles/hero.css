@@ -482,12 +482,14 @@ html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5 .hv-copy { animation: r
 html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5-sub { animation: rv-fade .9s var(--ease-out) 1.25s backwards; }
 /* The logo's entrance broken in the club's steel (scripts/logoGlitch.ts, Hero.astro logoIn; 2026-12-20, Levonika's
    "CINEMATIC" reference): the script plays it, so the landing and the needle's strike above stand aside (the script
-   strikes the needle as the letters come whole), and the letters wait under its canvas until it hands them over. */
+   strikes the needle as the letters come whole), and the letters wait under its canvas until it hands them over.
+   The letters go and come back at once, and only the canvas fades (2026-12-20, Luka's screen recording, "still not
+   smooth": fading out as the script took them, they showed for a moment on a reload; fading in as the canvas faded
+   out, neither was whole and the logo blinked). */
 html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5.glx .hv5-logo,
 html.motion:is(.age-ok, .gate-out):not(.hero-again) .hv5.glx .hv5-logo .logo-sign { animation: none; }
-.hv5-logo :is(.logo-letters, .logo-under, .logo-heat) { transition: opacity .15s linear, filter .3s ease; }
 .hv5-logo.is-glx :is(.logo-letters, .logo-under, .logo-heat) { opacity: 0; }
-.hv5-glx-cv { position: absolute; pointer-events: none; transition: opacity .15s linear; }
+.hv5-glx-cv { position: absolute; pointer-events: none; transition: opacity .35s linear; }
 /* (until the door is answered, the logo and the words wait out of sight behind it) */
 html.motion:not(.age-ok):not(.gate-out) :is(.hv5-logo, .hv5-sub, .hv5 .hv-copy) { opacity: 0; }
 /* the film comes up out of the dark as the door opens (only on a first arrival through the door; a returning

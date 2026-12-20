@@ -95,72 +95,92 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
     removeEventListener('scroll', onScroll);
     removeEventListener('resize', finish);
     if (!struck) { struck = true; opts.strike?.(); }
+    // (the logo comes back at once, under the canvas, and only the canvas fades: the two fading across each other,
+    // neither was whole for a moment and the logo blinked, Luka's screen recording, 2026-12-20; hero.css)
     box.classList.remove('is-glx');
     cv.style.opacity = '0';
-    setTimeout(() => cv.remove(), 220);
+    setTimeout(() => cv.remove(), 450);
     opts.done?.();
   }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', finish);
 
   (async () => {
+    // On the screen's own pixels, the logo's letters exactly where the page draws them, so that the canvas's last frame
+    // and the logo are one picture when it hands them over (2026-12-20, Luka's screen recording, "still not smooth":
+    // set between pixels and scaled, the canvas's letters were softer than the logo's, and changed as it came back).
+    // The page draws the svg into its box snapped to whole pixels, its viewBox met in the middle of the box and
+    // stretched with it to the snapped size; the canvas's corner goes on a whole pixel, and its size is whole pixels.
+    // (Drawn at twice the page's pixels at most: on a phone of three, the canvas would have twice as many to fill each
+    // frame, for a sharpness its pixels are too small to show; the fade at the hand-over covers the difference.)
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const vb = svg.viewBox.baseVal;
     const bR = box.getBoundingClientRect(), sR = svg.getBoundingClientRect();
-    // the logo's units as the page draws them (its viewBox, met in the middle of the svg's box)
-    const k = Math.min(sR.width / vb.width, sR.height / vb.height);
-    if (!k || !isFinite(k)) throw new Error('no size');
-    const ox = sR.left - bR.left + (sR.width - vb.width * k) / 2;
-    const oy = sR.top - bR.top + (sR.height - vb.height * k) / 2;
-    const lw = vb.width * k, capH = vb.height * k;
-    const padX = Math.round(lw * 0.22), padY = Math.round(capH * 2.4);
-    const cw = Math.ceil(lw + 2 * padX), chh = Math.ceil(capH + 2 * padY);
-    cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr);
-    Object.assign(cv.style, { left: `${(ox - padX).toFixed(2)}px`, top: `${(oy - padY).toFixed(2)}px`, width: `${cw}px`, height: `${chh}px` });
+    const sx0 = sR.left * dpr, sy0 = sR.top * dpr, sW = sR.width * dpr, sH = sR.height * dpr;
+    const s = Math.min(sW / vb.width, sH / vb.height);
+    if (!s || !isFinite(s)) throw new Error('no size');
+    const snapX = Math.round(sx0), snapY = Math.round(sy0), snapW = Math.round(sx0 + sW) - snapX, snapH = Math.round(sy0 + sH) - snapY;
+    const kx = (s * snapW) / sW, ky = (s * snapH) / sH; // a unit, in the screen's pixels
+    const ux = snapX + ((sW - vb.width * s) / 2) * (snapW / sW), uy = snapY + ((sH - vb.height * s) / 2) * (snapH / sH); // the viewBox's corner
+    const padX = Math.round((vb.width * kx) / dpr * 0.22), padY = Math.round((vb.height * ky) / dpr * 2.4); // (css px)
+    const devL = Math.floor(ux - padX * dpr), devT = Math.floor(uy - padY * dpr);
+    cv.width = Math.ceil(vb.width * kx + 2 * padX * dpr); cv.height = Math.ceil(vb.height * ky + 2 * padY * dpr);
+    Object.assign(cv.style, {
+      left: `${(devL / dpr - bR.left).toFixed(4)}px`, top: `${(devT / dpr - bR.top).toFixed(4)}px`,
+      width: `${(cv.width / dpr).toFixed(4)}px`, height: `${(cv.height / dpr).toFixed(4)}px`,
+    });
     const main = cv.getContext('2d');
     if (!main) throw new Error('no canvas');
 
-    // the picture: the logo's letters and the graphite under them, without its sign, a margin of M units round them
-    const M = 4, kd = k * dpr;
-    const rw = Math.ceil((vb.width + 2 * M) * kd), rh = Math.ceil((vb.height + 2 * M) * kd);
-    const clone = svg.cloneNode(true) as SVGSVGElement;
-    clone.querySelectorAll('.logo-sign, .logo-heat').forEach((n) => n.remove());
-    clone.removeAttribute('class'); clone.removeAttribute('style');
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('viewBox', `${vb.x - M} ${vb.y - M} ${vb.width + 2 * M} ${vb.height + 2 * M}`);
-    clone.setAttribute('width', String(rw)); clone.setAttribute('height', String(rh));
-    clone.setAttribute('preserveAspectRatio', 'none');
-    // (only the gradients and clips the letters point to, from the page's shared ones, and what those point to: the
-    // shared set also holds other drawings, one with an attribute an old export misnamed, which a page ignores but
-    // a picture of its own can't be read with)
-    const ns = 'http://www.w3.org/2000/svg';
-    const defs = document.createElementNS(ns, 'defs');
-    const seen = new Set<string>(), queue: string[] = [];
-    const scan = (s: string) => {
-      for (const m of s.matchAll(/url\(#([^)"']+)\)|href="#([^"]+)"/g)) {
-        const id = m[1] || m[2];
-        if (id && !seen.has(id)) { seen.add(id); queue.push(id); }
+    // the pictures: the logo's letters and the graphite under them, without its sign, a margin of M units round them;
+    // one of them with the needle's light on the letters as the logo has it (its heat), which comes in as they cool;
+    // their corner on a whole pixel of the canvas, their units placed and scaled as the page's
+    const M = 4;
+    const X0 = Math.floor(ux - devL - M * kx), Y0 = Math.floor(uy - devT - M * ky); // the pictures' corner on the canvas
+    const vx = vb.x + (devL + X0 - ux) / kx, vy = vb.y + (devT + Y0 - uy) / ky; // ... and in the logo's units
+    const rw = Math.ceil((vb.x + vb.width + M - vx) * kx), rh = Math.ceil((vb.y + vb.height + M - vy) * ky);
+    const picture = async (drop: string) => {
+      const clone = svg.cloneNode(true) as SVGSVGElement;
+      clone.querySelectorAll(drop).forEach((n) => n.remove());
+      clone.removeAttribute('class'); clone.removeAttribute('style');
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('viewBox', `${vx} ${vy} ${rw / kx} ${rh / ky}`);
+      clone.setAttribute('width', String(rw)); clone.setAttribute('height', String(rh));
+      clone.setAttribute('preserveAspectRatio', 'none');
+      // (only the gradients and clips the letters point to, from the page's shared ones, and what those point to: the
+      // shared set also holds other drawings, one with an attribute an old export misnamed, which a page ignores but
+      // a picture of its own can't be read with)
+      const ns = 'http://www.w3.org/2000/svg';
+      const defs = document.createElementNS(ns, 'defs');
+      const seen = new Set<string>(), queue: string[] = [];
+      const scan = (str: string) => {
+        for (const m of str.matchAll(/url\(#([^)"']+)\)|href="#([^"]+)"/g)) {
+          const id = m[1] || m[2];
+          if (id && !seen.has(id)) { seen.add(id); queue.push(id); }
+        }
+      };
+      const fit = (el: Element) => [el, ...el.querySelectorAll('*')].forEach((n) => {
+        [...n.attributes].forEach((a) => { if (!/^[A-Za-z_][\w.:-]*$/.test(a.name)) n.removeAttribute(a.name); });
+      });
+      scan(clone.outerHTML);
+      while (queue.length) {
+        const src = document.getElementById(queue.shift()!);
+        if (!src) continue;
+        const copy = src.cloneNode(true) as Element;
+        fit(copy);
+        defs.appendChild(copy);
+        scan(copy.outerHTML);
       }
+      clone.insertBefore(defs, clone.firstChild);
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+      await img.decode();
+      const l = layer(rw, rh);
+      l.ctx.drawImage(img, 0, 0, rw, rh);
+      return l;
     };
-    const fit = (el: Element) => [el, ...el.querySelectorAll('*')].forEach((n) => {
-      [...n.attributes].forEach((a) => { if (!/^[A-Za-z_][\w.:-]*$/.test(a.name)) n.removeAttribute(a.name); });
-    });
-    scan(clone.outerHTML);
-    while (queue.length) {
-      const src = document.getElementById(queue.shift()!);
-      if (!src) continue;
-      const copy = src.cloneNode(true) as Element;
-      fit(copy);
-      defs.appendChild(copy);
-      scan(copy.outerHTML);
-    }
-    clone.insertBefore(defs, clone.firstChild);
-    const img = new Image();
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
-    await img.decode();
+    const [word, warm] = await Promise.all([picture('.logo-sign, .logo-heat'), picture('.logo-sign')]);
     if (over) return;
-    const word = layer(rw, rh);
-    word.ctx.drawImage(img, 0, 0, rw, rh);
 
     // each letter's place (in units), and the needle's: the L stands at it, and the others spread from it
     const glyphs = [...svg.querySelectorAll<SVGGElement>('.logo-letters > g')].map((g) => {
@@ -172,7 +192,7 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
     const needle = core && core.width ? core.x + core.width / 2 : glyphs[Math.floor(glyphs.length / 2)].x0;
     const ell = glyphs.reduce((best, g, i) => (Math.abs(g.x0 - needle) < Math.abs(glyphs[best].x0 - needle) ? i : best), 0);
     const last = glyphs.length - 1;
-    const rx = (u: number) => (u - (vb.x - M)) * kd; // a unit's x in the picture's pixels
+    const rx = (u: number) => (u - vx) * kx; // a unit's x in the pictures' pixels
 
     // (the letters tinted: to either side of them while they're broken, the light and its heat; in the smears, the
     // light, the crimson and the heat)
@@ -182,8 +202,7 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
     const noise = noiseTexture('#4a0308', 70), bright = noiseTexture('#650812', 85);
     const sw = Math.max(1, Math.round(cv.width / 6)), shh = Math.max(1, Math.round(cv.height / 6));
     const blur1 = layer(sw, shh), blur2 = layer(Math.max(1, Math.round(sw / 2.5)), Math.max(1, Math.round(shh / 2.5)));
-    const X0 = (padX - M * k) * dpr, Y0 = (padY - M * k) * dpr; // the picture's corner on the canvas
-    const capTop = M * kd, capPx = vb.height * kd;
+    const capTop = (vb.y - vy) * ky, capPx = vb.height * ky; // the letters' top and height in the pictures
 
     // where each letter stands now, in the picture's pixels (the spacing opens from the needle)
     let at: number[] = glyphs.map((g) => g.c);
@@ -192,7 +211,7 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       at = glyphs.map((g, i) => (i === ell ? g.c : needle + (g.c - needle) * sp));
     };
     const boxOf = (i: number) => {
-      const g = glyphs[i], w = g.w * kd;
+      const g = glyphs[i], w = g.w * kx;
       return { x: rx(at[i]) - w / 2, w };
     };
 
@@ -272,12 +291,21 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       // the letters, white-hot while broken and cooling back to the steel
       const cc = comp.ctx;
       cc.clearRect(0, 0, rw, rh);
-      glyphs.forEach((slot, i) => {
+      // (the needle's light coming onto them from 0.42 s, there by 0.92 s; the two pictures added in proportion, so
+      // their edges, the same in both, stay as they are)
+      const warmth = clamp((t - 0.42) / 0.5);
+      const put = (src: Layer, alpha: number) => glyphs.forEach((slot, i) => {
         if (!present[i]) return;
         const g = glyphs[scram[i] ?? i];
-        const w = (g.x1 - g.x0) * kd;
-        cc.drawImage(word.el, rx(g.x0), 0, w, rh, rx(at[i]) - w / 2, 0, w, rh);
+        const w = (g.x1 - g.x0) * kx;
+        cc.globalAlpha = alpha;
+        cc.drawImage(src.el, rx(g.x0), 0, w, rh, rx(at[i]) - w / 2, 0, w, rh);
       });
+      cc.globalCompositeOperation = 'lighter';
+      if (warmth < 1) put(word, 1 - warmth);
+      if (warmth > 0) put(warm, warmth);
+      cc.globalCompositeOperation = 'source-over';
+      cc.globalAlpha = 1;
       const white = t < 0.45 ? 0.9 : 0.9 * clamp(1 - (t - 0.45) / 0.8);
       const lc = lit.ctx;
       lc.globalCompositeOperation = 'copy';
@@ -447,10 +475,13 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
     };
 
     box.appendChild(cv);
-    const t0 = performance.now();
+    // (its own clock: a frame the page was too busy to give it moves it on by 1/20 s at most, so it waits for the page
+    // rather than jumping ahead)
+    let prev = 0, t = 0;
     const frame = (now: number) => {
       if (over) return;
-      const t = (now - t0) / 1000;
+      if (prev) t += Math.min(0.05, Math.max(0, now - prev) / 1000);
+      prev = now;
       if (!struck && t >= 0.38) { struck = true; opts.strike?.(); }
       if (t >= STILL) { draw(STILL); finish(); return; }
       draw(t);
