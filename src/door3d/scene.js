@@ -198,12 +198,17 @@ const SQ = 'float sq(float v) { return v * v; }';
 // name; then a line of light rises over it and leaves the door made behind it, the concrete as it is; the light in the
 // joint strikes last, and the door opens as it always has (build, below; AgeGate.astro, splitFlight).
 // B: its moments, in seconds from the black. front: the height below which the door is made (none made: under the
-// ground; all of it: far above); band: the light of that rising line; floor: how far from the door the ground is made.
-const B = { grid: [0, 0.5], lines: [0.08, 0.8], hatch: [0.3, 1.0], name: [0.42, 0.9], front: [0.85, 1.6], key: [0.8, 1.25], light: [1.4, 1.9], end: 1.95 };
+// ground; all of it: far above), rising at an even pace over what the camera sees of the door (up to FRONT_TOP);
+// band: the light of that rising line; floor: how far from the door the ground is made. The joint's light strikes as
+// the line passes the joint's middle, where the sign stands (light). The camera comes in from the flight's speed and
+// comes to rest at its stand (rest), so that the door stands lit, still, for a moment before it opens: the page is told
+// to begin then (AgeGate.astro, enter), and a frame that work holds up holds up nothing that moves (Luka's recording,
+// 2026-12-20: the camera, still coming in, stopped for an eighth of a second there, then jumped).
+const FRONT_TOP = 11;
+const B = { grid: [0, 0.45], lines: [0.06, 0.7], hatch: [0.25, 0.85], name: [0.35, 0.8], front: [0.72, 1.32], key: [0.68, 1.05], light: [1.08, 1.5], rest: 1.45, end: 1.5 };
 const BUILD = { front: { value: 1e4 }, band: { value: 0 }, floor: { value: 1e4 } };
-// (the camera comes in as it is built, from the flight's speed down to the speed it then goes in at: BUILD_ZOOM of its
-// stand's distance a second, carried on into the opening; BUILD_BACK metres further out besides, to begin with)
-const BUILD_ZOOM = 0.3, BUILD_BACK = 4;
+// (how much further out than its stand the camera begins, metres; the speed it opens from: none, it is at rest)
+const BUILD_BACK = 7, BUILD_ZOOM = 0;
 const INK = { ink: { value: 0 }, fade: { value: 1 }, px: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
 // a line of ink, drawn as it goes: a quad along each stroke, as wide on the screen as its pen (pixels), its far end
 // running out from the near one as its moment comes; gone where the door is made (kind 0: below the rising line; 1,
@@ -1000,10 +1005,10 @@ function update(t) {
   // shot 3, the door built in the black (B): since it began; with none, long since built
   const bt = story.build ? t - story.build.t0 : 1e9;
   const made = smooth(B.front[0], B.front[1], bt), litB = smooth(B.light[0], B.light[1], bt);
-  BUILD.front.value = bt >= B.front[1] + 0.05 ? 1e4 : mix(GROUND - 1, SLAB_H + 3.5, easeInOut(clamp((bt - B.front[0]) / (B.front[1] - B.front[0]))));
-  BUILD.band.value = bt > 1e8 ? 0 : smooth(B.front[0], B.front[0] + 0.08, bt) * (1 - smooth(B.front[1] - 0.15, B.front[1] + 0.05, bt));
-  BUILD.floor.value = bt >= B.front[1] + 0.35 ? 1e4 : 70 * easeOut(clamp((bt - B.front[0] + 0.05) / 0.9), 2.2);
-  LIGHT.extent.value = smooth(B.light[0], B.light[0] + 0.5, bt);
+  BUILD.front.value = bt >= B.front[1] ? 1e4 : bt < B.front[0] ? GROUND - 1 : mix(GROUND - 0.05, FRONT_TOP, (bt - B.front[0]) / (B.front[1] - B.front[0]));
+  BUILD.band.value = bt > 1e8 ? 0 : smooth(B.front[0], B.front[0] + 0.06, bt) * (1 - smooth(B.front[1] - 0.08, B.front[1] + 0.02, bt));
+  BUILD.floor.value = bt >= B.front[1] + 0.3 ? 1e4 : 70 * easeOut(clamp((bt - B.front[0] + 0.05) / 0.8), 2.2);
+  LIGHT.extent.value = smooth(B.light[0], B.light[0] + 0.42, bt);
   INK.ink.value = bt; INK.fade.value = 1 - smooth(B.front[1] - 0.1, B.front[1] + 0.2, bt);
   if (parts) for (const m of parts.inks) m.visible = bt < B.front[1] + 0.25;
   if (story.built && bt >= B.end) { const f = story.built; story.built = null; f(); }
@@ -1064,11 +1069,8 @@ function update(t) {
   // doorway), and its drift sideways and up dying away (a truck: the camera and the point it looks at move together);
   // the lens as near as the film had come (Zf: the page's push on the film, as a narrower lens, the same picture)
   let dx = 0, dy = 0, way = rush, z = mix(s.d, THROUGH, rush), zf = 1;
-  // (shot 3: coming in as the door is built, from the flight's speed down to the one it goes in at, BUILD_ZOOM)
-  if (story.build && !opening) {
-    const u = Math.min(bt, B.end), k = u / B.end;
-    z = s.d + BUILD_ZOOM * s.d * (B.end - u) + BUILD_BACK * Math.pow(1 - k, 3) - BUILD_ZOOM * s.d * Math.max(0, bt - B.end);
-  }
+  // (shot 3: coming in as the door is built, from the flight's speed to rest at its stand, B.rest)
+  if (story.build && !opening) z = s.d + BUILD_BACK * Math.pow(1 - clamp(bt / B.rest), 3);
   const dr = story.drift;
   if (dr) {
     const u = Math.max(0, t - dr.t0), g = DRIFT * (1 - Math.exp(-u / DRIFT));
@@ -1134,7 +1136,9 @@ async function start() {
   // The shaders, built before the first frame where the graphics driver can work on them side by side, without
   // holding up the page (bound to the picture the scene is drawn into: a material is built for where it draws).
   renderer.setRenderTarget(fx.composer.readBuffer);
+  for (const m of parts.inks) m.visible = true;      // (the build's ink too: it only shows after the key's flight)
   await renderer.compileAsync(scene, camera);
+  for (const m of parts.inks) m.visible = false;
   renderer.setRenderTarget(null);
   // Is it worth showing here? Three frames nobody sees, small ones, of the door standing lit. The first finishes
   // building (the film's own passes, the lamp's shadow); the other two are timed, and a point on the joint is read
@@ -1215,9 +1219,9 @@ async function start() {
       if (manual < 0 && !held) raf = requestAnimationFrame(loop);
     },
     /** Shot 3 of the key's flight: out of the black, the door drawn in a comic's ink, made as a line of light rises
-     *  over it, its light struck last (B, BUILD); resolves as it stands made and lit, the camera still coming in at
-     *  buildZoom of its distance a second, for open() to carry on (drift: { zoom: buildZoom }). Framed as the flight's
-     *  cut, not leaning with the pointer. */
+     *  over it, its light struck as the line passes the sign (B, BUILD); resolves as it stands made and lit, the camera
+     *  come to rest at its stand, for open() to take on from rest (drift: { zoom: buildZoom }, none). Framed as the
+     *  flight's cut, not leaning with the pointer. */
     build() {
       cut = true;
       story.t0 = performance.now() / 1000;

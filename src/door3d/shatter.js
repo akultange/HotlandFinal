@@ -172,12 +172,15 @@ const FS = /* glsl */`
       float lit = 1.0 + 0.4 * (dot(vN, uLight) - uLight.z);
       float spec = pow(max(dot(reflect(-uLight, vN), vec3(0.0, 0.0, 1.0)), 0.0), 28.0) * 0.5 * vApart;
       col = tex * lit + spec * vLum + uRed * vCrack * lum * (1.5 * line + 0.35 * halo);
+      // (the black dress's pieces go darker as they come apart, so the eye stays with her face, the key and the red:
+      // Luka's recording, 2026-12-20, a clutter of grey pieces)
+      col *= mix(1.0, mix(0.3, 1.0, lum), vApart);
       a *= mix(1.0, smoothstep(0.0, 1.1, px), vApart);   // (its rim smoothed once it is apart)
     } else if (vFace < 1.5) {
       float glint = pow(max(dot(vN, uLight), 0.0), 6.0);
       col = vec3(0.035) * (0.4 + lum) + uRed * (0.3 + 1.2 * vCrack) * lum + glint * 0.3 * vLum;
     } else {
-      col = vec3(0.03) * (0.6 + 0.6 * max(dot(vN, uLight), 0.0));
+      col = vec3(0.03) * (0.6 + 0.6 * max(dot(vN, uLight), 0.0)) * (0.35 + 0.65 * lum);
     }
     gl_FragColor = vec4(col, a);
     #include <colorspace_fragment>

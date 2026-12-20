@@ -417,8 +417,8 @@ const shape = (h: { paths: string[]; width: number }) =>
       onBlack: () => gk.classList.add('gk-strip'),
       onEnd: () => {
         s.dispose();
-        // shot 3: the door built in the black, a comic's ink drawing made concrete (scene.js, build); then it opens, the
-        // camera going on in at the speed the build left it at
+        // shot 3: the door built in the black, a comic's ink drawing made concrete (scene.js, build); it stands lit, the
+        // camera at rest, and opens (the page told to begin in that still moment, enter)
         void d.build().then(() => {
           hand = { drift: { zoom: d.buildZoom }, scale: 1, lag: () => 0, shown: () => gk.classList.add('gk-gone') };
           enter();
