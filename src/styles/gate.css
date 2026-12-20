@@ -406,10 +406,11 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 .gk-stage {
   --kx0: 46.77%; --kx1: 53.65%; --ky0: 55.65%; --ky1: 92.13%;
   /* a screen wider than tall (cq: the door's own box, gate.css): narrower than 16:9, the picture as tall as the screen,
-     cut at the sides; wider, as wide as the screen up to 1.22 times its 16:9 width, standing on the screen's foot (the
+     cut at the sides; wider, as wide as the screen up to 1.25 times its 16:9 width, standing on the screen's foot (the
      key at the bottom stays whole, her nose goes off the top first), its sides going into the dark only past that
-     (2026-12-13, Luka of black bars at 1920 x 880: "why its cut") */
-  --W: max(177.778cqh, min(100cqw, 216.889cqh));
+     (2026-12-13, Luka of black bars at 1920 x 880: "why its cut". 1.22 until 2026-12-20, when the key's screen took the
+     page's scrollbar strip too, below: 1920 x 880 then wanted 1.227) */
+  --W: max(177.778cqh, min(100cqw, 222.222cqh));
   /* (standing on the screen's foot. From the review call of 15 December, «ключ чуть повыше», until 2026-12-20 it stood
      24 to 56 px higher for the line under the key, and the band that left at the foot was the picture blurred and
      carried on, .gk-foot below; Luka: "i dont like that gap in bottom side ... make so it fits not that blur". The line
@@ -417,9 +418,20 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
   --lift: 0px;
   position: absolute; left: 50%; top: calc(100cqh - var(--W) * .5625 - var(--lift)); width: var(--W); height: calc(var(--W) * .5625); translate: -50% 0;
 }
-@media (min-aspect-ratio: 217/100) {
-  .gk-cam > :is(.gk-first, .gk-film, .gk-rest), .gk-stage > .gk-foot { -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
+/* its sides going into the dark only as far as the screen is wider than the picture: up to 7% of it, and none while the
+   picture is as wide as the screen. (Until 2026-12-20 the 7% came on any window 2.17 times as wide as tall, the window
+   measured with the page's scrollbar strip, the picture without it: at 1920 x 880 the picture was still as wide as the
+   screen and her shoulders went into the dark at both edges, Luka: "tf is this". --fade is the upright cut's own below) */
+.gk { --fade: clamp(0px, (100cqw - 222.222cqh) * 2, 222.222cqh * .07); }
+.gk-cam > :is(.gk-first, .gk-film, .gk-rest), .gk-stage > .gk-foot {
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+  mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
 }
+/* the key's screen to the window's right edge: the page keeps a strip there for its scrollbar (global.css, scrollbar-
+   gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges, stopped at a dark
+   strip short of the window's edge (the same day, the same words). The page gives the strip up while the key waits and
+   takes it back as the key is pressed (.keyed), before the flight measures the screen, the picture still over the page */
+html.js:not(.age-ok):has(.gate:not(.keyed, .out) .gk:not(.gk-gone)) { scrollbar-gutter: auto; }
 /* a screen taller than wide: the upright cut, filling the screen to its foot (2026-12-14, Luka of the strip of black
    left under it for the key's line and the links: "on phone we have this black bar on bottom???"): as tall as the
    screen (a tablet's a little taller, its sides then going into the dark rather than her lips off the top), its foot
@@ -495,18 +507,21 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
   -webkit-tap-highlight-color: transparent;
   container-type: inline-size;
 }
-/* 18+ in the key's ring (2026-12-20, Luka: "put 18 + in that ring in chain"): white, centred in the ring's opening, its
-   size the key's (cqi: the key's box), so it stays inside the ring at any size. The ring's centre and opening measured
-   in the films' last frames: wide at 51.14% x 15.61% of the key's box, its opening 76% of the box's width; upright at
-   51.57% x 13.20%, 77%. It comes with the key's rest, and goes with the key. */
+/* 18+ in the key's ring (2026-12-20, Luka: "put 18 + in that ring in chain"): white, its size the key's (cqi: the key's
+   box), so it stays inside the ring at any size. Centred in the open part of the ring: across, on the ring's centre;
+   down, half way between the chain link's tip, which comes into the ring from above, and the ring's foot (at the ring's
+   own centre it sat high under the link, Luka: "put it little lower like wtf its not centered atm and make it little
+   bigger"). Measured on the page from the films' last frames, as % of the key's box: wide, the ring's centre across at
+   52.13%, the link's tip 8.7% down, the ring's foot 29%; upright, 50.85%, 6.9%, 25.9%. (The glyphs stand .03em left of
+   their box's middle: the translate.) It comes with the key's rest, and goes with the key. */
 .gk-age {
-  position: absolute; left: 51.14%; top: 15.61%; translate: -50% -50%;
-  font: 400 22cqi/1 var(--f-text); letter-spacing: .02em; color: #fff; white-space: nowrap; pointer-events: none;
+  position: absolute; left: 52.13%; top: 19.2%; translate: calc(-50% + .03em) calc(-50% + .01em);
+  font: 400 27cqi/1 var(--f-text); letter-spacing: .02em; color: #fff; white-space: nowrap; pointer-events: none;
   text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 0 8px rgb(0 0 0 / .7);
   opacity: 0; transition: opacity .8s ease .1s;
 }
 .gk.is-rest .gk-age { opacity: 1; }
-@media (max-aspect-ratio: 1/1) { .gk-age { left: 51.57%; top: 13.2%; } }
+@media (max-aspect-ratio: 1/1) { .gk-age { left: 50.85%; top: 16.8%; } }
 .gk-key::before { content: ''; position: absolute; inset: -14px -26px; }
 .gk-key:focus-visible { outline: 1px solid rgb(255 255 255 / .55); outline-offset: 10px; }
 .gk-halo, .gk-shine { position: absolute; pointer-events: none; background: #fff; mix-blend-mode: screen; opacity: 0; }
@@ -582,9 +597,7 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
    dark is laid over the film's edges instead, so it can lift), and coming out of it as the box reaches the screen's
    edges (the script) */
 .gk-fly-edge { position: absolute; inset: 0; pointer-events: none; }
-@media (min-aspect-ratio: 217/100) {
-  .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) 7%, rgb(7 6 6 / 0) 93%, #070606 100%); }
-}
+.gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) var(--fade), rgb(7 6 6 / 0) calc(100% - var(--fade)), #070606 100%); }
 @media (max-aspect-ratio: 1/1) {
   /* (as far in as the key picture's own, --fade above: none on a phone; no darker foot) */
   .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) var(--fade), rgb(7 6 6 / 0) calc(100% - var(--fade)), #070606 100%); }
