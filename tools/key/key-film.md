@@ -67,7 +67,7 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
 - **The door opens** from that line as the camera carries on in at the same pace (`open`, its drift taken over from the
   flight's moment).
 
-About 2.3 s from the press to the door opening, then 1.2 s of opening. The page's own start is done at the press,
+About 4.2 s from the press to the door opening (its moments, as written in `B`, played 1.8 times slower: `SLOW` in scene.js; Luka, 2026-12-21: "make everything slower"), then 1.2 s of opening. The page's own start is done at the press,
 before the first frame moves (AgeGate.astro `prime`: the answer's classes set, the page's animations held by hand), so
 the door's moment only lets go (it held the camera for an eighth of a second before). The old flight film still plays
 where there is no scene.

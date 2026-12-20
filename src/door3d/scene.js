@@ -216,6 +216,11 @@ const SPREAD = 13;
 // the camera's way (flight, below): from rest, up to its pace over FLIGHT_RAMP seconds, then on at that pace to its stand
 // by B.end, and on into the opening at the same pace (FLIGHT x its distance a second)
 const FLIGHT = 0.6, FLIGHT_RAMP = 0.42;
+// (and all of it, from the press to the door opening, played SLOW times slower than its moments are written: B, the
+// flight, the picture breaking, every stroke. 2026-12-21, Luka: "make everything slower its too fast to proceed and we
+// have cool part there that user cant realise that fast". The opening itself keeps its own pace, carrying the
+// flight's on)
+const SLOW = 1.8;
 export const T_PASS = 0.92;                        // (when the camera goes through the picture's plane)
 const BUILD = { front: { value: -1 }, band: { value: 0 }, floor: { value: -1 } };
 const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
@@ -1220,7 +1225,7 @@ function update(t) {
   // what a poster leaves out comes in slowly once the scene has taken its place: grain, the light's breath
   const live = POSTER ? 0 : smooth(0, 2.5, L);
   // the key's flight (B): since the press; with none, long since over
-  const bt = story.build ? t - story.build.t0 : 1e9;
+  const bt = story.build ? (t - story.build.t0) / SLOW : 1e9;
   const litB = smooth(B.light[0], B.light[1], bt);
   // the real door closing in from the screen's edges onto the red line, from both sides, slowing as the two meet
   // there: from as far out as the camera sees at its start (reach), the wall's and the ground's each
@@ -1354,12 +1359,12 @@ function draw(t) {
   // (the key's picture, once nothing of it is left, let go before the frame: letting go gives the renderer back its
   // own size, which clears the canvas)
   let ov = story.overlay;
-  if (ov && t - story.build.t0 > ov.end) { story.overlay = null; ov.dispose(); ov = null; }
+  if (ov && (t - story.build.t0) / SLOW > ov.end) { story.overlay = null; ov.dispose(); ov = null; }
   update(t);
   fx.composer.render();
   // (the key's picture breaking, drawn over the scene: the same camera's way, as far as its plane at T_PASS)
   if (ov) {
-    const bt = t - story.build.t0, sd = view.sd || 1;
+    const bt = (t - story.build.t0) / SLOW, sd = view.sd || 1;
     ov.frame(bt, flight(bt, sd) / flight(T_PASS, sd));
   }
   const dr = story.drift;
@@ -1392,7 +1397,7 @@ async function start() {
     // a poster: one frame, kept on the canvas for tools/door3d/posters.mjs
     draw(POSTER_T);
     document.documentElement.dataset.d3poster = 'ready';
-    return { renderer, buildZoom: FLIGHT, run() {}, build: () => Promise.resolve(), open: () => Promise.resolve(), stop() {} };
+    return { renderer, buildZoom: FLIGHT / SLOW, run() {}, build: () => Promise.resolve(), open: () => Promise.resolve(), stop() {} };
   }
   if (Q.get('door') !== '3d') {
     if (px[0] < 40) throw new Error('door3d: nothing is drawn here');
@@ -1474,7 +1479,7 @@ async function start() {
       if (manual < 0) raf = requestAnimationFrame(loop);
       return done;
     },
-    buildZoom: FLIGHT,
+    buildZoom: FLIGHT / SLOW,
     /** "Yes": resolves once the picture has gone and the page is all there is. The opening's clock starts two frames
      *  on: the answer's own work on the page (AgeGate.astro) is done in the first, so none of its moments are skipped.
      *  drift: the movement the key's film hands over (per second: zoom, how much the picture grows; x and y, how far it
@@ -1490,7 +1495,7 @@ async function start() {
         // By the clock, from the film's arrival, lag seconds ago: the film goes on moving under the scene for a moment,
         // in step with it, AgeGate.astro)
         // (after the key's flight: from the moment it passed its stand, B.end, so the way in goes on unbroken)
-        const late = story.build ? Math.max(0, clock() - story.build.t0 - B.end) : 0;
+        const late = story.build ? Math.max(0, clock() - story.build.t0 - B.end * SLOW) : 0;
         story.drift = { t0: clock() - (o.lag || late), vx: -(d.x || 0) * hh * camera.aspect, vy: (d.y || 0) * hh, zoom: d.zoom || 0, zf: o.scale || 1, shown: o.shown || null };
       }
       if (held) { held = false; if (manual < 0) raf = requestAnimationFrame(loop); }
