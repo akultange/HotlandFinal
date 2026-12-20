@@ -268,7 +268,8 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   let refused = false;
   // Nothing plays behind the 18+ question (it covers the whole screen): the film starts at the answer.
   const gateEl = document.getElementById('gate');
-  const answered = () => !gateEl || root.classList.contains('age-ok') || gateEl.classList.contains('out');
+  // (.gate-hold: the answer made ready at the key's press, the page not yet begun: AgeGate.astro, prime)
+  const answered = () => !gateEl || root.classList.contains('age-ok') || (gateEl.classList.contains('out') && !root.classList.contains('gate-hold'));
   // (whether the door stood on this page when it opened: then its answer fetches the film, below)
   const doorHere = !!gateEl && !root.classList.contains('age-ok');
   const wants = (take: string, v: HTMLVideoElement) =>
@@ -656,7 +657,8 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       run.finished.then(() => run.cancel(), () => {});
     };
     const go = () => setTimeout(() => glitchIn(logo, svg, { strike }), 850);
-    const answered = () => root.classList.contains('age-ok') || root.classList.contains('gate-out');
+    // (.gate-hold: the page made ready at the key's press but not yet begun, AgeGate.astro prime)
+    const answered = () => root.classList.contains('age-ok') || (root.classList.contains('gate-out') && !root.classList.contains('gate-hold'));
     if (answered()) go();
     else {
       const ob = new MutationObserver(() => { if (answered()) { ob.disconnect(); go(); } });

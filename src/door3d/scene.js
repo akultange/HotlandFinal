@@ -191,74 +191,125 @@ const QUAD_VS = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position
 const LIGHT = { power: { value: 0 }, glow: { value: 0 }, extent: { value: 1 }, open: { value: 0 }, time: { value: 0 }, gap: { value: GAP }, foot: { value: 0.33 } };
 const SQ = 'float sq(float v) { return v * v; }';
 
-// ---------- shot 3 of the key's flight: the door built in the black (the art director's concept, 2026-12-20:
-// «Бетонная стена с дверью — в черноте постепенно возводится наша бетонная стена с дверью, как при формировании мира
-// в компьютерной игре; стилистика — рисованный комикс»; Luka: "that assassin's creed style"). Out of the black a red
-// grid runs over the ground and the door is drawn, line by line, as a comic's ink drawing: its edges, its hatching, the
-// name; then a line of light rises over it and leaves the door made behind it, the concrete as it is; the light in the
-// joint strikes last, and the door opens as it always has (build, below; AgeGate.astro, splitFlight).
-// B: its moments, in seconds from the black. front: the height below which the door is made (none made: under the
-// ground; all of it: far above), rising at an even pace over what the camera sees of the door (up to FRONT_TOP);
-// band: the light of that rising line; floor: how far from the door the ground is made. The joint's light strikes as
-// the line passes the joint's middle, where the sign stands (light). The camera comes in from the flight's speed and
-// comes to rest at its stand (rest), so that the door stands lit, still, for a moment before it opens: the page is told
-// to begin then (AgeGate.astro, enter), and a frame that work holds up holds up nothing that moves (Luka's recording,
-// 2026-12-20: the camera, still coming in, stopped for an eighth of a second there, then jumped).
-const FRONT_TOP = 11;
-const B = { grid: [0, 0.45], lines: [0.06, 0.7], hatch: [0.25, 0.85], name: [0.35, 0.8], front: [0.72, 1.32], key: [0.68, 1.05], light: [1.08, 1.5], rest: 1.45, end: 1.5 };
+// ---------- the key's flight, one shot from the press to the doorway (the art director's concept, 2026-12-20: «2.
+// Расщепление», her picture split into fragments, then «3. Бетонная стена с дверью — в черноте постепенно возводится
+// наша бетонная стена с дверью, как при формировании мира в компьютерной игре; стилистика — рисованный комикс. Дверь
+// открывается, камера движется внутрь», all of it one continuous movement of the camera; Luka the same evening: "one
+// continuos mmovement of camera ... we stop few times", "i dont want this gallaxy", "more like asssasins creed, more
+// detailed drawiing and more complex", and "we need middle red to apear and from middle it goes to reality ... u must
+// have reveal from middle red line"). The camera starts moving with the press and never stops: through the picture as
+// it breaks and parts along its middle (door3d/shatter.js, drawn over this scene), on through the black where the
+// joint's red line is drawn first, the world drawn out from it as a comic's ink drawing (its layout lines running out,
+// every panel of the cast, its holes and pits, the hatching, the name in depth, fragments flying in to lock onto the
+// wall, the ground's grid); the real door then spreads out from the red line both ways, the joint's light struck as it
+// does, and the door opens from that same line as the camera goes on in (open, drift).
+// B: the moments, in seconds from the press. red: the red line drawn, from the key's height up and down; layout: the
+// layout lines running out from it; draw: the drawing, every stroke's moment by its distance from the joint (SPREAD
+// metres a second); shards: the fragments' flights; reveal: the real door spreading from the joint (BUILD.front: how
+// far either side of it the door is made), its light struck as it begins (light); end: the camera at its stand, still
+// coming in at FLIGHT of its distance a second, and the door opens.
+const B = { red: [0.12, 0.44], layout: [0.28, 1.0], draw: [0.4, 1.9], shards: [0.42, 1.55], reveal: [1.5, 2.2], light: [1.42, 1.72], end: 2.25 };
+const SPREAD = 10, REACH = 21;                     // (the reveal runs out as far as REACH metres either side)
+// the camera's way (flight, below): from rest, up to its pace over FLIGHT_RAMP seconds, then on at that pace to its stand
+// by B.end, and on into the opening at the same pace (FLIGHT x its distance a second)
+const FLIGHT = 0.6, FLIGHT_RAMP = 0.42;
+export const T_PASS = 0.92;                        // (when the camera goes through the picture's plane)
 const BUILD = { front: { value: 1e4 }, band: { value: 0 }, floor: { value: 1e4 } };
-// (how much further out than its stand the camera begins, metres; the speed it opens from: none, it is at rest)
-const BUILD_BACK = 7, BUILD_ZOOM = 0;
-const INK = { ink: { value: 0 }, fade: { value: 1 }, px: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
+const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
 // a line of ink, drawn as it goes: a quad along each stroke, as wide on the screen as its pen (pixels), its far end
-// running out from the near one as its moment comes; gone where the door is made (kind 0: below the rising line; 1,
-// on the ground: inside the made ground)
-const INK_MAT = new THREE.ShaderMaterial({
-  uniforms: { uInk: INK.ink, uFade: INK.fade, uPx: INK.px, uRes: INK.res, uFront: BUILD.front, uFloor: BUILD.floor, uInkCol: { value: new THREE.Color(0.92, 0.88, 0.82) }, uGridCol: { value: new THREE.Color(1.0, 0.12, 0.07) } },
-  vertexShader: /* glsl */`
-    attribute vec3 aB; attribute vec2 aQ, aK; attribute vec4 aD;
-    uniform float uInk, uPx; uniform vec2 uRes;
-    varying float vS, vA, vTip, vKind; varying vec3 vW;
-    void main() {
-      float p = clamp((uInk - aD.x) / aD.y, 0.0, 1.0);
-      vec4 wa = modelMatrix * vec4(position, 1.0), wb = modelMatrix * vec4(mix(position, aB, p), 1.0);
-      vec4 ca = projectionMatrix * viewMatrix * wa, cb = projectionMatrix * viewMatrix * wb;
-      // (an end behind the lens is brought to it)
-      const float E = 0.05;
-      if (ca.w < E && cb.w < E) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vA = 0.0; return; }
-      if (ca.w < E) ca = mix(ca, cb, (E - ca.w) / (cb.w - ca.w));
-      if (cb.w < E) cb = mix(cb, ca, (E - cb.w) / (ca.w - cb.w));
-      vec2 dir = (cb.xy / cb.w - ca.xy / ca.w) * uRes;
-      float len = length(dir);
-      dir = len > 1e-4 ? dir / len : vec2(1.0, 0.0);
-      vec4 c = aQ.x < 0.5 ? ca : cb;
-      c.xy += vec2(-dir.y, dir.x) * aQ.y * aD.z * uPx / uRes * c.w;
-      gl_Position = c;
-      vS = aQ.y; vA = step(0.0001, p) * aD.w; vTip = aQ.x * (1.0 - step(0.999, p)); vKind = aK.x;
-      vW = (aQ.x < 0.5 ? wa : wb).xyz;
-    }`,
-  fragmentShader: /* glsl */`
-    uniform float uFront, uFloor, uFade; uniform vec3 uInkCol, uGridCol;
-    varying float vS, vA, vTip, vKind; varying vec3 vW;
-    void main() {
-      float a = vA * (1.0 - smoothstep(0.5, 1.0, abs(vS)));
-      float gone = vKind < 0.5 ? smoothstep(uFront - 0.05, uFront + 0.4, vW.y) : smoothstep(uFloor - 0.3, uFloor + 1.5, length(vW.xz));
-      vec3 col = (vKind < 0.5 ? uInkCol : uGridCol) * (1.0 + 1.6 * vTip);      // (the pen's point brighter as it draws)
-      gl_FragColor = vec4(col * a * gone * uFade, 1.0);
-    }`,
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
-});
-/** Strokes ({ a, b, t0, dt, w, k, kind }: from a to b, drawn from t0 over dt seconds, w pixels wide, k bright) as one mesh. */
-function inkMesh(list) {
+// running out from the near one as its moment comes, gone where the real door has spread. Kinds: 0 a brush stroke
+// (tapered, hatching and the cast's marks), 1 the ground's red grid, 2 the joint's red line, 3 a layout line (thin, its
+// point bright, running out fast), 4 an outline (the pen's full width end to end); aK.y: the stroke's own random,
+// for its flicker as it is drawn
+const INK_VS = /* glsl */`
+  attribute vec3 aB; attribute vec2 aQ, aK; attribute vec4 aD;
+  uniform float uInk, uPx; uniform vec2 uRes;
+  varying float vS, vA, vTip, vKind, vL, vP, vSeed; varying vec3 vW;
+  #ifdef SHARD
+  attribute vec3 aOff;
+  varying float vFly;
+  #endif
+  void main() {
+    #ifdef SHARD
+    // a fragment flying in: whole all the way, coming in from aOff (eased), arriving at aD.x + aD.y
+    float f = clamp((uInk - aD.x) / aD.y, 0.0, 1.0), p = 1.0;
+    vec3 off = aOff * pow(1.0 - f, 3.0);
+    vFly = uInk - (aD.x + aD.y);
+    #else
+    float p = clamp((uInk - aD.x) / aD.y, 0.0, 1.0);
+    vec3 off = vec3(0.0);
+    #endif
+    vec4 wa = modelMatrix * vec4(position + off, 1.0), wb = modelMatrix * vec4(mix(position, aB, p) + off, 1.0);
+    vec4 ca = projectionMatrix * viewMatrix * wa, cb = projectionMatrix * viewMatrix * wb;
+    // (an end behind the lens is brought to it)
+    const float E = 0.05;
+    if (ca.w < E && cb.w < E) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vA = 0.0; return; }
+    if (ca.w < E) ca = mix(ca, cb, (E - ca.w) / (cb.w - ca.w));
+    if (cb.w < E) cb = mix(cb, ca, (E - cb.w) / (ca.w - cb.w));
+    vec2 dir = (cb.xy / cb.w - ca.xy / ca.w) * uRes;
+    float len = length(dir);
+    dir = len > 1e-4 ? dir / len : vec2(1.0, 0.0);
+    vec4 c = aQ.x < 0.5 ? ca : cb;
+    c.xy += vec2(-dir.y, dir.x) * aQ.y * aD.z * uPx / uRes * c.w;
+    gl_Position = c;
+    #ifdef SHARD
+    vA = step(aD.x, uInk) * aD.w;
+    #else
+    vA = step(0.0001, p) * aD.w;
+    #endif
+    vS = aQ.y; vTip = aQ.x * (1.0 - step(0.999, p)); vKind = aK.x; vL = aQ.x; vP = p; vSeed = aK.y;
+    vW = (aQ.x < 0.5 ? wa : wb).xyz;
+  }`;
+const INK_FS = /* glsl */`
+  uniform float uInk, uFront, uFade, uRed; uniform vec3 uInkCol, uGridCol, uRedCol;
+  varying float vS, vA, vTip, vKind, vL, vP, vSeed; varying vec3 vW;
+  #ifdef SHARD
+  varying float vFly;
+  #endif
+  void main() {
+    float across = abs(vS);
+    float a = vA * (1.0 - smoothstep(0.5, 1.0, across));
+    vec3 col = uInkCol;
+    if (vKind < 0.5) a *= smoothstep(0.0, 0.18, vL) * (1.0 - smoothstep(0.82, 1.0, vL)) * 0.55 + 0.45 * smoothstep(0.0, 0.06, vL) * (1.0 - smoothstep(0.94, 1.0, vL));
+    else if (vKind < 1.5) col = uGridCol;
+    else if (vKind < 2.5) { a = vA * exp(-across * across * 3.2); col = mix(uRedCol, vec3(1.0, 0.66, 0.52), exp(-across * across * 40.0) * 0.8); }
+    // the pen's point brighter as it draws (a layout line's much brighter, a light running along it), and a stroke
+    // flickering as it comes in (the world forming, not yet steady)
+    col *= 1.0 + (vKind > 2.5 && vKind < 3.5 ? 5.0 : 1.6) * vTip;
+    float fl = fract(sin(vSeed * 91.7 + floor(uInk * 38.0) * 17.3) * 43758.5);
+    a *= mix(1.0, 0.45 + 0.75 * step(0.35, fl), (1.0 - vP) * step(0.001, vP));
+    #ifdef SHARD
+    // (in flight: coming up out of nothing; arrived: a flash, and gone into the drawing)
+    a *= smoothstep(-0.5, -0.32, vFly) * (1.0 - smoothstep(0.0, 0.16, vFly));
+    col *= 1.0 + 2.5 * exp(-abs(vFly) * 22.0);
+    #endif
+    // gone where the real door has spread (either side of the joint), the red line with it
+    // (the ground's grid as the ground goes: out from the joint's foot)
+    float far = vKind > 0.5 && vKind < 1.5 ? length(vec2(vW.x, max(vW.z - ${LAND_Z.toFixed(2)}, 0.0) * 0.8)) : abs(vW.x);
+    float gone = vKind > 1.5 && vKind < 2.5 ? uRed : smoothstep(uFront - 0.04, uFront + 0.3, far);
+    gl_FragColor = vec4(col * a * gone * uFade, 1.0);
+  }`;
+const inkUniforms = () => ({ uInk: INK.ink, uFade: INK.fade, uRed: INK.red, uPx: INK.px, uRes: INK.res, uFront: BUILD.front,
+  uInkCol: { value: new THREE.Color(0.93, 0.9, 0.85) }, uGridCol: { value: new THREE.Color(1.0, 0.1, 0.06) }, uRedCol: { value: new THREE.Color(1.0, 0.06, 0.03).multiplyScalar(2.4) } });
+const INK_MAT = new THREE.ShaderMaterial({ uniforms: inkUniforms(), vertexShader: INK_VS, fragmentShader: INK_FS,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
+const SHARD_MAT = new THREE.ShaderMaterial({ uniforms: inkUniforms(), vertexShader: INK_VS, fragmentShader: INK_FS, defines: { SHARD: 1 },
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
+/** Strokes ({ a, b, t0, dt, w, k, kind, off }: from a to b, drawn from t0 over dt seconds, w pixels wide, k bright; a
+ *  fragment's off: where it flies in from, arriving at t0 + dt) as one mesh. */
+function inkMesh(list, shard = false) {
   const n = list.length, A = new Float32Array(n * 12), Bb = new Float32Array(n * 12), Qa = new Float32Array(n * 8), D = new Float32Array(n * 16), Ka = new Float32Array(n * 8);
+  const O = shard ? new Float32Array(n * 12) : null;
   const idx = n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6);
   list.forEach((st, i) => {
+    const seed = st.seed ?? hash(i * 0.37 + 0.11);
     for (let k = 0; k < 4; k++) {
       const o = i * 4 + k;
       A.set(st.a, o * 3); Bb.set(st.b, o * 3);
       Qa.set([k >> 1, k & 1 ? 1 : -1], o * 2);
       D.set([st.t0, st.dt, st.w, st.k], o * 4);
-      Ka.set([st.kind || 0, 0], o * 2);
+      Ka.set([st.kind || 0, seed], o * 2);
+      if (O) O.set(st.off, o * 3);
     }
     const b = i * 4;
     idx.set([b, b + 1, b + 3, b, b + 3, b + 2], i * 6);
@@ -269,13 +320,15 @@ function inkMesh(list) {
   g.setAttribute('aQ', new THREE.BufferAttribute(Qa, 2));
   g.setAttribute('aD', new THREE.BufferAttribute(D, 4));
   g.setAttribute('aK', new THREE.BufferAttribute(Ka, 2));
+  if (O) g.setAttribute('aOff', new THREE.BufferAttribute(O, 3));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-  const m = new THREE.Mesh(g, INK_MAT);
+  const m = new THREE.Mesh(g, shard ? SHARD_MAT : INK_MAT);
   m.frustumCulled = false; m.renderOrder = 9; m.visible = false;
   return m;
 }
-/** A material made only below the rising line (BUILD.front), lit along it, whatever else it already does. */
+/** A material made only as far either side of the joint as the real door has spread (BUILD.front), its edge lit in
+ *  the joint's red as it goes, whatever else it already does. */
 function built(mat) {
   const own = Object.prototype.hasOwnProperty.call(mat, 'onBeforeCompile') ? mat.onBeforeCompile : null;
   mat.onBeforeCompile = (sh, r) => {
@@ -284,10 +337,10 @@ function built(mat) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBw;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvBw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBw; uniform float uFront, uBand;')
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (vBw.y > uFront) discard;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  { float below = max(uFront - vBw.y, 0.0); totalEmissiveRadiance += vec3(1.0, 0.28, 0.09) * uBand * (exp(-below / 0.05) * 7.0 + exp(-below / 0.7) * 0.16); }');
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (abs(vBw.x) > uFront) discard;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  { float inside = max(uFront - abs(vBw.x), 0.0); totalEmissiveRadiance += vec3(1.0, 0.07, 0.035) * uBand * (4.0 * exp(-inside / 0.03) + 0.1 * exp(-inside / 0.3)); }');
   };
-  mat.customProgramCacheKey = () => 'built|' + (own ? own.toString() : '');
+  mat.customProgramCacheKey = () => 'built2|' + (own ? own.toString() : '');
 }
 const PROFILE = /* glsl */`
   ${SQ}
@@ -369,13 +422,14 @@ async function build() {
   for (const side of ['L', 'R']) {
     const R = side === 'R';
     const card = new THREE.Mesh(new THREE.PlaneGeometry(GLOW_W, SLAB_H), new THREE.ShaderMaterial({
-      uniforms: { uPower: LIGHT.glow, uExtent: LIGHT.extent, uFoot: LIGHT.foot, uMap: { value: sc } },
+      uniforms: { uPower: LIGHT.glow, uExtent: LIGHT.extent, uFoot: LIGHT.foot, uMap: { value: sc }, uFront: BUILD.front },
       vertexShader: QUAD_VS,
       fragmentShader: /* glsl */`
-        uniform float uPower, uExtent; uniform sampler2D uMap; varying vec2 vUv;
+        uniform float uPower, uExtent, uFront; uniform sampler2D uMap; varying vec2 vUv;
         ${PROFILE}
         void main() {
           float d = ${R ? 'vUv.x' : '(1.0 - vUv.x)'} * ${GLOW_W.toFixed(2)};                 // metres from the joint
+          if (d > uFront) discard;                                       // (only on concrete that is there)
           // (the glare at the edge as it was; what the stone gives back further out is less, as the stone is darker:
           // black concrete, the red keeping close to the joint rather than washing the whole door)
           // (2026-12-15, the club's deeper glow: the light held closer still and the stone further out left dark, so the red
@@ -474,15 +528,12 @@ async function build() {
 
   // ---- the light in the joint: a sheet in the gap itself while the door is shut
   const slit = new THREE.Mesh(new THREE.PlaneGeometry(1, SLAB_H), new THREE.ShaderMaterial({
-    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uFoot: LIGHT.foot, uFade: { value: 1 }, uFront: BUILD.front },
+    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uFoot: LIGHT.foot, uFade: { value: 1 } },
     vertexShader: QUAD_VS,
     fragmentShader: /* glsl */`
-      uniform float uPower, uExtent, uFade, uFront; varying vec2 vUv;
+      uniform float uPower, uExtent, uFade; varying vec2 vUv;
       ${PROFILE}
       void main() {
-        // (not above the rising line while the door is built: there it is still ink, and the light would turn the
-        // drawn joint red)
-        if (vUv.y * ${SLAB_H.toFixed(2)} > uFront) discard;
         float j = jointAt(vUv.y);
         // (the club's new glow, 2026-12-15: a deep red seam with a thin white-hot thread down its middle where it burns
         // hottest, so what blooms round it is red, not orange or peach)
@@ -501,13 +552,14 @@ async function build() {
   // thins) it is filled with the light inside, as if through heavy curtains. (Colour times cover, with the cover as
   // the picture's alpha: the picture is composed over the page that way.)
   const hole = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShaderMaterial({
-    uniforms: { uPower: { value: 1 }, uClear: { value: 0 }, uOpen: LIGHT.open, uTime: LIGHT.time, uHaze: { value: hz } },
+    uniforms: { uPower: { value: 1 }, uClear: { value: 0 }, uOpen: LIGHT.open, uTime: LIGHT.time, uHaze: { value: hz }, uFront: BUILD.front },
     vertexShader: QUAD_VS,
     fragmentShader: /* glsl */`
-      uniform float uPower, uClear, uOpen, uTime; uniform sampler2D uHaze; varying vec2 vUv;
+      uniform float uPower, uClear, uOpen, uTime, uFront; uniform sampler2D uHaze; varying vec2 vUv;
       ${SQ}
       void main() {
         float x = (vUv.x - 0.5) * 16.0, y = vUv.y * 16.0;
+        if (abs(x) > uFront) discard;                                    // (only behind door that is there)
         float drift = uTime * 0.004 + uOpen * 0.08;                       // (stirred as the door opens)
         float folds = texture2D(uHaze, vec2(x * 0.11 + 0.3, y * 0.012 + drift)).b;
         float smoke = texture2D(uHaze, vec2(x * 0.05 - uTime * 0.01 - drift, y * 0.06 + uTime * 0.006)).r;
@@ -722,10 +774,9 @@ async function build() {
           vec3 col = vec3(0.008, 0.009, 0.012) * (0.55 + 0.9 * m.b) * (0.5 + uKey) + vec3(1.0, 0.045, 0.024) * redOn * (0.04 + 0.07 * uOpen) + vec3(1.0, 0.05, 0.026) * wash * uWash + vec3(1.0, 0.05, 0.026) * halo * uPlinth * (0.6 + 0.6 * m.b) + refl * mirror;
           col *= 1.0 - 0.35 * m.g;
           float f = 1.0 - exp(-uFog.w * uFog.w * dist * dist);
-          // (shot 3: the ground made outward from the door, its edge lit as the rising line is)
-          float fr = uFloorR - length(vW.xz);
+          // (the key's flight: the ground made either side of the joint as the door is, its edge lit red)
+          float fr = uFloorR - length(vec2(vW.x, max(vW.z - ${LAND_Z.toFixed(2)}, 0.0) * 0.8));
           if (fr < 0.0) discard;
-          col += vec3(1.0, 0.28, 0.09) * uBand * exp(-fr / 0.25) * 2.5;
           gl_FragColor = vec4(mix(col, uFog.rgb, f), 1.0);
         }`,
     },
@@ -736,7 +787,7 @@ async function build() {
   floor.material.uniforms.uRipple.value = fr;
   floor.material.fog = false;
   // (the reflector copies its uniforms: the build's own are put back, to move with it)
-  floor.material.uniforms.uFloorR = BUILD.floor; floor.material.uniforms.uBand = BUILD.band;
+  floor.material.uniforms.uFloorR = BUILD.front; floor.material.uniforms.uBand = BUILD.band;
   scene.add(floor);
 
   // ---- lamps
@@ -757,100 +808,240 @@ async function build() {
   spill.position.set(0, 1.4, 4.2);
   scene.add(spill);
 
-  // ---- shot 3: the door as a comic's ink drawing, before it is made (B, BUILD; update). White ink on the black, as an
-  // inked page turned negative: the edges drawn first, from the ground up; the hatching after them, heavier away from
-  // the joint (where its red will not reach) and towards the top, crossed where it is darkest; the name; and a red grid
-  // run out over the ground from the door, the world's floor forming. Each stroke drawn by a pen, its far end running out.
+  // ---- the key's flight: the door as a comic's ink drawing before it is made (B, BUILD; update). White ink on the
+  // black, an inked page turned negative, drawn out from the joint: first the joint's red line, from the key's height
+  // up and down (it shows in the picture's split, door3d/shatter.js); then the layout lines, running out from it level
+  // by level and shooting up at every edge and joint, the ground's red grid streaming towards us; then the drawing
+  // itself, each stroke's moment by its distance from the joint (SPREAD): the slabs' and the wall's outlines gone over
+  // twice, every panel of the cast where its textures have their joints (so the drawing's joints become the real
+  // ones), each panel's tie holes, pits and now and then a crack, hatching converging on the joint and heavier by it
+  // (its light will come from there), crossed close to it, a rim of short strokes along its edges; the name in depth;
+  // the recess and the lintel ruled; the door's reflections in the wet ground; and fragments flying in from about us
+  // to lock onto the panels as they are drawn (the world forming as in a game). Each stroke flickers as it comes in.
   let sd = 20261220;
   const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
-  const ink = { L: [], R: [], wall: [] };
-  const seg = (list, a, b, t0, dt, w, k, kind = 0) => {
-    list.push({ a, b, t0, dt, w, k, kind });
-    // (the main edges gone over twice, a hair apart and a moment later, as an inker's pen does)
-    if (w >= 2 && !kind) { const o = () => (rnd() - 0.5) * 0.035; list.push({ a: a.map((v) => v + o()), b: b.map((v) => v + o()), t0: t0 + 0.05 + rnd() * 0.06, dt: dt * 0.9, w: w * 0.55, k: k * 0.7, kind }); }
-  };
   const jit = (v, j) => v + (rnd() - 0.5) * j;
-  /** Hatching over a rectangle of a face (u across, v up; at(u, v) the point in space), its 45° strokes broken into dashes,
-   *  each kept as dense(u, v) says; dir: the strokes' slope (+1, -1); when: (v) its moment. */
-  const hatch = (list, u0, u1, v0, v1, at, dense, dir, gap, when, w, k) => {
-    for (let c = u0 - (v1 - v0) - gap; c < u1 + (v1 - v0) + gap; c += gap) {
-      // the stroke u = c + dir * (v - v0) inside the rectangle
-      let va = v0, vb = v1;
-      const vAt = (u) => v0 + (u - c) / dir;
-      const e1 = vAt(u0), e2 = vAt(u1);
-      va = Math.max(va, Math.min(e1, e2)); vb = Math.min(vb, Math.max(e1, e2));
-      if (vb - va < 0.2) continue;
-      let v = va + rnd() * 0.3;
-      while (v < vb) {
-        const len = 0.45 + rnd() * 0.9, ve = Math.min(vb, v + len);
-        const um = c + dir * ((v + ve) / 2 - v0), vm = (v + ve) / 2;
-        if (rnd() < dense(um, vm)) {
-          const ua = c + dir * (v - v0), ub = c + dir * (ve - v0);
-          seg(list, at(jit(ua, 0.03), jit(v, 0.03)), at(jit(ub, 0.03), jit(ve, 0.03)), when(vm), 0.09 + 0.08 * rnd(), w, k);
+  const PW = 4.932 / 4, PH = 5.2 / 2;               // the cast's panels: the joints in its textures, slab and wall alike
+  const ZW = RECESS + 0.006, ZS = 0.006;            // the wall's face, the slabs' face (a hair in front of each)
+  const at0 = (x) => B.draw[0] + Math.abs(x) / SPREAD;
+  const ink = { L: [], R: [], wall: [], shards: [] };
+  const seg = (list, a, b, t0, dt, w, k, kind = 0) => {
+    list.push({ a, b, t0, dt, w, k, kind, seed: rnd() });
+    // (an outline gone over twice, a hair apart and a moment later, as an inker's pen does)
+    if (kind === 4 && w >= 1.8) { const o = () => (rnd() - 0.5) * 0.03; list.push({ a: a.map((v) => v + o()), b: b.map((v) => v + o()), t0: t0 + 0.05 + rnd() * 0.06, dt: dt * 0.9, w: w * 0.5, k: k * 0.65, kind, seed: rnd() }); }
+  };
+  // a stroke at a pen's pace (metres a second)
+  const pen = (list, a, b, t0, v, w, k, kind) => seg(list, a, b, t0, Math.max(0.03, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / v), w, k, kind);
+  // a small ring, drawn round (u, v on a face; map: the face's point in space)
+  const ring = (list, u, v, r, n, t0, w, k, map) => {
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * 6.2832, a1 = ((i + 1) / n) * 6.2832;
+      seg(list, map(u + r * Math.cos(a0), v + r * Math.sin(a0)), map(u + r * Math.cos(a1), v + r * Math.sin(a1)), t0 + i * 0.01, 0.025, w, k, 4);
+    }
+  };
+  // hatching over a rectangle of a face (u across, v up): strokes at angle ang, gap apart, broken into dashes, each kept
+  // as dens(u, v) says; when(u, v): its moment
+  const hatch = (list, u0, u1, v0, v1, map, ang, gap, dens, when, w, k, len = [0.35, 1.1]) => {
+    const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+    const cs = [[u0, v0], [u1, v0], [u0, v1], [u1, v1]].map(([u, v]) => u * nx + v * ny);
+    for (let c = Math.min(...cs) + gap * rnd(); c < Math.max(...cs); c += gap * (0.8 + 0.4 * rnd())) {
+      // the line through c, cut to the rectangle
+      const ts = [];
+      const p0 = [c * nx, c * ny];
+      if (Math.abs(dx) > 1e-6) for (const u of [u0, u1]) { const t = (u - p0[0]) / dx, v = p0[1] + t * dy; if (v >= v0 - 1e-6 && v <= v1 + 1e-6) ts.push(t); }
+      if (Math.abs(dy) > 1e-6) for (const v of [v0, v1]) { const t = (v - p0[1]) / dy, u = p0[0] + t * dx; if (u >= u0 - 1e-6 && u <= u1 + 1e-6) ts.push(t); }
+      if (ts.length < 2) continue;
+      const ta = Math.min(...ts), tb = Math.max(...ts);
+      let t = ta + rnd() * 0.2;
+      while (t < tb) {
+        const te = Math.min(tb, t + len[0] + rnd() * (len[1] - len[0]));
+        const um = p0[0] + dx * (t + te) / 2, vm = p0[1] + dy * (t + te) / 2;
+        if (te - t > 0.12 && rnd() < dens(um, vm)) {
+          const a = map(jit(p0[0] + dx * t, 0.03), jit(p0[1] + dy * t, 0.03)), b = map(jit(p0[0] + dx * te, 0.03), jit(p0[1] + dy * te, 0.03));
+          seg(list, a, b, when(um, vm), 0.07 + 0.08 * rnd(), w, k, 0);
         }
-        v = ve + 0.08 + rnd() * 0.3;
+        t = te + 0.05 + rnd() * 0.25;
       }
     }
   };
+  // a panel of the cast: its tie holes, its pits, now and then a hairline crack (u, v on its face)
+  const panel = (list, u0, u1, v0, v1, map, when, rich) => {
+    const pw = u1 - u0, ph = v1 - v0;
+    for (const fu of [0.25, 0.75]) for (const fv of [0.22, 0.78]) {
+      if (!rich && rnd() < 0.5) continue;
+      ring(list, u0 + fu * pw, v0 + fv * ph, 0.034, rich ? 8 : 6, when + 0.12 + rnd() * 0.1, 1.05, 0.72, map);
+    }
+    const pits = rich ? (small ? 8 : 15) : (small ? 3 : 6);
+    for (let i = 0; i < pits; i++) {
+      const u = u0 + 0.06 * pw + 0.88 * pw * rnd(), v = v0 + 0.05 * ph + 0.9 * ph * Math.pow(rnd(), 0.8), l = 0.018 + 0.04 * rnd(), a = rnd() * 6.28;
+      seg(list, map(u, v), map(u + l * Math.cos(a), v + l * Math.sin(a)), when + 0.15 + rnd() * 0.2, 0.03, 1.3, 0.55 + 0.3 * rnd(), 0);
+    }
+    if (rnd() < (rich ? 0.3 : 0.16)) {
+      let u = u0 + pw * (0.15 + 0.7 * rnd()), v = v0 + ph * (0.15 + 0.7 * rnd()), a = rnd() * 6.28, t = when + 0.2 + rnd() * 0.15;
+      const n = 3 + Math.floor(rnd() * 3);
+      for (let i = 0; i < n; i++) {
+        const l = 0.08 + 0.17 * rnd(); a += (rnd() - 0.5) * 1.1;
+        const u2 = clamp(u + l * Math.cos(a), u0 + 0.02, u1 - 0.02), v2 = clamp(v + l * Math.sin(a), v0 + 0.02, v1 - 0.02);
+        seg(list, map(u, v), map(u2, v2), t, 0.04, 0.95, 0.6, 0);
+        u = u2; v = v2; t += 0.04;
+      }
+    }
+  };
+
+  // a panel's light, as an inker lays it in white on the black: a band of close strokes along its edge towards the
+  // joint (the light will come from there) and a few under its top, wider and closer the more light the panel takes
+  // (L, 0 to 1); where it takes the most, close diagonals over the whole of it as well
+  const light = (list, u0, u1, v0, v1, map, L, when) => {
+    if (L < 0.06) return;
+    const pw = u1 - u0, ph = v1 - v0, gap = 0.04 + 0.08 * (1 - L), bw = pw * (0.12 + 0.5 * L);
+    for (let u = u0 + 0.03; u < u0 + bw; u += gap * (0.75 + 0.5 * rnd())) {
+      const f = (u - u0) / bw;
+      const va = v0 + 0.05 * ph + rnd() * 0.12 * ph, vb = v1 - 0.05 * ph - (0.1 + 0.6 * f) * ph * rnd();
+      if (vb - va > 0.15) seg(list, map(u, va), map(jit(u, 0.012), vb), when + f * 0.08 + rnd() * 0.06, 0.08, 1.05, 0.4 + 0.45 * L, 0);
+    }
+    for (let v = v1 - 0.03; v > v1 - ph * (0.04 + 0.12 * L); v -= gap * (0.8 + 0.4 * rnd())) {
+      const ua = u0 + bw * 0.6 + rnd() * 0.1 * pw, ub = u1 - 0.05 * pw - rnd() * 0.3 * pw;
+      if (ub - ua > 0.12) seg(list, map(ua, v), map(ub, jit(v, 0.01)), when + 0.06 + rnd() * 0.06, 0.07, 1.0, 0.3 + 0.3 * L, 0);
+    }
+    if (L > 0.6) hatch(list, u0 + 0.02, u1 - 0.02, v0 + 0.02, v1 - 0.02, map, 1.05, 0.11 + 0.1 * (1 - L), () => 0.4 + 0.4 * L, () => when + 0.1 + rnd() * 0.08, 1.0, 0.3 + 0.2 * L, [0.3, 0.9]);
+  };
+
+  // the joint's red line, from about the key's height up the door and down to its foot, and its reflection in the wet
+  // ground, broken by the ripples
+  const RW = ink.wall, YI = 1.1;
+  seg(RW, [0, YI, 0.012], [0, SLAB_H, 0.012], B.red[0], B.red[1] - B.red[0], 4.6, 1.0, 2);
+  seg(RW, [0, YI, 0.012], [0, 0, 0.012], B.red[0], 0.1, 4.6, 1.0, 2);
+  for (let i = 0; i < 12; i++) { const y = GROUND - 0.12 - i * 0.55; seg(RW, [0, y, 0.012], [0, y - 0.32 + i * 0.012, 0.012], B.red[0] + 0.12 + i * 0.022, 0.05, 3.2, 0.42 * (1 - i / 13), 2); }
+
+  // the layout lines: level lines running out from the joint across the wall, and a line shooting up at every edge and
+  // joint as they reach it; on the ground, a red grid in step with the cast's panels, streaming out towards us
+  const L0 = B.layout[0], LV = 46;
+  const levels = [GROUND, 0, SLAB_H];
+  for (let j = 1; j * PH < 19; j++) levels.push(j * PH);
+  levels.forEach((y, i) => { for (const s of [-1, 1]) pen(RW, [0, y, ZW], [s * 28, y, ZW], L0 + 0.012 * i, LV, 1.0, 0.5, 3); });
+  const uprights = [X, GAP / 2 + PW, GAP / 2 + 2 * PW];
+  for (let k = 4; k * PW < 24; k++) uprights.push(k * PW);
+  for (const x of uprights) for (const s of [-1, 1]) pen(RW, [s * x, GROUND - 0.6, x > X ? ZW : ZS], [s * x, 19, x > X ? ZW : ZS], L0 + x / LV + 0.02, 34, 1.0, 0.45, 3);
+  const GY = GROUND + 0.004;
+  for (let k = -17; k <= 17; k++) pen(RW, [k * PW, GY, LAND_Z], [k * PW, GY, 36], L0 + 0.06 + Math.abs(k * PW) / 40, 30, 1.0, k ? 0.3 : 0.5, 1);
+  for (let j = 0; j <= 27; j++) for (const s of [-1, 1]) pen(RW, [0, GY, LAND_Z + j * PW], [s * 22, GY, LAND_Z + j * PW], L0 + 0.1 + j * 0.022, 40, 1.0, 0.26, 1);
+  for (let i = 0, n = small ? 45 : 90; i < n; i++) {
+    const z = LAND_Z + 0.4 + Math.pow(rnd(), 1.6) * 9, x = (rnd() - 0.5) * 2 * (1.5 + z * 0.75), l = 0.25 + 1.3 * rnd();
+    seg(RW, [x, GY + 0.002, z], [x + l, GY + 0.002, z + (rnd() - 0.5) * 0.05], at0(x) + 0.3 + z * 0.03 + rnd() * 0.1, 0.08, 1.0, 0.22 + 0.25 * rnd(), 0);
+  }
+
+  // the slabs: outlines, the cast's joints, each panel's marks, hatching converging on the joint, a rim of light
   for (const side of ['L', 'R']) {
     const sx = side === 'L' ? -1 : 1, list = ink[side];
-    const at = (u, v) => [sx * u, v, 0.006];
-    seg(list, at(0, 0), at(0, SLAB_H), B.lines[0] + 0.02, 0.45, 2.6, 0.95);                       // the joint's edge
-    seg(list, at(SLAB_W, 0), at(SLAB_W, SLAB_H), B.lines[0] + 0.1, 0.45, 2.6, 0.95);
-    seg(list, at(0, 0), at(SLAB_W, 0), B.lines[0], 0.2, 2.6, 0.95);
-    seg(list, at(0, SLAB_H), at(SLAB_W, SLAB_H), B.lines[0] + 0.45, 0.22, 2.6, 0.95);
-    const shade = (u, v) => smooth(0.25, 2.9, u) * (0.42 + 0.58 * v / SLAB_H);
-    const when = (v) => B.hatch[0] + (v / SLAB_H) * 0.5 + rnd() * 0.12;
-    hatch(list, 0, SLAB_W, 0, SLAB_H, at, (u, v) => 0.14 + 0.86 * shade(u, v), 1, 0.22, when, 1.2, 0.44);
-    hatch(list, 0, SLAB_W, 0, SLAB_H, at, (u, v) => Math.max(0, shade(u, v) * shade(u, v) * 1.15 - 0.12), -1, 0.26, (v) => when(v) + 0.12, 1.1, 0.34);
+    const at = (u, v) => [sx * u, v, ZS];
+    const t0 = at0(0);
+    pen(list, at(0, 0), at(0, SLAB_H), t0, 30, 3.0, 1.15, 4);
+    pen(list, at(SLAB_W, 0), at(SLAB_W, SLAB_H), at0(SLAB_W), 30, 3.0, 1.15, 4);
+    pen(list, at(0, 0), at(SLAB_W, 0), t0 + 0.02, 14, 3.0, 1.15, 4);
+    pen(list, at(0, SLAB_H), at(SLAB_W, SLAB_H), t0 + 0.3, 14, 2.6, 1.0, 4);
+    for (const u of [PW, 2 * PW]) pen(list, at(u, 0), at(u, SLAB_H), at0(u) + 0.04, 26, 1.8, 0.88, 4);
+    for (let j = 1; j * PH < SLAB_H - 0.01; j++) pen(list, at(0, j * PH), at(SLAB_W, j * PH), t0 + 0.06 + j * 0.035, 14, 1.8, 0.88, 4);
+    for (let i = 0; i < 3; i++) for (let j = 0; j * PH < SLAB_H - 0.01; j++) {
+      const v0 = j * PH, v1 = Math.min(SLAB_H, (j + 1) * PH), when = at0((i + 0.5) * PW) + 0.04 * j;
+      panel(list, i * PW, (i + 1) * PW, v0, v1, at, when, true);
+      // (the most light by the joint, at the name's height most of all, where the joint burns hottest)
+      const L = 0.95 * Math.exp(-i * 0.8) * (0.72 + 0.28 * Math.exp(-((((v0 + v1) / 2 - 3.8) / 4.5) ** 2)));
+      light(list, i * PW, (i + 1) * PW, v0, v1, at, L, when + 0.1);
+    }
+    // the joint's light running out over the slab: fine strokes from beside the red line, most of them short, most of
+    // them about the name's height where the joint burns hottest
+    for (let i = 0, n = small ? 45 : 80; i < n; i++) {
+      const v = clamp(3.8 + (rnd() + rnd() + rnd() - 1.5) * 5.2, 0.15, SLAB_H - 0.15), u0 = 0.05 + 0.12 * rnd();
+      const l = 0.4 + 2.9 * Math.pow(rnd(), 2.2), a = (rnd() - 0.5) * 0.09, u1 = Math.min(SLAB_W - 0.1, u0 + l);
+      seg(list, at(u0, v), at(u1, v + (u1 - u0) * a), at0(0) + 0.12 + rnd() * 0.3, (u1 - u0) / 11, 1.0, 0.3 + 0.35 * rnd() * (1 - l / 3.4), 0);
+    }
   }
-  // the wall round the opening: its edges, the recess, its panels' joints, and hatching dying away from the door
-  const W = ink.wall, ZW = RECESS + 0.006;
+
+  // the wall the door is set back into: the opening's edges, the recess ruled, the lintel, the foot; every panel's
+  // joints out to the frame's edges and beyond, their crossings ticked; marks and hatching thinning out with distance
+  const W = ink.wall;
   for (const s of [-1, 1]) {
-    seg(W, [s * X, GROUND, ZW], [s * X, SLAB_H, ZW], B.lines[0] + 0.12, 0.45, 2.6, 0.95);
-    seg(W, [s * X, GROUND, ZW], [s * X, GROUND, 0.01], B.lines[0] + 0.3, 0.15, 1.6, 0.8);
-    seg(W, [s * X, SLAB_H, ZW], [s * X, SLAB_H, 0.01], B.lines[0] + 0.55, 0.15, 1.6, 0.8);
-    seg(W, [s * X, GROUND, ZW], [s * 26, GROUND, ZW], B.lines[0] + 0.04, 0.5, 1.6, 0.75);
-    for (let k = 1; k <= 3; k++) seg(W, [s * (X + 4.932 * k), GROUND, ZW], [s * (X + 4.932 * k), 17, ZW], B.lines[0] + 0.2 + 0.06 * k, 0.5, 1.2, 0.55);
-    for (const y of [4.6, 9.2, 13.8]) seg(W, [s * X, y, ZW], [s * 24, y, ZW], B.lines[0] + 0.25 + y * 0.02, 0.5, 1.2, 0.55);
-    const fade = (u, v) => (1 - smooth(1.2, 8.5, u - X)) * (0.45 + 0.55 * clamp(v / 15)) * 0.75;
-    hatch(W, X, X + 9, GROUND, 15, (u, v) => [s * u, v, ZW], fade, s, 0.28, (v) => B.hatch[0] + 0.12 + (v / 15) * 0.45 + rnd() * 0.1, 1.05, 0.36);
+    pen(W, [s * X, GROUND, ZW], [s * X, SLAB_H, ZW], at0(X), 30, 3.0, 1.15, 4);
+    pen(W, [s * X, 0, ZS], [s * X, SLAB_H, ZS], at0(X) + 0.06, 30, 1.5, 0.8, 4);
+    for (const z of [0.17, 0.34]) pen(W, [s * X, 0, z], [s * X, SLAB_H, z], at0(X) + 0.12, 34, 1.0, 0.5, 4);
+    pen(W, [s * X, SLAB_H, ZS], [s * X, SLAB_H, ZW], at0(X) + 0.32, 6, 1.5, 0.8, 4);
+    pen(W, [s * X, 0, ZS], [s * X, 0, ZW], at0(X) + 0.05, 6, 1.5, 0.8, 4);
+    pen(W, [0, SLAB_H, ZW], [s * X, SLAB_H, ZW], at0(0) + 0.3, 14, 3.0, 1.15, 4);
+    pen(W, [0, SLAB_H, ZS], [s * X, SLAB_H, ZS], at0(0) + 0.36, 14, 1.4, 0.75, 4);
+    pen(W, [s * X, GROUND, ZW], [s * 26, GROUND, ZW], at0(X) + 0.03, 18, 1.9, 0.9, 4);
+    // the panels' joints and their crossings
+    for (let k = 4; k * PW < REACH + 2; k++) pen(W, [s * k * PW, GROUND, ZW], [s * k * PW, 19, ZW], at0(k * PW) + 0.04, 20, 1.6, 0.8, 4);
+    for (let j = 1; j * PH < 19; j++) pen(W, [s * X, j * PH, ZW], [s * (REACH + 2), j * PH, ZW], at0(X) + 0.06 + j * 0.02, 18, 1.6, 0.8, 4);
+    for (let k = 4; k * PW < 16; k++) for (let j = 1; j * PH < 17; j++) {
+      const x = s * k * PW, y = j * PH, t = at0(x) + 0.16;
+      seg(W, [x - 0.09, y, ZW], [x + 0.09, y, ZW], t, 0.03, 1.0, 0.6, 4); seg(W, [x, y - 0.09, ZW], [x, y + 0.09, ZW], t, 0.03, 1.0, 0.6, 4);
+    }
+    for (let k = 3; (k + 1) * PW < 15; k++) for (let j = 0; (j + 1) * PH < 17.5; j++) {
+      const ua = Math.max(X, k * PW), ub = (k + 1) * PW, near = ub < 10.5, map = (u, v) => [s * u, v, ZW];
+      panel(W, ua, ub, j * PH, (j + 1) * PH, map, at0(ua) + 0.05, near);
+      light(W, ua, ub, j * PH, (j + 1) * PH, map, 0.42 * Math.exp(-(ua - X) / 2.4), at0(ua) + 0.14);
+    }
+    // (above the door: the lintel's panels)
+    for (let k = 0; k * PW < X; k++) pen(W, [s * k * PW, SLAB_H, ZW], [s * k * PW, 19, ZW], at0(k * PW) + 0.26, 16, 1.3, 0.72, 4);
   }
-  seg(W, [-X, SLAB_H, ZW], [X, SLAB_H, ZW], B.lines[0] + 0.5, 0.25, 2.6, 0.95);
-  hatch(W, -X, X, SLAB_H, 15, (u, v) => [u, v, ZW], (u, v) => (0.35 + 0.4 * clamp((v - SLAB_H) / 3)) * 0.8, 1, 0.33, (v) => B.hatch[0] + 0.35 + rnd() * 0.12, 1.05, 0.36);
-  // the landing before the door
-  seg(W, [-5.2, 0.004, LAND_Z], [5.2, 0.004, LAND_Z], B.lines[0] - 0.04, 0.3, 2.1, 0.9);
-  seg(W, [-5.2, GROUND + 0.004, LAND_Z + 0.004], [5.2, GROUND + 0.004, LAND_Z + 0.004], B.lines[0] - 0.02, 0.3, 1.5, 0.7);
+  for (let j = 6; j * PH < 19; j++) pen(W, [-X, j * PH, ZW], [X, j * PH, ZW], at0(0) + 0.3 + j * 0.02, 14, 1.3, 0.72, 4);
+  for (let k = -3; k < 3; k++) for (let j = 5; (j + 1) * PH < 19; j++) {
+    const ua = Math.max(-X, k * PW), ub = Math.min(X, (k + 1) * PW), map = (u, v) => [u, v, ZW];
+    panel(W, ua, ub, j * PH, (j + 1) * PH, map, at0(Math.min(Math.abs(ua), Math.abs(ub))) + 0.3, true);
+  }
+  // the landing before the door: its edges, its stones' joints in step with the wall's
   for (const s of [-1, 1]) {
-    seg(W, [s * 5.2, GROUND, LAND_Z + 0.004], [s * 5.2, 0.004, LAND_Z + 0.004], B.lines[0] + 0.18, 0.12, 1.6, 0.8);
-    seg(W, [s * 5.2, 0.004, LAND_Z], [s * 5.2, 0.004, 0.02], B.lines[0] + 0.25, 0.15, 1.6, 0.8);
+    pen(W, [0, 0.004, LAND_Z], [s * 5.2, 0.004, LAND_Z], at0(0) + 0.06, 14, 2.1, 0.95, 4);
+    pen(W, [0, GY, LAND_Z + 0.004], [s * 5.2, GY, LAND_Z + 0.004], at0(0) + 0.08, 14, 1.5, 0.7, 4);
+    pen(W, [s * 5.2, GY, LAND_Z + 0.004], [s * 5.2, 0.004, LAND_Z + 0.004], at0(5.2) + 0.04, 4, 1.5, 0.8, 4);
+    pen(W, [s * 5.2, 0.004, LAND_Z], [s * 5.2, 0.004, RECESS], at0(5.2) + 0.08, 8, 1.5, 0.8, 4);
+    for (let k = 1; k * PW < 5.2; k++) pen(W, [s * k * PW, 0.004, RECESS], [s * k * PW, 0.004, LAND_Z], at0(k * PW) + 0.12, 8, 1.0, 0.55, 4);
   }
-  // the world's floor forming: a red grid run out from the door over the ground
-  const GY = GROUND + 0.004;
-  for (let i = 0; i < 7; i++) {
-    const z = LAND_Z + 0.6 + 1.1 * i;
-    for (const s of [-1, 1]) seg(W, [0, GY, z], [s * 22, GY, z], B.grid[0] + 0.04 * i, 0.45, 1, 0.5, 1);
+  pen(W, [-5.2, 0.004, 1.2], [5.2, 0.004, 1.2], at0(0) + 0.14, 16, 1.0, 0.5, 4);
+  // the door's edges in the wet ground, broken
+  for (const x of [GAP / 2, GAP / 2 + PW, GAP / 2 + 2 * PW, GAP / 2 + SLAB_W, X]) for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
+    const y = GROUND - 0.15 - i * 0.62;
+    seg(W, [s * x, y, ZS], [s * x, y - 0.3, ZS], at0(x) + 0.2 + i * 0.03, 0.05, 1.2, 0.3 * (1 - i / 8), 0);
   }
-  for (let j = 0; j <= 18; j++) for (const s of j ? [-1, 1] : [1]) seg(W, [s * 1.1 * j, GY, LAND_Z], [s * 1.1 * j, GY, 9.4], B.grid[0] + 0.02 + 0.012 * j, 0.35, 1, 0.45, 1);
-  // the name: the front outline of each steel capital, drawn left to right
-  const nameInk = names.map((n, ni) => {
+
+  // the name in depth: each steel capital's face outlined, its back finer, the edges between where its corners turn
+  const nameInk = names.map((n) => {
     const eg = new THREE.EdgesGeometry(n.geometry, 30), pa = eg.attributes.position, list = [];
-    let zt = -Infinity;
-    for (let i = 0; i < pa.count; i++) zt = Math.max(zt, pa.getZ(i));
+    let zt = -Infinity, zb = Infinity;
+    for (let i = 0; i < pa.count; i++) { zt = Math.max(zt, pa.getZ(i)); zb = Math.min(zb, pa.getZ(i)); }
+    const ox = n.position.x + n.parent.position.x, depth = zt - zb;
     for (let i = 0; i < pa.count; i += 2) {
       const a = [pa.getX(i), pa.getY(i), pa.getZ(i) + 0.002], b = [pa.getX(i + 1), pa.getY(i + 1), pa.getZ(i + 1) + 0.002];
-      if (a[2] < zt - 0.004 || b[2] < zt - 0.004) continue;
-      seg(list, a, b, B.name[0] + (ni ? 0 : 0.16) + 0.08 * clamp(a[0] / 3.4) + rnd() * 0.05, 0.16, 1.5, 0.9);
+      const front = a[2] > zt - 0.004 && b[2] > zt - 0.004, back = a[2] < zb + 0.004 && b[2] < zb + 0.004, side = Math.abs(a[2] - b[2]) > 0.6 * depth;
+      const t = at0(ox + (a[0] + b[0]) / 2) + 0.18 + rnd() * 0.05;
+      if (front) seg(list, a, b, t, 0.14, 1.9, 1.0, 4);
+      else if (back) seg(list, a, b, t + 0.1, 0.12, 0.9, 0.42, 4);
+      else if (side) seg(list, a, b, t + 0.05, 0.08, 0.9, 0.5, 4);
     }
     eg.dispose();
     const m = inkMesh(list);
     n.add(m);
     return m;
   });
-  const inks = [inkMesh(ink.L), inkMesh(ink.R), inkMesh(ink.wall), ...nameInk];
-  door.L.add(inks[0]); door.R.add(inks[1]); scene.add(inks[2]);
-  // and what is drawn is made only below the rising line
-  for (const m of [slabMatL, slabMatR, wallMat, landMat, plinthMat, steel, stone, gapMat]) built(m);
+
+  // the cast's panels slotting in, as a game builds its world: a panel's outline coming in from a little in front of
+  // the wall and a little further out, settling onto it as the drawing reaches it, flashing as it lands
+  const SH = ink.shards;
+  const slot = (x0, x1, y0, y1, z, s) => {
+    const e = 0.03, off = [s * 0.1 * (x0 + x1) / 2, 0.06, 1.1 + 0.9 * rnd()];
+    const a = [s * (x0 + e), y0 + e, z], b = [s * (x1 - e), y0 + e, z], c = [s * (x1 - e), y1 - e, z], d = [s * (x0 + e), y1 - e, z];
+    const dt = 0.28 + 0.12 * rnd(), arrive = Math.max(B.shards[0] + dt, at0((x0 + x1) / 2) + 0.02 + rnd() * 0.08);
+    for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) SH.push({ a: p, b: q, t0: arrive - dt, dt, w: 1.5, k: 1.0, kind: 4, off, seed: rnd() });
+  };
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) if (rnd() < 0.75) slot(GAP / 2 + i * PW, GAP / 2 + (i + 1) * PW, j * PH, (j + 1) * PH, ZS + 0.003, s);
+    for (let k = 3; (k + 1) * PW < 10.5; k++) for (let j = 0; j < 4; j++) if (rnd() < (small ? 0.35 : 0.55)) slot(Math.max(X, k * PW), (k + 1) * PW, j * PH, (j + 1) * PH, ZW + 0.003, s);
+  }
+
+  const inks = [inkMesh(ink.L), inkMesh(ink.R), inkMesh(ink.wall), inkMesh(ink.shards, true), ...nameInk];
+  door.L.add(inks[0]); door.R.add(inks[1]); scene.add(inks[2], inks[3]);
+  // and what is drawn is made only as far from the joint as the real door has spread
+  for (const m of [slabMatL, slabMatR, wallMat, landMat, plinthMat, steel, stone, gapMat, sign.material]) built(m);
 
   return { door, names, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, sill, spill, steel, stone, flowers, inks };
 }
@@ -946,9 +1137,16 @@ function stand(yb, yt, fov) {
   return { d, lookY: EYE + d * Math.tan(pitch) };
 }
 
+/** The key's flight: how far the camera has come by t seconds from the press (stand: its distance at its stand). From
+ *  rest, up to its pace (FLIGHT of that distance a second) over FLIGHT_RAMP seconds, smoothly, then on at that pace. */
+function flight(t, stand) {
+  const V = FLIGHT * stand, R = FLIGHT_RAMP, x = clamp(t / R);
+  return t < R ? V * R * (x * x * x - x * x * x * x / 2) : V * R / 2 + V * (t - R);
+}
+
 // ---------- the story, as functions of time ----------
 // drift: the camera's movement as the key's film of the flight hands over (open, below), carried on and dying away
-const story = { t0: 0, yes: -1, done: null, drift: null, build: null, built: null };
+const story = { t0: 0, yes: -1, done: null, drift: null, build: null, built: null, overlay: null };
 /** The key's flight (the club's notes 1.5, K07: after the key, the camera flies to the door, then it opens) is a film
  *  (AgeGate.astro): one shot from her lips to the door, ending on the door as this scene frames it, a little nearer
  *  (the page pushes in on the film over its last second). The scene then takes over in the same frame, the camera
@@ -962,7 +1160,7 @@ const WAY = 1.1, WAY_P = 2.6;
 // (while the film plays, the scene frames itself as one of the film's two cuts: as the 16:9 door for any screen wider
 // than tall, as the upright door for any other; the posters' other shapes are not filmed)
 let cut = false;
-const view ={ par: new THREE.Vector2(), aim: new THREE.Vector2(), v: null, footY: 0, w: 1280, h: 800 };
+const view = { par: new THREE.Vector2(), aim: new THREE.Vector2(), v: null, footY: 0, w: 1280, h: 800, sd: 0 };
 /** The light in the joint, breathing as a lit room's lamps do: a few per cent either way, slowly and a little unevenly
  *  (-1 to 1). Nothing else moves it. Until 2026-12-09 a shadow crossed its foot every two seconds or so (someone
  *  passing inside) and a bass beat pulsed in it: the shadow read as a fault ("that black frame ... feels like a bug");
@@ -1005,17 +1203,19 @@ function update(t) {
   const o = story.yes < 0 ? -1 : t - story.yes;                     // since "yes"
   // what a poster leaves out comes in slowly once the scene has taken its place: grain, the light's breath
   const live = POSTER ? 0 : smooth(0, 2.5, L);
-  // shot 3, the door built in the black (B): since it began; with none, long since built
+  // the key's flight (B): since the press; with none, long since over
   const bt = story.build ? t - story.build.t0 : 1e9;
-  const made = smooth(B.front[0], B.front[1], bt), litB = smooth(B.light[0], B.light[1], bt);
-  BUILD.front.value = bt >= B.front[1] ? 1e4 : bt < B.front[0] ? GROUND - 1 : mix(GROUND - 0.05, FRONT_TOP, (bt - B.front[0]) / (B.front[1] - B.front[0]));
-  BUILD.band.value = bt > 1e8 ? 0 : smooth(B.front[0], B.front[0] + 0.06, bt) * (1 - smooth(B.front[1] - 0.08, B.front[1] + 0.02, bt));
-  BUILD.floor.value = bt >= B.front[1] + 0.3 ? 1e4 : 70 * easeOut(clamp((bt - B.front[0] + 0.05) / 0.8), 2.2);
-  LIGHT.extent.value = smooth(B.light[0], B.light[0] + 0.42, bt);
-  INK.ink.value = bt; INK.fade.value = 1 - smooth(B.front[1] - 0.1, B.front[1] + 0.2, bt);
-  if (parts) for (const m of parts.inks) m.visible = bt < B.front[1] + 0.25;
+  const litB = smooth(B.light[0], B.light[1], bt);
+  // the real door spreading from the joint both ways: slowly out of the red line at first, faster as it goes
+  const rv = clamp((bt - B.reveal[0]) / (B.reveal[1] - B.reveal[0]));
+  BUILD.front.value = bt >= B.reveal[1] ? 1e4 : bt < B.reveal[0] ? -1 : REACH * Math.pow(rv, 1.45);
+  BUILD.band.value = bt > 1e8 ? 0 : smooth(B.reveal[0], B.reveal[0] + 0.05, bt) * (1 - smooth(B.reveal[1] - 0.15, B.reveal[1], bt));
+  INK.ink.value = bt;
+  // (the red line goes as the joint's own light comes up in it)
+  INK.red.value = 1 - smooth(B.reveal[0] + 0.02, B.reveal[0] + 0.26, bt);
+  if (parts) { const on = bt < B.reveal[1] + 0.05; for (const m of parts.inks) m.visible = on; }
   if (story.built && bt >= B.end) { const f = story.built; story.built = null; f(); }
-  const keyOn = (POSTER === 'dark' ? 0 : 1) * smooth(B.key[0], B.key[1], bt);
+  const keyOn = (POSTER === 'dark' ? 0 : 1) * smooth(B.reveal[0], B.reveal[0] + 0.45, bt);
   const opening = o >= 0;
   const surge = opening ? smooth(0, 0.09, o) * (1 - smooth(0.25, 0.8, o)) : 0;          // the light answers
   const jolt = opening ? smooth(0.05, 0.12, o) : 0;                                      // the slabs come loose
@@ -1036,7 +1236,7 @@ function update(t) {
   slit.visible = open < 0.05 && litB > 0;          // (and, as the door is built, only once its light strikes)
   sign.material.color.setScalar(0.42 * power * (1 - smooth(0.0, 0.14, open)));
   // (the light behind the door only once the door stands in front of it)
-  hole.material.uniforms.uPower.value = (0.7 + 0.3 * open) * (1 + 0.5 * surge) * smooth(B.front[1] - 0.12, B.front[1], bt);
+  hole.material.uniforms.uPower.value = (0.7 + 0.3 * open) * (1 + 0.5 * surge) * smooth(B.reveal[0], B.reveal[0] + 0.25, bt);
   hole.material.uniforms.uClear.value = clear;
   streak.visible = opening && o < 0.6;
   streak.material.uniforms.uOn.value = opening ? smooth(0, 0.05, o) * Math.exp(-Math.max(o - 0.05, 0) * 7) : 0;
@@ -1072,8 +1272,11 @@ function update(t) {
   // doorway), and its drift sideways and up dying away (a truck: the camera and the point it looks at move together);
   // the lens as near as the film had come (Zf: the page's push on the film, as a narrower lens, the same picture)
   let dx = 0, dy = 0, way = rush, z = mix(s.d, THROUGH, rush), zf = 1;
-  // (shot 3: coming in as the door is built, from the flight's speed to rest at its stand, B.rest)
-  if (story.build && !opening) z = s.d + BUILD_BACK * Math.pow(1 - clamp(bt / B.rest), 3);
+  const dr0 = story.drift;
+  // (the key's flight: the one way in, from the press on, through its stand at B.end and on until the opening takes
+  // it over at the same pace, open)
+  view.sd = s.d;
+  if (story.build && !dr0) z = s.d + flight(B.end, s.d) - flight(bt, s.d);
   const dr = story.drift;
   if (dr) {
     const u = Math.max(0, t - dr.t0), g = DRIFT * (1 - Math.exp(-u / DRIFT));
@@ -1126,8 +1329,17 @@ function resize() {
 }
 
 function draw(t) {
+  // (the key's picture, once nothing of it is left, let go before the frame: letting go gives the renderer back its
+  // own size, which clears the canvas)
+  let ov = story.overlay;
+  if (ov && t - story.build.t0 > ov.end) { story.overlay = null; ov.dispose(); ov = null; }
   update(t);
   fx.composer.render();
+  // (the key's picture breaking, drawn over the scene: the same camera's way, as far as its plane at T_PASS)
+  if (ov) {
+    const bt = t - story.build.t0, sd = view.sd || 1;
+    ov.frame(bt, flight(bt, sd) / flight(T_PASS, sd));
+  }
   const dr = story.drift;
   if (dr && dr.shown) { const f = dr.shown; dr.shown = null; f(); }
 }
@@ -1158,7 +1370,7 @@ async function start() {
     // a poster: one frame, kept on the canvas for tools/door3d/posters.mjs
     draw(POSTER_T);
     document.documentElement.dataset.d3poster = 'ready';
-    return { renderer, buildZoom: BUILD_ZOOM, run() {}, build: () => Promise.resolve(), open: () => Promise.resolve(), stop() {} };
+    return { renderer, buildZoom: FLIGHT, run() {}, build: () => Promise.resolve(), open: () => Promise.resolve(), stop() {} };
   }
   if (Q.get('door') !== '3d') {
     if (px[0] < 40) throw new Error('door3d: nothing is drawn here');
@@ -1202,7 +1414,7 @@ async function start() {
     if (!since || ms - began < 1500) { since = ms; drawn = 0; return; }
     drawn++;
     if (ms - since > 1500) {
-      if (story.yes < 0 && drawn * 1000 / (ms - since) < 40 && pr > 0.8) { pr = Math.max(0.75, pr * 0.82); renderer.setPixelRatio(pr); resize(); }
+      if (story.yes < 0 && !story.build && drawn * 1000 / (ms - since) < 40 && pr > 0.8) { pr = Math.max(0.75, pr * 0.82); renderer.setPixelRatio(pr); resize(); }
       since = ms; drawn = 0;
     }
   };
@@ -1221,22 +1433,26 @@ async function start() {
       held = !!o.hold;
       if (manual < 0 && !held) raf = requestAnimationFrame(loop);
     },
-    /** Shot 3 of the key's flight: out of the black, the door drawn in a comic's ink, made as a line of light rises
-     *  over it, its light struck as the line passes the sign (B, BUILD); resolves as it stands made and lit, the camera
-     *  come to rest at its stand, for open() to take on from rest (drift: { zoom: buildZoom }, none). Framed as the
-     *  flight's cut, not leaning with the pointer. */
-    build() {
+    /** The key's flight, from the press: the camera's one way in (flight), the picture breaking over the scene
+     *  (o.overlay, door3d/shatter.js, its first frame now: box, the canvas on the screen; shown, the key's picture), the
+     *  door drawn in a comic's ink out from the joint's red line and made real out from it (B, BUILD). Resolves at B.end,
+     *  the camera at its stand and still coming in at buildZoom of its distance a second, for open() to carry on (drift:
+     *  { zoom: buildZoom }). Framed as the flight's cut, not leaning with the pointer. */
+    build(o = {}) {
       cut = true;
       story.t0 = performance.now() / 1000;
       story.build = { t0: POSTER_T };
       const done = new Promise((res) => { story.built = res; });
-      resize(); draw(clock());
+      LIGHT.extent.value = 1;
+      resize();
+      if (o.overlay) { story.overlay = o.overlay; o.overlay.start(o.box, o.shown); }
+      draw(clock());
       for (const [ev, fn] of heard) if (ev === 'resize') addEventListener(ev, fn);
       held = false;
       if (manual < 0) raf = requestAnimationFrame(loop);
       return done;
     },
-    buildZoom: BUILD_ZOOM,
+    buildZoom: FLIGHT,
     /** "Yes": resolves once the picture has gone and the page is all there is. The opening's clock starts two frames
      *  on: the answer's own work on the page (AgeGate.astro) is done in the first, so none of its moments are skipped.
      *  drift: the movement the key's film hands over (per second: zoom, how much the picture grows; x and y, how far it
@@ -1251,12 +1467,14 @@ async function start() {
         // (the picture moving left is the camera moving right; down, the camera rising; growing, the camera coming in.
         // By the clock, from the film's arrival, lag seconds ago: the film goes on moving under the scene for a moment,
         // in step with it, AgeGate.astro)
-        story.drift = { t0: clock() - (o.lag || 0), vx: -(d.x || 0) * hh * camera.aspect, vy: (d.y || 0) * hh, zoom: d.zoom || 0, zf: o.scale || 1, shown: o.shown || null };
+        // (after the key's flight: from the moment it passed its stand, B.end, so the way in goes on unbroken)
+        const late = story.build ? Math.max(0, clock() - story.build.t0 - B.end) : 0;
+        story.drift = { t0: clock() - (o.lag || late), vx: -(d.x || 0) * hh * camera.aspect, vy: (d.y || 0) * hh, zoom: d.zoom || 0, zf: o.scale || 1, shown: o.shown || null };
       }
       if (held) { held = false; if (manual < 0) raf = requestAnimationFrame(loop); }
       return new Promise((done) => { story.done = done; requestAnimationFrame(() => requestAnimationFrame(() => { story.yes = clock(); })); });
     },
-    stop() { cancelAnimationFrame(raf); for (const [ev, fn] of heard) removeEventListener(ev, fn); try { if (fence) gl.deleteSync(fence); renderer.dispose(); renderer.forceContextLoss(); } catch {} letGo(); canvas.remove(); },
+    stop() { cancelAnimationFrame(raf); if (story.overlay) { story.overlay.dispose(); story.overlay = null; } for (const [ev, fn] of heard) removeEventListener(ev, fn); try { if (fence) gl.deleteSync(fence); renderer.dispose(); renderer.forceContextLoss(); } catch {} letGo(); canvas.remove(); },
   };
 }
 /** The scene, built and warm: its three handles. */

@@ -20,14 +20,18 @@ html.js:not(.age-ok) body:not(.bare) { overflow: hidden; }
    still arriving, the page is not drawn at all (everything is laid out all the same, so the script can measure
    where the header's lines stand). Once the door stands (.door-set, AgeGate.astro) the page is drawn behind it,
    still, so that "Yes" has nothing left to paint; pressed earlier than that, .out shows it at once. */
-/* (keyed on the page's own classes: .has-gate where the door is in the page, Base.astro; .gate-out once it opens,
-   AgeGate.astro. Until 2026-12-01 it asked the body whether it held a door not yet open, with :has(), and the browser
-   asked again, and styled the whole page again, at nearly every change anywhere on it: speed) */
-html.js.has-gate:not(.age-ok, .door-set, .gate-out) body > :not(.gate, .gk-under, .svg-defs) { visibility: hidden; }
-html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .gk-under, .svg-defs),
-html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .gk-under, .svg-defs) *,
-html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .gk-under, .svg-defs) *::before,
-html.js.has-gate:not(.age-ok, .gate-out) body > :not(.gate, .gk-under, .svg-defs) *::after { animation-play-state: paused !important; }
+/* (keyed on the page's own classes: .has-gate where the door is in the page, Base.astro; .gate-run once the page is
+   given back, AgeGate.astro. Until 2026-12-01 it asked the body whether it held a door not yet open, with :has(), and
+   the browser asked again, and styled the whole page again, at nearly every change anywhere on it: speed. Until
+   2026-12-20 it was keyed on the answer's own classes, .age-ok and .gate-out, so setting either as the door opened
+   restyled the whole page in that moment, a tenth of a second on Luka's computer with the camera moving: a class of
+   its own, set with them, or at the key's press with the page's animations held by hand instead (AgeGate.astro,
+   prime), and the answer's classes restyle only what they start) */
+html.js.has-gate:not(.door-set, .gate-run) body > :not(.gate, .gk-under, .svg-defs) { visibility: hidden; }
+html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs),
+html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *,
+html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *::before,
+html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *::after { animation-play-state: paused !important; }
 /* A page change while the door is shut (its language links, its privacy link): the header's parts and the phone's
    dock are pictured on their own by the browser (nav.css names them, so they hold still between pages) and were
    drawn above the door for the length of the change. No names until the door has gone. */
@@ -347,6 +351,9 @@ html.d3-live .d3-poster { visibility: hidden; }
 .d3-scene { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; opacity: 0; }
 html.d3-on .d3-scene { opacity: 1; transition: opacity .6s ease; }
 .gate.d3-out { pointer-events: none; }
+/* (the key's flight: the gate is answered at the press, AgeGate.astro prime, but nothing behind it may be touched until
+   the door has opened: its canvas takes the pointer) */
+.gate.keyed .d3-scene { pointer-events: auto; }
 /* "Yes" before the scene has taken the poster's place: the poster parts in two along the joint (AgeGate.astro,
    split), each half carrying the light on its edge */
 .d3-half { position: absolute; inset: 0; z-index: 2; background: #020203 center / cover no-repeat; will-change: transform; pointer-events: none; }

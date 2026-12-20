@@ -242,13 +242,13 @@ const shape = (h: { paths: string[]; width: number }) =>
      the scene even on a slow graphics card; ?door=first strikes the poster's light again (hl-door-seen, kept in this
      browser, marks a returning visitor). */
   type Drift = { zoom?: number; x?: number; y?: number };
-  type Door3d = { renderer: { toneMappingExposure: number }; buildZoom: number; build(): Promise<void>; run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void; open(o?: { drift?: Drift; scale?: number; lag?: number; shown?: () => void }): Promise<void>; stop(): void };
+  type Door3d = { renderer: { toneMappingExposure: number }; buildZoom: number; build(o?: { overlay?: Shatter; box?: DOMRect; shown?: DOMRect }): Promise<void>; run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void; open(o?: { drift?: Drift; scale?: number; lag?: number; shown?: () => void }): Promise<void>; stop(): void };
   let door3d: Door3d | null = null;
   const keyStage = gate?.querySelector<HTMLElement>('[data-gk]') ?? null;
-  // The flight as the club's new loader has it, shot 2 («Расщепление», door3d/shatter.js: the key's last frame splits
-  // into pieces and the camera flies on through them into the black), drawn by the door scene's own renderer. Made
+  // The flight as the club's new loader has it, shot 2 («Расщепление», door3d/shatter.js: the key's last frame breaks
+  // and parts down its middle as the camera flies on through it), drawn over the door's scene by its own renderer. Made
   // ready once the scene is there, in a moment the page has to spare, so that the press only has to start it.
-  type Shatter = { start(box: DOMRect, shown: DOMRect): void; play(o: { onBlack?: () => void; onEnd?: () => void }): void; dispose(): void };
+  type Shatter = { end: number; start(box: DOMRect, shown: DOMRect): void; frame(t: number, k: number): void; dispose(): void };
   let shatter: Shatter | null = null;
   let shatterAsk: Promise<void> | null = null;
   function readyShatter(now = false) {
@@ -259,7 +259,7 @@ const shape = (h: { paths: string[]; width: number }) =>
     shatterAsk = new Promise<void>((res) => {
       const go = () => {
         import('../door3d/shatter.js')
-          .then((m) => m.prepare(d.renderer, { img, age }))
+          .then((m) => m.prepare(d.renderer, { img, age, box: document.getElementById('d3-scene')?.getBoundingClientRect() }))
           .then((s: Shatter) => { if (door3d === d && !gate?.classList.contains('out')) { shatter = s; performance.mark('door:shatter-ready'); } else s.dispose(); })
           .catch((err) => console.error(err))
           .finally(res);
@@ -371,9 +371,10 @@ const shape = (h: { paths: string[]; width: number }) =>
     if (gate.classList.contains('out') || gate.classList.contains('keyed')) return;
     behind.forEach((el) => { el.inert = false; });
     try { sessionStorage.setItem('age_ok', String(Date.now())); } catch {}
-    // The key (K04, K07): pressed, its light goes and the picture splits into pieces, the camera flying on through them
-    // into the black (shot 2, splitFlight below), where the scene is there to draw it; then the door opens. (Made ready
-    // already, it starts in this very moment; still being made ready, a moment is waited for it.)
+    // The key (K04, K07): pressed, its light goes and the picture breaks and parts down its middle, the camera flying on
+    // through it, never stopping, into the door drawn and made out from its red line, and in as it opens (splitFlight
+    // below), where the scene is there to draw it. (Made ready already, it starts in this very moment; still being made
+    // ready, a moment is waited for it.)
     if (keyStage && root.classList.contains('motion') && root.classList.contains('d3') && document.getElementById('d3-scene')) {
       gate.classList.add('keyed');
       if (door3d && shatter) { splitFlight(); return; }
@@ -401,30 +402,50 @@ const shape = (h: { paths: string[]; width: number }) =>
     enter();
   });
 
-  /** The flight as shot 2: its first frame drawn on the scene's canvas and shown in place of the key's picture in the
-   *  same moment, so that nothing changes as the key is pressed but its light going; the pieces fly, the camera goes on
-   *  through them into the black, and there the page takes its scrollbar's strip back, unseen. Then shot 3: the door is
-   *  built in the black (scene.js, build), and opens. */
+  /** The flight, one shot from the press (scene.js, build): its first frame drawn on the scene's canvas and shown in
+   *  place of the key's picture in the same moment, so that nothing changes as the key is pressed but its light going;
+   *  the picture breaks and parts down its middle, the camera going on through it, never stopping, into the door's
+   *  world drawn out from the joint's red line and made real out from it; and the door opens. */
   function splitFlight() {
     const gk = keyStage!, d = door3d!, s = shatter!, canvas = document.getElementById('d3-scene')!;
     shatter = null;
     gk.querySelector<HTMLVideoElement>('.gk-film')?.pause();
-    s.start(canvas.getBoundingClientRect(), gk.querySelector('.gk-rest img')!.getBoundingClientRect());
+    // (the strip the page keeps for its scrollbar comes back now, before anything is measured: the picture moves over
+    // by half of it under the blow's jolt; gate.css)
+    gk.classList.add('gk-strip');
+    // (the page's own work done first, so the flight's clock starts after it, prime)
+    prime();
+    const box = canvas.getBoundingClientRect(), shown = gk.querySelector('.gk-rest img')!.getBoundingClientRect();
+    const built = d.build({ overlay: s, box, shown });
     gate!.classList.add('gk-door-3d');
     root.classList.add('d3-on');
     gk.classList.add('gk-shards');
-    s.play({
-      onBlack: () => gk.classList.add('gk-strip'),
-      onEnd: () => {
-        s.dispose();
-        // shot 3: the door built in the black, a comic's ink drawing made concrete (scene.js, build); it stands lit, the
-        // camera at rest, and opens (the page told to begin in that still moment, enter)
-        void d.build().then(() => {
-          hand = { drift: { zoom: d.buildZoom }, scale: 1, lag: () => 0, shown: () => gk.classList.add('gk-gone') };
-          enter();
-        });
-      },
+    // (the camera at its stand, still coming in: the door opens, the way in carried on, enter)
+    void built.then(() => {
+      hand = { drift: { zoom: d.buildZoom }, scale: 1, lag: () => 0, shown: () => gk.classList.add('gk-gone') };
+      enter();
     });
+  }
+
+  /** The page made ready to begin, at the key's press, under the picture: the answer's classes set now (.gate-out,
+   *  .gate-in, .gate-run: what the page's entrance and its held animations are keyed on, gate.css, hero.css), every
+   *  animation that starts or runs on the page held by hand at its first moment, .gate-hold telling the page's scripts
+   *  it has not begun (Hero.astro), the poster put away. Setting those classes restyles the whole page (a tenth of a
+   *  second on Luka's computer: rules that cannot say which elements they reach), here before the picture's first frame
+   *  moves; at the door (enter) the held animations are only let go and the page told to begin, so the camera, moving
+   *  there, is not held up (2026-12-20, his recording: it stopped for an eighth of a second, then jumped). */
+  let held: Animation[] | null = null;
+  function prime() {
+    if (held || root.classList.contains('gate-run')) return;
+    root.classList.add('gate-plain', 'door-set', 'd3-live', 'gate-run', 'gate-hold', 'gate-out', 'gate-in');
+    // (the gate itself answered too; its canvas still takes the pointer while the flight runs, gate.css)
+    gate!.classList.add('out');
+    held = [];
+    for (const a of document.getAnimations()) {
+      const el = (a.effect as KeyframeEffect | null)?.target as Element | null;
+      if (!el || el.closest('.gate, .gk-under, .svg-defs')) continue;
+      if (a.playState === 'running' || a.pending) { a.pause(); held.push(a); }
+    }
   }
 
   /* The flight (K07). The flight's film takes the key picture's place in the same frame (its first frame is the key
@@ -582,8 +603,9 @@ const shape = (h: { paths: string[]; width: number }) =>
         // Everything the answer changes on the page is changed now, in one go, before the door moves: the page begins
         // (it will show through the doorway as the light clears), and the scene starts its opening once that work is
         // done (scene.js, open), so a frame held up by it holds up nothing that moves.
-        root.classList.add('d3-live');
-        gate.classList.add('out'); root.classList.add('gate-out');
+        for (const c of ['d3-live', 'gate-run', 'gate-out', 'gate-in']) if (!root.classList.contains(c)) root.classList.add(c);
+        gate.classList.add('out');
+        if (held) { root.classList.remove('gate-hold'); for (const a of held) a.play(); held = null; }
         begin();
         let over = false;
         const done = () => { if (over) return; over = true; clearTimeout(guard); root.classList.add('age-ok'); d.stop(); door3d = null; };
@@ -597,22 +619,22 @@ const shape = (h: { paths: string[]; width: number }) =>
       door3d?.stop();
       door3d = null;
       if (gate.classList.contains('d3-lit-in') || gate.classList.contains('d3-dark-in')) split(gate, begin);
-      else { root.classList.add('age-ok'); begin(); }
+      else { root.classList.add('gate-run', 'gate-in', 'age-ok'); begin(); }
       return;
     }
     if (!root.classList.contains('motion') || typeof gate.animate !== 'function') {
-      root.classList.add('age-ok');
+      root.classList.add('gate-run', 'gate-in', 'age-ok');
       begin();
       return;
     }
     // (how much of the answering light the pointer had already raised: the opening carries on from there)
     const glow = parseFloat(getComputedStyle(gate.querySelector('.gate-flare')!).opacity) || 0;
-    gate.classList.add('out'); root.classList.add('gate-out');
+    gate.classList.add('out'); root.classList.add('gate-run', 'gate-out', 'gate-in');
     setTimeout(begin, 250);
     try {
       open(gate, glow);
     } catch (err) {
-      root.classList.add('age-ok');
+      root.classList.add('gate-run', 'gate-in', 'age-ok');
       console.error(err);
     }
   }
@@ -634,7 +656,7 @@ const shape = (h: { paths: string[]; width: number }) =>
       return el;
     });
     root.classList.add('d3-split');
-    gate.classList.add('out'); root.classList.add('gate-out');
+    gate.classList.add('out'); root.classList.add('gate-run', 'gate-out', 'gate-in');
     begin();
     const runs = halves.map((el, i) => el.animate(
       [{ transform: 'translate3d(0,0,0) scale(1)' }, { transform: `translate3d(${(i ? 1 : -1) * (W / 2 + 90)}px,0,0) scale(1.07)` }],

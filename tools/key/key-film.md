@@ -39,20 +39,32 @@ Each an edit of the film of 2026-12-17's own frame, keeping her face, the key, t
 the two is the key), its box into gate.css (`--kx0` to `--ky1`, `.gk-halo` inset); `under.py` for the picture carried on
 under the frame's foot.
 
-## 4. The flight after the press (shot 2, «Расщепление»)
+## 4. The flight after the press: one shot (shots 2 and 3, «Расщепление» and «Бетонная стена с дверью»)
 
-Drawn live since 2026-12-20 wherever the door is a scene (`src/door3d/shatter.js`, started by `splitFlight` in
-AgeGate.astro): the last frame on the screen, its 18+ drawn into it, is cut into Voronoi pieces round the key's ring;
-the cracks light up in the club's red from the ring outward (on her face, shoulders, chain and key only), the pieces
-come loose and the camera flies through them into the black (1.45 s), where the 3D door comes up out of the dark and
-opens. Nothing to download for it, and the flight's film is no longer fetched there. The old film (`fly-*.mp4`,
-flight.md, which still starts on the film of 2026-12-17's last frame) only plays where there is no scene. Shot 3, the
-wall and door built in the black, comes between the black and the door (below).
+Since 2026-12-21 the press starts one continuous camera move that never stops until it is through the door (the art
+director's concept; Luka: "one continuos mmovement of camera", "i dont want this gallaxy", "make cracks feel like it got
+broken", "reveal from middle red line"). Drawn live wherever the door is a scene; started by `splitFlight` in
+AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera's way is `flight`, its moments `B`).
 
-## 5. The door built in the black (shot 3)
+- **The picture breaks** (`src/door3d/shatter.js`, drawn over the door's scene by the same renderer): the key's last
+  frame as it stands on the screen, its 18+ drawn in, takes a blow at the key's ring (a jolt, a flash) and breaks as a
+  pane does: long rays of cracks out from the ring, rings of them only close to it, and a split straight down the
+  middle where the camera goes through (the door's red line stands there). White-hot as they run, a thin red left in
+  them, the split burning longest. The shards tilt a little as they crack (the picture stops lining up across them);
+  then the halves part along the split, the shards beside it first, heavy, turning slowly and falling, the crushed
+  pieces at the ring bursting at us. No dust: the door's world is behind the picture from the first frame.
+- **The door is drawn** (`build` in scene.js), seen through the parting: the joint's red line first, from the key's
+  height up and down; layout lines running out from it and shooting up at every edge and joint; the ground's red grid;
+  then everything out from the joint at 10 m a second: bold outlines gone over twice, every panel of the cast where
+  the textures have their joints (1.233 x 2.6 m), each panel's tie holes, pits and hairline cracks, close strokes of
+  light by the joint and fine strokes running out from it, the name in depth, the door's edges in the wet ground, and
+  the panels slotting in from in front of the wall as they are drawn. Each stroke flickers as it comes in.
+- **Reality spreads from the red line** both ways (`BUILD.front`, a discard either side of the joint in the materials;
+  the ground out from the joint's foot), the joint's own light coming up as the red line goes.
+- **The door opens** from that line as the camera carries on in at the same pace (`open`, its drift taken over from the
+  flight's moment).
 
-Then, in the same scene (`src/door3d/scene.js`, `build`, its moments in `B`): out of the black a red grid runs over the
-ground and the door is drawn line by line as a comic's ink drawing, white on the black (its edges gone over twice, its
-hatching heavier away from the joint, the name's outline), the camera coming in; a line of light rises over it and
-leaves the real door made behind it (`BUILD.front`, a discard in its materials; the ground is made outward from the
-door); the light in the joint strikes last, and the door opens as before. About 2 s, then 1.2 s of opening.
+About 2.25 s from the press to the door opening, then 1.2 s of opening. The page's own start is done at the press,
+before the first frame moves (AgeGate.astro `prime`: the answer's classes set, the page's animations held by hand), so
+the door's moment only lets go (it held the camera for an eighth of a second before). The old flight film still plays
+where there is no scene.
