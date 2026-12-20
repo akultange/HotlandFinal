@@ -413,18 +413,22 @@ const shape = (h: { paths: string[]; width: number }) =>
     // (the strip the page keeps for its scrollbar comes back now, before anything is measured: the picture moves over
     // by half of it under the blow's jolt; gate.css)
     gk.classList.add('gk-strip');
-    // (the page's own work done first, so the flight's clock starts after it, prime)
+    // (the page's own work done first, so the flight's clock starts after it, prime; and one frame let pass, for the
+    // page to settle to its new width and whatever watches its size to answer, before the clock starts: the key's
+    // picture still stands meanwhile, the same picture)
     prime();
-    const box = canvas.getBoundingClientRect(), shown = gk.querySelector('.gk-rest img')!.getBoundingClientRect();
-    const built = d.build({ overlay: s, box, shown });
-    gate!.classList.add('gk-door-3d');
-    root.classList.add('d3-on');
-    gk.classList.add('gk-shards');
-    // (the camera at its stand, still coming in: the door opens, the way in carried on, enter)
-    void built.then(() => {
-      hand = { drift: { zoom: d.buildZoom }, scale: 1, lag: () => 0, shown: () => gk.classList.add('gk-gone') };
-      enter();
-    });
+    requestAnimationFrame(() => setTimeout(() => {
+      const box = canvas.getBoundingClientRect(), shown = gk.querySelector('.gk-rest img')!.getBoundingClientRect();
+      const built = d.build({ overlay: s, box, shown });
+      gate!.classList.add('gk-door-3d');
+      root.classList.add('d3-on');
+      gk.classList.add('gk-shards');
+      // (the camera at its stand, still coming in: the door opens, the way in carried on, enter)
+      void built.then(() => {
+        hand = { drift: { zoom: d.buildZoom }, scale: 1, lag: () => 0, shown: () => gk.classList.add('gk-gone') };
+        enter();
+      });
+    }, 0));
   }
 
   /** The page made ready to begin, at the key's press, under the picture: the answer's classes set now (.gate-out,

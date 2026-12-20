@@ -59,12 +59,15 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
   the textures have their joints (1.233 x 2.6 m), each panel's tie holes, pits and hairline cracks, close strokes of
   light by the joint and fine strokes running out from it, the name in depth, the door's edges in the wet ground, and
   the panels slotting in from in front of the wall as they are drawn. Each stroke flickers as it comes in.
-- **Reality spreads from the red line** both ways (`BUILD.front`, a discard either side of the joint in the materials;
-  the ground out from the joint's foot), the joint's own light coming up as the red line goes.
+- **Reality closes in from the screen's edges onto the red line**, from both sides (`BUILD.front`: how far from the
+  joint the door is still a drawing, a discard in the materials; `BUILD.floor` the same for the ground, measured from
+  the joint's foot), its edges lit red, so that the door opening from that line next answers it rather than repeating
+  it (Luka, 2026-12-21: "now it start from gates to edges ... feels like duplicate move"). The joint's own light strikes
+  as the two sides meet, the red line going as it does.
 - **The door opens** from that line as the camera carries on in at the same pace (`open`, its drift taken over from the
   flight's moment).
 
-About 2.25 s from the press to the door opening, then 1.2 s of opening. The page's own start is done at the press,
+About 2.3 s from the press to the door opening, then 1.2 s of opening. The page's own start is done at the press,
 before the first frame moves (AgeGate.astro `prime`: the answer's classes set, the page's animations held by hand), so
 the door's moment only lets go (it held the camera for an eighth of a second before). The old flight film still plays
 where there is no scene.
