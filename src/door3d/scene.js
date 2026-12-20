@@ -474,12 +474,15 @@ async function build() {
 
   // ---- the light in the joint: a sheet in the gap itself while the door is shut
   const slit = new THREE.Mesh(new THREE.PlaneGeometry(1, SLAB_H), new THREE.ShaderMaterial({
-    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uFoot: LIGHT.foot, uFade: { value: 1 } },
+    uniforms: { uPower: LIGHT.power, uExtent: LIGHT.extent, uFoot: LIGHT.foot, uFade: { value: 1 }, uFront: BUILD.front },
     vertexShader: QUAD_VS,
     fragmentShader: /* glsl */`
-      uniform float uPower, uExtent, uFade; varying vec2 vUv;
+      uniform float uPower, uExtent, uFade, uFront; varying vec2 vUv;
       ${PROFILE}
       void main() {
+        // (not above the rising line while the door is built: there it is still ink, and the light would turn the
+        // drawn joint red)
+        if (vUv.y * ${SLAB_H.toFixed(2)} > uFront) discard;
         float j = jointAt(vUv.y);
         // (the club's new glow, 2026-12-15: a deep red seam with a thin white-hot thread down its middle where it burns
         // hottest, so what blooms round it is red, not orange or peach)
