@@ -71,3 +71,10 @@ About 4.2 s from the press to the door opening (its moments, as written in `B`, 
 before the first frame moves (AgeGate.astro `prime`: the answer's classes set, the page's animations held by hand), so
 the door's moment only lets go (it held the camera for an eighth of a second before). The old flight film still plays
 where there is no scene.
+
+On a phone held upright (Luka, 2026-12-21: "loader on phone sucks") the camera comes in from nearer and slower
+(`FLIGHT_UP` against `FLIGHT`) and looks up at the door's middle while it comes (`LOOK_UP`), settling on its own aim by
+the door's opening, so the drawing stands in the middle of the screen, not small at the top over a black floor. The pen
+is thinner on a small screen (`INK.w`), the light hatched more sparsely, the drawing kept out of the wet ground's mirror
+(the ink on layer 1, which the mirror's camera does not see), and the breaking picture drawn at twice the pixels, not
+three times. A computer's film is unchanged.

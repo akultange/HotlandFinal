@@ -106,6 +106,7 @@ const scene = new THREE.Scene();
 scene.background = FOGC.clone();
 scene.fog = new THREE.FogExp2(FOGC.getHex(), 0.019);
 const camera = new THREE.PerspectiveCamera(34, 1, 0.3, 190);
+camera.layers.enable(1);                           // (the drawing on a phone: seen, not mirrored, inkMesh)
 
 // Light added to the picture adds colour only. The picture's alpha says where the page shows through, and light in
 // the air in front of the doorway must not cover the page: it lies over it.
@@ -216,6 +217,13 @@ const SPREAD = 13;
 // the camera's way (flight, below): from rest, up to its pace over FLIGHT_RAMP seconds, then on at that pace to its stand
 // by B.end, and on into the opening at the same pace (FLIGHT x its distance a second)
 const FLIGHT = 0.6, FLIGHT_RAMP = 0.42;
+// (on a screen held upright the camera's stand is far back, so the tall picture holds the door, and coming in from
+// twice that the door stood small at the top of the screen over a black floor: there it comes in from nearer and
+// slower, FLIGHT_UP, and while it comes it looks up at the door's middle, LOOK_UP metres, settling on its own aim by
+// the stand. 2026-12-21, Luka: "loader on phone sucks")
+const FLIGHT_UP = 0.21, LOOK_UP = 6.0;
+const tall = () => smooth(1.05, 0.62, camera.aspect);              // (0 wide, 1 a phone held upright)
+const flightK = () => mix(FLIGHT, FLIGHT_UP, tall());
 // (and all of it, from the press to the door opening, played SLOW times slower than its moments are written: B, the
 // flight, the picture breaking, every stroke. 2026-12-21, Luka: "make everything slower its too fast to proceed and we
 // have cool part there that user cant realise that fast". The opening itself keeps its own pace, carrying the
@@ -223,7 +231,7 @@ const FLIGHT = 0.6, FLIGHT_RAMP = 0.42;
 const SLOW = 1.8;
 export const T_PASS = 0.92;                        // (when the camera goes through the picture's plane)
 const BUILD = { front: { value: -1 }, band: { value: 0 }, floor: { value: -1 } };
-const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
+const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { value: 1 }, w: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
 // a line of ink, drawn as it goes: a quad along each stroke, as wide on the screen as its pen (pixels), its far end
 // running out from the near one as its moment comes, gone where the real door has come. Kinds: 0 a brush stroke
 // (tapered, hatching and the cast's marks), 1 the ground's red grid, 2 the joint's red line, 3 a layout line (thin, its
@@ -231,7 +239,7 @@ const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { va
 // aK.y: the stroke's own random, for its flicker as it is drawn
 const INK_VS = /* glsl */`
   attribute vec3 aB; attribute vec2 aQ, aK; attribute vec4 aD;
-  uniform float uInk, uPx; uniform vec2 uRes;
+  uniform float uInk, uPx, uW; uniform vec2 uRes;
   varying float vS, vA, vTip, vKind, vL, vP, vSeed; varying vec3 vW;
   #ifdef SHARD
   attribute vec3 aOff;
@@ -258,7 +266,7 @@ const INK_VS = /* glsl */`
     float len = length(dir);
     dir = len > 1e-4 ? dir / len : vec2(1.0, 0.0);
     vec4 c = aQ.x < 0.5 ? ca : cb;
-    c.xy += vec2(-dir.y, dir.x) * aQ.y * aD.z * uPx / uRes * c.w;
+    c.xy += vec2(-dir.y, dir.x) * aQ.y * aD.z * uW * uPx / uRes * c.w;
     gl_Position = c;
     #ifdef SHARD
     vA = step(aD.x, uInk) * aD.w;
@@ -298,7 +306,7 @@ const INK_FS = /* glsl */`
     float gone = vKind > 1.5 && vKind < 2.5 ? uRed : 1.0 - smoothstep(lim - 0.3, lim + 0.04, far);
     gl_FragColor = vec4(col * a * gone * uFade, 1.0);
   }`;
-const inkUniforms = () => ({ uInk: INK.ink, uFade: INK.fade, uRed: INK.red, uPx: INK.px, uRes: INK.res, uFront: BUILD.front, uFloor: BUILD.floor,
+const inkUniforms = () => ({ uInk: INK.ink, uFade: INK.fade, uRed: INK.red, uPx: INK.px, uW: INK.w, uRes: INK.res, uFront: BUILD.front, uFloor: BUILD.floor,
   uInkCol: { value: new THREE.Color(0.93, 0.9, 0.85) }, uGridCol: { value: new THREE.Color(1.0, 0.1, 0.06) }, uRedCol: { value: new THREE.Color(1.0, 0.06, 0.03).multiplyScalar(2.4) } });
 const INK_MAT = new THREE.ShaderMaterial({ uniforms: inkUniforms(), vertexShader: INK_VS, fragmentShader: INK_FS,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
@@ -334,6 +342,8 @@ function inkMesh(list, shard = false) {
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
   const m = new THREE.Mesh(g, shard ? SHARD_MAT : INK_MAT);
   m.frustumCulled = false; m.renderOrder = 9; m.visible = false;
+  // (on a phone the drawing is not in the wet ground's mirror: the mirror's camera sees layer 0 only, Reflector)
+  if (small) m.layers.set(1);
   return m;
 }
 /** A material made only further from the joint than the front (BUILD.front, closing in on it from both sides), its
@@ -901,7 +911,7 @@ async function build() {
   // (L, 0 to 1); where it takes the most, close diagonals over the whole of it as well
   const light = (list, u0, u1, v0, v1, map, L, when) => {
     if (L < 0.06) return;
-    const pw = u1 - u0, ph = v1 - v0, gap = 0.04 + 0.08 * (1 - L), bw = pw * (0.12 + 0.5 * L);
+    const pw = u1 - u0, ph = v1 - v0, gap = (0.04 + 0.08 * (1 - L)) * (small ? 1.7 : 1), bw = pw * (0.12 + 0.5 * L);
     for (let u = u0 + 0.03; u < u0 + bw; u += gap * (0.75 + 0.5 * rnd())) {
       const f = (u - u0) / bw;
       const va = v0 + 0.05 * ph + rnd() * 0.12 * ph, vb = v1 - 0.05 * ph - (0.1 + 0.6 * f) * ph * rnd();
@@ -911,7 +921,7 @@ async function build() {
       const ua = u0 + bw * 0.6 + rnd() * 0.1 * pw, ub = u1 - 0.05 * pw - rnd() * 0.3 * pw;
       if (ub - ua > 0.12) seg(list, map(ua, v), map(ub, jit(v, 0.01)), when + 0.06 + rnd() * 0.06, 0.07, 1.0, 0.3 + 0.3 * L, 0);
     }
-    if (L > 0.6) hatch(list, u0 + 0.02, u1 - 0.02, v0 + 0.02, v1 - 0.02, map, 1.05, 0.11 + 0.1 * (1 - L), () => 0.4 + 0.4 * L, () => when + 0.1 + rnd() * 0.08, 1.0, 0.3 + 0.2 * L, [0.3, 0.9]);
+    if (L > (small ? 0.8 : 0.6)) hatch(list, u0 + 0.02, u1 - 0.02, v0 + 0.02, v1 - 0.02, map, 1.05, 0.11 + 0.1 * (1 - L), () => 0.4 + 0.4 * L, () => when + 0.1 + rnd() * 0.08, 1.0, 0.3 + 0.2 * L, [0.3, 0.9]);
   };
 
   // the joint's red line, from about the key's height up the door and down to its foot, and its reflection in the wet
@@ -958,7 +968,7 @@ async function build() {
     }
     // the joint's light running out over the slab: fine strokes from beside the red line, most of them short, most of
     // them about the name's height where the joint burns hottest
-    for (let i = 0, n = small ? 45 : 80; i < n; i++) {
+    for (let i = 0, n = small ? 28 : 80; i < n; i++) {
       const v = clamp(3.8 + (rnd() + rnd() + rnd() - 1.5) * 5.2, 0.15, SLAB_H - 0.15), u0 = 0.05 + 0.12 * rnd();
       const l = 0.4 + 2.9 * Math.pow(rnd(), 2.2), a = (rnd() - 0.5) * 0.09, u1 = Math.min(SLAB_W - 0.1, u0 + l);
       seg(list, at(u0, v), at(u1, v + (u1 - u0) * a), at0(0) + 0.12 + rnd() * 0.3, (u1 - u0) / 11, 1.0, 0.3 + 0.35 * rnd() * (1 - l / 3.4), 0);
@@ -1161,7 +1171,7 @@ function reachNow() {
 /** The key's flight: how far the camera has come by t seconds from the press (stand: its distance at its stand). From
  *  rest, up to its pace (FLIGHT of that distance a second) over FLIGHT_RAMP seconds, smoothly, then on at that pace. */
 function flight(t, stand) {
-  const V = FLIGHT * stand, R = FLIGHT_RAMP, x = clamp(t / R);
+  const V = flightK() * stand, R = FLIGHT_RAMP, x = clamp(t / R);
   return t < R ? V * R * (x * x * x - x * x * x * x / 2) : V * R / 2 + V * (t - R);
 }
 
@@ -1319,7 +1329,10 @@ function update(t) {
   const lens = v.fov + 14 * easeIn(go, 1.6);
   camera.fov = zf === 1 ? lens : 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(lens) / 2) / zf));
   camera.updateProjectionMatrix();
-  camera.lookAt(dx, mix(s.lookY, 1.55, way) + dy, mix(0, INSIDE - 6, way));
+  // (the key's flight on an upright screen: looking up at the door's middle while far, settled on the stand's aim by
+  // B.end, no faster at the end than at the start, so the opening takes the aim on as it is)
+  const lift = story.build && !dr0 ? (LOOK_UP - s.lookY) * tall() * (1 - smooth(0, B.end, bt)) : 0;
+  camera.lookAt(dx, mix(s.lookY, 1.55, way) + dy + lift, mix(0, INSIDE - 6, way));
 
   fx.bloom.strength = 0.42 + 0.3 * surge + 0.12 * open;
   const fu2 = fx.film.uniforms;
@@ -1343,6 +1356,8 @@ function resize() {
   view.w = w; view.h = h;                        // (read here, not in every frame: reading it there forces a layout)
   renderer.setSize(w, h, false);
   INK.px.value = renderer.getPixelRatio(); INK.res.value.set(w * INK.px.value, h * INK.px.value);
+  // (the pen thinner on a small screen, where the door is drawn a third of a computer's size)
+  INK.w.value = clamp(Math.min(w, h) / 700, 0.6, 1);
   const f = cut ? FRAMES.find((x) => x.id === (aw <= 1 ? 'p' : 'w')) : frameFor(aw), ap = f.w / f.h;
   const crop = aw >= ap ? [0, (1 - ap / aw) / 2, 1, ap / aw] : [(1 - aw / ap) / 2, 0, aw / ap, 1];
   camera.aspect = ap;
@@ -1397,7 +1412,7 @@ async function start() {
     // a poster: one frame, kept on the canvas for tools/door3d/posters.mjs
     draw(POSTER_T);
     document.documentElement.dataset.d3poster = 'ready';
-    return { renderer, buildZoom: FLIGHT / SLOW, run() {}, build: () => Promise.resolve(), open: () => Promise.resolve(), stop() {} };
+    return { renderer, get buildZoom() { return flightK() / SLOW; }, run() {}, build: () => Promise.resolve(), open: () => Promise.resolve(), stop() {} };
   }
   if (Q.get('door') !== '3d') {
     if (px[0] < 40) throw new Error('door3d: nothing is drawn here');
@@ -1479,7 +1494,7 @@ async function start() {
       if (manual < 0) raf = requestAnimationFrame(loop);
       return done;
     },
-    buildZoom: FLIGHT / SLOW,
+    get buildZoom() { return flightK() / SLOW; },
     /** "Yes": resolves once the picture has gone and the page is all there is. The opening's clock starts two frames
      *  on: the answer's own work on the page (AgeGate.astro) is done in the first, so none of its moments are skipped.
      *  drift: the movement the key's film hands over (per second: zoom, how much the picture grows; x and y, how far it

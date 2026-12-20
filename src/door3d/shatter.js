@@ -414,7 +414,9 @@ export async function prepare(renderer, { img, age, box }) {
      *  screen; shown: the picture's own box there, the key's picture). The renderer as sharp as the page draws it. */
     start(box, shown) {
       saved = { pr: renderer.getPixelRatio(), size: renderer.getSize(new THREE.Vector2()) };
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 3));
+      // (on a phone twice its pixels, not three times: as sharp to the eye on a picture that is breaking, and the canvas
+      // has less than half the pixels to fill while the door is drawn under the pieces. 2026-12-21)
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Math.min(innerWidth, innerHeight) < 600 ? 2 : 3));
       renderer.setSize(box.width, box.height, false);
       // the picture as the page draws it: covering its box, centred (gate.css .gk-rest img)
       const cw = W * Math.max(shown.width / W, shown.height / H);
