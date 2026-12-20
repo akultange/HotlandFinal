@@ -242,7 +242,7 @@ const shape = (h: { paths: string[]; width: number }) =>
      the scene even on a slow graphics card; ?door=first strikes the poster's light again (hl-door-seen, kept in this
      browser, marks a returning visitor). */
   type Drift = { zoom?: number; x?: number; y?: number };
-  type Door3d = { renderer: { toneMappingExposure: number }; run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void; open(o?: { drift?: Drift; scale?: number; lag?: number; shown?: () => void }): Promise<void>; stop(): void };
+  type Door3d = { renderer: { toneMappingExposure: number }; buildZoom: number; build(): Promise<void>; run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void; open(o?: { drift?: Drift; scale?: number; lag?: number; shown?: () => void }): Promise<void>; stop(): void };
   let door3d: Door3d | null = null;
   const keyStage = gate?.querySelector<HTMLElement>('[data-gk]') ?? null;
   // The flight as the club's new loader has it, shot 2 («Расщепление», door3d/shatter.js: the key's last frame splits
@@ -403,8 +403,8 @@ const shape = (h: { paths: string[]; width: number }) =>
 
   /** The flight as shot 2: its first frame drawn on the scene's canvas and shown in place of the key's picture in the
    *  same moment, so that nothing changes as the key is pressed but its light going; the pieces fly, the camera goes on
-   *  through them into the black, and there the page takes its scrollbar's strip back, unseen. Then the door: for now
-   *  it comes up out of the black as it opens (shot 3, the wall and the door built in the black, comes in between). */
+   *  through them into the black, and there the page takes its scrollbar's strip back, unseen. Then shot 3: the door is
+   *  built in the black (scene.js, build), and opens. */
   function splitFlight() {
     const gk = keyStage!, d = door3d!, s = shatter!, canvas = document.getElementById('d3-scene')!;
     shatter = null;
@@ -417,15 +417,12 @@ const shape = (h: { paths: string[]; width: number }) =>
       onBlack: () => gk.classList.add('gk-strip'),
       onEnd: () => {
         s.dispose();
-        const r = d.renderer;
-        r.toneMappingExposure = 0;
-        d.run({ cut: true, lean: false, hold: true });
-        // (the scene goes on in at the flight's pace, its light coming up as the door opens)
-        hand = { drift: { zoom: 0.5 }, scale: 1, lag: () => 0, shown: () => gk.classList.add('gk-gone') };
-        const t0 = performance.now();
-        const up = () => { const k = Math.min(1, (performance.now() - t0) / 450); r.toneMappingExposure = 1 - (1 - k) * (1 - k); if (k < 1) requestAnimationFrame(up); };
-        requestAnimationFrame(up);
-        enter();
+        // shot 3: the door built in the black, a comic's ink drawing made concrete (scene.js, build); then it opens, the
+        // camera going on in at the speed the build left it at
+        void d.build().then(() => {
+          hand = { drift: { zoom: d.buildZoom }, scale: 1, lag: () => 0, shown: () => gk.classList.add('gk-gone') };
+          enter();
+        });
       },
     });
   }

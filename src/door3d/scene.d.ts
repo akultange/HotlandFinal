@@ -7,6 +7,10 @@ export const ready: Promise<{
   /** its renderer (the key's flight, drawn before the door comes alive: shatter.js; its exposure brings the door up) */
   renderer: import('three').WebGLRenderer;
   run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void;
+  /** shot 3 of the key's flight: the door built in the black, then standing lit (resolves); open() carries on */
+  build(): Promise<void>;
+  /** the camera's speed in, as the build ends, as a share of its distance a second (open's drift.zoom) */
+  buildZoom: number;
   open(o?: { drift?: Drift; scale?: number; lag?: number; shown?: () => void }): Promise<void>;
   stop(): void;
 }>;

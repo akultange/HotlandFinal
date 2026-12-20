@@ -47,4 +47,12 @@ the cracks light up in the club's red from the ring outward (on her face, should
 come loose and the camera flies through them into the black (1.45 s), where the 3D door comes up out of the dark and
 opens. Nothing to download for it, and the flight's film is no longer fetched there. The old film (`fly-*.mp4`,
 flight.md, which still starts on the film of 2026-12-17's last frame) only plays where there is no scene. Shot 3, the
-wall and door built in the black, comes between the black and the door.
+wall and door built in the black, comes between the black and the door (below).
+
+## 5. The door built in the black (shot 3)
+
+Then, in the same scene (`src/door3d/scene.js`, `build`, its moments in `B`): out of the black a red grid runs over the
+ground and the door is drawn line by line as a comic's ink drawing, white on the black (its edges gone over twice, its
+hatching heavier away from the joint, the name's outline), the camera coming in; a line of light rises over it and
+leaves the real door made behind it (`BUILD.front`, a discard in its materials; the ground is made outward from the
+door); the light in the joint strikes last, and the door opens as before. About 2 s, then 1.2 s of opening.
