@@ -195,7 +195,9 @@ const entrySets = await Promise.all([
           ))}
         </ol>
         <figure class="ab-plate ab-pouches">
-          <LineArt name="door" class="ab-art" label={tr(lineArt.door.alt, lang)} />
+          {/* (with the door's top and the tip of its needle of light in, where they were cut flat at the drawing's top
+              edge: 2026-12-20, Luka, the top of the red seam circled, "this line art got cut from top so fix it") */}
+          <LineArt name="door" class="ab-art" label={tr(lineArt.door.alt, lang)} head={160} />
         </figure>
       </div>
     </div>

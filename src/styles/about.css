@@ -207,7 +207,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 /* ---------- A phone held sideways (or any screen as short): see landscape.css ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   /* the drawing and the photograph within the screen */
-  .ab-pouches { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.4)); }
+  .ab-pouches { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.05)); } /* (the door with its top: 600 × 560) */
   .ab-shot { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.5)); }
 }
 

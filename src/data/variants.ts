@@ -158,8 +158,9 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // want, its gentlemen club"): A, a panel for each rule in that ink, with the men of that world (made with AI on
   // Higgsfield; the club's red laid in its burgundy, tools/inkfilm/panel.py): the doorman locking the phone in its
   // pouch, the palm to the lens, the manager leading a guest to the door, the bow tie; B, the brandbook's objects as
-  // they were. With the switch, until the club chooses.
-  rules: { label: 'House rules', opts: [['comic', 'A · pen drawings'], ['objects', 'B · objects']], def: 'comic' },
+  // they were. Settled on A (2026-12-20, Luka: "remove this switcher, leave A"); the objects stay in the code, out of
+  // the page.
+  rules: { label: 'House rules', opts: [['comic', 'A · pen drawings'], ['objects', 'B · objects']], def: 'comic', settled: true },
   // The key's picture on a phone taller than 9:16 (2026-12-17): A as tall as the screen, its sides cut, so on an iPhone
   // the gate behind her left shoulder goes off the edge; B as wide as the screen (its whole width but 5% a side), her
   // whole face, the gate and its red line in, the black under the key carried on below it (gate.css, .gk-foot).

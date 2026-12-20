@@ -22,12 +22,21 @@
 const STILL = 1.6; // s: settled, and handed back
 const STEP = 1 / 30; // the broken state changes at most this often, as the clip's frames do
 const SPREAD = 0.73; // the letters' distance from the needle at the start, against their own (opening over STILL)
-// the clip's colours: blue and violet most, then cyan and magenta; red-orange in the letters' boxes later on
-const NOISE = ['#2f5bff', '#7b2cff', '#00d9ff', '#00d9ff', '#ff2bd6', '#ff2bd6', '#ffffff'];
-const BARS = ['#00d9ff', '#2f5bff', '#7b2cff', '#ff2bd6', '#1b1564', '#3b1a8f'];
-const FILLS_EARLY: string[][] = [['#00d9ff', '#2f5bff', '#7b2cff'], ['#7b2cff', '#ff2bd6', '#00d9ff'], ['#2f5bff', '#00d9ff', '#ff2bd6'], ['#00d9ff', '#7b2cff', '#2f5bff']];
-const FILLS_LATE: string[][] = [['#00d9ff', '#2f5bff', '#7b2cff'], ['#ff2bd6', '#ff6a3d', '#7b2cff'], ['#7b2cff', '#ff2bd6', '#ff6a3d'], ['#2f5bff', '#00d9ff', '#ff2bd6'], ['#ff4d6d', '#ff2bd6', '#2f5bff']];
-const SMEARS = ['#8b5cf6', '#8b5cf6', '#7b2cff', '#00d9ff', '#2f5bff', '#c026d3'];
+// The colours: the clip's, in the club's one light (2026-12-20, Luka, of its blues and violets: "make it red ... this
+// purple doesnt fit us"). Where the clip has blue and violet, the wine and crimson under the light; where it has cyan
+// and magenta, its brightest, the light itself (global.css --light, the needle's red) running hotter towards its
+// white-hot core (--light-core), as a line of light does; its red-orange in the letters' boxes later on, the heat.
+// One hue has none of the clip's changes of colour from one bar to the next, so here they change in brightness: a
+// bar runs from bright to dark (or back), and the noise has flecks of the steel and of white in it, as the clip's has
+// white.
+const WINE = '#3e0005', CRIMSON = '#9f0d14', CRIMSON_HI = '#b8141c', LIGHT = '#e3160b', HOT = '#ff4524', HEAT = '#ff8257', CORE = '#ffe2d4', STEEL = '#c4c9cc';
+// (pale ones few: many, and it goes pink; and a dark one, or one red against the next is a flat slab, not noise)
+const NOISE = [WINE, CRIMSON_HI, CRIMSON_HI, LIGHT, LIGHT, LIGHT, HOT, HOT, HEAT, CORE, STEEL];
+const BRIGHT = [HOT, LIGHT, HEAT, LIGHT], DARK = [WINE, '#2a0004', CRIMSON, '#5a0710'];
+const BARS = [...BRIGHT, ...DARK];
+const FILLS_EARLY: string[][] = [[HOT, CRIMSON_HI, LIGHT], [LIGHT, HEAT, HOT], [CRIMSON_HI, HOT, HEAT], [HOT, LIGHT, CORE]];
+const FILLS_LATE: string[][] = [[LIGHT, HOT, HEAT], [HEAT, '#ffa27a', LIGHT], [HOT, HEAT, '#ffbf9e'], [CRIMSON_HI, LIGHT, HEAT], [HEAT, LIGHT, HOT]];
+const SMEARS = [LIGHT, LIGHT, CRIMSON_HI, HEAT, CRIMSON, HOT];
 
 type Opts = { strike?: () => void; done?: () => void };
 type Layer = { el: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
@@ -46,8 +55,8 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
-/** The clip's noise, made once: big soft blotches of its colours, smeared sideways as its are, on a ground (deep indigo
- *  for the band behind the word; a bright violet for the letters made of it), to be drawn blocky. */
+/** The clip's noise, made once: big soft blotches of its colours, smeared sideways as its are, on a ground (a deep wine
+ *  for the band behind the word; a brighter one for the letters made of it), to be drawn blocky. */
 function noiseTexture(ground: string, count: number): Layer {
   const n = layer(192, 24), c = n.ctx;
   c.fillStyle = ground;
@@ -165,10 +174,12 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
     const last = glyphs.length - 1;
     const rx = (u: number) => (u - (vb.x - M)) * kd; // a unit's x in the picture's pixels
 
-    const comp = layer(rw, rh), lit = layer(rw, rh), cyan = layer(rw, rh), mag = layer(rw, rh), vio = layer(rw, rh), blue = layer(rw, rh);
+    // (the letters tinted: to either side of them while they're broken, the light and its heat; in the smears, the
+    // light, the crimson and the heat)
+    const comp = layer(rw, rh), lit = layer(rw, rh), edge = layer(rw, rh), heat = layer(rw, rh), ember = layer(rw, rh), deep = layer(rw, rh);
     const noisy = layer(rw, rh), coarse = layer(Math.ceil(rw / 4), Math.ceil(rh / 4));
     const soft = layer(Math.ceil(cv.width / 3), Math.ceil(cv.height / 3));
-    const noise = noiseTexture('#1d0f6b', 70), bright = noiseTexture('#2a138f', 85);
+    const noise = noiseTexture('#4a0308', 70), bright = noiseTexture('#650812', 85);
     const sw = Math.max(1, Math.round(cv.width / 6)), shh = Math.max(1, Math.round(cv.height / 6));
     const blur1 = layer(sw, shh), blur2 = layer(Math.max(1, Math.round(sw / 2.5)), Math.max(1, Math.round(shh / 2.5)));
     const X0 = (padX - M * k) * dpr, Y0 = (padY - M * k) * dpr; // the picture's corner on the canvas
@@ -220,7 +231,7 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
         const thin = t >= 0.14 && Math.random() < 0.3;
         const h = thin ? rnd(0.14, 0.32) * capPx : rnd(0.75, 1.15) * capPx;
         const y = thin ? capTop + rnd(0.1, 0.9) * capPx - h / 2 : capTop + capPx / 2 - h / 2 + rnd(-0.1, 0.1) * capPx;
-        blocks.push({ a, b, y, h, kind: t < 0.14 || Math.random() < 0.25 ? 'noise' : 'bar', color: pick(BARS), alpha: rnd(0.45, 0.75), nx: Math.random(), ny: Math.random() });
+        blocks.push({ a, b, y, h, kind: t < 0.14 || Math.random() < 0.25 ? 'noise' : 'bar', color: pick(BARS), alpha: rnd(0.55, 0.85), nx: Math.random(), ny: Math.random() });
       }
       // colour in the letters' boxes, seen between the strokes
       fills = t < 0.12 ? [] : glyphs.map((_, i) => i).filter((i) => i !== ell && i !== ell - 1 && Math.random() < 0.6).map((i) => ({ i, c: pick(t < 0.3 ? FILLS_EARLY : FILLS_LATE), part: (Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 5)) as Fill['part'], angle: rnd(0, Math.PI), alpha: rnd(0.65, 0.95) }));
@@ -315,7 +326,7 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
         } else {
           const g = c.createLinearGradient(x, 0, x + w, 0);
           g.addColorStop(0, b.color);
-          g.addColorStop(1, pick(BARS));
+          g.addColorStop(1, pick(BRIGHT.includes(b.color) ? DARK : BRIGHT));
           c.fillStyle = g;
           c.fillRect(x, Y0 + b.y, w, b.h);
         }
@@ -343,16 +354,16 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
         c.globalAlpha = 1;
       }
 
-      // colour at the letters' edges: cyan to one side, magenta to the other, closing as they come whole
+      // colour at the letters' edges: the light to one side, its heat to the other, closing as they come whole
       const split = (t < 0.42 ? rnd(0.035, 0.07) : 0.035 * clamp(1 - (t - 0.42) / 0.3)) * capPx;
       const sa = t < 0.42 ? 0.9 * (0.15 + 0.85 * clamp((t - 0.08) / 0.14)) : 0.9 * clamp(1 - (t - 0.42) / 0.3);
       if (sa > 0.01) {
-        tint(cyan, comp, '#00d9ff');
-        tint(mag, comp, '#ff2bd6');
+        tint(edge, comp, LIGHT);
+        tint(heat, comp, HEAT);
         c.globalCompositeOperation = 'lighter';
         c.globalAlpha = sa;
-        c.drawImage(cyan.el, X0 - split, Y0);
-        c.drawImage(mag.el, X0 + split, Y0);
+        c.drawImage(edge.el, X0 - split, Y0);
+        c.drawImage(heat.el, X0 + split, Y0);
         c.globalCompositeOperation = 'source-over';
         c.globalAlpha = 1;
       }
@@ -383,10 +394,10 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
 
       // rows smeared out into long coloured lines
       if (smears.length) {
-        tint(vio, comp, '#8b5cf6');
-        tint(blue, comp, '#3d6bff');
-        if (sa <= 0.01) tint(cyan, comp, '#00d9ff');
-        const byColor: Record<string, Layer> = { '#8b5cf6': vio, '#7b2cff': vio, '#c026d3': vio, '#00d9ff': cyan, '#2f5bff': blue };
+        tint(ember, comp, LIGHT);
+        tint(deep, comp, CRIMSON_HI);
+        if (sa <= 0.01) tint(heat, comp, HEAT);
+        const byColor: Record<string, Layer> = { [LIGHT]: ember, [HOT]: ember, [CRIMSON_HI]: deep, [CRIMSON]: deep, [HEAT]: heat };
         smears.forEach((s) => {
           if (!present[s.i]) return;
           const bx = boxOf(s.i);
@@ -397,28 +408,29 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
           c.globalCompositeOperation = 'lighter';
           c.globalAlpha = s.alpha;
           c.imageSmoothingEnabled = false;
-          c.drawImage((byColor[s.color] ?? vio).el, sx, s.y, sw2, s.h, X0 + dx, Y0 + s.y, len + bx.w * 0.4, s.h);
+          c.drawImage((byColor[s.color] ?? ember).el, sx, s.y, sw2, s.h, X0 + dx, Y0 + s.y, len + bx.w * 0.4, s.h);
           c.imageSmoothingEnabled = true;
           c.globalCompositeOperation = 'source-over';
           c.globalAlpha = 1;
         });
       }
 
-      // the glow: the whole picture blurred (drawn small and back), at its height at 0.4 s, bluer as it falls
+      // the glow: the whole picture blurred (drawn small and back), at its height at 0.4 s, redder as it falls (the
+      // clip's goes bluer)
       const glow = t < 0.4 ? 0.12 + 0.88 * (t / 0.4) ** 1.4 : clamp(1 - (t - 0.4) / 0.95) ** 1.6;
       if (glow > 0.01) {
         const b1 = blur1.ctx, b2 = blur2.ctx, q = sw / cv.width;
         b1.clearRect(0, 0, sw, shh);
         const into = (src: Layer, dx: number, alpha: number) => { b1.globalAlpha = alpha; b1.drawImage(src.el, (X0 + dx) * q, Y0 * q, rw * q, rh * q); };
         b1.globalCompositeOperation = 'lighter';
-        if (sa > 0.01) { into(cyan, -split, sa); into(mag, split, sa); }
+        if (sa > 0.01) { into(edge, -split, sa); into(heat, split, sa); }
         if (nf > 0.01) into(noisy, 0, nf);
         into(lit, 0, 1 - nf);
         b1.globalAlpha = 1;
         b1.globalCompositeOperation = 'source-over';
         const late = clamp((t - 0.45) / 0.4);
         b1.globalCompositeOperation = 'source-atop';
-        b1.fillStyle = `rgba(70, 110, 255, ${(0.3 + 0.3 * late).toFixed(3)})`;
+        b1.fillStyle = `rgba(227, 22, 11, ${(0.5 + 0.35 * late).toFixed(3)})`; // (less, and it's pink)
         b1.fillRect(0, 0, sw, shh);
         b1.globalCompositeOperation = 'source-over';
         b2.globalCompositeOperation = 'copy';

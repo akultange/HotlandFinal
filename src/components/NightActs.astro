@@ -35,7 +35,7 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
     <div class="bighead bh-line">
       <p class="ovl">{tr(ovl.nightly, lang)}</p>
       <h2 class={headClass(tr(night.title, lang))} id="nightly-h">{tr(night.title, lang)}</h2>
-      <div class="bighead-side"><p class="body" set:html={keepShort(nb(tr(night.lead, lang)), lang)} /></div>
+      {/* (no words beside the title: 2026-12-20, Luka, «Двери открываются в 21:00…» selected, "remove this") */}
     </div>
     <div class="nta-show">
       <figure class="nta-stage" data-nta-stage>

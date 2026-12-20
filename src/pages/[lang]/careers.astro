@@ -65,8 +65,9 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.footer.careers }]}
     title={t.footer.careers}
     sub={tr(careers.title, lang)}
-    lead={tr(careers.lead, lang)}
   >
+    {/* (no lead under the title: 2026-12-20, Luka, «HOTLAND открывается, и мы собираем команду…» selected, "remove
+        this"; it stays the page's description for search and in the casting call on the other pages) */}
     <!-- the main action is the form, as in the casting call on the other pages; Telegram is the second one -->
     <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : zh ? '填写申请表' : 'Apply'}</a>
     {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
