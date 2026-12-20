@@ -430,8 +430,12 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 /* the key's screen to the window's right edge: the page keeps a strip there for its scrollbar (global.css, scrollbar-
    gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges, stopped at a dark
    strip short of the window's edge (the same day, the same words). The page gives the strip up while the key waits and
-   takes it back as the key is pressed (.keyed), before the flight measures the screen, the picture still over the page */
-html.js:not(.age-ok):has(.gate:not(.keyed, .out) .gk:not(.gk-gone)) { scrollbar-gutter: auto; }
+   takes it back (.gk-strip) once the flight is in the black, or, for the film's flight, as the key is pressed, before
+   it measures the screen: either way the picture is still over the page */
+html.js:not(.age-ok):has(.gate:not(.out) .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter: auto; }
+/* the flight as pieces (AgeGate.astro, splitFlight): the scene's canvas under the key's box draws the picture now */
+.gk.gk-shards { background: transparent; }
+.gk.gk-shards :is(.gk-stage, .gk-fly) { visibility: hidden; }
 /* a screen taller than wide: the upright cut, filling the screen to its foot (2026-12-14, Luka of the strip of black
    left under it for the key's line and the links: "on phone we have this black bar on bottom???"): as tall as the
    screen (a tablet's a little taller, its sides then going into the dark rather than her lips off the top), its foot

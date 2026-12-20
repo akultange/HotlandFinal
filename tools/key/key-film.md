@@ -39,5 +39,12 @@ Each an edit of the film of 2026-12-17's own frame, keeping her face, the key, t
 the two is the key), its box into gate.css (`--kx0` to `--ky1`, `.gk-halo` inset); `under.py` for the picture carried on
 under the frame's foot.
 
-The flight after the press (`fly-*.mp4`, flight.md) still starts on the film of 2026-12-17's last frame; the loader's
-next scene, her face and shoulders splitting into fragments, takes its place.
+## 4. The flight after the press (shot 2, «Расщепление»)
+
+Drawn live since 2026-12-20 wherever the door is a scene (`src/door3d/shatter.js`, started by `splitFlight` in
+AgeGate.astro): the last frame on the screen, its 18+ drawn into it, is cut into Voronoi pieces round the key's ring;
+the cracks light up in the club's red from the ring outward (on her face, shoulders, chain and key only), the pieces
+come loose and the camera flies through them into the black (1.45 s), where the 3D door comes up out of the dark and
+opens. Nothing to download for it, and the flight's film is no longer fetched there. The old film (`fly-*.mp4`,
+flight.md, which still starts on the film of 2026-12-17's last frame) only plays where there is no scene. Shot 3, the
+wall and door built in the black, comes between the black and the door.

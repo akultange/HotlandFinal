@@ -939,7 +939,7 @@ async function start() {
     // a poster: one frame, kept on the canvas for tools/door3d/posters.mjs
     draw(POSTER_T);
     document.documentElement.dataset.d3poster = 'ready';
-    return { run() {}, open: () => Promise.resolve(), stop() {} };
+    return { renderer, run() {}, open: () => Promise.resolve(), stop() {} };
   }
   if (Q.get('door') !== '3d') {
     if (px[0] < 40) throw new Error('door3d: nothing is drawn here');
@@ -988,6 +988,8 @@ async function start() {
     }
   };
   return {
+    /** (its renderer, for the key's flight drawn before the door comes alive: door3d/shatter.js) */
+    renderer,
     /** Comes alive: from the poster's own moment, framed and lit as it is. For the key's flight (AgeGate.astro): cut,
      *  framed as the film's last frame (16:9 or upright); lean: false, not leaning with the pointer (the film does not);
      *  hold: one frame drawn now, so that everything it needs is on the card, and no more until open(). */
