@@ -5,15 +5,16 @@
 // their black is lifted to the room's (tools/grade/floor.sh, global.css «A picture in a room»), so the figure stands in the room itself. Black and
 // white or with its red kept, as colour.css decides by the picture's name. Its
 // short film takes over from it: with a mouse while the pointer is on the poster, on a phone while the poster is the
-// one on screen (scripts/site.ts, data-loop). Since the review call of 15 December the poster is the picture alone, a
-// window for the club's own poster, which carries the night's name and date in it («в саму афишу будем закладывать и
-// название, и дату»), so that changing a night changes nothing on the site but the picture. The whole card books, a
-// plain booking: the form no longer opens with "Особый вечер" and the night's date chosen, which the club would have
-// had to keep up for every poster (Luka, the same evening: "goal was it has just to book ... delete that details from
-// that booking form"). Until then the night's name also stood at the poster's top in spaced capitals. With a mouse, a
-// small smoked plate reading "Бронь" follows beside the pointer over the poster. A night that has passed hides (its
-// date stays in the card's data). On a phone the row of posters is a row to swipe (its hold while the page scrolled on
-// is switched off: holdRow).
+// one on screen (scripts/site.ts, data-loop). The night's name stands at the poster's top in spaced capitals, and
+// nothing else is on it: since the review call of 15 December no date and no other details (the club: «в саму афишу
+// будем закладывать и название, и дату», which Luka reads as the date and the details going, not the name: 2026-12-21,
+// "they wanted to get rid of date and extra details but name of event must be there and it must be bookable"; the
+// name was off the posters from 15 to 21 December). The whole card books, a plain booking: the form no longer opens
+// with "Особый вечер" and the night's date chosen, which the club would have had to keep up for every poster (Luka,
+// 15 December: "goal was it has just to book ... delete that details from that booking form"). With a mouse, a small
+// smoked plate reading "Бронь" follows beside the pointer over the poster. A night that has passed hides (its date
+// stays in the card's data). On a phone the row of posters is a row to swipe (its hold while the page scrolled on is
+// switched off: holdRow).
 import { photo, dims } from '../data/images';
 import { type Lang, tr } from '../data/i18n';
 import { media, type Event } from '../data/content';
@@ -63,6 +64,7 @@ const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
   <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : zh ? '当晚照片' : 'Photos of the night'}: ${title}` : `${ru ? 'Забронировать' : zh ? '预订' : 'Book'}: ${title}`}>
     <span class:list={['poster-frame', { 'is-cut': cutImg }]} style={`--len:${len}${lens}`}>
       <span class:list={['poster-shot', { 'is-cut': cutImg }]} data-loop={loop} data-loop-cut={loopCut} style={shotStyle}><img src={src} {...shot} alt={`${title}: ${tr(e.alt, lang)}`} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
+      <span class="poster-top" aria-hidden="true"><span class="poster-name">{title}</span></span>
       <!-- (the four steel standoffs that hold the glass off the wall, in the frame on trial that has them: styles/posters.css) -->
       <span class="poster-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </span>
