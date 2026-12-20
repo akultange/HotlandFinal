@@ -164,7 +164,9 @@ export const VARIANTS: Record<VarName, { label: string; opts: [Opt, string][]; d
   // The key's picture on a phone taller than 9:16 (2026-12-17): A as tall as the screen, its sides cut, so on an iPhone
   // the gate behind her left shoulder goes off the edge; B as wide as the screen (its whole width but 5% a side), her
   // whole face, the gate and its red line in, the black under the key carried on below it (gate.css, .gk-foot).
-  phonefit: { label: 'Phone picture', opts: [['cover', 'A · as now'], ['fit', 'B · whole width']], def: 'cover' },
+  // Settled on A (2026-12-20): with the new film's black ground behind her there is no gate to keep in, and the two
+  // looked the same (Luka: "what doest that switcher wide means? its same").
+  phonefit: { label: 'Phone picture', opts: [['cover', 'A · as now'], ['fit', 'B · whole width']], def: 'cover', settled: true },
 };
 
 export const NAMES = Object.keys(VARIANTS) as VarName[];

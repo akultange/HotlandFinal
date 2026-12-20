@@ -410,9 +410,11 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
      key at the bottom stays whole, her nose goes off the top first), its sides going into the dark only past that
      (2026-12-13, Luka of black bars at 1920 x 880: "why its cut") */
   --W: max(177.778cqh, min(100cqw, 216.889cqh));
-  /* (and a little higher than the screen's foot, for the line under the key: the review call of 15 December, «ключ
-     чуть повыше». What it leaves under the picture is the picture carried on, .gk-foot below) */
-  --lift: clamp(24px, 5cqh, 56px);
+  /* (standing on the screen's foot. From the review call of 15 December, «ключ чуть повыше», until 2026-12-20 it stood
+     24 to 56 px higher for the line under the key, and the band that left at the foot was the picture blurred and
+     carried on, .gk-foot below; Luka: "i dont like that gap in bottom side ... make so it fits not that blur". The line
+     still fits under the key) */
+  --lift: 0px;
   position: absolute; left: 50%; top: calc(100cqh - var(--W) * .5625 - var(--lift)); width: var(--W); height: calc(var(--W) * .5625); translate: -50% 0;
 }
 @media (min-aspect-ratio: 217/100) {
@@ -437,7 +439,10 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
        phone frame, 2026-12-17: "put this key lower, almost where black starts maybe even more"; the film of 2026-12-20,
        Levonika's black dress and black ground, its key where the earlier one hung) */
     --kx0: 43.98%; --kx1: 55.74%; --ky0: 66.46%; --ky1: 87.97%;
-    --lift: clamp(36px, 5.6cqh, 52px);
+    /* (not lifted: the picture fills the screen to its foot, the line under the key on her dress. Lifted 36 to 52 px for
+       the line, it left a band at the foot that only the picture blurred and carried on could fill, 2026-12-20, Luka:
+       "i dont like that gap in bottom side ... make so it fits not that blur") */
+    --lift: 0px;
     height: var(--H); width: calc(var(--H) * .563); top: calc(max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .8797 - 16px)) - var(--lift));
   }
   .gk-cam > :is(.gk-first, .gk-film, .gk-rest), .gk-stage > .gk-foot {
@@ -458,7 +463,7 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 @media (max-aspect-ratio: 1/1) {
   html.js:not(.age-ok) .gk-under {
     display: block; position: fixed; z-index: 99; left: 0; top: 100%; width: 100%; height: 55.6vw; pointer-events: none;
-    background: #070606 url('/img/key/key-under-p.webp') 50% calc(-1 * clamp(36px, 5.6svh, 52px)) / 100% auto no-repeat;
+    background: #070606 url('/img/key/key-under-p.webp') 50% 0 / 100% auto no-repeat;
     transition: opacity .2s ease;
   }
   html.js:not(.age-ok) .gate:is(.keyed, .out) ~ .gk-under { opacity: 0; }
@@ -488,7 +493,20 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
   position: absolute; left: var(--kx0); top: var(--ky0); width: calc(var(--kx1) - var(--kx0)); height: calc(var(--ky1) - var(--ky0));
   margin: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 40px;
   -webkit-tap-highlight-color: transparent;
+  container-type: inline-size;
 }
+/* 18+ in the key's ring (2026-12-20, Luka: "put 18 + in that ring in chain"): white, centred in the ring's opening, its
+   size the key's (cqi: the key's box), so it stays inside the ring at any size. The ring's centre and opening measured
+   in the films' last frames: wide at 51.14% x 15.61% of the key's box, its opening 76% of the box's width; upright at
+   51.57% x 13.20%, 77%. It comes with the key's rest, and goes with the key. */
+.gk-age {
+  position: absolute; left: 51.14%; top: 15.61%; translate: -50% -50%;
+  font: 400 22cqi/1 var(--f-text); letter-spacing: .02em; color: #fff; white-space: nowrap; pointer-events: none;
+  text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 0 8px rgb(0 0 0 / .7);
+  opacity: 0; transition: opacity .8s ease .1s;
+}
+.gk.is-rest .gk-age { opacity: 1; }
+@media (max-aspect-ratio: 1/1) { .gk-age { left: 51.57%; top: 13.2%; } }
 .gk-key::before { content: ''; position: absolute; inset: -14px -26px; }
 .gk-key:focus-visible { outline: 1px solid rgb(255 255 255 / .55); outline-offset: 10px; }
 .gk-halo, .gk-shine { position: absolute; pointer-events: none; background: #fff; mix-blend-mode: screen; opacity: 0; }
@@ -516,14 +534,16 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
    then they stood beside the key with it). On an upright screen a step smaller, over her skin, with a deeper shadow. */
 .gk-words {
   position: absolute; left: calc((var(--kx0) + var(--kx1)) / 2); top: calc(var(--ky1) + clamp(10px, 1.6cqh, 16px));
-  margin: 0; color: rgb(236 236 232 / .84); text-align: center; white-space: nowrap;
-  text-shadow: 0 1px 12px rgb(0 0 0 / .8), 0 0 2px rgb(0 0 0 / .6);
+  /* (white, whole, with a firmer shadow: at 84% it went into the new film's grey, 2026-12-20, Luka: "make this text
+     white, it blends too much now and aint readable") */
+  margin: 0; color: #fff; text-align: center; white-space: nowrap;
+  text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 1px 12px rgb(0 0 0 / .85);
   opacity: 0; translate: -50% 6px; transition: opacity .8s ease, translate .8s cubic-bezier(.2, .7, .2, 1);
 }
 .gk.is-rest .gk-words { opacity: 1; translate: -50% 0; }
-.gk-note { margin: 0; font: 400 clamp(13px, .9vw, 15px)/1.4 var(--f-text); }
+.gk-note { margin: 0; font: 400 clamp(14px, .95vw, 16px)/1.4 var(--f-text); }
 @media (max-aspect-ratio: 1/1) {
-  .gk-words { text-shadow: 0 1px 10px rgb(0 0 0 / .9), 0 0 2px rgb(0 0 0 / .7); }
+  .gk-words { text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 1px 10px rgb(0 0 0 / .9); }
   .gk-note { font-size: min(12.5px, 3.05cqw); }
 }
 /* the small links, over the key's picture: on a computer at the top right corner, clear of the key (as the door as a
@@ -531,10 +551,10 @@ html[data-v-key="glow"] .gk.is-rest .gk-shine { animation: gk-strike-shine 1.2s 
 :root .gk ~ .gate-foot { z-index: 6; }
 @media (min-width: 900px) { :root .gk ~ .gate-foot { top: 16px; bottom: auto; left: auto; right: 22px; height: auto; justify-content: flex-end; } }
 /* (a phone: at the top, over the dark above her lips, now that the picture goes down to the screen's foot) */
-/* (a phone: at the top left corner, off her face: in the middle they stood on her nose, 2026-12-17, Luka: "move those
-   language switchers to the left or right, now they are undr her nose on phone"; the left, as the right corner is the
-   testing switch's in preview builds) */
-@media (max-width: 899px) { :root .gk ~ .gate-foot { top: env(safe-area-inset-top, 0px); bottom: auto; left: max(4px, env(safe-area-inset-left, 0px)); right: auto; height: 56px; text-shadow: 0 1px 8px rgb(0 0 0 / .8); } }
+/* (a phone: at the top right corner, off her face, as on a computer: in the middle they stood on her nose, 2026-12-17,
+   Luka: "move those language switchers to the left or right, now they are undr her nose on phone"; then on the left,
+   until 2026-12-20, Luka: "move languages to the right top side, like we have on web version") */
+@media (max-width: 899px) { :root .gk ~ .gate-foot { top: env(safe-area-inset-top, 0px); bottom: auto; left: auto; right: max(4px, env(safe-area-inset-right, 0px)); height: 56px; justify-content: flex-end; text-shadow: 0 1px 8px rgb(0 0 0 / .8); } }
 /* the club's two choices while it chooses (preview builds only: AgeGate.astro) */
 .gk-tests { position: absolute; z-index: 7; right: 12px; bottom: 12px; display: grid; gap: 6px; justify-items: end; }
 .gk-tests .vx-switch { position: static; }

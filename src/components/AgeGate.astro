@@ -155,6 +155,9 @@ const shape = (h: { paths: string[]; width: number }) =>
         </picture>
         <button class="gk-key" type="button" data-gate-yes aria-label={t.gate.keyLabel} aria-describedby="gate-text">
           <i class="gk-halo"></i><i class="gk-shine"></i>
+          {/* (18+ in the key's ring, once the key is at rest: 2026-12-20, Luka: "put 18 + in that ring in chain";
+              gate.css .gk-age) */}
+          <span class="gk-age" aria-hidden="true">18+</span>
         </button>
       </div>
       {/* (the picture carried on under its foot, now that it stands a little higher: gate.css, .gk-foot) */}
