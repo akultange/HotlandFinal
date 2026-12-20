@@ -61,7 +61,7 @@
 }
 /* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.wall-go, AgeGate.astro)
    or the door opens, so the door's own pictures and words have the line to themselves (2026-12-08) */
-html.has-gate:not(.gate-in, .wall-go) .wall-stone { background-image: none; }
+html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
 /* A phone (480px across or less) sees only the middle of the strip, which is never narrower than 1200px: so it gets
    only that middle, the same pixels as the 2x strip, two fifths of its width (stone-p.avif, stone.mjs), laid in the
    middle of the strip at two fifths of its width: the same stone at the same sharpness, 200 KB where the whole strip

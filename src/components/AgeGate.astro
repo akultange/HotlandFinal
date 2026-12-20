@@ -432,7 +432,7 @@ const shape = (h: { paths: string[]; width: number }) =>
   }
 
   /** The page made ready to begin, at the key's press, under the picture: the answer's classes set now (.gate-out,
-   *  .gate-in, .gate-run: what the page's entrance and its held animations are keyed on, gate.css, hero.css), every
+   *  .gate-past, .gate-run: what the page's entrance and its held animations are keyed on, gate.css, hero.css), every
    *  animation that starts or runs on the page held by hand at its first moment, .gate-hold telling the page's scripts
    *  it has not begun (Hero.astro), the poster put away. Setting those classes restyles the whole page (a tenth of a
    *  second on Luka's computer: rules that cannot say which elements they reach), here before the picture's first frame
@@ -441,7 +441,7 @@ const shape = (h: { paths: string[]; width: number }) =>
   let held: Animation[] | null = null;
   function prime() {
     if (held || root.classList.contains('gate-run')) return;
-    root.classList.add('gate-plain', 'door-set', 'd3-live', 'gate-run', 'gate-hold', 'gate-out', 'gate-in');
+    root.classList.add('gate-plain', 'door-set', 'd3-live', 'gate-run', 'gate-hold', 'gate-out', 'gate-past');
     // (the gate itself answered too; its canvas still takes the pointer while the flight runs, gate.css)
     gate!.classList.add('out');
     held = [];
@@ -607,7 +607,7 @@ const shape = (h: { paths: string[]; width: number }) =>
         // Everything the answer changes on the page is changed now, in one go, before the door moves: the page begins
         // (it will show through the doorway as the light clears), and the scene starts its opening once that work is
         // done (scene.js, open), so a frame held up by it holds up nothing that moves.
-        for (const c of ['d3-live', 'gate-run', 'gate-out', 'gate-in']) if (!root.classList.contains(c)) root.classList.add(c);
+        for (const c of ['d3-live', 'gate-run', 'gate-out', 'gate-past']) if (!root.classList.contains(c)) root.classList.add(c);
         gate.classList.add('out');
         if (held) { root.classList.remove('gate-hold'); for (const a of held) a.play(); held = null; }
         begin();
@@ -623,22 +623,22 @@ const shape = (h: { paths: string[]; width: number }) =>
       door3d?.stop();
       door3d = null;
       if (gate.classList.contains('d3-lit-in') || gate.classList.contains('d3-dark-in')) split(gate, begin);
-      else { root.classList.add('gate-run', 'gate-in', 'age-ok'); begin(); }
+      else { root.classList.add('gate-run', 'gate-past', 'age-ok'); begin(); }
       return;
     }
     if (!root.classList.contains('motion') || typeof gate.animate !== 'function') {
-      root.classList.add('gate-run', 'gate-in', 'age-ok');
+      root.classList.add('gate-run', 'gate-past', 'age-ok');
       begin();
       return;
     }
     // (how much of the answering light the pointer had already raised: the opening carries on from there)
     const glow = parseFloat(getComputedStyle(gate.querySelector('.gate-flare')!).opacity) || 0;
-    gate.classList.add('out'); root.classList.add('gate-run', 'gate-out', 'gate-in');
+    gate.classList.add('out'); root.classList.add('gate-run', 'gate-out', 'gate-past');
     setTimeout(begin, 250);
     try {
       open(gate, glow);
     } catch (err) {
-      root.classList.add('gate-run', 'gate-in', 'age-ok');
+      root.classList.add('gate-run', 'gate-past', 'age-ok');
       console.error(err);
     }
   }
@@ -660,7 +660,7 @@ const shape = (h: { paths: string[]; width: number }) =>
       return el;
     });
     root.classList.add('d3-split');
-    gate.classList.add('out'); root.classList.add('gate-run', 'gate-out', 'gate-in');
+    gate.classList.add('out'); root.classList.add('gate-run', 'gate-out', 'gate-past');
     begin();
     const runs = halves.map((el, i) => el.animate(
       [{ transform: 'translate3d(0,0,0) scale(1)' }, { transform: `translate3d(${(i ? 1 : -1) * (W / 2 + 90)}px,0,0) scale(1.07)` }],

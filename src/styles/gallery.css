@@ -30,7 +30,7 @@
   .gx-count a { position: relative; }
   .gx-count a::before { content: ''; position: absolute; inset: -12px -4px; }
 }
-html.motion.gate-in .gx-count { animation: rv-up 1.1s var(--ease-out) .55s backwards; }
+html.motion.gate-past .gx-count { animation: rv-up 1.1s var(--ease-out) .55s backwards; }
 /* where those links land: the walk's stage in place on its first picture, the films' strip in place */
 .gxd.is-3d { scroll-margin-top: 0; }
 .gxf { scroll-margin-top: calc(var(--hdr) + 24px - var(--sec-y)); }

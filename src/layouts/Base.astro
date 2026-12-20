@@ -159,7 +159,7 @@ const sx = (() => {
         try {
           localStorage.removeItem('age_ok');
           var ok = Number(sessionStorage.getItem('age_ok'));
-          if (ok && Date.now() - ok < 30 * 60 * 1000) { r.classList.add('age-ok', 'gate-run', 'gate-in'); sessionStorage.setItem('age_ok', String(Date.now())); }
+          if (ok && Date.now() - ok < 30 * 60 * 1000) { r.classList.add('age-ok', 'gate-run', 'gate-past'); sessionStorage.setItem('age_ok', String(Date.now())); }
         } catch (e) {}
         // A page that carries a header but no door (a document the door links to) is simply open: nothing is noted,
         // so the next page still asks.
@@ -207,7 +207,7 @@ const sx = (() => {
             try { var t = Number(sessionStorage.getItem('age_ok')); if (t && Date.now() - t < 30 * 60 * 1000) r.classList.remove('door-unasked'); } catch (x) {}
           });
         }
-        if (r.getAttribute('data-door') === 'none') r.classList.add('age-ok', 'gate-run', 'gate-in');
+        if (r.getAttribute('data-door') === 'none') r.classList.add('age-ok', 'gate-run', 'gate-past');
         // The home page entrance plays in full once per session (global.css, Home hero).
         try { if (/^\/(ru|en)\/?$/.test(location.pathname)) { if (sessionStorage.getItem('hl-hero-seen')) r.classList.add('hero-again'); sessionStorage.setItem('hl-hero-seen', '1'); } } catch (e) {}
         // While a page change runs, the parts kept still (the lily, the sections, the dock) trade their glass blur for a
