@@ -196,6 +196,34 @@ const items = await Promise.all(objects.map(async (o, i) => ({
   document.querySelectorAll<HTMLElement>('[data-hob]').forEach((sec) => {
     const objs = Array.from(sec.querySelectorAll<HTMLElement>('.hob-obj'));
     const inks = Array.from(sec.querySelectorAll<HTMLElement>('.hob-ink[data-draw]'));
+    // A rule's name that is one long word can be wider than its card: «Конфиденциальность» ran into the next card's name
+    // on a phone and reached it on a laptop (2026-12-20, Luka: "y" to fixing it). Such a name is set just small enough to
+    // leave clear space before the next one (below); the others keep their size. Its spacing is in em, so it shrinks
+    // with it. Measured again as the fonts arrive and whenever the row's width changes.
+    const row = sec.querySelector<HTMLElement>('.hob-row');
+    const names = Array.from(sec.querySelectorAll<HTMLElement>('.hob-name'));
+    const fit = () => {
+      if (!row) return;
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      names.forEach((n) => {
+        n.style.fontSize = '';
+        // (against its card: the name's own box grows with a word too long for it)
+        const card = n.closest<HTMLElement>('.hob-obj');
+        if (!card) return;
+        // (clear before the next name: half the gap, and on a phone, where the gap is small, the 14 px the others keep)
+        const clear = Math.max(gap / 2, Math.min(14, gap));
+        for (let pass = 0; pass < 2; pass++) {
+          const room = card.clientWidth + gap - clear, need = n.scrollWidth;
+          if (need <= room + 0.5) break;
+          n.style.fontSize = `${((parseFloat(getComputedStyle(n).fontSize) * room) / need).toFixed(2)}px`;
+        }
+      });
+    };
+    if (row && names.length) {
+      let width = -1;
+      new ResizeObserver((es) => { const w = Math.round(es[0]?.contentRect.width ?? -1); if (w !== width) { width = w; fit(); } }).observe(row);
+      document.fonts?.ready.then(fit);
+    }
     if (still || !('IntersectionObserver' in window)) { objs.forEach((o) => o.classList.add('is-set')); inks.forEach((k) => k.classList.add('is-drawn')); return; }
     // the drawings, live: each panel and its map fetched as the section nears, then drawn as its place comes into view,
     // those that come together one after another; its words once it's done (or at once, if it can't be drawn here)
