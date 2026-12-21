@@ -1,26 +1,26 @@
 // The key's flight, shot 2 of the club's new loader (the art director's concept, 2026-12-20: «Расщепление» — her face
 // and shoulders come apart in fragments and the camera flies on), drawn over the door's scene by its own renderer as
 // the camera starts on its one way in (scene.js, build and flight). Pressed, the key's last frame, as it stands on the
-// screen (its 18+ included), takes a blow at the key's ring: it jolts, a flash, and it breaks as glass breaks: cracks
-// run out from the ring in long rays, rings of them round it, a split straight down the middle through the ring and
-// the camera's way, white-hot as they run and left glowing red, the split burning longest (it is where the door's red
-// line will be). The shards tilt a little as they break, so the picture no longer lines up across a crack and each
-// takes the light its own way. Then the picture parts along the split, the shards beside it first and the rest after,
-// each half away to its own side, heavy, turning slowly and falling, the crushed pieces at the ring bursting at us,
-// and the camera goes on through the parting into the door's world (2026-12-20, Luka: "make cracks feel like it got
-// broken, now its too cheap and reads like bees effect": the cells were a swarm of small even pieces, each outlined in
-// red, flying every way; "i dont want this gallaxy": the dust in the black is gone, the door's world is behind it).
-// One graphics context (a phone holds the door's hundred-odd MB already), nothing to download (the picture is the one
-// on the screen). All of the shards' movement is worked out on the graphics card from the time; it only gets the
-// order to draw them in (farthest first: the canvas has no depth buffer).
+// screen (its 18+ included), breaks as a pane of thick dark glass struck at the key's ring: a small white flash there
+// and a jolt; hairline cracks, white, run out from the ring in long rays with rings of them round it, and the shards
+// shift a hair as they break, so the picture no longer lines up across a crack; then they come away, the ones at the
+// ring first, punched out at us, the rest after them outwards, heavy, each turning its own way and catching the lamp on
+// its face and its edges as it turns, glass dust glinting out of the blow; and as each leaves its place its picture
+// goes dark, so that by the end there is only black and the last glints, and the camera has gone on through (2026-12-21,
+// Luka: "i dont like this transiton and crash effect ... this has to look more premium ... after that crash i think
+// first frame must be darkness". It was a web of cracks glowing salmon and red, the ring crushed into black holes, the
+// picture split down the middle and its halves sliding away under the door's drawing, and the backs of the pieces flat
+// grey). One graphics context (a phone holds the door's hundred-odd MB already), nothing to download (the picture is
+// the one on the screen). All of the shards' movement is worked out on the graphics card from the time; it only gets
+// the order to draw them in (farthest first: the canvas has no depth buffer).
 import * as THREE from 'three';
 
-const RED = new THREE.Color(1.0, 0.05, 0.026);     // the club's deeper glow (scene.js)
 const FOV = 30;                                    // the camera's lens (the door's own, framed for the screen, is kept)
-// the times, in seconds from the press
-const HIT = 0.03;      // the blow
-const RUN = 0.16;      // the cracks reach the farthest corner this long after it
-const END = 1.6;       // nothing left to draw by then: the camera is through
+// the times, in the door's seconds from the press (it plays them SLOW times slower, scene.js)
+const HIT = 0.035;     // the blow
+const RUN = 0.06;      // the cracks reach the farthest corner this long after it
+const DARK = 0.27;     // a shard's picture gone this long after it comes away (whole for the first third of it)
+const END = 0.6;       // nothing left to draw by then: black, the camera through
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // (a fixed sequence, so that the picture breaks the same way every time)
@@ -30,12 +30,12 @@ const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return
  *  that the cells between them are the shards of a pane struck there: crushed small at the ring, long wedges out at the
  *  edges, the rays running unbroken from ring to ring; now and then a ray splitting further out. s: the base size. */
 function seeds(I, far, s, upright, rand) {
-  const K = upright ? 11 : 13;
+  const K = upright ? 9 : 11;
   const off = rand() * 6.2832, base = [];
   for (let k = 0; k < K; k++) base.push(off + (k + (rand() - 0.5) * 0.6) * 6.2832 / K);
   const pts = [];
   let r = s * 0.7;
-  for (let j = 0; r < far * 1.25 + 2.5 * s; j++, r *= 1.55 * (0.92 + 0.16 * rand())) {
+  for (let j = 0; r < far * 1.25 + 2.5 * s; j++, r *= 1.62 * (0.92 + 0.16 * rand())) {
     // (a ring of cracks all the way round only close to the blow; further out fewer and fewer of its pieces, so the
     // rays run on unbroken and the shards grow long, as a pane breaks)
     const keep = j < 2 ? 1 : j < 3 ? 0.7 : j < 4 ? 0.5 : 0.36;
@@ -116,51 +116,20 @@ function clip(poly, w, h) {
 const cutX = (p, q, x) => [x, p[1] + ((q[1] - p[1]) * (x - p[0])) / (q[0] - p[0])];
 const cutY = (p, q, y) => [p[0] + ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]), y];
 
-/** The picture broken: the shards either side of the split (through I, along dir; n its normal, to the right), each
- *  half cut on its own, bounded by the split exactly (each half's points and their mirror images in the split), cut to
- *  the picture, and the corners along the split shared by both halves (each corner of one half put into the other's
- *  edges along it), so that the picture is whole, without a hairline, until it breaks. */
-function fracture(w, h, I, dir, s, upright, rand) {
-  const nx = -dir[1], ny = dir[0];
-  const side = (p) => (p[0] - I[0]) * nx + (p[1] - I[1]) * ny;
+/** The picture broken: the cells of the points round the blow (I), cut to the picture. Their corners are the same
+ *  arrays wherever two cells meet, so that the picture is whole, without a hairline, until it breaks. */
+function fracture(w, h, I, s, upright, rand) {
   const far = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - I[0], y - I[1])));
   const all = seeds(I, far, s, upright, rand);
-  // (two crushed pieces at the blow itself, one either side; none of them on the split)
-  all.push([I[0] - nx * 0.3 * s, I[1] - ny * 0.3 * s], [I[0] + nx * 0.3 * s, I[1] + ny * 0.3 * s]);
-  for (const p of all) { const d = side(p); if (Math.abs(d) < 0.08 * s) { const k = (d < 0 ? -0.08 : 0.08) * s - d; p[0] += nx * k; p[1] += ny * k; } }
-  const halves = [];
-  for (const sg of [-1, 1]) {
-    const own = all.filter((p) => side(p) * sg > 0);
-    const ghosts = own.map((p) => { const d = side(p); return [p[0] - 2 * d * nx, p[1] - 2 * d * ny]; });
-    for (const c of cellsOf(own.concat(ghosts), own.length, w, h, s)) {
-      const poly = clip(c, w, h);
-      if (poly.length >= 3) halves.push({ poly, sg });
-    }
-  }
-  // the corners on the split, shared: one point for each place along it
-  const on = new Map(), key = (t) => Math.round(t * 1e4);
-  const snap = (p) => {
-    if (Math.abs(side(p)) > 1e-4 * s) return p;
-    const t = (p[0] - I[0]) * dir[0] + (p[1] - I[1]) * dir[1], k = key(t);
-    if (!on.has(k)) on.set(k, Object.assign([I[0] + t * dir[0], I[1] + t * dir[1]], { t }));
-    return on.get(k);
-  };
-  for (const c of halves) c.poly = c.poly.map(snap);
-  const ts = [...on.values()].sort((a, b) => a.t - b.t);
-  for (const c of halves) {
-    const out = [];
-    for (let i = 0; i < c.poly.length; i++) {
-      const p = c.poly[i], q = c.poly[(i + 1) % c.poly.length];
-      out.push(p);
-      if (p.t !== undefined && q.t !== undefined) {
-        const lo = Math.min(p.t, q.t), hi = Math.max(p.t, q.t), mid = ts.filter((m) => m.t > lo + 1e-6 && m.t < hi - 1e-6);
-        if (q.t < p.t) mid.reverse();
-        out.push(...mid);
-      }
-    }
-    c.poly = out;
-  }
-  return { halves, far };
+  // (a small piece at the blow itself)
+  { const a = rand() * 6.2832, r = s * 0.22; all.push([I[0] + r * Math.cos(a), I[1] + r * Math.sin(a)]); }
+  // (and a fence of points far out round it all, so that every cell that reaches into the picture is closed: an open
+  // one would be left out, a hole in the picture before it has even broken)
+  const n = all.length;
+  for (let k = 0; k < 36; k++) { const a = (k / 36) * 6.2832; all.push([I[0] + 2.4 * far * Math.cos(a), I[1] + 2.4 * far * Math.sin(a)]); }
+  const shards = [];
+  for (const c of cellsOf(all, n, w, h, s)) { const poly = clip(c, w, h); if (poly.length >= 3) shards.push(poly); }
+  return { shards, far };
 }
 
 const VS = /* glsl */`
@@ -169,12 +138,12 @@ const VS = /* glsl */`
   attribute vec3 aP;      // where this corner stands in the whole picture (picture pixels, y up, from its middle)
   attribute float aEdge;  // 0 on a shard's rim, 1 at its middle (its face only)
   attribute vec3 aC;      // the shard's middle
-  attribute vec4 aT;      // when it cracks, when it comes loose (seconds), the picture's brightness there, a random
+  attribute vec4 aT;      // when it cracks, when it comes away (seconds), the picture's brightness there, a random
   attribute vec4 aV;      // its way (x, y, a unit), its speed that way, its speed towards us (picture pixels a second)
-  attribute vec4 aR;      // the axis it turns about once loose, how fast
+  attribute vec4 aR;      // the axis it turns about once away, how fast
   attribute vec4 aF;      // which face: 0 the picture, 1 a side, 2 the back; the side's outward normal (x, y)
-  attribute vec4 aS;      // the axis it tilts about as it cracks (x, y), how far, how fast it falls (pixels a second²)
-  varying vec2 vUv, vRest; varying float vEdge, vApart, vFace, vLum, vFade, vSettle; varying vec3 vN;
+  attribute vec4 aS;      // the axis it shifts about as it cracks (x, y), how far, how fast it falls (pixels a second²)
+  varying vec2 vUv, vRest; varying float vEdge, vApart, vFace, vLum, vFade, vSettle, vAway; varying vec3 vN;
   mat3 turn(vec3 a, float t) {
     float c = cos(t), s = sin(t), k = 1.0 - c;
     return mat3(c + a.x * a.x * k, a.y * a.x * k + a.z * s, a.z * a.x * k - a.y * s,
@@ -183,59 +152,90 @@ const VS = /* glsl */`
   }
   void main() {
     float since = uTime - aT.x, u = max(0.0, uTime - aT.y);
-    float settle = smoothstep(0.0, 0.05, since), apart = smoothstep(0.0, 0.1, u);
+    float settle = smoothstep(0.0, 0.03, since), apart = smoothstep(0.0, 0.05, u);
     vec3 p; mat3 R = mat3(1.0);
     if (since > 0.0) {
       R = turn(normalize(vec3(aS.xy, 0.0)), aS.z * settle);
-      if (u > 0.0) R = turn(aR.xyz, aR.w * u * (1.0 + 0.7 * u)) * R;
+      if (u > 0.0) R = turn(aR.xyz, aR.w * u * (1.0 + 0.8 * u)) * R;
       vec3 local = vec3(position.xy, position.z * uThick * settle);
       vec2 away = normalize(aC.xy - uHit + vec2(0.001, 0.0));
-      p = aC + vec3(away * 2.2 * settle + aV.xy * aV.z * (u + 0.8 * u * u), aV.w * u) + vec3(0.0, -0.5 * aS.w * u * u, 0.0) + R * local;
+      p = aC + vec3(away * 1.4 * settle + aV.xy * aV.z * (u + 0.9 * u * u), aV.w * u * (1.0 + 1.6 * u)) + vec3(0.0, -0.5 * aS.w * u * u, 0.0) + R * local;
     } else p = aP;                                     // (whole: exactly where the picture has it)
     p.xy += uShake;
     vec4 mv = modelViewMatrix * vec4(p.xy * uScale + uCenter, p.z * uScale, 1.0);
     gl_Position = projectionMatrix * mv;
     vec3 n = aF.x < 0.5 ? vec3(0.0, 0.0, 1.0) : (aF.x < 1.5 ? vec3(aF.zw, 0.0) : vec3(0.0, 0.0, -1.0));
     vN = normalize(R * n);
-    vUv = uv; vRest = aP.xy; vEdge = aEdge; vFace = aF.x; vLum = aT.z; vApart = apart; vSettle = settle;
+    vUv = uv; vRest = aP.xy; vEdge = aEdge; vFace = aF.x; vLum = aT.z; vApart = apart; vSettle = settle; vAway = u;
     vFade = smoothstep(uNear0, uNear1, -mv.z);          // (gone before it reaches the lens)
   }`;
 const FS = /* glsl */`
-  uniform sampler2D uMap; uniform vec3 uRed, uLight; uniform vec2 uHit, uSplit; uniform float uTime, uHitT, uFrontV;
-  varying vec2 vUv, vRest; varying float vEdge, vApart, vFace, vLum, vFade, vSettle; varying vec3 vN;
+  uniform sampler2D uMap; uniform vec3 uLight; uniform vec2 uHit, uRes; uniform float uTime, uHitT, uFrontV, uDark;
+  varying vec2 vUv, vRest; varying float vEdge, vApart, vFace, vLum, vFade, vSettle, vAway; varying vec3 vN;
   void main() {
     vec3 col; float a = vFade;
     float lum = smoothstep(0.04, 0.4, vLum);
     // the crack's front, running out from the blow: when it passed here
     float d = length(vRest - uHit), since = uTime - (uHitT + d / uFrontV), cracked = step(0.0, since);
-    float onSplit = 1.0 - smoothstep(1.5, 4.0, abs(dot(vRest - uHit, uSplit)));
+    // its light going as it leaves its place, into the dark (glints last a little longer)
+    float dark = 1.0 - smoothstep(uDark * 0.3, uDark, vAway), glow = 1.0 - smoothstep(uDark * 0.5, uDark * 1.6, vAway);
+    // (and the whole pane a little darker once it is struck, the cracks the brightest thing in it)
+    float dim = mix(1.0, 0.8, smoothstep(uHitT, uHitT + 0.05, uTime));
+    vec3 R = reflect(-uLight, vN), V = reflect(vec3(0.0, 0.0, -1.0), vN);
+    float spec = pow(max(R.z, 0.0), 80.0) * 1.7 + pow(max(R.z, 0.0), 10.0) * 0.1;
+    // (what the glass shows of the room as it turns: a long soft light above, its streak crossing the shard's face as
+    // the shard turns through it, not a flat grey over it)
+    float sy = gl_FragCoord.y / uRes.y, sx = gl_FragCoord.x / uRes.x;
+    float env = exp(-pow((V.y * 1.5 - V.x * 0.6 + sy * 0.9 - sx * 0.25 - 0.85) * 6.0, 2.0)) * 0.3 * smoothstep(0.08, 0.3, length(V.xy)) * vSettle * glow * (0.25 + 0.75 * dark);
     if (vFace < 0.5) {
-      vec3 tex = texture2D(uMap, vUv, -0.7).rgb;          // (as sharp as the page draws it, shrunk on a phone)
+      // thick glass: the picture a hair off where the shard has shifted, each taking the lamp its own way
+      vec3 tex = texture2D(uMap, vUv + vN.xy * 0.0035 * vSettle, -0.7).rgb;
       float px = vEdge / max(fwidth(vEdge), 1e-6);    // how far from the rim, in the screen's pixels
-      float line = 1.0 - smoothstep(0.45, 1.5, px), halo = exp(-px * 0.32);
-      // each shard takes the lamp its own way once it tilts (exactly the picture while whole); a glint on the glass
-      float lit = clamp(1.0 + 2.2 * dot(vN.xy, uLight.xy), 0.15, 1.8);
-      float spec = pow(max(dot(reflect(-uLight, vN), vec3(0.0, 0.0, 1.0)), 0.0), 30.0) * 0.55 * vSettle;
-      col = tex * lit + spec * (0.25 + 0.75 * vLum);
-      // the crack: white-hot as it runs, a red glow left in it, the split down the middle burning longest; none once
-      // the shard is loose (no outlined pieces flying about)
-      float run = exp(-since * 12.0);
-      float glow = cracked * (run + 0.09 + 0.6 * onSplit) * (1.0 - vApart);
-      vec3 hot = mix(uRed, vec3(1.0, 0.74, 0.6), exp(-since * 18.0));
-      col += hot * glow * (line * 1.5 + halo * 0.2 * (run + onSplit)) * (0.12 + 0.88 * lum) * (1.0 + 1.2 * onSplit);
-      // the blow: a flash at the ring
+      float lit = clamp(1.0 + 1.5 * dot(vN.xy, uLight.xy), 0.3, 1.5);
+      col = tex * lit * dark * dim + vec3(0.96, 0.97, 1.0) * (spec * vSettle * glow + env);
+      // (its rim, lit once it is away: the glass's bevel)
+      col += vec3(0.85, 0.88, 0.92) * (1.0 - smoothstep(0.5, 2.2, px)) * (0.25 + 0.75 * pow(max(dot(vN, uLight), 0.0), 2.0)) * vApart * glow * 0.8;
+      // the crack: a white hairline where it runs, bright as it opens, gone as the shards come apart
+      float hair = (1.0 - smoothstep(0.35, 1.25, px)) * cracked * (0.6 * exp(-since * 26.0) + 0.2) * (1.0 - vApart);
+      col += vec3(0.93, 0.95, 1.0) * hair * (0.3 + 0.7 * lum);
+      // the blow: a small white flash at the ring
       float b = uTime - uHitT;
-      col += vec3(1.0, 0.62, 0.48) * exp(-d / 26.0) * exp(-max(b, 0.0) * 16.0) * step(0.0, b) * 2.2;
-      a *= mix(1.0, smoothstep(0.0, 1.1, px), vApart);   // (its rim smoothed once it is loose)
+      col += vec3(1.0, 0.97, 0.92) * exp(-d / 22.0) * exp(-max(b, 0.0) * 22.0) * step(0.0, b) * 1.6;
+      a *= mix(1.0, smoothstep(0.0, 1.1, px), vApart);   // (its rim smoothed once it is away)
     } else if (vFace < 1.5) {
-      // a shard's edge: glass catching the lamp, red while its crack is hot
-      float glint = pow(max(dot(vN, uLight), 0.0), 4.0);
-      col = vec3(0.5, 0.52, 0.55) * glint * (0.25 + 0.75 * lum) + vec3(0.03) + uRed * exp(-max(since, 0.0) * 6.0) * 0.8 * lum;
+      // a shard's edge: the glass's thickness, a silver sliver where it faces the lamp
+      float glint = pow(max(dot(vN, uLight), 0.0), 5.0);
+      col = (vec3(0.82, 0.85, 0.9) * glint * 1.3 + vec3(0.012)) * glow;
     } else {
-      col = vec3(0.02) * (0.6 + 0.6 * max(dot(vN, uLight), 0.0));
+      // its back: the picture seen through the glass from behind, darker, catching the lamp now and then
+      col = texture2D(uMap, vUv, -0.7).rgb * 0.3 * dark + vec3(0.01) + vec3(0.85, 0.88, 0.92) * (spec * 0.6 * glow + env * 0.7);
     }
     gl_FragColor = vec4(col, a);
     #include <colorspace_fragment>
+  }`;
+// the glass dust: specks thrown out of the blow, glinting, at us and away
+const DUST_VS = /* glsl */`
+  attribute vec4 aV;      // its way (x, y), its speed that way, its speed towards us (picture pixels a second)
+  attribute vec4 aT;      // when it is thrown, how long it lasts, its size (pixels), a random
+  uniform float uTime, uScale, uPx; uniform vec2 uCenter, uHit;
+  varying float vA, vSeed;
+  void main() {
+    float u = uTime - aT.x;
+    if (u < 0.0 || u > aT.y) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vA = 0.0; return; }
+    vec3 p = vec3(uHit + aV.xy * aV.z * u, aV.w * u) + vec3(0.0, -400.0 * u * u, 0.0);
+    vec4 mv = modelViewMatrix * vec4(p.xy * uScale + uCenter, p.z * uScale, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float life = u / aT.y;
+    vA = (1.0 - life) * smoothstep(0.0, 0.06, life);
+    gl_PointSize = aT.z * uPx * clamp(1500.0 / max(-mv.z, 1.0), 0.6, 4.0) * 0.6;
+    vSeed = aT.w;
+  }`;
+const DUST_FS = /* glsl */`
+  uniform float uTime; varying float vA, vSeed;
+  void main() {
+    vec2 q = gl_PointCoord - 0.5;
+    float r2 = dot(q, q), tw = 0.55 + 0.45 * sin(uTime * 140.0 + vSeed * 50.0);
+    gl_FragColor = vec4(vec3(1.0, 0.98, 0.94) * exp(-r2 * 30.0) * vA * tw, 1.0);
   }`;
 
 /**
@@ -269,13 +269,6 @@ export async function prepare(renderer, { img, age, box }) {
   }
   // the key's ring: where the blow lands (the 18+ stands in it)
   const ring = age && ir.width ? (() => { const ar = age.getBoundingClientRect(); return [(ar.left + ar.width / 2 - ir.left) * k, (ar.top + ar.height / 2 - ir.top) * k]; })() : [W * 0.5, H * (upright ? 0.69 : 0.61)];
-  // where the camera goes through the picture: the canvas's middle, in the picture's pixels (it covers its box)
-  const sc = Math.max(ir.width / W, ir.height / H) || 1, ox = ir.left + ir.width / 2 - (W * sc) / 2, oy = ir.top + ir.height / 2 - (H * sc) / 2;
-  const mid = box ? [(box.left + box.width / 2 - ox) / sc, (box.top + box.height / 2 - oy) / sc] : [W / 2, H / 2];
-  // the split: straight up and down, where the camera goes through (the door's red line will stand there), as long as
-  // that is near the ring; else through the ring
-  const splitX = Math.abs(mid[0] - ring[0]) < 0.08 * W ? mid[0] : ring[0];
-  const dir = [0, -1];
   // how bright the picture is round each shard (a small copy, read back)
   const sw = 96, sh = Math.round((sw * H) / W), small = document.createElement('canvas');
   small.width = sw; small.height = sh;
@@ -292,17 +285,16 @@ export async function prepare(renderer, { img, age, box }) {
   };
 
   const rand = rng(upright ? 20261221 : 20261220);
-  const S = W / (upright ? 16.5 : 29);
-  const { halves, far } = fracture(W, H, [splitX, ring[1]], dir, S, upright, rand);
+  const S = W / (upright ? 13 : 23);
+  const { shards, far } = fracture(W, H, ring, S, upright, rand);
   const frontV = far / RUN;
-  const nx = -dir[1], ny = dir[0];
 
   // the shards, one buffer: per shard its face (a fan from its middle), its sides and its back
   const pos = [], uv = [], aP = [], aEdge = [], aC = [], aT = [], aV = [], aR = [], aF = [], aS = [];
   const pieces = [];
   let vtx = 0;
   const index = [];
-  for (const { poly, sg: sideOf } of halves) {
+  for (const poly of shards) {
     let cx = 0, cy = 0, area = 0, rin = Infinity;
     for (let j = 0; j < poly.length; j++) {
       const p = poly[j], q = poly[(j + 1) % poly.length];
@@ -312,29 +304,28 @@ export async function prepare(renderer, { img, age, box }) {
     cx /= poly.length; cy /= poly.length; area = Math.abs(area) / 2;
     if (area < 4) continue;
     const lum = clamp(bright(cx, cy) * 1.6);
-    const rc = Math.hypot(cx - ring[0], cy - ring[1]), sd = Math.abs((cx - ring[0]) * nx + (cy - ring[1]) * ny);
-    const crack = HIT + rin / frontV + rand() * 0.012;
+    const rc = Math.hypot(cx - ring[0], cy - ring[1]), f = clamp(rc / far);
+    const crack = HIT + rin / frontV + rand() * 0.004;
     const size = Math.sqrt(area);
     // (y up from here on, from the picture's middle)
     const rad = [(cx - ring[0]) / (rc || 1), -(cy - ring[1]) / (rc || 1)];
-    let loose, way, out, toward, spin;
-    if (rc < 2.4 * 0.55 * S) {
-      // crushed at the blow: off at once, bursting out and at us, spinning
-      loose = crack + 0.02 + 0.05 * rand();
-      way = rad; out = 380 + 600 * rand(); toward = 700 + 900 * rand(); spin = 3 + 3 * rand();
+    // its way: out from the blow, a little off it
+    const wa = Math.atan2(rad[1], rad[0]) + (rand() - 0.5) * 0.35, way = [Math.cos(wa), Math.sin(wa)];
+    let loose, out, toward, spin;
+    if (rc < 1.5 * S) {
+      // at the blow: punched out at once, at us, spinning
+      loose = crack + 0.012 + 0.025 * rand();
+      out = 650 + 500 * rand(); toward = 900 + 700 * rand(); spin = 2 + 2.5 * rand();
     } else {
-      // the rest: the halves parting along the split, the shards beside it first; each away to its own side (and a
-      // little away from the blow), heavy, turning slowly, falling
-      loose = crack + 0.05 + 0.34 * Math.pow(clamp(sd / (0.45 * W)), 0.8) + 0.06 * rand();
-      const lx = sideOf * nx + 0.35 * rad[0], ly = -sideOf * ny + 0.35 * rad[1], ll = Math.hypot(lx, ly) || 1;
-      way = [lx / ll, ly / ll];
-      out = (260 + 380 * rand()) * (0.7 + 0.6 * Math.exp(-sd / (0.2 * W)));
-      toward = (rand() - 0.3) * 260;
-      spin = clamp(((0.35 + 1.1 * rand()) * S) / size * 1.6, 0.25, 3.2) * (rand() < 0.5 ? -1 : 1);
+      // the rest after them, outwards from the ring: away from the blow and towards us, heavy, turning slowly, falling
+      loose = crack + 0.03 + 0.17 * Math.pow(f, 0.85) + 0.035 * rand();
+      out = (420 + 520 * rand()) * (0.45 + 0.9 * f);
+      toward = (300 + 900 * rand()) * (1.1 - 0.7 * f);
+      spin = clamp(((0.5 + 1.1 * rand()) * S) / size * 1.5, 0.35, 2.8) * (rand() < 0.5 ? -1 : 1);
     }
     let ax = rand() - 0.5, ay = rand() - 0.5, az = (rand() - 0.5) * 0.35;
     const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
-    const ta = rand() * 6.2832, tilt = 0.015 + 0.03 * rand(), fall = 900 + 700 * rand();
+    const ta = rand() * 6.2832, tilt = 0.02 + 0.035 * rand(), fall = 500 + 500 * rand();
     const C = [cx - W / 2, H / 2 - cy, 0];
     const seed = rand();
     const start = index.length;
@@ -386,18 +377,35 @@ export async function prepare(renderer, { img, age, box }) {
   tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const mat = new THREE.ShaderMaterial({
     uniforms: {
-      uTime: { value: 0 }, uScale: { value: 1 }, uCenter: { value: new THREE.Vector2() }, uThick: { value: Math.max(W, H) * 0.0022 },
-      uNear0: { value: 10 }, uNear1: { value: 60 }, uMap: { value: tex }, uRed: { value: RED.clone() },
+      uTime: { value: 0 }, uScale: { value: 1 }, uCenter: { value: new THREE.Vector2() }, uThick: { value: Math.max(W, H) * 0.0034 },
+      uNear0: { value: 10 }, uNear1: { value: 60 }, uMap: { value: tex },
       uLight: { value: new THREE.Vector3(-0.35, 0.55, 0.76).normalize() }, uShake: { value: new THREE.Vector2() },
-      uHit: { value: new THREE.Vector2(ring[0] - W / 2, H / 2 - ring[1]) }, uSplit: { value: new THREE.Vector2(nx, -ny) },
-      uHitT: { value: HIT }, uFrontV: { value: frontV },
+      uHit: { value: new THREE.Vector2(ring[0] - W / 2, H / 2 - ring[1]) },
+      uHitT: { value: HIT }, uFrontV: { value: frontV }, uDark: { value: DARK }, uRes: { value: new THREE.Vector2(1, 1) },
     },
     vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false, side: THREE.FrontSide,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
+  // the glass dust: specks out of the blow, most of them at us, a few lasting long enough to glint past the shards
+  const nd = upright ? 110 : 160, dV = new Float32Array(nd * 4), dT = new Float32Array(nd * 4);
+  for (let i = 0; i < nd; i++) {
+    const a = rand() * 6.2832, sp = (160 + 900 * Math.pow(rand(), 1.6)) * (upright ? 0.8 : 1);
+    dV.set([Math.cos(a), Math.sin(a), sp, 300 + 2600 * rand()], i * 4);
+    dT.set([HIT + rand() * 0.03, 0.08 + 0.26 * Math.pow(rand(), 1.4), 3 + 5 * Math.pow(rand(), 2), rand()], i * 4);
+  }
+  const dgeo = new THREE.BufferGeometry();
+  dgeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(nd * 3), 3));
+  dgeo.setAttribute('aV', new THREE.Float32BufferAttribute(dV, 4)); dgeo.setAttribute('aT', new THREE.Float32BufferAttribute(dT, 4));
+  dgeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e7);
+  const dmat = new THREE.ShaderMaterial({
+    uniforms: { uTime: mat.uniforms.uTime, uScale: mat.uniforms.uScale, uCenter: mat.uniforms.uCenter, uHit: mat.uniforms.uHit, uPx: { value: 1 } },
+    vertexShader: DUST_VS, fragmentShader: DUST_FS, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const dust = new THREE.Points(dgeo, dmat);
+  dust.frustumCulled = false; dust.renderOrder = 1;
   const scene = new THREE.Scene();
-  scene.add(mesh);
+  scene.add(mesh, dust);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e6);
   // (built now, where the graphics driver can work on them unhurried, and the picture put on the card)
   renderer.initTexture(tex);
@@ -418,6 +426,8 @@ export async function prepare(renderer, { img, age, box }) {
       // has less than half the pixels to fill while the door is drawn under the pieces. 2026-12-21)
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Math.min(innerWidth, innerHeight) < 600 ? 2 : 3));
       renderer.setSize(box.width, box.height, false);
+      dmat.uniforms.uPx.value = renderer.getPixelRatio();
+      renderer.getDrawingBufferSize(mat.uniforms.uRes.value);
       // the picture as the page draws it: covering its box, centred (gate.css .gk-rest img)
       const cw = W * Math.max(shown.width / W, shown.height / H);
       const cx = shown.left + shown.width / 2, cy = shown.top + shown.height / 2;
@@ -427,7 +437,8 @@ export async function prepare(renderer, { img, age, box }) {
       camera.updateProjectionMatrix();
       mat.uniforms.uScale.value = cw / W;
       mat.uniforms.uCenter.value.set(cx - (box.left + box.width / 2), (box.top + box.height / 2) - cy);
-      mat.uniforms.uNear0.value = d * 0.012; mat.uniforms.uNear1.value = d * 0.06;
+      // (a shard coming at us fades as it nears the lens, gone before it would fill the screen)
+      mat.uniforms.uNear0.value = d * 0.04; mat.uniforms.uNear1.value = d * 0.3;
     },
     /** One frame, t seconds after the press, over the door's (drawn just before, on the same canvas); k: how far the
      *  camera has come towards the picture's plane (1 there, on beyond it), on the door's own way (scene.js, flight). */
@@ -435,8 +446,8 @@ export async function prepare(renderer, { img, age, box }) {
       const u = mat.uniforms;
       u.uTime.value = t;
       // the blow: a jolt, dying away fast
-      const b = t - HIT, e = b > 0 ? Math.exp(-b * 13) : 0;
-      u.uShake.value.set(Math.sin(b * 71) * 6 * e, Math.cos(b * 59) * 4 * e);
+      const b = t - HIT, e = b > 0 ? Math.exp(-b * 24) : 0;
+      u.uShake.value.set(Math.sin(b * 71) * 3.5 * e, Math.cos(b * 59) * 2.5 * e);
       const z = d * (1 - k);
       camera.position.z = z;
       // the order to draw them in: the farthest first (once any has come loose)
@@ -461,7 +472,7 @@ export async function prepare(renderer, { img, age, box }) {
         renderer.setSize(saved.size.x, saved.size.y, false);
         saved = null;
       }
-      geo.dispose(); mat.dispose(); tex.dispose();
+      geo.dispose(); mat.dispose(); tex.dispose(); dgeo.dispose(); dmat.dispose();
       pic.width = pic.height = 0;
     },
   };

@@ -46,19 +46,26 @@ director's concept; Luka: "one continuos mmovement of camera", "i dont want this
 broken", "reveal from middle red line"). Drawn live wherever the door is a scene; started by `splitFlight` in
 AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera's way is `flight`, its moments `B`).
 
-- **The picture breaks** (`src/door3d/shatter.js`, drawn over the door's scene by the same renderer): the key's last
-  frame as it stands on the screen, its 18+ drawn in, takes a blow at the key's ring (a jolt, a flash) and breaks as a
-  pane does: long rays of cracks out from the ring, rings of them only close to it, and a split straight down the
-  middle where the camera goes through (the door's red line stands there). White-hot as they run, a thin red left in
-  them, the split burning longest. The shards tilt a little as they crack (the picture stops lining up across them);
-  then the halves part along the split, the shards beside it first, heavy, turning slowly and falling, the crushed
-  pieces at the ring bursting at us. No dust: the door's world is behind the picture from the first frame.
-- **The door is drawn** (`build` in scene.js), seen through the parting: the joint's red line first, from the key's
-  height up and down; layout lines running out from it and shooting up at every edge and joint; the ground's red grid;
-  then everything out from the joint at 10 m a second: bold outlines gone over twice, every panel of the cast where
-  the textures have their joints (1.233 x 2.6 m), each panel's tie holes, pits and hairline cracks, close strokes of
-  light by the joint and fine strokes running out from it, the name in depth, the door's edges in the wet ground, and
-  the panels slotting in from in front of the wall as they are drawn. Each stroke flickers as it comes in.
+- **The picture breaks** (`src/door3d/shatter.js`, drawn over the door's scene by the same renderer) as a pane of thick
+  dark glass struck at the key's ring (2026-12-21, Luka: "i dont like this transiton and crash effect ... this has to
+  look more premium"; it was a web of cracks glowing salmon and red, the ring crushed into black holes, the picture
+  split down the middle and the pieces' backs flat grey): a small white flash at the ring and a jolt; white hairline
+  cracks run out in long rays with rings of them round the ring, and the whole pane goes a shade darker; the pieces at
+  the ring are punched out at us first, opening a hole of black, the rest come away after them outwards, heavy, each
+  turning its own way, a light streak crossing its face as it turns and its edges and rim catching the lamp, glass dust
+  glinting out of the blow; each piece's picture goes dark as it leaves its place, so by about 0.9 s there is only
+  black. A piece coming at the lens fades before it would fill the screen.
+- **A beat of black**, about 0.3 s (Luka: "after that crash i think first frame must be darkness").
+- **The world is built from the ground up** (Luka: "ground must gets drawn and it must go to gates ... from bottom to top
+  like its creating and syncing"): a line of light, a white-hot core in a red haze (`SCAN`), comes up from the screen's
+  foot and sweeps the ground to the wall's foot, evenly on the screen (by the angle the ground is seen at), the
+  ground's red grid printed under it; then it climbs the wall and the door to the top of what the camera will see
+  there. Every stroke of the comic's ink drawing is drawn as the line reaches it (`FRONT`, `front()` in the ink's
+  shader), hot just behind it and cooling: the layout lines shooting out sideways, the joint's red line rising, the
+  outlines gone over twice, every panel of the cast where the textures have their joints (1.233 x 2.6 m), each
+  panel's tie holes, pits and hairline cracks, the strokes of light by the joint, the name in depth, the door's edges
+  in the wet ground growing downwards as the wall rises, and the panels slotting in from in front of the wall as the
+  line passes them; the finer marks a moment behind the outlines. Each stroke flickers as it comes in.
 - **Reality closes in from the screen's edges onto the red line**, from both sides (`BUILD.front`: how far from the
   joint the door is still a drawing, a discard in the materials; `BUILD.floor` the same for the ground, measured from
   the joint's foot), its edges lit red, so that the door opening from that line next answers it rather than repeating
@@ -67,7 +74,7 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
 - **The door opens** from that line as the camera carries on in at the same pace (`open`, its drift taken over from the
   flight's moment).
 
-About 4.2 s from the press to the door opening (its moments, as written in `B`, played 1.8 times slower: `SLOW` in scene.js; Luka, 2026-12-21: "make everything slower"), then 1.2 s of opening. The page's own start is done at the press,
+About 4.4 s from the press to the door opening (its moments, as written in `B`, played 1.8 times slower: `SLOW` in scene.js; Luka, 2026-12-21: "make everything slower"): the break to about 0.9 s, black to about 1.15 s, the ground to 1.75 s, the wall to 2.9 s, then the door made real and its light struck; then 1.2 s of opening. The page's own start is done at the press,
 before the first frame moves (AgeGate.astro `prime`: the answer's classes set, the page's animations held by hand), so
 the door's moment only lets go (it held the camera for an eighth of a second before). The old flight film still plays
 where there is no scene.

@@ -199,21 +199,28 @@ const SQ = 'float sq(float v) { return v * v; }';
 // continuos mmovement of camera ... we stop few times", "i dont want this gallaxy", "more like asssasins creed, more
 // detailed drawiing and more complex", and "we need middle red to apear and from middle it goes to reality ... u must
 // have reveal from middle red line"). The camera starts moving with the press and never stops: through the picture as
-// it breaks and parts along its middle (door3d/shatter.js, drawn over this scene), on through the black where the
-// joint's red line is drawn first, the world drawn out from it as a comic's ink drawing (its layout lines running out,
-// every panel of the cast, its holes and pits, the hatching, the name in depth, fragments flying in to lock onto the
-// wall, the ground's grid); the real door then spreads out from the red line both ways, the joint's light struck as it
-// does, and the door opens from that same line as the camera goes on in (open, drift).
-// B: the moments, in seconds from the press. red: the red line drawn, from the key's height up and down; layout: the
-// layout lines running out from it; draw: the drawing, every stroke's moment by its distance from the joint (SPREAD
-// metres a second); shards: the panels' flights; reveal: the real door closing in from the screen's edges onto the red
-// line, from both sides (BUILD.front: how far from the joint the door is still a drawing; BUILD.floor, the same for the
-// ground, measured from the joint's foot), so that the next move, the door opening from that line, is the answer to it
-// (2026-12-21, Luka: "reveal must start from edges to center where gates meet ... now it start from gates to edges ...
-// feels like duplicate move"); light: the joint's own light struck as the two sides meet; end: the camera at its stand,
-// still coming in at FLIGHT of its distance a second, and the door opens.
-const B = { red: [0.12, 0.44], layout: [0.28, 0.95], draw: [0.38, 1.6], shards: [0.4, 1.4], reveal: [1.42, 2.08], light: [2.0, 2.26], end: 2.32 };
-const SPREAD = 13;
+// it breaks like a pane of glass (door3d/shatter.js, drawn over this scene), on through a beat of black, and the world
+// is built in it as a comic's ink drawing, from the ground up (2026-12-21, Luka: "after that crash i think first frame
+// must be darkness ... and that new computer/virtual/game like world must start from bottom, i mean ground must gets
+// drawn and it must go to gates ... from bottom to top like its creating and syncing"): a line of light sweeps the
+// ground from under the screen to the wall's foot, the ground's grid printed under it, and climbs the wall and the door
+// to the top, everything at its height drawn as it passes (layout lines shooting out sideways, the outlines, every
+// panel of the cast, its holes and pits, the hatching, the name in depth, fragments flying in to lock onto the wall),
+// the finer marks a moment behind it; the real door then closes in from the screen's edges onto the red line, the
+// joint's light struck as the two sides meet, and the door opens from that same line as the camera goes on in (open,
+// drift).
+// B: the moments, in seconds from the press (played SLOW times slower, below). crash: the picture breaking, black by
+// its end (shatter.js END); ground: the line of light sweeping the ground from the screen's foot to the wall's;
+// wall: climbing from the wall's foot to the top of the drawing (WALL_TOP), each stroke drawn as it reaches it (FRONT,
+// INK_VS front()); reveal: the real door closing in from the screen's edges onto the red line, from both sides
+// (BUILD.front: how far from the joint the door is still a drawing; BUILD.floor, the same for the ground, measured
+// from the joint's foot), so that the next move, the door opening from that line, is the answer to it (2026-12-21,
+// Luka: "reveal must start from edges to center where gates meet ... now it start from gates to edges ... feels like
+// duplicate move"); light: the joint's own light struck as the two sides meet; end: the camera at its stand, still
+// coming in at FLIGHT of its distance a second, and the door opens.
+const B = { crash: [0, 0.6], ground: [0.54, 0.92], wall: [0.92, 1.58], reveal: [1.62, 2.24], light: [2.16, 2.42], end: 2.48 };
+const WALL_TOP = 19.2;                             // the top of the drawing (the wall's panels run up to 19 m)
+// (the front climbs to the top the camera sees as it sets out, if that is lower: none of its time spent off the screen)
 // the camera's way (flight, below): from rest, up to its pace over FLIGHT_RAMP seconds, then on at that pace to its stand
 // by B.end, and on into the opening at the same pace (FLIGHT x its distance a second)
 const FLIGHT = 0.6, FLIGHT_RAMP = 0.42;
@@ -229,33 +236,103 @@ const flightK = () => mix(FLIGHT, FLIGHT_UP, tall());
 // have cool part there that user cant realise that fast". The opening itself keeps its own pace, carrying the
 // flight's on)
 const SLOW = 1.8;
-export const T_PASS = 0.92;                        // (when the camera goes through the picture's plane)
+export const T_PASS = 0.6;                         // (when the camera goes through the picture's plane: black by then)
 const BUILD = { front: { value: -1 }, band: { value: 0 }, floor: { value: -1 } };
 const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { value: 1 }, w: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
-// a line of ink, drawn as it goes: a quad along each stroke, as wide on the screen as its pen (pixels), its far end
-// running out from the near one as its moment comes, gone where the real door has come. Kinds: 0 a brush stroke
-// (tapered, hatching and the cast's marks), 1 the ground's red grid, 2 the joint's red line, 3 a layout line (thin, its
-// point bright, running out fast), 4 an outline (the pen's full width end to end), 5 a brush stroke on the ground;
-// aK.y: the stroke's own random, for its flicker as it is drawn
+// The build's front, the line of light the world is drawn under (update sets it once the ground's start is known, from
+// where the screen's foot meets the ground): scan x, when it sets out over the ground; y, the ground's near edge there
+// (z, metres); z, when it reaches the wall's foot (the wall's start); w, the wall's foot (y); speed x, over the ground
+// (metres a second, towards the wall); y, up the wall. Nothing is drawn while x is far off (the black after the crash).
+// ground: the ground swept evenly on the screen, not evenly in metres (seen low, its far half is a few pixels): by the
+// angle a point of it is seen at from where the camera stood as the front set out (x: its z, y: its height over the
+// ground), from z, the angle at the screen's foot, to w, the angle at the wall's foot.
+const FRONT = { scan: { value: new THREE.Vector4(1e4, 0, 1e4, GROUND) }, speed: { value: new THREE.Vector2(1, 1) }, ground: { value: new THREE.Vector4(30, 1.3, 0.3, 0.05) } };
+const groundAngle = (z) => Math.atan(FRONT.ground.value.y / Math.max(FRONT.ground.value.x - z, 0.01));
+// the front as it is seen: a line of light across the whole width where it is (a, b, world), a fine white-hot core in a
+// red haze, as wide on the screen whatever its distance; k, how much of it shows
+const SCAN = { a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, k: { value: 0 } };
+function scanLine() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+  g.setAttribute('aQ', new THREE.BufferAttribute(new Float32Array([0, -1, 0, 1, 1, -1, 1, 1]), 2));
+  g.setIndex([0, 1, 3, 0, 3, 2]);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { uA: SCAN.a, uB: SCAN.b, uK: SCAN.k, uPx: INK.px, uW: INK.w, uRes: INK.res },
+    vertexShader: /* glsl */`
+      attribute vec2 aQ;
+      uniform vec3 uA, uB; uniform float uPx, uW; uniform vec2 uRes;
+      varying float vS;
+      void main() {
+        vec4 ca = projectionMatrix * viewMatrix * vec4(uA, 1.0), cb = projectionMatrix * viewMatrix * vec4(uB, 1.0);
+        const float E = 0.05;
+        if (ca.w < E && cb.w < E) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vS = 1.0; return; }
+        if (ca.w < E) ca = mix(ca, cb, (E - ca.w) / (cb.w - ca.w));
+        if (cb.w < E) cb = mix(cb, ca, (E - cb.w) / (ca.w - cb.w));
+        vec2 dir = (cb.xy / cb.w - ca.xy / ca.w) * uRes;
+        float len = length(dir);
+        dir = len > 1e-4 ? dir / len : vec2(1.0, 0.0);
+        vec4 c = aQ.x < 0.5 ? ca : cb;
+        c.xy += vec2(-dir.y, dir.x) * aQ.y * 18.0 * uW * uPx / uRes * c.w;
+        gl_Position = c; vS = aQ.y;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float uK; varying float vS;
+      void main() {
+        float s = abs(vS);
+        vec3 col = vec3(1.0, 0.92, 0.86) * exp(-s * s * 110.0) * 1.7 + vec3(1.0, 0.07, 0.035) * (exp(-s * s * 5.0) * 0.75 + exp(-s * s * 1.6) * 0.18);
+        gl_FragColor = vec4(col * uK, 1.0);
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
+  }));
+  m.frustumCulled = false; m.renderOrder = 10; m.visible = false;
+  return m;
+}
+// a line of ink, drawn as it goes: a quad along each stroke, as wide on the screen as its pen (pixels), drawn from its
+// end the build's front reaches first, as the front passes along it (a level stroke runs out at once, from its first
+// end), gone where the real door has come. Kinds: 0 a brush stroke (tapered, hatching and the cast's marks), 1 the
+// ground's red grid, 2 the joint's red line, 3 a layout line (thin, its point bright, running out fast), 4 an outline
+// (the pen's full width end to end), 5 a brush stroke on the ground. aD.x: how long after the front reaches it the
+// stroke starts (the builder's order: the outlines at the front, the joints, then the marks and the hatching behind
+// it); aK.y: the stroke's own random, for its flicker as it is drawn. A fragment flying in (SHARD) lands as the front
+// passes the middle of its panel (aD.x: that height), aD.y after it sets out.
 const INK_VS = /* glsl */`
   attribute vec3 aB; attribute vec2 aQ, aK; attribute vec4 aD;
-  uniform float uInk, uPx, uW; uniform vec2 uRes;
-  varying float vS, vA, vTip, vKind, vL, vP, vSeed; varying vec3 vW;
+  uniform float uInk, uPx, uW; uniform vec2 uRes; uniform vec4 uScan, uGround; uniform vec2 uSpeed;
+  varying float vS, vA, vTip, vKind, vL, vP, vSeed, vT0, vDt; varying vec3 vW;
   #ifdef SHARD
   attribute vec3 aOff;
   varying float vFly;
   #endif
+  // when the front reaches a point (world): the ground from its near edge to the wall's foot, then the wall and what
+  // stands on it from its foot up; the door's reflections in the wet ground downwards, as the wall rises
+  float front(vec3 w) {
+    float h = w.y - uScan.w;
+    if (h > 0.25 || (h > 0.02 && w.z < ${(RECESS + 0.1).toFixed(2)})) return uScan.z + h / uSpeed.y;
+    if (h < -0.05) return uScan.z - h / uSpeed.y;
+    float a = atan(uGround.y / max(uGround.x - w.z, 0.01));
+    return uScan.x + clamp((uGround.z - a) / (uGround.z - uGround.w), 0.0, 1.0) * (uScan.z - uScan.x);
+  }
   void main() {
     #ifdef SHARD
-    // a fragment flying in: whole all the way, coming in from aOff (eased), arriving at aD.x + aD.y
-    float f = clamp((uInk - aD.x) / aD.y, 0.0, 1.0), p = 1.0;
+    // a fragment flying in: whole all the way, coming in from aOff (eased), landing as the front passes its middle
+    float land = uScan.z + max(aD.x - uScan.w, 0.0) / uSpeed.y + 0.05 + 0.07 * aK.y;
+    float f = clamp((uInk - land + aD.y) / aD.y, 0.0, 1.0), p = 1.0;
     vec3 off = aOff * pow(1.0 - f, 3.0);
-    vFly = uInk - (aD.x + aD.y);
+    vFly = uInk - land;
+    vec3 s0 = position, s1 = aB;
     #else
-    float p = clamp((uInk - aD.x) / aD.y, 0.0, 1.0);
+    vec3 A = (modelMatrix * vec4(position, 1.0)).xyz, Bw = (modelMatrix * vec4(aB, 1.0)).xyz;
+    float ta = front(A), tb = front(Bw);
+    // (a level stroke runs out quickly from its first end: a layout line's bright point shooting out sideways, the
+    // ground's grid printed across under the front; the rest at a pen's pace at least)
+    float run = aK.x > 2.5 && aK.x < 3.5 ? 240.0 : (aK.x > 0.5 && aK.x < 1.5 ? 320.0 : 110.0);
+    float t0 = min(ta, tb) + min(aD.x, 0.36) * 0.12, dt = max(max(abs(tb - ta), length(Bw - A) / run), 0.012);
+    float p = clamp((uInk - t0) / dt, 0.0, 1.0);
     vec3 off = vec3(0.0);
+    vec3 s0 = tb < ta ? aB : position, s1 = tb < ta ? position : aB;
+    vT0 = t0; vDt = dt;
     #endif
-    vec4 wa = modelMatrix * vec4(position + off, 1.0), wb = modelMatrix * vec4(mix(position, aB, p) + off, 1.0);
+    vec4 wa = modelMatrix * vec4(s0 + off, 1.0), wb = modelMatrix * vec4(mix(s0, s1, p) + off, 1.0);
     vec4 ca = projectionMatrix * viewMatrix * wa, cb = projectionMatrix * viewMatrix * wb;
     // (an end behind the lens is brought to it)
     const float E = 0.05;
@@ -278,7 +355,7 @@ const INK_VS = /* glsl */`
   }`;
 const INK_FS = /* glsl */`
   uniform float uInk, uFront, uFloor, uFade, uRed; uniform vec3 uInkCol, uGridCol, uRedCol;
-  varying float vS, vA, vTip, vKind, vL, vP, vSeed; varying vec3 vW;
+  varying float vS, vA, vTip, vKind, vL, vP, vSeed, vT0, vDt; varying vec3 vW;
   #ifdef SHARD
   varying float vFly;
   #endif
@@ -294,6 +371,11 @@ const INK_FS = /* glsl */`
     col *= 1.0 + (vKind > 2.5 && vKind < 3.5 ? 5.0 : 1.6) * vTip;
     float fl = fract(sin(vSeed * 91.7 + floor(uInk * 38.0) * 17.3) * 43758.5);
     a *= mix(1.0, 0.45 + 0.75 * step(0.35, fl), (1.0 - vP) * step(0.001, vP));
+    #ifndef SHARD
+    // (hot where the front has just passed, cooling behind it: the line of light printing the world as it goes)
+    float here = vT0 + vDt * vL * vP;
+    col *= 1.0 + (vKind > 0.5 && vKind < 1.5 ? 3.5 : 1.6) * exp(-max(uInk - here, 0.0) * 15.0);
+    #endif
     #ifdef SHARD
     // (in flight: coming up out of nothing; arrived: a flash, and gone into the drawing)
     a *= smoothstep(-0.5, -0.32, vFly) * (1.0 - smoothstep(0.0, 0.16, vFly));
@@ -306,14 +388,15 @@ const INK_FS = /* glsl */`
     float gone = vKind > 1.5 && vKind < 2.5 ? uRed : 1.0 - smoothstep(lim - 0.3, lim + 0.04, far);
     gl_FragColor = vec4(col * a * gone * uFade, 1.0);
   }`;
-const inkUniforms = () => ({ uInk: INK.ink, uFade: INK.fade, uRed: INK.red, uPx: INK.px, uW: INK.w, uRes: INK.res, uFront: BUILD.front, uFloor: BUILD.floor,
+const inkUniforms = () => ({ uInk: INK.ink, uFade: INK.fade, uRed: INK.red, uPx: INK.px, uW: INK.w, uRes: INK.res, uFront: BUILD.front, uFloor: BUILD.floor, uScan: FRONT.scan, uSpeed: FRONT.speed, uGround: FRONT.ground,
   uInkCol: { value: new THREE.Color(0.93, 0.9, 0.85) }, uGridCol: { value: new THREE.Color(1.0, 0.1, 0.06) }, uRedCol: { value: new THREE.Color(1.0, 0.06, 0.03).multiplyScalar(2.4) } });
 const INK_MAT = new THREE.ShaderMaterial({ uniforms: inkUniforms(), vertexShader: INK_VS, fragmentShader: INK_FS,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
 const SHARD_MAT = new THREE.ShaderMaterial({ uniforms: inkUniforms(), vertexShader: INK_VS, fragmentShader: INK_FS, defines: { SHARD: 1 },
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
-/** Strokes ({ a, b, t0, dt, w, k, kind, off }: from a to b, drawn from t0 over dt seconds, w pixels wide, k bright; a
- *  fragment's off: where it flies in from, arriving at t0 + dt) as one mesh. */
+/** Strokes ({ a, b, t0, dt, w, k, kind, off }: from a to b, w pixels wide, k bright, drawn as the build's front passes
+ *  along them, t0 seconds behind it (INK_VS); a fragment's off: where it flies in from, t0 the height of its panel's
+ *  middle, landing as the front passes it, dt seconds after it sets out) as one mesh. */
 function inkMesh(list, shard = false) {
   const n = list.length, A = new Float32Array(n * 12), Bb = new Float32Array(n * 12), Qa = new Float32Array(n * 8), D = new Float32Array(n * 16), Ka = new Float32Array(n * 8);
   const O = shard ? new Float32Array(n * 12) : null;
@@ -826,22 +909,24 @@ async function build() {
   spill.position.set(0, 1.4, 4.2);
   scene.add(spill);
 
-  // ---- the key's flight: the door as a comic's ink drawing before it is made (B, BUILD; update). White ink on the
-  // black, an inked page turned negative, drawn out from the joint: first the joint's red line, from the key's height
-  // up and down (it shows in the picture's split, door3d/shatter.js); then the layout lines, running out from it level
-  // by level and shooting up at every edge and joint, the ground's red grid streaming towards us; then the drawing
-  // itself, each stroke's moment by its distance from the joint (SPREAD): the slabs' and the wall's outlines gone over
-  // twice, every panel of the cast where its textures have their joints (so the drawing's joints become the real
-  // ones), each panel's tie holes, pits and now and then a crack, hatching converging on the joint and heavier by it
-  // (its light will come from there), crossed close to it, a rim of short strokes along its edges; the name in depth;
-  // the recess and the lintel ruled; the door's reflections in the wet ground; and fragments flying in from about us
-  // to lock onto the panels as they are drawn (the world forming as in a game). Each stroke flickers as it comes in.
+  // ---- the key's flight: the door as a comic's ink drawing before it is made (B, BUILD, FRONT; update). White ink on
+  // the black, an inked page turned negative, built from the ground up under a line of light (the build's front,
+  // INK_VS front()): the ground's red grid and its marks printed as the line sweeps it towards the wall, then, as it
+  // climbs, the layout lines shooting out sideways at every level, the joint's red line rising, the slabs' and the
+  // wall's outlines gone over twice, every panel of the cast where its textures have their joints (so the drawing's
+  // joints become the real ones), each panel's tie holes, pits and now and then a crack, hatching converging on the
+  // joint and heavier by it (its light will come from there), crossed close to it, a rim of short strokes along its
+  // edges; the name in depth; the recess and the lintel ruled; the door's reflections in the wet ground, downwards as
+  // the wall rises; and fragments flying in from about us to lock onto the panels as the line passes them (the world
+  // forming as in a game). Each stroke flickers as it comes in. (The times the builder gives below order the strokes
+  // at one height among themselves: how long after the front each one starts, the outlines first, the marks and the
+  // hatching behind; when the front reaches a stroke is its moment.)
   let sd = 20261220;
   const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
   const jit = (v, j) => v + (rnd() - 0.5) * j;
   const PW = 4.932 / 4, PH = 5.2 / 2;               // the cast's panels: the joints in its textures, slab and wall alike
   const ZW = RECESS + 0.006, ZS = 0.006;            // the wall's face, the slabs' face (a hair in front of each)
-  const at0 = (x) => B.draw[0] + Math.abs(x) / SPREAD;
+  const at0 = () => 0;
   const ink = { L: [], R: [], wall: [], shards: [] };
   const seg = (list, a, b, t0, dt, w, k, kind = 0) => {
     list.push({ a, b, t0, dt, w, k, kind, seed: rnd() });
@@ -927,13 +1012,13 @@ async function build() {
   // the joint's red line, from about the key's height up the door and down to its foot, and its reflection in the wet
   // ground, broken by the ripples
   const RW = ink.wall, YI = 1.1;
-  seg(RW, [0, YI, 0.012], [0, SLAB_H, 0.012], B.red[0], B.red[1] - B.red[0], 4.6, 1.0, 2);
-  seg(RW, [0, YI, 0.012], [0, 0, 0.012], B.red[0], 0.1, 4.6, 1.0, 2);
-  for (let i = 0; i < 12; i++) { const y = GROUND - 0.12 - i * 0.55; seg(RW, [0, y, 0.012], [0, y - 0.32 + i * 0.012, 0.012], B.red[0] + 0.12 + i * 0.022, 0.05, 3.2, 0.42 * (1 - i / 13), 2); }
+  seg(RW, [0, YI, 0.012], [0, SLAB_H, 0.012], 0, 0, 4.6, 1.0, 2);
+  seg(RW, [0, YI, 0.012], [0, 0, 0.012], 0, 0, 4.6, 1.0, 2);
+  for (let i = 0; i < 12; i++) { const y = GROUND - 0.12 - i * 0.55; seg(RW, [0, y, 0.012], [0, y - 0.32 + i * 0.012, 0.012], 0.02, 0.05, 3.2, 0.42 * (1 - i / 13), 2); }
 
   // the layout lines: level lines running out from the joint across the wall, and a line shooting up at every edge and
   // joint as they reach it; on the ground, a red grid in step with the cast's panels, streaming out towards us
-  const L0 = B.layout[0], LV = 46;
+  const L0 = 0, LV = 46;
   const levels = [GROUND, 0, SLAB_H];
   for (let j = 1; j * PH < 19; j++) levels.push(j * PH);
   levels.forEach((y, i) => { for (const s of [-1, 1]) pen(RW, [0, y, ZW], [s * 28, y, ZW], L0 + 0.012 * i, LV, 1.0, 0.5, 3); });
@@ -941,8 +1026,8 @@ async function build() {
   for (let k = 4; k * PW < 24; k++) uprights.push(k * PW);
   for (const x of uprights) for (const s of [-1, 1]) pen(RW, [s * x, GROUND - 0.6, x > X ? ZW : ZS], [s * x, 19, x > X ? ZW : ZS], L0 + x / LV + 0.02, 34, 1.0, 0.45, 3);
   const GY = GROUND + 0.004;
-  for (let k = -17; k <= 17; k++) pen(RW, [k * PW, GY, LAND_Z], [k * PW, GY, 36], L0 + 0.06 + Math.abs(k * PW) / 40, 30, 1.0, k ? 0.3 : 0.5, 1);
-  for (let j = 0; j <= 27; j++) for (const s of [-1, 1]) pen(RW, [0, GY, LAND_Z + j * PW], [s * 22, GY, LAND_Z + j * PW], L0 + 0.1 + j * 0.022, 40, 1.0, 0.26, 1);
+  for (let k = -26; k <= 26; k++) pen(RW, [k * PW, GY, LAND_Z], [k * PW, GY, 64], 0, 30, 1.0, k ? 0.3 : 0.5, 1);
+  for (let j = 0; j <= 50; j++) for (const s of [-1, 1]) pen(RW, [0, GY, LAND_Z + j * PW], [s * (22 + j * 0.45), GY, LAND_Z + j * PW], 0, 40, 1.0, 0.26, 1);
   for (let i = 0, n = small ? 45 : 90; i < n; i++) {
     const z = LAND_Z + 0.4 + Math.pow(rnd(), 1.6) * 9, x = (rnd() - 0.5) * 2 * (1.5 + z * 0.75), l = 0.25 + 1.3 * rnd();
     seg(RW, [x, GY + 0.002, z], [x + l, GY + 0.002, z + (rnd() - 0.5) * 0.05], at0(x) + 0.3 + z * 0.03 + rnd() * 0.1, 0.08, 1.0, 0.22 + 0.25 * rnd(), 5);
@@ -1048,8 +1133,9 @@ async function build() {
   const slot = (x0, x1, y0, y1, z, s) => {
     const e = 0.03, off = [s * 0.1 * (x0 + x1) / 2, 0.06, 1.1 + 0.9 * rnd()];
     const a = [s * (x0 + e), y0 + e, z], b = [s * (x1 - e), y0 + e, z], c = [s * (x1 - e), y1 - e, z], d = [s * (x0 + e), y1 - e, z];
-    const dt = 0.28 + 0.12 * rnd(), arrive = Math.max(B.shards[0] + dt, at0((x0 + x1) / 2) + 0.02 + rnd() * 0.08);
-    for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) SH.push({ a: p, b: q, t0: arrive - dt, dt, w: 1.5, k: 1.0, kind: 4, off, seed: rnd() });
+    // (all four sides land together, as the front passes the panel's middle: t0 carries that height, INK_VS)
+    const dt = 0.22 + 0.1 * rnd(), mid = (y0 + y1) / 2, seed = rnd();
+    for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) SH.push({ a: p, b: q, t0: mid, dt, w: 1.5, k: 1.0, kind: 4, off, seed });
   };
   for (const s of [-1, 1]) {
     for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) if (rnd() < 0.75) slot(GAP / 2 + i * PW, GAP / 2 + (i + 1) * PW, j * PH, (j + 1) * PH, ZS + 0.003, s);
@@ -1058,10 +1144,13 @@ async function build() {
 
   const inks = [inkMesh(ink.L), inkMesh(ink.R), inkMesh(ink.wall), inkMesh(ink.shards, true), ...nameInk];
   door.L.add(inks[0]); door.R.add(inks[1]); scene.add(inks[2], inks[3]);
+  // and the line of light they are drawn under
+  const scan = scanLine();
+  scene.add(scan);
   // and what is drawn is made only as far from the joint as the real door has spread
   for (const m of [slabMatL, slabMatR, wallMat, landMat, plinthMat, steel, stone, gapMat, sign.material]) built(m);
 
-  return { door, names, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, sill, spill, steel, stone, flowers, inks };
+  return { door, names, slit, hole, sign, streak, fan, hazeMat, dust, grit, floor, key, hemi, reds, sill, spill, steel, stone, flowers, inks, scan };
 }
 
 // ---------- post: bloom, then the film's own look (edges falling off, grain, a breath of colour fringing) ----------
@@ -1157,6 +1246,19 @@ function stand(yb, yt, fov) {
 
 /** How far out the camera sees, now: on the wall's face, the furthest from the joint; on the ground, the furthest from
  *  the joint's foot (as the ground's reveal measures it). Where the reveal starts closing in from, a metre beyond. */
+/** Where the ground starts for the build's front: the nearest of it the camera sees now, where the foot of the screen
+ *  meets it (z, metres). */
+function groundNear() {
+  const o = camera.position, v = new THREE.Vector3(0, -1, 0.5).unproject(camera).sub(o).normalize();
+  const z = v.y < -1e-3 ? o.z + v.z * ((GROUND - o.y) / v.y) : o.z - 4;
+  return Math.max(Math.min(z, o.z - 1), RECESS + 6);
+}
+/** How high on the wall the top of the screen is now (metres), for the front to climb no higher than it is seen. */
+function wallSeen() {
+  const o = camera.position, v = new THREE.Vector3(0, 1, 0.5).unproject(camera).sub(o).normalize();
+  return v.z < -1e-3 ? o.y + v.y * ((RECESS - o.z) / v.z) : WALL_TOP;
+}
+
 function reachNow() {
   const o = camera.position, v = new THREE.Vector3();
   let wall = 4, ground = 4;
@@ -1240,6 +1342,34 @@ function update(t) {
   // the real door closing in from the screen's edges onto the red line, from both sides, slowing as the two meet
   // there: from as far out as the camera sees at its start (reach), the wall's and the ground's each
   if (story.build && bt >= B.reveal[0] && !story.build.reach) story.build.reach = reachNow();
+  // the build's front: setting out over the ground from under the screen's foot as the black ends, reaching the wall's
+  // foot as the ground's time ends, climbing to the top of the drawing by the wall's end (FRONT, INK_VS front())
+  if (story.build && bt >= B.ground[0] && story.build.near == null) {
+    const near = story.build.near = groundNear(), zw = RECESS + 0.006;
+    FRONT.scan.value.set(B.ground[0], near, B.wall[0], GROUND);
+    // (the top as it will be seen when the front gets there: the camera nearer by then, the top lower in proportion)
+    const sd = view.sd || 1, zNow = camera.position.z, zEnd = zNow - (flight(B.wall[1], sd) - flight(bt, sd));
+    const top = clamp(4 + (wallSeen() - 4) * (zEnd - RECESS) / Math.max(zNow - RECESS, 1) + 1.2, 6, WALL_TOP);
+    FRONT.speed.value.set((near - zw) / (B.ground[1] - B.ground[0]), (top - GROUND) / (B.wall[1] - B.wall[0]));
+    const zc = camera.position.z;
+    FRONT.ground.value.set(zc, camera.position.y - GROUND, 0, 0);
+    FRONT.ground.value.z = groundAngle(near); FRONT.ground.value.w = groundAngle(zw);
+  } else if (!story.build || story.build.near == null) FRONT.scan.value.set(1e4, 0, 1e4, GROUND);
+  if (parts) {
+    const near = story.build ? story.build.near : null;
+    const k = near == null ? 0 : smooth(B.ground[0], B.ground[0] + 0.05, bt) * (1 - smooth(B.wall[1] - 0.04, B.wall[1] + 0.06, bt));
+    SCAN.k.value = k;
+    parts.scan.visible = k > 0.001;
+    if (k > 0.001) {
+      const zw = RECESS + 0.006, sp = FRONT.speed.value;
+      if (bt < B.wall[0]) {
+        const g = FRONT.ground.value, f = clamp((bt - B.ground[0]) / (B.wall[0] - B.ground[0]));
+        const z = Math.max(zw, g.x - g.y / Math.tan(Math.max(g.z - (g.z - g.w) * f, 1e-4)));
+        SCAN.a.value.set(-80, GROUND + 0.006, z); SCAN.b.value.set(80, GROUND + 0.006, z);
+      }
+      else { const y = Math.min(WALL_TOP, GROUND + sp.y * (bt - B.wall[0])); SCAN.a.value.set(-80, y, zw + 0.01); SCAN.b.value.set(80, y, zw + 0.01); }
+    }
+  }
   const rv = clamp((bt - B.reveal[0]) / (B.reveal[1] - B.reveal[0])), left = Math.pow(1 - rv, 1.35);
   const reach = story.build ? story.build.reach : null;
   BUILD.front.value = bt >= B.reveal[1] ? -1 : bt < B.reveal[0] || !reach ? 1e4 : reach.wall * left;
@@ -1476,8 +1606,9 @@ async function start() {
       if (manual < 0 && !held) raf = requestAnimationFrame(loop);
     },
     /** The key's flight, from the press: the camera's one way in (flight), the picture breaking over the scene
-     *  (o.overlay, door3d/shatter.js, its first frame now: box, the canvas on the screen; shown, the key's picture), the
-     *  door drawn in a comic's ink out from the joint's red line and made real out from it (B, BUILD). Resolves at B.end,
+     *  (o.overlay, door3d/shatter.js, its first frame now: box, the canvas on the screen; shown, the key's picture), a
+     *  beat of black, the door drawn in a comic's ink from the ground up and made real from the screen's edges in to its
+     *  red line (B, FRONT, BUILD). Resolves at B.end,
      *  the camera at its stand and still coming in at buildZoom of its distance a second, for open() to carry on (drift:
      *  { zoom: buildZoom }). Framed as the flight's cut, not leaning with the pointer. */
     build(o = {}) {
