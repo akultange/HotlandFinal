@@ -198,27 +198,27 @@ const SQ = 'float sq(float v) { return v * v; }';
 // открывается, камера движется внутрь», all of it one continuous movement of the camera; Luka the same evening: "one
 // continuos mmovement of camera ... we stop few times", "i dont want this gallaxy", "more like asssasins creed, more
 // detailed drawiing and more complex", and "we need middle red to apear and from middle it goes to reality ... u must
-// have reveal from middle red line"). The camera starts moving with the press and never stops: into her as she cracks
-// like porcelain, into a crack on her chin (door3d/shatter.js, drawn over this scene), on through a beat of black, and
-// the world is built in it as a comic's ink drawing, from the ground up (2026-12-21, Luka: "after that crash i think
-// first frame must be darkness ... and that new computer/virtual/game like world must start from bottom, i mean ground
-// must gets drawn and it must go to gates ... from bottom to top like its creating and syncing"): a line of light
-// sweeps the ground from under the screen to the wall's foot, the ground's grid printed under it, and climbs the wall
-// and the door to the top, everything at its height drawn as it passes (layout lines shooting out sideways, the
-// outlines, every panel of the cast, its holes and pits, the hatching, the name in depth, fragments flying in to lock
-// onto the wall), the finer marks a moment behind it; the real door then closes in from the screen's edges onto the red
-// line, the joint's light struck as the two sides meet, and the door opens from that same line as the camera goes on in
-// (open, drift).
-// B: the moments, in seconds from the press (played SLOW times slower, below). crash: her breaking, black by its end
-// (shatter.js END; the camera into her crack at T_PASS); ground: the line of light sweeping the ground from the
-// screen's foot to the wall's; wall: climbing from the wall's foot to the top of the drawing (WALL_TOP), each stroke
-// drawn as it reaches it (FRONT, INK_VS front()); reveal: the real door closing in from the screen's edges onto the red
-// line, from both sides (BUILD.front: how far from the joint the door is still a drawing; BUILD.floor, the same for the
-// ground, measured from the joint's foot), so that the next move, the door opening from that line, is the answer to it
-// (2026-12-21, Luka: "reveal must start from edges to center where gates meet ... now it start from gates to edges ...
-// feels like duplicate move"); light: the joint's own light struck as the two sides meet; end: the camera at its stand,
-// still coming in at FLIGHT of its distance a second, and the door opens.
-const B = { crash: [0, 0.56], ground: [0.64, 1.02], wall: [1.02, 1.68], reveal: [1.72, 2.34], light: [2.26, 2.52], end: 2.58 };
+// have reveal from middle red line"). The camera starts moving with the press and never stops: through the picture as
+// it breaks like a pane of glass (door3d/shatter.js, drawn over this scene), on through a beat of black, and the world
+// is built in it as a comic's ink drawing, from the ground up (2026-12-21, Luka: "after that crash i think first frame
+// must be darkness ... and that new computer/virtual/game like world must start from bottom, i mean ground must gets
+// drawn and it must go to gates ... from bottom to top like its creating and syncing"): a line of light sweeps the
+// ground from under the screen to the wall's foot, the ground's grid printed under it, and climbs the wall and the door
+// to the top, everything at its height drawn as it passes (layout lines shooting out sideways, the outlines, every
+// panel of the cast, its holes and pits, the hatching, the name in depth, fragments flying in to lock onto the wall),
+// the finer marks a moment behind it; the real door then closes in from the screen's edges onto the red line, the
+// joint's light struck as the two sides meet, and the door opens from that same line as the camera goes on in (open,
+// drift).
+// B: the moments, in seconds from the press (played SLOW times slower, below). crash: the picture breaking, black by
+// its end (shatter.js END); ground: the line of light sweeping the ground from the screen's foot to the wall's;
+// wall: climbing from the wall's foot to the top of the drawing (WALL_TOP), each stroke drawn as it reaches it (FRONT,
+// INK_VS front()); reveal: the real door closing in from the screen's edges onto the red line, from both sides
+// (BUILD.front: how far from the joint the door is still a drawing; BUILD.floor, the same for the ground, measured
+// from the joint's foot), so that the next move, the door opening from that line, is the answer to it (2026-12-21,
+// Luka: "reveal must start from edges to center where gates meet ... now it start from gates to edges ... feels like
+// duplicate move"); light: the joint's own light struck as the two sides meet; end: the camera at its stand, still
+// coming in at FLIGHT of its distance a second, and the door opens.
+const B = { crash: [0, 0.6], ground: [0.54, 0.92], wall: [0.92, 1.58], reveal: [1.62, 2.24], light: [2.16, 2.42], end: 2.48 };
 const WALL_TOP = 19.2;                             // the top of the drawing (the wall's panels run up to 19 m)
 // (the front climbs to the top the camera sees as it sets out, if that is lower: none of its time spent off the screen)
 // the camera's way (flight, below): from rest, up to its pace over FLIGHT_RAMP seconds, then on at that pace to its stand
@@ -236,7 +236,7 @@ const flightK = () => mix(FLIGHT, FLIGHT_UP, tall());
 // have cool part there that user cant realise that fast". The opening itself keeps its own pace, carrying the
 // flight's on)
 const SLOW = 1.8;
-export const T_PASS = 0.46;                        // (when the camera goes into her crack, her picture's plane: black by then)
+export const T_PASS = 0.6;                         // (when the camera goes through the picture's plane: black by then)
 const BUILD = { front: { value: -1 }, band: { value: 0 }, floor: { value: -1 } };
 const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { value: 1 }, w: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
 // The build's front, the line of light the world is drawn under (update sets it once the ground's start is known, from
