@@ -49,12 +49,15 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
 - **The picture breaks** (`src/door3d/shatter.js`, drawn over the door's scene by the same renderer) as a pane of thick
   dark glass struck at the key's ring (2026-12-21, Luka: "i dont like this transiton and crash effect ... this has to
   look more premium"; it was a web of cracks glowing salmon and red, the ring crushed into black holes, the picture
-  split down the middle and the pieces' backs flat grey): a small white flash at the ring and a jolt; white hairline
-  cracks run out in long rays with rings of them round the ring, and the whole pane goes a shade darker; the pieces at
-  the ring are punched out at us first, opening a hole of black, the rest come away after them outwards, heavy, each
-  turning its own way, a light streak crossing its face as it turns and its edges and rim catching the lamp, glass dust
-  glinting out of the blow; each piece's picture goes dark as it leaves its place, so by about 0.9 s there is only
-  black. A piece coming at the lens fades before it would fill the screen.
+  split down the middle and the pieces' backs flat grey; and, of the first glass, "aint that dynamic and feeels little
+  off and cheap"): a small white flash at the ring, a jolt and the camera pushed in a step; a shock runs out through
+  the picture just ahead of white hairline cracks, long rays of them with rings round the ring; the pieces come away
+  in a quick cascade from the ring out, each in a burst that dies into a slow drift (fast to slow), some at us, some
+  falling back into the dark, all tumbling, seen through a wide lens so the depth shows. The glass has thickness and
+  bevels that catch the lamp, a glint that runs across a piece as it turns up to a lamp above the frame, a light
+  streak crossing its face, the picture bent in it with its colours parting a hair, the pieces nearest the lens soft;
+  glass dust glints out of the blow. Each piece's picture goes dark as it leaves its place, so by about 0.9 s there is
+  only black and a few last glints.
 - **A beat of black**, about 0.3 s (Luka: "after that crash i think first frame must be darkness").
 - **The world is built from the ground up** (Luka: "ground must gets drawn and it must go to gates ... from bottom to top
   like its creating and syncing"): a line of light, a white-hot core in a red haze (`SCAN`), comes up from the screen's
