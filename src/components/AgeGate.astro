@@ -245,10 +245,10 @@ const shape = (h: { paths: string[]; width: number }) =>
   type Door3d = { renderer: { toneMappingExposure: number }; buildZoom: number; build(o?: { overlay?: Shatter; box?: DOMRect; shown?: DOMRect }): Promise<void>; run(o?: { cut?: boolean; lean?: boolean; hold?: boolean }): void; open(o?: { drift?: Drift; scale?: number; lag?: number; shown?: () => void }): Promise<void>; stop(): void };
   let door3d: Door3d | null = null;
   const keyStage = gate?.querySelector<HTMLElement>('[data-gk]') ?? null;
-  // The flight as the club's new loader has it, shot 2 («Расщепление», door3d/shatter.js: the key's last frame breaks
-  // and parts down its middle as the camera flies on through it), drawn over the door's scene by its own renderer. Made
+  // The flight as the club's new loader has it, shot 2 («Расщепление», door3d/shatter.js: she cracks as porcelain, and
+  // only she, the key falls, and the camera goes into her cracks), drawn over the door's scene by its own renderer. Made
   // ready once the scene is there, in a moment the page has to spare, so that the press only has to start it.
-  type Shatter = { end: number; start(box: DOMRect, shown: DOMRect): void; frame(t: number, k: number): void; dispose(): void };
+  type Shatter = { end: number; gone: (() => void) | null; start(box: DOMRect, shown: DOMRect): void; frame(t: number, k: number): void; dispose(): void };
   let shatter: Shatter | null = null;
   let shatterAsk: Promise<void> | null = null;
   function readyShatter(now = false) {
@@ -371,8 +371,8 @@ const shape = (h: { paths: string[]; width: number }) =>
     if (gate.classList.contains('out') || gate.classList.contains('keyed')) return;
     behind.forEach((el) => { el.inert = false; });
     try { sessionStorage.setItem('age_ok', String(Date.now())); } catch {}
-    // The key (K04, K07): pressed, its light goes and the picture breaks and parts down its middle, the camera flying on
-    // through it, never stopping, into the door drawn and made out from its red line, and in as it opens (splitFlight
+    // The key (K04, K07): pressed, its light goes and she cracks as porcelain, the key falls and the camera goes on into
+    // her cracks, never stopping, into the door drawn and made out from its red line, and in as it opens (splitFlight
     // below), where the scene is there to draw it. (Made ready already, it starts in this very moment; still being made
     // ready, a moment is waited for it.)
     if (keyStage && root.classList.contains('motion') && root.classList.contains('d3') && document.getElementById('d3-scene')) {
@@ -404,18 +404,20 @@ const shape = (h: { paths: string[]; width: number }) =>
 
   /** The flight, one shot from the press (scene.js, build): its first frame drawn on the scene's canvas and shown in
    *  place of the key's picture in the same moment, so that nothing changes as the key is pressed but its light going;
-   *  the picture breaks and parts down its middle, the camera going on through it, never stopping, into the door's
-   *  world drawn out from the joint's red line and made real out from it; and the door opens. */
+   *  she cracks as porcelain, the key falls and the camera goes on into her cracks, never stopping, into the dark and
+   *  the door's world drawn out from the joint's red line and made real out from it; and the door opens. */
   function splitFlight() {
     const gk = keyStage!, d = door3d!, s = shatter!, canvas = document.getElementById('d3-scene')!;
     shatter = null;
     gk.querySelector<HTMLVideoElement>('.gk-film')?.pause();
-    // (the strip the page keeps for its scrollbar comes back now, before anything is measured: the picture moves over
-    // by half of it under the blow's jolt; gate.css)
-    gk.classList.add('gk-strip');
+    // (the strip the page keeps for its scrollbar comes back only once her picture has gone into the black, shatter.js
+    // gone; gate.css. Taken back at the press, it moved the picture over by half of it and showed as a dark band down
+    // her shoulder at the screen's right edge, hidden while the whole picture broke as glass, not now that only she
+    // cracks, and slowly, 2026-12-21)
+    s.gone = () => gk.classList.add('gk-strip');
     // (the page's own work done first, so the flight's clock starts after it, prime; and one frame let pass, for the
-    // page to settle to its new width and whatever watches its size to answer, before the clock starts: the key's
-    // picture still stands meanwhile, the same picture)
+    // page to settle and whatever watches it to answer, before the clock starts: the key's picture still stands
+    // meanwhile, the same picture)
     prime();
     requestAnimationFrame(() => setTimeout(() => {
       const box = canvas.getBoundingClientRect(), shown = gk.querySelector('.gk-rest img')!.getBoundingClientRect();
