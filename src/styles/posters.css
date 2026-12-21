@@ -122,10 +122,13 @@
   text-box: trim-both cap alphabetic;
   color: var(--shirt); white-space: nowrap;
 }
-/* (in capitals by style: the words stay as written for a screen reader) */
+/* (in capitals by style: the words stay as written for a screen reader)
+   (its size: --name, or smaller if the row's longest name (--len, PosterCard.astro) would be wider than 76% of the
+   poster: then it is 76% wide and its row's other names take its size too. The middle 76% is clear of the glass's
+   standoffs, whose inner edge is 8.7% in from either side, by a good third of a standoff. 2026-12-21) */
 .poster-name {
   grid-row: 1; grid-column: 1 / -1;
-  font: 400 min(var(--name), 86cqw / var(--len, 1))/1 var(--f-text); letter-spacing: .12em; text-transform: uppercase;
+  font: 400 min(var(--name), 76cqw / var(--len, 1))/1 var(--f-text); letter-spacing: .12em; text-transform: uppercase;
   text-box: trim-both cap alphabetic;
   color: var(--shirt); white-space: nowrap; transition: color .3s ease;
 }
@@ -287,8 +290,11 @@ html.motion .poster-frame.is-in .poster-shot { animation: poster-throw 1.6s cubi
    top that a shot framed lower leaves (content.ts zoom and drop), where the stone showed through, and before the
    picture comes on from the top */
 :root .poster .poster-frame { background: rgb(13 13 13) padding-box; }
-/* the name a little lower, clear of the frame's top */
-:root .poster .poster-top { top: 11cqw; }
+/* the name a little lower, clear of the frame's top and under its two top standoffs (their foot is 8.7% down) */
+:root .poster .poster-top { top: 12.5cqw; }
+/* (centred by its letters: the face spaces a name's capitals (--track-n, type-tenor.css), and the browser puts that
+   space after the last letter too, which pushed the word left of the middle by half of it) */
+html[data-v-font="tenor"] .poster .poster-name { margin-inline-end: calc(-1 * var(--track-n)); }
 .poster-pins { display: none; }
 
 /* A · under glass, on four steel standoffs */

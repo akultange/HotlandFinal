@@ -70,7 +70,7 @@ const schema = {
       <div class="prow" data-prow>
         <div class="prow-pin">
           <div class="posters in-wrap" data-events data-lenis-prevent-horizontal>
-            {events.map((e) => <PosterCard e={e} lang={lang} />)}
+            {events.map((e) => <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />)}
           </div>
           <div class="prow-quiet" data-events-empty hidden>
             <LineArt name="cigar" class="prow-quiet-art" />

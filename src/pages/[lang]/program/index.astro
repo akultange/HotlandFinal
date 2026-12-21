@@ -67,7 +67,7 @@ const empty = ru
         <div class="afisha-month" data-event-date={m.last}>
           <div class="wrap"><h2 class="afisha-mname">{m.name}<span>{m.year}</span></h2></div>
           <div class="posters" data-lenis-prevent-horizontal>
-            {m.nights.map((e) => <PosterCard e={e} lang={lang} />)}
+            {m.nights.map((e) => <PosterCard e={e} lang={lang} row={months.flatMap((x) => x.nights).map((n) => tr(n.title, lang))} />)}
           </div>
         </div>
       ))}

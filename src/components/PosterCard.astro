@@ -18,24 +18,30 @@
 import { photo, dims } from '../data/images';
 import { type Lang, tr } from '../data/i18n';
 import { media, type Event } from '../data/content';
-import { tenorWidth } from '../data/tenor';
+import { tenorWidth, TRACK } from '../data/tenor';
 import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/posters.css';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 /** here: this is the night whose page you are on (its link says so, aria-current).
  *  past: a night that has been: its picture dimmed and still (no film), and it leads to the gallery instead of
- *  booking. */
-interface Props { e: Omit<Event, 'loop'> & { loop?: string }; lang: Lang; here?: boolean; past?: boolean }
-const { e, lang, here = false, past = false } = Astro.props;
+ *  booking.
+ *  row: the names of the nights whose posters stand with this one (the home page's row, the Афиша page's months), in
+ *  the page's language: the longest of them sizes every name among them, so they all stand at one size. */
+interface Props { e: Omit<Event, 'loop'> & { loop?: string }; lang: Lang; here?: boolean; past?: boolean; row?: string[] }
+const { e, lang, here = false, past = false, row = [] } = Astro.props;
 const ru = lang === 'ru';
 const zh = lang === 'zh';
 const title = tr(e.title, lang);
 
-/** The night's name stands at the top of the poster, in Tenor's capitals spaced as a heading is (.12em), at one
- *  size on every poster; only a name too long for the poster's width comes down to fit it: --len, its width in em,
- *  measured sign by sign in the font (data/tenor.ts). */
-const len = Math.max(tenorWidth(title, 0.12), 1).toFixed(3);
+/** The night's name stands at the top of the poster, under its glass's two top standoffs, in Tenor's capitals spaced
+ *  as a name is (--track-n, type-tenor.css: TRACK.n), centred, and at one size on every poster of its row: the size at
+ *  which the row's longest name keeps clear of the standoffs (posters.css). --len is that longest name's width in em,
+ *  measured sign by sign in the font (data/tenor.ts), its letters' width and the spaces between them, not the space
+ *  after its last letter. (2026-12-21, Luka: the names to "fit perfectly and dont overlap". They were measured at
+ *  .12em while the face spaces a name .26em, so Courchevel ran edge to edge, over the glass's sides.) */
+const ink = (s: string) => tenorWidth(s, TRACK.n) - TRACK.n;
+const len = Math.max(...[title, ...row].map(ink), 1).toFixed(3);
 // (and in each face on trial: data/faces.ts, styles/type.css)
 const lens = TRIALS.map((v) => `;--len-${v}:${Math.max(trialWidth(v, 'name', title), 1).toFixed(3)}`).join('');
 
