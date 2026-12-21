@@ -34,7 +34,7 @@ import FontSwitch from '../components/FontSwitch.astro';
 import HeaderTests from '../components/HeaderTests.astro';
 import { site } from '../data/site';
 import { type Lang, altPath, ui, langTag, say } from '../data/i18n';
-import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV, def as defV } from '../data/variants';
+import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV, def as defV, NAMES as vNames } from '../data/variants';
 import fonts from '../data/fonts.json';
 import { LILY, WORDMARK, WORDMARK_BOX, LILY_MARK, LILY_MARK_BOX } from '../data/brand';
 import { logoLight, signGlow, flowerGlow } from '../data/art';
@@ -77,9 +77,12 @@ const abs = (p: string) => new URL(p, Astro.site).href;
 // the faces it needs are the ones fetched early; in dev and preview builds the switch may choose another before the
 // first paint, whose faces then come with the stylesheet.)
 const fontV = defV('font');
-// (the header's hover, settled on B, the slit through the word: its rules stand on the attribute, so it is written here
-// too, as the font's is, for a build that runs no version switch)
-const hoverV = defV('hover');
+// (Every part's version is on <html> from the start, the font's and the header hover's among them. A build that runs no
+// version switch (npm run build with only SITE_URL, as a final production build is) wrote only those two, so every
+// settled version whose look stands on its attribute was missing there: the posters' glass on its four steel
+// standoffs, the bar's words, the pictures' light. 2026-12-21, Luka's build on his own computer. A dev or preview
+// build's switch still sets them again before the first paint.)
+const vAttrs = Object.fromEntries(vNames.map((n) => [`data-v-${n}`, defV(n)]));
 const faces = fontV === 'tenor' ? ['tenor-sans'] : fontV === 'duo' ? ['manrope', 'cormorant'] : ['manrope'];
 const preload = faces.flatMap((f) => (lang === 'ru' ? [`${f}-cyr`, `${f}-lat`] : [`${f}-lat`])).map((k) => fonts[k as keyof typeof fonts]);
 // The steel logo's two fades (Logo.astro, sign "short" and "tight"), measured as the light logo's are below, in
@@ -92,7 +95,7 @@ const sx = (() => {
 })();
 ---
 <!doctype html>
-<html lang={langTag(lang)} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} data-v-font={fontV} data-v-hover={hoverV}>
+<html lang={langTag(lang)} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} {...vAttrs}>
   <head>
     <meta charset="utf-8" />
     {/* Page changes cross-fade (the rules are in global.css and nav.css). The opt-in stands here, first in the head:
