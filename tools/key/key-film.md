@@ -60,10 +60,7 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
   only black and a few last glints.
 - **A beat of black**, about 0.3 s (Luka: "after that crash i think first frame must be darkness").
 - **The world is built from the ground up** (Luka: "ground must gets drawn and it must go to gates ... from bottom to top
-  like its creating and syncing"): a line of light (`SCAN`), made of big pixels like the screen's own (Luka, the same
-  day, with a reference of a figure dissolving into a glowing grid: "try making it pixelated/ pixels +- like in this
-  reference but in our colors"): a ragged row of them burning red with white-hot middles, a band of red pixels
-  flickering out behind it on a faint mesh, all in a soft red haze. It comes up from the screen's
+  like its creating and syncing"): a line of light, a white-hot core in a red haze (`SCAN`), comes up from the screen's
   foot and sweeps the ground to the wall's foot, evenly on the screen (by the angle the ground is seen at), the
   ground's red grid printed under it; then it climbs the wall and the door to the top of what the camera will see
   there. Every stroke of the comic's ink drawing is drawn as the line reaches it (`FRONT`, `front()` in the ink's

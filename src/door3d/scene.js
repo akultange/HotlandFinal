@@ -248,69 +248,38 @@ const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { va
 // ground), from z, the angle at the screen's foot, to w, the angle at the wall's foot.
 const FRONT = { scan: { value: new THREE.Vector4(1e4, 0, 1e4, GROUND) }, speed: { value: new THREE.Vector2(1, 1) }, ground: { value: new THREE.Vector4(30, 1.3, 0.3, 0.05) } };
 const groundAngle = (z) => Math.atan(FRONT.ground.value.y / Math.max(FRONT.ground.value.x - z, 0.01));
-// the front as it is seen: a line of light across the whole width where it is (a, b, world), made of pixels, as the
-// screen's own: a row of them burning white-hot to red along the line, and behind it, where the world has just been
-// printed, a trail of red pixels flickering out on a faint mesh, all in a soft red haze; as big on the screen whatever
-// its distance (2026-12-21, Luka of the smooth line, with a reference of a figure dissolving into a glowing grid of
-// pixels: "try making it pixelated/ pixels +- like in this reference but in our colors"). k, how much of it shows;
-// cell, the pixels' size (device pixels, resize)
-const SCAN = { a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, k: { value: 0 }, cell: { value: 8 } };
+// the front as it is seen: a line of light across the whole width where it is (a, b, world), a fine white-hot core in a
+// red haze, as wide on the screen whatever its distance; k, how much of it shows
+const SCAN = { a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, k: { value: 0 } };
 function scanLine() {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
   g.setAttribute('aQ', new THREE.BufferAttribute(new Float32Array([0, -1, 0, 1, 1, -1, 1, 1]), 2));
   g.setIndex([0, 1, 3, 0, 3, 2]);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    uniforms: { uA: SCAN.a, uB: SCAN.b, uK: SCAN.k, uCell: SCAN.cell, uT: INK.ink, uPx: INK.px, uW: INK.w, uRes: INK.res },
+    uniforms: { uA: SCAN.a, uB: SCAN.b, uK: SCAN.k, uPx: INK.px, uW: INK.w, uRes: INK.res },
     vertexShader: /* glsl */`
       attribute vec2 aQ;
       uniform vec3 uA, uB; uniform float uPx, uW; uniform vec2 uRes;
-      varying float vD; varying vec2 vN;
+      varying float vS;
       void main() {
         vec4 ca = projectionMatrix * viewMatrix * vec4(uA, 1.0), cb = projectionMatrix * viewMatrix * vec4(uB, 1.0);
         const float E = 0.05;
-        if (ca.w < E && cb.w < E) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vD = 0.0; vN = vec2(0.0, 1.0); return; }
+        if (ca.w < E && cb.w < E) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vS = 1.0; return; }
         if (ca.w < E) ca = mix(ca, cb, (E - ca.w) / (cb.w - ca.w));
         if (cb.w < E) cb = mix(cb, ca, (E - cb.w) / (ca.w - cb.w));
         vec2 dir = (cb.xy / cb.w - ca.xy / ca.w) * uRes;
         float len = length(dir);
         dir = len > 1e-4 ? dir / len : vec2(1.0, 0.0);
         vec4 c = aQ.x < 0.5 ? ca : cb;
-        // (the band: a little ahead of the line, the way it is going, up the screen; its trail behind it)
-        float d = (aQ.y > 0.0 ? 20.0 : -78.0) * uW * uPx;
-        vN = vec2(-dir.y, dir.x);
-        c.xy += vN * (2.0 * d / uRes) * c.w;
-        gl_Position = c; vD = d;
+        c.xy += vec2(-dir.y, dir.x) * aQ.y * 18.0 * uW * uPx / uRes * c.w;
+        gl_Position = c; vS = aQ.y;
       }`,
     fragmentShader: /* glsl */`
-      uniform float uK, uCell, uT, uPx, uW; varying float vD; varying vec2 vN;
-      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      uniform float uK; varying float vS;
       void main() {
-        // the screen's pixels, big: which one this is, and where in it
-        vec2 g = gl_FragCoord.xy / uCell, id = floor(g), f = fract(g) - 0.5;
-        // how far its middle is from the line, in pixels (ahead, more than 0; behind, less); the line's edge ragged,
-        // each column of pixels a little ahead or behind, changing as it goes, as the reference's burning edge is
-        float dn = (vD + dot((id + 0.5) * uCell - gl_FragCoord.xy, vN)) / uCell;
-        float col0 = hash(vec2(id.x * 0.73, floor(uT * 14.0 + hash(vec2(id.x, 3.1)) * 2.0)));
-        dn -= (col0 - 0.5) * 1.7;
-        // (each pixel flickering at its own moments)
-        float tick = floor(uT * 26.0 + hash(id + 7.13) * 4.0);
-        float fl = hash(id + vec2(tick * 0.618, tick * 0.371));
-        // the line: a row of pixels all lit, white-hot at their middles; behind it a thick band of them flickering,
-        // thinning out into the trail; a few ahead
-        float core = exp(-dn * dn * 1.1);
-        float spray = dn < 0.0 ? exp(dn / 4.5) : exp(-dn / 0.6);
-        float lit = step(fl, min(1.0, spray * 1.15)) * (1.0 - core);
-        float sq = 1.0 - smoothstep(0.3, 0.44, max(abs(f.x), abs(f.y)));      // (the pixel, a dark gap round it)
-        float pt = exp(-dot(f, f) * 16.0);                                       // (its hot middle)
-        vec3 red = vec3(1.0, 0.07, 0.035), hot = vec3(1.0, 0.92, 0.86);
-        float e = core * (0.9 + 0.8 * fl) + lit * spray * (0.3 + 0.8 * fl);
-        vec3 col = mix(red, hot, clamp(core * 0.55 * fl, 0.0, 1.0)) * sq * e + hot * pt * (core * (0.6 + 0.6 * fl) + lit * spray * fl * 0.5);
-        // the mesh they sit on, faint, along the trail
-        col += red * smoothstep(0.42, 0.5, max(abs(f.x), abs(f.y))) * exp(min(dn, 0.0) / 2.6) * step(dn, 0.8) * 0.16;
-        // and the line's own glow, soft
-        float s = vD / (9.0 * uW * uPx);
-        col += red * (exp(-s * s * 0.9) * 0.32 + exp(-s * s * 0.2) * 0.07);
+        float s = abs(vS);
+        vec3 col = vec3(1.0, 0.92, 0.86) * exp(-s * s * 110.0) * 1.7 + vec3(1.0, 0.07, 0.035) * (exp(-s * s * 5.0) * 0.75 + exp(-s * s * 1.6) * 0.18);
         gl_FragColor = vec4(col * uK, 1.0);
       }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
@@ -1519,8 +1488,6 @@ function resize() {
   INK.px.value = renderer.getPixelRatio(); INK.res.value.set(w * INK.px.value, h * INK.px.value);
   // (the pen thinner on a small screen, where the door is drawn a third of a computer's size)
   INK.w.value = clamp(Math.min(w, h) / 700, 0.6, 1);
-  // (the line's pixels: 8 of the page's pixels on a computer, 6 on a phone)
-  SCAN.cell.value = Math.max(3, Math.round((6 + 2 * (INK.w.value - 0.6) / 0.4) * INK.px.value));
   const f = cut ? FRAMES.find((x) => x.id === (aw <= 1 ? 'p' : 'w')) : frameFor(aw), ap = f.w / f.h;
   const crop = aw >= ap ? [0, (1 - ap / aw) / 2, 1, ap / aw] : [(1 - aw / ap) / 2, 0, aw / ap, 1];
   camera.aspect = ap;
