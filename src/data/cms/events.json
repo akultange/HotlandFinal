@@ -7,7 +7,7 @@
       "zoom": 1.2,
       "drop": 18,
       "title": {
-        "ru": "Куршевель",
+        "ru": "Courchevel",
         "en": "Courchevel"
       },
       "text": {
@@ -26,7 +26,7 @@
       "date": "2027-01-30",
       "entry": 3000,
       "title": {
-        "ru": "Бархат",
+        "ru": "Velvet",
         "en": "Velvet"
       },
       "text": {
@@ -49,7 +49,7 @@
       "date": "2027-01-31",
       "entry": 3500,
       "title": {
-        "ru": "Ритуал",
+        "ru": "Ritual",
         "en": "Ritual"
       },
       "text": {
@@ -70,7 +70,7 @@
       "date": "2026-11-07",
       "entry": 3000,
       "title": {
-        "ru": "Серебро",
+        "ru": "Silver",
         "en": "Silver"
       },
       "text": {
@@ -92,7 +92,7 @@
       "drop": -14,
       "pos": "50% 100%",
       "title": {
-        "ru": "Неон",
+        "ru": "Neon",
         "en": "Neon"
       },
       "text": {
@@ -110,7 +110,7 @@
       "date": "2026-10-24",
       "entry": 3000,
       "title": {
-        "ru": "Розовое",
+        "ru": "Pink",
         "en": "Pink"
       },
       "text": {
@@ -130,7 +130,7 @@
       "zoom": 1.6,
       "drop": -17,
       "title": {
-        "ru": "Блюз",
+        "ru": "Blue",
         "en": "Blue"
       },
       "text": {
