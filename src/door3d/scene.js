@@ -209,16 +209,17 @@ const SQ = 'float sq(float v) { return v * v; }';
 // onto the wall), the finer marks a moment behind it; the real door then closes in from the screen's edges onto the red
 // line, the joint's light struck as the two sides meet, and the door opens from that same line as the camera goes on in
 // (open, drift).
-// B: the moments, in seconds from the press (played SLOW times slower, below). crash: her breaking, black by its end
-// (shatter.js END; the camera into her crack at T_PASS); ground: the line of light sweeping the ground from the
-// screen's foot to the wall's; wall: climbing from the wall's foot to the top of the drawing (WALL_TOP), each stroke
+// B: the moments, in seconds from the press (played SLOW times slower, below). crash: her breaking, gone by its end
+// (shatter.js END x STRETCH; the camera into her crack at T_PASS), the ground's line of light already coming up behind
+// the last of her, no black between (2026-12-21); ground: the line of light sweeping the ground from the screen's foot
+// to the wall's; wall: climbing from the wall's foot to the top of the drawing (WALL_TOP), each stroke
 // drawn as it reaches it (FRONT, INK_VS front()); reveal: the real door closing in from the screen's edges onto the red
 // line, from both sides (BUILD.front: how far from the joint the door is still a drawing; BUILD.floor, the same for the
 // ground, measured from the joint's foot), so that the next move, the door opening from that line, is the answer to it
 // (2026-12-21, Luka: "reveal must start from edges to center where gates meet ... now it start from gates to edges ...
 // feels like duplicate move"); light: the joint's own light struck as the two sides meet; end: the camera at its stand,
 // still coming in at FLIGHT of its distance a second, and the door opens.
-const B = { crash: [0, 0.5], ground: [0.6, 0.98], wall: [0.98, 1.64], reveal: [1.68, 2.3], light: [2.22, 2.48], end: 2.54 };
+const B = { crash: [0, 0.8], ground: [0.56, 0.94], wall: [0.94, 1.6], reveal: [1.64, 2.26], light: [2.18, 2.44], end: 2.5 };
 const WALL_TOP = 19.2;                             // the top of the drawing (the wall's panels run up to 19 m)
 // (the front climbs to the top the camera sees as it sets out, if that is lower: none of its time spent off the screen)
 // the camera's way (flight, below): from rest, up to its pace over FLIGHT_RAMP seconds, then on at that pace to its stand
@@ -236,7 +237,7 @@ const flightK = () => mix(FLIGHT, FLIGHT_UP, tall());
 // have cool part there that user cant realise that fast". The opening itself keeps its own pace, carrying the
 // flight's on)
 const SLOW = 1.8;
-export const T_PASS = 0.42;                        // (when the camera goes into her crack, her picture's plane: black by then)
+export const T_PASS = 0.672;                       // (when the camera goes into her crack, her picture's plane: shatter.js PASS x STRETCH)
 const BUILD = { front: { value: -1 }, band: { value: 0 }, floor: { value: -1 } };
 const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { value: 1 }, w: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
 // The build's front, the line of light the world is drawn under (update sets it once the ground's start is known, from

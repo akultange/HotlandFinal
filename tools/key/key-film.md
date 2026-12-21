@@ -60,13 +60,17 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
   in; chips pop out at us or back into the dark, throwing dust and red embers; the shell loosens onto a deep red glow
   inside her, the broken edges lit red. The key and its chain let go and fall, spinning, and the camera, quickening
   and turning a little, drifts onto a crack on her chin and goes into it: the pieces round it burst apart, nearest
-  first, past us and falling back, tumbling, their glaze catching a lamp high above, and the red dies away into the
-  dark inside her (about 0.75 s). Her outline, the key with its chain and her face under them were cut from the films' last frames by
+  first, past us and falling back, tumbling, their glaze catching a lamp high above, and the red inside her dies away
+  as the line of light comes up beyond her, the last pieces going clear over it (about 1.3 s: played 1.6 times slower
+  than first built, `STRETCH`, to fill what was black; Luka, the same day: "make that crack animation slower / longer
+  so we will fill that darkness and that red line and new universe will feel more like one coninuos shot"). Her outline, the key with its chain and her face under them were cut from the films' last frames by
   `tools/key/crack.py` (`key-crack-<cut>.png`, `key-crack-under-<cut>.webp`); the page gives its scrollbar's strip back
-  only once she has gone into the black (gate.css), so the picture does not move as she starts to crack. Before, the
+  only as she bursts round the camera (gate.css), so the picture does not move as she starts to crack. Before, the
   whole picture broke as a pane of thick dark glass struck at the key's ring ("aint that dynamic and feeels little off
   and cheap", then "i want slightly different feeling"), and before that as a web of cracks glowing red.
-- **A beat of black**, about 0.3 s (Luka: "after that crash i think first frame must be darkness").
+- **No beat of black now**: the line of light comes up while the last of her flies past (Luka: "there is for a second
+  fully black screen and it feels off like im getting lost its too much"). Before, about 0.3 s of black (Luka: "after
+  that crash i think first frame must be darkness").
 - **The world is built from the ground up** (Luka: "ground must gets drawn and it must go to gates ... from bottom to top
   like its creating and syncing"): a line of light, a white-hot core in a red haze (`SCAN`), comes up from the screen's
   foot and sweeps the ground to the wall's foot, evenly on the screen (by the angle the ground is seen at), the
@@ -85,7 +89,7 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
 - **The door opens** from that line as the camera carries on in at the same pace (`open`, its drift taken over from the
   flight's moment).
 
-About 4.6 s from the press to the door opening (its moments, as written in `B`, played 1.8 times slower: `SLOW` in scene.js; Luka, 2026-12-21: "make everything slower"): into her cracks by about 0.75 s, black to about 1.1 s, the ground to 1.75 s, the wall to 2.95 s, then the door made real and its light struck; then 1.2 s of opening. The page's own start is done at the press,
+About 4.6 s from the press to the door opening (its moments, as written in `B`, played 1.8 times slower: `SLOW` in scene.js; Luka, 2026-12-21: "make everything slower"): she cracks and the camera goes into her by about 1.3 s, the line of light coming up from about 1.1 s as the last of her flies past, the ground to 1.75 s, the wall to 2.95 s, then the door made real and its light struck; then 1.2 s of opening. The page's own start is done at the press,
 before the first frame moves (AgeGate.astro `prime`: the answer's classes set, the page's animations held by hand), so
 the door's moment only lets go (it held the camera for an eighth of a second before). The old flight film still plays
 where there is no scene.

@@ -14,7 +14,8 @@
 // us or back into the dark, throwing porcelain dust and red embers; then the shell loosens, every crack opening onto a
 // deep red glow inside her, the broken edges lit red. The key and its chain let go and fall, spinning, and the camera,
 // quickening, turning a little, goes into the crack on her chin: the pieces round it burst apart, nearest first, past
-// us and falling back, tumbling, their glaze catching a lamp high above, and the red dies away into the dark inside her.
+// us and falling back, tumbling, their glaze catching a lamp high above, and the red inside her dies away as the
+// door's line of light comes up beyond her, the last of the pieces going clear over it: one shot, no black between.
 // (Before, all of it broke as a pane of dark glass struck at the key's ring, 2026-12-21; before that a web of cracks
 // glowing red.) Her outline, the key with its chain and her face under them come from tools/key/crack.py
 // (key-crack-<cut>.png, key-crack-under-<cut>.webp, fetched as the key comes to rest); the picture is the one on the
@@ -32,8 +33,15 @@ const OPEN = 0.13;     // the shell loosening: the cracks open onto the dark
 const KEY_T = 0.12;    // the key and its chain let go
 const DIVE = 0.19;     // the pieces round the crack the camera goes into start to part
 const DIVE_V = 3200;   // how fast the parting spreads out from it (frame pixels a second)
-const PASS = 0.42;     // the camera at her plane, into the crack (scene.js T_PASS): black by then
-const END = 0.5;       // nothing left to draw by then
+const PASS = 0.42;     // the camera at her plane, into the crack: the world beyond it showing through by then
+const END = 0.5;       // nothing left to draw by then (the red inside her gone)
+// (all of the above played STRETCH times slower again: the door's seconds are t / STRETCH here, so that she breaks
+// slower and longer and fills what was a third of a second of black before the door's world was drawn: the door's
+// line of light (scene.js B.ground) now comes up while the last of her flies past, the camera going on from her crack
+// straight into it. scene.js T_PASS = PASS x STRETCH. 2026-12-21, Luka: "there is for a second fully black screen and
+// it feels off like im getting lost ... make that crack animation slower / longer so we will fill that darkness and
+// that red line and new universe will feel more like one coninuos shot")
+const STRETCH = 1.6;
 // for each cut (w: 1920 x 1080, p: 1080 x 1920; tools/key/crack.py): the box of her face filled in under the key and
 // chain (frame pixels: x, y, width, height), the crack the camera goes into (the cracks' corner nearest this point on
 // her chin), the place the chain hangs from (it turns about it as it falls) and the key's ring (nothing starts there)
@@ -322,8 +330,9 @@ const FS = /* glsl */`
     }
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
-    // (what of the piece is her, the rest of it nothing; where she is faint, the dark behind keeps her picture: BG_FS)
-    gl_FragColor = vec4(gl_FragColor.rgb * smoothstep(0.0, 0.08, her) * vFade * uOut, her * vFade);
+    // (what of the piece is her, the rest of it nothing; where she is faint, the dark behind keeps her picture: BG_FS.
+    // Going, it goes clear, not dark: the door's world is already coming up behind the last of her)
+    gl_FragColor = vec4(gl_FragColor.rgb * smoothstep(0.0, 0.08, her) * vFade * uOut, her * vFade * uOut);
   }`;
 // the dark behind her: the picture where she is not; where she is, the dark inside her, until a piece of her moves
 const BG_VS = /* glsl */`
@@ -337,7 +346,9 @@ const BG_FS = /* glsl */`
     #include <colorspace_fragment>
     // (inside her, seen through the cracks as they open: red light, strongest where the camera goes in, dying as it goes)
     vec3 inner = vec3(0.62, 0.035, 0.02) * uInner * (0.08 + 0.55 * exp(-length(vRest - uAim) / (0.3 * uFar)));
-    gl_FragColor.rgb = (gl_FragColor.rgb * (1.0 - c) + c * inner) * uOut;
+    // (her place itself clear: what is beyond her, the door's world, shows through her cracks as they open, and the
+    // picture round her clears too as the camera arrives, the door's line of light coming up as she goes)
+    gl_FragColor = vec4(gl_FragColor.rgb * (1.0 - c) * uOut + c * inner, (1.0 - c) * uOut);
   }`;
 // the key and its chain: whole, in front of her, until they let go and fall, turning about where the chain hangs
 const KEY_VS = /* glsl */`
@@ -363,7 +374,7 @@ const KEY_FS = /* glsl */`
     float k = texture2D(uMask, vUv).g * vFade;
     gl_FragColor = vec4(texture2D(uMap, vUv).rgb * exp(-vGo * 2.5), 1.0);
     #include <colorspace_fragment>
-    gl_FragColor = vec4(gl_FragColor.rgb * k * uOut, k);
+    gl_FragColor = vec4(gl_FragColor.rgb * k * uOut, k * uOut);
   }`;
 // porcelain dust: specks off the cracks as they run, and out of the crack the camera goes into
 const DUST_VS = /* glsl */`
@@ -639,7 +650,9 @@ export async function prepare(renderer, { img, age }) {
   const bgGeo = new THREE.PlaneGeometry(W, H);
   const bgMat = new THREE.ShaderMaterial({
     uniforms: { uScale: common.uScale, uCenter: common.uCenter, uOut: common.uOut, uInner: common.uInner, uFar: mat.uniforms.uFar, uAim: mat.uniforms.uAim, uMap: { value: tex }, uMask: { value: mtex } },
-    vertexShader: BG_VS, fragmentShader: BG_FS, depthTest: false, depthWrite: false,
+    vertexShader: BG_VS, fragmentShader: BG_FS, transparent: true, depthTest: false, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
   });
   const bg = new THREE.Mesh(bgGeo, bgMat);
   bg.frustumCulled = false; bg.renderOrder = 0;
@@ -688,7 +701,7 @@ export async function prepare(renderer, { img, age }) {
 
   return {
     /** (nothing is left to draw after this many seconds) */
-    end: END,
+    end: END * STRETCH,
     /** Ready for the first frame: the key's last frame exactly as the page shows it (box: the door's canvas on the
      *  screen; shown: the picture's own box there, the key's picture). The renderer as sharp as the page draws it. */
     start(box, shown) {
@@ -714,16 +727,18 @@ export async function prepare(renderer, { img, age }) {
       // (a piece coming at us fades as it nears the lens, gone before it would fill the screen)
       common.uNear0.value = d * 0.05; common.uNear1.value = d * 0.4;
     },
-    /** One frame, t seconds after the press, over the door's (drawn just before, on the same canvas); k: how far the
+    /** One frame, bt seconds after the press, over the door's (drawn just before, on the same canvas); k: how far the
      *  camera has come towards the picture's plane (1 there, on beyond it), on the door's own way (scene.js, flight). */
-    frame(t, k) {
-      const u = mat.uniforms;
+    frame(bt, k) {
+      const u = mat.uniforms, t = bt / STRETCH;
       common.uTime.value = t;
-      // (all of it gone into the dark as the camera arrives)
+      // (all of her gone as the camera arrives, the door's world beyond her)
       common.uOut.value = 1 - sstep(PASS - 0.06, PASS + 0.01, t);
-      // (the red inside her: up as the cracks open, gone as the camera goes into the dark)
-      common.uInner.value = sstep(0.06, OPEN + 0.04, t) * (1 - sstep(DIVE + 0.02, PASS - 0.08, t));
+      // (the red inside her: up as the cracks open, dying as the camera arrives and the door's own red line comes up)
+      common.uInner.value = sstep(0.06, OPEN + 0.04, t) * (1 - sstep(DIVE + 0.05, PASS, t));
       u.uSwap.value = t >= KEY_T ? 1 : 0;
+      // (the page's scrollbar strip given back in the thick of it, as she bursts round the camera: AgeGate.astro)
+      if (t > DIVE + 0.08 && this.gone) { const f = this.gone; this.gone = null; f(); }
       // the first cracks: a jolt through her, the camera knocked in a step, dying away fast
       const b = t - CRACK, e = b > 0 ? Math.exp(-b * 22) : 0;
       const punch = b > 0 ? 0.03 * (1 - Math.exp(-b * 45)) * Math.exp(-b * 6) : 0;
@@ -755,7 +770,7 @@ export async function prepare(renderer, { img, age }) {
       renderer.render(scene, camera);
       renderer.autoClear = auto;
     },
-    /** (called once she is let go of, in the black: AgeGate.astro gives the page its scrollbar's strip back then) */
+    /** (called once, as she bursts round the camera: AgeGate.astro gives the page its scrollbar's strip back then) */
     gone: null,
     /** The renderer given back to the door as it was, and her pieces let go of. */
     dispose() {

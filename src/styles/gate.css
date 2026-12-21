@@ -437,8 +437,8 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 /* the key's screen to the window's right edge: the page keeps a strip there for its scrollbar (global.css, scrollbar-
    gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges, stopped at a dark
    strip short of the window's edge (the same day, the same words). The page gives the strip up while the key waits and
-   takes it back (.gk-strip) once the flight is in the black, or, for the film's flight, as the key is pressed, before
-   it measures the screen: either way the picture is still over the page. (Not on the gate's answer, .out, which the
+   takes it back (.gk-strip) as she bursts round the camera on the flight in, or, for the film's flight, as the key is
+   pressed, before it measures the screen: either way the picture is still over the page. (Not on the gate's answer, .out, which the
    press sets at once: the strip then came back under her picture as she began to crack, 2026-12-21) */
 html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter: auto; }
 /* the flight as pieces (AgeGate.astro, splitFlight): the scene's canvas under the key's box draws the picture now */
