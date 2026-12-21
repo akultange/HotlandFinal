@@ -43,6 +43,8 @@ const { class: cls } = Astro.props;
 </style>
 
 <script>
+  // (drawn in as the line drawings are, by their script: scripts/drawin.ts)
+  import '../scripts/drawin';
   type Pt = { x: number; y: number };
   type Seg = [Pt, Pt, Pt, Pt];
   const f = (n: number) => Math.round(n * 10) / 10;
