@@ -218,7 +218,7 @@ const SQ = 'float sq(float v) { return v * v; }';
 // (2026-12-21, Luka: "reveal must start from edges to center where gates meet ... now it start from gates to edges ...
 // feels like duplicate move"); light: the joint's own light struck as the two sides meet; end: the camera at its stand,
 // still coming in at FLIGHT of its distance a second, and the door opens.
-const B = { crash: [0, 0.56], ground: [0.64, 1.02], wall: [1.02, 1.68], reveal: [1.72, 2.34], light: [2.26, 2.52], end: 2.58 };
+const B = { crash: [0, 0.5], ground: [0.6, 0.98], wall: [0.98, 1.64], reveal: [1.68, 2.3], light: [2.22, 2.48], end: 2.54 };
 const WALL_TOP = 19.2;                             // the top of the drawing (the wall's panels run up to 19 m)
 // (the front climbs to the top the camera sees as it sets out, if that is lower: none of its time spent off the screen)
 // the camera's way (flight, below): from rest, up to its pace over FLIGHT_RAMP seconds, then on at that pace to its stand
@@ -236,7 +236,7 @@ const flightK = () => mix(FLIGHT, FLIGHT_UP, tall());
 // have cool part there that user cant realise that fast". The opening itself keeps its own pace, carrying the
 // flight's on)
 const SLOW = 1.8;
-export const T_PASS = 0.46;                        // (when the camera goes into her crack, her picture's plane: black by then)
+export const T_PASS = 0.42;                        // (when the camera goes into her crack, her picture's plane: black by then)
 const BUILD = { front: { value: -1 }, band: { value: 0 }, floor: { value: -1 } };
 const INK = { ink: { value: 0 }, fade: { value: 1 }, red: { value: 1 }, px: { value: 1 }, w: { value: 1 }, res: { value: new THREE.Vector2(1, 1) } };
 // The build's front, the line of light the world is drawn under (update sets it once the ground's start is known, from

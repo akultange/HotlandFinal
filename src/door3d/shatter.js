@@ -4,14 +4,17 @@
 // the dark behind her stays whole (2026-12-21, Luka: "not everything cracks but that girl to crack and her face and her
 // arms, not background behind her ... i want that crack like plate cracks not center on button and partly consistent
 // everywhere no one point of force but instead spread crack and than i want camera to move forward into that cracks >
-// to darkness"). Cracks start at a few places over her at once and run across her face, her dress and her shoulders,
-// each new one branching off one already there and stopping where it meets another, as a plate's do, until she is
-// crazed all over: a dark hairline, a shade either side of it and its lit lip, a spark at its running end. Each piece
-// settles a hair as its last crack closes round it, so her picture no longer quite lines up across a crack; a few small
-// chips drop out into the dark behind; then the shell loosens, every crack opening onto black, the pieces tilting a
-// little so their white broken edges show. The key and its chain let go and fall, and the camera, which has been
-// creeping in since the press, goes into the crack on her chin: the pieces round it part, nearest first, bursting out
-// past us and falling back, tumbling, their glaze catching a lamp high above, until there is only the dark inside her.
+// to darkness"; then, of its frames, "make it more dynamic", and "try adding red in that cracks cause next we starting
+// building new universe, and it kinda feels off comparing with this black and white monotone"). Cracks snap out from a
+// few places over her at once, the camera jolted and knocked in a step, and race across her face, her dress and her
+// shoulders, each new one branching off one already there and stopping where it meets another, as a plate's do, until
+// she is crazed all over: lines of red light from inside her (a fine red web on her black dress), a white-hot spark
+// at each running end. Each piece pops a little out of her plane as its last crack closes round it, most towards us,
+// and tilts, so the pieces move apart as the camera comes in and catch the light each its own way; chips pop out, at
+// us or back into the dark, throwing porcelain dust and red embers; then the shell loosens, every crack opening onto a
+// deep red glow inside her, the broken edges lit red. The key and its chain let go and fall, spinning, and the camera,
+// quickening, turning a little, goes into the crack on her chin: the pieces round it burst apart, nearest first, past
+// us and falling back, tumbling, their glaze catching a lamp high above, and the red dies away into the dark inside her.
 // (Before, all of it broke as a pane of dark glass struck at the key's ring, 2026-12-21; before that a web of cracks
 // glowing red.) Her outline, the key with its chain and her face under them come from tools/key/crack.py
 // (key-crack-<cut>.png, key-crack-under-<cut>.webp, fetched as the key comes to rest); the picture is the one on the
@@ -21,15 +24,16 @@ import * as THREE from 'three';
 
 const FOV = 52;                                    // the camera's lens: wide, so a piece coming at us or falling back shows it
 // the times, in the door's seconds from the press (it plays them SLOW times slower, scene.js)
-const CRACK = 0.012;   // the first cracks start (others where they are, a little after, CRACK_SPREAD)
-const CRACK_SPREAD = 0.05;
-const RUN = 0.075;     // how long a crack takes to run the frame's length
-const STRESS = 0.07;   // how long the strain takes to spread over all of her from the few places it starts (CRACK_SPREAD)
-const OPEN = 0.165;    // the shell loosening: the cracks open onto the dark
-const KEY_T = 0.175;   // the key and its chain let go
-const DIVE = 0.245;    // the pieces round the crack the camera goes into start to part
-const DIVE_V = 2300;   // how fast the parting spreads out from it (frame pixels a second)
-const END = 0.56;      // nothing left to draw by then: black, the camera through
+const CRACK = 0.008;   // the first cracks start (others where they are, a little after, CRACK_SPREAD)
+const CRACK_SPREAD = 0.035;
+const RUN = 0.05;      // how long a crack takes to run the frame's length
+const STRESS = 0.05;   // how long the strain takes to spread over all of her from the few places it starts (CRACK_SPREAD)
+const OPEN = 0.13;     // the shell loosening: the cracks open onto the dark
+const KEY_T = 0.12;    // the key and its chain let go
+const DIVE = 0.19;     // the pieces round the crack the camera goes into start to part
+const DIVE_V = 3200;   // how fast the parting spreads out from it (frame pixels a second)
+const PASS = 0.42;     // the camera at her plane, into the crack (scene.js T_PASS): black by then
+const END = 0.5;       // nothing left to draw by then
 // for each cut (w: 1920 x 1080, p: 1080 x 1920; tools/key/crack.py): the box of her face filled in under the key and
 // chain (frame pixels: x, y, width, height), the crack the camera goes into (the cracks' corner nearest this point on
 // her chin), the place the chain hangs from (it turns about it as it falls) and the key's ring (nothing starts there)
@@ -202,7 +206,8 @@ const VS = /* glsl */`
   uniform vec2 uCenter, uAim;
   attribute vec3 aP;      // where this corner stands in the whole picture (frame pixels, y up, from its middle)
   attribute vec3 aC;      // its piece's middle
-  attribute vec4 aF;      // which face: 0 the picture, 1 a side, 2 the back; (z, w) the outward normal of its rim there
+  attribute vec4 aF;      // which face: 0 the picture, 1 a side, 2 the back; how far it pops out of her plane as it
+                          // cracks free; (z, w) the outward normal of its rim there
   attribute vec4 aS0;     // (a corner of the face's rim) the length of rim from it to the next corner: its two ends
   attribute vec4 aS1;     // when the crack along that length reached its two ends, 1 if it is a crack (0: the frame's
                           // own edge), how bright the picture is round the piece
@@ -217,29 +222,31 @@ const VS = /* glsl */`
   ${TURN}
   void main() {
     float free = aT.x, seed = aT.z;
-    float settle = smoothstep(free, free + 0.03, uTime);
+    float settle = smoothstep(free, free + 0.025, uTime);
     vec2 off2 = aC.xy - uAim; float dist = length(off2);
     vec2 rad = dist > 1.0 ? off2 / dist : vec2(0.0, 1.0);
     // the shell loosening: every piece easing out from the crack the camera goes into, and a little back
-    float open = smoothstep(${OPEN.toFixed(3)}, ${(OPEN + 0.14).toFixed(3)}, uTime) * settle;
+    float open = smoothstep(${OPEN.toFixed(3)}, ${(OPEN + 0.12).toFixed(3)}, uTime) * settle;
     float c = max(0.0, uTime - aT.y);
     // the camera's way in: the pieces round that crack parting, nearest first
-    float u = max(0.0, uTime - (${DIVE.toFixed(3)} + dist / ${DIVE_V.toFixed(1)} + seed * 0.015));
+    float u = max(0.0, uTime - (${DIVE.toFixed(3)} + dist / ${DIVE_V.toFixed(1)} + seed * 0.012));
     vec3 p; mat3 R = mat3(1.0); float deep = 0.0;
     if (uTime >= free) {
+      // (popping a little out of her plane as it cracks free, most towards us, some back, and tilting: the shell's
+      // depth, so that the pieces move apart as the camera comes in, and catch the light each its own way)
       R = turn(vec3(cos(aR.w), sin(aR.w), 0.0), aT.w * (settle + 1.8 * open));
-      vec3 off = vec3(off2 * 0.032 * open, -45.0 * open * (0.35 + seed));
+      vec3 off = vec3(off2 * 0.05 * open, aF.y * settle - 40.0 * open * (0.35 + seed));
       if (c > 0.0) {
-        // a chip: dropping out into the dark behind, tumbling
-        R = turn(aR.xyz, aD.w * 1.7 * c) * R;
-        off += vec3(rad * 70.0 * c + vec2(0.0, -14000.0 * c * c), -1400.0 * c);
+        // a chip: popping out of its place, at us or back into the dark, tumbling, and falling
+        R = turn(aR.xyz, aD.w * 2.2 * c) * R;
+        off += vec3(rad * 240.0 * c + vec2(0.0, 600.0 * c - 18000.0 * c * c), (aD.y > 0.0 ? 800.0 : -1300.0) * c);
       }
       if (u > 0.0) {
         R = turn(aR.xyz, aD.w * u) * R;
-        const float TAU = 0.05;
-        float k = mix(1.6, 0.55, clamp(dist / uFar, 0.0, 1.0));
-        float fly = TAU * (1.0 - exp(-u / TAU)) + 0.3 * u;
-        off += vec3(rad * aD.x * k * fly, aD.y * k * u * (1.0 + 2.0 * u)) + vec3(0.0, -0.5 * aD.z * u * u, 0.0);
+        const float TAU = 0.04;
+        float k = mix(1.7, 0.6, clamp(dist / uFar, 0.0, 1.0));
+        float fly = TAU * (1.0 - exp(-u / TAU)) + 0.32 * u;
+        off += vec3(rad * aD.x * k * fly, aD.y * k * u * (1.0 + 2.4 * u)) + vec3(0.0, -0.5 * aD.z * u * u, 0.0);
       }
       vec3 local = vec3(position.xy, position.z * uThick * settle);
       p = aC + off + R * local;
@@ -260,7 +267,7 @@ const VS = /* glsl */`
   }`;
 const FS = /* glsl */`
   uniform sampler2D uMap, uMask, uUnder; uniform vec4 uRect; uniform vec3 uLight, uLamp; uniform vec2 uRes;
-  uniform float uTime, uSwap, uPx, uOut;
+  uniform float uTime, uSwap, uPx, uOut, uInner;
   varying vec2 vUv, vRest; varying float vFace, vSettle, vApart, vBlur, vFade, vDeep; varying vec3 vN, vPos;
   flat varying vec4 vS0, vS1; flat varying vec2 vEn;
   void main() {
@@ -274,7 +281,7 @@ const FS = /* glsl */`
     vec3 hv = normalize(normalize(uLamp - vPos) + normalize(-vPos));
     float nh = max(dot(vN, hv), 0.0), spec = pow(nh, 300.0) * 2.2 + pow(nh, 40.0) * 0.06;
     float sy = gl_FragCoord.y / uRes.y, sx = gl_FragCoord.x / uRes.x;
-    float env = exp(-pow((V.y * 1.5 - V.x * 0.6 + sy * 0.9 - sx * 0.25 - 0.85) * 9.0, 2.0)) * 0.1 * smoothstep(0.04, 0.22, length(V.xy));
+    float env = exp(-pow((V.y * 1.5 - V.x * 0.6 + sy * 0.9 - sx * 0.25 - 0.85) * 9.0, 2.0)) * 0.08 * smoothstep(0.04, 0.22, length(V.xy));
     if (vFace < 0.5) {
       vec3 tex = texture2D(uMap, vUv, bias).rgb;
       // (her face under the key and chain once they have gone: tools/key/crack.py)
@@ -288,27 +295,30 @@ const FS = /* glsl */`
       float since = uTime - mix(vS1.x, vS1.y, along), cracked = step(0.0, since) * vS1.z;
       float lit = clamp(1.0 + 1.5 * dot(vN.xy, uLight.xy), 0.5, 1.5);
       col = tex * lit;
-      // the crack: a dark hairline where it has run, a shade either side of it, and its lip, on the side the light comes
-      // from, catching it
+      // the crack: red light from inside her where it has run (the red the world is built in next), a line of it and a
+      // glow either side, and its lip, on the side the light comes from, catching the light (2026-12-21, Luka: "try
+      // adding red in that cracks cause next we starting building new universe")
+      const vec3 RED = vec3(1.0, 0.07, 0.035);
       float line = (1.0 - smoothstep(0.3, 0.85, px)) * cracked * (1.0 - vApart);
-      float shade = exp(-px / 2.6) * cracked * 0.24;
+      float halo = exp(-px / 1.4) * cracked * (1.0 - 0.6 * vApart);
       vec2 en = length(vEn) > 1e-4 ? normalize(vEn) : vec2(0.0);
       float lip = (smoothstep(0.65, 1.0, px) - smoothstep(1.15, 1.9, px)) * cracked * max(dot(en, normalize(uLight.xy)), 0.0) * (1.0 - vApart);
-      col *= (1.0 - 0.9 * line) * (1.0 - shade);
-      col += vec3(0.96) * lip * 0.4 * (0.3 + 0.7 * vS1.w);
-      // its running end: a spark as it passes
-      col += vec3(1.0, 0.98, 0.95) * exp(-max(since, 0.0) * 700.0) * cracked * (1.0 - smoothstep(0.0, 1.6, px)) * (0.25 + 0.6 * vS1.w);
+      col *= (1.0 - 0.85 * line) * (1.0 - 0.15 * halo);
+      // (softer on her black dress, where any light shows: there the cracks a fine red web, on her skin a red line)
+      col += RED * (line * 0.95 + halo * 0.24) * (0.45 + 0.55 * vS1.w) + vec3(0.96) * lip * 0.15 * (0.3 + 0.7 * vS1.w);
+      // its running end: a spark as it passes, white-hot to red
+      col += mix(RED, vec3(1.0, 0.9, 0.85), 0.55) * exp(-max(since, 0.0) * 600.0) * cracked * (1.0 - smoothstep(0.0, 2.0, px)) * 1.1;
       col += vec3(0.97) * (spec * vSettle + env * vSettle);
-      // its rim once it is away: the glaze's edge
-      col += vec3(0.9) * (1.0 - smoothstep(0.5, 1.8, px)) * vApart * 0.55;
+      // its rim once it is away: the glaze's edge, lit red from inside
+      col += mix(vec3(0.9), RED, 0.6) * (1.0 - smoothstep(0.5, 1.8, px)) * vApart * 0.45;
       col *= glow;
     } else if (vFace < 1.5) {
       // a side: the porcelain itself, white where it broke
       float l = max(dot(vN, normalize(uLight + vec3(0.0, 0.0, 0.6))), 0.0);
-      col = (vec3(0.9, 0.89, 0.87) * (0.1 + 0.8 * l) + vec3(0.9) * spec * 0.5) * glow;
+      col = (vec3(0.9, 0.89, 0.87) * (0.25 + 0.75 * vS1.w) * (0.1 + 0.8 * l) + vec3(0.9) * spec * 0.5 + vec3(1.0, 0.012, 0.006) * (0.04 + 0.16 * uInner)) * glow;
     } else {
-      // its back: the inside of the shell, dark
-      col = (vec3(0.03) + vec3(0.85) * (spec * 0.35 + env * 0.4)) * glow;
+      // its back: the inside of the shell, dark, lit red from inside her
+      col = (vec3(0.03) + vec3(1.0, 0.07, 0.035) * 0.08 * uInner + vec3(0.85) * (spec * 0.35 + env * 0.4)) * glow;
     }
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
@@ -317,15 +327,17 @@ const FS = /* glsl */`
   }`;
 // the dark behind her: the picture where she is not; where she is, the dark inside her, until a piece of her moves
 const BG_VS = /* glsl */`
-  uniform float uScale; uniform vec2 uCenter; varying vec2 vUv;
-  void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy * uScale + uCenter, 0.0, 1.0); }`;
+  uniform float uScale; uniform vec2 uCenter; varying vec2 vUv, vRest;
+  void main() { vUv = uv; vRest = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy * uScale + uCenter, 0.0, 1.0); }`;
 const BG_FS = /* glsl */`
-  uniform sampler2D uMap, uMask; uniform float uOut; varying vec2 vUv;
+  uniform sampler2D uMap, uMask; uniform float uOut, uInner, uFar; uniform vec2 uAim; varying vec2 vUv, vRest;
   void main() {
-    float her = texture2D(uMask, vUv).r;
+    float her = texture2D(uMask, vUv).r, c = smoothstep(0.0, 0.08, her);
     gl_FragColor = vec4(texture2D(uMap, vUv).rgb, 1.0);
     #include <colorspace_fragment>
-    gl_FragColor.rgb *= (1.0 - smoothstep(0.0, 0.08, her)) * uOut;
+    // (inside her, seen through the cracks as they open: red light, strongest where the camera goes in, dying as it goes)
+    vec3 inner = vec3(0.62, 0.035, 0.02) * uInner * (0.08 + 0.55 * exp(-length(vRest - uAim) / (0.3 * uFar)));
+    gl_FragColor.rgb = (gl_FragColor.rgb * (1.0 - c) + c * inner) * uOut;
   }`;
 // the key and its chain: whole, in front of her, until they let go and fall, turning about where the chain hangs
 const KEY_VS = /* glsl */`
@@ -337,8 +349,8 @@ const KEY_VS = /* glsl */`
     vec3 p = aP;
     if (u > 0.0) {
       vec3 q = p - vec3(uHang, 0.0);
-      mat3 R = turn(normalize(vec3(0.5, 0.15, 1.0)), 1.2 * u + 9.0 * u * u);
-      p = vec3(uHang, 0.0) + R * q + vec3(40.0 * u, -(1200.0 * u + 0.5 * 42000.0 * u * u), 1600.0 * u * u);
+      mat3 R = turn(normalize(vec3(0.5, 0.15, 1.0)), 2.0 * u + 16.0 * u * u);
+      p = vec3(uHang, 0.0) + R * q + vec3(60.0 * u, -(1800.0 * u + 0.5 * 48000.0 * u * u), 2400.0 * u * u);
     }
     vec4 mv = modelViewMatrix * vec4(p.xy * uScale + uCenter, p.z * uScale, 1.0);
     gl_Position = projectionMatrix * mv;
@@ -375,7 +387,8 @@ const DUST_FS = /* glsl */`
   void main() {
     vec2 q = gl_PointCoord - 0.5;
     float r2 = dot(q, q), tw = 0.6 + 0.4 * sin(uTime * 120.0 + vSeed * 50.0);
-    gl_FragColor = vec4(vec3(0.95, 0.94, 0.92) * exp(-r2 * 26.0) * vA * tw * 0.85 * uOut, 1.0);
+    vec3 c = vSeed < 0.5 ? vec3(1.0, 0.12, 0.06) * 1.3 : vec3(0.95, 0.94, 0.92);   // (half of it red embers)
+    gl_FragColor = vec4(c * exp(-r2 * 26.0) * vA * tw * 0.85 * uOut, 1.0);
   }`;
 
 // (a picture, or nothing if it fails or is not there within four seconds: she then breaks whole, the key with her)
@@ -510,12 +523,12 @@ export async function prepare(renderer, { img, age }) {
     const seed = rand();
     const dAim = Math.hypot(cx - aim[0], cy - aim[1]);
     // a few small pieces of her drop out as they crack free (not by the camera's crack: the dive opens that)
-    const chip = P.her > 0.6 && size < S * 0.75 && dAim > S * 2.2 && rand() < 0.16 ? free + 0.015 + 0.05 * rand() : 1e3;
+    const chip = P.her > 0.6 && size < S * 0.85 && dAim > S * 2 && rand() < 0.25 ? free + 0.01 + 0.04 * rand() : 1e3;
     let ax = rand() - 0.5, ay = rand() - 0.5, az = (rand() - 0.5) * 0.4;
     const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
-    const out = 600 + 1100 * rand(), toward = rand() < 0.72 ? 300 + 1500 * rand() : -(200 + 600 * rand());
-    const spin = (1.6 + 4.5 * rand()) * clamp(Math.sqrt(S / size), 0.6, 1.6) * (rand() < 0.5 ? -1 : 1);
-    const tilt = 0.012 + 0.028 * rand(), tiltWay = rand() * 6.2832, fall = 250 + 650 * rand();
+    const out = 900 + 1700 * rand(), toward = rand() < 0.8 ? 500 + 2100 * rand() : -(300 + 700 * rand());
+    const spin = (2.5 + 6 * rand()) * clamp(Math.sqrt(S / size), 0.6, 1.6) * (rand() < 0.5 ? -1 : 1);
+    const tilt = 0.02 + 0.04 * rand(), tiltWay = rand() * 6.2832, fall = 250 + 650 * rand(), pop = -25 + 75 * rand();
     const C = [cx - W / 2, H / 2 - cy, 0];
     const start = index.length;
     const push = (x, y, z, face, nx, ny, s0 = NO, s1 = NO) => {
@@ -523,7 +536,7 @@ export async function prepare(renderer, { img, age }) {
       uv.push(x / W, 1 - y / H);
       aP.push(x - W / 2, H / 2 - y, 0);
       aC.push(...C);
-      aF.push(face, 0, nx, ny);
+      aF.push(face, pop, nx, ny);
       aS0.push(...s0); aS1.push(...s1);
       aT.push(free, chip, seed, tilt);
       aD.push(out, toward, fall, spin);
@@ -555,14 +568,20 @@ export async function prepare(renderer, { img, age }) {
     for (let i = 0; i < brim.length; i++) index.push(bmid, brim[i], brim[(i + 1) % brim.length]);
     for (const g of segs) {
       const [fx, fy] = nOut(g.a, g.b);
-      const a = push(g.a[0], g.a[1], 0, 1, fx, fy), b = push(g.b[0], g.b[1], 0, 1, fx, fy);
-      const c = push(g.b[0], g.b[1], -1, 1, fx, fy), d = push(g.a[0], g.a[1], -1, 1, fx, fy);
+      const sl = [1e3, 1e3, 0, lum];                   // (its sides know how light the picture is round it)
+      const a = push(g.a[0], g.a[1], 0, 1, fx, fy, NO, sl), b = push(g.b[0], g.b[1], 0, 1, fx, fy, NO, sl);
+      const c = push(g.b[0], g.b[1], -1, 1, fx, fy, NO, sl), d = push(g.a[0], g.a[1], -1, 1, fx, fy, NO, sl);
       index.push(a, b, c, a, c, d);
     }
-    pieceData.push({ start, count: index.length - start, free, chip, seed, dAim, toward, k: 1.6 + (0.55 - 1.6) * clamp(dAim / far) });
+    pieceData.push({ start, count: index.length - start, free, chip, seed, dAim, toward, pop, k: 1.7 + (0.6 - 1.7) * clamp(dAim / far) });
+    // (a chip throws porcelain dust as it pops out)
+    if (chip < 1e3) for (let i = 0; i < 9; i++) {
+      const a = rand() * 6.2832, sp = 80 + 420 * rand();
+      dust.push([cx - W / 2, H / 2 - cy, chip + 0.01 * rand(), 0.12 + 0.2 * rand(), Math.cos(a) * sp, Math.sin(a) * sp + 150, 200 + 900 * rand(), 1.4 + 2.4 * Math.pow(rand(), 2)]);
+    }
   }
   // porcelain dust off the cracks as they run (on her, where she is light enough to show it)
-  for (let tries = 0; tries < 4000 && dust.length < (upright ? 170 : 240); tries++) {
+  for (let tries = 0, made = 0; tries < 4000 && made < (upright ? 170 : 240); tries++) {
     const ci = Math.floor(rand() * cracks.length), c = cracks[ci];
     if (!c) continue;
     const f = rand(), x = c.a[0] + (c.b[0] - c.a[0]) * f, y = c.a[1] + (c.b[1] - c.a[1]) * f;
@@ -570,11 +589,12 @@ export async function prepare(renderer, { img, age }) {
     const t = pass(ci, [x, y]);
     const a = rand() * 6.2832, sp = 30 + 160 * rand();
     dust.push([x - W / 2, H / 2 - y, t + 0.004, 0.12 + 0.25 * rand(), Math.cos(a) * sp, Math.sin(a) * sp + 60, (rand() - 0.3) * 500, 1.2 + 2.4 * Math.pow(rand(), 2)]);
+    made++;
   }
   // and out of the crack the camera goes into, as its pieces part
-  for (let i = 0; i < (upright ? 110 : 150); i++) {
-    const a = rand() * 6.2832, r = Math.pow(rand(), 0.7) * S * 2.2, x = aim[0] + Math.cos(a) * r, y = aim[1] + Math.sin(a) * r;
-    const sp = 300 + 1300 * rand();
+  for (let i = 0; i < (upright ? 160 : 220); i++) {
+    const a = rand() * 6.2832, r = Math.pow(rand(), 0.7) * S * 2.4, x = aim[0] + Math.cos(a) * r, y = aim[1] + Math.sin(a) * r;
+    const sp = 400 + 1800 * rand();
     dust.push([x - W / 2, H / 2 - y, DIVE + r / DIVE_V + 0.01 * rand(), 0.15 + 0.3 * rand(), Math.cos(a) * sp, -Math.sin(a) * sp, 400 + 2200 * rand(), 1.6 + 3.2 * Math.pow(rand(), 2)]);
   }
 
@@ -600,7 +620,7 @@ export async function prepare(renderer, { img, age }) {
   // (the key falls, and her face under it shows, only with both pictures: else the key stays part of her)
   const both = !!maskImg && !!underImg;
   const uRect = both ? new THREE.Vector4(ur[0] / W, 1 - (ur[1] + ur[3]) / H, ur[2] / W, ur[3] / H) : new THREE.Vector4(2, 2, 1, 1);
-  const common = { uTime: { value: 0 }, uScale: { value: 1 }, uCenter: { value: new THREE.Vector2() }, uNear0: { value: 10 }, uNear1: { value: 60 }, uOut: { value: 1 } };
+  const common = { uTime: { value: 0 }, uScale: { value: 1 }, uCenter: { value: new THREE.Vector2() }, uNear0: { value: 10 }, uNear1: { value: 60 }, uOut: { value: 1 }, uInner: { value: 0 } };
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       ...common, uThick: { value: Math.max(W, H) * 0.004 }, uDist: { value: 1 }, uFar: { value: far },
@@ -618,7 +638,7 @@ export async function prepare(renderer, { img, age }) {
   // the dark behind her: the whole picture, her place in it black
   const bgGeo = new THREE.PlaneGeometry(W, H);
   const bgMat = new THREE.ShaderMaterial({
-    uniforms: { uScale: common.uScale, uCenter: common.uCenter, uOut: common.uOut, uMap: { value: tex }, uMask: { value: mtex } },
+    uniforms: { uScale: common.uScale, uCenter: common.uCenter, uOut: common.uOut, uInner: common.uInner, uFar: mat.uniforms.uFar, uAim: mat.uniforms.uAim, uMap: { value: tex }, uMask: { value: mtex } },
     vertexShader: BG_VS, fragmentShader: BG_FS, depthTest: false, depthWrite: false,
   });
   const bg = new THREE.Mesh(bgGeo, bgMat);
@@ -700,26 +720,31 @@ export async function prepare(renderer, { img, age }) {
       const u = mat.uniforms;
       common.uTime.value = t;
       // (all of it gone into the dark as the camera arrives)
-      common.uOut.value = 1 - sstep(0.4, 0.48, t);
+      common.uOut.value = 1 - sstep(PASS - 0.06, PASS + 0.01, t);
+      // (the red inside her: up as the cracks open, gone as the camera goes into the dark)
+      common.uInner.value = sstep(0.06, OPEN + 0.04, t) * (1 - sstep(DIVE + 0.02, PASS - 0.08, t));
       u.uSwap.value = t >= KEY_T ? 1 : 0;
-      // the first cracks: a small tremor through her, dying away fast
-      const b = t - CRACK, e = b > 0 ? Math.exp(-b * 26) : 0;
-      // the camera: in towards her plane on the door's way, drifting onto the crack it goes into
-      const z = d * (1 - k), sw = sstep(0.04, 0.85, k);
-      camera.position.set(aimAt.x * sw + Math.sin(b * 83) * 1.3 * e, aimAt.y * sw + Math.cos(b * 71) * 1.0 * e, z);
+      // the first cracks: a jolt through her, the camera knocked in a step, dying away fast
+      const b = t - CRACK, e = b > 0 ? Math.exp(-b * 22) : 0;
+      const punch = b > 0 ? 0.03 * (1 - Math.exp(-b * 45)) * Math.exp(-b * 6) : 0;
+      // the camera: in towards her plane on the door's way, quickening, drifting onto the crack it goes into and
+      // turning a little as it goes in
+      const z = d * (1 - k) - d * punch, sw = sstep(0.04, 0.85, k);
+      camera.position.set(aimAt.x * sw + Math.sin(b * 83) * 4 * e, aimAt.y * sw + Math.cos(b * 71) * 3 * e, z);
+      camera.rotation.z = -0.055 * sstep(DIVE - 0.05, PASS, t);
       u.uDist.value = Math.max(z, d * 0.05);
       // (the lamp coming round slowly as they fall, so the glints run across the pieces)
-      const la = 2.3 + t * 3.2;
+      const la = 2.3 + t * 6;
       u.uLight.value.set(Math.cos(la) * 0.5, 0.3 + Math.sin(la) * 0.45, 0.78).normalize();
-      // (high above the frame: only a piece turned up to it glints)
+      // (high above the frame, coming round: only a piece turned up to it glints, never a stretch of her at once)
       u.uLamp.value.set(Math.cos(la * 0.8) * 1.4 * d, (1.55 + 0.25 * Math.sin(la * 0.8)) * d, -0.1 * d);
       // the order to draw them in: the farthest first
       const s = common.uScale.value;
       for (let i = 0; i < pieceData.length; i++) {
         const p = pieceData[i];
-        const open = sstep(OPEN, OPEN + 0.14, t) * (t >= p.free ? 1 : 0);
-        const c = Math.max(0, t - p.chip), w = Math.max(0, t - (DIVE + p.dAim / DIVE_V + p.seed * 0.015));
-        depthOf[i] = z - (-45 * open * (0.35 + p.seed) - 1400 * c + p.toward * p.k * w * (1 + 2 * w)) * s;
+        const freed = t >= p.free ? 1 : 0, open = sstep(OPEN, OPEN + 0.12, t) * freed;
+        const c = Math.max(0, t - p.chip), w = Math.max(0, t - (DIVE + p.dAim / DIVE_V + p.seed * 0.012));
+        depthOf[i] = z - (p.pop * freed - 40 * open * (0.35 + p.seed) + (p.toward > 0 ? 800 : -1300) * c + p.toward * p.k * w * (1 + 2.4 * w)) * s;
       }
       sorted.sort((a, c) => depthOf[c] - depthOf[a]);
       let o = 0;

@@ -53,13 +53,15 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
   behind her stays whole. Cracks start at a few places over her at once (two on her lit face and shoulders first, none
   at the key's ring) and run across her face, her dress and her shoulders, each new one branching off one already
   there and stopping where it meets another, as a plate's do (straight, a pixel or two uneven), until she is crazed all
-  over: a dark hairline with a shade either side, its lip catching the light (on her black dress the lips alone show,
-  as fine light lines), a small spark at its running end. Each piece settles a hair as its last crack closes round it;
-  a few small chips drop out into the dark behind; then the shell loosens, every crack opening onto black, the pieces
-  tilting so their white broken edges show. The key and its chain let go and fall, and the camera, creeping in since
-  the press, drifts onto a crack on her chin and goes into it: the pieces round it part, nearest first, bursting out
-  past us and falling back, tumbling, their glaze catching a lamp high above, until there is only the dark inside her
-  (about 0.85 s). Her outline, the key with its chain and her face under them were cut from the films' last frames by
+  over: lines of red light from inside her (a fine red web on her black dress; Luka: "try adding red in that cracks
+  cause next we starting building new universe"), a white-hot spark at each running end. Made more dynamic the same
+  day ("bring this but make it more dynamic"): the first cracks jolt the camera and knock it in a step; each piece pops
+  a little out of her plane as its last crack closes round it and tilts, so the pieces move apart as the camera comes
+  in; chips pop out at us or back into the dark, throwing dust and red embers; the shell loosens onto a deep red glow
+  inside her, the broken edges lit red. The key and its chain let go and fall, spinning, and the camera, quickening
+  and turning a little, drifts onto a crack on her chin and goes into it: the pieces round it burst apart, nearest
+  first, past us and falling back, tumbling, their glaze catching a lamp high above, and the red dies away into the
+  dark inside her (about 0.75 s). Her outline, the key with its chain and her face under them were cut from the films' last frames by
   `tools/key/crack.py` (`key-crack-<cut>.png`, `key-crack-under-<cut>.webp`); the page gives its scrollbar's strip back
   only once she has gone into the black (gate.css), so the picture does not move as she starts to crack. Before, the
   whole picture broke as a pane of thick dark glass struck at the key's ring ("aint that dynamic and feeels little off
@@ -83,7 +85,7 @@ AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera
 - **The door opens** from that line as the camera carries on in at the same pace (`open`, its drift taken over from the
   flight's moment).
 
-About 4.6 s from the press to the door opening (its moments, as written in `B`, played 1.8 times slower: `SLOW` in scene.js; Luka, 2026-12-21: "make everything slower"): into her cracks by about 0.85 s, black to about 1.15 s, the ground to 1.85 s, the wall to 3 s, then the door made real and its light struck; then 1.2 s of opening. The page's own start is done at the press,
+About 4.6 s from the press to the door opening (its moments, as written in `B`, played 1.8 times slower: `SLOW` in scene.js; Luka, 2026-12-21: "make everything slower"): into her cracks by about 0.75 s, black to about 1.1 s, the ground to 1.75 s, the wall to 2.95 s, then the door made real and its light struck; then 1.2 s of opening. The page's own start is done at the press,
 before the first frame moves (AgeGate.astro `prime`: the answer's classes set, the page's animations held by hand), so
 the door's moment only lets go (it held the camera for an eighth of a second before). The old flight film still plays
 where there is no scene.
