@@ -1,0 +1,19 @@
+---
+// The club's address: the street with its house number, never parted, then the city. On one line a comma stands between
+// them; where a place sets them on two (.ftg-addr, .vs-addr on a phone), the line's end needs none.
+import type { Lang } from '../data/i18n';
+import { site } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const city = site.city[lang];
+---
+
+<span class="adr-street">{site.street[lang]}</span>
+{city && (
+  <>
+    <span class="adr-sep">, </span>
+    <span class="adr-city">{city}</span>
+  </>
+)}

@@ -159,6 +159,11 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
   -webkit-text-fill-color: currentColor;
 }
 
+/* a street never parts from its house number (Address.astro) */
+.adr-street {
+  white-space: nowrap;
+}
+
 /* ---------- The overline: one per section heading, the word that says what the section is ---------- */
 .ovl {
   display: flex;

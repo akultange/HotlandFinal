@@ -42,11 +42,8 @@
   color: var(--fg);
   text-wrap: balance;
 }
-.vs-street {
-  padding-right: 0.02em;
-}
 /* the city is the address's quiet half, said as a title's second half is: the same face and weight, in ash */
-.vs-city {
+.vs-addr .adr-city {
   color: var(--ash);
 }
 
@@ -128,17 +125,16 @@
   }
 }
 @media (max-width: 699px) {
-  /* The street on one line, the city under it (two lines of an address, so the comma between them goes); the
-     street never breaks (no-break spaces, Visit.astro), so it is set no larger than fits the screen: --len
-     letters at about.57em each. */
+  /* The street on one line, the city under it. The street never breaks, so it is set no larger than fits the screen:
+     --len letters at about .57em each. */
   .vs-addr {
     font-size: min(var(--item), calc((100vw - 2 * var(--pad)) / (var(--len, 18) * 0.57)));
     line-height: 1.15;
   }
-  .vs-city {
+  .vs-addr .adr-city {
     display: block;
   }
-  .vs-sep {
+  .vs-addr .adr-sep {
     display: none;
   }
   .vs-fact {

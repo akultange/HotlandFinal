@@ -11,7 +11,7 @@ import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
 import Backstage from '../../components/Backstage.astro';
 import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
-import { site, hoursLine, hoursSchema } from '../../data/site';
+import { address, site, hoursLine, hoursSchema } from '../../data/site';
 import { houseRules, houseRulesTitle, houseRuleNames } from '../../data/content';
 import { holdShort } from '../../data/format';
 import { photo } from '../../data/images';
@@ -109,7 +109,7 @@ const schema = {
   '@context': 'https://schema.org',
   '@type': 'NightClub',
   name: site.name,
-  address: site.address[lang],
+  address: address(lang),
   openingHours: hoursSchema(),
   hasMap: site.mapUrl,
   ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),

@@ -1,5 +1,6 @@
 ---
 // Finding the club (styles in styles/visit.css): the About page's contacts.
+import Address from './Address.astro';
 import LineArt from './LineArt.astro';
 import { visit } from '../data/content';
 import { ovl } from '../data/overlines';
@@ -13,17 +14,6 @@ interface Props {
 }
 const { lang, id } = Astro.props;
 const t = ui[lang];
-
-// The address: the street, then the city after its last comma. The comma between the two is set apart (.vs-sep): on a
-// phone the city stands on its own line, and a line's end needs no comma.
-const addr = site.address[lang];
-const cut = addr.lastIndexOf(',');
-// No-break spaces keep the house number with its street and "ул." with the name.
-const street = (cut > 0 ? addr.slice(0, cut) : addr)
-  .replace(/(^|\s)(ул\.|пр\.|пер\.|д\.)\s/g, '$1$2\u00a0')
-  .replace(/,\s(?=\d)/g, ',\u00a0')
-  .replace(/^(\d+)\s/, '$1\u00a0');
-const city = cut > 0 ? addr.slice(cut + 1).trim() : '';
 
 // When, and the shows. Each fact: its value up to the first comma, the rest as a note under it ("21:00–06:00" + "пт–сб до 07:00"). A value
 // without spaces (a time range) never breaks, not even at its dash.
@@ -48,17 +38,9 @@ const facts = visit.rows.slice(0, 2).map((r) => {
     <div class="vs-head">
       <p class="ovl">{tr(ovl.visit, lang)}</p>
       <h2 class="t-l" id={`${id}-h`} set:html={tr(visit.title, lang)} />
-      <p class="vs-addr" style={`--len:${street.length}`}>
-        <span class="vs-street">
-          {street}
-          {city && <span class="vs-sep">,</span>}
-        </span>
-        {city && (
-          <>
-            {' '}
-            <span class="vs-city">{city}</span>
-          </>
-        )}
+      {/* --len: how many letters the street has to fit on a phone's line */}
+      <p class="vs-addr" style={`--len:${site.street[lang].length}`}>
+        <Address lang={lang} />
       </p>
     </div>
     <figure class="vs-fig">

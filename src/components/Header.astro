@@ -5,6 +5,7 @@ import { ui, say, type Lang } from '../data/i18n';
 import { sections } from '../data/links';
 import { site, hoursLine } from '../data/site';
 import { phoneCode } from '../data/phone';
+import Address from './Address.astro';
 import Logo from './Logo.astro';
 import CallButton from './CallButton.astro';
 import Channels from './Channels.astro';
@@ -119,7 +120,9 @@ const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')
            their marks on the right, so both edges hold. */}
       <div class="mnav-foot" style="--i:9">
         <p class="mnav-visit">
-          <span>{site.address[lang]}</span>
+          <span>
+            <Address lang={lang} />
+          </span>
           <span>{hours}</span>
         </p>
         <div class="mnav-reach">

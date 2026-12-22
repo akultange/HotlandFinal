@@ -9,7 +9,7 @@ import LineArt from '../../components/LineArt.astro';
 import WallMark from '../../components/WallMark.astro';
 import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
-import { site, usualNight, hoursOther } from '../../data/site';
+import { address, site, usualNight, hoursOther } from '../../data/site';
 import { events, noNights } from '../../data/content';
 import { PHONE } from '../../data/screens';
 
@@ -36,7 +36,7 @@ const schema = {
   '@type': 'NightClub',
   name: site.name,
   slogan: say(lang, 'Только между нами', site.tagline, '只在你我之间'),
-  address: site.address[lang],
+  address: address(lang),
   url: new URL(`/${lang}/`, Astro.site).href,
   hasMap: site.mapUrl,
   ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),

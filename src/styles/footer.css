@@ -192,12 +192,16 @@
   gap: 10px;
   margin-top: clamp(14px, 2.2vh, 20px);
 }
-/* the address, which opens the map: a line of text that lights as a link does */
+/* the address, which opens the map: the street and its house on one line, the city under them; it lights as a link does */
 .ftg-addr {
-  max-width: 22ch;
   font: 400 16px/1.45 var(--f-text);
   color: var(--fg);
-  text-wrap: balance;
+}
+.ftg-addr .adr-sep {
+  display: none;
+}
+.ftg-addr .adr-city {
+  display: block;
 }
 @media (hover: hover) {
   .ftg-addr:hover {
@@ -369,7 +373,6 @@ html.motion .ftg-pol[open] .ftg-pol-list {
     font-size: min(12.5px, 3.3vw);
   }
   .ftg-addr {
-    max-width: 15.5em;
     font-size: min(13px, 3.4vw);
     line-height: 1.35;
   }

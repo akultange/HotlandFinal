@@ -4,6 +4,7 @@
 import { type Lang, ui, say } from '../data/i18n';
 import { site, usualNight, hoursOther } from '../data/site';
 import { documents, sections } from '../data/links';
+import Address from './Address.astro';
 import PhoneIcon from './PhoneIcon.astro';
 import Channels from './Channels.astro';
 interface Props {
@@ -53,7 +54,7 @@ const otherNights = hoursOther(lang);
             <div class="ftg-col ftg-where">
               <p class="ftg-k">{say(lang, 'Адрес', 'Address', '地址')}</p>
               <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">
-                {site.address[lang]}
+                <Address lang={lang} />
               </a>
             </div>
             <div class="ftg-col ftg-reach">
