@@ -2,12 +2,12 @@
 // cookies and reads the visitor's address and device is processing personal data, and needs the visitor's own
 // consent: specific, informed, given by an act of their own, as easy to refuse as to give, and as easy to take back.
 import { track } from './track';
+import { onceOpen } from './door';
 
 const KEY = 'hl-consent';
 const YEAR = 365 * 24 * 3600 * 1000;
 type Choice = { v: 1; a: boolean; t: number };
 
-const root = document.documentElement;
 const card = document.getElementById('ck');
 const counter = Number(card?.dataset.metrika || 0);
 
@@ -92,9 +92,6 @@ if (card) {
   if (choice?.a) metrika();
   if (!choice && (counter > 0 || import.meta.env.DEV)) {
     const ask = () => setTimeout(() => { if (!read()) show(); }, 1200);
-    const gate = document.getElementById('gate');
-    if (gate && !root.classList.contains('age-ok') && !gate.classList.contains('out')) addEventListener('hotland:gate', ask, { once: true });
-    else if (document.readyState === 'complete') ask();
-    else addEventListener('load', ask, { once: true });
+    onceOpen(() => { if (document.readyState === 'complete') ask(); else addEventListener('load', ask, { once: true }); });
   }
 }

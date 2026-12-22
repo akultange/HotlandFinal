@@ -143,6 +143,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
 <script>
   import { track } from '../scripts/track';
   import { ready, send as post, whatsapp } from '../scripts/send';
+  import { onceOpen } from '../scripts/door';
   const dlg = document.getElementById('apply-dlg') as HTMLDialogElement | null;
   if (dlg) {
     const root = document.documentElement;
@@ -320,11 +321,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
     // the role from ?role= if there is one
     if (location.hash === '#apply') {
       const q = new URLSearchParams(location.search).get('role');
-      const go = () => open(q && /^\d+$/.test(q) ? Number(q) : undefined);
-      // once the 18+ question is answered
-      const gate = document.getElementById('gate');
-      if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) go();
-      else addEventListener('hotland:gate', go, { once: true });
+      onceOpen(() => open(q && /^\d+$/.test(q) ? Number(q) : undefined));
     }
   }
 </script>

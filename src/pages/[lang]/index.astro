@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
-import HeroPreload from '../../components/HeroPreload.astro';
 import Parties from '../../components/Parties.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import Residents from '../../components/Residents.astro';
@@ -12,6 +11,7 @@ import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
 import { site, usualNight, hoursOther } from '../../data/site';
 import { events } from '../../data/content';
+import { PHONE } from '../../data/screens';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -23,6 +23,9 @@ const hours = [usualNight.open, usualNight.close];
 // the nights that close later, after the usual night in the description: «(пт–сб до 07:00)»
 const also = { ru: hoursOther('ru'), en: hoursOther('en'), zh: hoursOther('zh') };
 const shows = site.showTimes;
+
+// the hero's poster, fetched along with the page
+const first = [{ href: '/video/hero-m.webp', media: PHONE }, { href: '/video/hero-d.webp', media: `not all and ${PHONE}` }];
 
 const schema = {
   '@context': 'https://schema.org',
@@ -41,9 +44,8 @@ const schema = {
   })),
 };
 ---
-<Base lang={lang} description={ru ? `HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с ${hours[0]} до ${hours[1]}${also.ru ? ` (${also.ru})` : ''}. Стол в зале, ложа у сцены, отдельный кабинет. 18+` : zh ? `HOTLAND，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${hours[0]}至${hours[1]}${also.zh ? `（${also.zh}）` : ''}。大厅桌位、舞台边包厢、私人包间。18+` : `HOTLAND, a gentlemen’s club in Moscow. The show, dinner and the bar every night from ${hours[0]} to ${hours[1]}${also.en ? ` (${also.en})` : ''}. A table in the main room, a booth by the stage, a private room. 18+`} schema={schema}>
+<Base lang={lang} description={ru ? `HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с ${hours[0]} до ${hours[1]}${also.ru ? ` (${also.ru})` : ''}. Стол в зале, ложа у сцены, отдельный кабинет. 18+` : zh ? `HOTLAND，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${hours[0]}至${hours[1]}${also.zh ? `（${also.zh}）` : ''}。大厅桌位、舞台边包厢、私人包间。18+` : `HOTLAND, a gentlemen’s club in Moscow. The show, dinner and the bar every night from ${hours[0]} to ${hours[1]}${also.en ? ` (${also.en})` : ''}. A table in the main room, a booth by the stage, a private room. 18+`} schema={schema} first={first}>
 
-  <HeroPreload slot="head" />
   <Hero lang={lang} />
 
   {/* WHAT'S ON: the weekend's three nights as large posters (the club's own pictures, its night's name and date

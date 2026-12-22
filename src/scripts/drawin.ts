@@ -1,6 +1,8 @@
 // The line drawings' draw-in (styles/lineart.css), for every drawing that draws itself in (svg.la[data-draw]:
 // LineArt.astro, Chains.astro). Behind the 18+ door nothing starts until the door opens; arriving from another
 // language, what is on screen is simply there.
+import { onceOpen } from './door';
+
 const root = document.documentElement;
 const waiting = () => Array.from(document.querySelectorAll<SVGSVGElement>('svg.la[data-draw]:not(.la-in)'));
 const complete = (svg: SVGSVGElement) => svg.classList.add('la-in', 'la-done');
@@ -29,12 +31,9 @@ if (root.classList.contains('motion') && waiting().length) {
       }
       first = false;
     }, { threshold: 0.25, rootMargin: '0px 0px -6% 0px' });
-    const watch = () => waiting().forEach((svg) => io.observe(svg));
     // a needle rests while it is out of sight
     const rest = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('la-off', !e.isIntersecting)));
     waiting().forEach((svg) => { if (svg.querySelector('.la-needle')) rest.observe(svg); });
-    const gate = document.getElementById('gate');
-    if (gate && !root.classList.contains('age-ok') && !gate.classList.contains('out')) addEventListener('hotland:gate', watch, { once: true });
-    else watch();
+    onceOpen(() => waiting().forEach((svg) => io.observe(svg)));
   }
 }

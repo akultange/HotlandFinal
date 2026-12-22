@@ -7,6 +7,7 @@ import { parties, occasions, media } from '../data/content';
 import { ovl } from '../data/overlines';
 import { type Lang, tr } from '../data/i18n';
 import { headClass } from '../data/format';
+import { photo } from '../data/images';
 import { inkMotion } from '../data/inkmotion';
 import '../styles/parties.css';
 import '../styles/rail.css';
@@ -22,6 +23,7 @@ const p = (s: string) => `/${lang}/${s}/`;
 // motion, so the film joins one chapter's move to the next: data/inkmotion.ts)
 const film = occasions.map((o) => ({ src: media(o.film), lo: o.lv[0], hi: o.lv[1], real: o.real, mv: inkMotion[o.film]?.v }));
 const labels = occasions.map((o) => tr(o.filmAlt, lang));
+const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(max-width: 899px) 100vw, 62vw')));
 ---
 {/* PARTIES: the heading row as every section's, then the evening's script beside one stage */}
 <section class="sec pty" id={id} data-pty data-room>
@@ -34,7 +36,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
     <div class="pty-show">
       <figure class="pty-stage" data-pty-stage role="img" aria-label={labels[0]} data-film={JSON.stringify(film)} data-labels={JSON.stringify(labels)}>
         {occasions.map((o, i) => (
-          <img class:list={['pty-shot', { on: i === 0 }]} src={media(o.still)} width="1280" height="720" alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" data-pty-shot />
+          <img class:list={['pty-shot', { on: i === 0 }]} src={media(o.still)} width="1280" height="720" alt="" {...stills[i]} loading="lazy" decoding="async" data-pty-shot />
         ))}
         <canvas class="pty-film" aria-hidden="true"></canvas>
         <i class="pty-dark" aria-hidden="true"></i>
@@ -73,9 +75,10 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
   import { rail, type Rail } from '../scripts/rail';
   import { inkFilm, type Film, type FilmClip } from '../scripts/inkfilm';
   import { saving } from '../scripts/line';
+  import { doorShut, onceOpen, setUp } from '../scripts/door';
   // The script and its film. The chapters follow one another while nobody has chosen; the scene in the script, and a
   // phone's card, follow the film, and the line along the scene's rule runs out as its chapter does.
-  document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) => setUp(() => {
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-scene]'));
     const tabs = scenes.map((s) => s.querySelector<HTMLButtonElement>('[data-pty-tab]')!);
     const fuses = scenes.map((s) => s.querySelector<HTMLElement>('.pty-fuse')!);
@@ -88,8 +91,6 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const motion = html.classList.contains('motion') && !still.matches;
     const debug = /[?&]ptydebug\b/.test(location.search);
-    const gate = document.getElementById('gate');
-    const gated = () => !!gate && !html.classList.contains('age-ok') && !gate.classList.contains('out');
     let on = 0;
     let held = !motion;          // a guest has chosen (or there is no motion): the scenes stay where they are
     let swap = 0;
@@ -172,7 +173,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
     const pause = (v: boolean) => {
       root.classList.toggle('is-paused', v);
       if (!film) return;
-      if (!v && gated()) { addEventListener('hotland:gate', () => { if (seen) pause(false); }, { once: true }); return; }
+      if (!v && doorShut()) { onceOpen(() => { if (seen) pause(false); }); return; }
       if (v) film.pause(true);
       else if (film.chapter() < 0) film.start(on);
       else film.pause(false);
@@ -189,5 +190,5 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
       dots: root.querySelector<HTMLElement>('.pty-dots'),
       settle: (i) => { if (i >= 0 && i !== on) show(i, 'guest'); },
     });
-  });
+  }));
 </script>

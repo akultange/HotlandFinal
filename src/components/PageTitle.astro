@@ -55,7 +55,7 @@ const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&l
       {film ? (
         <video muted loop playsinline preload="metadata" poster={img} data-autoplay aria-label={imgAlt || undefined} style={imgPos ? `object-position:${imgPos}` : undefined}><source src={film} type="video/mp4" /></video>
       ) : (
-        <img src={img} alt={imgAlt} decoding="async" fetchpriority="high" style={imgPos ? `object-position:${imgPos}` : undefined} />
+        <img src={img} alt={imgAlt} decoding="async" style={imgPos ? `object-position:${imgPos}` : undefined} />
       )}
     </figure>
   )}

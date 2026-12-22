@@ -1,29 +1,23 @@
 <?php
-// HOTLAND's forms on regular PHP hosting (Timeweb's virtual hosting): what worker/index.ts does on Cloudflare.
-//   POST /api/booking  — booking requests, call-back requests and questions
-//   POST /api/careers  — job applications
-//   POST /api/start    — a pass for one of them, asked for when a form opens
-//   POST /api/event    — anonymous page views and button taps (no personal data)
-//   POST /api/outbox   — for the Cloudflare worker only (with the shared secret): the requests waiting for Telegram
-// The site's .htaccess sends those addresses here.
+// The site's server part: the forms, and the anonymous counts. Plain PHP (7.4 or later), one file, no database.
 //
-// How a request reaches the managers' Telegram from Russia, where servers can't reach Telegram (blocked in 2026):
-// every request is first written to the outbox (a private folder, so it is never lost). Once a minute the Cloudflare
-// worker, which runs outside Russia, collects the outbox, posts each request to the managers' chat and tells this
-// file which ones went, and they are removed. The connection goes from outside Russia in, which the blocks don't
-// stop. Two more ways can be set up alongside: an e-mail copy through the host, and Telegram directly (for hosting
-// outside Russia). The visitor is told "sent" when the request is on its way: the worker has been collecting (it came
-// in the last 10 minutes and nothing waits longer than that), or the e-mail or Telegram took it. Otherwise the
-// visitor is asked to try again or write in a messenger, and the request still waits in the outbox, 30 days at most.
-// The e-mail alone is enough: with no worker set up, a request the e-mail took leaves nothing behind here.
+//   POST /api/start     a pass for one request, asked for when a form opens
+//   POST /api/booking   a booking, a request to call back, a question
+//   POST /api/careers   a job application
+//   POST /api/event     a page view or a tap, with nothing about the person
+//   POST /api/outbox    for the relay only (it knows the secret): the requests waiting for Telegram
+//   GET  /api/health    whether the forms work
 //
-// What the forms keep (the outbox, the counts' logs, the rate limits) goes to api/private, inside the site: the web
-// server refuses that folder, and every file in it is a PHP file that shows nothing even if run. (Not next to
-// public_html: an isolated site on Timeweb, «Изолировать сайт», can't read there, and what it writes there lands in
-// a copy of its own that nobody else sees.) Only if api/private can't be written, hotland-private next to
-// public_html. The settings (secrets.php, see api/secrets.example.php): api/secrets.php, or hotland-private where the
-// site can read it. GET /api/health says which is in use (no settings in it).
-// Written for PHP 7.4 and later.
+// public/.htaccess sends these addresses here; the settings are in secrets.php (secrets.example.php says which).
+//
+// The way of a request. It is first written to the outbox, a private folder, so it is never lost; then it goes by
+// e-mail (MAIL_TO), by Telegram, or both. Servers in Russia can't reach Telegram, so there the relay (relay/index.ts, a
+// Cloudflare Worker) comes for the outbox once a minute and reports what it has posted. The guest reads «sent» only when
+// the request is really on its way; otherwise the form keeps every word and offers to send it again.
+//
+// What is kept (the outbox, the counts, the limits) is in api/private: the web server refuses that folder, and every
+// file in it is a PHP file that shows nothing even if it is run. Where api/private can't be written, it is
+// hotland-private, next to the site's folder.
 
 declare(strict_types=1);
 ini_set('display_errors', '0');
@@ -32,17 +26,16 @@ header_remove('X-Powered-By');
 const MAX_BODY = 8192;               // bytes: the longest real request is under 3 KB
 const LOG_CAP = 20 * 1024 * 1024;    // a month's counts stop growing past 20 MB
 const EVENTS_PER_MIN = 60;
-// How many requests are taken (the security audit of 2026-12-22: one address could send 720 a day), as seconds =>
-// how many; every line holds at once. A guest sends one or two.
+// How many requests are taken, as seconds => how many; every line holds at once. A guest sends one or two.
 const FROM_ONE = [600 => 4, 3600 => 8, 86400 => 15];   // from one address
 const FOR_ONE_PHONE = [86400 => 5];                    // naming one phone number, whatever the address
-const FROM_ALL = [3600 => 60, 86400 => 300];           // from everyone together: past it, a flood from many addresses
+const FROM_ALL = [3600 => 60, 86400 => 300];           // from everyone together: more is a flood from many addresses
 const PASSES = [600 => 40];                            // passes given to one address
 const PASS_FROM = 3;                                   // seconds: nobody fills a form in sooner
 const PASS_FOR = 3 * 3600;                             // seconds: how long a form may stand open (then the page asks for a new pass)
-const COLLECTED_WITHIN = 600;        // seconds: the worker counts as collecting if it came this recently
+const COLLECTED_WITHIN = 600;        // seconds: the relay counts as collecting if it came this recently
 const OUTBOX_MAX = 500;              // requests waiting at most (spam can't fill the disk)
-const OUTBOX_DAYS = 30;              // and for how long: a guest's name and number are not kept here longer
+const OUTBOX_DAYS = 30;              // and for how long: a guest's name and number are not kept longer
 
 function reply($data, int $status = 200): void
 {
@@ -58,8 +51,7 @@ set_exception_handler(function (): void { reply(['ok' => false, 'error' => 'serv
 /** The first line of every file the forms keep: run as a page, the file shows nothing. */
 const GUARD = "<?php exit; ?>\n";
 
-/** Where the forms keep things: api/private inside the site, else hotland-private next to it (see the top). '' when
- *  neither can be written. */
+/** Where the forms keep things (see the top); '' when nowhere can be written. */
 function store(): string
 {
     static $root = null;
@@ -94,8 +86,7 @@ function settings(): array
     static $s = null;
     if ($s === null) {
         $s = [];
-        // (a file the site can see but not open is passed over: an isolated site on Timeweb sees hotland-private but may
-        // not read it, and a failed `require` would stop the whole request)
+        // a file that is there but can't be opened is passed over: a failed include would stop the whole request
         foreach ([__DIR__ . '/secrets.php', __DIR__ . '/private/secrets.php', dirname(__DIR__, 2) . '/hotland-private/secrets.php'] as $file) {
             if (!@is_file($file) || !@is_readable($file)) continue;
             $v = @include $file;
@@ -126,8 +117,8 @@ function esc(string $s): string
     return str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $s);
 }
 
-/** Words that hold a link (an address, a domain, a mail). In the managers' chat such words are shown and never made
- *  pressable: a "guest" can't send the staff to a page of theirs. */
+/** Words that hold a link. In the managers' chat they are shown and never made pressable: a "guest" can't lead the
+ *  staff to a page of theirs. */
 const LINK = '~https?:|www\.|[\w-]+\.(?:ru|com|net|org|su|info|xyz|top|site|online|shop|store|club|pro|app|link|io|me|cc|ly|рф)(?![\w-])~iu';
 
 function line(string $label, string $value): string
@@ -136,10 +127,9 @@ function line(string $label, string $value): string
     return "<b>{$label}:</b> " . (preg_match(LINK, $value) ? '<code>' . esc($value) . '</code>' : esc($value));
 }
 
-/** The visitor's address, or addresses. Behind the host's front server it comes in a header that server writes: the
- *  last one in X-Forwarded-For (whatever stands before it is what the visitor claimed), or X-Real-IP. Which of the two
- *  the host writes and which it only passes on isn't known here, so where they differ both are counted, and a claimed
- *  one gains nothing. An IPv6 address counts by its network (/64: one line has billions of them). */
+/** The visitor's address, or addresses. Behind the host's front server it comes in a header: the last one in
+ *  X-Forwarded-For (whatever stands before it is only claimed), or X-Real-IP. Where the two differ, both are counted, so
+ *  that claiming another address gains nothing. An IPv6 address counts by its network: one line has billions of them. */
 function visitors(): array
 {
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
@@ -220,7 +210,7 @@ function seal(string $words): string
 function passWrong(string $pass): string
 {
     $dir = privateDir('passes');
-    if ($dir === '') return '';   // (nothing can be kept here at all: /api/health says so)
+    if ($dir === '') return '';   // nothing can be kept here at all: /api/health says so
     if (!preg_match('/^(\d{10})\.([a-f0-9]{16})\.([a-f0-9]{32})$/', $pass, $m) || !hash_equals(seal("{$m[1]}.{$m[2]}"), $m[3])) return 'pass';
     $age = time() - (int) $m[1];
     if ($age < PASS_FROM) return 'early';
@@ -232,9 +222,9 @@ function passWrong(string $pass): string
     return '';
 }
 
-/** POST /api/start: a pass, good for one request, from three seconds after now to three hours. The page asks for it
- *  when a form opens (src/scripts/send.ts), so a script that only knows the forms' address gets nowhere, a request
- *  can't be sent twice, and how long the form was open is this clock's word, not the visitor's. */
+/** A pass, good for one request, from three seconds after it is given to three hours. The page asks for it when a form
+ *  opens (src/scripts/send.ts): a script that only knows the forms' address gets nowhere, a request can't be sent twice,
+ *  and how long the form was open is the server's word, not the visitor's. */
 function handleStart(): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(['ok' => false, 'error' => 'method'], 405);
@@ -276,7 +266,7 @@ function post(string $url, string $json, array $headers = []): int
     return isset($http_response_header[0]) && preg_match('/\s(\d{3})\s?/', $http_response_header[0], $m) ? (int) $m[1] : 0;
 }
 
-/** Telegram directly (blocked from Russia in 2026, kept for hosts outside it). */
+/** Telegram directly: for a server outside Russia. */
 function viaTelegram(string $text): ?bool
 {
     $token = setting('TELEGRAM_BOT_TOKEN');
@@ -286,8 +276,7 @@ function viaTelegram(string $text): ?bool
     return $code >= 200 && $code < 300;
 }
 
-/** The outbox: one file per request, until the worker has posted it to Telegram. The same request sent again
- *  (a visitor trying again) replaces its waiting copy instead of adding another. */
+/** The outbox: one file per request, until it has gone. The same request sent again replaces its waiting copy. */
 function outboxPut(string $kind, string $text): string
 {
     $dir = privateDir('outbox');
@@ -318,8 +307,7 @@ function outboxWaiting(int $max = 20): array
     return array_slice($items, 0, $max);
 }
 
-/** The worker is collecting: it came in the last 10 minutes, and nothing has waited longer than that (so it is also
- *  managing to post what it collects). */
+/** The relay is at work: it came within ten minutes, and nothing has waited longer than that. */
 function collecting(): bool
 {
     $dir = privateDir('outbox');
@@ -330,7 +318,7 @@ function collecting(): bool
     return $oldest >= time() - COLLECTED_WITHIN;
 }
 
-/** POST /api/outbox from the worker: {ack: [ids it posted]} → those are removed; the answer lists what still waits. */
+/** The relay's call: {ack: [the requests it has posted]}. Those are removed; the answer is what still waits. */
 function handleOutbox(): void
 {
     $secret = setting('RELAY_SECRET');
@@ -345,8 +333,8 @@ function handleOutbox(): void
     reply(['ok' => true, 'items' => $items]);
 }
 
-/** E-mail through the host. The sender goes to the mail server too (-f, as Timeweb asks): without it the letter leaves
- *  from the server's own technical address, and mail services put such letters into spam. */
+/** E-mail through the host. The sender goes to the mail server too (-f): without it the letter leaves from the server's
+ *  own technical address, and mail services put such letters into spam. */
 function viaMail(string $subject, string $text): ?bool
 {
     $to = setting('MAIL_TO');
@@ -358,7 +346,7 @@ function viaMail(string $subject, string $text): ?bool
     return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $plain, $headers, '-f' . $from);
 }
 
-/** Gone by a way that needs no collecting: Telegram directly, or the e-mail when no worker is set up. */
+/** Gone by a way that needs no collecting: Telegram directly, or the e-mail where there is no relay. */
 function gone(array $tried): bool
 {
     return ($tried['telegram'] ?? null) === true || (($tried['mail'] ?? null) === true && setting('RELAY_SECRET') === '');
@@ -375,9 +363,9 @@ function keep(string $name, array $entry): void
     @file_put_contents($file, (is_file($file) ? '' : GUARD) . $line, FILE_APPEND | LOCK_EX);
 }
 
-/** GET /api/health: whether the forms can keep requests and where, whether they are set up, whether the Cloudflare
- *  worker is collecting, how the visitor's address comes. No settings in it, and once there is a RELAY_SECRET, only for
- *  who sends it (X-Relay-Secret); anyone else learns that the forms are there. */
+/** Whether requests can be kept and where, whether the settings are found, whether the relay is collecting, how the
+ *  visitor's address comes. Never a setting itself; once there is a RELAY_SECRET, only to those who send it
+ *  (X-Relay-Secret): anyone else learns that the forms are there. */
 function handleHealth(): void
 {
     $secret = setting('RELAY_SECRET');
@@ -393,7 +381,7 @@ function handleHealth(): void
     ]);
 }
 
-/** More requests than a club gets: the managers are told, once an hour, and new ones aren't taken for a while. */
+/** More requests than a club ever gets: the managers are told, once an hour, and no more are taken for a while. */
 function flood(): void
 {
     if (!allowed('flood', 'all', [3600 => 1])) return;
@@ -412,9 +400,9 @@ function handleForm(string $kind): void
     $b = body();
     if (!$b) reply(['ok' => false, 'error' => 'json'], 400);
 
-    // Spam, from the cheapest check to the dearest: a hidden field people never fill; a name with a link in it; no
-    // consent; a pass that is missing, too young, too old or used (/api/start); then the limits: from this address, for
-    // this phone number (nobody's number can be signed up all night), from everyone together.
+    // From the cheapest check to the dearest: a hidden field that people never fill; a name with a link in it; no
+    // consent; a pass that is missing, too young, too old or used; then the limits: from this address, for this phone
+    // number, from everyone together.
     if (clean($b['website'] ?? '') !== '') reply(['ok' => true]);
     $name = clean($b['name'] ?? '', 80);
     $phone = clean($b['phone'] ?? '', 40);
@@ -428,10 +416,9 @@ function handleForm(string $kind): void
 
     $lang = clean($b['lang'] ?? '', 5);
     $page = clean($b['page'] ?? '', 120);
-    // The site never shows the club's number: a visitor asks for a call back or sends a question (Ask.astro),
-    // through the same address as a booking.
+    // a request to call back and a question come to the same address as a booking (Ask.astro)
     $ask = clean($b['type'] ?? '', 20);
-    // (a guest from the English or the Chinese site: the managers see which language to answer in)
+    // a guest from the English or the Chinese site: the managers see which language to answer in
     $guestLang = ['en' => 'английский', 'zh' => 'китайский'][$lang] ?? '';
     $foot = ($guestLang !== '' ? line('Язык гостя', $guestLang) . "\n" : '') . '<i>' . esc($page) . ' · ' . esc($lang) . '</i>';
     if ($kind === 'booking' && ($ask === 'callback' || $ask === 'question')) {
@@ -473,7 +460,7 @@ function handleForm(string $kind): void
     }
     $text = implode("\n", array_values(array_filter($lines, function ($l) { return $l !== ''; })));
 
-    // first into the outbox, so nothing is lost whatever happens next; once it has gone it is taken out again
+    // into the outbox first, so that nothing is lost whatever happens next; out of it once the request has gone
     $id = outboxPut($kind, $text);
     $tried = ['telegram' => viaTelegram($text), 'mail' => viaMail($subject, $text)];
     if (gone($tried)) outboxDrop($id);
@@ -483,7 +470,7 @@ function handleForm(string $kind): void
     $result = $sent ? 'sent' : ($set ? 'failed' : 'not-configured');
     keep('events', ['t' => 'form', 'kind' => $kind, 'result' => $result, 'via' => implode(',', array_keys(array_filter($tried, function ($r) { return $r === true; }))), 'lang' => $lang, 'page' => $page]);
     if ($sent) reply(['ok' => true]);
-    // not on its way yet: it waits in the outbox, and the visitor is asked to try again or write in a messenger
+    // not on its way yet: it waits in the outbox, and the guest is asked to send it again
     reply(['ok' => false, 'error' => $result], $result === 'not-configured' ? 503 : 502);
 }
 

@@ -42,6 +42,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
 <script type="application/json" id="gxv-data" is:inline set:html={JSON.stringify(data)} />
 
 <script>
+  import { PHONE } from '../data/screens';
   import { gsap } from 'gsap';
 
   type Entry = { src: string; thumb?: string; srcPhone?: string; poster?: string; posterPhone?: string; ratio: string; ratioPhone?: string; cap: string; alt: string; line?: string; bare?: boolean };
@@ -67,7 +68,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
     const phoneQ = matchMedia('(max-width: 899px)');
     // the upright cuts of pictures and films are for phones held upright; a phone on its side (a short, wide screen)
     // shows the picture the full height, with the controls at its sides (landscape.css)
-    const uprightQ = matchMedia('(max-width: 899px) and (orientation: portrait)');
+    const uprightQ = matchMedia(PHONE);
     const shortQ = matchMedia('(orientation: landscape) and (max-height: 500px)');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const anim = root.classList.contains('motion') && !reduce;

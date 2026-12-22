@@ -115,6 +115,7 @@ const script = {
 <script>
   import { track } from '../scripts/track';
   import { ready, send as post, whatsapp } from '../scripts/send';
+  import { onceOpen } from '../scripts/door';
   const dlg = document.getElementById('book-dlg') as HTMLDialogElement | null;
   if (dlg) book(dlg);
 
@@ -358,14 +359,10 @@ const script = {
       if (typeof form.requestSubmit === 'function') form.requestSubmit(); else send.click();
     });
 
-    // arriving at the booking page itself (a shared link, a new tab): it opens straight away, with that page's query,
-    // once the 18+ question is answered
+    // arriving at the booking page itself (a shared link, a new tab): it opens straight away, with that page's query
     if (location.pathname === L.path) {
       const q = new URLSearchParams(location.search);
-      const go = () => open(presetOf(q.get('type'), q.get('date'), q.get('occasion')));
-      const gate = document.getElementById('gate');
-      if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) go();
-      else addEventListener('hotland:gate', go, { once: true });
+      onceOpen(() => open(presetOf(q.get('type'), q.get('date'), q.get('occasion'))));
     }
   }
 </script>

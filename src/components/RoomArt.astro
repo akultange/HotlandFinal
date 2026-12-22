@@ -36,6 +36,7 @@ const { names, items, class: cls, label } = Astro.props;
 
 <script>
   import { rail } from '../scripts/rail';
+  import { onceOpen } from '../scripts/door';
   const root = document.documentElement;
   const motion = () => root.classList.contains('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -106,9 +107,7 @@ const { names, items, class: cls, label } = Astro.props;
         if (turns && motion()) inSight ? next() : clearTimeout(turn);
       }, { threshold: 0.5 }).observe(ra);
     };
-    const gate = document.getElementById('gate');
-    if (gate && !root.classList.contains('age-ok') && !gate.classList.contains('out')) addEventListener('hotland:gate', watch, { once: true });
-    else watch();
+    onceOpen(watch);
   };
   document.querySelectorAll<HTMLElement>('[data-ra]').forEach(setup);
 </script>

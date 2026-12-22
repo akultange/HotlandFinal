@@ -1,10 +1,11 @@
 // Three sizes: a phone held upright, a laptop, a desktop; the room's <img> names them (data-phone, -laptop, -desk).
 import { warmLater } from './warm';
+import { PHONE } from '../data/screens';
 
 /** The still this screen wants. */
 function stillFor(img: HTMLElement): string {
   const d = img.dataset;
-  if (matchMedia('(max-width: 899px) and (orientation: portrait)').matches) return d.phone || '';
+  if (matchMedia(PHONE).matches) return d.phone || '';
   return (innerWidth >= 1700 ? d.desk : d.laptop) || '';
 }
 

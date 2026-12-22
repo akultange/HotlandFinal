@@ -58,14 +58,16 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
 </section>
 
 <script>
+  import { PHONE } from '../data/screens';
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { setUp } from '../scripts/door';
   import { saving } from '../scripts/line';
 
   gsap.registerPlugin(ScrollTrigger);
   const root = document.documentElement;
   const sec = document.querySelector<HTMLElement>('[data-gxf]');
-  if (sec) films(sec);
+  if (sec) setUp(() => films(sec));
 
   function films(sec: HTMLElement) {
     const pin = sec.querySelector<HTMLElement>('.gxf-pin')!;
@@ -97,7 +99,7 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
         v.setAttribute('playsinline', '');
         v.setAttribute('aria-hidden', 'true');
         v.preload = 'auto';
-        v.src = (matchMedia('(max-width: 899px) and (orientation: portrait)').matches && card.dataset.srcPhone) || card.dataset.src || ''; // upright cut: phones held upright
+        v.src = (matchMedia(PHONE).matches && card.dataset.srcPhone) || card.dataset.src || ''; // upright cut: phones held upright
         const vv = v;
         vv.addEventListener('playing', () => card.classList.add('playing'));
         // the crimson line along the frame's foot follows the film (and snaps back when it starts again)

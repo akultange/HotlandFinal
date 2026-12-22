@@ -228,7 +228,8 @@ html.door-still.motion .gate:not(.out) .gate-sign { animation: gate-breathe 5.5s
    poster,.d3-poster: the scene's own frame for this shape of window). */
 html.d3:not(.age-ok) .gate { background: #020203; }
 html.d3:is(.d3-on, .d3-split):not(.age-ok) .gate { background: none; }
-html.d3 .gate :is(.gate-slab, .gate-in) { visibility: hidden; }
+html.d3 .gate .gate-slab { display: none; } /* its concrete is not fetched where the flat door is not shown */
+html.d3 .gate .gate-in { visibility: hidden; }
 html.d3 .gate::before {
   content: ''; position: absolute; z-index: 0; left: 50%; top: 24%; height: 44%; width: 2px; translate: -50% 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(255, 43, 61, 0), var(--light) 35%, var(--light) 65%, rgba(255, 43, 61, 0));
@@ -300,7 +301,9 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 /* ---------- The key ----------
    Her lips and the key (AgeGate.astro): a film played once over its first frame, its last frame standing once it
    has played. */
-.gk { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #070606; }
+/* (half a pixel short of the window: a picture that covers all of it is taken for a background, and the browser would time
+   the page's first big picture by something behind the door) */
+.gk { position: absolute; inset: 0 0 0 .5px; z-index: 5; overflow: hidden; background: #070606; }
 .gk-stage {
   --kx0: 46.77%; --kx1: 53.65%; --ky0: 55.65%; --ky1: 92.13%;
   /* A screen wider than tall (cq: the door's own box, gate.css): narrower than 16:9, the picture as tall as the

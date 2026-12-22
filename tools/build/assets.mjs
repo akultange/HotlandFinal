@@ -1,9 +1,10 @@
 // What a build adds to Astro's own work (astro.config.ts → integrations), in this order:
 //   1. smaller copies of the photographs, for the widths the pages name (src/data/images.ts);
-//   2. for each page, its scripts' own imports, listed for the browser to fetch early; for the 18+ door, its files;
-//   3. a fingerprint of the contents in every picture's and film's address, so a replaced one is never shown stale;
-//   4. the media no page names are left out (a past night's poster, say);
-//   5. guard.mjs: short scripts, nothing for robots to collect, a content policy for each page.
+//   2. two stylesheets a page: the one every page shares, and the page's own, put together from its parts';
+//   3. for each page, its scripts' own imports, listed for the browser to fetch early; for the 18+ door, its files;
+//   4. a fingerprint of the contents in every picture's and film's address, so a replaced one is never shown stale;
+//   5. the media no page names are left out (a past night's poster, say);
+//   6. guard.mjs: short scripts, nothing for robots to collect, only the site's own scripts allowed to run.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -17,7 +18,7 @@ const CACHE = path.join(process.cwd(), 'node_modules', '.cache', 'hotland-images
 /** A copy's address: /media/w/480/model-08.webp */
 const COPY = /\/media\/w\/(\d{2,4})\/([A-Za-z0-9._-]+\.(?:webp|png|jpe?g))/g;
 /** A picture or film named by a page or a stylesheet: right after a quote, a bracket, a space or a comma. */
-const ASSET = /(?<=["'(\s,=])\/(?:media|video|img)\/[A-Za-z0-9._@\/-]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)(?=["')\s,])/g;
+const ASSET = /(?<=["'(\s,=]|&quot;|&#34;)\/(?:media|video|img)\/[A-Za-z0-9._@\/-]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)(?=["')\s,]|&quot;|&#34;)/g;
 const TYPE = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
 
 const sha = (data, n = 8) => createHash('sha1').update(data).digest('hex').slice(0, n);
@@ -58,23 +59,49 @@ async function copies(dist, publicDir, pages) {
   return wanted.size;
 }
 
+/** 2. A page's stylesheets after the first, which every page shares, as one file: about.css, menu.css. */
+async function sheets(dist, pages) {
+  const LINKS = /(?:<link rel="stylesheet" href="\/_astro\/[^"]+\.css">\s*)+/;
+  const joined = new Map();
+  const used = new Set();
+  for (const p of pages) {
+    const html = await fs.readFile(p, 'utf8');
+    const block = html.match(LINKS)?.[0];
+    if (!block) continue;
+    const [shared, ...own] = [...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    used.add(shared);
+    if (!own.length) continue;
+    const key = own.join();
+    if (!joined.has(key)) {
+      const css = (await Promise.all(own.map((u) => fs.readFile(path.join(dist, u), 'utf8')))).join('');
+      const page = path.relative(dist, p).split(path.sep).slice(1, -1).join('-') || (p.endsWith('404.html') ? '404' : 'home');
+      const url = `/_astro/${page}.${sha(css)}.css`;
+      await fs.writeFile(path.join(dist, url), css);
+      joined.set(key, url);
+    }
+    used.add(joined.get(key));
+    await fs.writeFile(p, html.replace(LINKS, `<link rel="stylesheet" href="${shared}"><link rel="stylesheet" href="${joined.get(key)}">`));
+  }
+  for (const f of await files(path.join(dist, '_astro'), '.css')) if (!used.has(`/_astro/${path.basename(f)}`)) await fs.rm(f);
+}
+
 /** All a script brings with it at once: its imports, and theirs. */
 function importsOf(url, seen = new Set()) {
   for (const i of scripts.get(url)?.imports ?? []) if (!seen.has(i)) { seen.add(i); importsOf(i, seen); }
   return seen;
 }
 
-/** 2. A <link rel="modulepreload"> for each script a page's own scripts import. */
+/** 3. A <link rel="modulepreload"> for each script a page's own scripts import. */
 async function preloads(pages) {
   for (const p of pages) {
     const html = await fs.readFile(p, 'utf8');
     const entries = [...html.matchAll(/<script type="module" src="(\/_astro\/[^"]+\.js)"/g)].map((m) => m[1]);
     const need = new Set(entries.flatMap((e) => [...importsOf(e)]).filter((u) => !entries.includes(u)));
-    if (need.size) await fs.writeFile(p, html.replace('</head>', `${[...need].map((u) => `<link rel="modulepreload" href="${u}">`).join('')}</head>`));
+    if (need.size) await fs.writeFile(p, html.replace('</head>', `${[...need].map((u) => `<link rel="modulepreload" href="${u}" fetchpriority="low">`).join('')}</head>`));
   }
 }
 
-/** 2. The 18+ door's scene: its scripts and the pictures it is drawn from, for the page to fetch as it opens
+/** 3. The 18+ door's scene: its scripts and the pictures it is drawn from, for the page to fetch as it opens
  *  (Base.astro). A small screen gets the half-size copies of the pictures that have one. */
 async function doorFiles(pages) {
   const scene = [...scripts].find(([, s]) => s.source.endsWith('/src/scenes/door/scene.js'))?.[0];
@@ -92,7 +119,7 @@ async function doorFiles(pages) {
   }
 }
 
-/** 3. Fingerprints in the addresses of pictures and films. */
+/** 4. Fingerprints in the addresses of pictures and films. */
 async function fingerprints(dist, pages) {
   const known = new Map();
   const version = (url) => {
@@ -122,7 +149,7 @@ async function fingerprints(dist, pages) {
   }
 }
 
-/** 4. Pictures and films in the built folder that no page, stylesheet or script names. */
+/** 5. Pictures and films in the built folder that no page, stylesheet or script names. */
 async function prune(dist) {
   const texts = (await Promise.all(['.html', '.css', '.js', '.webmanifest'].map((ext) => files(dist, ext)))).flat();
   const named = new Set();
@@ -156,6 +183,7 @@ export default function assets() {
         const dist = fileURLToPath(dir);
         const pages = await files(dist, '.html');
         const made = await copies(dist, publicDir, pages);
+        await sheets(dist, pages);
         await preloads(pages);
         await doorFiles(pages);
         await fingerprints(dist, pages);

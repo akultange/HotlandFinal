@@ -74,10 +74,11 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
 </section>
 
 <script>
-  import { rail } from '../scripts/rail';
+  import { setUp } from '../scripts/door';
   import { saving } from '../scripts/line';
+  import { rail } from '../scripts/rail';
   // The night and its stage.
-  document.querySelectorAll<HTMLElement>('[data-nta]').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-nta]').forEach((root) => setUp(() => {
     const acts = Array.from(root.querySelectorAll<HTMLElement>('[data-nta-act]'));
     const tabs = acts.map((s) => s.querySelector<HTMLButtonElement>('[data-nta-tab]')!);
     const shots = Array.from(root.querySelectorAll<HTMLElement>('[data-nta-shot]'));
@@ -188,5 +189,5 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
       const r = rail(row, { dots: root.querySelector<HTMLElement>('.nta-dots'), settle: play });
       addEventListener('touchend', () => { if (refused) play(r.front(), r.inSight()); }, { passive: true });
     }
-  });
+  }));
 </script>

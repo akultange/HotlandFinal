@@ -4,6 +4,7 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { doorShut, onceOpen, setUp } from './door';
 import { follow, pageY } from './place';
 import { SplitText } from 'gsap/SplitText';
 import type Lenis from 'lenis'; // fetched only where it is used: Start, below
@@ -43,13 +44,6 @@ function safely(part: () => void) {
     root.classList.remove('motion');
     console.error(err);
   }
-}
-
-/** After the 18+ question, or right away if it has been answered. */
-function afterGate(fn: () => void) {
-  const gate = document.getElementById('gate');
-  if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) fn();
-  else addEventListener('hotland:gate', fn, { once: true });
 }
 
 /** The web fonts, without waiting long: headlines are split into lines, which needs the real font. */
@@ -239,10 +233,9 @@ function smooth(L: typeof Lenis, touch = false) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
-  const gate = document.getElementById('gate');
-  if (gate && !root.classList.contains('age-ok') && !gate.classList.contains('out')) {
+  if (doorShut()) {
     lenis.stop();
-    addEventListener('hotland:gate', () => lenis.start(), { once: true });
+    onceOpen(() => lenis.start());
   }
   addEventListener('menu:toggle', (e) => ((e as CustomEvent<boolean>).detail ? lenis.stop() : lenis.start()));
 }
@@ -302,29 +295,29 @@ if (motion) {
     setTimeout(() => { gsap.globalTimeline.timeScale(1); root.classList.remove('lang-in'); }, 1600);
   }
   const heavy = !mouse && document.body.dataset.scroll === 'heavy';
-  if (mouse || heavy) import('lenis').then(({ default: L }) => safely(() => smooth(L, heavy)), (err) => console.error(err));
-  safely(header);
-  // Each part of the set-up is a task of its own, so the page can answer a tap in between.
-  const pause = () => new Promise<void>((r) => setTimeout(r, 0));
-  // While the 18+ door stands, everything is set up behind it with GSAP's clock held, so that opening is one cheap
-  // step.
-  const door = document.getElementById('gate');
-  const shut = !!door && !root.classList.contains('age-ok') && !door.classList.contains('out');
+  setUp(() => {
+    if (mouse || heavy) import('lenis').then(({ default: L }) => safely(() => smooth(L, heavy)), (err) => console.error(err));
+    safely(header);
+  });
+  // While the 18+ door stands, everything is set up behind it with GSAP's clock held: opening it is one cheap step.
+  const shut = doorShut();
   if (shut) gsap.globalTimeline.pause();
   let watch: (() => void) | null = null;
-  let opened = !shut;
+  // Each part is a task of its own, so the page can answer a tap in between.
+  const pause = () => new Promise<void>((r) => setTimeout(r, 0));
   fontsReady().then(async () => {
-    safely(() => headlines(shut));
+    setUp(() => safely(() => headlines(shut)));
     await pause();
-    safely(() => { watch = reveals(); });
+    setUp(() => safely(() => { watch = reveals(); }));
     await pause();
-    safely(depth);
-    safely(wallMarks);
-    ScrollTrigger.refresh();
-    if (opened) watch?.();
+    setUp(() => {
+      safely(depth);
+      safely(wallMarks);
+      ScrollTrigger.refresh();
+      if (!doorShut()) watch?.();
+    });
   });
-  afterGate(() => {
-    opened = true;
+  onceOpen(() => {
     gsap.globalTimeline.resume();
     watch?.();
   });

@@ -22,10 +22,7 @@ const alt = tr(shot.alt, lang);
 <div class:list={['sp-hang', cls]} style={`--r:${ratio}`} data-rise>
   <i class="sp-lamp" aria-hidden="true"></i>
   <figure class="sp-print">
-    {shot.film ? (
-      <video muted loop playsinline preload="none" poster={plain} data-autoplay aria-label={alt} style={pos}><source src={media(shot.film)} type="video/mp4" /></video>
-    ) : (
-      <img src={plain} {...set} alt={alt} loading="lazy" decoding="async" style={pos} />
-    )}
+    <img src={plain} {...set} alt={alt} loading="lazy" decoding="async" style={pos} />
+    {shot.film && <video muted loop playsinline preload="none" data-autoplay aria-hidden="true" style={pos}><source src={media(shot.film)} type="video/mp4" /></video>}
   </figure>
 </div>

@@ -19,8 +19,8 @@ export default defineConfig({
   integrations: [cms(), assets()],
   vite: {
     build: {
-      // small pictures named by the scripts and stylesheets go inside them
-      assetsInlineLimit: 4 * 1024,
+      // a picture under 4 KB goes inside the script or stylesheet that names it; a script never goes inside a page
+      assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined),
       // esbuild leaves the -webkit- properties that older iPhones need; Vite's own minifier drops them
       cssMinify: 'esbuild',
     },

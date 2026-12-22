@@ -89,6 +89,7 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
   import { roomStill } from '../scripts/still';
   import { afterDoor, box as pageBox, calm, follow, nearing, pageY, screen } from '../scripts/place';
   import { saving, slow } from '../scripts/line';
+  import { setUp } from '../scripts/door';
 
   type A = { name: string; role: string; src: string };
   type Box = { left: number; top: number; width: number; height: number };
@@ -102,7 +103,7 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
     dispose?: () => void;
   };
 
-  document.querySelectorAll<HTMLElement>('[data-mco]').forEach((sec) => {
+  document.querySelectorAll<HTMLElement>('[data-mco]').forEach((sec) => setUp(() => {
     const track = sec.querySelector<HTMLElement>('[data-track]')!;
     const stage = sec.querySelector<HTMLElement>('[data-stage]')!;
     const canvas = sec.querySelector<HTMLCanvasElement>('[data-canvas]')!;
@@ -449,5 +450,5 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
     addEventListener('resize', () => { ctl?.resize(); clearOfWords(); measure(); });
     measure();
     sec.classList.add('is-live');
-  });
+  }));
 </script>

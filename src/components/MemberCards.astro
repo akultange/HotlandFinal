@@ -54,6 +54,7 @@ const Title = hasHead ? 'h3' : 'h2';
 <script>
   import { gsap } from 'gsap';
   import { box as place, follow, pageY, screen } from '../scripts/place';
+  import { onceOpen } from '../scripts/door';
 
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -74,13 +75,9 @@ const Title = hasHead ? 'h3' : 'h2';
   function whenSettled(fn: () => void) {
     const wait = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
     const loaded = new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true })));
-    const go = () =>
-      wait(loaded, 1500)
-        .then(() => wait(document.fonts ? document.fonts.ready : Promise.resolve(), 900))
-        .then(() => requestAnimationFrame(() => fn()));
-    const gate = document.getElementById('gate');
-    if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) go();
-    else addEventListener('hotland:gate', go, { once: true });
+    onceOpen(() => wait(loaded, 1500)
+      .then(() => wait(document.fonts ? document.fonts.ready : Promise.resolve(), 900))
+      .then(() => requestAnimationFrame(() => fn())));
   }
 
   /** Phones: the meter under the row says how far along it is and which card is in front. When a swipe comes to

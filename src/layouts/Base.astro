@@ -47,15 +47,21 @@ interface Props {
   heavyScroll?: boolean;
   schema?: Record<string, unknown>;
   noindex?: boolean;
+  /** Pictures the first screen shows, to be fetched along with the page. */
+  first?: { href: string; media?: string }[];
   /** Added to prefilled WhatsApp messages, e.g. the event or occasion name. */
   waContext?: string;
 }
-const { lang, title, description = '', bare = false, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, waContext } = Astro.props;
+const { lang, title, description = '', bare = false, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, first = [], waContext } = Astro.props;
 const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
 /** Whether the page stands behind the 18+ door. */
 const door = !bare && gate;
-// the door's pictures by the shape of the window; the build writes the scene's files into it (tools/build/assets.mjs)
-const doorData = { frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]), files: '__DOOR_FILES__' };
+// What the head's script fetches early: with the door in front of the page, the door's own picture for this shape of
+// window and its scene's files (written in by the build, tools/build/assets.mjs); without it, what the page shows first.
+const early = {
+  page: [{ href: '/img/concrete/concrete.webp' }, { href: '/img/concrete/mottle.webp' }, ...first],
+  ...(door ? { frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]), files: '__DOOR_FILES__' } : {}),
+};
 // the scripts that run before the page is drawn
 const [head, arrive] = await Promise.all([inlineScript('head'), inlineScript('arrive')]);
 const line = say(lang, 'Только между нами', site.tagline, '只在你我之间');
@@ -116,15 +122,10 @@ const sx = (() => {
     <meta name="apple-mobile-web-app-title" content="HOTLAND" />
     {preload.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
 
-    {/* the concrete of the 18+ door and of the page itself, found otherwise only after the stylesheet */}
-    {!bare && <link rel="preload" as="image" href="/img/concrete/concrete.webp" />}
-    {!bare && <link rel="preload" as="image" href="/img/concrete/mottle.webp" />}
-    {/* what one page needs first (the home page's poster, HeroPreload.astro) */}
-    <slot name="head" />
     {/* The 18+ door (AgeGate.astro): its first picture, and what the head's script has to fetch for its scene */}
     {door && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
     {door && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
-    {door && <script is:inline type="application/json" id="door-data" set:html={JSON.stringify(doorData)} />}
+    {!bare && <script is:inline type="application/json" id="first" set:html={JSON.stringify(early)} />}
     {/* what the stylesheets have to know before anything is drawn (scripts/inline/head.ts) */}
     <script is:inline set:html={head} />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}

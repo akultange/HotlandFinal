@@ -4,7 +4,7 @@
 // and dims while the logo climbs into the header. Styles: styles/first-screen.css (shared with the door), hero.css.
 import { type Lang, ui, say } from '../data/i18n';
 import Logo from './Logo.astro';
-import { HERO_PHONE } from '../data/hero';
+import { inlineScript } from '../data/inline';
 import { line, nameHalves } from '../data/wordmark';
 import '../styles/first-screen.css';
 import '../styles/hero.css';
@@ -19,8 +19,8 @@ const film = {
   pause: say(lang, 'Пауза', 'Pause', '暂停'),
   play: say(lang, 'Смотреть', 'Play', '播放'),
 };
-// The poster this screen needs, set before anything else loads; the film itself is fetched by the script below.
-const poster = `(function (v) { v.poster = matchMedia('${HERO_PHONE}').matches ? v.dataset.posterPhone : v.dataset.poster; })(document.currentScript.previousElementSibling);`;
+// the poster this screen needs; the film itself is fetched by the script below
+const poster = await inlineScript('poster');
 ---
 <section class="hero" data-room style={skeleton}>
   <h1 class="sr-only">{say(lang, 'HOTLAND, мужской клуб в Москве', 'HOTLAND, a gentlemen’s club in Moscow', 'HOTLAND，莫斯科绅士俱乐部')}</h1>
@@ -44,9 +44,11 @@ const poster = `(function (v) { v.poster = matchMedia('${HERO_PHONE}').matches ?
 </section>
 
 <script>
+  import { PHONE } from '../data/screens';
   import { follow, pageY, screen } from '../scripts/place';
   import { warmRooms } from '../scripts/warm';
   import { glitchIn } from '../scripts/logoGlitch';
+  import { setUp } from '../scripts/door';
   import { frugal } from '../scripts/line';
 
   const root = document.documentElement;
@@ -73,7 +75,7 @@ const poster = `(function (v) { v.poster = matchMedia('${HERO_PHONE}').matches ?
 
   // The upright cut for a phone held upright, the wide one anywhere else; fetched once the page has loaded and
   // someone is there (a first move, touch, key or scroll), or at the answer.
-  const phoneCut = matchMedia('(max-width: 899px) and (orientation: portrait)');
+  const phoneCut = matchMedia(PHONE);
   const cutFor = (v: HTMLVideoElement) => (phoneCut.matches && v.dataset.srcPhone) || v.dataset.src || '';
   let loaded = document.readyState === 'complete';
   const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
@@ -125,7 +127,7 @@ const poster = `(function (v) { v.poster = matchMedia('${HERO_PHONE}').matches ?
   function prefetch() {
     if (!doorHere || answered() || reduce || frugal()) return;
     const url = video && !video.getAttribute('src') ? cutFor(video) : '';
-    if (!url) { warmRooms(answered); return; }
+    if (!url) { warmRooms(); return; }
     const p: Pre = pre = { url, got: 0, total: 0, t0: performance.now(), ctl: new AbortController(), blob: '', failed: false, wait: 0 };
     fetch(url, { signal: p.ctl.signal })
       .then(async (res) => {
@@ -143,9 +145,9 @@ const poster = `(function (v) { v.poster = matchMedia('${HERO_PHONE}').matches ?
         clearTimeout(p.wait);
         performance.mark('hero:film-in');
         if (answered()) run();
-        else warmRooms(answered);
+        else warmRooms();
       })
-      .catch(() => { p.failed = true; if (answered()) run(); else warmRooms(answered); });
+      .catch(() => { p.failed = true; if (answered()) run(); else warmRooms(); });
   }
   function run() {
     if (!video) return;
@@ -299,7 +301,7 @@ const poster = `(function (v) { v.poster = matchMedia('${HERO_PHONE}').matches ?
     setTimeout(again, 2600);
     again();
   }
-  cover();
+  setUp(cover);
 
   /* ---------- The logo's entrance, broken in steel (scripts/logoGlitch.ts) ---------- */
   function logoIn() {
@@ -330,5 +332,5 @@ const poster = `(function (v) { v.poster = matchMedia('${HERO_PHONE}').matches ?
       ob.observe(root, { attributes: true, attributeFilter: ['class'] });
     }
   }
-  logoIn();
+  setUp(logoIn);
 </script>

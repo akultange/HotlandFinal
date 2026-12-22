@@ -2,6 +2,7 @@
    ([data-sp-live]): what comes next in the club by Moscow's clock, or how long the room is open yet, from the
    club's own hours. */
 import { crack } from './crack';
+import { onceOpen } from './door';
 
 const msk = () => new Date(Date.now() + 3 * 3600e3); // Moscow is UTC+3 all year
 const mins = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
@@ -53,14 +54,6 @@ function lives(root: HTMLElement) {
   setInterval(all, 30e3);
 }
 
-/** After the 18+ question, or at once where it was answered before or doesn't show. */
-function afterGate(fn: () => void) {
-  const html = document.documentElement;
-  const gate = document.getElementById('gate');
-  if (!gate || html.classList.contains('age-ok') || gate.classList.contains('out')) fn();
-  else addEventListener('hotland:gate', fn, { once: true });
-}
-
 /** Entrances: each part's [data-rise] in their order on the page, one after another as the part comes into view. */
 function rises(root: HTMLElement) {
   const parts = Array.from(root.querySelectorAll<HTMLElement>('[data-sp-hero], [data-st], .spk-song, .sp-close'));
@@ -73,7 +66,7 @@ function rises(root: HTMLElement) {
     if ((e.target as HTMLElement).matches('[data-rise]')) e.target.classList.add('is-up');
     else up(e.target);
   }), { threshold: 0.08, rootMargin: '0px 0px -8% 0px' });
-  afterGate(() => {
+  onceOpen(() => {
     parts.forEach((p) => io.observe(p));
     loose.forEach((el) => io.observe(el));
   });
@@ -108,7 +101,7 @@ function route(root: HTMLElement) {
   const askLay = () => { if (!lay) lay = requestAnimationFrame(relay); };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
-  afterGate(() => {
+  onceOpen(() => {
     open = true; relay();
     // again when the walk's height changes: the faces arriving, the window resized
     if (ck && 'ResizeObserver' in window) new ResizeObserver(askLay).observe(walk);
@@ -123,7 +116,7 @@ function lights(root: HTMLElement) {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add('is-lit'); io.unobserve(e.target); }
   }), { threshold: 0.3 });
-  afterGate(() => els.forEach((el) => io.observe(el)));
+  onceOpen(() => els.forEach((el) => io.observe(el)));
 }
 
 /** The song: the words lit one after another as the page goes down through the held screen. */
@@ -173,7 +166,7 @@ function song(root: HTMLElement) {
   const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
-  afterGate(ask);
+  onceOpen(ask);
 }
 
 export function spaces() {

@@ -1,6 +1,7 @@
 // The pictures' light: every picture on the page lights the stone round it in its own colours, a film's changing as it
 // plays. Here each one's colours are read and its place kept (scripts/lights.ts); the wall draws the light
 // (scripts/wallgl.ts).
+import { doorShut, onceOpen, setUp } from './door';
 import { follow, box, screen, pageY } from './place';
 import { glows, ZONES, ZW, type Glow } from './lights';
 
@@ -300,9 +301,9 @@ let hueAt = 0;
 
 function tick(now: number) {
   raf = 0;
-  if (!glows.list.length) return;
+  if (!glows.list.length || doorShut()) return; // nothing to light behind the shut door
   const y = pageY(), { h, w } = screen();
-  let busy = false, changed = false, hue = false;
+  let busy = false, changed = false, hue = false, read = false;
   for (const g of glows.list as Lit[]) {
     let top: number, bottom: number;
     if (g.live) {
@@ -332,7 +333,11 @@ function tick(now: number) {
         if (ls[0].m instanceof HTMLCanvasElement) g.want = true;
         else { sample(g, ls); g.t = now; }
       }
-    } else if (ls.length && keyOf(ls) !== g.key) sample(g, ls);
+    } else if (ls.length && keyOf(ls) !== g.key) {
+      // one picture a frame: reading a large one back takes a phone a while
+      if (read) busy = true;
+      else { sample(g, ls); read = true; }
+    }
     if (g.moving) { g.moving = ease(g); hue = true; if (g.moving) busy = true; }
     else if (g.dirty) hue = true;
   }
@@ -426,6 +431,7 @@ function setLight() {
 
 const start = () => {
   setLight();
+  onceOpen(wake);
   addEventListener('resize', () => { measure(); wake(); });
   // What can change a picture's light: the page moving (its light comes up towards the screen's middle: the wall is
   // asked even where it stands still, data-wall-still), its entrance, its room lit, a film starting.
@@ -433,4 +439,4 @@ const start = () => {
   new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   for (const t of ['playing', 'pause', 'seeked', 'load']) document.addEventListener(t, wake, { capture: true });
 };
-if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+if (document.readyState === 'complete') setUp(start); else addEventListener('load', () => setUp(start), { once: true });

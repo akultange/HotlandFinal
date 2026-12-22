@@ -4,6 +4,8 @@ import { tenorWidth, TRACK, TENOR_SB } from '../data/tenor';
 import { type Lang, type L, tr } from '../data/i18n';
 import { media } from '../data/content';
 import { photo } from '../data/images';
+import { inlineScript } from '../data/inline';
+import { PHONE } from '../data/screens';
 import { keepShort } from '../data/format';
 import type { SpaceShot } from '../data/spaces';
 import SpaceLive from './SpaceLive.astro';
@@ -34,19 +36,22 @@ const fits = [`--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`, `--fit-p
 const img = media(shot.img);
 const sizes = layout === 'full' ? '100vw' : '(max-width: 899px) 92vw, 44vw';
 const set = await photo(img, sizes, false);
+const poster = await inlineScript('poster');
 const leadHtml = lead ? keepShort(tr(lead, lang), lang) : '';
 ---
 <section class:list={['sp-hero', `sp-hero--${layout}`]} data-sp-hero>
   <figure class="sp-hero-media" data-rise>
     {shot.film ? (
-      <video muted loop playsinline preload="metadata" poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={shot.pos ? `object-position:${shot.pos}` : undefined} data-poster-phone={shot.imgPhone ? media(shot.imgPhone) : undefined}>
-        {shot.filmPhone && <source src={media(shot.filmPhone)} type="video/mp4" media="(max-width: 899px) and (orientation: portrait)" />}
+      <Fragment>
+      <video muted loop playsinline preload="metadata" data-poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={shot.pos ? `object-position:${shot.pos}` : undefined} data-poster-phone={shot.imgPhone ? media(shot.imgPhone) : undefined}>
+        {shot.filmPhone && <source src={media(shot.filmPhone)} type="video/mp4" media={PHONE} />}
         <source src={media(shot.film)} type="video/mp4" />
       </video>
+      <script is:inline set:html={poster} />
+      </Fragment>
     ) : (
-      <img src={img} {...set} alt={tr(shot.alt, lang)} decoding="async" fetchpriority="high" style={shot.pos ? `object-position:${shot.pos}` : undefined} />
+      <img src={img} {...set} alt={tr(shot.alt, lang)} decoding="async" style={shot.pos ? `object-position:${shot.pos}` : undefined} />
     )}
-    {shot.imgPhone && <script is:inline>(function (v) { if (v && v.dataset.posterPhone && matchMedia('(max-width: 899px) and (orientation: portrait)').matches) v.poster = v.dataset.posterPhone; })(document.currentScript.parentElement.querySelector('video'));</script>}
   </figure>
   <div class="wrap sp-hero-in" style={ink}>
     <h1 class="sp-hero-h">

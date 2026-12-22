@@ -65,6 +65,8 @@ import '../styles/visit.css';
 </section>
 
 <script>
+  import { onceOpen } from '../scripts/door';
+
   // Finding us: the block's entrance (visit.css): with motion on, once, when the block comes into view after the 18+
   // question. Nothing is hidden unless this runs (.vs-wait), and nothing at all without html.motion. It watches the
   // block itself, not what a page adds under it (About's ways to reach us), so a long section on a short screen still
@@ -78,9 +80,6 @@ import '../styles/visit.css';
       sec.classList.add('vs-on');
       io.disconnect();
     }, { threshold: 0.3 });
-    const start = () => io.observe(sec.querySelector('.vs-wrap') || sec);
-    const gate = document.getElementById('gate');
-    if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) start();
-    else addEventListener('hotland:gate', start, { once: true });
+    onceOpen(() => io.observe(sec.querySelector('.vs-wrap') || sec));
   }
 </script>
