@@ -8,6 +8,8 @@ export const site = {
   tagline: 'Just between us',
   city: { ru: 'Москва', en: 'Moscow', zh: '莫斯科' } as L,
   address: { ru: 'ул. Новый Арбат, 21, Москва', en: '21 Novy Arbat Street, Moscow', zh: '莫斯科新阿尔巴特街21号' } as L,
+  /** The same as on a calling card: the second line of a link's preview in a chat (layouts/Base.astro). */
+  addressCard: { ru: 'Москва, Новый Арбат, 21', en: '21 Novy Arbat, Moscow', zh: '莫斯科新阿尔巴特街21号' } as L,
   // The club's number (the club, 11 December 2026). Since the review call of 15 December it is in sight on a computer, in
   // the header's top right where «Забронировать» stood, and on a phone the bar's «Звонок» calls it at a tap (it asked for
   // a call back until then): guests ring to ask whether the club is open, and a call is quicker than a form. It is put

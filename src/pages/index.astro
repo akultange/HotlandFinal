@@ -1,9 +1,9 @@
 ---
+import { site } from '../data/site';
 // Root URL sends visitors to the Russian version. (For the moment it shows, the page's own ground and words: leather
 // black and shirt white, as global.css has them.) The bare address is the one people send each other, so it carries
 // the link preview and the icons too, for the messengers that don't follow the way on.
 const abs = (p: string) => new URL(p, Astro.site).href;
-const about = 'HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с 21:00 до 06:00 (пт–сб до 07:00). 18+';
 const closed = import.meta.env.PUBLIC_NOINDEX === '1' || import.meta.env.PUBLIC_CLOSED === '1';
 ---
 <!doctype html>
@@ -17,9 +17,8 @@ const closed = import.meta.env.PUBLIC_NOINDEX === '1' || import.meta.env.PUBLIC_
     <meta name="color-scheme" content="dark" />
     {closed && <meta name="robots" content="noindex" />}
     <title>HOTLAND · Только между нами</title>
-    <meta name="description" content={about} />
-    <meta property="og:title" content="HOTLAND · Только между нами" />
-    <meta property="og:description" content={about} />
+    <meta property="og:title" content="Только между нами" />
+    <meta property="og:description" content={site.addressCard.ru} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HOTLAND" />
     <meta property="og:url" content={abs('/ru/')} />
