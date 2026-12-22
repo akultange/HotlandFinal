@@ -24,10 +24,10 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
 const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
 ---
 {/* PARTIES: the heading row as every section's, then the evening's script beside one stage */}
-<section class="sec pty" id={id} data-pty data-room>
+<section class="sec pty" id={id} data-pty>
   <div class="wrap">
     {/* The heading alone, on one line. */}
-    <div class="bighead bh-line pty-head">
+    <div class="bighead pty-head">
       <p class="ovl">{tr(ovl.parties, lang)}</p>
       <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
     </div>

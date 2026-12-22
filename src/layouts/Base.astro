@@ -1,8 +1,12 @@
 ---
-// What every page uses; a part's own look comes with the part (its component imports its stylesheet), so a page
-// carries only the parts it shows. landscape.css stays last.
+// What every page shares, then the parts that stand on every page; any other part's look comes with the part (its
+// component imports its stylesheet), so a page carries only what it shows. landscape.css stays last.
 import '../styles/fonts.css';
 import '../styles/global.css';
+import '../styles/type.css';
+import '../styles/motion.css';
+import '../styles/controls.css';
+import '../styles/prints.css';
 import '../styles/wall.css';
 import '../styles/nav.css';
 import '../styles/ask.css';
@@ -10,10 +14,6 @@ import '../styles/apply.css';
 import '../styles/book.css';
 import '../styles/footer.css';
 import '../styles/landscape.css';
-import '../styles/type.css';
-import '../styles/prints.css';
-import '../styles/layout.css';
-import '../styles/controls.css';
 import Header from '../components/Header.astro';
 import Wall from '../components/Wall.astro';
 import Footer from '../components/Footer.astro';
@@ -39,8 +39,6 @@ interface Props {
   /** The 18+ door (default: on). Off on the documents the door itself links to: the privacy policy has to be
    *  readable before the question is answered. Every other page asks. */
   gate?: boolean;
-  /** Header starts solid instead of transparent. */
-  solidHeader?: boolean;
   /** A finger's scroll is the smooth scrolling's too, heavier and calmer. */
   heavyScroll?: boolean;
   schema?: Record<string, unknown>;
@@ -50,7 +48,7 @@ interface Props {
   /** Added to prefilled WhatsApp messages, e.g. the event or occasion name. */
   waContext?: string;
 }
-const { lang, title, description, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, first = [], waContext } = Astro.props;
+const { lang, title, description, gate = true, heavyScroll = false, schema, noindex: noindexPage = false, first = [], waContext } = Astro.props;
 const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
 // What the head's script fetches early: with the door in front of the page, the door's own picture for this shape of
 // window and its scene's files (written in by the build, tools/build/assets.mjs); without it, what the page shows first.
@@ -154,18 +152,10 @@ const fade = (() => {
         {/* the brandbook's lily (its second graphic element, the club's secret symbol): drawn once, used where
              it shows */}
         <symbol id="hl-lily-mark" viewBox={LILY_MARK_BOX}><path d={LILY_MARK} /></symbol>
-        {/* the red that stays (styles/prints.css): the picture goes grey, except where it is red (red light, red
-             velvet, a red coat), which keeps its colour; orange keeps a little, pink, purple and blue none */}
-        <filter id="keep-red" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feColorMatrix in="SourceGraphic" type="matrix" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0" result="grey" />
-          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 -4 -2 0 -0.3" result="red" />
-          <feComposite in="SourceGraphic" in2="red" operator="in" result="kept" />
-          <feMerge><feMergeNode in="grey" /><feMergeNode in="kept" /></feMerge>
-        </filter>
       </defs>
     </svg>
     {gate && <AgeGate lang={lang} />}
-    <Header lang={lang} solid={solidHeader} />
+    <Header lang={lang} />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer lang={lang} />
     <MobileBar lang={lang} />

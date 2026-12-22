@@ -102,8 +102,8 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
         <p class="ask-lead" set:html={keepShort(L.failText + (site.whatsapp ? L.failWa : ''), lang)} />
         <div class="btns">
           <button class="btn btn-crimson" type="button" data-ask-retry>{f.retry}</button>
-          {site.whatsapp && <a class="btn btn-line" data-ask-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
-          {site.telegram && <a class="btn btn-line" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+          {site.whatsapp && <a class="btn" data-ask-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
+          {site.telegram && <a class="btn" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
         </div>
       </div>
     </div>

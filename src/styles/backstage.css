@@ -9,15 +9,15 @@
 /* the curtain: as wide as the page's column, from the section's top to its foot (over its air above and below) */
 .bs-curtain { position: absolute; left: 0; right: 0; top: calc(-1 * var(--sec-y)); bottom: calc(-1 * var(--sec-y)); z-index: 0; }
 .bs-txt { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; text-align: center; padding-top: clamp(56px, 6vw, 104px); padding-bottom: clamp(24px, 2.4vw, 40px); }
-.bs .bighead { display: grid; justify-items: center; row-gap: clamp(14px, 1.4vw, 20px); }
+.bs .bighead { justify-items: center; row-gap: clamp(14px, 1.4vw, 20px); }
 .bs .bighead-side { justify-self: center; }
 .bs .bighead-side .body { max-width: 52ch; margin-inline: auto; text-wrap: balance; }
 
 /* the four points, two by two: the head row's hairline steel, the next row's quieter, as a list's are */
 .bs-list { list-style-type: ""; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 48px); }
-.bs-pt { display: grid; justify-items: center; align-content: start; row-gap: 8px; padding: clamp(16px, 1.6vw, 22px) 0 clamp(18px, 1.8vw, 26px); border-top: 1px solid var(--rule); }
+.bs-pt { display: grid; justify-items: center; align-content: start; row-gap: 8px; padding: var(--row-y) 0; border-top: 1px solid var(--rule); }
 .bs-pt:nth-child(-n + 2) { border-top-color: var(--rule-2); }
-.bs-k { margin: 0; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg); text-wrap: balance; }
+.bs-k { margin: 0; font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); text-wrap: balance; }
 .bs-x { margin: 0; max-width: 36ch; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); text-wrap: balance; }
 
 /* a small laptop: the words a little narrower, inside the wings */
@@ -28,7 +28,7 @@
 /* phones and tablets: the points one under another */
 @media (max-width: 899px) {
   .bs-list { grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
-  .bs-pt { padding: 15px 0 17px; row-gap: 6px; }
+  .bs-pt { row-gap: 6px; }
   .bs-pt:nth-child(2) { border-top-color: var(--rule); }
   .bs-k { font-size: 19px; }
   .bs-x { font-size: 15px; }

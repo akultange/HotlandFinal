@@ -1,5 +1,5 @@
-/* Event posters (the Афиша; the card is PosterCard.astro). The night's own photograph, edge to edge, black and
-   white or with its red kept; its short film takes over from it (scripts/site.ts). */
+/* Event posters (the Афиша; the card is PosterCard.astro). The night's own photograph, black and white or with its red
+   kept; its short film takes over from it (scripts/films.ts). */
 
 /* ---------- The row: the weekend's three nights, large, across the page ---------- */
 .posters {
@@ -8,12 +8,13 @@
   padding: 0 max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad)));
 }
 .posters.in-wrap { padding: 0; }
+@media (max-width: 899px) { .posters { gap: 14px; } }
 @media (max-width: 699px) {
   /* phones: one swipe row, a poster and the edge of the next; the poster on screen plays its film */
-  .posters, .posters.three {
-    grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78vw; gap: 12px;
-    /* room above and below for the focus line, which the scrolling row would otherwise cut */
-    margin: -8px 0; padding: 8px calc(var(--pad) + 60px) 8px var(--pad); scroll-padding-inline: var(--pad);
+  .posters {
+    grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78vw;
+    /* room above for the focus line and below for the frames' shadow, which the scrolling row would otherwise cut */
+    margin: -8px 0 -32px; padding: 8px calc(var(--pad) + 60px) 40px var(--pad); scroll-padding-inline: var(--pad);
     overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
     /* the next poster and its words fade into the black at the screen's edge (never sliced mid-word); the row's
        end padding lets the last poster come clear of the fade */
@@ -21,75 +22,84 @@
   }
   .posters::-webkit-scrollbar { display: none; }
   .poster { scroll-snap-align: start; }
-  .posters.in-wrap { margin: -8px calc(-1 * var(--pad)); padding: 8px calc(var(--pad) + 60px) 8px var(--pad); }
+  .posters.in-wrap { margin: -8px calc(-1 * var(--pad)) -32px; padding: 8px calc(var(--pad) + 60px) 40px var(--pad); }
 }
 
-/* ---------- One poster: the night in the dark ----------
-   The Афиша is a dark room: each night hangs in it with no card, no frame and no shadow. */
+/* ---------- One poster: the night's print under glass ----------
+   Set on the concrete on four steel standoffs, its shadow under it. */
 .poster { min-width: 0; container: poster / inline-size; }
 .poster-link { display: grid; align-content: start; color: var(--fg); -webkit-tap-highlight-color: transparent; }
 .poster-frame {
-  /* the type's sizes, in the poster's own width: the day, and the night's name a step under it */ --name: 10.4cqw;
-  /* the figure goes down into the dark at her feet */
-  --foot: linear-gradient(180deg, #000 0, #000 76%, transparent 99%);
-  position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; isolation: isolate;
-  container-type: inline-size;
+  --name: 10.4cqw; /* the name's size, in the poster's own width */
+  position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; isolation: isolate; container-type: inline-size;
+  /* the photographs' own black, under the top that a shot framed lower leaves (its zoom and drop in data/events.json) */
+  background: rgb(13 13 13) padding-box;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .55), 0 28px 44px -18px rgb(0 0 0 / .92), 0 10px 18px -7px rgb(0 0 0 / .6);
 }
+/* the glass: its polished edge, a little green as thick glass is, bright where the light from above meets it;
+   one long reflection across it */
+.poster-frame::before {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(112deg, rgb(255 255 255 / 0) 31%, rgb(255 255 255 / .055) 39%, rgb(255 255 255 / .016) 50%, rgb(255 255 255 / 0) 57%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(214 236 226 / .16), inset 0 0 0 2px rgb(214 236 226 / .05), inset 0 -1px 0 rgb(0 0 0 / .7);
+}
+/* each standoff's cap: a disc of brushed steel, its rounded edge lit at the top left and in shade at the bottom
+   right, its shadow on the glass */
+.poster-pins { position: absolute; inset: 0; z-index: 4; display: block; pointer-events: none; }
+.poster-pins i {
+  --cap: clamp(11px, 4.3cqw, 19px); --at: 4.4cqw;
+  position: absolute; width: var(--cap); height: var(--cap); border-radius: 50%;
+  background:
+    radial-gradient(circle, rgb(0 0 0 / 0) 0 54%, rgb(0 0 0 / .28) 61%, rgb(0 0 0 / 0) 67%),
+    conic-gradient(from 25deg, #eef0f1, #959ca1 12%, #dde1e3 25%, #7b8388 38%, #d2d6d9 50%, #8a9196 62%, #f0f2f3 75%, #80878c 88%, #eef0f1);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / .6), inset -1px -1px 1px rgb(0 0 0 / .55), 0 0 0 .5px rgb(0 0 0 / .6), 1px 3px 4px rgb(0 0 0 / .8);
+}
+.poster-pins i:nth-child(1) { left: var(--at); top: var(--at); }
+.poster-pins i:nth-child(2) { right: var(--at); top: var(--at); }
+.poster-pins i:nth-child(3) { left: var(--at); bottom: var(--at); }
+.poster-pins i:nth-child(4) { right: var(--at); bottom: var(--at); }
 
-/* The picture: the photograph and its film. global.css grades .poster-shot with --grade, which prints.css sets by
-   the picture's name (Velvet's and Ritual's red kept, the rest black and white), so the film, playing over its
-   photograph inside it. */
-.poster-frame .poster-shot {
-  position: absolute; inset: 0; z-index: 0; background: none;
-  -webkit-mask: var(--foot); mask: var(--foot);
-}
-.poster-shot :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.poster-shot :is(img, video) { object-position: var(--ppos, 50% 0%); }
+/* The picture: the photograph, and its film playing over it. */
+.poster-shot { position: absolute; inset: 0; z-index: 0; }
+.poster-shot :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--ppos, 50% 0%); }
 /* a night whose shot is framed wider than the rest comes closer and lower (content.ts, `zoom` and `drop`), photo
-   and film alike (the top of the shot, as black as the room, simply stays the room) */
+   and film alike */
 .poster-shot[style*="--pz"] > :is(img, video) { transform: translateY(var(--pdy)) scale(var(--pz)); transform-origin: 50% 0; }
-/* the shade: the room's dark deepened under the type, so the hairline reads over anything lit in the shot (the
-   snow in Courchevel's). The room's own black, so it is nowhere to be seen but there; gone before the figure. */
+/* the shade: the dark deepened under the name, so it reads over anything lit in the shot (the snow in Courchevel's);
+   gone before the figure */
 .poster-frame::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, var(--room-black) 0, rgb(14 13 13 / .62) 22%, rgb(14 13 13 / 0) 44%);
 }
-/* no dark slid off the picture as it arrives, global.css .rv-shade, a shade deeper than the room: its light
-   simply comes on from the top, below */
-.poster-frame > .rv-shade { display: none; }
 
-/* The type: one block at the top left, set as the brandbook sets a heading. */
-.poster-top {
-  position: absolute; z-index: 2; left: 7cqw; right: 7cqw; top: 7.4cqw;
-  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4.2cqw; row-gap: 4.4cqw; align-items: start;
-}
-/* (In capitals by style: the words stay as written for a screen reader) */
+/* The name, centred over her, as she stands in the middle of her poster; clear of the glass's top and of its two top
+   standoffs, whose foot is 8.7% down. (In capitals by style: the words stay as written for a screen reader.) */
+.poster-top { position: absolute; z-index: 2; left: 7cqw; right: 7cqw; top: 12.5cqw; display: grid; justify-items: center; }
 .poster-name {
-  grid-row: 1; grid-column: 1 / -1;
-  font: 400 min(var(--name), 76cqw / var(--len, 1))/1 var(--f-text); text-transform: uppercase;
-  text-box: trim-both cap alphabetic;
+  font: 400 min(var(--name), 76cqw / var(--len, 1))/1 var(--f-text); text-box: trim-both cap alphabetic; text-align: center;
   color: var(--shirt); white-space: nowrap; transition: color .3s ease;
+  /* the spacing after the last letter is given back, or it pushes the word left of the middle by half of it */
+  margin-inline-end: calc(-1 * var(--track-n));
 }
 
-/* ---------- Response: the film plays (scripts/site.ts), the picture comes a little closer, the name brightens ---------- */
+/* ---------- Response: the film plays (scripts/films.ts), the picture comes a little closer, the name brightens ---------- */
 @media (hover: hover) {
   .poster-link:hover .poster-shot > :is(img, video) { scale: 1.035; }
   .poster-link:hover .poster-name { color: #fff; }
 }
-/* the keyboard's red line stands round the whole card */
 
-/* Entrance (only under html.motion, so never for reduced motion): the poster rises with the rest of the page
-   (global.css), its picture settles from a slight zoom and the date comes up a beat later. */
+/* Entrance (only under html.motion, so never for reduced motion): the poster rises with the rest of the page (motion.css),
+   its light comes on from the top, as every picture's does on this site, the picture settling from a slight zoom, and the
+   name comes up a beat later. */
 @keyframes poster-settle { from { scale: 1.08; } }
-@keyframes poster-date-in { from { opacity: 0; translate: 0 10%; } }
-/* its light comes on from the top, as every picture's does on this site */
-@keyframes poster-throw { from { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; } }
+@keyframes poster-name-in { from { opacity: 0; translate: 0 10%; } }
+@keyframes poster-throw { from { -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
+.poster-frame > .rv-shade { display: none; } /* not the dark that slides off the others: it is a shade deeper than the print */
 html.motion .poster.is-in .poster-shot img { animation: poster-settle 1.8s var(--ease-out) var(--d, 0s) backwards; }
-html.motion .poster.is-in .poster-top { animation: poster-date-in 1s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
-html.motion .poster-frame .poster-shot {
-  -webkit-mask: var(--foot), linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
-  mask: var(--foot), linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
-  -webkit-mask-composite: source-in; mask-composite: intersect;
+html.motion .poster.is-in .poster-top { animation: poster-name-in 1s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
+html.motion .poster-shot {
+  -webkit-mask: linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
+  mask: linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
 }
 html.motion .poster-frame.is-in .poster-shot { animation: poster-throw 1.6s cubic-bezier(.45, 0, .15, 1) calc(var(--d, 0s) * .6) backwards; }
 @media (prefers-reduced-motion: reduce) {
@@ -103,20 +113,13 @@ html.motion .poster-frame.is-in .poster-shot { animation: poster-throw 1.6s cubi
 .poster-cursor > span {
   position: absolute; left: 16px; top: 18px; height: 30px; padding: 0 12px;
   display: grid; place-items: center;
-  font: 400 11px/1 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase;
+  font: 400 11px/1 var(--f-text);
   color: var(--fg); white-space: nowrap;
   background: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2);
   opacity: 0; translate: 0 4px; transition: opacity .2s ease, translate .3s var(--ease-out);
 }
 .poster-cursor.on > span { opacity: 1; translate: 0 0; }
 @media (prefers-reduced-motion: reduce) { .poster-cursor > span { transition: opacity .2s ease; translate: none; } }
-
-/* ---------- Nights that have been ----------
-   The same posters, a size smaller (the row keeps the width of four), with their light off: the picture grey, dim
-   and still (no film: PosterCard.astro), brightening a little under the mouse; the day and the name in ash. */
-.posters.past { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 899px) { .posters.past { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 699px) { .posters.past { grid-template-columns: none; grid-auto-columns: 62vw; } }
 
 /* ---------- A phone held sideways (or any screen as short): see landscape.css ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -128,12 +131,10 @@ html.motion .poster-frame.is-in .poster-shot { animation: poster-throw 1.6s cubi
   /* a shot framed closer and lower, content.ts zoom and drop, has its figure high in the photograph: a higher
      band */
   .posters .poster-shot[style*="--pz"] :is(img, video) { object-position: 50% 16%; }
-  /* The name comes down to 40px or under here. */
-  .posters .poster-name { font-weight: 320; }
 }
-/* ---------- (and on the smallest phones (an SE): the posters a swipe row, two and a bit across ---------- */
+/* and on the smallest phones (an SE) a swipe row, two and a bit across */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 699px) {
-  .posters, .posters.three { grid-auto-columns: min(46vw, 300px); }
+  .posters { grid-auto-columns: min(46vw, 300px); }
 }
 
 /* ---------- The Афиша page: the nights month by month (program/index.astro) ----------
@@ -141,15 +142,10 @@ html.motion .poster-frame.is-in .poster-shot { animation: poster-throw 1.6s cubi
    the line's far end. */
 .afisha-month + .afisha-month { margin-top: clamp(56px, 6vw, 96px); }
 .afisha-mname {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: clamp(14px, 1.4vw, 20px); border-bottom: 1px solid var(--rule-2);
-  font-family: var(--f-text); font-weight: 400; /* the size and weight of a section heading */
-  font-size: var(--fs-head); line-height: .86;
-  text-transform: uppercase; color: var(--shirt); white-space: nowrap;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: var(--head-gap); padding-bottom: clamp(14px, 1.4vw, 20px); border-bottom: 1px solid var(--rule-2);
+  font-size: var(--fs-head); line-height: .86; color: var(--shirt); white-space: nowrap;
 }
-.afisha-mname span {
-  font: 400 13px/1 var(--f-text); letter-spacing: var(--label-track);
-  font-variant-numeric: tabular-nums lining-nums; color: var(--ash);
-}
+.afisha-mname span { font: 400 13px/1 var(--f-text); letter-spacing: var(--track-h); font-variant-numeric: tabular-nums lining-nums; color: var(--ash); }
 
 /* ---------- The Афиша page: when every night on the list has passed (program/index.astro) ----------
    A quiet line (no new nights yet, the show every night) beside the rocks glass in chalk (the line art, an accent),
@@ -160,55 +156,4 @@ html.motion .poster-frame.is-in .poster-shot { animation: poster-throw 1.6s cubi
   .afisha-quiet { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .afisha-quiet-art { width: min(46vw, 180px); }
   .afisha-quiet > p { padding-bottom: 0; }
-}
-
-/* The Афиша page's «Ночь в четырёх актах», the four acts beside one photograph, became NightActs.astro, in a
-   room. */
-
-/* ---------- The frame on the concrete ----------
-   B · niche: set into the concrete. The cut's four sides are the stone itself, mitred at the corners and lit from
-   above: its top in shadow, its sides half lit, its sill catching the light; the shadow of its top on the print. */
-:root .poster .poster-frame { --foot: linear-gradient(#000, #000); } /* the mask kept whole: the picture's throw from the top still plays */
-/* The picture's own ground, inside the frame only: the photographs' black, under the top that a shot framed
-   lower leaves (its zoom and drop in data/events.json). */
-:root .poster .poster-frame { background: rgb(13 13 13) padding-box; }
-/* the name a little lower, clear of the frame's top and under its two top standoffs (their foot is 8.7% down) */
-:root .poster .poster-top { top: 12.5cqw; }
-/* centred by its letters: the face spaces a name's capitals (--track-n, type.css), and the browser puts
-   that space after the last letter too, which pushed the word left of the middle by half of it */
-:root .poster .poster-name { margin-inline-end: calc(-1 * var(--track-n)); }
-.poster-pins { display: none; }
-
-/* A · under glass, on four steel standoffs */
-:root .poster .poster-frame {
-  outline: 0;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / .55), 0 28px 44px -18px rgb(0 0 0 / .92), 0 10px 18px -7px rgb(0 0 0 / .6);
-}
-/* the glass: its polished edge, a little green as thick glass is, bright where the light from above meets it;
-   one long reflection across it */
-:root .poster .poster-frame::before {
-  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background: linear-gradient(112deg, rgb(255 255 255 / 0) 31%, rgb(255 255 255 / .055) 39%, rgb(255 255 255 / .016) 50%, rgb(255 255 255 / 0) 57%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(214 236 226 / .16), inset 0 0 0 2px rgb(214 236 226 / .05), inset 0 -1px 0 rgb(0 0 0 / .7);
-}
-:root .poster .poster-pins { display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-/* each standoff's cap: a disc of brushed steel, its rounded edge lit at the top left and in shade at the bottom
-   right, its shadow on the glass */
-:root .poster-pins i {
-  --cap: clamp(11px, 4.3cqw, 19px); --at: 4.4cqw;
-  position: absolute; width: var(--cap); height: var(--cap); border-radius: 50%;
-  background:
-    radial-gradient(circle, rgb(0 0 0 / 0) 0 54%, rgb(0 0 0 / .28) 61%, rgb(0 0 0 / 0) 67%),
-    conic-gradient(from 25deg, #eef0f1, #959ca1 12%, #dde1e3 25%, #7b8388 38%, #d2d6d9 50%, #8a9196 62%, #f0f2f3 75%, #80878c 88%, #eef0f1);
-  box-shadow: inset 1px 1px 0 rgb(255 255 255 / .6), inset -1px -1px 1px rgb(0 0 0 / .55), 0 0 0 .5px rgb(0 0 0 / .6), 1px 3px 4px rgb(0 0 0 / .8);
-}
-:root .poster-pins i:nth-child(1) { left: var(--at); top: var(--at); }
-:root .poster-pins i:nth-child(2) { right: var(--at); top: var(--at); }
-:root .poster-pins i:nth-child(3) { left: var(--at); bottom: var(--at); }
-:root .poster-pins i:nth-child(4) { right: var(--at); bottom: var(--at); }
-
-/* a phone's row of posters scrolls sideways and clips what passes its foot: room for the frames' shadow, given
-   back under the row */
-@media (max-width: 699px) {
-  :root .posters, :root .posters.in-wrap { padding-bottom: 40px; margin-bottom: -32px; }
 }

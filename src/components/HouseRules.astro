@@ -26,7 +26,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 ---
 <section class="sec hob" id="rules" aria-labelledby="hob-h" data-hob>
   <div class="wrap">
-    <div class="bighead bh-line">
+    <div class="bighead">
       <p class="ovl">{tr(ovl.rules, lang)}</p>
       <h2 class="t-l" id="hob-h">{tr(houseRulesTitle, lang)}</h2>
       <div class="bighead-side">
@@ -53,7 +53,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 </section>
 
 <style>
-  .hob-row { list-style-type: ""; margin: clamp(8px, 1.4vw, 20px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
+  .hob-row { list-style-type: ""; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
   .hob-obj { --tx: 0; --ty: 0; --py: 0px; min-width: 0; display: grid; grid-template-rows: auto auto 1fr; }
   .hob-place { position: relative; height: clamp(210px, 19vw, 290px); display: grid; place-items: center; perspective: 900px; }
   /* the drawing: a little wider than its place, as its edges fade into the stone, and never so wide that its height
@@ -62,14 +62,13 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     position: relative; display: block; width: min(108%, clamp(210px, 19vw, 290px) * 1.3267); max-height: 100%;
     transform: translateY(var(--py)) rotateX(calc(var(--ty) * -10deg)) rotateY(calc(var(--tx) * 12deg));
     transform-style: preserve-3d;
-    transition: transform 1.1s var(--ease-out);
   }
   .hob-ink img { display: block; width: 100%; height: auto; object-fit: contain; user-select: none; }
   .hob-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
   .hob-ink.is-drawing .hob-draw { opacity: 1; }
   .hob-ink.is-drawn .hob-draw { opacity: 0; transition: opacity .8s ease; }
   .hob-ink.is-drawn img { transition: opacity .8s ease; }
-  .hob-name { margin: clamp(18px, 2vw, 28px) 0 0; font: 400 var(--item-s)/1.25 var(--f-text); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
+  .hob-name { margin: clamp(18px, 2vw, 28px) 0 0; font: 400 var(--item-s)/1.25 var(--f-text); color: var(--fg); }
   .hob-text { margin: 10px 0 0; max-width: 30ch; font: 400 15px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
   .hob-slit { display: none; }
   @media (min-width: 900px) {
@@ -96,12 +95,13 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
   :global(html.motion) .hob-obj.is-inked.is-told .hob-text { transition-delay: .12s; }
 
   @media (max-width: 1099px) { .hob-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; } }
+  @media (max-width: 899px) { .hob-row { gap: 14px; } }
   /* a phone: a row to swipe, the next one showing at the edge. The row clips above and below, so the room the drawings
-     drift in is kept inside it and taken back outside. */
+     drift in is kept inside it. */
   @media (max-width: 699px) {
     .hob-row {
-      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72vw; gap: 18px;
-      margin: -56px calc(-1 * var(--pad)) -28px; padding: 56px calc(var(--pad) + 60px) 32px var(--pad); scroll-padding-inline: var(--pad);
+      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72vw;
+      margin: 0 calc(-1 * var(--pad)) -28px; padding: 56px calc(var(--pad) + 60px) 32px var(--pad); scroll-padding-inline: var(--pad);
       overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
       -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade);
     }

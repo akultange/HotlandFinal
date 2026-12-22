@@ -18,7 +18,7 @@ const CACHE = path.join(process.cwd(), 'node_modules', '.cache', 'hotland-images
 /** A copy's address: /media/w/480/model-08.webp */
 const COPY = /\/media\/w\/(\d{2,4})\/([A-Za-z0-9._-]+\.(?:webp|png|jpe?g))/g;
 /** A picture or film named by a page or a stylesheet: right after a quote, a bracket, a space or a comma. */
-const ASSET = /(?<=["'(\s,=]|&quot;|&#34;)\/(?:media|video|img)\/[A-Za-z0-9._@\/-]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)(?=["')\s,]|&quot;|&#34;)/g;
+const ASSET = /(?<=["'(\s,=]|&quot;|&#34;)\/(?:media|video|img)\/[A-Za-z0-9._@/-]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)(?=["')\s,]|&quot;|&#34;)/g;
 const TYPE = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
 
 const sha = (data, n = 8) => createHash('sha1').update(data).digest('hex').slice(0, n);

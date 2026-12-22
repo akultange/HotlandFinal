@@ -13,6 +13,7 @@ import { tenorWidth, TRACK } from '../data/tenor';
 import { keepShort } from '../data/format';
 import { interior as page } from '../data/spaces';
 import '../styles/spaces.css';
+import '../styles/closing.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -44,7 +45,7 @@ const next = page.next;
               <i class="spi-mark" aria-hidden="true"></i>
               {s.kind === 'hall' && (
                 <>
-                  <div class="spi-head">
+                  <div class="spi-head spi-head--row">
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
                     {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
                   </div>
@@ -65,7 +66,7 @@ const next = page.next;
               )}
               {s.kind === 'bar' && (
                 <>
-                  <div class="spi-head spi-bar-head">
+                  <div class="spi-head spi-head--row spi-head--bar">
                     <h2 class="t-l sp-name sp-name--huge" style={fit(name)} data-rise>{name}</h2>
                     {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
                   </div>
@@ -75,14 +76,14 @@ const next = page.next;
               )}
               {s.kind === 'private' && (
                 <>
-                  <div class="spi-head spi-private-head">
+                  <div class="spi-head spi-head--row">
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
                     {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
                   </div>
                   <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" />
                 </>
               )}
-                            {s.kind === 'hookah' && (
+              {s.kind === 'hookah' && (
                 <>
                   <div class="spi-head spi-hookah-head">
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>

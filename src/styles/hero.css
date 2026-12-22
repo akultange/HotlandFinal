@@ -1,90 +1,27 @@
-/* The home hero (Hero.astro): exactly one screen tall. Its entrance is here; where its things stand is shared
-   with the 18+ door (first-screen.css). */
-
-/* ---------- Shared ---------- */
+/* The home hero (Hero.astro): exactly one screen tall. The logo and the button stand where the 18+ door's name and
+   question stood (first-screen.css), over the club's film. */
 .hero { position: relative; }
-.hv { position: relative; overflow: clip; isolation: isolate; }
-.hv-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hv-stage { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: var(--hdr) var(--inl) var(--hv-pb); }
-
-/* the pause and play switch for the film (WCAG 2.2.2): small capitals over a hairline, which catches the light
-   under the pointer */
-.vid-toggle {
-  position: absolute; z-index: 3;
-  display: inline-flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-2);
-  font: 400 12px/1 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase;
-  color: var(--fg); white-space: nowrap; transition: border-color .2s;
-}
-.vid-toggle:is(:hover, :focus-visible) { border-color: var(--light); }
-.vid-toggle i { color: var(--steel-hi); width: 8px; height: 10px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; }
-@media (pointer: coarse) and (min-width: 900px) { .vid-toggle::after { content: ''; position: absolute; inset: -14px -10px -12px; } }
-.vid-toggle.paused i { width: 0; height: 0; border-left: 8px solid currentColor; border-right: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-.hero .vid-toggle:not(:focus-visible) { opacity: 0; pointer-events: none; }
-
-/* ---------- Phones ---------- */
-@media (max-width: 899px) {
-  /* the pause switch under the header, on the right */
-  /* The film's pause switch: a square of smoked black in one hairline under "Menu", a fingertip's size, its sign
-     only (the words stay for screen readers). */
-  .hv > .vid-toggle {
-    top: calc(var(--hdr) + 8px); width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center; border: 0; border-radius: 0;
-    background-color: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2);
-  }
-  .hv > .vid-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .hv > .vid-toggle i { color: var(--fg); }
-}
-
-/* ---------- Entrances (motion only; they start once the 18+ question is answered) ---------- */
-@keyframes hv-fade { from { opacity: 0; } }
-@keyframes hv-settle { from { scale: 1.1; } }
-@keyframes hv-rise { from { opacity: 0; translate: 0 26px; } }
-html.motion.gate-past .hv-film { animation: hv-fade 1.8s ease backwards; }
-/* While the 18+ door stands the film behind it is held at nothing, as its entrance begins: unseen either way, it
-   is then no "largest picture" for the speed tests' first-screen clock, which counted a film no one could see
-   behind the door. */
-html.motion.has-gate:not(.gate-past) .hv-film { opacity: 0; }
-html.motion.gate-past .hero .hv-copy > * { animation: hv-rise 1.2s var(--ease-out) .8s backwards; }
-html.motion.gate-past .hero .hv-copy > :nth-child(2) { animation-delay: .89s; }
-html.motion.gate-past .hero .hv-copy > :nth-child(3) { animation-delay: .98s; }
-html.motion.gate-past .hv .vid-toggle { animation: hv-fade 1s ease 1.5s backwards; }
-/* the home page again in the same session: a shorter entrance */
-html.motion.hero-again.gate-past .hv-film { animation-duration: .9s; animation-delay: 0s; }
-html.motion.hero-again.gate-past .hero .hv-copy > * { animation-delay: .35s; }
-html.motion.hero-again.gate-past .hv .vid-toggle { animation-delay: .6s; }
-
-/* a band of light crosses the steel now and then */
-/* Behind the 18+ door as it opens (AgeGate.astro marks the page.gate-keep or.gate-plain). */
-
-/* The concrete wall in two halves over the film, each half carrying the whole logo and showing its own side of
-   the break (clip-path), which runs through the L's stem at the middle of the screen: where the 18+ door's joint
-   is. */
 .hv {
-  /* the logo, as big and where the door's name stands (the door's figures, gate.css), its capitals (--ch) 714 of
-     the name box's 735, its width (--lw) as the club's file has it (544.8 by 34.1), its stem at the screen's
-     middle */
-  --lt: max(12px, 2.4cqh);
-  --lb: calc(var(--cy) + var(--mh) / 2 + var(--hv-gap) - max(10px, 1.6cqh));
-  --nh: min(clamp(20px, 4.3cqw, 96px), calc((50cqw - var(--inl)) * 735 / var(--wl)), calc((var(--lb) - var(--lt)) / 10.06));
+  position: relative; overflow: clip; isolation: isolate;
+  /* The logo as big, and where, the door's name stands: its capitals (--ch, 714 of the box's 735), its width (--lw, as the
+     club's file has it, 544.8 by 34.1) and the middle of its letters (--ny); its stem at the screen's middle. */
   --ch: calc(var(--nh) * 714 / 735);
   --lw: calc(var(--ch) * 544.8 / 34.1);
+  --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh) + clamp(40px, 11cqh, 130px));
 }
-/* the words: over the wall, then over the film (the buttons: from 900px up, first-screen.css) */
 @media (max-width: 899px) and (orientation: portrait) {
-  /* an upright phone: the logo as big as LAND, the longer side, fits between the break and the screen's edge
-     (8.6 capitals), in the middle of the room above the words */
-  .hv { --ch: min(26px, calc((50cqw - var(--inl)) / 8.6)); }
+  /* an upright phone: as big as LAND, the longer side, fits between the break and the screen's edge (8.6 capitals), in the
+     middle of the room above the button */
+  .hv { --ch: min(26px, calc((50cqw - var(--inl)) / 8.6)); --ny: calc((100cqh - var(--hv-pb) - 60px) * .53); }
 }
-/* the header's own logo stands aside while the wall's is on the screen, and the bar stays clear over it */
-.hdr .hdr-name { transition: opacity .4s ease, visibility .4s; }
-html.cover-on .hdr .hdr-name { opacity: 0; visibility: hidden; }
-html.cover-on .hdr.is-scrolled .hdr-bar { background-color: transparent; }
-html.docking .hdr .hdr-name { opacity: var(--hdr-logo, 1); visibility: visible; transition: none; }
-html.docking.hl-off .hdr .hdr-name { visibility: hidden; }
 
-/* The film across the screen, from the moment the 18+ door opens. A shade keeps the logo and the words clear of
-   the film's light. As the page moves on (--away, Hero.astro) the film sinks a little and dims. */
+/* ---------- The film ----------
+   Across the screen from the moment the door opens; the hero is the first of the page's dark rooms, and the film goes at its
+   foot into the stone. A shade keeps the logo and the button clear of the film's light. As the page moves on (--away,
+   Hero.astro) the film sinks a little and dims. */
+.hv-film, .hv-shade { -webkit-mask-image: var(--fade-foot); mask-image: var(--fade-foot); }
 .hv-film { position: absolute; inset: 0; z-index: 0; overflow: clip; background: #000; }
-.hv-film video { object-position: 50% 44%; translate: 0 calc(8% * var(--away, 0)); }
+.hv-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; translate: 0 calc(8% * var(--away, 0)); }
 .hv-film::after { content: ''; position: absolute; inset: 0; background: #000; opacity: calc(.62 * var(--away, 0)); pointer-events: none; }
 .hv-shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -93,69 +30,93 @@ html.docking.hl-off .hdr .hdr-name { visibility: hidden; }
     linear-gradient(180deg, rgb(0 0 0 / .55) 0, rgb(0 0 0 / 0) 26%),
     linear-gradient(0deg, rgb(0 0 0 / .82) 0, rgb(0 0 0 / .4) 34%, rgb(0 0 0 / 0) 60%);
 }
-/* The logo stands in a rail as tall as the hero. Once the page has carried it up level with the header's, the
-   browser itself holds it there (sticky; --dock-top. */
+
+/* ---------- The logo ----------
+   It stands in a rail as tall as the hero. Once the page has carried it up level with the header's, the browser itself
+   holds it there (sticky; --dock-top, Hero.astro). */
 .hv-rail { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .hv-logo { position: sticky; top: var(--dock-top, auto); margin: calc(var(--ny) - var(--ch) / 2) 0 0 calc(50cqw - .46292 * var(--lw)); width: var(--lw); height: var(--ch); pointer-events: none; }
 .hv-logo .logo { width: 100%; height: 100%; }
+.hv-logo .logo-letters { filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6)); }
 /* on its way up into the bar (--fly, 0 to 1) the needle draws in towards the name, to the header's short one */
 .hv-logo .logo-sign { transform-box: fill-box; transform-origin: 50% 50%; scale: 1 calc(1 - .76 * var(--fly, 0)); }
-.hv-logo .logo-letters { filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6)); }
-/* «Men’s Club & Karaoke» under the name's right half: in the flow after the name, so it stays with the hero
-   while the name flies up to the header, and goes as the page moves on. */
-.hv-sub {
-  width: calc(var(--lw) * .53708); margin: calc(var(--ch) * 1.15) 0 0 50cqw; padding-left: .32em; text-align: center;
-  font: 400 clamp(11px, .82cqw, 14px)/1 var(--f-text); letter-spacing: .32em; text-transform: uppercase;
-  color: var(--fg); text-shadow: 0 1px 14px rgb(0 0 0 / .85); white-space: nowrap;
-  /* gone with the page's first move, as the name rises into the bar: Hero.astro, --lift */
-  opacity: calc(1 - var(--lift, 0)); translate: 0 calc(var(--lift, 0) * -8px);
-}
-.hv-lily { position: absolute; z-index: 2; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); }
-.hv .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
-.hv { --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh) + clamp(40px, 11cqh, 130px)); }
-.hv .hv-copy { pointer-events: auto; }
-/* The one button on the hero's foot line, where the lily and the film's switch stand: the screen's three parts
-   are then the bar at its top, the logo with its line in the middle, the action at its foot. */
-.hv .hv-copy { top: auto; bottom: calc(var(--hv-pb) + 4px); }
-.hv .hv-act { margin-top: 0; }
-/* The film's switch on the foot line too, its middle level with the button's and the lily's. */
-.hv > .vid-toggle { right: calc(var(--inl) + clamp(48px, 4.4cqw, 70px)); bottom: calc(var(--hv-pb) + 30px); translate: 0 50%; }
-/* the film's switch and the lily at its foot go with the film's light as the page moves on: they ride up into
-   the black where the film fades, and shouldn't stand there on their own */
-.hv > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1); }
-.hv-lily { opacity: clamp(0, calc(.7 - var(--away, 0) * 1.8), .7); }
-.hv.is-away > .vid-toggle { visibility: hidden; }
-/* The door's name leaves with the door (gate.css, AgeGate.astro); the club's logo then lands on the film: it
-   comes up as the door's halves clear the middle, and its sign strikes as the door's did (catches, falters once,
-   holds). */
-@keyframes hv-land { from { opacity: 0; scale: .985; } }
-@keyframes hv-strike { 0% { opacity: 0; } 12% { opacity: .85; } 18% { opacity: .08; } 36% { opacity: 1; } 42% { opacity: .45; } 58%, 100% { opacity: 1; } }
-html.motion.gate-past:not(.hero-again) .hv-logo { animation: hv-land 1.1s var(--ease-out) .85s backwards; }
-html.motion.gate-past:not(.hero-again) .hv-logo .logo-sign { animation: hv-strike .9s linear 1.25s backwards; }
-html.motion.gate-past:not(.hero-again) .hv .hv-copy { animation: rv-fade .9s var(--ease-out) 1.35s backwards; }
-html.motion.gate-past:not(.hero-again) .hv-sub { animation: rv-fade .9s var(--ease-out) 1.25s backwards; }
-/* The logo's entrance broken in the club's steel. The letters go and come back at once, and only the canvas
-   fades. */
-html.motion.gate-past:not(.hero-again) .hv.glx .hv-logo,
-html.motion.gate-past:not(.hero-again) .hv.glx .hv-logo .logo-sign { animation: none; }
+/* the logo's entrance, drawn on a canvas in its place (scripts/logoGlitch.ts): the letters go and come back at once, only
+   the canvas fades */
 .hv-logo.is-glx :is(.logo-letters, .logo-under, .logo-heat) { opacity: 0; }
 .hv-glx-cv { position: absolute; pointer-events: none; transition: opacity .35s linear; }
-/* until the door is answered, the logo and the words wait out of sight behind it */
-html.motion:not(.gate-past) :is(.hv-logo, .hv-sub, .hv .hv-copy) { opacity: 0; }
-/* the film comes up out of the dark as the door opens (only on a first arrival through the door; a returning
-   visitor's film is simply there) */
-html.motion.gate-past:not(.hero-again) .hv-film video { animation: hv-settle 3.4s var(--ease-out) backwards; }
+/* «Men’s Club & Karaoke» under the name's right half: in the flow after the name, so it stays with the hero while the name
+   flies up to the header, and gone with the page's first move (--lift, Hero.astro) */
+.hv-sub {
+  width: calc(var(--lw) * .53708); margin: calc(var(--ch) * 1.15) 0 0 50cqw; padding-left: .32em; text-align: center;
+  font: 400 clamp(11px, .82cqw, 14px)/1 var(--f-text); letter-spacing: .32em; white-space: nowrap;
+  color: var(--fg); text-shadow: 0 1px 14px rgb(0 0 0 / .85);
+  opacity: calc(1 - var(--lift, 0)); translate: 0 calc(var(--lift, 0) * -8px);
+}
+/* the header's own logo stands aside while this one is on the screen, and the bar stays clear over it */
+.hdr .hdr-name { transition: opacity .4s ease, visibility .4s; }
+html.cover-on .hdr .hdr-name { opacity: 0; visibility: hidden; }
+html.cover-on .hdr.is-scrolled .hdr-bar { background-color: transparent; }
+html.docking .hdr .hdr-name { opacity: var(--hdr-logo, 1); visibility: visible; transition: none; }
+html.docking.hl-off .hdr .hdr-name { visibility: hidden; }
+
+/* ---------- The foot line: the button in the middle, the lily and the film's switch at the right ---------- */
+.hv-stage { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.hv-copy { position: absolute; left: var(--inl); right: var(--inl); bottom: calc(var(--hv-pb) + 4px); display: grid; justify-items: center; pointer-events: auto; }
+/* on a phone a way to book is always on the screen already: the dock under the thumb, or the header's number on its side */
+@media (max-width: 899px), (orientation: landscape) and (max-height: 500px) { .hv-act { display: none; } }
+/* the lily and the switch go with the film's light as the page moves on: they ride up into the black where the film fades,
+   and shouldn't stand there on their own */
+.hv-lily { position: absolute; z-index: 2; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: clamp(0, calc(.7 - var(--away, 0) * 1.8), .7); }
+/* The film's pause and play switch (WCAG 2.2.2), for the keyboard: seen while it has the focus, small capitals over a line of
+   the light, its middle level with the button's. */
+.vid-toggle {
+  position: absolute; z-index: 3; right: calc(var(--inl) + clamp(48px, 4.4cqw, 70px)); bottom: calc(var(--hv-pb) + 30px); translate: 0 50%;
+  display: inline-flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--light);
+  font: 400 12px/1 var(--f-text); color: var(--fg); white-space: nowrap; opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1);
+}
+.vid-toggle:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.hv.is-away .vid-toggle { visibility: hidden; }
+.vid-toggle i { width: 8px; height: 10px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; color: var(--steel-hi); }
+.vid-toggle.paused i { width: 0; height: 0; border-left: 8px solid currentColor; border-right: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+@media (max-width: 899px) {
+  /* a phone: a square of smoked black under the header, a fingertip's size, its sign only (the words stay for screen
+     readers) */
+  .vid-toggle {
+    top: calc(var(--hdr) + 14px); right: var(--inl); bottom: auto; width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center; translate: none;
+    border: 0; background-color: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2);
+  }
+  .vid-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vid-toggle i { color: var(--fg); }
+}
 @media (max-width: 899px) and (orientation: portrait) {
-  .hv { --ny: calc((100cqh - var(--hv-pb) - 60px) * .53); }
   .hv-lily { height: 36px; }
-  .hv > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; translate: none; }
-  /* the name is narrower on a phone: the line set smaller and closer, so it starts clear of the needle under the
-     L */
-  .hv-sub { font-size: 9.5px; letter-spacing: .2em; margin-top: calc(var(--ch) * 1.15); padding-left: .2em; }
-  /* up here, under the bar, it would ride up into the bar's «Меню» within a few pixels: it goes at once */
-  .hv > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 26), 1); }
+  /* the name is narrower on a phone: the line under it set smaller and closer, so it starts clear of the needle under
+     the L */
+  .hv-sub { padding-left: .2em; font-size: 9.5px; letter-spacing: .2em; }
 }
 
-/* The hero is the first of the page's dark rooms: no ground of its own, and its film sinks at its foot into the
-   room's black. */
-:root :is(.hero, .hv) { background: none; }
+/* ---------- Entrances (motion only; they start once the 18+ question is answered) ----------
+   The door's name leaves with the door (gate.css); the film comes up out of the dark, the club's logo lands on it as the
+   door's halves clear the middle, its sign striking as the door's did (it catches, falters once, holds), then the button.
+   The home page again in the same session (.hero-again): a shorter entrance, the logo simply there. */
+@keyframes hv-fade { from { opacity: 0; } }
+@keyframes hv-settle { from { scale: 1.1; } }
+@keyframes hv-rise { from { opacity: 0; translate: 0 26px; } }
+@keyframes hv-land { from { opacity: 0; scale: .985; } }
+@keyframes hv-strike { 0% { opacity: 0; } 12% { opacity: .85; } 18% { opacity: .08; } 36% { opacity: 1; } 42% { opacity: .45; } 58%, 100% { opacity: 1; } }
+/* While the door stands, the logo and the button wait out of sight behind it, and the film is held at nothing: unseen
+   either way, it is then no "largest picture" for the speed tests' first-screen clock, which counted a film no one could
+   see behind the door. */
+html.motion:not(.gate-past) :is(.hv-logo, .hv-sub, .hv-copy) { opacity: 0; }
+html.motion.has-gate:not(.gate-past) .hv-film { opacity: 0; }
+html.motion.gate-past .hv-film { animation: hv-fade 1.8s ease backwards; }
+html.motion.gate-past .hv-act { animation: hv-rise 1.2s var(--ease-out) .8s backwards; }
+html.motion.gate-past:not(.hero-again) .hv-film video { animation: hv-settle 3.4s var(--ease-out) backwards; }
+html.motion.gate-past:not(.hero-again) .hv-logo { animation: hv-land 1.1s var(--ease-out) .85s backwards; }
+html.motion.gate-past:not(.hero-again) .hv-logo .logo-sign { animation: hv-strike .9s linear 1.25s backwards; }
+html.motion.gate-past:not(.hero-again) .hv-sub { animation: rv-fade .9s var(--ease-out) 1.25s backwards; }
+html.motion.gate-past:not(.hero-again) .hv-copy { animation: rv-fade .9s var(--ease-out) 1.35s backwards; }
+/* where the canvas plays the logo's entrance, these stand down */
+html.motion.gate-past:not(.hero-again) .hv.glx :is(.hv-logo, .hv-logo .logo-sign) { animation: none; }
+html.motion.hero-again.gate-past .hv-film { animation-duration: .9s; }
+html.motion.hero-again.gate-past .hv-act { animation-delay: .35s; }

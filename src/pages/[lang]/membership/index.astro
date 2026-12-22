@@ -39,7 +39,7 @@ const description = say(
 
   {/* 01 The cards on the velvet; at its foot the two things a member carries in. A room in the house lights, as
        the home page's band is: the wall goes down as it comes and the velvet comes up out of the dark */}
-  <section class="sec cloth mem-suit" data-room>
+  <section class="sec mem-suit">
     <h2 class="sr-only">{say(lang, 'Карты клуба', 'The club’s cards', '俱乐部会员卡')}</h2>
     <div class="wrap">
       <MemberCards lang={lang} />
@@ -49,7 +49,6 @@ const description = say(
           <div class="mem-cap">
             <span class="mem-k">{tr(card, lang)}</span>
             <span class="mem-v">{t.priceOnRequest}</span>
-            <a class="lnk" href={request}>{tr(membership.request, lang)}</a>
           </div>
         </div>
         <div class="mem-note">

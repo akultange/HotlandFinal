@@ -16,7 +16,7 @@ html.mdv-lock { overflow: hidden; }
 .mdv-big {
   /* her name, as big as the space above the words allows (the script fits it: --bs), faint, behind her */
   position: absolute; left: var(--ix, 60%); top: var(--bt, 80px); z-index: 0; margin: 0; white-space: nowrap; pointer-events: none;
-  font: 400 var(--bs, 120px)/.9 var(--f-text); text-transform: uppercase; letter-spacing: .12em;
+  font: 400 var(--bs, 120px)/.9 var(--f-text);
   color: rgba(236, 236, 237, .12);
 }
 .mdv-stage { position: absolute; inset: 0; z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -40,16 +40,16 @@ html.mdv-lock { overflow: hidden; }
    shirt white */
 .mdv-btn {
   position: absolute; display: grid; place-items: center; padding: 0; color: #fff; cursor: pointer;
-  background: var(--smoke);
+  background: var(--smoke); box-shadow: var(--ctl-line);
   transition: box-shadow .3s ease, scale .3s var(--ease-out);
 }
 .mdv-btn:active { scale: .94; }
 @media (hover: hover) { .mdv-btn:hover { box-shadow: inset 0 0 0 1px var(--shirt); } }
-.mdv-close { right: var(--pad); top: calc(18px + env(safe-area-inset-top)); }
-.mdv-close i { position: relative; }
-.mdv-close i::before, .mdv-close i::after { content: ''; position: absolute; top: 50%; background: currentColor; rotate: 45deg; }
+.mdv-close { right: var(--pad); top: calc(18px + env(safe-area-inset-top)); width: 48px; height: 48px; }
+.mdv-close i { position: relative; width: 16px; height: 16px; }
+.mdv-close i::before, .mdv-close i::after { content: ''; position: absolute; left: -1.5px; right: -1.5px; top: 50%; height: 1.25px; margin-top: -.625px; background: currentColor; rotate: 45deg; }
 .mdv-close i::after { rotate: -45deg; }
-.mdv-nav { top: 50%; }
+.mdv-nav { top: 50%; width: 52px; height: 52px; margin-top: -26px; }
 .mdv-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; }
 .mdv-prev { left: var(--pad); }
 .mdv-next { right: var(--pad); }
@@ -59,7 +59,7 @@ html.mdv-lock { overflow: hidden; }
    scripts/story.ts sets a long name smaller when the room is short) */
 .mdv-name {
   width: max-content;
-  margin: 0; font: 400 clamp(36px, 3.6vw, 60px)/1.05 var(--f-text); text-transform: uppercase; color: var(--fg);
+  margin: 0; font: 400 clamp(36px, 3.6vw, 60px)/1.05 var(--f-text); color: var(--fg);
   padding-bottom: .06em;
 }
 .mdv-text { margin: 14px 0 28px; font: 400 clamp(17px, 1.3vw, 20px)/1.55 var(--f-text); color: var(--fg-2); }

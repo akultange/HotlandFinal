@@ -1,7 +1,7 @@
 /* The club's rooms as drawings on the wall (RoomArt.astro). The drawings stand one over another in one square
    place, each kept whole inside it at its own proportions, all on one floor (the place's foot; a tall one as
    tall as the place, a wide one as wide). On the wall itself: no plate, no frame. */
-.ra { position: relative; width: 100%; aspect-ratio: 1; }
+.ra { position: relative; aspect-ratio: 1; }
 .ra-one { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
 .ra-one.on { opacity: 1; visibility: visible; transition: opacity .45s ease; }
 :is(.ra-one, .ra-pic) > .la { width: 100%; height: auto; max-height: 100%; }
@@ -13,7 +13,7 @@
 /* A phone with `items`: the drawings as a row of cards to swipe (styles/rail.css), each room's drawing square on
    the wall over its name, its line and its way to book. */
 @media (max-width: 899px) {
-  .ra.ra-cards { width: auto; aspect-ratio: auto; }
+  .ra.ra-cards { aspect-ratio: auto; }
   /* and its parts at the card's full width: the computer's place-items would centre them, shrunk, even in a
      block */
   .ra-cards .ra-one { position: relative; inset: auto; display: block; place-items: normal; opacity: 1; visibility: visible; transition: none; }

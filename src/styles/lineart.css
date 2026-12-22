@@ -10,7 +10,7 @@
 }
 /* its size: the container's width, its own proportions. Weightless (:where), so a page's own class on the
    drawing (a width, a max-height) always wins, whichever stylesheet comes first */
-:where(.la) { display: block; width: 100%; height: auto; }
+:where(.la) { width: 100%; height: auto; }
 
 /* The line: the contour at 1.5 px; details at 1 px, 60 %; reflections and construction at 0.75 px, 35 %. Round
    ends and joins, and no line grows thicker when the drawing does. */

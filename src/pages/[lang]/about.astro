@@ -103,11 +103,11 @@ const entrySets = await Promise.all([
     lead={say(lang, 'Кто мы, как здесь принято и где дверь. Остальное расскажем при встрече.', 'Who we are, how things are done here and where the door is. The rest we’ll tell you in person.', '我们是谁，这里的规矩，门在哪里。其余的，见面时再告诉您。')}
   >
     <a class="btn btn-crimson" href={p('booking')}>{t.bookTable}</a>
-    <a class="btn btn-line" href="#contacts">{say(lang, 'Как нас найти', 'Find us', '如何找到我们')}</a>
+    <a class="btn" href="#contacts">{say(lang, 'Как нас найти', 'Find us', '如何找到我们')}</a>
   </PageTitle>
 
   {/* THE DOOR: where the club's entrance is, as the page's lead promised */}
-  <section class="sec ab-entry pic-room" data-room aria-label={say(lang, 'Вход и ресепшн', 'The entrance and reception', '入口与前台')}>
+  <section class="sec ab-entry" aria-label={say(lang, 'Вход и ресепшн', 'The entrance and reception', '入口与前台')}>
     <div class="wrap ab-entry-in">
       <figure class="ab-entry-a">
         <div class="ab-entry-ph"><img src="/media/brand-entrance.webp" {...entrySets[0]} alt={say(lang, 'Вход в HOTLAND: чёрный фасад с вывеской, красная линия света по двери и по полу', 'The way into HOTLAND: a black front with the sign, a red line of light down the door and across the floor', 'HOTLAND入口：带招牌的黑色门面，一道红光沿着门和地面延伸')} loading="lazy" decoding="async" /></div>
@@ -123,7 +123,7 @@ const entrySets = await Promise.all([
   {/* THE CLUB: the heading row, then the main room photographed and the club's rooms beside it */}
   <section class="sec ab-club" id="club" aria-labelledby="club-h" data-ra-host>
     <div class="wrap">
-      <div class="bighead bh-line">
+      <div class="bighead">
         <p class="ovl">{tr(ovl.club, lang)}</p>
         <h2 class="t-l" id="club-h" set:html={say(lang, 'Частная <em>территория</em>', 'Strictly <em>private</em>', '私人<em>领地</em>')} />
         <div class="bighead-side">
@@ -153,7 +153,7 @@ const entrySets = await Promise.all([
   {/* HOUSE RULES: a programme, beside the club's door */}
   <section class="sec soot ab-rules" id="rules" aria-labelledby="rules-h">
     <div class="wrap">
-      <div class="bighead bh-line">
+      <div class="bighead">
         <p class="ovl">{tr(ovl.rules, lang)}</p>
         <h2 class="t-l" id="rules-h">{tr(houseRulesTitle, lang)}</h2>
         <div class="bighead-side"><p class="body">{keep(say(lang, 'Их четыре, и каждое бережёт ваш вечер.', 'There are four, and each one protects your evening.', '共四条，每一条都守护着您的夜晚。'))}</p></div>

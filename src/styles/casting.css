@@ -3,14 +3,15 @@
    of its own 16:9 shape that covers the section (as object-fit: cover would, with --fx --fy choosing the crop),
    so each bulb's glow can be placed by its share of the photo and stays on its bulb at any size. */
 
-.cc { position: relative; isolation: isolate; overflow: clip; margin-block: var(--sec-y); }
-/* The mirror's bulbs are lamps in the photograph, not the brand's line of light. */
-.cc { --bulb: #ffc178; --bulb-core: #fff2dc; }
+.cc { position: relative; isolation: isolate; overflow: clip; margin-block: var(--sec-y);
+  /* The mirror's bulbs are lamps in the photograph, not the brand's line of light. */
+  --bulb: #ffc178; --bulb-core: #fff2dc; }
 /* The room is a band of its own, edge to edge, so the air every section has above and below it, --sec-y, is kept
    outside it: the black between it and the sections around is the same as between any two sections. */
 @media (min-width: 900px) { .cc { margin-bottom: calc(var(--sec-y) - 24px); } }
 .cc-room {
   position: absolute; inset: 0; z-index: 0; overflow: hidden; container-type: size;
+  -webkit-mask-image: var(--fade-room); mask-image: var(--fade-room);
 }
 .cc-stage {
   --fx: .5; --fy: .15;
@@ -66,7 +67,7 @@ html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
 .cc-role {
   /* the padding and the margin that takes it back: a 44px touch area round one line of text */
   display: inline-flex; align-items: center; padding: 12px 0; margin: -10px 0;
-  font: 500 var(--item-s)/1.25 var(--f-text); color: var(--fg);
+  font: 400 var(--item-s)/1.25 var(--f-text); color: var(--fg);
   transition: color .25s ease;
 }
 .cc-role::after { content: ''; flex: none; width: 22px; height: 11px; margin-left: 12px; background: var(--steel-hi); -webkit-mask: var(--arrow) center / 100% 100% no-repeat; mask: var(--arrow) center / 100% 100% no-repeat; transition: translate .45s var(--ease-out), background-color .25s ease; }

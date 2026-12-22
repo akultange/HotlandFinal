@@ -8,11 +8,13 @@ html.bk-lock { overflow: hidden; }
 
 /* the cross in the corner, the heading level with it */
 .bk .ask-top { position: absolute; z-index: 1; top: 18px; right: var(--ask-pad); }
-.bk .ask-head { min-height: 48px; padding-right: 60px; align-content: center; }
+.bk .ask-head { min-height: 48px; padding-right: 60px; align-content: center; container-type: inline-size; }
+/* «ЗАБРОНИРОВАТЬ» in spaced capitals is wider than the room beside the cross: the heading comes down to that room, --fit
+   its longest word's width in em (Book.astro) */
+.bk .ask-head .ask-h { font-size: min(var(--fs-head), 100cqw / var(--fit, 13.6)); }
 /* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января» */
 .bk-for {
-  margin: 0; font: 400 13px/1.45 var(--f-text);
-  letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2);
+  margin: 0; font: 400 13px/1.45 var(--f-text); color: var(--fg-2);
 }
 
 /* ---------- Sent ---------- */
@@ -25,8 +27,3 @@ html.motion .bk .apl-end:not([hidden]) .bk-done-tag { animation: bk-tag-swing 2.
   .bk .ask-head { min-height: 44px; padding-right: 56px; }
   .bk .bk-done-tag { width: 96px; }
 }
-
-/* The heading in spaced capitals ran under the cross on a computer, «ЗАБРОНИРОВАТЬ» wider than the room left of
-   it: it comes down to that room, --fit its longest word's width in em at the headings' spacing, Book.astro. */
-.bk .ask-head { container-type: inline-size; }
-:root .bk .ask-head .ask-h { font-size: min(var(--fs-head), 100cqw / var(--fit, 13.6)) !important; }

@@ -23,7 +23,7 @@ const sizesOf = (p: GalleryPhoto) =>
     ? '(max-width: 899px) 96vw, 84vw'
     : `(max-width: 430px) 320px, (max-width: 899px) 80vw, ${Math.min(60, Math.round(60 * ratioOf(p.ratio)))}vw`;
 ---
-<section class="gxd" data-room id="photos" aria-labelledby="gxd-h" data-gxd style={`--gxw:${weight.toFixed(2)}`}>
+<section class="gxd" id="photos" aria-labelledby="gxd-h" data-gxd style={`--gxw:${weight.toFixed(2)}`}>
   <h2 class="sr-only" id="gxd-h">{tr(galleryText.photos, lang)}</h2>
   <div class="gxd-stage">
     <ul class="gxd-world">

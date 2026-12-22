@@ -2,34 +2,19 @@
    then the stage beside the evening's script. The four settings of the same table lie one over another; the one
    chosen is lit. */
 
-/* ---------- The heading row: every section's (the title, its line under it) ---------- */
 .pty-title em { white-space: nowrap; }
+@media (min-width: 1100px) { .pty-title { white-space: nowrap; } }
 
 .pty-show { display: grid; gap: clamp(28px, 4vw, 72px); align-items: stretch; }
 @media (min-width: 900px) {
   .pty-show { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .pty-stage { order: 2; }
-  .pty-stage { min-height: min(clamp(420px, 36vw, 640px), calc(100svh - var(--hdr-row, 76px) - 140px)); }
+  .pty-stage { order: 2; min-height: min(clamp(420px, 36vw, 640px), calc(100svh - var(--hdr-row, 76px) - 140px)); }
 }
 
-/* ---------- The stage ---------- */
-.pty-stage {
-  --into-dark: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%), linear-gradient(180deg, transparent 0, #000 11%, #000 84%, transparent 100%);
-  /* The four settings are laid in it: it is their frame. */
-  position: relative;
-  margin: 0; overflow: hidden;
-  touch-action: pan-y;
-}
-/* its light comes on from above as it arrives (the stage's own sweep: the shade the pictures on the wall slide
-   off, global.css .rv-shade, is a deeper black than the room's) */
+/* ---------- The stage ----------
+   The four settings are laid in it; its frame and its light, coming on from above as it arrives: prints.css. */
+.pty-stage { position: relative; margin: 0; overflow: hidden; touch-action: pan-y; }
 .pty-stage > .rv-shade { display: none; }
-@keyframes pty-on { from { -webkit-mask-position: 0 0, 0 0, 0 100%; mask-position: 0 0, 0 0, 0 100%; } }
-html.motion .pty-stage {
-  -webkit-mask: var(--into-dark), linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
-  mask: var(--into-dark), linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-}
-html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 1) calc(var(--d, 0s) * .6) both; }
 .pty-shot {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
   opacity: 0; scale: 1.04;
@@ -56,11 +41,11 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 .pty-scene { position: relative; border-bottom: 1px solid var(--rule); }
 .pty-tab {
   display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline;
-  width: 100%; padding: clamp(18px, 1.7vw, 26px) 0; text-align: left; color: var(--ash);
+  width: 100%; padding: var(--row-y) 0; text-align: left; color: var(--ash);
   -webkit-tap-highlight-color: transparent; cursor: pointer;
 }
 .pty-name {
-  font: 400 clamp(21px, 1.9vw, 31px)/1.12 var(--f-text); text-transform: uppercase;
+  font: 400 clamp(21px, 1.9vw, 31px)/1.12 var(--f-text);
   color: inherit; transition: color .5s var(--ease-out), translate .6s var(--ease-out);
 }
 @media (hover: hover) {
@@ -71,9 +56,7 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 .pty-tab:focus-visible .pty-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 .pty-scene.on .pty-tab { color: var(--shirt); cursor: default; }
 
-/* the chosen scene's words open under its name */
-
-/* The line of light along the chosen scene's rule (global.css, --needle-line), struck from its middle once a
+/* The line of light along the chosen scene's rule (--needle-line), struck from its middle once a
    guest has chosen. */
 .pty-fuse {
   position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
@@ -92,8 +75,6 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 .pty.is-paused .pty-scene.on .pty-fuse { animation-play-state: paused; }
 /* with the film, the line runs out as its chapter does (the film sets --run, the chapter's own clock) */
 .pty.has-film:not(.is-held) .pty-scene.on .pty-fuse { animation: none; }
-
-.pty-cta { margin-top: clamp(28px, 2.6vw, 40px); }
 @media (min-width: 900px) { .pty-cta { margin-top: auto; padding-top: clamp(28px, 2.6vw, 40px); } }
 
 /* ---------- Phones: the film, then the row of cards (styles/rail.css) ---------- */
@@ -101,12 +82,8 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 @media (max-width: 899px) {
   .pty-show { gap: 0; }
   .pty-scenes { display: none; }
-  /* the film from edge to edge of the screen, 4:3 (its sides cut), going into the room's dark at its top and
-     foot */
-  .pty-stage {
-    --into-dark: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 84%, transparent 100%); height: auto; align-self: start;
-  }
-  /* Its 4:3 held by a box of its own. */
+  /* the film at 4:3, its sides cut, held by a box of its own */
+  .pty-stage { margin-bottom: 4px; align-self: start; }
   .pty-stage::before { content: ''; display: block; padding-top: 75%; }
   .pty-card .rail-cap { padding-top: 6px; }
   .pty-cta { margin-top: 30px; }
@@ -117,7 +94,5 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
   .pty-shot, .pty-name, .pty-fuse { transition: none; }
   .pty-shot { scale: 1; }
   .pty-stage.is-dimming .pty-dark { animation: none; }
-  html.motion .pty-stage.is-in { animation: none; }
 }
 
-@media (min-width: 1100px) { :root .pty-head .pty-title.t-l { max-width: none; white-space: nowrap; } }

@@ -1,23 +1,14 @@
-/* The club's cards (MemberCards.astro): three cards side by side on the steel. The classes are the component's
-   own (vfield, vdeck, vtier, vcard), and so is the motion. */
-
-/* ---------- The field: the bordeaux velvet, the section's own ground, edge to edge ----------
-   Wherever the cards stand, the section itself is the velvet from one edge of the screen to the other and from its
-   top to its foot (the membership page's.cloth, the home page's #vip), and the field paints nothing of its own. */
-.sec:has(> .wrap > .vfield) { background-size: var(--velvet-size);
-}
-:root .sec[data-room]:has(> .wrap > .vfield) { position: relative; isolation: isolate; background: none; }
-/* The finishes' pictures, only once the cards are near (MemberCards.astro). */
-.vfield { --vf-brushed: none; --vf-slab: none; }
-.vfield.is-near { --vf-brushed: var(--brushed); --vf-slab: var(--slab); }
+/* The club's cards (MemberCards.astro): three cards side by side on the wall. The classes are the component's own (vfield,
+   vdeck, vtier, vcard), and so is the motion. */
+.sec:has(> .wrap > .vfield) { position: relative; isolation: isolate; }
+/* the words beside the cards a breath warmer than the page's, as the burgundy among them is; the finishes' pictures
+   (--vf-…) only once the cards are near */
 .vfield {
-  --vf-x: 0px;
+  --vf-brushed: none; --vf-slab: none; --vf-x: 0px;
   --muted: #b9a3a5; --fg-2: #d7cccd; --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
   position: relative; isolation: isolate;
 }
-/* the page's heading for the cards stands inside the field, over them: MemberCards.astro, slot "head" */
-.vfield > .bh-line { border: 0; padding-bottom: 0; }
-.vfield > .bh-line::after { content: none; }
+.vfield.is-near { --vf-brushed: var(--brushed); --vf-slab: var(--slab); }
 
 /* ---------- The three cards, each with its words under it ---------- */
 .vdeck { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px clamp(20px, 2.6vw, 44px); }
@@ -56,9 +47,8 @@
   background-size: auto, cover;
   --vc-hi: rgb(255 255 255 / .82); --vc-rim: rgb(255 255 255 / .3); --vc-lo: rgb(0 0 0 / .22); --vc-edge: #8b8f95;
 }
-.vtier-black .vcard-in { background-blend-mode: normal, overlay, overlay;
+.vtier-black .vcard-in { background-blend-mode: normal, overlay, overlay; background-color: #121212; background-image: radial-gradient(90% 80% at 8% 0%, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 60%), var(--vf-slab); background-size: auto, 140% auto; background-position: 0 0, 30% 40%;
 }
-.vtier-black .vcard-in { background-color: #121212; background-image: radial-gradient(90% 80% at 8% 0%, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 60%), var(--vf-slab); background-size: auto, 140% auto; background-position: 0 0, 30% 40%; }
 /* bordeaux lacquer on bordeaux velvet: the gloss and a steel rim keep it off the cloth */
 .vtier-bordeaux .vcard-in {
   --vc-ink: rgba(241, 230, 231, .66);
@@ -69,14 +59,12 @@
 /* The club's logo on the card, whole (Logo.astro): the name across the card a little above its middle, and the
    sign through the L. Its light is clipped by the card's edge like anything printed on it. */
 .vcard-logo.logo { position: absolute; left: 19.4%; top: 43.5%; width: 61.2%; height: auto; translate: 0 -50%; }
-.vcard-logo .logo-letters { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .5)); }
 .vtier-silver .vcard-logo .logo-letters { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .55)); }
-.vtier-black .vcard-logo, .vtier-bordeaux .vcard-logo { --logo-ink: url(#g-steel); }
 .vcard-logo.logo-steel .logo-letters { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)); }
 /* along the foot: which card it is, and a member's number, both quiet, on one baseline */
 .vcard-foot { position: absolute; left: 7.5%; right: 7.5%; bottom: 10%; display: flex; justify-content: space-between; align-items: baseline; color: var(--vc-ink); }
-.vcard-tier { font: 400 9px/1 var(--f-text); text-transform: uppercase; }
-.vcard-no { font: 400 12px/1 var(--f-text); letter-spacing: .12em; font-variant-numeric: lining-nums; }
+.vcard-tier { font: 400 9px/1 var(--f-text); }
+.vcard-no { font: 400 12px/1 var(--f-text); font-variant-numeric: lining-nums; }
 /* A band of light crosses each card once as it lands: the band is the card's own background, swept from left to
    right (the component moves background-position), so it never reaches past the card's rounded edge. */
 .vcard-glint {
@@ -112,14 +100,13 @@
 @keyframes vf-show { to { opacity: 1; } }
 html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animation: vf-show .3s ease 3.5s both; }
 
-/* the words under the card, set close; the buttons line up along the bottom of the three */
+/* the words under the card, its name first (.card-title), set close; the buttons line up along the bottom of the three */
+.card-title { font: 400 var(--item)/1.15 var(--f-text); }
 .vtier-body { display: flex; flex-direction: column; align-items: flex-start; margin-top: clamp(16px, 1.5vw, 22px); }
 .vtier-sub { margin-top: 4px; font: 400 16px/1.45 var(--f-text); color: rgba(230, 231, 233, .8); }
 .vtier .lily-list { gap: 6px; margin-top: 12px; line-height: 1.5; color: rgba(230, 231, 233, .88); text-wrap: balance; }
 .vtier-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px clamp(12px, 1.3vw, 20px); margin-top: auto; padding-top: clamp(16px, 1.4vw, 20px); }
 .vtier-foot .btn { flex: none; }
-/* On the burgundy field the main button cannot be burgundy too: without a line round it (global.css) it sank
-   into the field. Here it is the capsule of light steel, the steel of every chosen state on the site. */
 .vtier-price { font: 400 14px/1.45 var(--f-text); color: rgba(230, 231, 233, .64); }
 
 /* ---------- Tablets and phones: a row to swipe, the next card showing at the edge, a meter under it ---------- */
@@ -128,28 +115,16 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 .vmeter-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: var(--w, 38%); background: var(--steel-grad); translate: var(--x, 0%) 0; }
 @media (max-width: 1023px) {
   .vdeck {
-    grid-template-columns: none; grid-auto-flow: column;
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--vd-card); gap: 14px;
     margin-inline: calc(-1 * var(--vf-x)); padding: 0 var(--vf-x) 8px;
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory; scroll-padding-inline: var(--vf-x); scrollbar-width: none;
   }
   .vdeck::-webkit-scrollbar { display: none; }
-  /* the card peeking in fades at the right; room after the last card, so it comes to rest at the start too */
-  /* the card peeking in fades at the right; room after the last card, so it comes to rest at the start too. The
-     card's width is taken from the screen (the panel spans the page column), not from the row's own box, which
-     that end room changes. */
-  .vdeck {
-    --vd-card: min(calc(100vw - 2 * var(--pad) - 2 * var(--vf-x) - 28px), 336px);
-    grid-auto-columns: var(--vd-card);
-    /* Only the card peeking in fades, from just past the front card's right edge to the row's end; the card in
-       front is never under it */
-    padding-inline-end: calc(100vw - 2 * var(--pad) - var(--vf-x) - var(--vd-card));
-  }
-  /* The card peeking in stands back, a card at a time. */
+  /* the card peeking in stands back, its words unseen until it is in front */
   .vfield.vf-ready .vtier .vcard { transition: opacity .35s ease; }
   .vfield.vf-ready .vtier:not(.is-front) .vcard { opacity: .5; }
   .vtier { scroll-snap-align: start; }
-  /* The next card peeks in as a clean edge of its plate. */
   .vfield.vf-ready .vtier :is(.vtier-body, .vcard-foot) { transition: opacity .35s ease; }
   .vfield.vf-ready .vtier:not(.is-front) :is(.vtier-body, .vcard-foot) { opacity: 0; }
   .vtier-body { margin-top: 18px; }
@@ -157,13 +132,10 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
   .vtier-foot { padding-top: 16px; }
   html.js .vmeter { display: flex; }
 }
-@media (max-width: 699px) {
-  .vdeck { gap: 14px; }
-}
-/* On a phone the velvet is the section's ground as everywhere, its words on the page's own left edge, and the
-   row of cards runs out to the screen's edges. */
+/* On a phone the words keep the page's own left edge, and the row of cards runs out to the screen's edges. */
 @media (max-width: 899px) {
   .vfield { --vf-x: var(--pad); }
+  /* the card's width from the screen's; room after the last one, so that it too comes to rest at the start */
   .vdeck {
     --vd-card: min(calc(100vw - 2 * var(--pad) - 28px), 336px);
     padding-inline-end: calc(100vw - var(--pad) - var(--vd-card));
@@ -188,14 +160,10 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 .mem-cap { display: grid; justify-items: start; gap: 8px; min-width: 0; }
 /* what it is, quietly, in the text face; then what to know, larger */
 .mem-k { font: 400 15px/1.4 var(--f-text); color: var(--ash); }
-.mem-v { font: 400 var(--item)/1.2 var(--f-text); letter-spacing: .01em; color: var(--fg); text-wrap: balance; }
-.mem-cap .lnk { margin-top: 12px; }
+.mem-v { font: 400 var(--item)/1.2 var(--f-text); color: var(--fg); text-wrap: balance; }
 @media (max-width: 899px) {
   .mem-notes { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 599px) {
   .mem-note { grid-template-columns: 108px minmax(0, 1fr); gap: 18px; }
 }
-
-/* ---------- Its edges ----------
-   The membership page's band starts and ends in a straight line. */

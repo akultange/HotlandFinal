@@ -71,7 +71,7 @@ const script = {
         <p class="ask-lead" set:html={keepShort(L.doneText + (site.whatsapp ? L.doneWa : ''), lang)} />
         <div class="btns">
           <button class="btn btn-crimson" type="button" data-bk-close>{t.close}</button>
-          {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
+          {site.whatsapp && <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
         </div>
       </div>
 
@@ -81,8 +81,8 @@ const script = {
         <p class="ask-lead">{site.whatsapp ? f.failText : f.failAgain}</p>
         <div class="btns">
           <button class="btn btn-crimson" type="button" data-bk-retry>{f.retry}</button>
-          {site.whatsapp && <a class="btn btn-line" data-bk-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
-          {site.telegram && <a class="btn btn-line" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+          {site.whatsapp && <a class="btn" data-bk-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
+          {site.telegram && <a class="btn" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
         </div>
       </div>
     </div>

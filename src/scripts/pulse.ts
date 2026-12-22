@@ -59,7 +59,7 @@ export const pulses = () => {
   // without registered properties --hp would jump, not move: no pulse then
   if (!('CSSPropertyRule' in window)) return;
   document.querySelectorAll<HTMLElement>('.hdr-links a:not(.on)').forEach(bind);
-  document.querySelectorAll<HTMLElement>('.btn:not(.hdr-tel):not([data-pl])').forEach((b) => {
+  document.querySelectorAll<HTMLElement>('.btn:not([data-pl])').forEach((b) => {
     b.dataset.pl = '';
     if (split(b)) bind(b);
   });

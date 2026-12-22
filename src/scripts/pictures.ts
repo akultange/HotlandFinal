@@ -13,8 +13,7 @@ const PICS = [
   '.nta-stage', // the night's four acts (О нас)
   '.ab-entry-ph', // О нас: the entrance, the reception
   '.ptitle-media.ptitle-band', // an occasion's or a night's picture under its name
-  '.trio .photo:not(.ph)', // an occasion's three
-  '.pic-room .photo:not(.ph, .cr-shot)', // the booking page's, an occasion's, the menu's rooms (not Работа's roles)
+  '.photo:not(.cr-shot)', // the booking page's, an occasion's, the hookah lounge's (not Работа's roles)
   '.gxd-ph', // the gallery's walk
   '.gxf-media', // the gallery's films
   '.poster .poster-frame', // the Афиша's posters

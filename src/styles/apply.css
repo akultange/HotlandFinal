@@ -5,23 +5,22 @@
 
 /* While a window is open the page behind is held still. */
 html.apl-lock { overflow: hidden; background: var(--lacquer); }
-/* a control at rest: a frame of one hairline, nothing filled; under the pointer the hairline comes up. What is
-   chosen is framed in shirt white over a seam of the light (--chosen). (--plate stays for the parts that name
-   it: it is no fill now.) */
+/* a control at rest: a frame of one hairline, nothing filled; under the pointer the hairline comes up. What is chosen is
+   framed in shirt white over a seam of the light. */
 .apl, .ask {
-  --plate-edge: inset 0 0 0 1px var(--rule-2); --plate-edge-lit: inset 0 0 0 1px color-mix(in srgb, var(--shirt) 55%, transparent);
+  --plate-edge: inset 0 0 0 1px var(--rule-2);
+  --plate-edge-lit: inset 0 0 0 1px color-mix(in srgb, var(--shirt) 55%, transparent);
   --chosen: inset 0 0 0 1px var(--shirt), inset 0 calc(-1 * var(--seam)) 0 var(--light);
 }
 
 .apl {
-  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
+  position: fixed; inset: 0; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
   border: 0; background: var(--lacquer); color: var(--fg); overflow: hidden;
 }
 /* the screen's height as it is now: when a phone's keyboard comes up, the window ends above it, buttons and all */
 @supports (height: 100dvh) { .apl { height: 100dvh; } }
-/* The window covers the screen, so it is its own ground and nothing stands behind it: it comes over the page in
-   one fade and leaves it in one (a black backdrop cut the page to black at once, and let it pop back at the
-   end). */
+/* The window covers the screen, so it is its own ground: it comes over the page in one fade and leaves it in one, with no
+   backdrop, which would cut the page to black at once. */
 .apl::backdrop { background: transparent; }
 .apl[open] { animation: apl-in .28s var(--ease-out); }
 .apl.apl-out { animation: apl-out .2s ease-in forwards; }
@@ -29,10 +28,9 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 @keyframes apl-out { to { opacity: 0; } }
 
 .apl-in { display: grid; height: 100%; grid-template-columns: minmax(0, 1fr); }
-.apl-pic { display: none; margin: 0; position: relative; overflow: hidden; background: var(--lacquer); }
-.apl-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-/* one hairline where the picture ends and the steps begin, as the booking's panel has */
-.apl-pic { box-shadow: inset -1px 0 0 var(--rule); }
+/* one hairline where the picture ends and the steps begin */
+.apl-pic { position: relative; display: none; margin: 0; overflow: hidden; background: var(--lacquer); box-shadow: inset -1px 0 0 var(--rule); }
+.apl-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* the application's dressing room: the mirror and its bulbs stand in the picture's right half, the free chair to
    their left; a tall cut holds both */
 .apl-room img { object-position: 74% 50%; }
@@ -44,20 +42,19 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
   padding: clamp(18px, 2.6vw, 40px) clamp(20px, 5vw, 88px) clamp(18px, 2.6vw, 36px);
   background-color: var(--stone-ground, var(--leather)); background-image: var(--stone); background-size: var(--stone-size); background-blend-mode: overlay, overlay;
 }
-/* The cross alone at its right. */
 .apl-top { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 /* the cross: a square frame */
 .apl-x {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--fg-2);
-  background: none; transition: box-shadow .2s ease, color .2s ease;
+  background: none; box-shadow: var(--ctl-line); transition: box-shadow .2s ease, color .2s ease;
 }
 @media (hover: hover) { .apl-x:hover { color: var(--fg); } }
 .apl-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
 /* the line: a hairline, and on it a seam of the light that fills a third a step */
-.apl-line { position: relative; display: block; height: var(--seam); margin-top: clamp(14px, 1.8vw, 22px); background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat; }
+.apl-line { position: relative; display: block; height: var(--seam); margin-top: clamp(14px, 1.8vw, 22px); background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat;
+  /* at the end the line has done its work and goes: the one light left is the sign that it is sent */
+  transition: opacity .3s ease; }
 .apl-line i { position: absolute; left: 0; right: 0; top: 0; height: var(--seam); background: var(--light-core); box-shadow: var(--seam-glow); transform-origin: 0 50%; transform: scaleX(var(--apl-p, .3333)); transition: transform .6s var(--ease-out); }
-/* at the end the line has done its work and goes: the one light left is the sign that it is sent */
-.apl-line { transition: opacity .3s ease; }
 .apl-ending .apl-line { opacity: 0; }
 
 /* The step, at a comfortable reading width, from the top of its space: its title stands at one height from step
@@ -70,10 +67,9 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-step { display: grid; gap: clamp(16px, 1.8vw, 24px); width: 100%; max-width: 720px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .apl-step:not([hidden]) { animation: apl-step .5s var(--ease-out) both; }
 @keyframes apl-step { from { opacity: 0; translate: 0 12px; } }
-/* The brandbook's heading, as every section's. */
 .apl-h {
   float: none; width: 100%; margin: 0; padding: 0;
-  font: 400 clamp(26px, 2.7vw, 44px)/1.12 var(--f-text); text-transform: uppercase; text-wrap: balance;
+  font: 400 clamp(26px, 2.7vw, 44px)/1.12 var(--f-text); text-wrap: balance;
 }
 .apl-h:focus { outline: none; }
 .apl-lead { margin: 0; max-width: 46ch; font: 400 17px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
@@ -87,13 +83,13 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-roles span {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 12px 6px 12px 22px;
   border-bottom: 1px solid var(--rule);
-  font: 400 clamp(19px, 1.45vw, 22px)/1.2 var(--f-text); letter-spacing: .01em; color: var(--fg-2);
+  font: 400 clamp(19px, 1.45vw, 22px)/1.2 var(--f-text); color: var(--fg-2);
   transition: color .25s ease;
 }
 .apl-roles span::before {
   content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: var(--seam);
   background: var(--light-core); box-shadow: var(--seam-glow);
-  transform: scaleY(0); transition: transform .4s var(--ease-io);
+  transform: scaleY(0); transition: transform .4s cubic-bezier(.77, 0, .18, 1);
 }
 .apl-roles span::after { content: ''; display: inline-block; vertical-align: middle; flex: none; width: 22px; height: 11px; background: var(--steel-hi); -webkit-mask: var(--arrow) center / 100% 100% no-repeat; mask: var(--arrow) center / 100% 100% no-repeat; transition: translate .45s var(--ease-out); }
 @media (hover: hover) {
@@ -106,13 +102,13 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 
 /* 2: the chosen role, the two fields, where to reply */
 .apl-chosen { margin: 0; font: 400 16px/1.4 var(--f-text); color: var(--ash); }
-.apl-chosen b { font-weight: 500; color: var(--fg); }
+.apl-chosen b { color: var(--fg); }
 /* «изменить» is a word in a line, but a finger's height to tap: the extra is unseen, takes no room, and leaves
    the focus ring round the word itself; the same for the two links in a sentence, below */
 .apl-change { position: relative; margin-left: 6px; padding: 0; font: inherit; color: var(--fg-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2); cursor: pointer; transition: text-decoration-color .2s, color .2s; }
 .apl-change:is(:hover, :focus-visible) { color: var(--fg); text-decoration-color: var(--light); }
 :is(.apl-change, .apl-hint a)::before { content: ''; position: absolute; inset: -13px -6px; }
-.apl-fields { margin-top: 8px; gap: 28px var(--gap); }
+.apl-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px var(--gap); margin-top: 8px; }
 .apl-fields .field input { font-size: 20px; }
 .apl-via { display: grid; gap: 12px; margin-top: 6px; }
 .apl-via-l { margin: 0; font: 400 16px/1.4 var(--f-text); color: var(--ash); }
@@ -137,41 +133,47 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-hint a:is(:hover, :focus-visible) { color: var(--fg); text-decoration-color: var(--light); }
 
 /* ---------- The fields, in every window ----------
-   What is typed stands in shirt white, so what is only suggested is ash; the caret is the light. A box for a few
-   words keeps its size (no corner to drag) and grows with what is written where the browser can. */
-:is(.apl, .ask) .field :is(input, textarea) { caret-color: var(--light); }
-:is(.apl, .ask) .field ::placeholder { color: var(--ash); opacity: 1; }
-:is(.apl, .ask) .field textarea { resize: none; field-sizing: content; max-height: 40vh; }
+   A field is a line; while you are in it a line of the light runs along it. What is typed stands in shirt white, so what is
+   only suggested is ash. A box for a few words keeps its size (no corner to drag) and grows with what is written where the
+   browser can. */
+.field { display: grid; gap: 8px; }
+.field.full { grid-column: 1 / -1; }
+.field :is(input, textarea) {
+  width: 100%; padding: 6px 0 12px; border: 0; border-bottom: 1px solid var(--rule-2); border-radius: 0; color: var(--fg);
+  font: 400 18px/1.4 var(--f-text); appearance: none; -webkit-appearance: none; caret-color: var(--light);
+  background: linear-gradient(var(--light), var(--light)) 0 100% / 0 2px no-repeat; transition: background-size .5s var(--ease-out), border-color .3s;
+}
+.field :is(input, textarea):focus { outline: none; background-size: 100% 2px; }
+.field ::placeholder { color: var(--ash); opacity: 1; }
+.field textarea { resize: none; field-sizing: content; max-height: 40vh; }
+/* one the browser has filled in (a saved name, a phone number) keeps the page's look */
+.field input:is(:-webkit-autofill, :autofill) { -webkit-text-fill-color: var(--fg); caret-color: var(--fg); transition: background-color 99999s ease-out 99999s, color 99999s ease-out 99999s; }
 /* a field that is wrong says so itself: its own line turns to light and its name to the colour of the message at
-   the window's foot (the scripts add .is-bad and aria-invalid, and take them away once it is put right) */
-:is(.apl, .ask) .field.is-bad label { color: var(--shirt); }
-:is(.apl, .ask) .field.is-bad :is(input, textarea) { border-bottom-color: var(--light); box-shadow: 0 1px 0 0 var(--light); }
+   the window's foot (scripts/dialog.ts adds .is-bad and aria-invalid, and takes them away once it is put right) */
+.field.is-bad label { color: var(--shirt); }
+.field.is-bad :is(input, textarea) { border-bottom-color: var(--light); box-shadow: 0 1px 0 0 var(--light); }
 
-/* ---------- The consent, in every window ----------
+/* ---------- The consent, in every window (ConsentLine.astro) ----------
    A square box and the sentence. A tap anywhere on the sentence ticks the box (only the policy's name is a link,
    kept whole on one line); ticked, the box is framed in shirt white with a shirt-white tick in it, never filled. */
-:is(.apl, .ask) .consent {
-  align-items: center; gap: 11px; padding-block: 13px; margin-block: -13px;
+.consent {
+  display: flex; align-items: center; gap: 11px; padding-block: 13px; margin-block: -13px;
   font-size: 11px; line-height: 16px; color: var(--ash); cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 /* on a phone just small enough for the sentence to keep to one line: its 32.7em in the window less its box and
    margins */
-@media (max-width: 599px) { :is(.apl, .ask) .consent { font-size: clamp(8.8px, (100vw - 71px) / 32.7, 11px); line-height: 15px; } }
-:is(.apl, .ask) .consent input {
+@media (max-width: 599px) { .consent { font-size: clamp(8.8px, (100vw - 71px) / 32.7, 11px); line-height: 15px; } }
+.consent input {
   appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 0; border-radius: 0;
   background: transparent; box-shadow: inset 0 0 0 1px var(--rule-2); cursor: pointer;
 }
-@media (hover: hover) { :is(.apl, .ask) .consent:hover input:not(:checked) { box-shadow: var(--plate-edge-lit); } }
-:is(.apl, .ask) .consent input:checked {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.8 11.4l3.5 3.5 7-7.9' fill='none' stroke='%23ecece8' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E") 50% 50% / 18px 18px no-repeat;
-  box-shadow: inset 0 0 0 1px var(--shirt);
-}
-:is(.apl, .ask) .consent input:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 3px; }
-:is(.apl, .ask) .consent.is-bad input { box-shadow: inset 0 0 0 1px var(--light); }
+@media (hover: hover) { .consent:hover input:not(:checked) { box-shadow: var(--plate-edge-lit); } }
+.consent input:checked { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.8 11.4l3.5 3.5 7-7.9' fill='none' stroke='%23ecece8' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E") 50% 50% / 18px 18px no-repeat; box-shadow: inset 0 0 0 1px var(--shirt); }
+.consent.is-bad input { box-shadow: inset 0 0 0 1px var(--light); }
 /* the link answers to a finger a little above and well below its words: under it there is nothing else to hit,
    above it is the sentence that ticks the box */
-:is(.apl, .ask) .consent a { position: relative; white-space: normal; padding-bottom: 14px; color: inherit; }
-:is(.apl, .ask) .consent > span { text-wrap: balance; } /* two even lines, never a last word alone under the rest */
+.consent a { position: relative; padding-bottom: 14px; color: inherit; text-underline-offset: 3px; }
+.consent > span { text-wrap: balance; } /* two even lines, never a last word alone under the rest */
 
 /* the end: sent (the brand's own sign, a short seam of the light, as the door's, over the words), or not sent
    (WhatsApp) */
@@ -187,7 +189,7 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 
 /* the foot: what is wrong, said in a row of its own under the rule; then back on the left, on (or send) on the
    right. The first step has no buttons (a tap on a kind moves on), so it has no foot. */
-.apl-foot { display: flex; flex-wrap: wrap; align-items: center; padding-top: 16px; border-top: 1px solid var(--rule); }
+.apl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .apl-foot .apl-next, .apl-foot .apl-send { margin-left: auto; }
 /* what is wrong: white words beside a line of the red light */
 .apl-err { flex: 1 0 100%; margin: 0; padding-left: 12px; border-left: var(--seam) solid var(--light); font: 400 16px/1.4 var(--f-text); color: var(--shirt); }
@@ -211,6 +213,7 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
   .apl-box { padding: calc(12px + env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom)); }
   .apl-x { width: 44px; height: 44px; }
   .apl-steps { padding-block: 26px 22px; }
+  .apl-h { font-size: var(--fs-head); }
   /* the kinds, each a row a thumb can't miss (taller on a taller phone) */
   .apl-roles span { min-height: clamp(56px, 8svh, 64px); }
   .apl-fields { grid-template-columns: minmax(0, 1fr); gap: 22px; }

@@ -1,24 +1,19 @@
 /* The gallery page (pages/[lang]/gallery.astro): a short top with the name; the walk past the photographs
    (GalleryDepth); the films (GalleryFilms); the full-screen viewer (GalleryViewer). */
 
-/* ---------- Top: the name, big, and how much there is ---------- */
+/* ---------- Top: the name, big, where every page's name stands, and how much there is ---------- */
 .gx-top {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 32px; padding-bottom: clamp(10px, 1.4vw, 22px);
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 32px;
+  padding-top: calc(var(--hdr) + clamp(28px, 4vw, 64px)); padding-bottom: clamp(10px, 1.4vw, 22px);
 }
-.gx-title { margin: 0; }
-/* above the title's line masks, which reach a little below it: on phones the line sits right under it */
-/* how much there is (each half is a way straight to it) */
-.gx-count {
-  position: relative; z-index: 1; padding-bottom: .9em;
-  font: 400 13px/1.4 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash);
-}
-.gx-count b { font-weight: inherit; color: var(--fg); font-variant-numeric: tabular-nums lining-nums; }
-/* the two halves take you to the photos and to the films (a hairline under each that fills with the light, like
-   .lnk) */
-.gx-count a { color: var(--fg-2);
-}
-.gx-count a:is(:hover, :focus-visible) { background-size: 100% 1px, 100% 1px; color: var(--fg); }
-/* under a finger each half answers to a finger's height (the extra is unseen and takes no room, as .lnk's is) */
+.gx-title .ptitle-sub { letter-spacing: var(--track-h); }
+/* each half of the count is a way straight to the photographs or the films (above the title's line masks, which reach a
+   little below it: on phones the count sits right under it) */
+.gx-count { position: relative; z-index: 1; padding-bottom: .9em; font: 400 13px/1.4 var(--f-text); color: var(--ash); }
+.gx-count b { color: var(--fg); font-variant-numeric: tabular-nums lining-nums; }
+.gx-count a { color: var(--fg-2); }
+.gx-count a:is(:hover, :focus-visible) { color: var(--fg); }
+/* under a finger each half answers to a finger's height (the extra is unseen and takes no room) */
 @media (pointer: coarse) {
   .gx-count a { position: relative; }
   .gx-count a::before { content: ''; position: absolute; inset: -12px -4px; }
@@ -38,10 +33,11 @@ html.js .gxn-walk { --gxn-gap: clamp(24px, 2.2vw, 34px); }
 }
 /* a finger's height for each, unseen */
 .gxn-b::before { content: ''; position: absolute; inset: -12px calc(var(--gxn-gap) / -2); }
-.gxn-name { position: relative; font: 400 16px/1 var(--f-text); }
-.gxn-sub { font: 400 11px/1 var(--f-text); color: var(--ash); transition: color .25s ease; }
+/* the spacing after a name's last letter is given back, so the date and the slit stand at its middle */
+.gxn-name { position: relative; margin-right: -.2em; font: 400 16px/1 var(--f-text); letter-spacing: .2em; }
+.gxn-sub { margin-right: -.1em; font: 400 11px/1 var(--f-text); letter-spacing: .1em; color: var(--ash); transition: color .25s ease; }
 .gxn-name::after {
-  content: ''; position: absolute; z-index: -1; left: calc(50% - var(--gxn-track, 0em) / 2); top: 50%; width: 11px; height: 54px; translate: -50% -50%; pointer-events: none;
+  content: ''; position: absolute; z-index: -1; left: calc(50% - .1em); top: 50%; width: 11px; height: 54px; translate: -50% -50%; pointer-events: none;
   background: var(--slit) 50% 50% / 100% 100% no-repeat; clip-path: inset(50% 0); opacity: 0;
   transition: opacity .3s ease, clip-path .5s cubic-bezier(.22, .61, .36, 1);
 }
@@ -63,7 +59,7 @@ html.motion.gate-past .gxn-top { animation: rv-up 1.1s var(--ease-out) .65s back
 .gxn-walk {
   position: absolute; left: calc(var(--pad) - var(--gxn-gap) / 2); bottom: calc(clamp(22px, 3.6vh, 40px) - 14px);
   max-width: calc(100% - 2 * var(--pad) - 420px); padding: 20px calc(var(--gxn-gap) / 2) 14px; /* the first and last names' finger room kept inside the row */
-   overflow: auto hidden; overscroll-behavior-x: contain; pointer-events: auto;
+  overflow: auto hidden; overscroll-behavior-x: contain; pointer-events: auto;
   opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s;
 }
 .gxn-walk.is-in { opacity: 1; visibility: visible; transition: opacity .6s ease .1s, visibility 0s; }
@@ -86,14 +82,14 @@ html.motion.gate-past .gxn-top { animation: rv-up 1.1s var(--ease-out) .65s back
 /* where those links land: the walk's stage in place on its first picture, the films' strip in place */
 .gxd.is-3d { scroll-margin-top: 0; }
 .gxf { scroll-margin-top: calc(var(--hdr) + 24px - var(--sec-y)); }
-.gxf.is-strip { scroll-margin-top: calc(-1 * var(--gxf-top)); }
+.gxf.is-strip { scroll-margin-top: calc(-1 * var(--gxf-top));
+  /* the held stage's own top clears the header, and the photos' stage ends with some 40px of air of its own: the
+   two make up the rest of the air above the heading, twice --sec-y as between any two sections */
+  --gxf-top: max(0px, calc(2 * var(--sec-y) - var(--hdr) - 50px)); padding-top: var(--gxf-top); }
 @media (prefers-reduced-motion: reduce) { html.gxd-page { scroll-behavior: auto; } }
 
-/* The photographs show whole, edge to edge, with no fade or shadow into the page; the films stand in frames,
-   like screens, so they read at once as films */
-.gxd-ph { -webkit-mask-image: none; mask-image: none; } /* another night's, where the pictures lie in rows */
-
-/* Photographs Without motion (or before the script): rows that fill the width, every picture in a row the same
+/* ---------- The photographs ----------
+   Without motion (or before the script): rows that fill the width, every picture in a row the same
    height, each run of pictures closed by its wide big moment across the page. The script (rows() in
    GalleryDepth) picks where each row breaks so none is left half empty; without it the browser wraps them
    itself. With motion: a stage that stays on screen while the camera walks through the pictures. */
@@ -111,13 +107,13 @@ html.motion.gate-past .gxn-top { animation: rv-up 1.1s var(--ease-out) .65s back
 html:not(.js) .gxd-item:not(.wide) { max-width: calc(var(--rn, .75) * clamp(280px, 31vw, 460px) * 1.5); }
 .gxd-open { display: block; width: 100%; text-align: left; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
 .gxd-ph { position: relative; display: block; aspect-ratio: var(--r); overflow: hidden; isolation: isolate; background: #0b0b0c; }
+.gxd:not(.is-3d) .gxd-ph { outline: var(--edge); outline-offset: -1px; }
 .gxd-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* the count runs at the foot of the walk and in the viewer; the rows don't need it */
 .gxd-hud { display: none; }
 @media (hover: hover) {
   .gxd:not(.is-3d) .gxd-ph img { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
   .gxd:not(.is-3d) .gxd-item:hover .gxd-ph img { transform: scale(1.03); }
-   /* a quiet brighten, the title stays upright */
 }
 @media (max-width: 899px) {
   .gxd-world { gap: 24px 12px; }
@@ -135,7 +131,8 @@ html:not(.js) .gxd-item:not(.wide) { max-width: calc(var(--rn, .75) * clamp(280p
 }
 :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage {
   position: sticky; top: 0; height: 100svh; overflow: hidden; contain: layout paint;
-  /* a faint light far down the room, where the pictures come from (white, as the pictures are) */
+  /* a faint light far down the room, where the pictures come from (white, as the pictures are), over the wall itself */
+  background: radial-gradient(46% 40% at 50% 43%, rgba(236, 236, 232, .05) 0%, rgba(236, 236, 232, .015) 46%, rgba(236, 236, 232, 0) 72%);
 }
 :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-world {
   position: absolute; inset: 0; display: block; margin: 0; padding: 0; max-width: none;
@@ -160,15 +157,15 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 /* over the walk: the nights' names and the marks at the foot of the stage */
 .gxd.is-3d .gxd-hud { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .gxd-meter { position: absolute; right: var(--pad); bottom: clamp(22px, 3.6vh, 40px); display: flex; align-items: flex-end; gap: 22px; }
-.gxd-ticks { display: flex; align-items: flex-end; gap: 5px; height: 24px; }
+.gxd-ticks { display: flex; align-items: flex-end; gap: 5px; height: 24px;
+  /* the ticks are a control too (GalleryDepth.astro): a tap goes to a picture, a finger or the mouse sliding along
+   them walks the room. The target reaches well above and below the thin ticks; while it's held the ticks stand a
+   little taller. */
+  position: relative; box-sizing: content-box; pointer-events: auto; cursor: pointer; touch-action: none; padding: 14px 0; margin: -14px 0; outline: none; -webkit-tap-highlight-color: transparent; }
 .gxd-ticks i { display: block; flex: none; width: 1px; height: 9px; background: var(--rule-2); transition: height .5s var(--ease-out), background-color .5s ease, box-shadow .5s ease; }
 .gxd-ticks i.past { background: color-mix(in srgb, var(--shirt) 55%, transparent); }
 /* the picture you are at: a line of the light */
 .gxd-ticks i.now { width: var(--seam); height: 24px; background: var(--light-core); box-shadow: var(--seam-glow); }
-/* the ticks are a control too (GalleryDepth.astro): a tap goes to a picture, a finger or the mouse sliding along
-   them walks the room. The target reaches well above and below the thin ticks; while it's held the ticks stand a
-   little taller. */
-.gxd-ticks { position: relative; box-sizing: content-box; pointer-events: auto; cursor: pointer; touch-action: none; padding: 14px 0; margin: -14px 0; outline: none; -webkit-tap-highlight-color: transparent; }
 .gxd-ticks.held i:not(.now) { height: 13px; }
 .gxd-ticks:focus-visible { outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .gxd-ticks:hover i:not(.now):not(.past) { background: color-mix(in srgb, var(--shirt) 40%, transparent); } }
@@ -179,26 +176,25 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
   .gxd-ticks i.now { height: 20px; }
 }
 
-/* Films Phones: a row you swipe. Desktop with motion: a strip that stays on screen and slides sideways
-   (.is-strip). Desktop without motion: the posters side by side. */
-/* the films are a section like any other: the section's air above and below (--sec-y) */
+/* ---------- The films ----------
+   Phones: a row you swipe. A computer with motion: a strip that stays on screen and slides sideways (.is-strip); without:
+   the posters side by side. */
 .gxf { position: relative; padding: var(--sec-y) 0; }
-/* the heading row as every section's (global.css, .bighead): the title, and its line under it on the same left
-   edge */
 .gxf-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; row-gap: clamp(14px, 1.3vw, 20px); margin-bottom: var(--head-gap); }
 .gxf-head .t-l { margin: 0; }
 .gxf-lead { max-width: 56ch; font: 400 clamp(17px, 1.25vw, 18px)/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 .gxf-rail {
   position: relative; list-style-type: ""; margin: 0; padding: 0 var(--pad) 4px;
-  display: flex; align-items: flex-end; gap: 14px;
+  display: flex; align-items: flex-end;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none;
 }
 .gxf-rail::-webkit-scrollbar { display: none; }
 .gxf-card { flex: none; min-width: 0; width: min(80vw, calc(58svh * var(--rpn))); scroll-snap-align: start; }
 .gxf-open { position: relative; display: block; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* the frame, like a screen's: square-cut, a hairline, a band of lacquer, a fainter hairline. No shadow under it. */
+/* the frame: square-cut, inside a hairline, no shadow under it */
 .gxf-media {
   position: relative; display: block; aspect-ratio: var(--rp); overflow: hidden; isolation: isolate; background: var(--lacquer);
+  outline: var(--edge); outline-offset: -1px;
 }
 /* While a film plays, a line of the light runs along its foot with the film (GalleryFilms.astro sets --pt, 0 to
    1). */
@@ -209,9 +205,6 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 }
 .gxf-card.playing .gxf-open::after { opacity: 1; }
 .gxf-card.rewind .gxf-open::after { transition: opacity .4s ease; }
-/* The poster's <picture> fills the frame as a box of its own: the photo grade, global.css, puts a filter on
-   whatever holds an <img> directly, here the <picture>, and a filtered element is the box its absolutely placed
-   picture is sized by. */
 .gxf-media picture { position: absolute; inset: 0; display: block; }
 .gxf-media img, .gxf-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .gxf-media video { opacity: 0; transition: opacity .7s ease; }
@@ -229,14 +222,14 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 .gxf-card.playing .gxf-play { opacity: 0; scale: .8; }
 .gxf-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-top: 12px; }
 /* a film's hour */
-.gxf-time { font: 400 13px/1 var(--f-text); letter-spacing: var(--label-track); color: var(--fg); font-variant-numeric: lining-nums tabular-nums; }
-.gxf-t { font: 500 var(--item-s)/1.25 var(--f-text); color: var(--fg); transition: color .3s ease; }
-@media (hover: hover) { .gxf-card:hover .gxf-t { color: #fff; } } /* a quiet brighten, the title stays upright */
+.gxf-time { font: 400 13px/1 var(--f-text); color: var(--fg); font-variant-numeric: lining-nums tabular-nums; }
+.gxf-t { font: 400 var(--item-s)/1.25 var(--f-text); color: var(--fg); transition: color .3s ease; }
+@media (hover: hover) { .gxf-card:hover .gxf-t { color: #fff; } }
 .gxf-foot { display: flex; align-items: center; gap: 20px; margin-top: clamp(18px, 2vw, 28px); }
 /* how far along the films: a hairline, and on it a line of the light */
 .gxf-bar { position: relative; flex: 1; max-width: 560px; height: 1px; background: var(--rule-2); }
 .gxf-bar i { position: absolute; left: 0; right: 0; top: -.5px; height: var(--seam); background: var(--light-core); box-shadow: var(--seam-glow); transform-origin: 0 50%; transform: scaleX(.02); }
-.gxf-end { padding-top: clamp(64px, 8vw, 120px); text-align: center; font: 400 var(--statement)/1.25 var(--f-text); letter-spacing: .01em; color: var(--fg-2); text-wrap: balance; }
+.gxf-end { padding-top: clamp(64px, 8vw, 120px); text-align: center; font: 400 var(--statement)/1.25 var(--f-text); color: var(--fg-2); text-wrap: balance; }
 @media (max-width: 899px) {
   /* The row to swipe, as the site's other rows are: each film rests on the page's left edge, and the next one,
      peeking in at the right, fades into the black (--peek-fade), so its name never ends sliced at the screen's
@@ -263,9 +256,6 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
   .gxf:not(.is-strip) .gxf-foot { display: none; }
 }
 /* desktop with motion: the strip stays and slides; the film in the middle plays, the others wait beside it */
-/* the held stage's own top clears the header, and the photos' stage ends with some 40px of air of its own: the
-   two make up the rest of the air above the heading, twice --sec-y as between any two sections */
-.gxf.is-strip { --gxf-top: max(0px, calc(2 * var(--sec-y) - var(--hdr) - 50px)); padding-top: var(--gxf-top); }
 .gxf.is-strip .gxf-pin { height: calc(var(--dist, 0px) + 100svh); }
 .gxf.is-strip .gxf-stage {
   position: sticky; top: 0; height: 100svh; overflow: hidden;
@@ -279,13 +269,13 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 /* Every film at its whole light, the ones waiting either side too. */
 .gxf.is-strip .gxf-card { width: auto; }
 .gxf.is-strip .gxf-media { height: min(50svh, 560px); width: auto; aspect-ratio: var(--r); }
-/* the turn is the button's, frame and line of light together */
+/* the turn is the whole card's, its frame and its line of light together */
 .gxf.is-strip .gxf-open { transform: perspective(1500px) rotateY(calc(var(--d, 0) * -18deg)) scale(calc(.88 + .12 * var(--f, 1))); }
 .gxf.is-strip .gxf-cap { width: 0; min-width: 100%; }
 .gxf.is-strip .gxf-foot { margin-top: 0; justify-content: flex-end; }
 .gxf.is-strip .gxf-bar { max-width: 300px; }
 
-/* The viewer */
+/* ---------- The viewer ---------- */
 html.gx-lock { overflow: hidden; }
 .gxv { position: fixed; inset: 0; z-index: 95; overscroll-behavior: contain; color: var(--fg); }
 .gxv-veil { position: absolute; inset: 0; background: var(--lacquer); }
@@ -298,19 +288,20 @@ html.gx-lock { overflow: hidden; }
 .gxv-ui { position: absolute; inset: 0; pointer-events: none; }
 .gxv-ui > * { pointer-events: auto; }
 /* the count, standing on the middle line of «Закрыть» */
-.gxv-n { position: absolute; left: var(--pad); top: calc(20px + env(safe-area-inset-top)); display: flex; align-items: baseline; gap: 8px; font: 400 13px/1 var(--f-text); letter-spacing: var(--label-track); color: var(--ash); font-variant-numeric: tabular-nums; pointer-events: none; }
-.gxv-n b { font: 340 48px/.8 var(--f-text); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .05em; }
+.gxv-n { position: absolute; left: var(--pad); top: calc(20px + env(safe-area-inset-top)); display: flex; align-items: baseline; gap: 8px; font: 400 13px/1 var(--f-text); color: var(--ash); font-variant-numeric: tabular-nums; pointer-events: none; }
+.gxv-n b { font: 400 48px/.8 var(--f-text); font-variant-numeric: lining-nums tabular-nums; }
 /* the controls: square plates, smoked and solid, inside one hairline (never round, never blurred glass); under
    the pointer the hairline comes up to shirt white */
-.gxv-close, .gxv-nav { background: var(--smoke); }
+.gxv-close, .gxv-nav { background: var(--smoke); box-shadow: var(--ctl-line); }
 .gxv-close {
-  position: absolute; right: var(--pad); top: calc(16px + env(safe-area-inset-top));
-  display: inline-flex; align-items: center;
-  /* its word */
-  font: 400 12px/1 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg); transition: box-shadow .25s ease, scale .2s ease;
+  position: absolute; right: var(--pad); top: calc(16px + env(safe-area-inset-top)); width: 48px; height: 48px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 400 12px/1 var(--f-text); color: var(--fg); transition: box-shadow .25s ease, scale .2s ease;
 }
-.gxv-close i { position: relative; flex: none; }
-.gxv-close i::before, .gxv-close i::after { content: ''; position: absolute; top: 50%; background: currentColor; rotate: 45deg; }
+/* its word is for the ear: the cross says it to the eye */
+.gxv-close > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gxv-close i { position: relative; flex: none; width: 16px; height: 16px; }
+.gxv-close i::before, .gxv-close i::after { content: ''; position: absolute; left: -1.5px; right: -1.5px; top: 50%; height: 1.25px; margin-top: -.625px; background: currentColor; rotate: 45deg; }
 .gxv-close i::after { rotate: -45deg; }
 /* the arrows: square plates as «Закрыть» is, their marks cut as square as the cross */
 .gxv-nav {
@@ -324,7 +315,7 @@ html.gx-lock { overflow: hidden; }
 @media (hover: hover) { .gxv-close:hover, .gxv-nav:hover { box-shadow: inset 0 0 0 1px var(--shirt); } }
 /* a film's words go with the film, close under its foot (--cap-top: GalleryViewer.astro places the two together) */
 .gxv-cap { position: absolute; left: 50%; top: var(--cap-top, auto); width: min(780px, calc(100% - 2 * var(--pad))); translate: -50% 0; text-align: center; pointer-events: none; }
-.gxv-t { font: 500 clamp(21px, 1.89vw, 31px)/1.05 var(--f-text); text-wrap: balance; }
+.gxv-t { font: 400 clamp(21px, 1.89vw, 31px)/1.05 var(--f-text); text-wrap: balance; }
 /* its lines even, so the last is never one word */
 .gxv-d { margin-top: 8px; font: 400 16px/1.5 var(--f-text); color: var(--ash); text-wrap: balance; }
 @media (max-width: 899px) {
@@ -345,7 +336,6 @@ html.gx-lock { overflow: hidden; }
   .gxv-n b { font-size: 40px; }
   .gxv-nav { top: 50%; bottom: auto; margin-top: -24px; width: 48px; height: 48px; }
   .gxv-close { top: 12px; }
-  .gxv-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* the words lie over the film's foot here: on a smoked plate inside one hairline, as the controls are, not on
      a shadow */
   .gxv-cap { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: min(560px, 62%); padding: 8px 14px; background: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2); }

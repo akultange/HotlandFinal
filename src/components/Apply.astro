@@ -80,7 +80,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
         <fieldset class="apl-step" data-s="2" aria-labelledby="apl-h2" hidden>
           <h3 class="apl-h" id="apl-h2" tabindex="-1">{L.h2}</h3>
           <p class="apl-chosen">{L.as}: <b data-apl-role></b> <button type="button" class="apl-change" data-apl-goto="1">{L.change}</button></p>
-          <div class="fields apl-fields">
+          <div class="apl-fields">
             <div class="field"><label for="apl-name">{f.name}</label><input id="apl-name" name="name" autocomplete="name" required /></div>
             <div class="field"><label for="apl-phone">{f.phone}</label><input id="apl-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required /></div>
           </div>
@@ -116,15 +116,15 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
           <p class="apl-lead">{L.failText + (site.whatsapp ? L.failWa : '')}</p>
           <div class="btns">
             <button class="btn btn-crimson" type="button" data-apl-retry>{f.retry}</button>
-            {site.whatsapp && <a class="btn btn-line" data-apl-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
-            {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">Telegram</a>}
+            {site.whatsapp && <a class="btn" data-apl-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
+            {site.telegramCasting && <a class="btn" href={site.telegramCasting} target="_blank" rel="noopener">Telegram</a>}
           </div>
         </div>
       </div>
 
       <footer class="apl-foot">
         <p class="apl-err" id="apl-err" role="alert" hidden></p>
-        <button class="btn btn-line apl-back" type="button" data-apl-back>{L.back}</button>
+        <button class="btn apl-back" type="button" data-apl-back>{L.back}</button>
         <button class="btn btn-crimson apl-next" type="button" data-apl-next>{L.next}</button>
         <button class="btn btn-crimson apl-send" type="submit" hidden>{L.send}</button>
       </footer>

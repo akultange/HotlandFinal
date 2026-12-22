@@ -169,8 +169,8 @@ const WALL_TOP = 19.2;                             // the top of the drawing (th
 // (The front climbs to the top the camera sees as it sets out, if that is lower: none of its time spent off the
 // screen) the camera's way (flight, below): from rest, up to its pace over FLIGHT_RAMP seconds.
 const FLIGHT = 0.6, FLIGHT_RAMP = 0.42;
-// On a screen held upright the camera's stand is far back, so the tall picture holds the door, and coming in from
-// twice that the door stood small at the top of the screen over a black floor.
+// On a screen held upright the camera stands far back already, so that the tall picture holds the door: there it comes in
+// from much nearer, and looks lower (LOOK_UP) until the wall is built, so the door is never small over a black floor.
 const FLIGHT_UP = 0.21, LOOK_UP = 6.0;
 const tall = () => smooth(1.05, 0.62, camera.aspect);              // 0 wide, 1 a phone held upright
 const flightK = () => mix(FLIGHT, FLIGHT_UP, tall());
@@ -1481,7 +1481,7 @@ async function start() {
       if (held) { held = false; raf = requestAnimationFrame(loop); }
       return new Promise((done) => { story.done = done; requestAnimationFrame(() => requestAnimationFrame(() => { story.yes = clock(); })); });
     },
-    stop() { cancelAnimationFrame(raf); if (story.overlay) { story.overlay.dispose(); story.overlay = null; } for (const [ev, fn] of heard) removeEventListener(ev, fn); try { if (fence) gl.deleteSync(fence); renderer.dispose(); renderer.forceContextLoss(); } catch {} letGo(); canvas.remove(); },
+    stop() { cancelAnimationFrame(raf); if (story.overlay) { story.overlay.dispose(); story.overlay = null; } for (const [ev, fn] of heard) removeEventListener(ev, fn); try { if (fence) gl.deleteSync(fence); renderer.dispose(); renderer.forceContextLoss(); } catch { /* the graphics card has let it go already */ } letGo(); canvas.remove(); },
   };
 }
 /** The scene, built and warm (scene.d.ts). */

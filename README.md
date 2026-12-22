@@ -33,7 +33,7 @@ src/
   data/               texts, prices, nights, contacts, hours, and the drawings kept as outlines
   scripts/            behaviour, a module for each part; scripts/inline runs before a page is first drawn
   scenes/             the two 3D scenes: the 18+ door, the residents' room
-  styles/             a stylesheet for each part, over global.css and type.css
+  styles/             what every page shares (global, type, controls, motion, prints), then a stylesheet for each part
 public/               served as it is: photographs, films, fonts, icons, the server's rules
   .htaccess           https, caching, the content policy, what is never served
   api/index.php       the forms
@@ -75,6 +75,8 @@ Without scripts every page can be read. With less motion asked for, everything i
 
 To look at it in a test browser: `?gl=3d` draws the 3D scenes even without a graphics card, `?door=2d` shows the door
 without them.
+
+Made for Safari 16.4, Chrome and Edge 117, Firefox 128 and newer.
 
 ## The build
 

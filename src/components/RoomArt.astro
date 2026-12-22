@@ -104,7 +104,9 @@ const { names, items, class: cls, label } = Astro.props;
       new IntersectionObserver(([e]) => {
         inSight = e.isIntersecting;
         rest();
-        if (turns && motion()) inSight ? next() : clearTimeout(turn);
+        if (!turns || !motion()) return;
+        if (inSight) next();
+        else clearTimeout(turn);
       }, { threshold: 0.5 }).observe(ra);
     };
     onceOpen(watch);

@@ -2,14 +2,13 @@
    steel, and in the joint the club's glowing sign; the key opens it. Where the name and the question stand is
    the first screen's shared skeleton (first-screen.css). Here: the wall, the light, the small links, the key,
    and how the door arrives. */
-.gate { display: none; }
-html.js:not(.age-ok) .gate { display: block; }
-.gate:focus { outline: none; } /* it holds the focus while it shows; its buttons keep their ring */
 .gate {
-  position: fixed; inset: 0; z-index: 100; overflow: hidden; overflow: clip; isolation: isolate; color: var(--fg);
+  display: none; position: fixed; inset: 0; z-index: 100; overflow: clip; isolation: isolate; color: var(--fg);
   container-type: size; /* a slab's face is as wide as the whole door: 100cqw */
   touch-action: pinch-zoom; /* a finger on the door does not scroll the page behind it */
 }
+html.js:not(.age-ok) .gate { display: block; }
+.gate:focus { outline: none; } /* it holds the focus while it shows; its links and its key keep their ring */
 /* the page behind the door holds still until the door has gone (the page after "No" has no door: it scrolls) */
 html.js:not(.age-ok) body { overflow: hidden; }
 /* While the door is shut, the page behind it does not run: its slow loops (the header's drifting light, the
@@ -65,18 +64,14 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 .gate-slab-r .gate-shade { right: 100%; background: linear-gradient(270deg, rgba(0, 0, 0, .35), rgba(0, 0, 0, .1) 45%, rgba(0, 0, 0, 0)); }
 
 /* ---------- What stands on the wall: the skeleton's box ---------- */
-.gate-in { position: absolute; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none; }
-.gate-in .hv-copy { z-index: 3; pointer-events: auto; }
+.gate-in {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none;
+  --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh)); /* the middle of the name's box */
+}
 
 /* ---------- Where the logo stands ----------
    The door carries the club's whole logo: the name, and through its L the sign, a needle of light ten times the
    name's height (of the name's box, --nh: 4.59 above its middle and 5.47 below). */
-.gate-in {
-  --lt: max(12px, 2.4cqh);
-  --lb: calc(var(--cy) + var(--mh) / 2 + var(--hv-gap) - max(10px, 1.6cqh));
-  --nh: min(clamp(20px, 4.3cqw, 96px), calc((50cqw - var(--inl)) * 735 / var(--wl)), calc((var(--lb) - var(--lt)) / 10.06));
-  --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh));
-}
 /* An upright phone: the name hands over to the header's own (AgeGate.astro), so it keeps the header's height on
    the screen, the middle of the gap, and there is room to spare above the question. */
 @media (max-width: 899px) and (orientation: portrait) {
@@ -86,13 +81,22 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
   }
 }
 
-/* The name: the T one letter-space before the joint, the L beginning just past it (the sign's needle runs along
-   the L's outer edge, as in the club's logo: --ns, first-screen.css). */
-.gate-name { z-index: 3; }
+/* The name in fine steel capitals set wide, one outline per letter (data/wordmark.ts, nameHalves), either side of the joint:
+   the T stands one letter-space (--ngu, in the outlines' units) before it, and the L begins on it. */
+.gate-name {
+  --ng: calc(var(--nh) * var(--ngu) / 735);
+  /* where the light stands from the L's left edge: in the club's logo the sign's needle runs along the stem's
+     outer edge, a hair to its left, so --nsu is a small negative number: nameHalves() .axis */
+  --ns: calc(var(--nh) * var(--nsu, -6) / 735);
+  position: absolute; z-index: 3; left: 0; right: 0; top: var(--ny); height: 0; pointer-events: none;
+}
+.gate-name svg {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; fill: url(#g-steel);
+  filter: drop-shadow(1px 1.5px 1px rgba(0, 0, 0, .85)) drop-shadow(2px 6px 10px rgba(0, 0, 0, .55));
+}
 .gate-half { position: absolute; top: 0; height: var(--nh); aspect-ratio: var(--hw) / 735; translate: 0 -50%; will-change: transform, opacity; }
 .gate-half-l { right: calc(50% + var(--ns) + var(--ng)); }
 .gate-half-r { left: calc(50% - var(--ns)); opacity: .88; }
-.gate-name .gate-half svg { left: 0; top: 0; width: 100%; height: 100%; translate: none; }
 .gate-heat { position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat; mask: var(--m) 0 0 / 100% 100% no-repeat; --heat: #fff1d5 0, #ffbb90 7%, rgba(255, 91, 67, .8) 30%, rgba(255, 40, 30, .3) 60%, rgba(255, 0, 0, 0) 100%; }
 .gate-half-l .gate-heat { background: radial-gradient(ellipse 38.47% 79.5% at 119.95% 94.9%, var(--heat)); }
 .gate-half-r .gate-heat { background: radial-gradient(ellipse 27.76% 79.5% at .32% 94.9%, var(--heat)); }
@@ -115,6 +119,7 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 .gate-sign svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .gate-sign-wash {
   position: absolute; left: 46.1%; top: 51.04%; width: calc(250 * var(--u)); height: calc(640 * var(--u)); translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(232 32 20 / .24) 0%, rgb(150 12 8 / .1) 40%, rgb(150 12 8 / 0) 100%);
 }
 /* the needle grows from where the spur leaves it: 304.5 of 596.58 down */
 .gate-sign-blade { position: absolute; inset: 0; transform-origin: 50% 51.04%; will-change: transform; }
@@ -131,7 +136,10 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 }
 .gate-edge i {
   position: absolute; top: 0; bottom: 0; width: 1.5px;
+  background: linear-gradient(180deg, rgb(232 32 20 / .75) 0, var(--light) calc(var(--ny) - 20cqh), var(--light-core) calc(var(--ny) - 4cqh), #fff var(--ny), var(--light-core) calc(var(--ny) + 4cqh), var(--light) calc(var(--ny) + 14cqh), rgb(232 32 20 / .75) 100%);
+  box-shadow: 0 0 4px 1px rgb(232 32 20 / .9), 0 0 14px 2px rgb(214 18 11 / .44), 0 0 38px 7px rgb(150 12 8 / .22);
 }
+@media (max-width: 899px) { .gate-edge i { box-shadow: 0 0 3px .5px rgb(232 32 20 / .9), 0 0 11px 2px rgb(214 18 11 / .42), 0 0 28px 5px rgb(150 12 8 / .2); } }
 .gate-edge-l i { right: 90px; }
 .gate-edge-r i { left: 90px; }
 /* The light answering: it swells along the line as "Yes" is pressed (the script), and a little under the
@@ -144,6 +152,7 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 .gate-flare-r { right: 0; }
 .gate-flare i {
   position: absolute; top: var(--ny); width: min(70cqw, 420px); height: min(150cqh, 1100px);
+  background: radial-gradient(closest-side, rgb(232 32 20 / .34) 0%, rgb(214 18 11 / .17) 30%, rgb(150 12 8 / .06) 62%, rgb(150 12 8 / 0) 100%);
 }
 .gate-flare-l i { right: 0; translate: 50% -50%; }
 .gate-flare-r i { left: 0; translate: -50% -50%; }
@@ -152,13 +161,14 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 
 /* ---------- The small links: the language, the privacy page ---------- */
 .gate-foot {
-  position: absolute; z-index: 3; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom));
-  display: flex; justify-content: center; align-items: center; gap: 6px;
+  /* at the top right corner, over the key's picture and clear of the key and of her face */
+  position: absolute; z-index: 6; top: 16px; right: 22px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 6px;
 }
 /* the languages: the current one in white, the others in ash */
 .gate-foot a {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px;
-  font: 400 12px/1 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  font: 400 12px/1 var(--f-text);
   color: var(--ash); transition: color .3s; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
@@ -167,29 +177,18 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 .gate-foot .gate-lang { min-width: 40px; padding: 0 9px; }
 .gate-foot .gate-lang .lgf-flag { opacity: .45; transition: opacity .3s; }
 .gate-foot .gate-lang:is(:hover, :active, :focus-visible, [aria-current]) .lgf-flag { opacity: 1; }
-/* A short rule before a last link that is not a language. */
-.gate-foot a:last-child:not(.gate-lang) { margin-left: 12px; padding-left: 26px; background: linear-gradient(var(--rule-2), var(--rule-2)) 0 50% / 1px 12px no-repeat; }
-/* The door's second button is the black concrete block like every other: global.css, Buttons. */
 
-/* a phone: the links stand where the page's dock will be */
 @media (max-width: 899px) {
-  .gate-foot { bottom: env(safe-area-inset-bottom, 0px); height: 72px; }
+  .gate-foot { top: env(safe-area-inset-top, 0px); right: max(4px, env(safe-area-inset-right, 0px)); height: 56px; text-shadow: 0 1px 8px rgb(0 0 0 / .8); }
 }
 /* the narrowest phones: the three links a step tighter, so they clear the screen's edges */
 @media (max-width: 389px) {
   .gate-foot { gap: 2px; }
-  .gate-foot a { padding: 0 8px; font-size: 11px; }
-  .gate-foot a:last-child:not(.gate-lang) { margin-left: 6px; padding-left: 16px; }
+  .gate-foot a { font-size: 11px; }
 }
 /* an upright phone: the line is as tall as the header's gap */
 @media (max-width: 899px) and (orientation: portrait) {
   .gate-edge { --line-h: var(--mh); --tail: 44px; }
-}
-/* a short screen (a phone on its side, or a wide window under 760px tall, a laptop's, where the buttons come
-   down to where the links stand: at 1280 x 600 they overlapped): the links move to the top right corner, out of
-   the buttons' way */
-@media (orientation: landscape) and (max-height: 500px), (min-width: 900px) and (max-height: 759px) {
-  .gate-foot { top: 6px; bottom: auto; left: auto; right: calc(var(--pad) - 12px); height: auto; }
 }
 
 /* ---------- Arriving (motion only) ----------
@@ -231,8 +230,8 @@ html.d3 .gate .gate-slab { display: none; } /* its concrete is not fetched where
 html.d3 .gate .gate-in { visibility: hidden; }
 html.d3 .gate::before {
   content: ''; position: absolute; z-index: 0; left: 50%; top: 24%; height: 44%; width: 2px; translate: -50% 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 43, 61, 0), var(--light) 35%, var(--light) 65%, rgba(255, 43, 61, 0));
-  box-shadow: 0 0 22px 2px rgba(255, 43, 61, .35); opacity: .55; transition: opacity .3s ease; animation: d3-wait 2.2s cubic-bezier(.2, .7, .2, 1) both;
+  background: linear-gradient(180deg, rgb(232 32 20 / 0), var(--light) 35%, var(--light) 65%, rgb(232 32 20 / 0)); box-shadow: 0 0 22px 2px rgb(232 32 20 / .35);
+  opacity: .55; transition: opacity .3s ease; animation: d3-wait 2.2s cubic-bezier(.2, .7, .2, 1) both;
 }
 html.d3 .gate:is(.d3-dark-in, .d3-lit-in)::before, html.d3.d3-on .gate::before { opacity: 0; }
 @keyframes d3-wait { from { scale: 1 0; opacity: 0; } }
@@ -264,30 +263,25 @@ html.d3-on .d3-scene { opacity: 1; transition: opacity .6s ease; }
 .d3-half-r { clip-path: inset(0 0 0 50%); }
 .d3-half::after {
   content: ''; position: absolute; top: 0; bottom: 0; width: 3px; background: var(--light); animation: d3-edge 1s ease-out both;
+  box-shadow: 0 0 14px 3px rgb(232 32 20 / .75), 0 0 70px 16px rgb(232 32 20 / .38);
 }
 .d3-half-l::after { left: calc(50% - 3px); }
 .d3-half-r::after { left: 50%; }
 @keyframes d3-edge { 0% { opacity: .6; } 12% { opacity: 1; filter: brightness(1.6); } 100% { opacity: .85; } }
 html.d3-split .d3-poster, html.d3-split .d3-scene { visibility: hidden; }
 html.d3-split .gate .gate-foot { opacity: 0; transition: opacity .2s ease; }
-/* The frame is in the page from the start, AgeGate.astro. */
-/* The block lets a tap through where it is empty: on a phone it stands over the small links at the foot, the
-   languages and the privacy page, and took their taps, its shade over them too; they stand over it now, seen and
-   working. */
-html.d3 .gate-foot { z-index: 4; }
+/* the small links at the foot stand over the scene, so they can be seen and pressed */
 html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
-@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
-  /* The question and its line centred on each other, the pair standing against the middle: set flush right, a
-     line shorter than its question sat off to the right under it, as the English one does. */
-  html.d3 .gate-foot { top: 16px; bottom: auto; left: auto; right: 22px; justify-content: flex-end; }
-}
 
 /* ---------- The key ----------
    Her lips and the key (AgeGate.astro): a film played once over its first frame, its last frame standing once it
    has played. */
 /* (half a pixel short of the window: a picture that covers all of it is taken for a background, and the browser would time
    the page's first big picture by something behind the door) */
-.gk { position: absolute; inset: 0 0 0 .5px; z-index: 5; overflow: hidden; background: #070606; }
+.gk { position: absolute; inset: 0 0 0 .5px; z-index: 5; overflow: hidden; background: #070606;
+  /* Its sides going into the dark only as far as the screen is wider than the picture: up to 7% of it, and none
+   while the picture is as wide as the screen. */
+  --fade: clamp(0px, (100cqw - 222.222cqh) * 2, 222.222cqh * .07); }
 .gk-stage {
   --kx0: 46.77%; --kx1: 53.65%; --ky0: 55.65%; --ky1: 92.13%;
   /* A screen wider than tall (cq: the door's own box, gate.css): narrower than 16:9, the picture as tall as the
@@ -297,15 +291,12 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
   --lift: 0px;
   position: absolute; left: 50%; top: calc(100cqh - var(--W) * .5625 - var(--lift)); width: var(--W); height: calc(var(--W) * .5625); translate: -50% 0;
 }
-/* Its sides going into the dark only as far as the screen is wider than the picture: up to 7% of it, and none
-   while the picture is as wide as the screen. */
-.gk { --fade: clamp(0px, (100cqw - 222.222cqh) * 2, 222.222cqh * .07); }
 .gk-cam > :is(.gk-first, .gk-film, .gk-rest), .gk-stage > .gk-foot {
   -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
   mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
 }
 /* The key's screen to the window's right edge: the page keeps a strip there for its scrollbar (global.css,
-   scrollbar- gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges. */
+   scrollbar-gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges. */
 html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter: auto; }
 /* the key broken: the scene's canvas under the key's box draws the picture (scripts/gate.ts, flyThrough) */
 .gk.gk-shards { background: transparent; }
@@ -326,10 +317,6 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
     /* Not lifted: the picture fills the screen to its foot, the line under the key on her dress. */
     --lift: 0px;
     height: var(--H); width: calc(var(--H) * .563); top: calc(max(100cqh - var(--H), min(0px, 100cqh - var(--H) * .8797 - 16px)) - var(--lift));
-  }
-  .gk-cam > :is(.gk-first, .gk-film, .gk-rest), .gk-stage > .gk-foot {
-    -webkit-mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
-    mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
   }
 }
 /* Safari 26 on an iPhone shows what lies under its floating bar, below the window: the picture's foot goes on
@@ -371,12 +358,13 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
    size. */
 .gk-age {
   position: absolute; left: 52.13%; top: 17.5%; translate: calc(-50% + .03em) calc(-50% + .01em);
-  font: 400 27cqi/1 var(--f-text); letter-spacing: .02em; color: #fff; white-space: nowrap; pointer-events: none;
+  font: 400 27cqi/1 var(--f-text); color: #fff; white-space: nowrap; pointer-events: none;
   text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 0 8px rgb(0 0 0 / .7);
   opacity: 0; transition: opacity .8s ease .1s;
 }
 .gk.is-rest .gk-age { opacity: 1; }
 @media (max-aspect-ratio: 1/1) { .gk-age { left: 50.85%; top: 15.4%; } }
+.gk-key:focus-visible { outline-offset: 10px; }
 .gk-key::before { content: ''; position: absolute; inset: -14px -26px; }
 .gk-halo, .gk-shine { position: absolute; pointer-events: none; background: #fff; mix-blend-mode: screen; opacity: 0; }
 .gk-shine { inset: 0; -webkit-mask: url('/img/key/key-mask-w.png') center / 100% 100% no-repeat; mask: url('/img/key/key-mask-w.png') center / 100% 100% no-repeat; }
@@ -386,12 +374,11 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
   .gk-shine { -webkit-mask-image: url('/img/key/key-mask-p.png'); mask-image: url('/img/key/key-mask-p.png'); }
   .gk-halo { inset: -12.107% -39.370%; -webkit-mask-image: url('/img/key/key-glow-p.png'); mask-image: url('/img/key/key-glow-p.png'); }
 }
-/* A: the key's light pulses, slowly, as a call */
-:root .gk.is-rest .gk-halo { animation: gk-pulse 2.4s ease-in-out -.5s infinite both; }
-:root .gk.is-rest .gk-shine { animation: gk-pulse-shine 2.4s ease-in-out -.5s infinite both; }
+/* the key's light pulses, slowly, as a call */
+.gk.is-rest .gk-halo { animation: gk-pulse 2.4s ease-in-out -.5s infinite both; }
+.gk.is-rest .gk-shine { animation: gk-pulse-shine 2.4s ease-in-out -.5s infinite both; }
 @keyframes gk-pulse { 0%, 100% { opacity: 0; scale: .97; } 50% { opacity: .34; scale: 1.05; } }
 @keyframes gk-pulse-shine { 0%, 100% { opacity: 0; } 50% { opacity: .09; } }
-/* B: a white light comes on behind it, once, as a lamp is struck, and stays */
 /* under the pointer, or in the keyboard's focus, the key's light brightens */
 .gk.is-rest .gk-key:is(:hover, :focus-visible) .gk-halo { filter: brightness(1.7); }
 /* On an upright screen a step smaller, over her skin, with a deeper shadow. */
@@ -404,16 +391,11 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
 }
 .gk.is-rest .gk-words { opacity: 1; translate: -50% 0; }
 .gk-note { margin: 0; font: 400 clamp(14px, .95vw, 16px)/1.4 var(--f-text); }
+/* on an upright phone the whole sentence, in capitals, is wider than the screen: it takes two lines */
 @media (max-aspect-ratio: 1/1) {
-  .gk-words { text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 1px 10px rgb(0 0 0 / .9); }
+  .gk-words { width: min(88cqw, 25em); white-space: normal; text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 1px 10px rgb(0 0 0 / .9); }
+  .gk-note { font-size: min(12px, 3.2cqw); line-height: 1.5; text-wrap: balance; }
 }
-/* the small links, over the key's picture: on a computer at the top right corner, clear of the key (as the door
-   as a place has them); on a phone where the page's dock will be */
-:root .gk ~ .gate-foot { z-index: 6; }
-@media (min-width: 900px) { :root .gk ~ .gate-foot { top: 16px; bottom: auto; left: auto; right: 22px; height: auto; justify-content: flex-end; } }
-/* A phone: at the top right corner, off her face, as on a computer. */
-@media (max-width: 899px) { :root .gk ~ .gate-foot { top: env(safe-area-inset-top, 0px); bottom: auto; left: auto; right: max(4px, env(safe-area-inset-right, 0px)); height: 56px; justify-content: flex-end; text-shadow: 0 1px 8px rgb(0 0 0 / .8); } }
-
 /* Pressed (.keyed): the key's light goes, and the flight's film (AgeGate.astro, flight) takes the key picture's
    place: the same picture, its first frame being the key film's last. */
 .gate.keyed .gk { pointer-events: none; }
@@ -429,12 +411,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
 .gk.gk-flying .gk-stage { visibility: hidden; }
 /* Its edges going into the dark as the key picture's do (gate.css above: those are masks onto this same dark;
    here the dark is laid over the film's edges instead, so it can lift). */
-.gk-fly-edge { position: absolute; inset: 0; pointer-events: none; }
-.gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) var(--fade), rgb(7 6 6 / 0) calc(100% - var(--fade)), #070606 100%); }
-@media (max-aspect-ratio: 1/1) {
-  /* as far in as the key picture's own, --fade above: none on a phone; no darker foot */
-  .gk-fly-edge { background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) var(--fade), rgb(7 6 6 / 0) calc(100% - var(--fade)), #070606 100%); }
-}
+.gk-fly-edge { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #070606 0, rgb(7 6 6 / 0) var(--fade), rgb(7 6 6 / 0) calc(100% - var(--fade)), #070606 100%); }
 /* the scene is made ready under the film, framed as its last frame: no fading in from the poster */
 .gate.gk-door-3d .d3-poster { opacity: 0; }
 html.d3-on .gate.gk-door-3d .d3-scene { transition: none; opacity: 1; }
@@ -442,16 +419,3 @@ html.d3-on .gate.gk-door-3d .d3-scene { transition: none; opacity: 1; }
    own slabs stay out of it */
 .gate.gk-split :is(.gate-slab, .gate-in) { visibility: hidden; }
 .gk.gk-gone { display: none; }
-
-/* ---------- Colour ----------
-   The 18+ screen's light in the site's own reds; one black for the frame's floating parts (the phone's bar, the
-   menu's tabs held under the header, the list of languages, the cookie card), no blur on any of them. */
-:root .gate-sign-wash { background: radial-gradient(closest-side, rgb(232 32 20 / .24) 0%, rgb(150 12 8 / .1) 40%, rgb(150 12 8 / 0) 100%); }
-:root .gate-edge i {
-  background: linear-gradient(180deg, rgb(232 32 20 / .75) 0, var(--light) calc(var(--ny) - 20cqh), var(--light-core) calc(var(--ny) - 4cqh), #fff var(--ny), var(--light-core) calc(var(--ny) + 4cqh), var(--light) calc(var(--ny) + 14cqh), rgb(232 32 20 / .75) 100%);
-  box-shadow: 0 0 4px 1px rgb(232 32 20 / .9), 0 0 14px 2px rgb(214 18 11 / .44), 0 0 38px 7px rgb(150 12 8 / .22);
-}
-@media (max-width: 899px) { :root .gate-edge i { box-shadow: 0 0 3px .5px rgb(232 32 20 / .9), 0 0 11px 2px rgb(214 18 11 / .42), 0 0 28px 5px rgb(150 12 8 / .2); } }
-:root .gate-flare i { background: radial-gradient(closest-side, rgb(232 32 20 / .34) 0%, rgb(214 18 11 / .17) 30%, rgb(150 12 8 / .06) 62%, rgb(150 12 8 / 0) 100%); }
-html.d3:root .gate::before { background: linear-gradient(180deg, rgb(232 32 20 / 0), var(--light) 35%, var(--light) 65%, rgb(232 32 20 / 0)); box-shadow: 0 0 22px 2px rgb(232 32 20 / .35); }
-:root .d3-half::after { box-shadow: 0 0 14px 3px rgb(232 32 20 / .75), 0 0 70px 16px rgb(232 32 20 / .38); }

@@ -66,9 +66,11 @@ test('the page can be read without scripts', { skip }, async () => {
   await page.context().close();
 });
 
+/** The relay has been here: the site knows that what it keeps is collected. */
+const relayed = () => fetch(`${site.address}/api/outbox`, { method: 'POST', headers: { 'x-relay-secret': SECRET } });
+
 test('a booking goes to the managers, and the guest is thanked', { skip }, async () => {
-  // the relay has been here
-  await fetch(`${site.address}/api/outbox`, { method: 'POST', headers: { 'x-relay-secret': SECRET } });
+  await relayed();
   const page = await open('/ru/membership/', PHONE);
   await page.locator('main a[href*="/booking/"]').first().click();
   const form = page.locator('#book-dlg form');
@@ -79,6 +81,78 @@ test('a booking goes to the managers, and the guest is thanked', { skip }, async
   await page.waitForSelector('#book-dlg form[data-state=done]', { timeout: 15_000 });
   assert.ok(site.waiting().some((t) => t.includes('Иван Гость') && t.includes('+7 999 111-22-33')));
   assert.deepEqual(page.wrong, []);
+  await page.context().close();
+});
+
+test('a question goes to the managers', { skip }, async () => {
+  await relayed();
+  const page = await open('/en/about/');
+  await page.locator('main [data-contact=question]').first().click();
+  const form = page.locator('#ask form');
+  await form.locator('[name=name]').fill('John Guest');
+  await form.locator('[name=phone]').fill('+44 7700 900123');
+  await form.locator('[name=question]').fill('Is there a dress code?');
+  await form.locator('[name=consent]').press('Space');
+  await form.locator('button[type=submit]').click();
+  await page.waitForSelector('#ask form[data-state=done]', { timeout: 15_000 });
+  assert.ok(site.waiting().some((t) => t.includes('John Guest') && t.includes('Is there a dress code?')));
+  assert.deepEqual(page.wrong, []);
+  await page.context().close();
+});
+
+test('an application goes to the managers, step by step', { skip }, async () => {
+  await relayed();
+  const page = await open('/ru/careers/', PHONE);
+  await page.locator('main [data-apply]').first().click();
+  const form = page.locator('#apply-dlg form');
+  await form.locator('[name=role]').first().check({ force: true });
+  await form.locator('[name=name]').fill('Мария Гостева');
+  await form.locator('[name=phone]').fill('8 916 000 00 01');
+  await form.locator('[data-apl-next]').click();
+  await form.locator('[name=consent]').press('Space');
+  await form.locator('button[type=submit]').click();
+  await page.waitForSelector('#apply-dlg form[data-step=done]', { timeout: 15_000 });
+  assert.ok(site.waiting().some((t) => t.includes('Мария Гостева')));
+  assert.deepEqual(page.wrong, []);
+  await page.context().close();
+});
+
+test('a window opens from the keyboard, closes on Escape and gives the focus back', { skip }, async () => {
+  const page = await open('/ru/booking/');
+  const button = page.locator('main [data-book]').first();
+  await page.keyboard.press('Escape'); // the page opens its window by itself
+  await page.waitForSelector('#book-dlg:not([open])', { state: 'attached' });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#book-dlg[open]');
+  assert.ok(await page.evaluate(() => document.querySelector('#book-dlg').contains(document.activeElement)));
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#book-dlg:not([open])', { state: 'attached' });
+  assert.ok(await button.evaluate((b) => b === document.activeElement));
+  await page.context().close();
+});
+
+test('the menu\'s tabs are worked with the arrows', { skip }, async () => {
+  const page = await open('/ru/menu/');
+  const tabs = page.locator('[role=tab]');
+  const chosen = () => page.locator('[role=tab][aria-selected=true]').getAttribute('id');
+  await tabs.first().focus();
+  assert.equal(await chosen(), 'tab-bar');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await chosen(), 'tab-kitchen');
+  assert.ok(await page.locator('#kitchen').isVisible());
+  assert.ok(!(await page.locator('#bar').isVisible()));
+  await page.keyboard.press('End');
+  assert.equal(await chosen(), 'tab-entry');
+  await page.context().close();
+});
+
+test('a headline that rises out of its mask keeps the tops of its Й and Ё', { skip }, async () => {
+  const page = await open('/ru/', { reducedMotion: 'no-preference' });
+  // the masks are the text splitter's own, so no page names their class: styles/motion.css
+  await page.waitForSelector('main .sl-mask', { state: 'attached', timeout: 15_000 });
+  const room = await page.locator('main .sl-mask').first().evaluate((m) => parseFloat(getComputedStyle(m).paddingTop) / parseFloat(getComputedStyle(m).fontSize));
+  assert.ok(room >= 0.15, `${room}em above the line`);
   await page.context().close();
 });
 

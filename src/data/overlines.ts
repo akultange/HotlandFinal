@@ -5,20 +5,20 @@
 import type { L } from './i18n';
 
 export const ovl = {
-  residents: { ru: 'Труппа', en: 'The troupe', zh: '演出阵容' },                    // home: «Резиденты»
-  parties: { ru: 'Праздники', en: 'Celebrations', zh: '庆典' },                      // «Ваш праздник, ваш сценарий»
-  rules: { ru: 'Перед визитом', en: 'Before you come', zh: '到访须知' },              // «Правила дома»
-  nightly: { ru: 'Программа', en: 'The programme', zh: '节目' },                     // Афиша: «Ночь в четырёх актах»
-  hookah: { ru: 'Антракт', en: 'Intermission', zh: '幕间' },                         // Меню: «Паровые коктейли»
-  films: { ru: 'Видео', en: 'Video', zh: '视频' },                                   // Медиа: «Фильмы ночи»
-  zones: { ru: 'Где сесть', en: 'Where to sit', zh: '座位选择' },                     // Членство: «Зоны клуба»
-  faq: { ru: 'Перед анкетой', en: 'Before you apply', zh: '申请之前' },               // Работа: «Вопросы и ответы»
-  apply: { ru: 'Отклик', en: 'Applying', zh: '应聘' },              // Работа: «Отправить анкету»
-  backstage: { ru: 'Команда', en: 'The team', zh: '团队' },                          // «За кулисами»
-  casting: { ru: 'Вакансии', en: 'Now hiring', zh: '招聘中' },                        // «Собираем первый состав»
-  included: { ru: 'Формат', en: 'The format', zh: '形式' },                   // a party's page: «Что входит»
-  card: { ru: 'Карта гостя', en: 'The club card', zh: '会员卡' },                     // a party's page: «Членство в клубе»
-  request: { ru: 'Ваш праздник', en: 'Your celebration', zh: '您的庆典' },           // a party's page: «Заявка»
-  club: { ru: 'О клубе', en: 'The club', zh: '关于俱乐部' },
-  visit: { ru: 'Контакты', en: 'Contact', zh: '联系方式' },                          // «Как нас найти» // О нас: «Частная территория»
+  residents: { ru: 'Труппа', en: 'The troupe', zh: '演出阵容' }, // Главная: «Резиденты»
+  parties: { ru: 'Праздники', en: 'Celebrations', zh: '庆典' }, // «Ваш праздник, ваш сценарий»
+  rules: { ru: 'Перед визитом', en: 'Before you come', zh: '到访须知' }, // «Правила дома»
+  nightly: { ru: 'Программа', en: 'The programme', zh: '节目' }, // Афиша: «Ночь в четырёх актах»
+  hookah: { ru: 'Антракт', en: 'Intermission', zh: '幕间' }, // Меню: «Паровые коктейли»
+  films: { ru: 'Видео', en: 'Video', zh: '视频' }, // Медиа: «Фильмы ночи»
+  zones: { ru: 'Где сесть', en: 'Where to sit', zh: '座位选择' }, // Членство: «Зоны клуба»
+  faq: { ru: 'Перед анкетой', en: 'Before you apply', zh: '申请之前' }, // Работа: «Вопросы и ответы»
+  apply: { ru: 'Отклик', en: 'Applying', zh: '应聘' }, // Работа: «Отправить анкету»
+  backstage: { ru: 'Команда', en: 'The team', zh: '团队' }, // «За кулисами»
+  casting: { ru: 'Вакансии', en: 'Now hiring', zh: '招聘中' }, // «Собираем первый состав»
+  included: { ru: 'Формат', en: 'The format', zh: '形式' }, // Праздник: «Что входит»
+  card: { ru: 'Карта гостя', en: 'The club card', zh: '会员卡' }, // Праздник: «Членство в клубе»
+  request: { ru: 'Ваш праздник', en: 'Your celebration', zh: '您的庆典' }, // Праздник: «Заявка»
+  club: { ru: 'О клубе', en: 'The club', zh: '关于俱乐部' }, // О нас: «Частная территория»
+  visit: { ru: 'Контакты', en: 'Contact', zh: '联系方式' }, // «Как нас найти»
 } satisfies Record<string, L>;

@@ -20,7 +20,7 @@ const BULBS: [number, number, number][] = [
 ];
 const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 100vw');
 ---
-<section class="cc" data-room id="casting" aria-labelledby="cc-h" data-cc-room>
+<section class="cc" id="casting" aria-labelledby="cc-h" data-cc-room>
   <div class="cc-room" aria-hidden="true">
     <div class="cc-stage">
       <img src="/media/casting-room.webp" {...room} alt="" width="2048" height="1152" loading="lazy" decoding="async" />
@@ -46,7 +46,7 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
       </ul>
       <div class="btns">
         <a class="btn btn-crimson" href={`/${lang}/careers/`}>{ui[lang].more}</a>
-        <a class="btn btn-line" href={`/${lang}/careers/#apply`} data-apply>{ui[lang].apply}</a>
+        <a class="btn" href={`/${lang}/careers/#apply`} data-apply>{ui[lang].apply}</a>
       </div>
     </div>
   </div>

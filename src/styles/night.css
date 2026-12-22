@@ -3,31 +3,25 @@
 .nta-show { display: grid; gap: clamp(28px, 4vw, 72px); align-items: stretch; }
 @media (min-width: 900px) {
   .nta-show { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .nta-stage { order: 2; }
+  .nta-stage { order: 2; min-height: clamp(420px, 36vw, 640px); }
 }
 
-/* ---------- The stage ---------- */
-.nta-stage {
-  /* the scenes are filmed with their own dark round them: a short fade is enough */
-  --into-dark: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 92%, transparent 100%);
-  position: relative; margin: 0; overflow: hidden;
-  touch-action: pan-y;
-}
+/* ---------- The stage (its frame and its light: prints.css) ---------- */
+.nta-stage { position: relative; margin: 0; overflow: hidden; touch-action: pan-y; }
 /* ---------- Phones: the row of cards (styles/rail.css) ---------- */
 @media (min-width: 900px) { .nta-rail { display: none; } }
 @media (max-width: 899px) {
   .nta-show { gap: 0; }
   .nta-stage, .nta-acts { display: none; }
-  .nta-card-pic {
-    aspect-ratio: 4 / 5;
-  }
+  .nta-card .rail-cap { padding-top: 6px; }
+  .nta-card-pic { aspect-ratio: 4 / 5; outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
   .nta-card-pic :is(img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
   .nta-card-pic video { opacity: 0; transition: opacity .6s ease; }
   .nta-card.looping video { opacity: 1; }
   /* the hour large in the brandbook's steel, the act's name beside it */
   .nta-card-name { display: flex; align-items: baseline; gap: 14px; }
   .nta-card-time {
-    flex: none; font: 400 clamp(30px, 9vw, 38px)/1 var(--f-text); letter-spacing: .01em; text-transform: none; font-variant-numeric: lining-nums;
+    flex: none; font: 400 clamp(30px, 9vw, 38px)/1 var(--f-text); font-variant-numeric: lining-nums; letter-spacing: var(--track-n);
     color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     padding-block: .09em; margin-block: -.09em;
   }
@@ -52,18 +46,17 @@
 .nta-act { position: relative; border-bottom: 1px solid var(--rule); }
 .nta-tab {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: clamp(18px, 2vw, 32px);
-  width: 100%; padding: clamp(18px, 1.8vw, 26px) 0; text-align: left; color: var(--ash);
+  width: 100%; padding: var(--row-y) 0; text-align: left; color: var(--ash);
   -webkit-tap-highlight-color: transparent; cursor: pointer;
 }
-/* the hour: a large figure, in the brand's steel (global.css); a breath of padding so the round figures keep
-   their tops (posters.css) */
+/* the hour: a large figure, in the brand's steel */
 .nta-time {
-  font: 400 clamp(30px, 2.6vw, 44px)/1 var(--f-text); letter-spacing: .01em; font-variant-numeric: tabular-nums lining-nums;
+  font: 400 clamp(30px, 2.6vw, 44px)/1 var(--f-text); font-variant-numeric: tabular-nums lining-nums;
   color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   opacity: .62; transition: opacity .5s var(--ease-out);
 }
 .nta-name {
-  font: 400 clamp(17px, 1.4vw, 22px)/1.15 var(--f-text); text-transform: uppercase;
+  font: 400 clamp(17px, 1.4vw, 22px)/1.15 var(--f-text);
   color: inherit; transition: color .5s var(--ease-out), translate .6s var(--ease-out);
 }
 @media (hover: hover) {
@@ -81,9 +74,9 @@
 .nta-words-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .35s var(--ease-out), padding-bottom .6s var(--ease-out); }
 .nta-words-in .body { max-width: 44ch; margin: 0; color: var(--fg-2); text-wrap: pretty; }
 .nta-act.on .nta-words { grid-template-rows: 1fr; }
-.nta-act.on .nta-words-in { opacity: 1; transition: opacity .6s var(--ease-out) .18s, padding-bottom .6s var(--ease-out); }
+.nta-act.on .nta-words-in { padding-bottom: clamp(22px, 2vw, 30px); opacity: 1; transition: opacity .6s var(--ease-out) .18s, padding-bottom .6s var(--ease-out); }
 
-/* the line of light along the chosen act's rule (global.css, --needle-line), struck from its middle; while the
+/* the line of light along the chosen act's rule (--needle-line), struck from its middle; while the
    night plays on by itself it is the fuse, running out from the middle to the ends */
 .nta-fuse {
   position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
@@ -102,16 +95,6 @@
   animation: run-light 7.5s linear both;
 }
 .nta.is-paused .nta-act.on .nta-fuse { animation-play-state: paused; }
-
-/* its light comes on from above as it arrives (as the parties' stage does) */
-@keyframes nta-on { from { -webkit-mask-position: 0 0, 0 0, 0 100%; mask-position: 0 0, 0 0, 0 100%; } }
-html.motion .nta-stage {
-  -webkit-mask: var(--into-dark), linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
-  mask: var(--into-dark), linear-gradient(180deg, #000 0 42%, transparent 58%) 0 0 / 100% 300% no-repeat;
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-}
-html.motion .nta-stage.is-lit { animation: nta-on 1.7s cubic-bezier(.45, 0, .15, 1) both; }
-html.motion .nta-stage:not(.is-lit) { -webkit-mask-position: 0 0, 0 0, 0 100%; mask-position: 0 0, 0 0, 0 100%; }
 
 /* less motion: the scenes change at once, the words simply open */
 @media (prefers-reduced-motion: reduce) {

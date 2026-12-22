@@ -1,6 +1,6 @@
 // The hero logo's entrance: its letters arrive broken, as a picture on a bad signal, slices of them out of place,
 // some filled with noise in the light's own reds and the steel, and settle one after another into the logo as it
-// stands.
+// stands. It follows the film the club chose for it, "the clip" in the notes below.
 
 const STILL = 1.6;
 const STEP = 1 / 30; // the broken state changes at most this often, as the clip's frames do
@@ -116,8 +116,7 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       clone.setAttribute('viewBox', `${vx} ${vy} ${rw / kx} ${rh / ky}`);
       clone.setAttribute('width', String(rw)); clone.setAttribute('height', String(rh));
       clone.setAttribute('preserveAspectRatio', 'none');
-      // Only the gradients and clips the letters point to, from the page's shared ones, and what those point to: the
-      // shared set also holds other drawings, one with an attribute an old export misnamed.
+      // Only the gradients and clips the letters point to, from the page's shared ones, and what those point to.
       const ns = 'http://www.w3.org/2000/svg';
       const defs = document.createElementNS(ns, 'defs');
       const seen = new Set<string>(), queue: string[] = [];
@@ -127,17 +126,12 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
           if (id && !seen.has(id)) { seen.add(id); queue.push(id); }
         }
       };
-      const fit = (el: Element) => [el, ...el.querySelectorAll('*')].forEach((n) => {
-        [...n.attributes].forEach((a) => { if (!/^[A-Za-z_][\w.:-]*$/.test(a.name)) n.removeAttribute(a.name); });
-      });
       scan(clone.outerHTML);
       while (queue.length) {
         const src = document.getElementById(queue.shift()!);
         if (!src) continue;
-        const copy = src.cloneNode(true) as Element;
-        fit(copy);
-        defs.appendChild(copy);
-        scan(copy.outerHTML);
+        defs.appendChild(src.cloneNode(true));
+        scan(src.outerHTML);
       }
       clone.insertBefore(defs, clone.firstChild);
       const img = new Image();

@@ -18,7 +18,7 @@ figure.vs-fig .vs-plate {
 /* ---------- The address: the sub-heading under the section's heading ---------- */
 .vs-addr {
   max-width: 100%;
-  font: 500 var(--item)/1.1 var(--f-text); letter-spacing: .01em; color: var(--fg);
+  font: 400 var(--item)/1.1 var(--f-text); color: var(--fg);
   text-wrap: balance;
 }
 .vs-street { padding-right: .02em; }
@@ -35,7 +35,7 @@ figure.vs-fig .vs-plate {
 .vs-fact { display: grid; align-content: start; gap: 6px; padding-top: 14px; border-top: 1px solid var(--rule-2); }
 .vs-fact dt { font: 400 16px/1.45 var(--f-text); color: var(--ash); }
 .vs-fact dd { margin: 0; font: 400 18px/1.45 var(--f-text); color: var(--fg-2); }
-.vs-fact dd b { font-weight: 500; color: var(--fg); font-variant-numeric: lining-nums tabular-nums; }
+.vs-fact dd b { color: var(--fg); font-variant-numeric: lining-nums tabular-nums; }
 .vs-fact dd b.whole { white-space: nowrap; }
 
 /* ---------- The way there: at the row's far end, standing on the facts' last line ---------- */
@@ -47,7 +47,6 @@ figure.vs-fig .vs-plate {
 /* ---------- Phones and tablets: one column, the band after the address, the facts one under another ---------- */
 @media (max-width: 899px) {
   .vs-wrap { grid-template-columns: minmax(0, 1fr); }
-  .vs-wrap > * { grid-column: 1 !important; }
   figure.vs-fig .vs-plate { padding: clamp(6px, 2vw, 14px) 0; }
   .vs-car { width: 100%; }
   .vs-facts { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
@@ -57,7 +56,7 @@ figure.vs-fig .vs-plate {
   }
   .vs-fact:first-child { border-top-color: var(--rule-2); }
   .vs-fact:last-child { border-bottom: 1px solid var(--rule); }
-  .vs-btns { justify-content: flex-start; }
+  .vs-btns { grid-column: 1; justify-content: flex-start; }
 }
 @media (max-width: 699px) {
   /* The street on one line, the city under it (two lines of an address, so the comma between them goes); the

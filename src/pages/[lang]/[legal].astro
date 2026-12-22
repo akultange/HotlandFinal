@@ -44,19 +44,18 @@ const md = (s: string) =>
   /* the name's words stand a little apart, so the capitals of two lines never touch and one line never reads as
      one word */
   main:has(> .legal) .ptitle-name { line-height: .86; word-spacing: .1em; }
-  /* the first part's heading gets the air every part's heading has above it (the text's own 18px and the
-     heading's 24px), not the closer gap a page's first line of content keeps under the page's name */
-  main:has(> .legal) .ptitle + .sec-t.legal { padding-top: 42px; }
-  /* The text starts on the name's own left edge and runs in lines of a reading width. */
-  .legal .prose { max-width: 640px; }
-  .legal .prose h2 { text-wrap: balance; }
+  /* The text, as it is written (no capitals), starts on the name's own left edge and runs in lines of a reading width. */
+  .prose { display: grid; gap: 18px; max-width: 640px; text-transform: none; }
+  @media (min-width: 900px) { .prose { font-size: 18px; line-height: 1.6; } }
+  .prose h2 { margin-top: 24px; font: 400 var(--item)/1.15 var(--f-text); letter-spacing: .01em; text-wrap: balance; overflow-wrap: break-word; }
+  .prose > :first-child { margin-top: 0; }
+  .prose p { color: var(--fg-2); text-wrap: pretty; }
+  /* a long address in the text, an e-mail or a link, breaks rather than run off a phone's screen */
+  .prose :is(p, li) { overflow-wrap: anywhere; }
   /* a list inside a part: the text's own colour, each line after a short steel dash, a little closer than
      paragraphs */
   .legal-list { list-style-type: ""; padding: 0; display: grid; gap: 10px; color: var(--fg-2); }
   .legal-list li { position: relative; padding-left: 22px; text-wrap: pretty; }
   .legal-list li::before { content: ''; position: absolute; left: 0; top: .8em; width: 10px; height: 1px; background: var(--rule-2); }
-  .legal .prose p { text-wrap: pretty; }
-  /* a long address in the text, an e-mail or a link, breaks rather than run off a phone's screen */
-  .legal .prose :is(p, li) { overflow-wrap: anywhere; }
   .legal-sign { margin-top: 32px; font-size: 16px; }
 </style>

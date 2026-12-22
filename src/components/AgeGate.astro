@@ -7,6 +7,7 @@ import { type Lang, ui, altPath } from '../data/i18n';
 import { FLAGS } from '../data/flags';
 import { line, nameHalves, FLOWER } from '../data/wordmark';
 import { signGlow as art } from '../data/art';
+import { inlineScript } from '../data/inline';
 import { FRAMES, posterUrl } from '../scenes/door/frames.js';
 import '../styles/first-screen.css';
 import '../styles/gate.css';
@@ -14,6 +15,7 @@ const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const path = Astro.url.pathname;
 const nm = nameHalves();
+const stills = await inlineScript('doorstills');
 // the big word's proportions (the header's HOTLAND): the skeleton places the name and the words around it
 const wr = 735 / line('HOTLAND').width;
 // the box of the sign's picture
@@ -51,20 +53,7 @@ const shape = (h: { paths: string[]; width: number }) =>
       </picture>
     ))}
   </div>
-  {/* run at once, before either can have arrived; not onload attributes, which the pages' content policy
-       forbids: tools/build/guard.mjs */}
-  <script is:inline>
-    (function (gate) {
-      gate.querySelectorAll('[data-d3]').forEach(function (img) {
-        var kind = img.getAttribute('data-d3');
-        var here = function () { gate.classList.add('d3-' + kind + '-in'); };
-        var gone = function () { gate.classList.add('d3-' + kind + '-x'); };
-        if (img.complete && img.currentSrc) { (img.naturalWidth ? here : gone)(); return; }
-        img.addEventListener('load', here);
-        img.addEventListener('error', gone);
-      });
-    })(document.getElementById('gate'));
-  </script>
+  <script is:inline set:html={stills} />
   <div class="gate-slab gate-slab-l" aria-hidden="true"><div class="gate-clip"><div class="gate-face"></div>
     {/* the club's flower, tall and faint on the wall at its left edge (the club's own sheet sets it so); it is
          on the left slab, so it leaves with it */}
@@ -86,7 +75,7 @@ const shape = (h: { paths: string[]; width: number }) =>
       <svg class="gate-sign-aura" viewBox={SIGN_BOX} focusable="false" set:html={art.aura} />
       <div class="gate-sign-blade"><svg viewBox={SIGN_BOX} focusable="false" set:html={art.sign + art.core} /></div>
     </div>
-    <div class="wall-name gate-name" aria-hidden="true">
+    <div class="gate-name" aria-hidden="true">
       {/* Each half: a box the size of its word, one small picture per letter laid over it (--i: how many letters
            from the line). */}
       <span class="gate-half gate-half-l" style={`--hw:${nm.hot.width}`}>

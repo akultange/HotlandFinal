@@ -6,7 +6,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { doorShut, onceOpen, setUp } from './door';
 import { idle } from './idle';
-import { follow, pageY } from './place';
+import { follow } from './place';
 import { SplitText } from 'gsap/SplitText';
 import type Lenis from 'lenis'; // fetched only where it is used: Start, below
 
@@ -20,10 +20,10 @@ const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 /** Arriving from another language at the same place: what is on screen is simply there, with no entrance. */
 const arriving = root.classList.contains('lang-in');
 
-/** What rises into view: the list in global.css (Motion), handed over by astro.config.ts. */
+/** What rises into view: the list in motion.css, handed over by astro.config.ts. */
 declare const __RISE__: string;
 const RISE = __RISE__;
-/** Pictures whose light comes on as they arrive (global.css, Motion). */
+/** Pictures whose light comes on as they arrive (motion.css). */
 const FRAMES = '.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage';
 /** The dark that slides down off a picture as its light comes on (.rv-shade), taken away once it is lit. */
 function shade(el: HTMLElement, delay: number) {
@@ -34,7 +34,7 @@ function shade(el: HTMLElement, delay: number) {
   el.appendChild(i);
   setTimeout(() => i.remove(), (delay + 1.6) * 1000);
 }
-/** Parts with an entrance of their own, or none. (The two :not(…) in global.css, Motion, end with the same list.) */
+/** Parts with an entrance of their own, or none. (The two :not(…) in motion.css end with the same list.) */
 const OWN = '.hero, .gate, .mnav, dialog';
 
 /** Run one part; if it fails, show the page as it is rather than leave anything hidden. */
@@ -52,7 +52,7 @@ const fontsReady = () =>
   Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]);
 
 /* ---------- Scroll reveals ----------
-   .is-in starts an element's entrance (global.css, Motion). Finding what to watch is done while the 18+ door still
+   .is-in starts an element's entrance (motion.css). Finding what to watch is done while the 18+ door still
    stands; the returned function starts the watching, once it opens. */
 function reveals(): () => void {
   const targets = Array.from(document.querySelectorAll<HTMLElement>(`${RISE}, ${FRAMES}`)).filter((el) => !el.closest(OWN));
@@ -254,25 +254,7 @@ function header() {
   addEventListener('resize', measure);
   addEventListener('load', measure);
   const show = () => root.classList.remove('hdr-hide');
-  // The reading line along the header's edge is a scroll-driven animation (nav.css), except in Safari, where that
-  // animation can bring the page down on a phone: there it is drawn here.
-  const drawn = CSS.supports('animation-timeline: scroll()') && CSS.supports('font: -apple-system-body');
-  let reach = 1;
-  let read = '';
-  const span = () => { reach = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
-  const line = (at: number) => {
-    const r = Math.min(1, Math.max(0, at / reach)).toFixed(4);
-    if (r !== read) { read = r; hdr.style.setProperty('--read', r); }
-  };
-  if (drawn) {
-    span();
-    line(pageY());
-    addEventListener('resize', () => { span(); line(pageY()); });
-    addEventListener('load', () => { span(); line(pageY()); });
-    new ResizeObserver(() => { span(); line(pageY()); }).observe(document.body);
-  }
   const update = (at: number) => {
-    if (drawn) line(at);
     const y = Math.max(0, at);
     if (Math.abs(y - last) < 8) return;
     const away = y > last && y > from && !menuOpen;

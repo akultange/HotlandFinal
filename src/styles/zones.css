@@ -13,15 +13,15 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "name go" "text go";
   align-items: baseline; gap: 6px clamp(16px, 2.2vw, 36px);
-  padding: clamp(20px, 2.1vw, 28px) 0;
+  padding: var(--row-y) 0;
 }
-.zone-name { grid-area: name; font: 500 var(--item)/1.15 var(--f-text); color: var(--fg); transition: color .3s ease; }
+.zone-name { grid-area: name; font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); transition: color .3s ease; }
 .zone-text { grid-area: text; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); max-width: 40ch; text-wrap: pretty; }
 .zone-go { grid-area: go; justify-self: end; align-self: center; white-space: nowrap; }
 /* The whole row answers the pointer (Zones.astro forwards a click on the row to its link); the link keeps its
    own box, so its light stays on it */
 @media (hover: hover) { .zone { cursor: pointer; } }
-/* the line of light along the row's rule, struck from its middle (global.css, --needle-line) */
+/* the line of light along the row's rule, struck from its middle (--needle-line) */
 .zone::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h); pointer-events: none;
   background: var(--needle-line); opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);

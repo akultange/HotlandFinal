@@ -1,12 +1,12 @@
 /* О нас (pages/[lang]/about.astro). */
 
-/* the page's own pieces rise into view like the rest of the site (about.astro's script adds .is-in; the
-   animation itself is global.css: html.motion .is-in) */
+/* the page's own pieces rise into view like the rest of the site (about.astro's script adds .is-in; the animation
+   itself: motion.css) */
 html.motion [data-rise]:not(.is-in) { opacity: 0; }
 
 /* The same for every drawing of this kind (Visit's car, the 404's door, the page after "No"). The drawing is as
    wide as its place allows and keeps its own proportions (LineArt.astro). */
-.ab-plate { margin: 0; padding: 0; background: none; }
+.ab-plate { position: relative; margin: 0; }
 .ab-art { width: 100%; }
 
 /* ---------- The club: the main room, and the rooms beside it ----------
@@ -17,13 +17,12 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 .ab-shot.ra { width: min(100%, 560px); justify-self: center; position: sticky; top: calc(var(--hdr) + 24px); }
 .ab-rooms { grid-column: 9 / span 4; margin: 0; border-bottom: 1px solid var(--rule); }
 @media (max-width: 1099px) { .ab-rooms { grid-column: 8 / span 5; } }
-/* A room: its name in the text face, one line under it; a hairline above each */
-.ab-room { display: grid; gap: 6px; padding: clamp(14px, 1.5vw, 20px) 0; border-top: 1px solid var(--rule); }
+/* A room: its name in the text face, one line under it; a hairline above each. It brings its drawing up under the pointer
+   (RoomArt.astro) and answers as the membership page's rooms do: a line of light along its rule, struck from its middle,
+   and its name in white. */
+.ab-room { position: relative; display: grid; gap: 6px; padding: var(--row-y) 0; border-top: 1px solid var(--rule); }
 .ab-room:first-child { border-top-color: var(--rule-2); }
-.ab-room dt { display: flex; align-items: baseline; gap: 14px; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; color: var(--fg); transition: color .3s ease; }
-/* each room brings its drawing up under the pointer, RoomArt.astro; the room answers as the membership page's
-   rooms do: a line of light along its rule, struck from its middle, and its name in white */
-.ab-room { position: relative; }
+.ab-room dt { display: flex; align-items: baseline; gap: 14px; font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); transition: color .3s ease; }
 .ab-room::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h); pointer-events: none;
   background: var(--needle-line); opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
@@ -40,7 +39,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 @media (max-width: 899px) {
   .ab-club-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 7vw, 40px); }
   .ab-shot, .ab-rooms { grid-column: 1; }
-  .ab-shot.ra { position: relative; top: auto; width: min(80vw, 340px); }
+  .ab-shot.ra { position: relative; top: auto; }
   /* The club's rooms as a row of cards to swipe, each its drawing over its name and its line (RoomArt.astro,
      styles/rail.css); the list stands down */
   .ab-shot.ra.rail { width: auto; justify-self: stretch; margin-inline: calc(-1 * var(--pad)); }
@@ -48,7 +47,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   .ab-rooms { display: none; }
 }
 
-/* ---------- House rules: the programme beside the door (the heading row is every section's .bighead .bh-line) ---------- */
+/* ---------- House rules: the programme beside the door ---------- */
 /* a column of air between the four rules and the door, as between the main room and its rooms above */
 .ab-rules-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
 .ab-rules-list { grid-column: 1 / span 5; list-style-type: ""; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
@@ -57,10 +56,10 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 /* A rule: its name, and the rule itself under it; a hairline above each */
 .ab-rule {
   display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px;
-  align-items: start; padding: clamp(18px, 1.8vw, 26px) 0; border-top: 1px solid var(--rule);
+  align-items: start; padding: var(--row-y) 0; border-top: 1px solid var(--rule);
 }
 .ab-rule:first-child { border-top-color: var(--rule-2); }
-.ab-rule-t { font: 500 var(--item)/1.15 var(--f-text); color: var(--fg); }
+.ab-rule-t { font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); }
 .ab-rule-x { max-width: 40ch; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 .ab-nw { white-space: nowrap; }
 /* phones and tablets: the door first, under the heading, then the four rules */
@@ -69,13 +68,10 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   .ab-rules-list, .ab-pouches { grid-column: 1; }
   .ab-pouches { order: -1; width: min(100%, 560px); }
 }
-@media (max-width: 599px) {
-  .ab-rule:last-child { padding-bottom: 20px; }
-}
 
 /* ---------- Finding us: the ways to reach the club, under the home page's block (Visit.astro) ---------- */
-/* Four plates in a row (two by two under 900px): matte lacquer inside one hairline, each with its line icon in
-   steel, its name and a line under the name. */
+/* Four plates in a row (two by two under 900px): the wall's concrete a shade deeper inside one hairline, each with its line
+   icon in steel, its name and a line under the name. */
 .ab-ways {
   list-style-type: ""; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 10px;
@@ -86,6 +82,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 .ab-way {
   position: relative; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; justify-items: start;
   width: 100%; padding: 20px 20px 22px; text-align: left; color: var(--fg);
+  background: rgb(0 0 0 / .26); box-shadow: inset 0 0 0 1px rgb(167 174 179 / .14);
   transition: box-shadow .3s ease, scale .2s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -94,12 +91,13 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   background: var(--needle-line); opacity: 0; transform: scaleX(.04); transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
 }
 .ab-way-ic { width: 24px; height: 24px; margin-bottom: 16px; fill: none; stroke: var(--steel-hi); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s ease; }
-.ab-way-k { font: 500 var(--item-s)/1.25 var(--f-text); letter-spacing: .01em; }
+.ab-way-k { font: 400 var(--item-s)/1.25 var(--f-text); }
 /* words break only where a line may: between words, or after the @ of the address */
 .ab-way-v { margin-top: 6px; font: 400 15px/1.45 var(--f-text); color: var(--ash); font-variant-numeric: lining-nums; overflow-wrap: normal; text-wrap: balance; transition: color .3s ease; }
 .ab-way:active { scale: .98; }
 .ab-way:focus-visible::after { opacity: 1; transform: none; }
 @media (hover: hover) {
+  .ab-way:hover { box-shadow: inset 0 0 0 1px rgb(167 174 179 / .34); }
   .ab-way:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
   .ab-way:hover .ab-way-ic { stroke: var(--shirt); }
   .ab-way:hover .ab-way-v { color: var(--fg-2); }
@@ -117,13 +115,11 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   .ab-way-v { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .ab-way::after { transition: none; } }
-/* the room's light spills out when the door opens */
 
 /* ---------- A phone held sideways (or any screen as short): see landscape.css ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   /* the drawing and the photograph within the screen */
   .ab-pouches { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.05)); } /* the door with its top: 600 × 560 */
-  .ab-shot { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.5)); }
 }
 
 /* ---------- The entrance and the reception: the brandbook's own pictures ----------
@@ -132,12 +128,11 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 .ab-entry { padding-top: var(--head-gap); }
 .ab-entry-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 56px); align-items: start; }
 .ab-entry figure { margin: 0; }
-.ab-entry-b { margin-top: clamp(60px, 12vw, 200px); }
-.ab-entry-ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #0b0b0c; outline: 1px solid rgb(167 174 179 / .14); outline-offset: -1px; }
+.ab-entry-ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
 .ab-entry-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ab-entry figcaption { display: grid; gap: 6px; margin-top: 16px; font: 400 15px/1.55 var(--f-text); color: var(--fg-2); }
-.ab-entry-k { font: 400 12px/1 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg); }
+.ab-entry-k { font: 400 12px/1 var(--f-text); color: var(--fg); }
 @media (max-width: 699px) {
   .ab-entry-in { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .ab-entry-b { margin-top: 0; width: 82%; justify-self: end; }
+  .ab-entry-b { width: 82%; justify-self: end; }
 }

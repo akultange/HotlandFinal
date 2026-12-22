@@ -49,7 +49,7 @@ const L = {
     <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">{t.book}</button>
   </PageTitle>
 
-  <section class="sec bkp pic-room" data-room>
+  <section class="sec bkp">
     <h2 class="sr-only">{say(lang, 'Заявка на бронь', 'Your booking request', '预订申请')}</h2>
     <div class="wrap g12 bkp-in">
       {/* an evening at a table: the page's picture */}
@@ -60,15 +60,15 @@ const L = {
         <div class="invite">
           <Logo height={13} sign="tight" />
           <p class="t-s" set:html={keepShort(L.ask, lang)} />
-              <div class="btns invite-ask">
-                {/* frames: «Забронировать» stays the page's one main button */}
-                <button class="btn btn-line btn-sm" type="button" data-contact="callback">{t.callback}</button>
-              </div>
-              {(site.whatsapp || site.telegram) && <p class="t-s invite-or">{f.faster}</p>}
+          <div class="btns">
+            {/* a dark button: «Забронировать» stays the page's one main action */}
+            <button class="btn btn-sm" type="button" data-contact="callback">{t.callback}</button>
+          </div>
+          {(site.whatsapp || site.telegram) && <p class="t-s">{f.faster}</p>}
           {(site.whatsapp || site.telegram) && (
             <div class="btns invite-msg">
-              {site.whatsapp && <a class="btn btn-line btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
-              {site.telegram && <a class="btn btn-line btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+              {site.whatsapp && <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
+              {site.telegram && <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
             </div>
           )}
         </div>
@@ -83,25 +83,28 @@ const L = {
 </Base>
 
 <style>
-  /* The page's picture and the card beside it, right under the page's name: the name is the section's heading,
-     so the content starts the heading gap under it (global.css, .ptitle + .sec; the terms' own small heading is
-     not the section's). */
-  :global(.ptitle) + .bkp { padding-top: var(--head-gap); }
+  /* The page's picture and the card beside it, right under the page's name. */
   .bkp-shot { grid-column: 1 / span 7; }
   .bkp-side { grid-column: 9 / span 4; gap: 56px; }
   /* an upright photograph in a frame a little wider than tall: the frame keeps its middle band, the raised
      glasses with the ice bucket under them and the lamp behind */
   .bkp-shot :global(.photo) { aspect-ratio: 5 / 4; }
   .bkp-shot :global(.photo img) { object-position: 50% 42%; }
-  @media (min-width: 900px) and (min-height: 600px) { .bkp-shot { position: sticky; top: calc(var(--hdr) + 32px); align-self: start; } }
-  /* The card beside the picture, square-cut like every plate. Its buttons stand in one column of one width: the
-     two requests one under the other, the two messengers side by side under them, each half that width. */
-  .invite { justify-self: stretch; } /* as wide as its column, whatever its words: the English ones left it narrower */
+  @media (min-width: 900px) and (min-height: 600px) { .bkp-shot { position: sticky; top: calc(var(--hdr) + 24px); align-self: start; } }
+  /* The card beside the picture, square-cut, as wide as its column: the club's logo and the ways to ask. Its buttons stand
+     in one column of one width: the two requests one under the other, the two messengers side by side under them, each
+     half that width. */
+  .invite {
+    position: relative; display: grid; gap: 20px; justify-items: center; justify-self: stretch; text-align: center;
+    padding: clamp(36px, 4vw, 52px) clamp(24px, 3vw, 40px); background: var(--lacquer); border: 1px solid var(--rule-2);
+  }
+  .invite > :global(.logo) { margin: 8px 0 12px; }
   .invite .t-s { text-wrap: balance; }
   .invite .btns { display: grid; gap: 10px; width: min(100%, 264px); }
   .invite .invite-msg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .invite .btn { padding-inline: 10px; }
-  /* the terms in short are read, so they are the text face at its reading size (the shared rows set them a step
-     smaller) */
-  .fine .row .k { font-size: 16px; }
+  /* the terms in short, at the reading size */
+  .fine { gap: 20px; }
+  .fine .row { padding: 13px 0; }
+  .fine .row .k { font-size: 16px; color: var(--fg-2); }
 </style>

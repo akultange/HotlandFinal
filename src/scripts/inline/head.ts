@@ -74,7 +74,7 @@ function unasked() {
   addEventListener('pageshow', (e) => { if (e.persisted && answered()) root.classList.remove('door-unasked'); });
 }
 
-/** The home page's entrance plays in full once per visit (styles/global.css, Home hero). */
+/** The home page's entrance plays in full once per visit (styles/hero.css). */
 function entrance() {
   if (!/\/(ru|en|zh)\/?$/.test(location.pathname)) return;
   if (stored('sessionStorage', 'hl-hero-seen')) add('hero-again');
@@ -82,7 +82,7 @@ function entrance() {
 }
 
 /** While one page changes into the next, the glass parts kept in place trade their blur for a plain tint
- *  (styles/global.css, html.vt): Safari pictures the blur as a square past their round edges. */
+ *  (styles/motion.css, html.vt): Safari pictures the blur as a square past their round edges. */
 function pageChange() {
   const done = () => root.classList.remove('vt');
   addEventListener('pageswap', (e) => { if (e.viewTransition) add('vt'); });

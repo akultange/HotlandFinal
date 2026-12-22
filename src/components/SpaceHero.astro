@@ -36,6 +36,8 @@ const fits = [`--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`, `--fit-p
 const img = media(shot.img);
 const sizes = layout === 'full' ? '100vw' : '(max-width: 899px) 92vw, 44vw';
 const set = await photo(img, sizes, false);
+// across the whole screen the film's crop is the screen's own (spaces.css); beside the words it is the picture's
+const pos = layout === 'split' && shot.pos ? `object-position:${shot.pos}` : undefined;
 const poster = await inlineScript('poster');
 const leadHtml = lead ? keepShort(tr(lead, lang), lang) : '';
 ---
@@ -43,14 +45,14 @@ const leadHtml = lead ? keepShort(tr(lead, lang), lang) : '';
   <figure class="sp-hero-media" data-rise>
     {shot.film ? (
       <Fragment>
-      <video muted loop playsinline preload="metadata" data-poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={shot.pos ? `object-position:${shot.pos}` : undefined} data-poster-phone={shot.imgPhone ? media(shot.imgPhone) : undefined}>
+      <video muted loop playsinline preload="metadata" data-poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={pos} data-poster-phone={shot.imgPhone ? media(shot.imgPhone) : undefined}>
         {shot.filmPhone && <source src={media(shot.filmPhone)} type="video/mp4" media={PHONE} />}
         <source src={media(shot.film)} type="video/mp4" />
       </video>
       <script is:inline set:html={poster} />
       </Fragment>
     ) : (
-      <img src={img} {...set} alt={tr(shot.alt, lang)} decoding="async" style={shot.pos ? `object-position:${shot.pos}` : undefined} />
+      <img src={img} {...set} alt={tr(shot.alt, lang)} decoding="async" style={pos} />
     )}
   </figure>
   <div class="wrap sp-hero-in" style={ink}>

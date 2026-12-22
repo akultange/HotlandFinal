@@ -21,7 +21,7 @@ const lang = Astro.params.lang as Lang;
 const { o } = Astro.props as { o: Occasion };
 const t = ui[lang];
 const title = tr(o.title, lang);
-// the three more pictures: 4:3, 1:1 and 3:4, side by side at one height (global.css, .trio)
+// the three more pictures: 4:3, 1:1 and 3:4, side by side at one height (.trio)
 const ratios = ['4/3', '1/1', '3/4'];
 const keep = (s: string) => holdHyphens(holdShort(s, lang));
 // The request is the booking dialog (Book.astro), opened by a link to the booking page with a party and this occasion
@@ -47,7 +47,7 @@ const requestSteps = [
 
   {/* 01 What comes with a party: the heading and the four rows on the left; the occasion's photograph on the
        right, its top level with the heading's */}
-  <section class="sec pic-room" aria-labelledby="occ-in-h" data-room>
+  <section class="sec" aria-labelledby="occ-in-h">
     <div class="wrap">
       <div class="g12">
         <div class="occ-words">
@@ -66,10 +66,10 @@ const requestSteps = [
 
   {/* 02 Membership: the three cards as on the home page, with the heading row (title, note and the link to the
        membership page) inside the field */}
-  <section class="sec" data-room>
+  <section class="sec">
     <div class="wrap">
       <MemberCards lang={lang}>
-        <div slot="head" class="bighead bh-line">
+        <div slot="head" class="bighead">
           <p class="ovl">{tr(ovl.card, lang)}</p>
           <h2 class="t-l" set:html={tr(membership.title, lang)} />
           <div class="bighead-side">
@@ -82,7 +82,7 @@ const requestSteps = [
   </section>
 
   {/* 03 Three more photographs of such a night, side by side at one height */}
-  <section class="sec-t pic-room" data-room>
+  <section class="sec-t">
     <h2 class="sr-only">{say(lang, 'Как это выглядит', 'How it looks', '现场图片')}</h2>
     <div class="wrap trio">
       {o.more.map((f, i) => <Photo src={media(f.img)} alt={tr(f.alt, lang)} ratio={ratios[i]} pos={f.pos} />)}
@@ -108,8 +108,8 @@ const requestSteps = [
         </div>
         {(site.whatsapp || site.telegram) && (
           <div class="btns rq-msg">
-            {site.whatsapp && <a class="btn btn-line btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
-            {site.telegram && <a class="btn btn-line btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+            {site.whatsapp && <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
+            {site.telegram && <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
           </div>
         )}
       </div>
@@ -123,6 +123,10 @@ const requestSteps = [
   .occ-words { grid-column: 1 / span 5; display: grid; align-content: start; gap: var(--head-gap); }
   .occ-words .rows { text-wrap: pretty; }
   .occ-pic { grid-column: 7 / span 6; align-self: start; }
+  /* The three more pictures, 4:3, 1:1 and 3:4: columns in that proportion (16:12:9), so all three stand the same height; on
+     phones the wide one goes on top and the other two share a row. */
+  .trio { display: grid; grid-template-columns: 16fr 12fr 9fr; gap: var(--gap); align-items: start; }
+  @media (max-width: 899px) { .trio { grid-template-columns: 12fr 9fr; } .trio > :global(:first-child) { grid-column: 1 / -1; } }
   /* The request block. A wide screen: the words and, under them, the messengers on the left; the steps and the
      main button on the right, beside both. One column: the words, the steps and the main button, then the
      messengers. */
@@ -142,7 +146,7 @@ const requestSteps = [
     /* a phone: the steps and the main button come straight after the words; the drawing waits for a wider screen */
     .rq-words :global(.rq-art) { display: none; }
   }
-  /* the step you are on: white over the needle along its rule (global.css, --needle-line), as a chosen thing is
+  /* the step you are on: white over the needle along its rule (--needle-line), as a chosen thing is
      marked everywhere on the site; the two to come are quieter */
   .rq-steps .row { position: relative; }
   .rq-steps .row[aria-current]::after {

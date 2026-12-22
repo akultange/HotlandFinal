@@ -30,8 +30,6 @@ Every page stands on one wall of the brandbook's concrete, black and lit from ab
 crosses it as the page scrolls, and each picture on the page lights the stone round it in its own colours. The wall is five
 CSS layers; where a graphics card can, one WebGL canvas draws the same (`src/scripts/wallgl.ts`).
 
-Some sections are dark rooms (`data-room`): the wall goes down to black there, and pictures have no edge.
-
 ## Type
 
 One face, Tenor Sans, one weight, in capitals; an e-mail address, a form's fields and the legal pages as written. The order
@@ -50,8 +48,8 @@ own system face.
 
 ## Pictures
 
-Hung on the wall: cut clean, a hairline of steel, a shadow. Black and white, or with the club's red kept. Drawings are of two
-kinds: thin steel lines (`src/data/lineart.ts`), and ink with burgundy, drawn live as they come into view
+On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the stone at
+its top and its foot. Black and white, or with the club's red kept. Drawings are of two kinds: thin steel lines (`src/data/lineart.ts`), and ink with burgundy, drawn live as they come into view
 (`InkArt.astro`, `HouseRules.astro`).
 
 ## Motion
@@ -62,5 +60,5 @@ transforms and opacity move. A visitor who asked for less motion gets everything
 ## For everyone
 
 Every control can be reached and worked with a keyboard, and shows it by the red line. Windows keep the focus and give it
-back. Text keeps at least 4.5:1 against what lies behind it. Every picture that says something is described. A finger's
-target is 44 px.
+back. Words keep at least 4.5:1 against the stone. Every picture that says something is described. A button is 44 px tall
+or more, and nothing to press is under 24.

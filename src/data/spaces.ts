@@ -13,7 +13,7 @@ type Station = { kind: 'hall' | 'stage' | 'bar' | 'private' | 'hookah' | 'pair';
 export type SpaceNext = { page: 'karaoke' | 'interior'; name: L; line: L; shot: SpaceShot };
 
 const doors: SpaceShot = {
-  img: 'night-1-2200-doors.webp', imgPhone: 'night-1-2200-doors-phone.webp', film: 'night-1-2200-doors.mp4', filmPhone: 'night-1-2200-doors-phone.mp4', pos: '50% 36%',
+  img: 'night-1-2200-doors.webp', imgPhone: 'night-1-2200-doors-phone.webp', film: 'night-1-2200-doors.mp4', filmPhone: 'night-1-2200-doors-phone.mp4',
   alt: { ru: 'Хостес в чёрном атласе распахивает двери клуба и с улыбкой приглашает внутрь', en: 'A hostess in black satin opens the club doors and invites you in with a smile', zh: '身着黑色缎面礼服的女接待推开俱乐部的大门，微笑着邀请您入内' },
 };
 const hall: SpaceShot = {

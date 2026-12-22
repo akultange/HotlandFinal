@@ -11,7 +11,7 @@ html.ask-lock { overflow: hidden; }
 .ask::backdrop { background: var(--smoke); }
 .ask-box {
   --ask-pad: clamp(20px, 3vw, 32px);
-  position: relative; display: flex; flex-direction: column; gap: 22px; max-height: calc(100vh - 32px); padding: 18px var(--ask-pad) var(--ask-pad);
+  position: relative; display: flex; flex-direction: column; gap: 22px; padding: 18px var(--ask-pad) var(--ask-pad);
   background: var(--lacquer);
   box-shadow: inset 0 0 0 1px var(--rule-2);
 }
@@ -41,7 +41,7 @@ html.ask-lock { overflow: hidden; }
 .ask-switch button[aria-pressed="true"] { color: var(--fg); box-shadow: var(--chosen); }
 .ask-x {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin-left: auto; color: var(--fg-2);
-  background: none; transition: box-shadow .2s ease, color .2s ease;
+  background: none; box-shadow: var(--ctl-line); transition: box-shadow .2s ease, color .2s ease;
 }
 @media (hover: hover) { .ask-x:hover { color: var(--fg); } }
 .ask-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
@@ -55,7 +55,7 @@ html.ask-lock { overflow: hidden; }
    on a 390px phone «Звонок» and the consent ran off the card's right edge. */
 .ask-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .ask-head { display: grid; gap: 8px; }
-.ask-h { margin: 0; font: 500 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); text-wrap: balance; }
+.ask-h { margin: 0; font: 400 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); text-wrap: balance; }
 .ask .field label { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
 .ask-h:focus { outline: none; }
 .ask-lead { margin: 0; font: 400 16px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
@@ -87,13 +87,14 @@ html.ask-lock { overflow: hidden; }
 /* phones: a sheet from the bottom, under the thumb */
 @media (max-width: 599px) {
   .ask { width: 100%; margin: auto 0 0; }
-  .ask-box { max-height: calc(100vh - 12px); padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .ask-box { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   @supports (height: 100dvh) { .ask-box { max-height: calc(100dvh - 12px); } }
   .ask[open] .ask-box { animation-name: ask-up; animation-duration: .34s; }
   .ask.ask-out .ask-box { animation-name: ask-down; }
   .ask-switch { flex: 1 1 auto; }
   .ask-switch button { height: 44px; padding: 0 14px; font-size: 14px; }
   .ask-x { width: 44px; height: 44px; }
+  .ask-h { font-size: var(--fs-head); }
   .ask-fail .ask-h { min-height: 44px; padding-right: 56px; }
   .ask-fields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }

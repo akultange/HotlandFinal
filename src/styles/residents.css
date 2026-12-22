@@ -2,8 +2,10 @@
    cast under them, the arrows under her portrait. */
 .mco { --mco-col: clamp(250px, 24vw, 400px); position: relative; padding: 0; }
 .mco-track { position: relative; height: max(100svh, 560px); }
-.mco-stage { position: relative; height: 100%; overflow: hidden; isolation: isolate; touch-action: pan-y;
-  /* the dark of the room meets the wall's concrete softly at the screen's top and foot, never in a hard line */ }
+.mco-stage { position: relative; height: 100%; overflow: hidden; isolation: isolate; touch-action: pan-y; }
+/* the room's picture, and the shade its words stand in, go into the stone together at the top and the foot; the words and
+   the buttons over them stay whole */
+:is(.mco-canvas, .mco-still), .mco-stage::after { -webkit-mask: var(--fade-room); mask: var(--fade-room); }
 .mco-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
 .mco.is-3d .mco-canvas { opacity: 1; }
 /* the words' side of the room is in shadow: a pillar the camera passes goes dark under them as it leaves the
@@ -11,9 +13,6 @@
 .mco-stage::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, rgb(14 13 13 / .94) 0, rgb(14 13 13 / .86) calc(var(--mco-clear, 30vw) - 90px), rgb(14 13 13 / 0) var(--mco-clear, 30vw));
-}
-.mco-stage::before { position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, var(--room-black), rgb(14 13 13 / .6) 40%, rgb(14 13 13 / 0));
 }
 .mco-stage.on-pic { cursor: pointer; }
 .mco-from { position: absolute; pointer-events: none; }
@@ -24,7 +23,8 @@
 .mco-ui :is(button, a) { pointer-events: auto; }
 .mco-top { padding-top: clamp(96px, 13vh, 150px); }
 .mco-top > * { max-width: var(--mco-col); }
-.mco-top .body { color: var(--ash); }
+/* the heading held to their narrow column by its own width (--head-len, Residents.astro) */
+@media (min-width: 900px) { .mco-top .t-l { font-size: min(var(--fs-head), calc(var(--mco-col) / var(--head-len, 7))); } }
 .mco-foot { grid-row: 3; padding-bottom: clamp(44px, 7vh, 84px); }
 .mco-foot > * { max-width: var(--mco-col); }
 
@@ -33,7 +33,7 @@
 .mco.swap .mco-her > * { opacity: 0; translate: 0 6px; }
 .mco-name {
   display: block; margin: 0; padding: .1em 0; border: 0; background: none; text-align: left; cursor: pointer;
-  font-family: var(--f-text); font-weight: 400; line-height: 1; text-transform: uppercase; color: var(--shirt);
+  font-family: var(--f-text); line-height: 1; color: var(--shirt);
   font-size: min(clamp(36px, 3.6vw, 62px), calc(var(--mco-col) / var(--name-len, 7.4)));
   text-box: trim-both cap alphabetic;
 }
@@ -41,16 +41,15 @@
 @media (hover: hover) { .mco-name:hover { color: #fff; } }
 /* her role under her name */
 .mco-role {
-  margin: clamp(12px, 1.8vh, 18px) 0 0; font: 400 clamp(12px, .95vw, 14px)/1 var(--f-text);
-  letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2);
+  margin: clamp(12px, 1.8vh, 18px) 0 0; font: 400 clamp(12px, .95vw, 14px)/1 var(--f-text); color: var(--fg-2);
 }
 .mco-meet { margin-top: clamp(20px, 3vh, 30px); }
 
 /* the troupe, as a programme names it: names as written, a dot between, hers white with the rupture's light
    under it */
-.mco-cast { margin: clamp(26px, 4.4vh, 44px) 0 0; padding-top: clamp(16px, 2.4vh, 22px); border-top: 1px solid var(--rule-2, rgb(255 255 255 / .1)); font: 400 15px/1.9 var(--f-text); letter-spacing: .02em; color: var(--ash); }
+.mco-cast { margin: clamp(26px, 4.4vh, 44px) 0 0; padding-top: clamp(16px, 2.4vh, 22px); border-top: 1px solid var(--rule-2, rgb(255 255 255 / .1)); font: 400 15px/1.9 var(--f-text); color: var(--ash); }
 .mco-ci { white-space: nowrap; }
-.mco-c { position: relative; margin: 0; padding: 2px 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; transition: color .3s ease; }
+.mco-c { position: relative; margin: 0; padding: 2px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; transition: color .3s ease; }
 /* Hers lit as the header lights the current page (nav.css, A): the logo's needle upright at the name's left, its
    notch turned to the name, in the header's deeper red, rising from its foot. */
 .mco-c::after {
@@ -62,11 +61,10 @@
 }
 .mco-c.on { color: var(--shirt); }
 .mco-c.on::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .8s var(--ease-grow) .03s; }
-.mco-dot { transition: opacity .3s ease; }
+.mco-dot { transition: opacity .3s ease; margin: 0 .55em; opacity: .5; }
 .mco-ci:has(+ .mco-ci > .mco-c.on) > .mco-dot { opacity: 0; }
 @media (hover: hover) { .mco-c:not(.on):hover { color: var(--fg); } }
 .mco-c:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 3px; }
-.mco-dot { margin: 0 .55em; opacity: .5; }
 
 /* without the 3D: her portrait flat where her niche would be, on the velvet within the steel hairline, and the
    next one beside it, smaller, as if further back */
@@ -91,7 +89,6 @@
   .mco { --mco-col: 100%; }
   .mco-stage::after { display: none; }
   .mco-top { padding-top: clamp(76px, 10vh, 100px); }
-  .mco-top .body { display: none; }
   /* The shade her words stand in rises behind her name and goes again under the cast, into the stone, on the
      curve the room's own picture fades by at its top and its foot, prints.css --fade-room. */
   /* Clear of the phone's bar: --dock is its height with the iPhone's bottom inset already in it. */
@@ -128,12 +125,12 @@
 .mco-key {
   position: relative; display: grid; place-items: center; flex: none;
   width: clamp(52px, 4vw, 64px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; background: none;
-  cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
   filter: drop-shadow(0 2px 6px rgb(0 0 0 / .85));
   transition: translate .16s var(--ease-on), filter .45s var(--ease-on);
 }
 .mco-key svg { width: 62%; height: 62%; fill: none; stroke-width: 1.4; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; transition: translate .5s var(--ease-grow); }
-/* the line of light under the arrow (global.css, --needle-line), struck from the middle */
+/* the line of light under the arrow (--needle-line), struck from the middle */
 .mco-key::after {
   content: ''; position: absolute; left: 18%; right: 18%; bottom: 14%; height: var(--needle-line-h); pointer-events: none;
   background: var(--needle-line); opacity: 0; transform: scaleX(.04);
@@ -166,7 +163,3 @@
   .mco-lily { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mco-key, .mco-key svg { transition: none; } }
-
-/* in the house lights (global.css) the room's own dark is the house's: the stage paints none, so its soft top
-   and foot sink into the same black the wall around it goes down to */
-:root .mco-stage { background: none; }

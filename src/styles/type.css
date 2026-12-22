@@ -1,64 +1,92 @@
-/* The type: sizes, spaces and spacing, for every page. Loaded after the parts' sheets, so it decides. One face,
-   Tenor Sans, in capitals. From the top of a section: the overline (.ovl), what the section is, in a word or
+/* The type. One face, Tenor Sans, which has one weight and no italic; in capitals, by style, so the words stay as written
+   for a screen reader and for search. From the top of a section: the overline (.ovl), what the section is, in a word or
    two, a short hairline before it; the heading; its line; its buttons. */
 
 :root {
   /* the scale, from a phone to a computer */
   --fs-display: clamp(56px, 9.6vw, 152px);   /* a page's name */
-  --fs-h2: clamp(38px, 4.5vw, 74px);         /* a section's heading */
+  --fs-h2: clamp(38px, 4.5vw, 74px);         /* a room's name (Интерьер, Караоке) */
+  --fs-head: clamp(28px, 3.1vw, 50px);       /* a section's heading */
   --fs-ovl: clamp(11px, .84vw, 12.5px);      /* an overline */
+  --statement: clamp(24px, 2.2vw, 34px);
+  --item: clamp(20px, 1.6vw, 26px);          /* a name in a list */
+  --item-s: 17px;
+  --lead: clamp(17px, 1.2vw, 18px);
+  /* the spacing of capitals (data/tenor.ts TRACK: the parts that size a name to fit read the same values) */
+  --track-h: .36em;   /* headings */
+  --track-n: .26em;   /* names */
+  --track-s: .14em;   /* labels */
+  --track-nav: .16em; /* the header's words, as tight as the bar's width needs */
   /* the colours of the quieter words */
-  --c-quiet: #b9bfc3;                        /* a heading's quiet half */
-  --c-ovl: #bcc2c6;                          /* the overline: steel, a step up from ash, for small words */
+  --c-quiet: #b9bfc3; /* a heading's quiet half */
+  --c-ovl: #bcc2c6;   /* the overline: steel, a step up from ash, for small words */
   /* the space */
   --ovl-gap: clamp(14px, 1.25vw, 20px);      /* overline → heading */
   --h-gap: clamp(16px, 1.6vw, 26px);         /* heading → its line */
   --act-gap: clamp(24px, 2.3vw, 36px);       /* the line → its buttons or link */
   --head-gap: clamp(40px, 4.2vw, 68px);      /* a heading row → what it heads */
+  font-synthesis: none;
 }
-/* the short screens keep the heading gap their own sheets give them, the room under a heading as small as their
-   sections' padding asks: a laptop under 820 px tall, global.css; a phone on its side, landscape.css */
+@media (max-width: 599px) {
+  :root {
+    --track-h: .24em; --track-n: .2em; --track-s: .12em;
+    /* a heading's longest word always fits the screen: thirteen capitals, «ЗАБРОНИРОВАТЬ», are about 12.6em */
+    --fs-head: min(28px, calc((100vw - 2 * var(--pad)) / 12.6));
+  }
+}
+:root[lang="en"] { --track-nav: .085em; }
+@media (max-width: 1439px) { :root { --track-nav: .11em; } :root[lang="en"] { --track-nav: .04em; } }
+@media (max-width: 1279px) { :root[lang="ru"] { --track-nav: .07em; } }
+/* short screens keep the room under a heading as small as their sections' padding asks: a laptop under 820 px tall, a
+   phone on its side */
 @media (min-width: 900px) and (max-height: 820px) { :root { --head-gap: clamp(16px, 1.8vw, 24px); } }
 @media (orientation: landscape) and (max-height: 500px) { :root { --head-gap: 16px; } }
+/* Tenor draws no Chinese: its signs come from the reader's system, a Hei sans as Tenor is a sans; the Latin and the
+   figures stay in Tenor */
+:root[lang="zh-Hans"] {
+  --f-text: 'Tenor Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+}
 
-/* THE OVERLINE: one per section heading, the word that says what the section is («Ближайшие вечера» over
-   «Афиша»). A short hairline before it, the steel of the labels; it comes in with its heading. */
+/* ---------- The roles ---------- */
+/* a page's name */
+.t-xl { font-family: var(--f-text); color: var(--fg); }
+/* a section's heading */
+.t-l { font: 400 var(--fs-head)/1.12 var(--f-text); color: var(--fg); text-wrap: balance; }
+/* an item: a step above the words */
+.t-m { font: 400 var(--item)/1.3 var(--f-text); text-wrap: balance; }
+.t-s { font: 400 var(--lead)/1.7 var(--f-text); }
+.lead { font: 400 var(--lead)/1.7 var(--f-text); color: var(--fg-2); max-width: 46ch; }
+.body { font: 400 16px/1.7 var(--f-text); color: var(--fg-2); max-width: 60ch; }
+.t-l + .body { font-size: var(--lead); }
+.label { font: 400 14px/1.5 var(--f-text); }
+.t-label { font: 400 12px/1.3 var(--f-text); font-variant-numeric: tabular-nums lining-nums; }
+/* Chinese reads best a touch taller between its lines */
+html[lang="zh-Hans"] :is(.lead, .body, .t-s, .bs-x) { line-height: 1.8; }
+:is(.t-xl, .t-l, .mrow .pr) { font-variant-numeric: lining-nums; }
+
+/* The spacing of capitals: headings as «ИНТЕРЬЕР», the names in a list, the small labels. */
+:is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name) { letter-spacing: var(--track-h); }
+:is(.pty-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .nta-name, .ab-rule-t, .gxv-t, .gxf-t, .cr-k, .cc-role, .mnav-links a, .ftg-a, .tabs button, .poster-name) { letter-spacing: var(--track-n); }
+:is(.ovl, .t-label, .btn, .lnk, .skip, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) { letter-spacing: var(--track-s); }
+/* spaced capitals carry their spacing past the last letter: a centred line gives some of it back */
+.center :is(.t-xl, .t-l) { margin-right: -.12em; }
+
+/* Two-part titles («Частная территория», «Ваш стол уже ждёт») say their second half more quietly, in ash. */
+:is(.t-xl, .t-l, .apl-h, .ask-h, .ptitle-sub) em { color: var(--c-quiet); -webkit-text-fill-color: currentColor; }
+
+/* ---------- The overline: one per section heading, the word that says what the section is ---------- */
 .ovl {
-  display: flex; align-items: center; gap: 14px; margin: 0;
-  font: 600 var(--fs-ovl)/1.2 var(--f-text); text-transform: uppercase;
-  color: var(--c-ovl); font-variant-numeric: lining-nums;
+  display: flex; align-items: center; gap: 14px; margin: 0 0 var(--ovl-gap);
+  font: 400 var(--fs-ovl)/1.2 var(--f-text); color: var(--c-ovl); font-variant-numeric: lining-nums;
 }
 .ovl::before { content: ''; flex: none; width: 28px; height: 1px; background: currentColor; opacity: .6; }
 /* centred: a hairline either side, and the spacing after the last letter given back */
 :is(.center, .bs) .ovl { justify-content: center; }
 :is(.center, .bs) .ovl::after { content: ''; flex: none; width: 28px; height: 1px; background: currentColor; opacity: .6; margin-left: -.22em; }
 @media (max-width: 599px) { .ovl { gap: 12px; } .ovl::before { width: 22px; } }
-
-/* THE SPACE OF A HEADING ROW (.bighead): the overline close over the heading, the heading a step over its line,
-   the line a larger step over its link; then a wide step to what the row heads. */
-.bighead { row-gap: 0; margin-bottom: var(--head-gap); }
-.bighead > .ovl { margin-bottom: var(--ovl-gap); }
-.bighead > :is(h2, h3, .t-l) + * { margin-top: var(--h-gap); }
-.bighead-side { gap: var(--act-gap); }
-
-/* ---------- a page's head: the name, its second line close under it, then the lead and the buttons ---------- */
-.ptitle-h { gap: clamp(10px, 1vw, 16px); }
-.ptitle-in { gap: clamp(26px, 2.8vw, 44px); }
-.ptitle-foot { gap: var(--act-gap) 48px; }
-
-/* PART BY PART: where a part's own rules set a role differently */
-/* the overline keeps its step over whatever heading follows it, in any part (a heading row sets it the same way) */
-.ovl { margin-bottom: var(--ovl-gap); }
 .ovl + :is(h2, h3, .t-l) { margin-top: 0; }
-
-/* the Афиша's posters: a night's name centred over her, as she stands in the middle of her poster */
-:root .poster-frame .poster-name { justify-self: center; text-align: center; }
-
-/* the residents: the line close under its heading, as in every heading row */
-:root .mco-top .body { margin-top: var(--h-gap); }
-
-/* An overline in a part that spaces its children with a grid's gap: the gap would stand between the overline and
-   its heading on top of the overline's own step (38–78px instead of 18). */
+/* In a part that spaces its children with a grid's gap, the gap would stand between the overline and its heading on top
+   of the overline's own step: it is taken back (--ovl-pull, the part's gap). */
 .stack { --ovl-pull: 24px; }
 .cc-txt { --ovl-pull: clamp(18px, 1.8vw, 26px); }
 .gxf-head { --ovl-pull: clamp(14px, 1.3vw, 20px); }
@@ -69,120 +97,18 @@
 .cta-words { --ovl-pull: clamp(18px, 2cqw, 26px); }
 @media (max-width: 899px) { .cta-words { --ovl-pull: 22px; } }
 :is(.stack, .cc-txt, .gxf-head, .occ-words, .cr-apply-head, .bs .bighead, .vs-head, .cta-words) > .ovl + :is(h2, h3, .t-l) { margin-top: calc(-1 * var(--ovl-pull)); }
-/* the backstage's heading row centres its lines on a gap of its own: its line keeps the heading's one step, not
-   two */
-.bs .bighead > :is(h2, .t-l) + * { margin-top: calc(var(--h-gap) - var(--ovl-pull)); }
 
-/* ---------- The face ----------
-   Tenor has one weight and no italic: the browser draws nothing bolder or slanted, and a heading's quiet half is
-   said in ash. */
-:root {
-  --track-h: .36em;   /* data/tenor.ts TRACK.h: the parts that size a name to fit read the same value */
-  --track-n: .26em;
-  --track-s: .14em;
-  font-synthesis: none;
-}
-@media (max-width: 599px) {
-  :root { --track-h: .24em; --track-n: .2em; --track-s: .12em; }
-}
-/* Chinese: Tenor draws no Chinese, so its signs come from the reader's system, a Hei sans as Tenor is a sans;
-   the Latin and the figures stay in Tenor */
-:root[lang="zh-Hans"] {
-  --f-text: 'Tenor Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
-  }
-
-/* ---------- every word: capitals, the face's own spacing, its one weight, upright ----------
-   the exceptions inside :where add no weight, so the roles below still win; the hero's wordmark and its line keep
-   the spacing of the logo they belong to */
-:root body,
-:root body *:not(:where(svg, svg *, input, textarea, select, option, .legal .prose, .legal .prose *, .hv-rail, .hv-rail *, [href^="mailto:"], [href^="mailto:"] *, [data-mail], [data-mail] *)) {
-  text-transform: uppercase !important;
-  letter-spacing: 0 !important;
-  font-weight: 400 !important;
-  font-style: normal !important;
-}
-:root :is(.legal .prose, .legal .prose *, input, textarea, select, option) { text-transform: none !important; }
-/* an email address is an address, not a word: as it is written, lower case, so it reads and copies as itself */
-:root :is([href^="mailto:"], [href^="mailto:"] *, [data-mail], [data-mail] *) { text-transform: none !important; letter-spacing: .02em !important; font-weight: 400 !important; }
-:root :is(input, textarea)::placeholder { text-transform: uppercase; }
-
-/* ---------- headings: spaced as «ИНТЕРЬЕР» ---------- */
-:root :is(.t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .gx-title, .mco-name, .mdv-name, .sp-name, .spk-dawn-name),
-:root :is(.t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .gx-title, .mco-name, .mdv-name, .sp-name, .spk-dawn-name) * {
-  letter-spacing: var(--track-h) !important;
-}
-/* a heading's quieter half: ash, upright, as the sample's letters are */
-:root :is(.t-xl, .t-l, .apl-h, .ask-h, .cta-h, .ptitle-sub) em { color: var(--c-quiet, #b9bfc3); -webkit-text-fill-color: currentColor; }
-
-/* ---------- names: a menu's pages, the names in a list ---------- */
-:root :is(.pty-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .nta-name, .ab-rule-t, .gxv-t, .gxf-t, .cr-k, .cc-role, .mnav-links a, .ftg-a, .tabs button, .poster-name),
-:root :is(.pty-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .nta-name, .ab-rule-t, .gxv-t, .gxf-t, .cr-k, .cc-role, .mnav-links a, .ftg-a, .tabs button, .poster-name) * {
-  letter-spacing: var(--track-n) !important;
-}
-
-/* ---------- labels: the small capitals ---------- */
-:root :is(.ovl, .t-label, .btn, .lnk, .skip, .n, .hdr-book, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier),
-:root :is(.ovl, .t-label, .btn, .lnk, .skip, .n, .hdr-book, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) * {
-  letter-spacing: var(--track-s) !important;
-}
-/* the nights on Медиа: names, their dates as labels; the spacing after a name's last letter is given back, so
-   the date and the slit stand at its middle: gallery.css, .gxn */
-:root .gxn-name { letter-spacing: .2em !important; margin-right: -.2em; --gxn-track: .2em; }
-:root .gxn-sub { letter-spacing: .1em !important; margin-right: -.1em; }
-/* the club's number in the header is figures, not a label: as written, the face's own spacing */
-:root .hdr-tel { letter-spacing: .04em !important; }
-
-/* ---------- a heading never breaks inside a word ----------
-   Spaced capitals are wide: where a heading meets the edge of its column it comes down to the column, or takes a
-   new line between words, never between letters */
-:root :is(.t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .mco-name, .sp-name) {
-  overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important;
-}
-/* the residents' heading stands in their narrow column: held to it by its own width, --head-len: Residents */
+/* ---------- A section's heading row (.bighead) ----------
+   One column on one left edge: the overline, the heading, a step to its line, a larger step to its link, then a wide step
+   to what the row heads. */
+.bighead { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; margin-bottom: var(--head-gap); }
+.bighead > :is(h2, h3, .t-l) + * { margin-top: var(--h-gap); }
+.bighead-side { display: grid; justify-items: start; gap: var(--act-gap); }
+.bighead-side .body { max-width: 46ch; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; text-wrap: pretty; }
 @media (min-width: 900px) {
-  :root .mco-top .t-l { font-size: min(var(--fs-head), calc(var(--mco-col) / var(--head-len, 7))); }
+  .bighead:has(> .bighead-side > .lnk) { position: relative; }
+  .bighead > .bighead-side > .lnk { position: absolute; right: 0; bottom: 0; }
+  .bighead:has(> .bighead-side > .lnk) > .bighead-side .body { max-width: min(46ch, calc(100vw - 2 * var(--pad) - 280px)); }
 }
-
-/* ---------- the footer on a phone: the email on the left, the address on the right, one row ---------- */
-@media (max-width: 899px) {
-  :root .ftg-mail { font-size: min(12.5px, 3.3vw); }
-  :root .ftg-addr { font-size: min(13px, 3.4vw); line-height: 1.35; white-space: normal; max-width: 15.5em; text-wrap: balance; }
-}
-
-/* ---------- a phone: a heading's longest word always fits the screen ----------
-   the longest heading words are thirteen capitals, «ЗАБРОНИРОВАТЬ»: about 12.6em at the phone's spacing; a heading
-   comes down from its size only where the screen is too narrow for that, a card's heading also by the card's
-   padding */
-@media (max-width: 599px) {
-  :root :is(.t-l:not(.long), .apl-h, .ask-h, .afisha-mname) { font-size: min(var(--fs-head), calc((100vw - 2 * var(--pad)) / 12.6)) !important; }
-  :root .cta-h { font-size: min(var(--fs-head), calc((100vw - 2 * var(--pad) - 40px) / 12.6)) !important; }
-}
-
-/* ---------- the 18+ key's line (AgeGate.astro, gate.css .gk-words) ----------
-   On a computer it stays one row under the key. On an upright phone, in capitals, the whole sentence is wider than
-   the screen. */
-@media (max-aspect-ratio: 1/1) {
-  :root .gk-words { white-space: normal; width: min(88cqw, 25em); text-align: center; }
-  :root .gk-note { font-size: min(12px, 3.2cqw); line-height: 1.5; text-wrap: balance; }
-}
-
-/* ---------- the space pages on a phone: a room's name and the page's name fitted to the screen ----------
-   on a phone a room's name may take a line a word, its longest word fitted to the screen beside the timeline:
-   --fit-ph, InteriorPage.astro and KaraokePage.astro; the page's own name on one line: SpaceHero.astro */
-@media (max-width: 599px) {
-  :root .sp .sp-name.t-l { white-space: normal; font-size: min(var(--nmax, 34px), 34px, calc((100vw - 2 * var(--pad) - 30px) / var(--fit-ph, 8))) !important; }
-  :root .sp .sp-title.t-xl { font-size: min(var(--fs-display, 56px), calc((100vw - 2 * var(--pad)) / var(--fit-ph, 6))) !important; }
-}
-
-/* Караоке's song on the black wall is a statement, as the words thrown on the wall are: capitals at the face's
-   own spacing, not a heading's */
-:root .sp .spk-song-text, :root .sp .spk-song-text * { letter-spacing: 0 !important; }
-
-/* ---------- the header's sections: menu items, spaced, as tight as the bar's width needs ----------
-   The bar's right half holds four words and the club's number: from 1440px down the spacing tightens, as nav.css
-   tightens their room, so the last word never meets the number. */
-:root { --track-nav: .16em; }
-:root[lang="en"] { --track-nav: .085em; }
-@media (max-width: 1439px) { :root { --track-nav: .11em; } :root[lang="en"] { --track-nav: .04em; } }
-@media (max-width: 1279px) { :root[lang="ru"] { --track-nav: .07em; } }
-:root .hdr-links a, :root .hdr-links a * { letter-spacing: var(--track-nav) !important; }
+/* the backstage's row centres its lines on a gap of its own: its line keeps the heading's one step, not two */
+.bs .bighead > :is(h2, .t-l) + * { margin-top: calc(var(--h-gap) - var(--ovl-pull)); }

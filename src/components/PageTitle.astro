@@ -1,8 +1,9 @@
 ---
-// An inner page's header: the page's own name, big, a second line under it, then the lead and the actions in one row. The
-// name is the brandbook's heading (global.css, .t-xl): Tenor in capitals, spaced wide, in the brandbook's white.
+// An inner page's head: the page's own name, big, a second line under it, then the lead and the actions in one row
+// (styles/page-title.css).
 import { keepShort } from '../data/format';
 import { tenorWidth, TRACK } from '../data/tenor';
+import '../styles/page-title.css';
 interface Props {
   title: string;
   /** A second line under the page's name (may contain <em>). */
@@ -26,7 +27,7 @@ const fitM = Math.max(2.4, ...words.map((w) => tenorWidth(w, TRACK.hPhone))).toF
 const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), /[а-яё]/i.test(lead) ? 'ru' : 'en');
 ---
 <section class:list={['ptitle', { 'has-band': band }]}>
-  <div class="wrap ptitle-in">
+  <div class:list={['wrap ptitle-in', { 'is-short': hasActions && !lead }]}>
     <h1 class="ptitle-h">
       <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fitM}`} set:html={title} />
       {sub && <span class="ptitle-sub" set:html={sub} />}

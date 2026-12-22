@@ -1,81 +1,81 @@
-/* Buttons and controls: their materials, their outlines, their icons. The rules carry :root, one step weightier than the
-   parts' own sheets, which may load after this one. */
+/* Buttons, links and the small square keys: their materials, their outlines, their light. A button (.btn) does a thing; a
+   link with an arrow (.lnk) leads to another page. The main action is .btn-crimson. */
 
-/* ---------- Controls ----------
-   An arrow means "to another page" (.lnk); a button does the thing (.btn): Зоны' «Забронировать» are buttons now,
-   the gallery's way back a link (Zones.astro, GalleryNext.astro), the roles' "→" the links' own arrow. */
 :root {
+  /* a control's hairline, at rest and lit */
   --ctl-line: inset 0 0 0 1px rgb(167 174 179 / .46);
   --ctl-line-lit: inset 0 0 0 1px rgb(236 236 232 / .55);
-  --arrow-steel-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%239ba0a7' stroke-width='1.5'/%3E%3C/svg%3E");
-  --arrow-shirt-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%23ecece8' stroke-width='1.5'/%3E%3C/svg%3E");
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E"); /* a mask, for an arrow in any colour */
+  --arrow-steel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%239ba0a7' stroke-width='1.5'/%3E%3C/svg%3E");
+  --arrow-shirt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%23ecece8' stroke-width='1.5'/%3E%3C/svg%3E");
+  /* The needle: the glowing L of the logo, upright, and lying on its side with its spur up. */
+  --needle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 127.8 596.58'%3E%3Cdefs%3E%3CradialGradient cx='-144.98' cy='1112.8' fx='-144.98' fy='1112.8' r='.29' gradientTransform='translate(32177.6421 1150932.1147) scale(221.5026 -1034)' gradientUnits='userSpaceOnUse' id='hs1'%3E%3Cstop offset='0' stop-color='%23790903' stop-opacity='.62'/%3E%3Cstop offset='.2' stop-color='%23580703' stop-opacity='.46'/%3E%3Cstop offset='.42' stop-color='%23410502' stop-opacity='.27'/%3E%3Cstop offset='.67' stop-color='%232d0402' stop-opacity='.12'/%3E%3Cstop offset='1' stop-color='%231f0201' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.56' cy='1113.07' fx='-145.56' fy='1113.07' r='.29' gradientTransform='translate(13137.1692 864046.8783) scale(89.7984 -776)' gradientUnits='userSpaceOnUse' id='hs2'%3E%3Cstop offset='0' stop-color='%23de1106' stop-opacity='.82'/%3E%3Cstop offset='.13' stop-color='%23c71006' stop-opacity='.71'/%3E%3Cstop offset='.31' stop-color='%23aa0c04' stop-opacity='.53'/%3E%3Cstop offset='.54' stop-color='%238c0a03' stop-opacity='.28'/%3E%3Cstop offset='.77' stop-color='%236a0702' stop-opacity='.11'/%3E%3Cstop offset='1' stop-color='%23470401' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-146.66' cy='1113.22' fx='-146.66' fy='1113.22' r='.29' gradientTransform='translate(5914.1777 761746.5769) scale(39.9104 -684)' gradientUnits='userSpaceOnUse' id='hs3'%3E%3Cstop offset='0' stop-color='%23eb2116' stop-opacity='.96'/%3E%3Cstop offset='.2' stop-color='%23e01d12' stop-opacity='.88'/%3E%3Cstop offset='.43' stop-color='%23cf180f' stop-opacity='.61'/%3E%3Cstop offset='.65' stop-color='%23af1108' stop-opacity='.31'/%3E%3Cstop offset='.85' stop-color='%238f0d06' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23660a05' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.38' cy='1120.63' fx='-145.38' fy='1120.63' r='.29' gradientTransform='translate(17775.9597 110124.3965) scale(121.7267 -98)' gradientUnits='userSpaceOnUse' id='hs4'%3E%3Cstop offset='0' stop-color='%23d2150b' stop-opacity='.48'/%3E%3Cstop offset='.26' stop-color='%23bc1007' stop-opacity='.36'/%3E%3Cstop offset='.5' stop-color='%239f0c05' stop-opacity='.21'/%3E%3Cstop offset='.76' stop-color='%23820b05' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23550703' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.65' cy='1133.18' fx='-145.65' fy='1133.18' r='.29' gradientTransform='translate(13450.6657 45629.4674) scale(91.7939 -40)' gradientUnits='userSpaceOnUse' id='hs5'%3E%3Cstop offset='0' stop-color='%23e81c11' stop-opacity='.72'/%3E%3Cstop offset='.27' stop-color='%23d51a10' stop-opacity='.53'/%3E%3Cstop offset='.52' stop-color='%23be1209' stop-opacity='.3'/%3E%3Cstop offset='.76' stop-color='%23940e07' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23630803' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient x1='80.45' y1='1575.8' x2='80.45' y2='1078.71' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs6'%3E%3Cstop offset='0' stop-color='%231f0302' stop-opacity='.1'/%3E%3Cstop offset='.12' stop-color='%23300503' stop-opacity='.72'/%3E%3Cstop offset='.24' stop-color='%23630b06' stop-opacity='.95'/%3E%3Cstop offset='.37' stop-color='%23ba251d'/%3E%3Cstop offset='.46' stop-color='%23c3342d'/%3E%3Cstop offset='.51' stop-color='%23c3342d'/%3E%3Cstop offset='.55' stop-color='%23c93830'/%3E%3Cstop offset='.63' stop-color='%23c0251d'/%3E%3Cstop offset='.73' stop-color='%23840e07'/%3E%3Cstop offset='.85' stop-color='%23490905' stop-opacity='.88'/%3E%3Cstop offset='1' stop-color='%231f0302' stop-opacity='.1'/%3E%3C/linearGradient%3E%3ClinearGradient x1='63.9' y1='1332.15' x2='105.35' y2='1332.15' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs7'%3E%3Cstop offset='0' stop-color='%23220200' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23300200' stop-opacity='.22'/%3E%3Cstop offset='.65' stop-color='%23300200' stop-opacity='.59'/%3E%3Cstop offset='1' stop-color='%23200200' stop-opacity='.68'/%3E%3C/linearGradient%3E%3ClinearGradient x1='59.69' y1='1500.45' x2='59.69' y2='1156' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs8'%3E%3Cstop offset='0' stop-color='%23eb2015' stop-opacity='0'/%3E%3Cstop offset='.19' stop-color='%23eb1d12' stop-opacity='.34'/%3E%3Cstop offset='.35' stop-color='%23eb291f' stop-opacity='.78'/%3E%3Cstop offset='.48' stop-color='%23eb3a31' stop-opacity='.99'/%3E%3Cstop offset='.54' stop-color='%23eb3a31'/%3E%3Cstop offset='.61' stop-color='%23eb2c22' stop-opacity='.93'/%3E%3Cstop offset='.75' stop-color='%23eb2015' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23eb170c' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='60.45' y1='1329.78' x2='99.02' y2='1329.78' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs9'%3E%3Cstop offset='0' stop-color='%23eb2f25' stop-opacity='.56'/%3E%3Cstop offset='.24' stop-color='%23eb2319' stop-opacity='.65'/%3E%3Cstop offset='.61' stop-color='%23eb1e13' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23eb1d12' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='58.42' y1='1435.25' x2='58.42' y2='1222.35' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs10'%3E%3Cstop offset='0' stop-color='%23eb372d' stop-opacity='0'/%3E%3Cstop offset='.37' stop-color='%23ff9e94' stop-opacity='.6'/%3E%3Cstop offset='.49' stop-color='%23ffa297' stop-opacity='.8'/%3E%3Cstop offset='.55' stop-color='%23eb473f' stop-opacity='.75'/%3E%3Cstop offset='.69' stop-color='%23eb342a' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23eb271d' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='63.9' cy='298.29' rx='63.9' ry='298.29' fill='url(%23hs1)'/%3E%3Cellipse cx='66.2' cy='301.75' rx='25.91' ry='223.86' fill='url(%23hs2)' opacity='.58'/%3E%3Cellipse cx='60.91' cy='302.91' rx='11.51' ry='197.32' fill='url(%23hs3)' opacity='.76'/%3E%3Cellipse cx='78.87' cy='302.33' rx='35.12' ry='28.27' fill='url(%23hs4)'/%3E%3Cellipse cx='80.59' cy='302.33' rx='26.48' ry='11.54' fill='url(%23hs5)'/%3E%3Cpath d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z' fill='url(%23hs6)'/%3E%3Cpath d='M64.22,243.08c.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57L64.22,243.08Z' fill='url(%23hs7)'/%3E%3Cpath d='M58.95,129.24c-.19,51.18-1.57,101.6-1.75,136.68-.27,33.81-.09,79.51.09,107.29.21,35.46.91,75.58,1.81,100.48.18-32.37,1.33-72.35,1.67-102.33.49-28.06,1.05-49.18,1.47-61.64.33-10.71-.57-35.89-.92-53.63C60.96,215.81,60.04,163.69,58.95,129.24Z' fill='url(%23hs8)'/%3E%3Cpath d='M60.26,285.25c5.11,9.7,15.04,15.07,37.95,16.91-19.86.6-29.24,2.94-37.76,12.4C61.22,307,61.23,295.38,60.26,285.25Z' fill='url(%23hs9)'/%3E%3Cpath d='M58.34,194.44c-.39,30.31-.44,63.25-.56,91.97-.07,34.67.13,80.23.56,120.93.21-41.83.74-83.68.74-121.05C59.06,257.95,58.78,225.48,58.34,194.44Z' fill='url(%23hs10)'/%3E%3C/svg%3E");
+  --needle-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 596.58 127.8'%3E%3Cdefs%3E%3CradialGradient cx='-144.98' cy='1112.8' fx='-144.98' fy='1112.8' r='.29' gradientTransform='translate(32177.6421 1150932.1147) scale(221.5026 -1034)' gradientUnits='userSpaceOnUse' id='hs1'%3E%3Cstop offset='0' stop-color='%23790903' stop-opacity='.62'/%3E%3Cstop offset='.2' stop-color='%23580703' stop-opacity='.46'/%3E%3Cstop offset='.42' stop-color='%23410502' stop-opacity='.27'/%3E%3Cstop offset='.67' stop-color='%232d0402' stop-opacity='.12'/%3E%3Cstop offset='1' stop-color='%231f0201' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.56' cy='1113.07' fx='-145.56' fy='1113.07' r='.29' gradientTransform='translate(13137.1692 864046.8783) scale(89.7984 -776)' gradientUnits='userSpaceOnUse' id='hs2'%3E%3Cstop offset='0' stop-color='%23de1106' stop-opacity='.82'/%3E%3Cstop offset='.13' stop-color='%23c71006' stop-opacity='.71'/%3E%3Cstop offset='.31' stop-color='%23aa0c04' stop-opacity='.53'/%3E%3Cstop offset='.54' stop-color='%238c0a03' stop-opacity='.28'/%3E%3Cstop offset='.77' stop-color='%236a0702' stop-opacity='.11'/%3E%3Cstop offset='1' stop-color='%23470401' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-146.66' cy='1113.22' fx='-146.66' fy='1113.22' r='.29' gradientTransform='translate(5914.1777 761746.5769) scale(39.9104 -684)' gradientUnits='userSpaceOnUse' id='hs3'%3E%3Cstop offset='0' stop-color='%23eb2116' stop-opacity='.96'/%3E%3Cstop offset='.2' stop-color='%23e01d12' stop-opacity='.88'/%3E%3Cstop offset='.43' stop-color='%23cf180f' stop-opacity='.61'/%3E%3Cstop offset='.65' stop-color='%23af1108' stop-opacity='.31'/%3E%3Cstop offset='.85' stop-color='%238f0d06' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23660a05' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.38' cy='1120.63' fx='-145.38' fy='1120.63' r='.29' gradientTransform='translate(17775.9597 110124.3965) scale(121.7267 -98)' gradientUnits='userSpaceOnUse' id='hs4'%3E%3Cstop offset='0' stop-color='%23d2150b' stop-opacity='.48'/%3E%3Cstop offset='.26' stop-color='%23bc1007' stop-opacity='.36'/%3E%3Cstop offset='.5' stop-color='%239f0c05' stop-opacity='.21'/%3E%3Cstop offset='.76' stop-color='%23820b05' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23550703' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.65' cy='1133.18' fx='-145.65' fy='1133.18' r='.29' gradientTransform='translate(13450.6657 45629.4674) scale(91.7939 -40)' gradientUnits='userSpaceOnUse' id='hs5'%3E%3Cstop offset='0' stop-color='%23e81c11' stop-opacity='.72'/%3E%3Cstop offset='.27' stop-color='%23d51a10' stop-opacity='.53'/%3E%3Cstop offset='.52' stop-color='%23be1209' stop-opacity='.3'/%3E%3Cstop offset='.76' stop-color='%23940e07' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23630803' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient x1='80.45' y1='1575.8' x2='80.45' y2='1078.71' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs6'%3E%3Cstop offset='0' stop-color='%231f0302' stop-opacity='.1'/%3E%3Cstop offset='.12' stop-color='%23300503' stop-opacity='.72'/%3E%3Cstop offset='.24' stop-color='%23630b06' stop-opacity='.95'/%3E%3Cstop offset='.37' stop-color='%23ba251d'/%3E%3Cstop offset='.46' stop-color='%23c3342d'/%3E%3Cstop offset='.51' stop-color='%23c3342d'/%3E%3Cstop offset='.55' stop-color='%23c93830'/%3E%3Cstop offset='.63' stop-color='%23c0251d'/%3E%3Cstop offset='.73' stop-color='%23840e07'/%3E%3Cstop offset='.85' stop-color='%23490905' stop-opacity='.88'/%3E%3Cstop offset='1' stop-color='%231f0302' stop-opacity='.1'/%3E%3C/linearGradient%3E%3ClinearGradient x1='63.9' y1='1332.15' x2='105.35' y2='1332.15' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs7'%3E%3Cstop offset='0' stop-color='%23220200' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23300200' stop-opacity='.22'/%3E%3Cstop offset='.65' stop-color='%23300200' stop-opacity='.59'/%3E%3Cstop offset='1' stop-color='%23200200' stop-opacity='.68'/%3E%3C/linearGradient%3E%3ClinearGradient x1='59.69' y1='1500.45' x2='59.69' y2='1156' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs8'%3E%3Cstop offset='0' stop-color='%23eb2015' stop-opacity='0'/%3E%3Cstop offset='.19' stop-color='%23eb1d12' stop-opacity='.34'/%3E%3Cstop offset='.35' stop-color='%23eb291f' stop-opacity='.78'/%3E%3Cstop offset='.48' stop-color='%23eb3a31' stop-opacity='.99'/%3E%3Cstop offset='.54' stop-color='%23eb3a31'/%3E%3Cstop offset='.61' stop-color='%23eb2c22' stop-opacity='.93'/%3E%3Cstop offset='.75' stop-color='%23eb2015' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23eb170c' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='60.45' y1='1329.78' x2='99.02' y2='1329.78' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs9'%3E%3Cstop offset='0' stop-color='%23eb2f25' stop-opacity='.56'/%3E%3Cstop offset='.24' stop-color='%23eb2319' stop-opacity='.65'/%3E%3Cstop offset='.61' stop-color='%23eb1e13' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23eb1d12' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='58.42' y1='1435.25' x2='58.42' y2='1222.35' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs10'%3E%3Cstop offset='0' stop-color='%23eb372d' stop-opacity='0'/%3E%3Cstop offset='.37' stop-color='%23ff9e94' stop-opacity='.6'/%3E%3Cstop offset='.49' stop-color='%23ffa297' stop-opacity='.8'/%3E%3Cstop offset='.55' stop-color='%23eb473f' stop-opacity='.75'/%3E%3Cstop offset='.69' stop-color='%23eb342a' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23eb271d' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(0 127.8) rotate(-90)'%3E%3Cellipse cx='63.9' cy='298.29' rx='63.9' ry='298.29' fill='url(%23hs1)'/%3E%3Cellipse cx='66.2' cy='301.75' rx='25.91' ry='223.86' fill='url(%23hs2)' opacity='.58'/%3E%3Cellipse cx='60.91' cy='302.91' rx='11.51' ry='197.32' fill='url(%23hs3)' opacity='.76'/%3E%3Cellipse cx='78.87' cy='302.33' rx='35.12' ry='28.27' fill='url(%23hs4)'/%3E%3Cellipse cx='80.59' cy='302.33' rx='26.48' ry='11.54' fill='url(%23hs5)'/%3E%3Cpath d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z' fill='url(%23hs6)'/%3E%3Cpath d='M64.22,243.08c.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57L64.22,243.08Z' fill='url(%23hs7)'/%3E%3Cpath d='M58.95,129.24c-.19,51.18-1.57,101.6-1.75,136.68-.27,33.81-.09,79.51.09,107.29.21,35.46.91,75.58,1.81,100.48.18-32.37,1.33-72.35,1.67-102.33.49-28.06,1.05-49.18,1.47-61.64.33-10.71-.57-35.89-.92-53.63C60.96,215.81,60.04,163.69,58.95,129.24Z' fill='url(%23hs8)'/%3E%3Cpath d='M60.26,285.25c5.11,9.7,15.04,15.07,37.95,16.91-19.86.6-29.24,2.94-37.76,12.4C61.22,307,61.23,295.38,60.26,285.25Z' fill='url(%23hs9)'/%3E%3Cpath d='M58.34,194.44c-.39,30.31-.44,63.25-.56,91.97-.07,34.67.13,80.23.56,120.93.21-41.83.74-83.68.74-121.05C59.06,257.95,58.78,225.48,58.34,194.44Z' fill='url(%23hs10)'/%3E%3C/g%3E%3C/svg%3E");
+  /* The slit: the cut of the logo alone, a spindle of the club's red, sharp at both ends, white-hot in its middle. */
+  --slit: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2012%20120'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient%20id='h'%20cx='.5'%20cy='.5'%20r='.5'%3E%3Cstop%20offset='0'%20stop-color='%23e3160b'%20stop-opacity='.42'/%3E%3Cstop%20offset='.55'%20stop-color='%23cc130c'%20stop-opacity='.14'/%3E%3Cstop%20offset='1'%20stop-color='%23cc130c'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient%20id='c'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b5100a'/%3E%3Cstop%20offset='.3'%20stop-color='%23ee2416'/%3E%3Cstop%20offset='.5'%20stop-color='%23ff6a52'/%3E%3Cstop%20offset='.7'%20stop-color='%23ee2416'/%3E%3Cstop%20offset='1'%20stop-color='%23b5100a'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='w'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23fff1ea'%20stop-opacity='0'/%3E%3Cstop%20offset='.5'%20stop-color='%23fff4ee'/%3E%3Cstop%20offset='1'%20stop-color='%23fff1ea'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx='6'%20cy='60'%20rx='6'%20ry='52'%20fill='url(%23h)'/%3E%3Cpath%20d='M6%200C6.35%2034%207.7%2050%207.7%2060S6.35%2086%206%20120C5.65%2086%204.3%2070%204.3%2060S5.65%2034%206%200Z'%20fill='url(%23c)'/%3E%3Cpath%20d='M6%2018C6.2%2042%206.75%2054%206.75%2060S6.2%2078%206%20102C5.8%2078%205.25%2066%205.25%2060S5.8%2042%206%2018Z'%20fill='url(%23w)'/%3E%3C/svg%3E");
+  --needle-red: rgb(214 18 11); /* the logo's own red, for the light the needle throws */
+  /* The needle along a rule: white-hot at its middle and red toward its ends, struck from its middle outwards. */
+  --needle-line: radial-gradient(50% 50% at 50% 50%, #fff 0, var(--light-core) 5%, color-mix(in srgb, var(--light) 88%, transparent) 20%, color-mix(in srgb, var(--light) 34%, transparent) 52%, transparent 100%);
+  --needle-line-h: 5px;
+  /* a lamp's pace: on over about half a second; the needle's growth, slowing as it reaches its length */
+  --ease-on: cubic-bezier(.22, .61, .36, 1);
+  --ease-grow: cubic-bezier(.16, 1, .3, 1);
 }
-:root .rail-cap .btn { margin-top: 6px; } /* Зоны on a phone: the rooms' cards book with the same button, RoomArt.astro */
-html:root .cr-role .cr-go i {
-  width: 22px; height: 11px; font-size: 0; color: transparent;
-  background: var(--arrow-steel-img) 50% 50% / 22px 11px no-repeat; transition: translate .5s var(--ease-out);
-}
-@media (hover: hover) { html:root .cr-role:hover .cr-go i { background-image: var(--arrow-shirt-img); translate: 5px 0; } }
-/* The membership page: the head's red button the one way to ask for a card. */
-:root .mem-cap .lnk[href*="type=card"] { display: none; }
-:root :is(.ic-btn, .ask-x, .apl-x, .gxv-close, .gxv-nav, .mdv-btn, .mbar-call) { box-shadow: var(--ctl-line); }
-/* «Звонок», on the phone's bar and in its menu: a plate of the brand's steel with dark words, so the call stands
-   out beside the red booking instead of a dark frame */
-:root .mbar-call:active { filter: brightness(.9); }
-html:root .mbar-word { gap: var(--label-track); } /* «Забронировать» tracked as «Звонок» beside it is */
-/* one close: a 48px square, a 16px cross (the booking's and the form's); the viewer's word kept for the ear */
-:root .gxv-close { width: 48px; height: 48px; padding: 0; justify-content: center; gap: 0; }
-:root .gxv-close > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:root :is(.gxv-close, .mdv-close) i { width: 16px; height: 16px; }
-:root :is(.gxv-close, .mdv-close) i::before,
-:root :is(.gxv-close, .mdv-close) i::after { left: -1.5px; right: -1.5px; height: 1.25px; margin-top: -.625px; }
-:root .mdv-close { width: 48px; height: 48px; }
-@media (max-width: 899px) { :root .mdv-close { width: 48px; height: 48px; } }
-/* one viewer arrow: a 52px square, the long arrow (GalleryViewer.astro takes the artists' story's) */
-:root .mdv-nav { width: 52px; height: 52px; margin-top: -26px; }
-/* one underline for a link in a line of text (.tl) */
-:root #cookie-settings .ck-text a, html:root .cr-tel, :root .ftg-addr, :root .gx-count a {
-  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2);
-  transition: text-decoration-color .2s, color .2s;
-}
-:root .gx-count a { padding-bottom: 0; background: none; }
-:root :is(.ftg-addr, .gx-count a):is(:hover, :focus-visible),
-:root #cookie-settings .ck-text a:is(:hover, :focus-visible),
-html:root .cr-tel:is(:hover, :focus-visible) { text-decoration-color: var(--light); }
-/* the cookie card: «Принять» and «Отказаться» the same steel button (equal weight is also the fair way to ask) */
-:root #cookie-settings .ck-yes { color: var(--fg); background-color: rgb(7 7 7 / .38); box-shadow: var(--ctl-line); }
-:root #cookie-settings .ck-yes::before { display: block; }
-:root #cookie-settings .ck-yes:is(:focus-visible, :active) { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
-@media (hover: hover) { :root #cookie-settings .ck-yes:hover { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); } }
 
-/* ---------- Icons and corners ----------
-   Telegram and VK in steel as the phone is beside them (their own marks kept, BrandIcon.astro), in the same square
-   cell of the one ring, 44px wherever they are. */
-:root .ic-btn { border-radius: 0; }
-:root .mnav-reach .ic-btn { width: 44px; height: 44px; }
-:root .ic-btn.ic-brand {
-  color: var(--fg-2); box-shadow: var(--ctl-line); filter: none;
-  transition: color .3s var(--ease-on), box-shadow .3s var(--ease-on), scale .2s var(--ease-on);
+/* ---------- Buttons ----------
+   Square, flat, in small capitals. Lit (the pointer, the keyboard's focus, a tap while pressed): the block black, its
+   hairline faint, the words white, a light on its face, and the needle grown along its foot. */
+.btn, .lnk {
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  border: 0; border-radius: 0;
+  font: 400 12px/1 var(--f-text); white-space: nowrap;
+  color: var(--fg); -webkit-tap-highlight-color: transparent;
+  background-color: rgb(7 7 7 / .38);
+  box-shadow: var(--ctl-line);
+  transition: color .4s var(--ease-on), background-color .45s var(--ease-on), box-shadow .45s var(--ease-on), scale .3s var(--ease-on);
 }
-:root .ic-brand .bic { width: 34px; height: 34px; }
-:root .ic-brand .bic circle { fill: none; }
-:root .ic-brand .bic path { fill: currentColor; }
-@media (hover: hover) { :root .ic-btn.ic-brand:hover { color: var(--shirt); box-shadow: var(--ctl-line-lit); filter: none; } }
-:root :is(.vmeter-bar, .vmeter-bar i) { border-radius: 0; }
-@media (max-width: 899px) { :root .rail-dot::before { border-radius: 0; } }
-:root :is(.ic-btn, .mbar-call, .ftg-addr, .ab-way):focus-visible,
-html:root .cr-tel:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 3px; }
-:root .gk-key:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 10px; }
+:is(.btn, .lnk):is(:hover, :focus-visible) {
+  transition: color .5s var(--ease-on), background-color .6s var(--ease-on), box-shadow .6s var(--ease-on), scale .3s var(--ease-on);
+}
+/* the pulse of its words under the pointer (scripts/pulse.ts runs --hp, 0 to 1 and back) */
+.btn { height: 52px; padding: 0 28px; text-shadow: 0 0 calc(var(--hp, 0) * 8px) rgb(255 226 214 / calc(var(--hp, 0) * .5)); }
+.btn .pl-ch { position: relative; left: calc(var(--d, 0) * var(--hp, 0) * 1.1px); }
+.btn-sm { height: 44px; padding: 0 18px; font-size: 11px; }
+:is(.btn, .lnk):active { scale: .985; transition-duration: .12s; }
 
-/* ---------- The cookie card ---------- */
-:root #cookie-settings { background: var(--chrome); -webkit-backdrop-filter: none; backdrop-filter: none; }
-@media (max-width: 899px) { :root #cookie-settings { bottom: calc(var(--dock) + 10px); } } /* clear of the phone's bar, whatever its height */
-/* THE BUTTONS IN THE CLUB'S OWN MATERIALS the main action bordeaux lacquer, as the club's burgundy card
-   (styles/member-cards.css.vtier-bordeaux): the same gloss from its top corner into its foot and a steel rim. Every red
-   button takes it. Everywhere it stands (the phone's bar and its menu). */
+/* The light on the face: a layer of its own over the block's ground and under its words, which only fades (a gradient
+   can't be faded into another, a layer can). */
+:is(.btn, .lnk)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(72% 125% at 50% 100%, color-mix(in srgb, var(--needle-red) 32%, transparent), color-mix(in srgb, var(--needle-red) 9%, transparent) 55%, transparent 82%);
+  opacity: 0; transition: opacity .45s var(--ease-on);
+}
+/* The needle lies along the block's foot, under the words: its line on the foot (54% down the turned drawing), its spur
+   at the middle; at rest drawn in to its spur, out of sight. */
+:is(.btn, .lnk)::after {
+  content: ''; position: absolute; z-index: -1; left: 50%; bottom: 0; width: min(120%, 380px); aspect-ratio: 596.58 / 127.8;
+  translate: -50% 46%; pointer-events: none;
+  background: var(--needle-h) 0 0 / 100% 100% no-repeat;
+  filter: brightness(1.35) drop-shadow(0 0 2px rgb(240 46 30 / .9)) drop-shadow(0 0 7px rgb(214 18 11 / .55));
+  opacity: 0; transform: scaleX(.04); transform-origin: 50.6% 54%;
+  transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+}
+:is(.btn, .lnk):is(:focus-visible, :active) { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
+:is(.btn, .lnk):is(:focus-visible, :active)::before { opacity: 1; transition: opacity .6s var(--ease-on); }
+:is(.btn, .lnk):is(:focus-visible, :active)::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
+:is(.btn, .lnk):focus-visible { outline: none; }
+@media (hover: hover) {
+  :is(.btn, .lnk):hover { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
+  :is(.btn, .lnk):hover::before { opacity: 1; transition: opacity .6s var(--ease-on); }
+  :is(.btn, .lnk):hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
+}
+/* less motion: the light comes and goes without the needle growing */
+@media (prefers-reduced-motion: reduce) { :is(.btn, .lnk)::after { transform: none; } }
 
-/* ---------- the main action: bordeaux lacquer ---------- */
-html:root :is(.btn-crimson, .hdr-book:not(.hdr-tel)) {
+/* ---------- The main action: bordeaux lacquer, as the club's burgundy card ----------
+   A gloss from its top corner into its foot and a steel rim; lit, the lacquer a shade warmer, the rim brighter. */
+.btn-crimson {
   --lac: #520509;
   color: var(--shirt);
   background:
@@ -85,25 +85,34 @@ html:root :is(.btn-crimson, .hdr-book:not(.hdr-tel)) {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .19), inset 0 0 0 1px rgb(214 220 224 / .32), 0 1px 0 rgb(0 0 0 / .5);
   text-shadow: 0 1px 0 rgb(0 0 0 / .45);
 }
-/* lit: the lacquer a shade warmer, the rim brighter, the warm light rising from the foot */
-html:root :is(.btn-crimson, .hdr-book:not(.hdr-tel))::before {
-  background: radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .24), rgb(255 150 140 / .09) 50%, transparent 80%);
-}
-html:root :is(.btn-crimson, .hdr-book:not(.hdr-tel)):is(:focus-visible, :active) {
+.btn-crimson::before { background: radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .24), rgb(255 150 140 / .09) 50%, transparent 80%); }
+/* its needle in the logo's white-hot core: the hot middle white, the red aura a faint warm haze */
+.btn-crimson::after { filter: grayscale(1) sepia(.18) brightness(2.5) drop-shadow(0 0 1.5px rgb(255 241 213 / .9)) drop-shadow(0 0 6px rgb(255 190 170 / .32)); }
+.btn-crimson:is(:focus-visible, :active) {
   --lac: #640910;
   background-color: var(--lac);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(226 230 233 / .42), 0 1px 0 rgb(0 0 0 / .5);
 }
 @media (hover: hover) {
-  html:root :is(.btn-crimson, .hdr-book:not(.hdr-tel)):hover {
+  .btn-crimson:hover {
     --lac: #640910;
     background-color: var(--lac);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(226 230 233 / .42), 0 1px 0 rgb(0 0 0 / .5);
   }
 }
 
-/* ---------- the call: brushed silver ---------- */
-html:root :is(.mbar-call, .mnav-call) {
+/* ---------- A way on («Вся афиша»): small, its arrow stepping on and turning white under the pointer ---------- */
+.lnk {
+  height: 44px; padding: 0 52px 0 18px; font-size: 11px;
+  background-image: var(--arrow-steel); background-position: calc(100% - 18px) 50%; background-size: 22px 11px; background-repeat: no-repeat;
+  transition: color .4s var(--ease-on), background-color .45s var(--ease-on), box-shadow .45s var(--ease-on), scale .3s var(--ease-on), background-position .5s var(--ease-on);
+}
+.lnk:is(:hover, :focus-visible) { transition: color .5s var(--ease-on), background-color .6s var(--ease-on), box-shadow .6s var(--ease-on), scale .3s var(--ease-on), background-position .8s var(--ease-grow); }
+.lnk:is(:focus-visible, :active) { background-image: var(--arrow-shirt); background-position: calc(100% - 13px) 50%; }
+@media (hover: hover) { .lnk:hover { background-image: var(--arrow-shirt); background-position: calc(100% - 13px) 50%; } }
+
+/* ---------- «Звонок», on the phone's bar and in its menu: a plate of brushed silver with dark words ---------- */
+.mbar-call {
   color: #18191b;
   background:
     linear-gradient(180deg, rgb(255 255 255 / .42) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / .16) 100%),
@@ -112,25 +121,35 @@ html:root :is(.mbar-call, .mnav-call) {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), inset 0 -1px 0 rgb(0 0 0 / .28), inset 0 0 0 1px rgb(139 143 149 / .55);
   text-shadow: 0 1px 0 rgb(255 255 255 / .5);
 }
-html:root :is(.mbar-call, .mnav-call) .fic { color: #18191b; filter: drop-shadow(0 1px 0 rgb(255 255 255 / .5)); }
-html:root :is(.mbar-call, .mnav-call):active {
+.mbar-call .fic { filter: drop-shadow(0 1px 0 rgb(255 255 255 / .5)); }
+.mbar-call:active {
   background:
     linear-gradient(180deg, rgb(255 255 255 / .2) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / .24) 100%),
     var(--brushed) 50% 50% / 420px auto,
     #b4b8bd;
   box-shadow: inset 0 1px 2px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(139 143 149 / .6);
+  filter: brightness(.9);
 }
 
-/* ---------- the needle under the pointer, under the words ----------
-   The needle stays (the logo's L lying along the foot, its spur rising into the block, drawn out from the middle),
-   but it lies under the words now, where it lay over them, and it is never wider than it is on an ordinary button. */
-html:root :is(.btn, .lnk)::after { z-index: -1; width: min(120%, 380px); }
+/* ---------- The ways to reach the club as icons in a square of hairline steel ----------
+   The telephone (PhoneIcon.astro: it asks for a call back), the club's Telegram and VK (BrandIcon.astro). */
+.ic-btn {
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0;
+  color: var(--fg-2); background: none; box-shadow: var(--ctl-line); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .3s var(--ease-on), box-shadow .3s var(--ease-on), scale .2s var(--ease-on);
+}
+.ic-btn .fic { width: 19px; height: 19px; stroke-width: 1.3; }
+.ic-brand .bic { display: block; width: 34px; height: 34px; fill: currentColor; }
+@media (hover: hover) {
+  .ic-btn:hover { color: var(--shirt); }
+  .ic-brand:hover { box-shadow: var(--ctl-line-lit); }
+}
+.ic-btn:active { scale: .94; color: var(--shirt); }
 
-/* ---------- the pulse under the pointer, as the menu's words have it ---------- */
-.btn .pl-w { display: inline; white-space: inherit; }
-.btn .pl-ch { position: relative; left: calc(var(--d, 0) * var(--hp, 0) * 1.1px); }
-.btn { text-shadow: 0 0 calc(var(--hp, 0) * 8px) rgb(255 226 214 / calc(var(--hp, 0) * .5)); }
-
-/* the phone bar's «Забронировать», built letter by letter: its letters at the face's own spacing too */
-/* Chinese reads best a touch taller between its lines */
-html[lang="zh-Hans"] :is(.lead, .body, .t-s, .bs-x) { line-height: 1.8; }
+/* ---------- A link in a line of text: a hairline under it that catches the light ---------- */
+:is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr, .gx-count a) {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2);
+  transition: text-decoration-color .2s, color .2s;
+}
+:is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr, .gx-count a):is(:hover, :focus-visible) { text-decoration-color: var(--light); }

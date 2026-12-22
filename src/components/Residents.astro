@@ -30,7 +30,7 @@ const heading = say(lang, 'Резиденты', 'Residents', '驻场艺人');
 const headLen = Math.max(4, tenorWidth(heading, TRACK.h)).toFixed(2);
 const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
 ---
-<section class="sec mco" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={say(lang, 'карусель', 'carousel', '轮播')} data-mco style={`--name-len:${nameLen}`}>
+<section class="sec mco" id={id} aria-labelledby={`${id}-title`} aria-roledescription={say(lang, 'карусель', 'carousel', '轮播')} data-mco style={`--name-len:${nameLen}`}>
   <div class="mco-track" data-track>
     <div class="mco-stage" data-stage data-lenis-prevent-horizontal>
       <img class="mco-still" src={BLANK} alt="" aria-hidden="true" decoding="async" data-phone={stillPhone} data-laptop={stillLaptop} data-desk={stillDesk} />

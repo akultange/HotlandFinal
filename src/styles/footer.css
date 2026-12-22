@@ -1,47 +1,21 @@
-/* The footer (Footer.astro): the closing invitation, then the footer proper on a surface of its own. Nothing
-   glossy, no shadow. The only light is the logo's needle and, under a link the pointer is on, a line of the
-   light. */
-
-/* ---------- The closing invitation's drawing ----------
-   The card (.cta-card, global.css) holds the words on the left and, on the right, the guest, in chalk on lacquer.
-   When the card comes into view the pen draws it, then the needle is struck, then the lamp comes on (lineart.css). */
-.cta-art {
-  --mark: rgb(167 174 179 / .5);
-  --arm: clamp(10px, 1.1vw, 16px);
-  display: grid; place-items: center; min-width: 0;
-  min-height: clamp(300px, 37cqw, 520px); padding: clamp(12px, 1.8cqw, 26px);
-  background:
-    linear-gradient(var(--mark), var(--mark)) 0 0 / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 0 0 / 1px var(--arm) no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 0 / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 0 / 1px var(--arm) no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 0 100% / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 0 100% / 1px var(--arm) no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 100% / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 100% / 1px var(--arm) no-repeat;
-}
-.cta-guest { width: 100%; height: 100%; }
-@media (max-width: 899px) {
-  .cta-art { order: -1; min-height: 0; padding: 12px; }
-  .cta-guest { height: auto; }
-}
-
+/* The footer (Footer.astro). Nothing glossy, no shadow. The only light is the logo's needle and, under a link the pointer is
+   on, a line of the light. */
+.ft { overflow-x: clip; } /* the sign's light reaches past its column; it must never widen the page */
 .ft-host { position: relative; isolation: isolate; }
 
-/* a line icon (FooterIcon.astro; the dock's and the menu sheet's too): the line art's pen, 1.25 in 24, round
-   ends, in the colour of the words beside it or the part's own */
-.fic { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+/* the telephone (PhoneIcon.astro), here, on the phone's bar and in its menu: the line art's pen, 1.25 in 24, round ends,
+   in the colour of the words beside it or the part's own */
+.fic { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- «Сетка» ----------
    Plain words in the brandbook's spaced capitals, no boxes; under the pointer a word comes up white and the line of
-   light is struck under it from its middle (global.css, --needle-line), as on every button. */
+   light is struck under it from its middle (--needle-line), as on every button. */
 .ftg {
   --ftg-line: rgb(167 174 179 / .16);
   display: flex; flex-direction: column;
   padding-top: clamp(14px, 2.2vh, 28px);
 }
-/* The hours and the booking at the page's middle, as they stood over the L of the name: the footer's one centre,
-   the button under the figures. */
+/* The hours and the booking at the page's middle: the footer's one centre, the button under the figures. */
 .ftg-bill {
   flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   column-gap: var(--gap); align-items: start;
@@ -61,18 +35,18 @@
 .ftg-night { align-items: center; text-align: center; }
 .ftg-where { align-items: flex-end; text-align: right; }
 .ftg-k {
-  margin: 0 0 clamp(12px, 2vh, 20px); font: 400 11px/1 var(--f-text); text-transform: uppercase; color: var(--ash);
+  margin: 0 0 clamp(12px, 2vh, 20px); font: 400 11px/1 var(--f-text); color: var(--ash);
 }
 /* The eight pages as two columns of four. */
 .ftg-list { list-style-type: ""; margin: 0; padding: 0; display: grid; gap: clamp(9px, 1.5vh, 14px); justify-items: start; }
 .ftg-nav .ftg-list { grid-template-columns: repeat(2, max-content); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: clamp(28px, 3.4vw, 56px); }
 .ftg-a {
   position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 2px 0 4px; border: 0; background: none;
-  font: 400 12px/1.25 var(--f-text); text-transform: uppercase;
+  font: 400 12px/1.25 var(--f-text);
   white-space: nowrap; color: var(--fg-2); cursor: pointer; text-align: left;
   transition: color .35s var(--ease-on);
 }
-.ftg-mail { text-transform: none; letter-spacing: .06em; font-size: 13px; }
+.ftg-mail { font-size: 13px; }
 .ftg-a::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - 1px); height: var(--needle-line-h); pointer-events: none;
   background: var(--needle-line); opacity: 0; transform: scaleX(.04); transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
@@ -88,7 +62,7 @@
 /* the hours, large in the letters' steel, with the nights that close later under them, and the booking */
 .ftg-hours {
   display: flex; align-items: center; gap: clamp(12px, 1.2vw, 18px); margin: 0;
-  font: 400 clamp(38px, 3.5vw, 58px)/1 var(--f-text); letter-spacing: .01em; font-variant-numeric: lining-nums;
+  font: 400 clamp(38px, 3.5vw, 58px)/1 var(--f-text); font-variant-numeric: lining-nums;
   text-box: trim-both cap alphabetic;
 }
 .ftg-hours time { color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -96,11 +70,10 @@
 .ftg-dash { width: clamp(22px, 2.2vw, 36px); height: var(--needle-line-h); background: var(--needle-line); flex: none; }
 /* the nights that close later, in the labels' spaced capitals: «пт–сб до 07:00» */
 .ftg-also {
-  margin: clamp(12px, 1.8vh, 16px) 0 0; font: 400 11px/1.2 var(--f-text);
-  letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2);
+  margin: clamp(12px, 1.8vh, 16px) 0 0; font: 400 11px/1.2 var(--f-text); color: var(--fg-2);
 }
 .ftg-book { margin-top: clamp(16px, 2.6vh, 26px); }
-/* the ways to reach the club: the email, then the round icons (global.css, .ic-btn) */
+/* the ways to reach the club: the email, then the round icons (controls.css, .ic-btn) */
 .ftg-ics { display: flex; gap: 10px; margin-top: clamp(14px, 2.2vh, 20px); }
 /* the address, which opens the map: a line of text that lights as a link does */
 .ftg-addr {
@@ -151,17 +124,19 @@ html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-ou
   .ftg-nav { grid-area: nav; }
   .ftg-nav .ftg-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 2px 12px; align-self: stretch; }
   .ftg-reach { display: contents; }
-  .ftg-mail { grid-area: mail; justify-self: start; align-self: baseline; }
+  .ftg-mail { grid-area: mail; justify-self: start; align-self: baseline; white-space: nowrap; }
   .ftg-ics { grid-area: nav; align-self: end; justify-self: end; gap: 8px; margin: 0 0 -3px; }
   .ftg-ics .ic-btn { width: 36px; height: 36px; }
   .ftg-ics .ic-btn .fic { width: 17px; height: 17px; }
   .ftg-where { grid-area: where; justify-self: stretch; align-self: baseline; align-items: flex-end; text-align: right; min-width: 0; }
   .ftg-a { padding: 5px 0 7px; font-size: 11px; }
-  .ftg-mail { white-space: nowrap; }
+  /* the email on the left, the address on the right, one row */
+  .ftg-mail { font-size: min(12.5px, 3.3vw); }
+  .ftg-addr { max-width: 15.5em; font-size: min(13px, 3.4vw); line-height: 1.35; }
   .ftg-print { flex-direction: column; align-items: flex-start; gap: 6px; }
   .ftg-fine { gap: 4px 18px; }
   .ftg-copy { font-size: 12px; }
-  .ftg-pol > summary { font-size: 10px; letter-spacing: .14em; }
+  .ftg-pol > summary { font-size: 10px; }
   .ftg-pol-list { left: 0; }
 }
 @media (max-width: 899px) {
