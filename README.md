@@ -53,6 +53,12 @@ is still readable in a page.
 
 - **Code:** this repository, `akultange/hotlandbeta`, is Luka's and Gio's working copy, copied from `gilavi/hotland` (private) on 19 November 2026. It is public: nothing secret goes in it.
 - **Our copy online:** every push to `main` publishes it on GitHub Pages, https://akultange.github.io/hotlandbeta/ru/ (Settings → Pages → Source: GitHub Actions). The workflow, `.github/workflows/pages.yml`, runs `npm run build:github`: the preview build, after which `tools/build/github-pages.mjs` moves the site's addresses under the `/hotlandbeta/` folder and leaves out the Cloudflare and Timeweb files. Pages has no server, so the forms there send nothing. A run takes a few minutes; the Actions tab shows each one.
+- **Hidden copies, /skhila/ and /phase/:** https://akultange.github.io/HotlandFinal/skhila/ru/ is the branch `skhila`
+  (Luka's phase-1 with the 18+ entrance's key alone) and https://akultange.github.io/HotlandFinal/phase/ru/ is the
+  branch `phase-1`, both built into the same publish by `tools/build/copies.mjs`; nothing links to them and the root
+  stays main. A push to `phase-1` publishes again by itself (its `.github/workflows/preview.yml`), so /phase/ shows it
+  a few minutes later. After a push to `skhila`, publish main again (Actions → GitHub Pages → Run workflow). Delete a
+  branch and its folder goes with the next publish.
 - **The club's versions** are the Cloudflare preview (built from `gilavi/hotland`) and the Timeweb copy, both below. They change only when we take the work there: a Timeweb upload built from here, and a push to `gilavi/hotland` for the Cloudflare link.
 - **Site:** Cloudflare (Gio's account): https://hotland.club-site.workers.dev. The pages are static files in `dist/`. A small server function (`worker/index.ts`) handles only `/api/booking`, `/api/careers` and `/api/event`. `npm run deploy` builds the preview with `noindex` and publishes both. The first time on a machine, run `npx wrangler login`.
 - **Cloudflare deploys on push** to `gilavi/hotland`: it builds every push to that repository's `main` and publishes it to the preview within a minute or two. It runs `npm run build:preview`, then `npx wrangler deploy`, from the Worker's Settings → Builds, connected to `gilavi/hotland`. Build logs are on the Worker's Deployments tab. Other branches and pull requests get their own preview link, which shows up with the build. `npm run deploy` still works for a deploy by hand.
