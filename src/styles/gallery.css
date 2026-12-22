@@ -31,6 +31,69 @@
   .gx-count a::before { content: ''; position: absolute; inset: -12px -4px; }
 }
 html.motion.gate-past .gx-count { animation: rv-up 1.1s var(--ease-out) .55s backwards; }
+
+/* ---------- The photographs by night (GalleryNights.astro, 2026-12-22) ----------
+   A row of names with the night's date under each; the chosen one in shirt white with the logo's slit through it, as the
+   header has the page you are on (nav.css), the others in the header's steel, the slit opening through one under the
+   pointer. Under the page's name it is a row of its own (.gxn-top): on a computer it takes a second line when the nights
+   outgrow one, on a phone it is swiped. At the foot of the walk (.gxn-walk) it is smaller, always one line, across from
+   the marks (above them on a phone), and there only while the stage holds the screen. Without a script there is nothing
+   to choose with, so it is not shown. */
+.gxn { display: none; }
+html.js .gxn { display: flex; align-items: flex-start; column-gap: var(--gxn-gap); --gxn-gap: clamp(30px, 3.1vw, 48px); scrollbar-width: none; }
+html.js .gxn-walk { --gxn-gap: clamp(24px, 2.2vw, 34px); }
+.gxn::-webkit-scrollbar { display: none; }
+.gxn-b {
+  position: relative; z-index: 0; flex: none; display: grid; justify-items: center; gap: 9px; margin: 0; padding: 0; border: 0; background: none;
+  color: #a7acb0; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color .25s ease;
+}
+/* (a finger's height for each, unseen) */
+.gxn-b::before { content: ''; position: absolute; inset: -12px calc(var(--gxn-gap) / -2); }
+.gxn-name { position: relative; font: 400 16px/1 var(--f-text); }
+.gxn-sub { font: 400 11px/1 var(--f-text); color: var(--ash); transition: color .25s ease; }
+.gxn-name::after {
+  content: ''; position: absolute; z-index: -1; left: calc(50% - var(--gxn-track, 0em) / 2); top: 50%; width: 11px; height: 54px; translate: -50% -50%; pointer-events: none;
+  background: var(--slit) 50% 50% / 100% 100% no-repeat; clip-path: inset(50% 0); opacity: 0;
+  transition: opacity .3s ease, clip-path .5s cubic-bezier(.22, .61, .36, 1);
+}
+.gxn-b[aria-pressed="true"] { color: var(--shirt); cursor: default; }
+.gxn-b[aria-pressed="true"] .gxn-sub { color: var(--fg-2); }
+.gxn-b:is([aria-pressed="true"], :focus-visible) .gxn-name::after { opacity: 1; clip-path: inset(0); transition: opacity .25s ease, clip-path .8s cubic-bezier(.16, 1, .3, 1); }
+@media (hover: hover) {
+  .gxn-b:hover { color: var(--shirt); }
+  .gxn-b:hover .gxn-name::after { opacity: 1; clip-path: inset(0); transition: opacity .25s ease, clip-path .7s cubic-bezier(.16, 1, .3, 1); }
+}
+.gxn-b:focus-visible { outline: none; }
+.gxn-b:focus-visible .gxn-name { outline: var(--seam) solid var(--lit); outline-offset: 8px; }
+
+/* under the page's name (the room above and below inside it is the slit's) */
+.gxn-top { flex: 0 0 100%; min-width: 0; flex-wrap: wrap; row-gap: 30px; margin-top: clamp(2px, .8vw, 14px); padding: 22px 0 14px; }
+html.motion.gate-past .gxn-top { animation: rv-up 1.1s var(--ease-out) .65s backwards; }
+
+/* at the walk's foot */
+.gxn-walk {
+  position: absolute; left: calc(var(--pad) - var(--gxn-gap) / 2); bottom: calc(clamp(22px, 3.6vh, 40px) - 14px);
+  max-width: calc(100% - 2 * var(--pad) - 420px); padding: 20px calc(var(--gxn-gap) / 2) 14px; /* (the first and last names' finger room kept inside the row) */
+   overflow: auto hidden; overscroll-behavior-x: contain; pointer-events: auto;
+  opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s;
+}
+.gxn-walk.is-in { opacity: 1; visibility: visible; transition: opacity .6s ease .1s, visibility 0s; }
+.gxn-walk .gxn-b { gap: 7px; color: #b6babd; text-shadow: 0 0 2px rgb(0 0 0 / .7), 0 0 12px rgb(0 0 0 / .8); }
+.gxn-walk .gxn-name { font-size: 13px; }
+.gxn-walk .gxn-name::after { width: 9px; height: 44px; }
+.gxn-walk .gxn-sub { font-size: 10px; }
+@media (max-width: 899px) {
+  /* a row to swipe, edge to edge, its end going into the dark as the site's other rows do */
+  .gxn-top, .gxn-walk {
+    --gxn-fade: linear-gradient(90deg, transparent, #000 var(--pad), #000 calc(100% - 60px), transparent);
+    flex-wrap: nowrap; overflow: auto hidden; overscroll-behavior-x: contain; -webkit-mask-image: var(--gxn-fade); mask-image: var(--gxn-fade);
+  }
+  html.js .gxn, html.js .gxn-walk { --gxn-gap: 26px; }
+  .gxn-top { flex-basis: calc(100% + 2 * var(--pad)); margin: -4px calc(-1 * var(--pad)) 0; padding: 22px var(--pad) 12px; padding-inline-end: 64px; }
+  .gxn-name { font-size: 15px; }
+  .gxn-sub { font-size: 10px; }
+  .gxn-walk { left: 0; right: 0; max-width: none; bottom: calc(var(--dock) + 34px); padding: 18px var(--pad) 14px; padding-inline-end: 64px; }
+}
 /* where those links land: the walk's stage in place on its first picture, the films' strip in place */
 .gxd.is-3d { scroll-margin-top: 0; }
 .gxf { scroll-margin-top: calc(var(--hdr) + 24px - var(--sec-y)); }
@@ -40,6 +103,7 @@ html.motion.gate-past .gx-count { animation: rv-up 1.1s var(--ease-out) .55s bac
 /* the photographs show whole, edge to edge, with no fade or shadow into the page (the client: "remove shadow from
    gallery images"); the films stand in frames, like screens, so they read at once as films */
 .gxd-ph { -webkit-mask-image: none; mask-image: none; }
+.gxd-item[hidden] { display: none; } /* (another night's, where the pictures lie in rows) */
 
 /* =====================================================================
    Photographs

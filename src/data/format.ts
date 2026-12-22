@@ -16,6 +16,10 @@ export const weekdayName = (s: string, lang: Lang) => parse(s).toLocaleDateStrin
 export const fullDate = (s: string, lang: Lang) =>
   parse(s).toLocaleDateString(loc(lang), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+/** A night's date as its photographs are looked for: «7 ноября», with the year where it is not the latest one's. */
+export const nightDate = (s: string, lang: Lang, year = false) =>
+  parse(s).toLocaleDateString(loc(lang), { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) }).replace(/\s*г\.$/, '').replace(/ /g, '\u00a0');
+
 /** Russian typesetting: a short preposition, conjunction or particle stays on the line of the word after it
  *  ("в большом", "ни случилось"), and a run of them stays with it too ("и ни одного"). Returns HTML (a nowrap
  *  span); use with set:html on our own copy only. */

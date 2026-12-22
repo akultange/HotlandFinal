@@ -132,9 +132,11 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
    a soft dark halo of their own holds them off whatever moves behind. A half size up from the first and a step
    brighter, and no more: at a full size up and near the white they stood as large and as bright as the logo, and
    HOTLAND, the bar's centre, was lost among them (2026-12-16, Luka: "main eye and view point must be that"). So they
-   stay a step under the logo's own grey (#b0b1b3), and the logo has the widest air in the bar round it.) */
+   stay a step under the logo's own grey (#b0b1b3), and the logo has the widest air in the bar round it.
+   A hair closer together since 2026-12-22, for the club's number at the logo's size beside them: .hdr-tel below) */
 .hdr-links a { font-size: 12.5px; color: #a7acb0; text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
-.hdr-nav { --lk-pad: 11px; }
+.hdr-nav { --lk-pad: 9px; }
+html[lang="en"] .hdr-nav { --lk-pad: 7px; } /* (English has the longest words of the three) */
 .hdr-in { column-gap: clamp(20px, 2.5vw, 42px); }
 /* (the word's letters, each its own box for the pulse; the spacing after the last letter is given back, so the word
    stands in the middle of its room and the slit runs through its middle) */
@@ -300,6 +302,13 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
    on a computer there is none) */
 .hdr .hdr-tel:not([href]) { padding-right: 0; }
 .hdr .hdr-tel:not([href])::before, .hdr .hdr-tel:not([href])::after { content: none; }
+/* (at the logo's size, 2026-12-22, the club: «шрифтом больше, размер примерно как лого в центре этой шапки, номер нужен
+   заметнее»: its digits as tall as the logo's letters are, .7 of the type's size against --logo-h, at every width; on
+   the film it has the sections' own dark halo. In whole pixels, 16 and 15: at 16.5 Windows at 125% drew the thin foot of
+   the 9 and the top of the 3 faint, as if cut (the same day, Luka); a screen scaled further has the digits without the
+   font's hints: tools/fonts/figures.py) */
+.hdr .hdr-r .hdr-tel { font-size: calc(var(--logo-h) + 5px); text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
+@media (min-resolution: 1.3dppx) { .hdr .hdr-r .hdr-tel { font-family: 'Tenor Figures', var(--f-text); } }
 
 /* phones: three lines at the bar's right, no word (2026-12-13, the club's notes 1.5, H01; the word stays for screen
    readers); in the open sheet the lines fold into a cross. 1px lines, like every line. */
@@ -325,14 +334,15 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
    465px half). Below 1150px the sections fold into the menu, as on a phone: the bar keeps the flag, the logo,
    «Забронировать» and the three lines. */
 @media (max-width: 1439px) {
-  .hdr-nav { --lk-pad: 8px; }
+  .hdr-nav { --lk-pad: 7px; }
+  html[lang="en"] .hdr-nav { --lk-pad: 5px; }
   .hdr-links a { letter-spacing: .1em; font-size: 12px; }
   .hdr .hdr-book { padding: 0 10px; letter-spacing: .1em; }
   .hdr, .mnav { --logo-h: 10px; }
 }
 @media (max-width: 1279px) {
   .hdr-in { column-gap: 16px; }
-  .hdr-nav { --lk-pad: 6px; }
+  .hdr-nav { --lk-pad: 5px; }
   .hdr-links a, .hdr .hdr-book { font-size: 11px; }
   .hdr-name { padding: 0 4px; }
 }
@@ -340,6 +350,11 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
   .hdr-links, .hdr-hl { display: none; }
   .hdr-menu { display: inline-flex; }
   .hdr .hdr-book { font-size: 12px; letter-spacing: var(--label-track); padding: 0 16px; }
+}
+/* (the English words, longer, fold a little sooner: beside the number at its size they have no room below 1200px) */
+@media (min-width: 1150px) and (max-width: 1199px) {
+  html[lang="en"] :is(.hdr-links, .hdr-hl) { display: none; }
+  html[lang="en"] .hdr-menu { display: inline-flex; }
 }
 
 /* phones: the logo at the centre and "Menu" at the right, over the same line, and the current section's seam */

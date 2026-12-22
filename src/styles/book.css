@@ -38,7 +38,8 @@ html.motion .bk .apl-end:not([hidden]) .bk-done-tag { animation: bk-tag-swing 2.
    for the kinds, the main button to send); only its names, the kinds and the consent are set here at the text face's reading
    size, a step up from the shared form's, and its consent box is the windows' square frame with a shirt-white tick
    (the browser's own box was the one rounded thing left in it). */
-#book-form :is(legend.label, .field label, .consent) { font-size: 16px; }
+#book-form :is(legend.label, .field label) { font-size: 16px; }
+#book-form .consent { font-size: 11px; } /* (small, as in the windows: apply.css, the consent) */
 #book-form .choice-tiles span { font: 400 16px/1.25 var(--f-text); }
 #book-form .consent input {
   appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 1px 0 0; border: 0; border-radius: 0;

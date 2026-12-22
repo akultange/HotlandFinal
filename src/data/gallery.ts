@@ -5,7 +5,7 @@
 // readers and the full-screen viewer. Files live in /public/media (gal-NN-*.webp, with 720 px thumbnails) and
 // /public/video (the teaser).
 import type { L } from './i18n';
-import { night, acts } from './content';
+import { night, acts, pastEvents } from './content';
 import { usualNight } from './site';
 
 export type GalleryPhoto = {
@@ -25,6 +25,8 @@ export type GalleryPhoto = {
   film?: string;
   /** A wide picture, shown centred as a big moment. */
   wide?: boolean;
+  /** The night it was taken on: that night's slug among the Афиша's (data/cms/events.json); none for the club itself. */
+  night?: string;
 };
 
 export type GalleryFilm = {
@@ -78,11 +80,37 @@ const order = [
   'gal-07-red-stripes', 'gal-02-duet-red-blue', 'gal-10-red-light', 'gal-04-blue-velvet-chair', 'bar-menu-bar',
   'gal-11-foam-bath', 'gal-12-corset-chair', 'gal-14-armchair-duet',
 ];
+
+/** Which night each picture was taken on: a night's slug (data/cms/events.json, «past»), and its pictures by name. A
+ *  picture in no list here is seen under «Все вечера» only; a night with no pictures is not offered. PLACEHOLDERS, as
+ *  the past nights themselves are, until the club sends its first evenings (2026-12-22). To add an evening: its
+ *  pictures into `pictures` and `order` above, and one line here. */
+const takenOn: Record<string, string[]> = {
+  silver: ['gal-03-on-the-bar', 'gal-05-foam-from-above', 'gal-08-over-the-shoulder', 'gal-11-foam-bath'],
+  neon: ['gal-02-duet-red-blue', 'gal-07-red-stripes', 'gal-09-duet-curtain', 'gal-10-red-light', 'gal-13-blue-stripes'],
+  pink: ['gal-12-corset-chair', 'gal-14-armchair-duet', 'gal-15-behind-the-curtain'],
+  blue: ['bar-menu-kitchen', 'gal-06-dressing-room', 'gal-01-pole-red-smoke', 'bar-menu-entry', 'gal-04-blue-velvet-chair', 'bar-menu-bar'],
+};
+const nightOf = (name: string) => Object.keys(takenOn).find((slug) => takenOn[slug].includes(name));
+
 export const galleryPhotos: GalleryPhoto[] = order.map((name) => {
   const p = pictures.find((x) => x.src === m(`${name}.webp`));
   if (!p) throw new Error(`gallery: no picture ${name}`);
-  return p;
+  return { ...p, night: nightOf(name) };
 });
+
+/** The nights the photographs can be seen by, the newest first (GalleryNights.astro); `year`: its date is said with the
+ *  year, as it is not the latest night's. */
+export type GalleryNight = { slug: string; name: L; date: string; year: boolean };
+export const galleryNights: GalleryNight[] = pastEvents
+  .filter((e) => galleryPhotos.some((p) => p.night === e.slug))
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .map((e, _, all) => ({ slug: e.slug, name: { ...e.title, zh: e.title.zh ?? e.title.en }, date: e.date, year: e.date.slice(0, 4) !== all[0].date.slice(0, 4) }));
+
+/** What the page opens on: every photograph ('') while there are few enough to walk past, and from more than this the
+ *  newest night («когда их будет пятьсот… придётся пролистывать каждую»: the call of 15 December). */
+const FEW = 60;
+export const openingNight = galleryPhotos.length > FEW ? galleryNights[0]?.slug ?? '' : '';
 
 const loop = (name: string, ratio: string, cap: L, alt: L): GalleryFilm => ({ src: m(`${name}-loop.mp4`), poster: m(`${name}-thumb.webp`), ratio, cap, alt });
 const act = (name: string, time: string, cap: L, alt: L): GalleryFilm => ({
@@ -134,6 +162,8 @@ export const galleryText = {
   title: { ru: 'Медиа', en: 'Media', zh: '影像' } as L,
   description: { ru: 'Фото и фильмы из HOTLAND: сцена, артистки, бар и ночь до утра. В зале не снимают, остальное только вживую.', en: 'Photographs and films from HOTLAND: the stage, the artists, the bar and the night until morning. No cameras inside: the rest, in person only.', zh: 'HOTLAND的照片与影片：舞台、艺人、酒吧，以及直到清晨的夜晚。场内禁止拍摄，其余只能亲临体验。' } as L,
   photos: { ru: 'Фото', en: 'Photos', zh: '照片' } as L,
+  allNights: { ru: 'Все вечера', en: 'All nights', zh: '全部' } as L,
+  byNight: { ru: 'Фото по вечерам', en: 'Photos by night', zh: '按活动查看照片' } as L,
   films: { ru: 'Фильмы ночи', en: 'Films of\u00a0the night', zh: '夜之影片' } as L,
   filmsLead: { ru: 'Короткие сцены из клуба, от дверей до утра. Любую можно открыть на весь экран.', en: 'Short scenes from the club, from the doors until morning. Any of them opens full screen.', zh: '俱乐部的短片，从开门到清晨。每一段都可以全屏观看。' } as L,
   /** The page's last word before the footer's invitation. */

@@ -1,0 +1,33 @@
+---
+// The nights on Медиа: the photographs by event (2026-12-22, the club: «каким-то образом разделить просмотр фото по
+// событиям, чтобы у гостей была возможность, что именно смотреть из фото»; asked for on the call of 15 December too:
+// guests come back for the pictures of their own evening, and with five hundred of them nobody walks past every one).
+// A row of names, «Все вечера» and then every night that has photographs, the newest first, its date under it; the one
+// chosen has the logo's slit through it, as the header marks the page you are on. The walk (GalleryDepth.astro) then
+// goes past that night's pictures alone, and the full-screen viewer turns only through them.
+// It stands twice: under the page's name (place "top"), and at the foot of the walk while it holds the screen (place
+// "walk"), so another night is always one press away; the two go together (the script is GalleryDepth's). The address
+// follows the choice, /ru/gallery/?event=silver, so the club can send a guest straight to his evening.
+// The nights are the Афиша's own (data/cms/events.json, «past»: they come here as they pass), and which photograph
+// belongs to which is data/gallery.ts, `takenOn`.
+import { type Lang, tr } from '../data/i18n';
+import { galleryNights, galleryText, openingNight } from '../data/gallery';
+import { nightDate } from '../data/format';
+import '../styles/gallery.css';
+
+interface Props { lang: Lang; place: 'top' | 'walk' }
+const { lang, place } = Astro.props;
+const list = [
+  { slug: '', name: tr(galleryText.allNights, lang), sub: '' }, // (how many there are is said beside the page's name)
+  ...galleryNights.map((e) => ({ slug: e.slug, name: tr(e.name, lang), sub: nightDate(e.date, lang, e.year) })),
+];
+---
+{galleryNights.length > 1 && (
+  <div class:list={['gxn', `gxn-${place}`]} data-gxn={place} role="group" aria-label={tr(galleryText.byNight, lang)}>
+    {list.map((e) => (
+      <button class="gxn-b" type="button" data-night={e.slug} aria-pressed={e.slug === openingNight ? 'true' : 'false'}>
+        <span class="gxn-name">{e.name}</span>{e.sub && <>{' '}<span class="gxn-sub">{e.sub}</span></>}
+      </button>
+    ))}
+  </div>
+)}

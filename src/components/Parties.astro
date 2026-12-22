@@ -158,16 +158,18 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
       swap = window.setTimeout(() => place(n), 260);
     };
 
-    const show = (n: number, by: 'guest' | 'film' | 'fuse') => {
+    const show = (n: number, by: 'guest' | 'swipe' | 'film' | 'fuse') => {
       n = (n + scenes.length) % scenes.length;
-      if (by === 'guest' && !held) { held = true; root.classList.add('is-held'); film?.hold(true); }
-      if (by === 'guest') film?.go(n);
+      const guest = by === 'guest' || by === 'swipe';
+      if (guest && !held) { held = true; root.classList.add('is-held'); film?.hold(true); }
+      if (guest) film?.go(n);
       if (n === on) return;
       on = n;
       mark(n);
       if (!root.classList.contains('has-film')) dim(n);
       else place(n);
-      // a phone's row follows the film (a guest's own swipe has already brought the card)
+      // a phone's row follows the film (a guest's own swipe along the row has already brought the card; a swipe across
+      // the picture has not: 2026-12-22, the club: «при прокрутке самих картинок событие с текстом не прокручивается»)
       if (by !== 'guest' && row && row.front() !== n) row.go(n);
     };
 
@@ -190,7 +192,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
     stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
     stage.addEventListener('pointerup', (e) => {
       const dx = e.clientX - x0, dy = e.clientY - y0;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(on + (dx < 0 ? 1 : -1), 'guest');
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(on + (dx < 0 ? 1 : -1), 'swipe');
     });
 
     // in view, it plays (and the first time, it begins: the line rises over the still); out of view, it waits

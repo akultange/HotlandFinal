@@ -9,6 +9,7 @@ import GalleryDepth from '../../components/GalleryDepth.astro';
 import GalleryFilms from '../../components/GalleryFilms.astro';
 import GalleryNext from '../../components/GalleryNext.astro';
 import GalleryViewer from '../../components/GalleryViewer.astro';
+import GalleryNights from '../../components/GalleryNights.astro';
 import { type Lang, tr, langPaths } from '../../data/i18n';
 import { galleryText, galleryCount } from '../../data/gallery';
 import '../../styles/gallery.css';
@@ -36,7 +37,9 @@ const fits = TRIALS.map((v) => { const f = Math.max(2.4, trialWidth(v, 'page', n
       <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fit}${fits}`}>{name}</span>
       <span class="ptitle-sub" set:html={ru ? 'Клуб <em>изнутри</em>' : zh ? '俱乐部<em>内部</em>' : 'Inside <em>the club</em>'} />
     </h1>
-    <p class="gx-count"><a href="#photos" set:html={bold(count.photos)} />{count.and}<a href="#films" set:html={bold(count.films)} /></p>
+    <p class="gx-count"><a href="#photos" data-gx-photos set:html={bold(count.photos)} />{count.and}<a href="#films" set:html={bold(count.films)} /></p>
+    <!-- (the photographs by night: a row of names under the page's own) -->
+    <GalleryNights lang={lang} place="top" />
   </section>
   <GalleryDepth lang={lang} />
   <GalleryFilms lang={lang} />

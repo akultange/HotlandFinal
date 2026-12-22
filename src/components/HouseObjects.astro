@@ -27,6 +27,10 @@
 // "brainstorm on reveal effect"): each dark sheet first, then the pen, the bright edges and then the hatching, the
 // burgundy last; its words come as its drawing is done, while the next one starts (scripts/inkdraw.ts,
 // tools/inkfilm/drawmap.py --sketch).
+// 2026-12-22, the club, of the four on a computer: «будто сливаются между собой в одну горизонтальную линию, может стоит
+// рассмотреть как-то их разделение, например, нашей красной щелью» (on a phone, one at a time, they are fine and stay
+// as they were): the panels no longer run past their places, there is more stone between them, and in it the logo's
+// slit stands between each two, opening from its middle as the drawing before it is done and the next one starts.
 import { type Lang, tr } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
@@ -97,6 +101,7 @@ const items = await Promise.all(objects.map(async (o, i) => ({
                 </span>
               </span>
             )}
+            {i < items.length - 1 && <i class="hob-slit" aria-hidden="true"></i>}
           </div>
           <h3 class="hob-name">{o.name}</h3>
           <p class="hob-text" set:html={o.text} />
@@ -110,7 +115,7 @@ const items = await Promise.all(objects.map(async (o, i) => ({
   .hob-row { list-style: none; margin: clamp(8px, 1.4vw, 20px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
   .hob-obj { --tx: 0; --ty: 0; --py: 0px; --x: var(--x0, 0%); min-width: 0; display: grid; grid-template-rows: auto auto 1fr; }
   /* its place on the table: the object in the middle of it, at its own size, angle and height */
-  .hob-place { height: clamp(210px, 19vw, 290px); display: grid; place-items: center; perspective: 900px; }
+  .hob-place { position: relative; height: clamp(210px, 19vw, 290px); display: grid; place-items: center; perspective: 900px; }
   .hob-thing {
     position: relative; display: block; width: calc(var(--w) * 100%); max-height: 100%;
     transform: translate(var(--x), calc(var(--y) + var(--py))) rotate(var(--rot)) scale(var(--s, 1)) rotateX(calc(var(--ty) * -10deg)) rotateY(calc(var(--tx) * 12deg));
@@ -142,6 +147,21 @@ const items = await Promise.all(objects.map(async (o, i) => ({
   .hob-ink { --w: 1.08; --rot: 0deg; --y: 0px; --s: 1; --x: 0%; width: min(calc(var(--w) * 100%), clamp(210px, 19vw, 290px) * 1.3267); }
   .hob-ink img { filter: none; max-height: none; }
   .hob-ink::after { display: none; }
+  /* the logo's slit in the stone between two drawings (a computer; a narrow one, two by two, between the two of a row) */
+  .hob-slit { display: none; }
+  @media (min-width: 900px) {
+    .hob-row { --hob-gap: clamp(32px, 3.6vw, 58px); column-gap: var(--hob-gap); }
+    /* (a long name, «Конфиденциальность», no longer widens its place, which set its drawing and its slit off) */
+    .hob-obj { grid-template-columns: minmax(0, 1fr); }
+    .hob-ink { --w: 1; }
+    .hob-slit {
+      display: block; position: absolute; z-index: 1; left: calc(100% + var(--hob-gap) / 2); top: 3%; bottom: 3%; width: 13px; translate: -50% 0;
+      background: var(--slit) 50% 50% / 100% 100% no-repeat; pointer-events: none;
+    }
+    :global(html.motion) .hob-slit { transition: clip-path 1.1s cubic-bezier(.16, 1, .3, 1), opacity .3s ease; }
+    :global(html.motion) :is(.hob-obj:not(.is-set), .hob-obj.is-inked:not(.is-told)) .hob-slit { clip-path: inset(50% 0); opacity: 0; }
+  }
+  @media (min-width: 900px) and (max-width: 1099px) { .hob-obj:nth-child(2n) .hob-slit { display: none; } }
   /* drawn live: the canvas draws it, the picture kept back until it's done, the rule's words after it */
   .hob-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
   .hob-ink.is-drawing .hob-draw { opacity: 1; }

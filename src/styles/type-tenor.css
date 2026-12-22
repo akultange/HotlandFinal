@@ -66,6 +66,10 @@ html[data-v-font="tenor"] :is(.ovl, .t-label, .btn, .lnk, .skip, .n, .hdr-book, 
 html[data-v-font="tenor"] :is(.ovl, .t-label, .btn, .lnk, .skip, .n, .hdr-book, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) * {
   letter-spacing: var(--track-s) !important;
 }
+/* (the nights on Медиа: names, their dates as labels; the spacing after a name's last letter is given back, so the date
+   and the slit stand at its middle: gallery.css, .gxn) */
+html[data-v-font="tenor"] .gxn-name { letter-spacing: .2em !important; margin-right: -.2em; --gxn-track: .2em; }
+html[data-v-font="tenor"] .gxn-sub { letter-spacing: .1em !important; margin-right: -.1em; }
 /* (the club's number in the header is figures, not a label: as written, the face's own spacing) */
 html[data-v-font="tenor"] .hdr-tel { letter-spacing: .04em !important; }
 
@@ -119,8 +123,10 @@ html[data-v-font="tenor"] .sp .spk-song-text, html[data-v-font="tenor"] .sp .spk
 
 /* ---------- the header's sections: menu items, spaced, as tight as the bar's width needs ----------
    (the bar's right half holds four words and the club's number: from 1440px down the spacing tightens, as nav.css
-   tightens their room, so the last word never meets the number) */
-html[data-v-font="tenor"] { --track-nav: .2em; }
-@media (max-width: 1439px) { html[data-v-font="tenor"] { --track-nav: .13em; } }
-@media (max-width: 1279px) { html[data-v-font="tenor"] { --track-nav: .09em; } }
+   tightens their room, so the last word never meets the number. A step tighter since 2026-12-22, when the number
+   came up to the logo's size; English, with the longest words, the tightest) */
+html[data-v-font="tenor"] { --track-nav: .16em; }
+html[lang="en"][data-v-font="tenor"] { --track-nav: .085em; }
+@media (max-width: 1439px) { html[data-v-font="tenor"] { --track-nav: .11em; } html[lang="en"][data-v-font="tenor"] { --track-nav: .04em; } }
+@media (max-width: 1279px) { html[lang="ru"][data-v-font="tenor"] { --track-nav: .07em; } }
 html[data-v-font="tenor"] .hdr-links a, html[data-v-font="tenor"] .hdr-links a * { letter-spacing: var(--track-nav) !important; }

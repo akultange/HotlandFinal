@@ -1,6 +1,7 @@
 ---
 // The gallery's full-screen viewer, for the photos and the films. Opened by the 'gx:view' event
-// ({ list: 'photos' | 'films', i, from }). Arrows, swipe sideways, Esc, pull down or the close button;
+// ({ list: 'photos' | 'films', i, from, only? }; `only`: the pictures it turns through, by their places on the page, when
+// one night's are being looked at). Arrows, swipe sideways, Esc, pull down or the close button;
 // keyboard focus stays inside while it is open and goes back where it came from. With motion the picture
 // flies out of the page into place and back again. With reduced motion a film waits with its own controls:
 // it takes the focus, and its keys (space, the arrows) are its own while it has it.
@@ -78,6 +79,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
     const pad2 = (n: number) => String(n).padStart(2, '0');
     let kind: Kind = 'photos';
     let list: Entry[] = [];
+    let ids: number[] = []; // each entry's place on the page
     let at = 0, opened = 0;
     let media: HTMLElement | null = null;
     let isOpen = false;
@@ -133,7 +135,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       if (kind === 'photos') {
         // the page's own copy of this picture (the one just looked at, so it is here already) stands in, as the
         // box's ground, until the full file has come; a picture the page has not loaded yet gets its small copy
-        const small = document.querySelectorAll<HTMLElement>('.gxd-item')[at]?.querySelector('img');
+        const small = document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.querySelector('img');
         const standIn = (small?.complete && small.naturalWidth && small.currentSrc) || e.thumb;
         if (standIn) d.style.backgroundImage = `url("${standIn}")`;
         const img = new Image();
@@ -206,11 +208,12 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       }
     }
 
-    function openAt(k: Kind, i: number, from?: Element | null) {
+    function openAt(k: Kind, i: number, from?: Element | null, only?: number[] | null) {
       if (isOpen || !data[k]?.length) return;
       kind = k;
-      list = data[k];
-      at = opened = Math.max(0, Math.min(list.length - 1, i));
+      ids = only?.length ? only : data[k].map((_, j) => j);
+      list = ids.map((j) => data[k][j]);
+      at = opened = Math.max(0, ids.indexOf(i));
       lastFocus = (from as HTMLElement) || (document.activeElement as HTMLElement);
       isOpen = true;
       lb.setAttribute('aria-label', lb.dataset[k === 'photos' ? 'labelPhotos' : 'labelFilms'] || '');
@@ -223,7 +226,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       stage.append(media);
       warm();
       if (anim) {
-        const r = sourceOf(at);
+        const r = sourceOf(ids[at]);
         if (r) fly(media, r, false);
         else gsap.fromTo(media, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' });
         gsap.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' });
@@ -249,7 +252,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
         root.classList.remove('gx-lock');
         document.dispatchEvent(new CustomEvent('gx:viewer', { detail: { open: false } }));
         const back = moved
-          ? document.querySelectorAll<HTMLElement>('.gxd-item')[at]?.querySelector<HTMLElement>('.gxd-open')
+          ? document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.querySelector<HTMLElement>('.gxd-open')
           : lastFocus;
         // (in the rows the page is scrolled to it, and the focus may bring it the rest of the way)
         back?.focus({ preventScroll: walk || !moved });
@@ -257,8 +260,8 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       // a different photo than the one you opened: the page moves on to it underneath (the walk walks
       // there; the rows scroll it to the middle of the screen)
       if (moved) {
-        if (walk) document.dispatchEvent(new CustomEvent('gx:goto', { detail: { i: at } }));
-        else document.querySelectorAll<HTMLElement>('.gxd-item')[at]?.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
+        if (walk) document.dispatchEvent(new CustomEvent('gx:goto', { detail: { i: ids[at] } }));
+        else document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
       }
       if (!anim || !media) { done(); return; }
       const el = media;
@@ -266,7 +269,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       gsap.to(ui, { opacity: 0, duration: 0.25 });
       gsap.to(veil, { opacity: 0, duration: 0.6, ease: 'power2.inOut', delay: 0.08 });
       requestAnimationFrame(() => {
-        const r = sourceOf(at);
+        const r = sourceOf(ids[at]);
         if (r) fly(el, r, true, done);
         else gsap.to(el, { opacity: 0, scale: 0.94, duration: 0.45, ease: 'power2.in', onComplete: done });
       });
@@ -290,8 +293,8 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
     }
 
     document.addEventListener('gx:view', (e) => {
-      const { list: k, i, from } = (e as CustomEvent<{ list: Kind; i: number; from?: Element }>).detail;
-      openAt(k, i, from);
+      const { list: k, i, from, only } = (e as CustomEvent<{ list: Kind; i: number; from?: Element; only?: number[] | null }>).detail;
+      openAt(k, i, from, only);
     });
     closeB.addEventListener('click', close);
     prevB.addEventListener('click', () => step(-1));
