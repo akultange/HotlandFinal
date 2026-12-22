@@ -1,6 +1,6 @@
-/* Parties (Parties.astro): «Ваш праздник, ваш сценарий». The same section on the home page and on the VIP page.
-   Loaded after global.css (Base.astro). The heading row (every section's.bighead.bh-line), then the stage beside
-   the evening's script. The four settings of the same table lie one over another; the one chosen is lit. */
+/* «Ваш праздник, ваш сценарий» (Parties.astro), on the home page and on the membership page: the heading row,
+   then the stage beside the evening's script. The four settings of the same table lie one over another; the one
+   chosen is lit. */
 
 /* ---------- The heading row: every section's (the title, its line under it) ---------- */
 .pty-title em { white-space: nowrap; }
@@ -72,14 +72,6 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 .pty-scene.on .pty-tab { color: var(--shirt); cursor: default; }
 
 /* the chosen scene's words open under its name */
-.pty-words { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease-out); }
-.pty-words-in {
-  min-height: 0; overflow: hidden; display: grid; justify-items: start; gap: 18px;
-  opacity: 0; transition: opacity .35s var(--ease-out), padding-bottom .6s var(--ease-out);
-}
-.pty-words-in .body { max-width: 44ch; margin: 0; color: var(--fg-2); text-wrap: pretty; }
-.pty-scene.on .pty-words { grid-template-rows: 1fr; }
-.pty-scene.on .pty-words-in { opacity: 1; padding-bottom: clamp(22px, 2vw, 30px); transition: opacity .6s var(--ease-out) .18s, padding-bottom .6s var(--ease-out); }
 
 /* The line of light along the chosen scene's rule (global.css, --needle-line), struck from its middle once a
    guest has chosen. */
@@ -122,7 +114,7 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 
 /* less motion: the settings change at once, the words simply open */
 @media (prefers-reduced-motion: reduce) {
-  .pty-shot, .pty-words, .pty-words-in, .pty-name, .pty-fuse { transition: none; }
+  .pty-shot, .pty-name, .pty-fuse { transition: none; }
   .pty-shot { scale: 1; }
   .pty-stage.is-dimming .pty-dark { animation: none; }
   html.motion .pty-stage.is-in { animation: none; }

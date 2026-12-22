@@ -1,6 +1,6 @@
 /* The club's rooms (Zones.astro, membership page): a plain list beside the rooms drawn on the wall. One room to
-   a row, between hairlines: the room's number in the Dial (large, hairline, like the figures on a watch), its
-   name and under it its one line in the text face, and the way to book it in the Label at the row's end. */
+   a row, between hairlines: its number, large, its name with one line under it, and the way to book it at the
+   row's end. */
 
 .zones-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 5vw, 96px); align-items: start; }
 /* the rooms' drawings on the wall beside the list (RoomArt.astro), held while the list scrolls past them */

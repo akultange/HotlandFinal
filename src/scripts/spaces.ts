@@ -1,6 +1,6 @@
-/* Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; styles/spaces.css). - The night as it is now
-   ([data-sp-live]): what comes next in the club by Moscow's clock, or how long the room is open yet, from the
-   club's own hours. */
+/* Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; styles/spaces.css): the night as it is now
+   ([data-sp-live]: what comes next in the club by Moscow's clock, or how long the room is open yet, from the
+   club's own hours), and each room's light coming on as the walk reaches it. */
 import { crack } from './crack';
 import { onceOpen } from './door';
 
@@ -92,7 +92,7 @@ function route(root: HTMLElement) {
     const head = vh * 0.62;
     const box = line.getBoundingClientRect();
     const lit = Math.max(0, Math.min(box.height, head - box.top));
-    line.style.setProperty('--lit', (box.height ? lit / box.height : 0).toFixed(4));
+    line.style.setProperty('--share-lit', (box.height ? lit / box.height : 0).toFixed(4));
     marks.forEach((m, i) => rooms[i].classList.toggle('is-lit', m.getBoundingClientRect().top < head));
     if (laid) ck?.draw(still ? Infinity : lit);
   };

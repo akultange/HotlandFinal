@@ -1,8 +1,7 @@
 ---
-// Careers: the page the casting call leads to (its «Подробнее»). Five parts: 1. the title, what this is and the two
-// ways to apply (the form, Telegram); 2. the five roles, each a card with a picture of that work in the club,
-// straight under the title so they are on the first screen. A card opens the application with its role already chosen
-// (Apply.astro); 3.
+// Careers, the page the casting call leads to: what this is and the two ways to apply (the form, Telegram); the
+// roles, each a card with a picture of that work in the club, which opens the application with its role chosen
+// (Apply.astro); backstage; how applying goes, in three steps.
 import Base from '../../layouts/Base.astro';
 import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
@@ -151,9 +150,9 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   .cr-shot.photo::after { box-shadow: inset 0 0 0 1px var(--rule); }
   /* drawn larger than its frame around the part that matters: --at, --zoom, set per picture above */
   .cr-shot img { object-position: var(--at, 50% 50%); transform-origin: var(--at, 50% 50%); transform: scale(var(--zoom, 1)); }
-  /* a role's way in is a control: the Label, the arrow in steel */
+  /* a role's way in is a control: small capitals, the arrow in steel */
   .cr-k { font: 500 var(--item-s)/1.25 var(--f-text); text-wrap: balance; } /* a name in a small card: the text face's item-s */
-  .cr-go { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; font: var(--label-wght) 12px/1.2 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2); transition: color .3s ease, gap .3s var(--ease-out); }
+  .cr-go { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; font: 400 12px/1.2 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2); transition: color .3s ease, gap .3s var(--ease-out); }
   .cr-go i { font: 400 14px/1 var(--f-text); font-style: normal; letter-spacing: 0; color: var(--steel-hi); }
   @media (hover: hover) {
     .cr-role:hover .cr-go { color: var(--fg); gap: 10px; }
@@ -170,16 +169,16 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   }
 
   /* ---------- Applying ----------
-     The invitation's card (global.css,.cta-card) with this page's words: the title a step smaller than the
+     The invitation's card (global.css, .cta-card) with this page's words: the title a step smaller than the
      invitation's (its first word is longer), the three steps as one way through the form, the two buttons. */
-  /* the card's title is a section's heading here, not the page's name: the Dial at a section heading's size and
-     weight, global.css .t-l, and its two halves on one line, never a word to a line */
-  .cr-apply .cta-h { font-size: var(--dial-head); font-weight: var(--dial-head-wght); }
+  /* the card's title is a section's heading here, not the page's name, its two halves on one line, never a word
+     to a line */
+  .cr-apply .cta-h { font-size: var(--fs-head); font-weight: 400; }
   .cr-apply .cta-h :global(em) { display: inline; }
   .cr-apply-head { display: grid; gap: clamp(12px, 1.6cqw, 20px); }
   .cr-apply-head .lead { max-width: 30ch; text-wrap: pretty; }
   /* The three steps as one way: a hairline of steel through the three marks, each step's name under its mark in
-     the Label's spaced capitals; in order, unnumbered. They say what the form asks; they are not fields to fill. */
+     spaced capitals. They say what the form asks; they are not fields to fill. */
   .cr-steps {
     --mark: 52px;
     position: relative; list-style-type: ""; margin: 0 0 clamp(6px, 1cqw, 12px); padding: 0; width: 100%;
@@ -192,7 +191,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   }
   .cr-steps::after {
     content: ''; position: absolute; left: 0; width: 72%; top: calc(var(--mark) * .5065 - 2.5px); height: 5px; pointer-events: none;
-    background: radial-gradient(60% 50% at 0% 50%, rgb(255 255 255 / .9), var(--lit-core) 8%, color-mix(in srgb, var(--lit) 70%, transparent) 26%, color-mix(in srgb, var(--lit) 22%, transparent) 60%, transparent 100%);
+    background: radial-gradient(60% 50% at 0% 50%, rgb(255 255 255 / .9), var(--light-core) 8%, color-mix(in srgb, var(--light) 70%, transparent) 26%, color-mix(in srgb, var(--light) 22%, transparent) 60%, transparent 100%);
   }
   .cr-steps li { position: relative; padding-top: calc(var(--mark) + 4px); min-width: 0; }
   /* the slit stands on the step's point: it runs at .472 of the mark's width */
@@ -206,7 +205,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   .cr-steps li:nth-child(2)::before { --h: calc(var(--mark) * .76); --cr-mark: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20127.8%20596.58'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='53.89'%20x2='0'%20y2='550.97'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%23741c2c'%20stop-opacity='0'/%3E%3Cstop%20offset='.14'%20stop-color='%23741c2c'%20stop-opacity='.55'/%3E%3Cstop%20offset='.33'%20stop-color='%23a3304a'/%3E%3Cstop%20offset='.5'%20stop-color='%23c94a62'/%3E%3Cstop%20offset='.67'%20stop-color='%23a3304a'/%3E%3Cstop%20offset='.86'%20stop-color='%23741c2c'%20stop-opacity='.55'/%3E%3Cstop%20offset='1'%20stop-color='%23741c2c'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z'%20fill='url(%23g)'%20stroke='url(%23g)'%20stroke-width='3.4'%20stroke-linejoin='miter'%20stroke-miterlimit='12'/%3E%3C/svg%3E"); }
   .cr-steps li:nth-child(3)::before { --h: calc(var(--mark) * .54); --cr-mark: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20127.8%20596.58'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='53.89'%20x2='0'%20y2='550.97'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%23cfcac2'%20stop-opacity='0'/%3E%3Cstop%20offset='.14'%20stop-color='%23cfcac2'%20stop-opacity='.55'/%3E%3Cstop%20offset='.33'%20stop-color='%23e9e4dc'/%3E%3Cstop%20offset='.5'%20stop-color='%23fffaf3'/%3E%3Cstop%20offset='.67'%20stop-color='%23e9e4dc'/%3E%3Cstop%20offset='.86'%20stop-color='%23cfcac2'%20stop-opacity='.55'/%3E%3Cstop%20offset='1'%20stop-color='%23cfcac2'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z'%20fill='url(%23g)'%20stroke='url(%23g)'%20stroke-width='3.4'%20stroke-linejoin='miter'%20stroke-miterlimit='12'/%3E%3C/svg%3E"); }
   .cr-steps span {
-    display: block; font: var(--label-wght) 11px/1.45 var(--f-label); font-stretch: var(--label-wdth);
+    display: block; font: 400 11px/1.45 var(--f-text);
     letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2); text-wrap: balance;
   }
   .cr-steps li:first-child span { color: var(--shirt); }

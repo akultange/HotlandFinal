@@ -1,5 +1,5 @@
-// The live drawing: a panel drawn on a canvas over it by its map, the moment the pen reaches each pixel
-// (tools/inkfilm/drawmap.py), then handed back to the panel itself.
+// The live drawing: a panel drawn on a canvas over it by its map (public/media/comic-…-draw.webp: the moment the pen
+// reaches each pixel, black to white), then handed back to the panel itself.
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const HEAD = 'precision mediump float;varying vec2 v;uniform sampler2D img,tm;uniform float t;const float soft=.035;void main(){vec4 c=texture2D(img,v);float k=texture2D(tm,v).r;float s=1.-smoothstep(t-soft,t,k);float pen=smoothstep(t-soft*3.,t-soft,k)*s;';
 const FS_INK = HEAD + 'vec3 col=mix(c.rgb,vec3(1.),pen*.55);float a=c.a*s;gl_FragColor=vec4(col*a,a);}';

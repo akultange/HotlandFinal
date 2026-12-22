@@ -1,11 +1,10 @@
 ---
-// The club's cloakroom tag (the brandbook's «Номерок», drawn from its print file: Номерок/PRINT): a square of stamped
-// steel with a pinked edge and a fine embossed grain, its hook above, and on its face HOTLAND, the lily and the
-// number. Drawn here, not pictured, so it is sharp at any size and its number can be the guest's own (`number`;
-// without it, three figures from the time of the visit, kept for the tab).
+// The club's cloakroom tag (the brandbook's «Номерок»), given to a guest whose booking has gone: a square of stamped steel
+// with a pinked edge and a fine embossed grain, its hook above, and on its face HOTLAND, the lily and the guest's own
+// number. Drawn, not pictured, so it is sharp at any size.
 import { LILY_MARK } from '../data/lily';
-interface Props { number?: string; id?: string; class?: string; label?: string }
-const { number = '105', id = 'tg', class: cls, label } = Astro.props;
+interface Props { id: string }
+const { id } = Astro.props;
 // the pinked square: teeth every 14 units round a 280-unit square, 5.5 deep (as the print has them)
 const x0 = 10, y0 = 130, S = 280, d = 5.5, n = 20, st = S / n;
 const pts: [number, number][] = [];
@@ -17,7 +16,7 @@ const pinked = 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join
 const hook = 'M120 132V66Q120 24 160 24Q198 24 198 64V92Q198 106 184 108';
 const u = (s: string) => `${id}-${s}`;
 ---
-<svg class:list={['cloak-tag', cls]} viewBox="-12 0 324 430" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false">
+<svg class="cloak-tag" viewBox="-12 0 324 430" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id={u('steel')} x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#d9dde0" /><stop offset=".22" stop-color="#9aa2a8" /><stop offset=".42" stop-color="#e6e9ea" />
@@ -46,23 +45,20 @@ const u = (s: string) => `${id}-${s}`;
   <g fill="#2d3237">
     <text class="cloak-tag-name" x="150" y="206" text-anchor="middle">HOTLAND</text>
     <path transform="translate(138 214) scale(.5)" d={LILY_MARK} />
-    <text class="cloak-tag-no" x="150" y="356" text-anchor="middle" data-tag-no>{number}</text>
+    <text class="cloak-tag-no" x="150" y="356" text-anchor="middle" data-tag-no>105</text>
   </g>
 </svg>
-{/* the guest's own number: three figures from the time of the visit, kept for the tab (the same on the booking's
-     last step and on its thanks page); `number` given, it stays */}
-{!Astro.props.number && (
-  <script is:inline>
-    (function (svg) {
-      var el = svg && svg.querySelector('[data-tag-no]');
-      if (!el) return;
-      var n;
-      try { n = sessionStorage.getItem('hl-tag'); } catch (e) {}
-      if (!n) { var d = new Date(); n = String(100 + ((d.getHours() * 60 + d.getMinutes()) * 7 + d.getSeconds()) % 900); try { sessionStorage.setItem('hl-tag', n); } catch (e) {} }
-      el.textContent = n;
-    })(document.currentScript.previousElementSibling);
-  </script>
-)}
+<script>
+  // The guest's own number: three figures from the time of the visit, kept for the tab.
+  let number: string | null = null;
+  try { number = sessionStorage.getItem('hl-tag'); } catch { /* no storage: a new one on every page */ }
+  if (!number) {
+    const now = new Date();
+    number = String(100 + (((now.getHours() * 60 + now.getMinutes()) * 7 + now.getSeconds()) % 900));
+    try { sessionStorage.setItem('hl-tag', number); } catch { /* as above */ }
+  }
+  for (const el of document.querySelectorAll('[data-tag-no]')) el.textContent = number;
+</script>
 
 <style>
   .cloak-tag { display: block; width: 100%; height: auto; overflow: visible; }

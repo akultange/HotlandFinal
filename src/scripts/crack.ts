@@ -1,7 +1,7 @@
 /* Интерьер's line as a crack: the stone of the wall splits down the walk as the page goes down, as the door's
    crack does: a fissure lit from inside (red, a white-hot thread in it), sharp where it starts under the page's
    name, sharp at its running tip, sharp where it ends at the way on. At each room it runs exactly on its line,
-   so the room's own branch (spaces.css,.spi-mark) leaves from it. */
+   so the room's own branch (spaces.css, .spi-mark) leaves from it. */
 
 const seeded = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const f = (n: number) => Math.round(n * 100) / 100;

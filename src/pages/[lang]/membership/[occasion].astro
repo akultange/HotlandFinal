@@ -1,8 +1,7 @@
 ---
-// An occasion's page (birthday, bachelor, corporate, the whole club). Under the title, the occasion's own photograph
-// as a band; then what comes with a party, beside the occasion's picture (content.ts, `scene`); the club's three
-// cards; three more photographs; and the request. Every picture is the club's own photograph, torn from the newspaper
-// like every picture on the site (Photo.astro, cut.css).
+// An occasion's page (birthday, bachelor, corporate, the whole club). Under the title, the occasion's photograph as a
+// band; then what comes with a party, beside the occasion's picture (content.ts, `scene`); the club's three cards;
+// three more photographs; and the request.
 import Base from '../../../layouts/Base.astro';
 import { ovl } from '../../../data/overlines';
 import Photo from '../../../components/Photo.astro';
@@ -124,8 +123,7 @@ const requestSteps = [
 
 <style>
   /* What comes with a party: the heading and the four rows under it on the left; the occasion's photograph on
-     the right (4:3, torn like every picture: cut.css), its top level with the heading's. One column: the
-     heading, the rows, then the photograph. */
+     the right (4:3), its top level with the heading's. One column: the heading, the rows, then the photograph. */
   .occ-words { grid-column: 1 / span 5; display: grid; align-content: start; gap: var(--head-gap); }
   .occ-words .rows { text-wrap: pretty; }
   .occ-pic { grid-column: 7 / span 6; align-self: start; }
@@ -148,8 +146,8 @@ const requestSteps = [
     /* a phone: the steps and the main button come straight after the words; the drawing waits for a wider screen */
     .rq-words :global(.rq-art) { display: none; }
   }
-  /* the step you are on: shirt white over the needle along its rule (global.css, --needle-line; red, amber after
-     four), as a chosen thing is marked everywhere on the site; the two to come are quieter */
+  /* the step you are on: white over the needle along its rule (global.css, --needle-line), as a chosen thing is
+     marked everywhere on the site; the two to come are quieter */
   .rq-steps .row { position: relative; }
   .rq-steps .row[aria-current]::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);

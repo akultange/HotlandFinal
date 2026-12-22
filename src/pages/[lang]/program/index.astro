@@ -20,8 +20,7 @@ const zh = lang === 'zh';
 const shows = site.showTimes;
 // a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
-// The nights by month, in date order: each month's name (in the Dial, the one display voice) over its own row of
-// posters.
+// The nights by month, in date order: each month's name over its own row of posters.
 const months: { key: string; name: string; year: string; last: string; nights: Event[] }[] = [];
 const byDate = [...events].sort((a, b) => a.date.localeCompare(b.date));
 for (const e of byDate) {

@@ -34,7 +34,6 @@ export const ui = {
     gate: {
       key: 'Нажимая на ключ, вы\u00a0подтверждаете, что вам исполнилось 18',
       keyLabel: 'Ключ 18+: войти в HOTLAND',
-      bye: 'Клуб и сайт только для совершеннолетних.',
     },
     footer: {
       careers: 'Работа', terms: 'Пользовательское соглашение', privacy: 'Конфиденциальность', cookies: 'Файлы cookie', cookieSettings: 'Настройки cookie',
@@ -75,7 +74,6 @@ export const ui = {
     gate: {
       key: 'By pressing the key, you confirm that you are 18 or\u00a0over',
       keyLabel: 'The 18+ key: enter HOTLAND',
-      bye: 'The club and this site are for adults only.',
     },
     footer: {
       careers: 'Careers', terms: 'Terms of use', privacy: 'Privacy', cookies: 'Cookies', cookieSettings: 'Cookie settings',
@@ -115,7 +113,6 @@ export const ui = {
     gate: {
       key: '按下钥匙，即表示您确认已年满18岁',
       keyLabel: '18+ 钥匙：进入HOTLAND',
-      bye: '本俱乐部及网站仅限成年人。',
     },
     footer: {
       careers: '招聘', terms: '用户协议', privacy: '隐私政策', cookies: 'Cookie', cookieSettings: 'Cookie设置',

@@ -1,7 +1,6 @@
-// The name as vector outlines. Two things live here: the giant word of the home header (a display cut of our own,
-// heavy capitals the film shows through: GLYPHS, line) and, further down, the club's own logo (LOGO, nameHalves).
-// HOTLAND in Geologica (weight 800, cut sharp: SHRP 100), the site's own face, as outlines (tools/fonts/wordmark.py
-// writes them): the O runs from 725 above the line to 10 below it.
+// The name as vector outlines: HOTLAND in heavy, sharp capitals for the home page's first screen (GLYPHS, line; the O
+// runs from 725 above the line to 10 below it), and, further down, the club's own logo (LOGO, nameHalves) and its
+// flower.
 const GLYPHS: Record<string, [number, number, number, string]> = {
   H: [787, 80, 707, 'M80 -5.1L80 -709.9L265.2 -709.9L265.2 -454.9L522 -454.9L522 -709.9L707.2 -709.9L707.2 -5.1L522 -5.1L522 -286L265.2 -286L265.2 -5.1Z'],
   O: [829, 37, 792, 'M414.4 10C359.8 10 309.4 0.7 263.3 -17.9C217.2 -36.6 177.2 -62.5 143.3 -95.7C109.3 -128.9 83.1 -167.9 64.5 -212.5C45.9 -257.2 36.6 -305.5 36.6 -357.5C36.6 -409.9 45.9 -458.4 64.5 -503C83.1 -547.6 109.3 -586.6 143.3 -619.8C177.2 -653 217.2 -678.9 263.3 -697.3C309.4 -715.8 359.8 -725 414.4 -725C469 -725 519.2 -715.6 565.1 -696.8C611 -678 651 -651.8 684.9 -618.3C718.9 -584.7 745.3 -545.7 764 -501.2C782.8 -456.8 792.2 -408.8 792.2 -357.5C792.2 -305.5 782.8 -257.2 764 -212.5C745.3 -167.9 718.9 -128.9 684.9 -95.7C651 -62.5 611 -36.6 565.1 -17.9C519.2 0.7 469 10 414.4 10ZM414.4 -163.6C441.1 -163.6 465.7 -168.1 488 -177.1C510.4 -186.2 529.8 -199.1 546.2 -216.1C562.6 -233 575.3 -253.4 584.4 -277.3C593.4 -301.1 597.9 -327.9 597.9 -357.5C597.9 -397 590 -431.3 574.3 -460.3C558.5 -489.4 536.8 -511.8 509.2 -527.7C481.5 -543.5 449.9 -551.4 414.4 -551.4C387.7 -551.4 363.1 -546.9 340.7 -537.9C318.3 -528.8 299 -515.9 282.5 -498.9C266.1 -482 253.4 -461.6 244.4 -437.8C235.4 -413.9 230.9 -387.2 230.9 -357.5C230.9 -318 238.8 -283.7 254.5 -254.7C270.3 -225.6 292 -203.2 319.6 -187.3C347.3 -171.5 378.8 -163.6 414.4 -163.6Z'],

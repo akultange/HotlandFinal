@@ -35,9 +35,7 @@ import { FRAMES, posterUrl } from '../scenes/door/frames.js';
 interface Props {
   lang: Lang;
   title?: string;
-  description?: string;
-  /** No header, footer or age gate (goodbye page). */
-  bare?: boolean;
+  description: string;
   /** The 18+ door (default: on). Off on the documents the door itself links to: the privacy policy has to be
    *  readable before the question is answered. Every other page asks. */
   gate?: boolean;
@@ -52,15 +50,13 @@ interface Props {
   /** Added to prefilled WhatsApp messages, e.g. the event or occasion name. */
   waContext?: string;
 }
-const { lang, title, description = '', bare = false, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, first = [], waContext } = Astro.props;
+const { lang, title, description, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, first = [], waContext } = Astro.props;
 const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
-/** Whether the page stands behind the 18+ door. */
-const door = !bare && gate;
 // What the head's script fetches early: with the door in front of the page, the door's own picture for this shape of
 // window and its scene's files (written in by the build, tools/build/assets.mjs); without it, what the page shows first.
 const early = {
   page: [{ href: '/img/concrete/concrete.webp' }, { href: '/img/concrete/mottle.webp' }, ...first],
-  ...(door ? { frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]), files: '__DOOR_FILES__' } : {}),
+  ...(gate ? { frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]), files: '__DOOR_FILES__' } : {}),
 };
 // the scripts that run before the page is drawn
 const [head, arrive] = await Promise.all([inlineScript('head'), inlineScript('arrive')]);
@@ -83,14 +79,14 @@ const sx = (() => {
 })();
 ---
 <!doctype html>
-<html lang={langTag(lang)} class={door ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined}>
+<html lang={langTag(lang)} class={gate ? 'has-gate' : undefined} data-door={gate ? undefined : 'none'}>
   <head>
     <meta charset="utf-8" />
     {/* interactive-widget: when the phone's keyboard opens, the page's own height shrinks with it, so a window's
          buttons stay above the keyboard */}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>{fullTitle}</title>
-    {description && <meta name="description" content={description} />}
+    <meta name="description" content={description} />
     <meta name="theme-color" content="#070707" />
     {/* dark from the first moment, before the stylesheet is read: no white flash while a page opens */}
     <meta name="color-scheme" content="dark" />
@@ -113,8 +109,9 @@ const sx = (() => {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={say(lang, 'HOTLAND. Только между нами', 'HOTLAND. Just between us', 'HOTLAND。只在你我之间')} />
     <meta name="twitter:card" content="summary_large_image" />
-    {/* the icons (tools/icon/icon.mjs): .ico for Google and older browsers, .svg for the tab and for Yandex, the
-         two phones' home screens; the name under the icon there is the club's alone, not the page's title */}
+    {/* the icons (tools/pictures/icons.mjs): .ico for Google and older browsers, .svg for the tab and for
+         Yandex, the two phones' home screens; the name under the icon there is the club's alone, not the page's
+         title */}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -123,15 +120,16 @@ const sx = (() => {
     {preload.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
 
     {/* The 18+ door (AgeGate.astro): its first picture, and what the head's script has to fetch for its scene */}
-    {door && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
-    {door && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
-    {!bare && <script is:inline type="application/json" id="first" set:html={JSON.stringify(early)} />}
+    {gate && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {gate && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
+    <script is:inline type="application/json" id="first" set:html={JSON.stringify(early)} />
     {/* what the stylesheets have to know before anything is drawn (scripts/inline/head.ts) */}
     <script is:inline set:html={head} />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
-  <body class:list={{ bare }} data-scroll={heavyScroll ? 'heavy' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
-    {/* the wall: the ground of every page, first in the body and behind everything (Wall.astro, styles/wall.css) */}
+  <body data-scroll={heavyScroll ? 'heavy' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
+    <a class="skip" href="#main">{say(lang, 'К содержанию', 'Skip to content', '跳至正文')}</a>
+    {/* the wall: the ground of every page, behind everything (Wall.astro, styles/wall.css) */}
     <Wall />
     <svg class="svg-defs" aria-hidden="true" focusable="false">
       <defs>
@@ -182,17 +180,16 @@ const sx = (() => {
         </filter>
       </defs>
     </svg>
-    {door && <AgeGate lang={lang} />}
-    {!bare && <a class="skip" href="#main">{say(lang, 'К содержанию', 'Skip to content', '跳至正文')}</a>}
-    {!bare && <Header lang={lang} solid={solidHeader} />}
+    {gate && <AgeGate lang={lang} />}
+    <Header lang={lang} solid={solidHeader} />
     <main id="main" tabindex="-1"><slot /></main>
-    {!bare && <Footer lang={lang} />}
-    {!bare && <MobileBar lang={lang} />}
-    {!bare && <Ask lang={lang} />}
-    {!bare && <Apply lang={lang} />}
-    {!bare && <Book lang={lang} />}
+    <Footer lang={lang} />
+    <MobileBar lang={lang} />
+    <Ask lang={lang} />
+    <Apply lang={lang} />
+    <Book lang={lang} />
     {/* the cookie card: after the 18+ door, never over it (scripts/consent.ts) */}
-    {!bare && <CookieConsent lang={lang} />}
+    <CookieConsent lang={lang} />
     <script>import '../scripts/site';</script>
     <script>import '../scripts/motion';</script>
     <script>import '../scripts/pictures';</script>

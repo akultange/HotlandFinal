@@ -2,7 +2,7 @@
    scripts/spaces.ts). */
 .sp {
   overflow-x: clip;                         /* the lamps' light may reach past the screen's edge; nothing scrolls sideways */
-  --rgap: clamp(26px, 3.4vw, 64px);        /* from the line of light to a room's pictures and words */         /* the air between rooms */
+  --rgap: clamp(26px, 3.4vw, 64px);        /* from the line of light to a room's pictures and words */
   --ease-o: cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -13,7 +13,7 @@ html .sp .sp-title.t-xl { display: block; line-height: .92; white-space: nowrap;
 html .sp .spk-dawn-name.t-xl { line-height: .94; white-space: nowrap; }
 html .sp .spk-song-text.t-xl { font-size: min(clamp(34px, 6vw, 108px), calc(100cqw / var(--fitw, 6))); line-height: 1.12; max-width: none; text-wrap: balance; }
 /* a room's words: the text face in capitals, a size up from the lead */
-.sp .sp-words { display: block; font: 400 clamp(15px, 1.15vw, 19px)/1.55 var(--sans); color: var(--shirt); max-width: 32ch; text-wrap: pretty; }
+.sp .sp-words { display: block; font: 400 clamp(15px, 1.15vw, 19px)/1.55 var(--f-text); color: var(--shirt); max-width: 32ch; text-wrap: pretty; }
 
 /* ---------- a print on the wall, its lamp over it ---------- */
 .sp-hang { position: relative; isolation: isolate; }
@@ -35,7 +35,7 @@ html .sp .spk-song-text.t-xl { font-size: min(clamp(34px, 6vw, 108px), calc(100c
 }
 
 /* ---------- the night as it is now ---------- */
-.sp-live { display: flex; align-items: baseline; gap: 10px; margin: 0; font: 400 13px/1.5 var(--sans); color: var(--ash); }
+.sp-live { display: flex; align-items: baseline; gap: 10px; margin: 0; font: 400 13px/1.5 var(--f-text); color: var(--ash); }
 .sp-live-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; translate: 0 -1px; background: var(--light-core); box-shadow: 0 0 3px 1px var(--light), 0 0 10px 2px rgb(232 32 20 / .4); }
 @media (prefers-reduced-motion: no-preference) { .sp-live.is-now .sp-live-dot { animation: sp-breathe 2.8s ease-in-out infinite; } }
 @keyframes sp-breathe { 50% { opacity: .45; } }
@@ -46,7 +46,7 @@ html .sp .spk-song-text.t-xl { font-size: min(clamp(34px, 6vw, 108px), calc(100c
 .sp-hero-media > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sp-hero-in { position: relative; display: grid; gap: clamp(14px, 2.2svh, 26px); }
 .sp-hero-h { display: grid; gap: clamp(8px, 1.4svh, 16px); margin: 0; }
-.sp-hero-sub { display: block; font: 400 clamp(18px, 1.7vw, 28px)/1.3 var(--sans); color: var(--shirt); text-wrap: balance; }
+.sp-hero-sub { display: block; font: 400 clamp(18px, 1.7vw, 28px)/1.3 var(--f-text); color: var(--shirt); text-wrap: balance; }
 .sp-hero-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: end; }
 .sp-hero-words { display: grid; gap: 14px; }
 .sp-hero-words .lead { max-width: 52ch; color: var(--shirt); }
@@ -82,10 +82,10 @@ html .sp .spk-song-text.t-xl { font-size: min(clamp(34px, 6vw, 108px), calc(100c
 .spi-route { position: relative; padding-bottom: clamp(24px, 4vw, 64px); }
 .spi-line-wrap { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 /* the line on the content's left edge (the page's name stands on it), from the door to the way on */
-.spi-line { position: absolute; left: var(--pad); top: calc(-1 * clamp(20px, 4svh, 48px)); bottom: 0; width: 2px; margin-left: -1px; background: rgb(232 32 20 / .16); --lit: 1; }
-.spi-line-lit { position: absolute; inset: 0; transform-origin: 50% 0; transform: scaleY(var(--lit)); background: var(--light); box-shadow: var(--seam-glow); }
+.spi-line { position: absolute; left: var(--pad); top: calc(-1 * clamp(20px, 4svh, 48px)); bottom: 0; width: 2px; margin-left: -1px; background: rgb(232 32 20 / .16); --share-lit: 1; }
+.spi-line-lit { position: absolute; inset: 0; transform-origin: 50% 0; transform: scaleY(var(--share-lit)); background: var(--light); box-shadow: var(--seam-glow); }
 .spi-line-head {
-  position: absolute; left: 50%; top: calc(var(--lit) * 100%); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
+  position: absolute; left: 50%; top: calc(var(--share-lit) * 100%); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
   background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 5px rgb(232 32 20 / .5); opacity: 0; transition: opacity .4s;
 }
 html.motion .sp.is-live .spi-line-head { opacity: 1; }
@@ -107,7 +107,7 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 :root .spi-mark { height: 10px; margin-top: -5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ffe2d4'/%3E%3Cstop offset='.12' stop-color='%23ff8a70'/%3E%3Cstop offset='.3' stop-color='%23e3160b'/%3E%3Cstop offset='1' stop-color='%23e3160b' stop-opacity='.85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 0C1.2 3 3 4 8 4.1L120 5L8 5.9C3 6 1.2 7 0 10Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; box-shadow: none;
   filter: drop-shadow(0 0 2px rgb(227 22 11 / .85)) drop-shadow(0 0 7px rgb(227 22 11 / .35)); }
 :root .spi-mark::before { content: none; }
-.spi-st { position: relative; padding-top: var(--st-y); }
+.spi-st { position: relative; padding-top: var(--sec-y); }
 .spi-st-in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-left: calc(var(--pad) + var(--rgap)); }
 /* a room's mark on the line: a point of light and a short line out to the room */
 .spi-mark { position: absolute; left: var(--pad); top: .5em; width: calc(var(--rgap) - 10px); transform-origin: 0 50%; transition: transform .8s var(--ease-o), opacity .6s; font-size: clamp(34px, 4.6vw, 84px); }
@@ -158,7 +158,7 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 
 /* ---------- Караоке ---------- */
 /* the song: the screen held while its words light */
-.spk-song { position: relative; padding: var(--st-y) 0; }
+.spk-song { position: relative; padding: var(--sec-y) 0; }
 .spk-song-in { position: relative; }
 .spk-song-text { margin: 0; color: var(--shirt); }
 .spk-song-text .w { position: relative; display: inline-block; white-space: nowrap; }
@@ -175,12 +175,12 @@ html.motion .sp.is-live .spk-ball.is-on { opacity: 1; }
    up the screen (scripts/spaces.ts), at a heading's size */
 html.motion .sp.is-live .spk-song { height: calc(100svh + 55vh); }
 @media (max-width: 899px) {
-  html.motion .sp.is-live .spk-song { height: auto; padding: var(--st-y) 0 0; }
+  html.motion .sp.is-live .spk-song { height: auto; padding: var(--sec-y) 0 0; }
   html.motion .sp.is-live .spk-song-stage { position: relative; height: auto; display: block; }
   html .sp .spk-song-text.t-xl { font-size: min(28px, calc(100cqw / var(--fitw, 6))) !important; line-height: 1.2; }
 }
 /* the stage, the voice and the bar: three prints at three heights */
-.spk-trio { padding: var(--st-y) 0 0; }
+.spk-trio { padding: var(--sec-y) 0 0; }
 .spk-trio-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
 .spk-one { display: grid; gap: clamp(12px, 1.4vw, 20px); align-content: start; }
 .spk-one--0 { grid-column: 1 / span 5; }
@@ -188,16 +188,16 @@ html.motion .sp.is-live .spk-song { height: calc(100svh + 55vh); }
 .spk-one--2 { grid-column: 10 / span 3; margin-top: clamp(36px, 9svh, 110px); }
 .sp .spk-one .sp-name { --nmax: clamp(30px, 3.6vw, 64px); }
 /* until morning: its name across the film's top edge, its words under it */
-.spk-dawn { padding: var(--st-y) 0 0; }
+.spk-dawn { padding: var(--sec-y) 0 0; }
 .spk-dawn-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
 .spk-dawn-name { grid-column: 1 / -1; grid-row: 1; position: relative; z-index: 2; margin: 0 0 -.42em; }
 .spk-dawn-print { grid-column: 2 / -1; grid-row: 2; }
 .spk-dawn-words { grid-column: 2 / span 6; grid-row: 3; display: grid; gap: 14px; margin-top: clamp(22px, 2.6vw, 36px); }
 .spk-dawn-words .lead { color: var(--shirt); max-width: 46ch; }
-.spk-on { padding: var(--st-y) 0 0; }
+.spk-on { padding: var(--sec-y) 0 0; }
 
 /* ---------- the close ---------- */
-.sp-close { padding-top: var(--st-y); }
+.sp-close { padding-top: var(--sec-y); }
 
 /* ---------- what the script plays ---------- */
 /* entrances: up into place, a part's heading first */
@@ -269,7 +269,7 @@ html:root .sp .sp-title.t-xl,
 html:root .sp .spk-dawn-name.t-xl { font-size: min(var(--fs-display), calc(100cqw / var(--fit, 6))); }
 html:root .sp .sp-name.t-l { font-size: min(var(--nmax, var(--fs-h2)), var(--fs-h2), calc(var(--share, 100) * 1cqw / var(--fit, 6))); }
 html:root .sp .sp-name--huge.t-l { font-size: min(var(--fs-display), calc(var(--share, 100) * 1cqw / var(--fit, 6))); }
-:root .sp { --st-y: var(--sec-y); }
+:root .sp { }
 :root .sp :is(.spk-song, .spk-trio, .spk-dawn, .spk-on, .sp-close) { padding-block: var(--sec-y); }
 :root .spk-trio-in { column-gap: var(--gap); }
 /* «До утра»: its name sat.42em over its picture, which only worked over the cut-out's soft edge; over a print it

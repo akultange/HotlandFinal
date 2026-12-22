@@ -19,7 +19,7 @@ const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 /** Arriving from another language at the same place: what is on screen is simply there, with no entrance. */
 const arriving = root.classList.contains('lang-in');
 
-/** What rises into view: the list in global.css (Motion), handed over by astro.config.mjs. */
+/** What rises into view: the list in global.css (Motion), handed over by astro.config.ts. */
 declare const __RISE__: string;
 const RISE = __RISE__;
 /** Pictures whose light comes on as they arrive (global.css, Motion). */
@@ -34,7 +34,7 @@ function shade(el: HTMLElement, delay: number) {
   setTimeout(() => i.remove(), (delay + 1.6) * 1000);
 }
 /** Parts with an entrance of their own, or none. (The two :not(…) in global.css, Motion, end with the same list.) */
-const OWN = '.hero, .gate, .mnav, dialog, .pty-words';
+const OWN = '.hero, .gate, .mnav, dialog';
 
 /** Run one part; if it fails, show the page as it is rather than leave anything hidden. */
 function safely(part: () => void) {

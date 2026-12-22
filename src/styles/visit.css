@@ -1,4 +1,4 @@
-/* Finding the club (Visit.astro): the About page's contacts (and the home page's end, when it comes back there). */
+/* Finding the club (Visit.astro): the About page's contacts. */
 
 /* desktop: the heading row, the band, then the facts with the way there at the row's end */
 .vs-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 4vw, 64px); align-items: end; }
@@ -8,8 +8,7 @@
 .vs-btns { grid-column: 2; }
 
 /* ---------- The drawing ---------- */
-/* a band this long is torn along its long edges and cut straight at its ends: cut.css's third tear, whatever the
-   plate's place among its neighbours */
+/* a long band, cut straight at its ends */
 figure.vs-fig .vs-plate {
   padding: clamp(8px, 1.6vw, 24px) 0;
 }
@@ -24,7 +23,7 @@ figure.vs-fig .vs-plate {
 }
 .vs-street { padding-right: .02em; }
 /* the city is the address's quiet half, said as a title's second half is: the same face and weight, in ash */
-.vs-city { color: var(--quiet); }
+.vs-city { color: var(--ash); }
 
 /* ---------- The facts: a row under the band, each a label over its answer, a hairline over each ----------
    --n, Visit.astro: how many; each column as wide as a fact needs and no wider, so two facts don't drift apart

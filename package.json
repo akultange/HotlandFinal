@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "The website of the HOTLAND club, Moscow",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -12,6 +13,7 @@
     "check": "astro check && tsc -p tsconfig.worker.json",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --test \"tests/*.test.mjs\"",
     "build:github": "astro build && node tools/build/github-pages.mjs && node tools/build/copies.mjs",
     "deploy:relay": "wrangler deploy -c relay/wrangler.jsonc",
     "deploy:cms": "wrangler deploy -c cms/wrangler.jsonc"
@@ -27,6 +29,7 @@
     "@types/node": "^22.20.8",
     "astro": "^7.5.3",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "wrangler": "^4.176.2"

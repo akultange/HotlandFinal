@@ -22,8 +22,8 @@ const PASS = 0.42;     // the camera at her plane, into the crack: the world bey
 const END = 0.5;       // nothing left to draw by then (the red inside her gone)
 // All of the above played STRETCH times slower again.
 const STRETCH = 1.6;
-// For each cut (w: 1920 x 1080, p: 1080 x 1920; tools/key/crack.py): the box of her face filled in under the key and
-// chain (frame pixels: x, y, width, height).
+// For each cut (w: 1920 x 1080, p: 1080 x 1920): the box of her face filled in under the key and chain (frame pixels:
+// x, y, width, height).
 const CUT = {
   w: { under: [866, 222, 196, 804], aim: [962, 468], hang: [950, 270], ring: [964, 655] },
   p: { under: [442, 350, 192, 1370], aim: [541, 572], hang: [525, 400], ring: [538, 1330] },
@@ -265,7 +265,7 @@ const FS = /* glsl */`
     float env = exp(-pow((V.y * 1.5 - V.x * 0.6 + sy * 0.9 - sx * 0.25 - 0.85) * 9.0, 2.0)) * 0.08 * smoothstep(0.04, 0.22, length(V.xy));
     if (vFace < 0.5) {
       vec3 tex = texture2D(uMap, vUv, bias).rgb;
-      // her face under the key and chain once they have gone: tools/key/crack.py
+      // her face under the key and chain once they have gone
       vec2 q = (vUv - uRect.xy) / uRect.zw;
       float under = uSwap * step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0);
       tex = mix(tex, texture2D(uUnder, clamp(q, 0.0, 1.0), bias).rgb, under);

@@ -1,7 +1,6 @@
-# A push to phase-1 asks main's GitHub Pages workflow to publish again, so the hidden copy of this branch,
-# https://akultange.github.io/HotlandFinal/phase/ru/, shows it a few minutes later (tools/build/copies.mjs, on main,
-# builds it into the same publish). The root of the site stays main's own build.
-# (Luka, 2026-12-20: "so i wont have to type in powershell to see every change")
+# A push to phase-1 has main's workflow publish again, so that the copy of this branch,
+# https://akultange.github.io/HotlandFinal/phase/ru/, shows it a few minutes later (tools/build/copies.mjs). The site's own
+# address stays main's build.
 name: Publish /phase/
 
 on:

@@ -1,6 +1,5 @@
-/* The club's cards (MemberCards.astro): three cards side by side on the steel. Loaded after global.css
-   (Base.astro). The classes are the component's own (vfield, vdeck, vtier, vcard), so the older.mem-card tilt
-   and sweep rules in global.css (Motion) don't reach them; the motion is in the component. */
+/* The club's cards (MemberCards.astro): three cards side by side on the steel. The classes are the component's
+   own (vfield, vdeck, vtier, vcard), and so is the motion. */
 
 /* ---------- The field: the bordeaux velvet, the section's own ground, edge to edge ----------
    Wherever the cards stand, the section itself is the velvet from one edge of the screen to the other and from its
@@ -76,8 +75,8 @@
 .vcard-logo.logo-steel .logo-letters { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)); }
 /* along the foot: which card it is, and a member's number, both quiet, on one baseline */
 .vcard-foot { position: absolute; left: 7.5%; right: 7.5%; bottom: 10%; display: flex; justify-content: space-between; align-items: baseline; color: var(--vc-ink); }
-.vcard-tier { font: 400 9px/1 var(--sans); text-transform: uppercase; }
-.vcard-no { font: 400 12px/1 var(--display); letter-spacing: .12em; font-variant-numeric: lining-nums; }
+.vcard-tier { font: 400 9px/1 var(--f-text); text-transform: uppercase; }
+.vcard-no { font: 400 12px/1 var(--f-text); letter-spacing: .12em; font-variant-numeric: lining-nums; }
 /* A band of light crosses each card once as it lands: the band is the card's own background, swept from left to
    right (the component moves background-position), so it never reaches past the card's rounded edge. */
 .vcard-glint {
@@ -97,13 +96,13 @@
 .vcard-sheen, .vcard-uv { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
 .vcard-sheen {
   z-index: 1; mix-blend-mode: soft-light;
-  background: linear-gradient(112deg, transparent 36%, rgb(255 255 255 / .18) 45%, rgb(255 255 255 / .34) 50%, rgb(255 255 255 / .18) 55%, transparent 64%) var(--sheen, 30%) 0 / 300% 100% no-repeat;
+  background: linear-gradient(112deg, transparent 36%, rgb(255 255 255 / .18) 45%, rgb(255 255 255 / .34) 50%, rgb(255 255 255 / .18) 55%, transparent 64%) var(--sheen) 0 / 300% 100% no-repeat;
 }
 /* The club's lily over the whole face in clear varnish (spot UV, the tile drawn in MemberCards.astro). */
 .vcard-uv {
   mix-blend-mode: soft-light;
   background:
-    linear-gradient(112deg, transparent 39%, rgb(255 255 255 / .6) 50%, transparent 61%) var(--sheen, 30%) 0 / 300% 100% no-repeat,
+    linear-gradient(112deg, transparent 39%, rgb(255 255 255 / .6) 50%, transparent 61%) var(--sheen) 0 / 300% 100% no-repeat,
     linear-gradient(rgb(255 255 255 / .025), rgb(255 255 255 / .025));
   -webkit-mask: var(--uv) 0 0 / 30px 48px repeat; mask: var(--uv) 0 0 / 30px 48px repeat;
 }
@@ -115,18 +114,18 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
 
 /* the words under the card, set close; the buttons line up along the bottom of the three */
 .vtier-body { display: flex; flex-direction: column; align-items: flex-start; margin-top: clamp(16px, 1.5vw, 22px); }
-.vtier-sub { margin-top: 4px; font: 400 16px/1.45 var(--sans); color: rgba(230, 231, 233, .8); }
+.vtier-sub { margin-top: 4px; font: 400 16px/1.45 var(--f-text); color: rgba(230, 231, 233, .8); }
 .vtier .lily-list { gap: 6px; margin-top: 12px; line-height: 1.5; color: rgba(230, 231, 233, .88); text-wrap: balance; }
 .vtier-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px clamp(12px, 1.3vw, 20px); margin-top: auto; padding-top: clamp(16px, 1.4vw, 20px); }
 .vtier-foot .btn { flex: none; }
 /* On the burgundy field the main button cannot be burgundy too: without a line round it (global.css) it sank
    into the field. Here it is the capsule of light steel, the steel of every chosen state on the site. */
-.vtier-price { font: 400 14px/1.45 var(--sans); color: rgba(230, 231, 233, .64); }
+.vtier-price { font: 400 14px/1.45 var(--f-text); color: rgba(230, 231, 233, .64); }
 
 /* ---------- Tablets and phones: a row to swipe, the next card showing at the edge, a meter under it ---------- */
 .vmeter { display: none; align-items: center; gap: 14px; margin-top: 16px; }
 .vmeter-bar { position: relative; flex: 1; height: 2px; background: rgba(230, 231, 233, .16); overflow: hidden; }
-.vmeter-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: var(--w, 38%); background: var(--metal); translate: var(--x, 0%) 0; }
+.vmeter-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: var(--w, 38%); background: var(--steel-grad); translate: var(--x, 0%) 0; }
 @media (max-width: 1023px) {
   .vdeck {
     grid-template-columns: none; grid-auto-flow: column;

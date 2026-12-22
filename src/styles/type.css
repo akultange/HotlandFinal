@@ -1,21 +1,20 @@
-/* Loaded last (Base.astro), so this is where the type is decided. Two faces, one order. From the top of a
-   section: overline.ovl what the section is, in a word or two: Manrope SemiBold capitals, small, spaced wide,
-   steel, a short hairline before it. */
+/* The type: sizes, spaces and spacing, for every page. Loaded after the parts' sheets, so it decides. One face,
+   Tenor Sans, in capitals. From the top of a section: the overline (.ovl), what the section is, in a word or
+   two, a short hairline before it; the heading; its line; its buttons. */
 
 :root {
-  /* ---------- the scale (a phone → a computer) ---------- */
+  /* the scale, from a phone to a computer */
   --fs-display: clamp(56px, 9.6vw, 152px);   /* a page's name */
-  --fs-h2: clamp(38px, 4.5vw, 74px);         /* a section's heading */         /* a name */         /* an item */
-  --fs-ovl: clamp(11px, .84vw, 12.5px);
-  /* ---------- the colours of words (on the black stone, each under the page's halo) ---------- */                    /* headings, names, items: the brandbook's white */
-  --c-quiet: #b9bfc3;                        /* a heading's quiet half (as --quiet-dial) */                         /* the line under a heading, a breath under the white */                         /* the reading grey */
-  --c-ovl: #bcc2c6;                          /* the overline and the labels: steel, a step up from ash (small words) */
-  /* ---------- the space ---------- */
+  --fs-h2: clamp(38px, 4.5vw, 74px);         /* a section's heading */
+  --fs-ovl: clamp(11px, .84vw, 12.5px);      /* an overline */
+  /* the colours of the quieter words */
+  --c-quiet: #b9bfc3;                        /* a heading's quiet half */
+  --c-ovl: #bcc2c6;                          /* the overline: steel, a step up from ash, for small words */
+  /* the space */
   --ovl-gap: clamp(14px, 1.25vw, 20px);      /* overline → heading */
   --h-gap: clamp(16px, 1.6vw, 26px);         /* heading → its line */
   --act-gap: clamp(24px, 2.3vw, 36px);       /* the line → its buttons or link */
-  --head-gap: clamp(40px, 4.2vw, 68px);      /* a heading row → what it heads */                          /* an item's name → its words */
-  --quiet-dial: var(--c-quiet);
+  --head-gap: clamp(40px, 4.2vw, 68px);      /* a heading row → what it heads */
 }
 /* the short screens keep the heading gap their own sheets give them, the room under a heading as small as their
    sections' padding asks: a laptop under 820 px tall, global.css; a phone on its side, landscape.css */
@@ -34,9 +33,6 @@
 :is(.center, .bs) .ovl { justify-content: center; }
 :is(.center, .bs) .ovl::after { content: ''; flex: none; width: 28px; height: 1px; background: currentColor; opacity: .6; margin-left: -.22em; }
 @media (max-width: 599px) { .ovl { gap: 12px; } .ovl::before { width: 22px; } }
-
-/* HEADINGS: Cormorant, as written. (A word set in capitals by a part's own rule comes back to as written here;
-   the lining figures stay, as every figure on the site is lining.) */
 
 /* THE SPACE OF A HEADING ROW (.bighead): the overline close over the heading, the heading a step over its line,
    the line a larger step over its link; then a wide step to what the row heads. */
@@ -77,9 +73,9 @@
    two */
 .bs .bighead > :is(h2, .t-l) + * { margin-top: calc(var(--h-gap) - var(--ovl-pull)); }
 
-/* Tenor has one weight and no italic: the browser draws nothing bolder or slanted (font-synthesis), and a
-   heading's quiet half is said in ash. Loaded last (Base.astro), and every rule stands on
-   html[data-v-font="tenor"], so it decides over the parts' own. */
+/* ---------- The face ----------
+   Tenor has one weight and no italic: the browser draws nothing bolder or slanted, and a heading's quiet half is
+   said in ash. */
 :root {
   --track-h: .36em;   /* data/tenor.ts TRACK.h: the parts that size a name to fit read the same value */
   --track-n: .26em;
@@ -93,8 +89,7 @@
    the Latin and the figures stay in Tenor */
 :root[lang="zh-Hans"] {
   --f-text: 'Tenor Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
-  --f-flex: var(--f-text); --f-label: var(--f-text); --sans: var(--f-text); --display: var(--f-text);
-}
+  }
 
 /* ---------- every word: capitals, the face's own spacing, its one weight, upright ----------
    the exceptions inside :where add no weight, so the roles below still win; the hero's wordmark and its line keep
@@ -112,12 +107,12 @@
 :root :is(input, textarea)::placeholder { text-transform: uppercase; }
 
 /* ---------- headings: spaced as «ИНТЕРЬЕР» ---------- */
-:root :is( .t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .bye-h, .thanks-h, .gx-title, .mco-name, .mdv-name, .sp-name, .spk-dawn-name),
-:root :is( .t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .bye-h, .thanks-h, .gx-title, .mco-name, .mdv-name, .sp-name, .spk-dawn-name) * {
+:root :is(.t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .gx-title, .mco-name, .mdv-name, .sp-name, .spk-dawn-name),
+:root :is(.t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .gx-title, .mco-name, .mdv-name, .sp-name, .spk-dawn-name) * {
   letter-spacing: var(--track-h) !important;
 }
 /* a heading's quieter half: ash, upright, as the sample's letters are */
-:root :is( .t-xl, .t-l, .apl-h, .ask-h, .cta-h, .bye-h, .thanks-h, .ptitle-sub) em { color: var(--c-quiet, #b9bfc3); -webkit-text-fill-color: currentColor; }
+:root :is(.t-xl, .t-l, .apl-h, .ask-h, .cta-h, .ptitle-sub) em { color: var(--c-quiet, #b9bfc3); -webkit-text-fill-color: currentColor; }
 
 /* ---------- names: a menu's pages, the names in a list ---------- */
 :root :is(.pty-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .nta-name, .ab-rule-t, .gxv-t, .gxf-t, .cr-k, .cc-role, .mnav-links a, .ftg-a, .tabs button, .poster-name),
@@ -140,12 +135,12 @@
 /* ---------- a heading never breaks inside a word ----------
    Spaced capitals are wide: where a heading meets the edge of its column it comes down to the column, or takes a
    new line between words, never between letters */
-:root :is( .t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .bye-h, .thanks-h, .mco-name, .sp-name) {
+:root :is(.t-xl, .t-l, .ptitle-name, .apl-h, .ask-h, .cta-h, .afisha-mname, .mco-name, .sp-name) {
   overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important;
 }
 /* the residents' heading stands in their narrow column: held to it by its own width, --head-len: Residents */
 @media (min-width: 900px) {
-  :root .mco-top .t-l { font-size: min(var(--dial-head), calc(var(--mco-col) / var(--head-len, 7))); }
+  :root .mco-top .t-l { font-size: min(var(--fs-head), calc(var(--mco-col) / var(--head-len, 7))); }
 }
 
 /* ---------- the footer on a phone: the email on the left, the address on the right, one row ---------- */
@@ -159,8 +154,8 @@
    comes down from its size only where the screen is too narrow for that, a card's heading also by the card's
    padding */
 @media (max-width: 599px) {
-  :root :is(.t-l:not(.long), .apl-h, .ask-h, .afisha-mname) { font-size: min(var(--dial-head), calc((100vw - 2 * var(--pad)) / 12.6)) !important; }
-  :root .cta-h { font-size: min(var(--dial-head), calc((100vw - 2 * var(--pad) - 40px) / 12.6)) !important; }
+  :root :is(.t-l:not(.long), .apl-h, .ask-h, .afisha-mname) { font-size: min(var(--fs-head), calc((100vw - 2 * var(--pad)) / 12.6)) !important; }
+  :root .cta-h { font-size: min(var(--fs-head), calc((100vw - 2 * var(--pad) - 40px) / 12.6)) !important; }
 }
 
 /* ---------- the 18+ key's line (AgeGate.astro, gate.css .gk-words) ----------

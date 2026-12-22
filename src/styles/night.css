@@ -1,6 +1,5 @@
-/* «Ночь в четырёх актах» on the Афиша page (NightActs.astro). Loaded after global.css (Base.astro). A room
-   (data-room): the night's four acts told as the parties' evening is (parties.css), one stage and the programme
-   beside it. */
+/* «Ночь в четырёх актах» on the Афиша page (NightActs.astro): the night's four acts told as the parties' evening
+   is (parties.css), one stage and the programme beside it. */
 .nta-show { display: grid; gap: clamp(28px, 4vw, 72px); align-items: stretch; }
 @media (min-width: 900px) {
   .nta-show { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }

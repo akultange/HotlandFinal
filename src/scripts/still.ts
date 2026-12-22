@@ -1,4 +1,6 @@
-// Three sizes: a phone held upright, a laptop, a desktop; the room's <img> names them (data-phone, -laptop, -desk).
+// A 3D room's still: a picture of the room (tools/pictures/scenes.mjs) that stands in its place until the room itself
+// is drawn. Three sizes: a phone held upright, a laptop, a desktop; the room's <img> names them (data-phone, -laptop,
+// -desk).
 import { warmLater } from './warm';
 import { PHONE } from '../data/screens';
 

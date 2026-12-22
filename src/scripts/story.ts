@@ -66,8 +66,8 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     fitBig(b);
     fitName(b);
   }
-  /** Her name, big, in the Dial's hairline behind her (styles/artist-story.css), fills the width right of the portrait,
-   *  no taller than a third of the screen. */
+  /** Her name, big, behind her (styles/artist-story.css): it fills the width right of the portrait, no taller
+   *  than a third of the screen. */
   function fitBig(b = box()) {
     if (phoneQ.matches) return;
     const room = innerWidth - (b.left + b.width + gapOf()) - Math.max(24, innerWidth * 0.033);

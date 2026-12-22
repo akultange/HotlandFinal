@@ -13,6 +13,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { LOGO, FLOWER } from '../../data/wordmark';
 import { FRAMES, frameFor } from './frames.js';
 import { bitmap } from '../../scripts/bitmap';
+import { forced } from '../../scripts/gpu';
 import { pacer } from '../../scripts/pace';
 import slabC from './assets/slab-c.webp?url';
 import slabN from './assets/slab-n.webp?url';
@@ -21,7 +22,7 @@ import wallC from './assets/wall-c.webp?url';
 import wallN from './assets/wall-n.webp?url';
 import wallO from './assets/wall-o.webp?url';
 import floorM from './assets/floor-m.webp?url';
-// a phone's copies, half the width: tools/textures/phone.mjs
+// a phone's copies, half the width (tools/pictures/phone-maps.mjs)
 import slabCp from './assets/slab-c.phone.webp?url';
 import slabNp from './assets/slab-n.phone.webp?url';
 import slabOp from './assets/slab-o.phone.webp?url';
@@ -60,16 +61,13 @@ const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 const small = Math.min(innerWidth, innerHeight) < 600;
 // a phone held upright, the door's poster for one included: the planters' feet, below
 const UPRIGHT = small && innerHeight > innerWidth;
-const Q = new URLSearchParams(location.search);
-// ?d3poster=lit|dark: one still frame of the door, kept on the canvas to be read back (tools/scenes/door/posters.mjs)
-const POSTER = Q.get('d3poster');
-// For looking at it in a browser without a graphics card: ?msaa=0&refl=512 make each frame cheaper
-const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
+// 'lit' or 'dark': one still frame of the door instead of the scene, kept on the canvas for tools/pictures/scenes.mjs
+const POSTER = window.hlStill?.door;
 const phone = small && !POSTER;
-const MSAA = num('msaa', small ? 2 : 4), REFL = num('refl', small ? 512 : 1024), REFL_MSAA = num('reflmsaa', phone ? 0 : 4);
-const SHADOW = num('shadow', phone ? 512 : small ? 1024 : 2048), SLAB_PX = phone ? 384 : 0, ROOM_PX = phone ? 512 : 0;
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('msaa') || !!POSTER });
-renderer.setPixelRatio(Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5));
+const MSAA = phone ? 2 : 4, REFL = small ? 512 : 1024, REFL_MSAA = phone ? 0 : 4;
+const SHADOW = phone ? 512 : small ? 1024 : 2048, SLAB_PX = phone ? 384 : 0, ROOM_PX = phone ? 512 : 0;
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!POSTER });
+renderer.setPixelRatio(window.hlStill?.dpr ?? Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -122,7 +120,6 @@ const letGo = () => {
 };
 
 // ---------- small helpers for geometry ----------
-/** A box given by its corners, its texture laid on by the metre (tile: the texture's size in metres). */
 /** A geometry's texture coordinates set from its positions, face by face, so a texture lies on it at the world's
  *  scale (`tile` metres to one repeat) as on the walls. */
 function worldUV(g, tile = [4.932, 5.2]) {
@@ -407,7 +404,7 @@ async function build() {
   pm.dispose();
 
   // ---- concrete, steel, black stone
-  const DARK = Q.has('d3k') ? +Q.get('d3k') : 0.06;
+  const DARK = 0.06;
   const concrete = (map, normalMap, orm, ns = 3.4) => new THREE.MeshStandardMaterial({ map, normalMap, aoMap: orm, roughnessMap: orm, roughness: 0.72, metalness: 0, normalScale: new THREE.Vector2(ns, ns), color: new THREE.Color().setScalar(DARK), envMap: env, envMapIntensity: 0.2 });
   const slabMatL = concrete(sc, sn, so);
   const turned = (t) => { const c = t.clone(); c.center.set(0.5, 0.5); c.rotation = Math.PI; c.needsUpdate = true; return c; };
@@ -505,7 +502,7 @@ async function build() {
   // the line of light in the gap, the joint's red: the plinth floats on it, as the door's light runs in its joint
   const lineMat = new THREE.MeshBasicMaterial({ color: RED.clone().multiplyScalar(2.2) });
   // On an upright phone the planters' foot line is 2 cm, not 8 mm, and they turn 13 degrees to the door, not 24.
-  const LINE_H = num('gapline', UPRIGHT ? 0.02 : 0.008);
+  const LINE_H = UPRIGHT ? 0.02 : 0.008;
   const lineGeo = new THREE.BoxGeometry(1.1, LINE_H, 0.7);
   const lilyGeo = upright(new THREE.ExtrudeGeometry(shapes([FLOWER.d]), { depth: 2, bevelEnabled: true, bevelThickness: 0.7, bevelSize: 0.45, bevelOffset: -0.45, bevelSegments: 3, curveSegments: 18 }), fk);
   const flowers = (FLOWERS ? [-1, 1] : []).map((s) => {
@@ -522,7 +519,7 @@ async function build() {
     const line = new THREE.Mesh(lineGeo, lineMat);
     line.position.set(0, GROUND + LINE_H / 2, 0);
     g.add(lily, plinth, base, line);
-    g.rotation.y = -s * num('turn', UPRIGHT ? 0.22 : 0.42);
+    g.rotation.y = -s * (UPRIGHT ? 0.22 : 0.42);
     g.userData.side = s;
     scene.add(g);
     return g;
@@ -1403,23 +1400,16 @@ async function start() {
   const cost = Math.min(frame(), frame());
   renderer.setPixelRatio(full); resize();
   if (POSTER) {
-    // a poster: one frame, kept on the canvas for tools/scenes/door/posters.mjs
     draw(POSTER_T);
-    document.documentElement.dataset.d3poster = 'ready';
-    return { renderer, get buildZoom() { return flightK() / SLOW; }, run() {}, build: () => Promise.resolve(), open: () => Promise.resolve(), stop() {} };
+    window.hlStill.drawn = true;
+    return new Promise(() => {});                    // the page goes no further
   }
-  if (Q.get('door') !== '3d') {
-    if (px[0] < 40) throw new Error('door3d: nothing is drawn here');
-    if (cost > 60) throw new Error(`door3d: too slow here (${Math.round(cost)} ms for a small frame)`);
+  if (!forced()) {
+    if (px[0] < 40) throw new Error('door: nothing is drawn here');
+    if (cost > 60) throw new Error(`door: too slow here (${Math.round(cost)} ms for a small frame)`);
   }
   draw(POSTER_T);
-  // for tools: ?d3debug stops the scene's own clock, and window.__door3d.at(s) draws the moment s seconds into its
-  // life, or into the opening once "yes" has been pressed
-  let manual = Q.has('d3debug') ? 0 : -1;
-  const clock = () => (manual >= 0 ? POSTER_T + manual : POSTER_T + (performance.now() / 1000 - story.t0));   // the scene's own time
-  if (manual >= 0) window.__door3d = { at(s) { manual = (story.yes >= 0 ? story.yes - POSTER_T : 0) + s; draw(clock()); } };
-  // ?d3probe: the scene's parts, to switch them off one at a time while looking for what costs what
-  if (Q.has('d3probe')) window.__d3probe = { renderer, scene, camera, fx, parts };
+  const clock = () => POSTER_T + (performance.now() / 1000 - story.t0);   // the scene's own time
   // the picture leans with the pointer; on a touch screen, with a finger dragged across it, and settles back when it
   // lifts
   const onMove = (e) => view.aim.set((e.clientX / view.w - 0.5) * 2, -(e.clientY / view.h - 0.5) * 2);
@@ -1459,7 +1449,7 @@ async function start() {
       resize(); draw(clock());
       for (const [ev, fn] of heard) if (o.lean !== false || ev === 'resize') addEventListener(ev, fn);
       held = !!o.hold;
-      if (manual < 0 && !held) raf = requestAnimationFrame(loop);
+      if (!held) raf = requestAnimationFrame(loop);
     },
     /** The key's flight, from the press: the camera's one way in (flight), the picture breaking over the scene
      *  (o.overlay, scenes/door/shatter.js, its first frame now: box, the canvas on the screen; shown, the key's
@@ -1475,7 +1465,7 @@ async function start() {
       draw(clock());
       for (const [ev, fn] of heard) if (ev === 'resize') addEventListener(ev, fn);
       held = false;
-      if (manual < 0) raf = requestAnimationFrame(loop);
+      raf = requestAnimationFrame(loop);
       return done;
     },
     get buildZoom() { return flightK() / SLOW; },
@@ -1488,11 +1478,11 @@ async function start() {
         const late = story.build ? Math.max(0, clock() - story.build.t0 - B.end * SLOW) : 0;
         story.drift = { t0: clock() - (o.lag || late), vx: -(d.x || 0) * hh * camera.aspect, vy: (d.y || 0) * hh, zoom: d.zoom || 0, zf: o.scale || 1, shown: o.shown || null };
       }
-      if (held) { held = false; if (manual < 0) raf = requestAnimationFrame(loop); }
+      if (held) { held = false; raf = requestAnimationFrame(loop); }
       return new Promise((done) => { story.done = done; requestAnimationFrame(() => requestAnimationFrame(() => { story.yes = clock(); })); });
     },
     stop() { cancelAnimationFrame(raf); if (story.overlay) { story.overlay.dispose(); story.overlay = null; } for (const [ev, fn] of heard) removeEventListener(ev, fn); try { if (fence) gl.deleteSync(fence); renderer.dispose(); renderer.forceContextLoss(); } catch {} letGo(); canvas.remove(); },
   };
 }
-/** The scene, built and warm: its three handles. */
+/** The scene, built and warm (scene.d.ts). */
 export const ready = start();

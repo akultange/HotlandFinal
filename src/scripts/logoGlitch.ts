@@ -1,4 +1,6 @@
-// The hero logo's entrance. Цвет наш в металле не цветные переливы».
+// The hero logo's entrance: its letters arrive broken, as a picture on a bad signal, slices of them out of place,
+// some filled with noise in the light's own reds and the steel, and settle one after another into the logo as it
+// stands.
 
 const STILL = 1.6;
 const STEP = 1 / 30; // the broken state changes at most this often, as the clip's frames do

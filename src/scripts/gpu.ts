@@ -2,11 +2,14 @@
 // renderer (SwiftShader, llvmpipe, Windows' Basic Render Driver), which draws a room in seconds where a card takes
 // milliseconds, and holds the whole page up while it does (PageSpeed's own browser is one of them, and so are some
 // virtual machines and old office computers).
+
+/** ?gl=3d: the rooms are drawn even in software, however slowly, for a test browser without a graphics card. */
+export const forced = () => /[?&]gl=3d\b/.test(location.search);
+
 export function hardwareGL(): boolean {
   if (window.__hlGL !== undefined) return window.__hlGL;
-  const force = /[?&](gl|door)=3d\b/.test(location.search);
-  // the answer is kept for the tab: the page's head asks the same way, Base.astro, and a context made only to be
-  // asked costs a moment each time
+  const force = forced();
+  // the answer is kept for the tab: a context made only to be asked costs a moment each time
   let kept: string | null = null;
   try { kept = sessionStorage.getItem('hl-gl'); } catch { /* no storage */ }
   if (kept !== null && !force) return (window.__hlGL = kept === '1');

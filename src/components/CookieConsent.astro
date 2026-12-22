@@ -14,7 +14,7 @@ const t = ru
   ? { label: 'Cookie', text: '本网站使用Cookie。经您同意，还会使用Yandex Metrica，以便我们了解宾客的兴趣。', more: '详情', yes: '接受', no: '仅必要Cookie' }
   : { label: 'Cookies', text: 'This site uses cookies. With your consent, Yandex Metrica too, so we can see what guests look for.', more: 'Details', yes: 'Accept', no: 'Necessary only' };
 ---
-<section class="ck" id="ck" aria-label={t.label} data-metrika={site.metrika || undefined} hidden>
+<section class="ck" id="cookie-settings" aria-label={t.label} data-metrika={site.metrika || undefined} hidden>
   <p class="ck-text">{t.text} <a href={`/${lang}/cookies/`}>{t.more}</a></p>
   <div class="ck-acts">
     <button class="btn btn-sm ck-yes" type="button" data-ck="yes">{t.yes}</button>

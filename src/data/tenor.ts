@@ -1,7 +1,6 @@
-// Tenor Sans, the brandbook's one face (HotLand.pdf, «Фирменные шрифты»): how far each sign advances, in em, read
-// from the font's own files (tools/brand/prepare.py writes them; measured with fontTools, 1000 units to the em). For
-// sizing a line before the browser lays it out: a page's name, a night's name on its poster, so the longest word
-// always fits its room at the size the design gives it.
+// Tenor Sans, the brandbook's one face: how far each sign advances, in em, read from the font's own files. For sizing
+// a line before the browser lays it out: a page's name, a night's name on its poster, so the longest word always fits
+// its room at the size the design gives it.
 const TENOR: Record<string, number> = {
   "A": 0.732, "B": 0.661, "C": 0.759, "D": 0.765, "E": 0.602, "F": 0.602, "G": 0.817, "H": 0.841, "I": 0.411, "J": 0.522,
   "K": 0.724, "L": 0.602, "M": 1.026, "N": 0.85, "O": 0.865, "P": 0.613, "Q": 0.894, "R": 0.718, "S": 0.625, "T": 0.667,
@@ -21,8 +20,7 @@ const TENOR: Record<string, number> = {
   "%": 0.742,
 };
 
-/** Each capital's side bearings in em, [left, right]: the room the face leaves between a sign's box and its ink
- *  (read from the same files with fontTools). */
+/** Each capital's side bearings in em, [left, right]: the room the face leaves between a sign's box and its ink. */
 export const TENOR_SB: Record<string, [number, number]> = {
   "A": [0.03, 0.03], "B": [0.12, 0.05], "C": [0.05, 0.02], "D": [0.13, 0.03], "E": [0.12, 0.03], "F": [0.12, 0.03],
   "G": [0.06, 0.058], "H": [0.12, 0.12], "I": [0.16, 0.16], "J": [0.01, 0.12], "K": [0.12, 0.03], "L": [0.12, 0.03],

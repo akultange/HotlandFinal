@@ -1,25 +1,52 @@
-# Every push to main builds the site and publishes it on GitHub Pages: https://akultange.github.io/HotlandFinal/
-# (Settings → Pages → Source: GitHub Actions). Actions → this workflow → Run workflow publishes it again by hand.
-name: GitHub Pages
+# Checks every push and every pull request. A push to main is then published on GitHub Pages, the copy for review:
+# https://akultange.github.io/HotlandFinal/ (Settings → Pages → Source: GitHub Actions).
+name: Site
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # one publish at a time; a newer push replaces one still waiting
 concurrency:
-  group: pages
+  group: site-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # the photographs' smaller copies, made once and kept between runs
+      - uses: actions/cache@v5
+        with:
+          path: node_modules/.cache/hotland-images
+          key: images-${{ hashFiles('public/media/**', 'public/img/**', 'tools/build/assets.mjs') }}
+          restore-keys: images-
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v7
@@ -29,7 +56,6 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
-      # the photos' smaller copies, made once and kept between runs
       - uses: actions/cache@v5
         with:
           path: node_modules/.cache/hotland-images
@@ -42,13 +68,5 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

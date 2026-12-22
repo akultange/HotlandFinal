@@ -13,7 +13,7 @@ const { lang } = Astro.props as { lang: Lang };
 const finish = ['silver', 'black', 'bordeaux'];
 const hasHead = Astro.slots.has('head');
 // The club's lily over the whole face of each card in clear varnish (spot UV): a tile of two lilies, the second half
-// a step over and down, used as the varnish's mask (member-cards.css,.vcard-uv).
+// a step over and down, used as the varnish's mask (member-cards.css, .vcard-uv).
 const uvTile = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 48'><g fill='#fff'><path transform='translate(4 2) scale(.145)' d='${LILY_MARK}'/><path transform='translate(19 26) scale(.145)' d='${LILY_MARK}'/></g></svg>`;
 const uv = `url("data:image/svg+xml,${encodeURIComponent(uvTile)}")`;
 /** The tiers' names: under the section's own heading when it has one, else straight under the page's title. */

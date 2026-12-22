@@ -1,6 +1,6 @@
 /* The space between things, one measure for each kind, on every page. The rules carry :root, one step weightier than the
    parts' own sheets, which may load after this one. */
-/* the words in every section carry the halo that reads on the stone (it was off in the rooms: dark on dark) */
+/* the words in every section carry the halo that reads on the stone */
 :root main [data-room] { text-shadow: inherit; }
 /* the velvet band (the membership cards, a party's own pages): the wall, as everywhere, and the wall's colours
    for its words */
@@ -50,15 +50,10 @@ html:root .faq summary { padding-block: clamp(18px, 1.8vw, 26px); }
 /* buttons side by side: 12px */
 :root .btns, :root .apl-foot, :root .mnav-act, html:root .ck-acts { gap: 12px; }
 @media (max-width: 899px) { :root .cta-act .btns, :root .apl-end .btns { gap: 12px; } }
-/* the 404 under the header as the thanks page is; a column that holds still under the header, 24px under it */
-@media (max-width: 599px) { html:root .thanks-lost { padding-top: calc(var(--hdr) + 40px); } }
+/* a column that holds still under the header, 24px under it */
 @media (min-width: 900px) and (min-height: 600px) { html:root .bkp-shot { top: calc(var(--hdr) + 24px); } }
 
 /* ---------- The closing card: its words on the page's edge, as every heading above them ---------- */
 :root .cta-card { padding-inline: 0; }
 :root .cta-words { padding-left: 0; }
 @media (max-width: 899px) { :root .cta-words { padding-inline: 0; } }
-
-/* ---------- The thanks page ---------- */
-html:root .thanks-sent .thanks-cloth { background: none; box-shadow: none; }
-html:root .thanks-sent .thanks-h em.thanks-stamp { color: var(--crimson-hi); }

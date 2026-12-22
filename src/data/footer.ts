@@ -1,6 +1,6 @@
-// What every footer version lists: the sections, the smaller links, the legal pages, and the line icons for the ways
-// to reach the club (24-unit drawings, stroked, no fill). The icons serve the phone's dock and the menu sheet too
-// (FooterIcon.astro draws one).
+// What the footer lists: the sections, the smaller links, the legal pages, and the line icons for the ways to reach
+// the club (24-unit drawings, stroked, no fill), which the phone's dock and the menu sheet use too (FooterIcon.astro
+// draws one).
 import { type Lang, ui } from './i18n';
 
 type FLink = { label: string; href: string };

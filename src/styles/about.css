@@ -1,4 +1,4 @@
-/* About us (pages/[lang]/about.astro). Loaded after global.css (Base.astro). */
+/* О нас (pages/[lang]/about.astro). */
 
 /* the page's own pieces rise into view like the rest of the site (about.astro's script adds .is-in; the
    animation itself is global.css: html.motion .is-in) */
@@ -29,8 +29,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   background: var(--needle-line); opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
 }
 @media (hover: hover) {
-  /* The pointer stays the arrow over a room: the row answers the pointer, but it is not words to select, and the
-     text cursor over its name looked broken. */
+  /* the pointer stays an arrow over a room: the row answers it, but its name is not a word to select */
   .ab-room { cursor: default; }
   .ab-room:hover::after { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
   .ab-room:hover dt { color: #fff; }
@@ -49,7 +48,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   .ab-rooms { display: none; }
 }
 
-/* ---------- House rules: the programme beside the door (the heading row is every section's .bighead.bh-line) ---------- */
+/* ---------- House rules: the programme beside the door (the heading row is every section's .bighead .bh-line) ---------- */
 /* a column of air between the four rules and the door, as between the main room and its rooms above */
 .ab-rules-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
 .ab-rules-list { grid-column: 1 / span 5; list-style-type: ""; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
@@ -127,10 +126,9 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   .ab-shot { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.5)); }
 }
 
-
-/* ---------- The entrance (HotlandFinal): the entrance and reception, the brandbook's own pictures ----------
+/* ---------- The entrance and the reception: the brandbook's own pictures ----------
    The entrance large on the left, reception beside it, smaller and a little lower, as two prints laid on the wall;
-   each with its name in the label and one line. On a phone, one under the other. */
+   each with its name and one line. On a phone, one under the other. */
 .ab-entry { padding-top: var(--head-gap); }
 .ab-entry-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 56px); align-items: start; }
 .ab-entry figure { margin: 0; }
@@ -138,7 +136,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 .ab-entry-ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #0b0b0c; outline: 1px solid rgb(167 174 179 / .14); outline-offset: -1px; }
 .ab-entry-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ab-entry figcaption { display: grid; gap: 6px; margin-top: 16px; font: 400 15px/1.55 var(--f-text); color: var(--fg-2); }
-.ab-entry-k { font: 400 12px/1 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg); }
+.ab-entry-k { font: 400 12px/1 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg); }
 @media (max-width: 699px) {
   .ab-entry-in { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .ab-entry-b { margin-top: 0; width: 82%; justify-self: end; }

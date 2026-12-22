@@ -1,10 +1,9 @@
-/* THE WALL: the ground of every page, alive. Stone in it is lit as stone is: the grain comes up (overlay),
-   nothing is washed over. Held still. And, in the page itself, between its sections (fillers, below): words of
-   light thrown on the wall that slide as the page scrolls, and the lily set in the wall with a line of steel
-   drawing out from it. */
+/* THE WALL: the ground of every page (Wall.astro). The brandbook's stone, a lamp that lights it, the lilies set
+   in it; and, between a page's sections, the marks on it: a line of steel drawing out from a lily
+   (WallMark.astro). */
 :root {
   /* the stone's strip is as wide as the screen (never narrower than 1200px: on a phone the stone keeps its scale
-     and the screen sees its middle) and 1.1245 times as long (tools/wall/stone.mjs) */
+     and the screen sees its middle) and 1.1245 times as long */
   --stone-w: max(100vw, 1200px);
   --stone-len: calc(var(--stone-w) * 1.1245);
   --stone: url('/img/wall/stone.webp');
@@ -31,15 +30,15 @@
 /* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.wall-go,
    AgeGate.astro) or the door opens, so the door's own pictures and words have the line to themselves */
 html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
-/* A phone (480px across or less) sees only the middle of the strip, which is never narrower than 1200px: so it
-   gets only that middle, the same pixels as the 2x strip, two fifths of its width (stone-p.avif, stone.mjs). */
+/* A phone (480px across or less) sees only the middle of the strip, so it gets only that: the same pixels as the
+   2x strip, two fifths of its width. */
 @media (max-width: 480px) {
   @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
     :root { --stone: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x); --stone-size: 720px auto; } /* over nav.css's 1200px, whichever comes first */
   }
 }
-/* A phone sees only the strip's middle, and the lattice's middle column ran down it: a lily behind every card
-   and drawing, read as part of them. */
+/* A phone sees only the strip's middle, where a lily of the lattice would stand behind every card: its lattice
+   is moved. */
 @media (max-width: 899px) {
   :root {
     --cast-edge: url('/img/wall/lily.svg') calc(50% - 50vw) 0 / 44px calc(var(--stone-len) / 2) repeat-y,
@@ -139,9 +138,9 @@ html.vt .wall-lamp { opacity: 0; }
    middle, its glow the logo's red. It grows from its middle by --n (0 to 1) */
 .wmark-needle {
   display: block; width: 3px; height: var(--needle-h); transform: scaleY(var(--n)); will-change: transform;
-  filter: drop-shadow(0 0 3px var(--lit)) drop-shadow(0 0 11px color-mix(in srgb, var(--lit) 62%, transparent));
+  filter: drop-shadow(0 0 3px var(--light)) drop-shadow(0 0 11px color-mix(in srgb, var(--light) 62%, transparent));
 }
-.wmark-needle > b { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, var(--lit), var(--lit-core) 38%, #fff 50%, var(--lit-core) 62%, var(--lit)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.wmark-needle > b { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, var(--light), var(--light-core) 38%, #fff 50%, var(--light-core) 62%, var(--light)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 /* the steel: a hairline let into the wall, bright at the needle and dying away towards the page's edge, its
    shadow under it; drawn out from the needle by --k (0 to 1). A highlight rides along it as the page passes
    (--g) */

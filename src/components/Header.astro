@@ -1,7 +1,7 @@
 ---
-// Header. Desktop: one bar the width of the window with the club's logo at its centre: HOTLAND with the red needle at
-// the L, as the club drew it (Logo.astro; it took the lily's place). The sections stand either side of it in the
-// footer's order, Home and the next two on the left and the other three on the right, in the Label's small capitals.
+// The header. Desktop: one bar the width of the window with the club's logo at its centre (Logo.astro). The sections
+// stand either side of it in the footer's order, Home and the next two on the left and the other three on the right,
+// in small capitals.
 import { type Lang, ui } from '../data/i18n';
 import { site, hoursLine } from '../data/site';
 import { phoneCode } from '../data/phone';
@@ -91,7 +91,7 @@ const homeLabel = `${site.name}, ${ru ? 'главная' : zh ? '首页' : 'home
         </a>
       ))}
     </nav>
-    {/* : Under the button, the ways to reach the club as one frame of three, then where and when in one quiet
+    {/* under the button, the ways to reach the club as one frame of three, then where and when in one quiet
          line; the sheet fits the screen */}
     <div class="mnav-info">
       <div class="mnav-act" style="--i:8">

@@ -65,7 +65,7 @@ const poster = await inlineScript('poster');
   // An iPhone saving power refuses to start a film by itself: then the visitor's next tap starts it.
   let refused = false;
   const gateEl = document.getElementById('gate');
-  // .gate-hold: the page is made ready at the key's press but has not begun; AgeGate.astro
+  // the page is made ready at the key's press but begins later (.gate-hold, scripts/gate.ts)
   const answered = () => !gateEl || root.classList.contains('age-ok') || (gateEl.classList.contains('out') && !root.classList.contains('gate-hold'));
   /** Whether the door stood on this page when it opened. */
   const doorHere = !!gateEl && !root.classList.contains('age-ok');
@@ -143,7 +143,6 @@ const poster = await inlineScript('poster');
         }
         p.blob = URL.createObjectURL(new Blob(chunks as BlobPart[], { type: 'video/mp4' }));
         clearTimeout(p.wait);
-        performance.mark('hero:film-in');
         if (answered()) run();
         else warmRooms();
       })
@@ -324,7 +323,7 @@ const poster = await inlineScript('poster');
       run.finished.then(() => run.cancel(), () => {});
     };
     const go = () => setTimeout(() => glitchIn(logo, svg, { strike }), 850);
-    // .gate-hold: the page made ready at the key's press but not yet begun, AgeGate.astro prime
+    // the page made ready at the key's press but not yet begun (.gate-hold, scripts/gate.ts)
     const answered = () => root.classList.contains('age-ok') || (root.classList.contains('gate-out') && !root.classList.contains('gate-hold'));
     if (answered()) go();
     else {

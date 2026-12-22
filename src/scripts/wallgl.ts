@@ -1,7 +1,7 @@
 // THE WALL drawn as one picture. styles/wall.css lays the wall as five layers: the stone, the lamp with its mask, the
-// lattice the lamp lights, the room's shade and its glow, two of them blended with what lies under them (overlay) on
-// every frame. Here the wall is worked out in one pass of the graphics card, pixel by pixel, into one canvas: one
-// layer, drawn again only as the page moves (components/Wall.astro).
+// lattice the lamp lights, the shade and the glow, two of them blended with what lies under them (overlay) on every
+// frame. Here it is worked out in one pass of the graphics card, pixel by pixel, into one canvas: one layer, drawn
+// again only as the page moves (components/Wall.astro).
 
 import { hardwareGL } from './gpu';
 import { bitmapsOk } from './bitmap';
@@ -17,11 +17,12 @@ export type GlWall = {
   dispose(): void;
 };
 
-/** stone.mjs's ENC and ENC_LO: the relief is stored as 128 + ENC × height, one byte a point; the swells under it,
- *  at a quarter of its size, as 128 + ENC_LO × height. */
+/** How the relief is stored (public/img/wall/relief*.avif): 128 + ENC × height, one byte a point; the swells
+ *  under it, at a quarter of its size, 128 + ENC_LO × height. */
 const ENC = 9, ENC_LO = 3;
 
-// How the stone is lit (stone.mjs, render: the same names, the same sums).
+// How the stone is lit: as in the pictures of it (public/img/wall/stone*), so that one takes the other's place
+// unseen.
 const LIT = { level: 0.3, strength: 0.72, gamma: 2.8, sand: 0.4, body: 8, tone: 0.3, knee: 30, slope: 0.28, cast: 0.05, cord: 1, rise: 0.1, fall: 0.4, swell: 1 };
 // The pictures' light on the stone, lit through the same relief as the lamp's (a face of the grain turned to the light
 // catches it, the stone's high points paler). Two parts: a rim close round the edge (rim, over rimR of the picture's
@@ -191,7 +192,7 @@ vec4 castAt(vec2 p, vec4 L) {
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y);
   vec2 p = px * (uSize / uCanvas);
-  // the relief here, and its slope (in its own points: stone.mjs measures the grain's strength so)
+  // the relief here, and its slope, in its own points
   vec2 uv = vec2((p.x - uBox.x) / uBox.y, (p.y + uWy) / uBox.z);
   vec2 t = 1.0 / uRelTex;
   float hc = texture(uRelief, uv).r;
@@ -311,7 +312,7 @@ const breathe = () => new Promise((r) => setTimeout(r, 0));
 /** The wall as one canvas, laid over its CSS layers (the caller brings it up and then hides them), or null where
  *  it can't be. `onLost`: the graphics context has gone, the CSS wall must come back. */
 export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlWall | null> {
-  if (/[?&]wall=css\b/.test(location.search) || !hardwareGL() || !bitmapsOk()) return null;
+  if (!hardwareGL() || !bitmapsOk()) return null;
   const L = look(wall);
   const canvas = document.createElement('canvas');
   canvas.className = 'wall-gl';

@@ -2,7 +2,8 @@
 import { saving } from './line';
 import { track, linkEvent } from './track';
 
-// 1. Count the page view and every tap on a booking, call, messenger or directions link.
+// ---------- Counting ----------
+// The page view, and every tap on a booking, call, messenger or directions link.
 track('view');
 document.addEventListener('click', (e) => {
   const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
@@ -10,7 +11,8 @@ document.addEventListener('click', (e) => {
   if (name) track(name);
 }, { capture: true });
 
-// 1B.
+// ---------- Links to a part of the same page ----------
+// One that is far is gone to at once, not scrolled to across the whole page.
 document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
@@ -33,7 +35,7 @@ document.addEventListener('click', (e) => {
   requestAnimationFrame(() => requestAnimationFrame(() => { html.style.scrollBehavior = was; }));
 }, { capture: true });
 
-// 2. WhatsApp links open with a ready message.
+// ---------- WhatsApp links open with a ready message ----------
 const hello = document.body.dataset.waHello;
 if (hello) {
   const context = document.body.dataset.waContext;
@@ -48,7 +50,7 @@ if (hello) {
   window.__hlWa = greet;
 }
 
-// 3. Events that have passed disappear from lists; an event page that has passed says so.
+// ---------- Events that have passed disappear from lists; an event page that has passed says so ----------
 const today = new Date();
 const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 document.querySelectorAll<HTMLElement>('[data-event-date]').forEach((el) => {
@@ -60,7 +62,8 @@ document.querySelectorAll<HTMLElement>('[data-events]').forEach((list) => {
   if (!any && empty) { list.hidden = true; empty.hidden = false; }
 });
 
-// 4. Films. Those marked data-autoplay play, muted, while they are on screen.
+// ---------- Films ----------
+// Those marked data-autoplay play, muted, while they are on screen.
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!still && 'IntersectionObserver' in window) {
   const onScreen = new Set<HTMLVideoElement>();
@@ -113,7 +116,8 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   });
 }
 
-// 4B. Arriving at a part of a page (/ru/#models: the way back from the gallery).
+// ---------- Arriving at a part of a page (/ru/#models: the way back from the gallery) ----------
+// It is kept in place while what stands above it loads.
 (() => {
   let aim: HTMLElement | null = null;
   try { aim = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch { aim = null; }
@@ -133,7 +137,8 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   setTimeout(release, 6000);
 })();
 
-// 5.
+// ---------- Films over photographs, on a touch screen ----------
+// There is no pointer to start them: the one most in view plays.
 if (!still && !saving() && !matchMedia('(hover: hover) and (pointer: fine)').matches && 'IntersectionObserver' in window) {
   const DOCK = 90; // the call/book bar along the bottom of the screen
   const frames = [...document.querySelectorAll<HTMLElement>('[data-loop]')];
@@ -223,7 +228,7 @@ if (!still && !saving() && !matchMedia('(hover: hover) and (pointer: fine)').mat
   addEventListener('touchend', () => { if (refused && current) start(current); }, { passive: true });
 }
 
-// 6. Switching language keeps your place.
+// ---------- Switching language keeps your place ----------
 document.addEventListener('click', (e) => {
   const a = (e.target as Element | null)?.closest?.('a[hreflang]') as HTMLAnchorElement | null;
   const m = e as MouseEvent;

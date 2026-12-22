@@ -1,12 +1,12 @@
-// GitHub Pages (npm run build:github, after `astro build`). This moves every such address under the folder, in the
-// pages, the stylesheets and the scripts, and leaves out what only Cloudflare and Timeweb use. The code itself stays
-// as it is, so the Cloudflare and Timeweb builds don't change.
+// The copy on GitHub Pages, after `astro build` (npm run build:github). It is served from a folder, not from a root
+// of its own: every address of the site's that starts at the root is moved under that folder (PAGES_BASE), in the
+// pages, the stylesheets and the scripts; the hosting's own files are left out.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { guard } from './guard.mjs';
 
 const dist = path.resolve('dist');
-const base = (process.env.PAGES_BASE ?? '/hotlandbeta').replace(/\/+$/, '');
+const base = (process.env.PAGES_BASE ?? '/HotlandFinal').replace(/\/+$/, '');
 const origin = new URL(process.env.SITE_URL || 'https://akultange.github.io').origin;
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
@@ -20,9 +20,9 @@ async function files(dir) {
   return out;
 }
 
-// 1. Cloudflare's and Timeweb's own files: the forms' PHP, the server rules. Pages has no server, so the forms on the
-// copy send nothing.
-for (const p of ['api', '_headers', '_redirects', '.assetsignore']) await fs.rm(path.join(dist, p), { recursive: true, force: true });
+// 1. The hosting's files: the forms' PHP and the server rules. Pages has no server, so the forms on the copy send
+// nothing.
+await fs.rm(path.join(dist, 'api'), { recursive: true, force: true });
 for (const f of await files(dist)) if (path.basename(f) === '.htaccess') await fs.rm(f);
 if (!base) {
   console.log('github-pages: served from the root, nothing to move');

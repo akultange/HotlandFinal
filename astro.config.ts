@@ -24,6 +24,10 @@ export default defineConfig({
       // esbuild leaves the -webkit- properties that older iPhones need; Vite's own minifier drops them
       cssMinify: 'esbuild',
     },
-    define: { __RISE__: JSON.stringify(RISE.replace(/\s+/g, ' ').trim()) },
+    define: {
+      __RISE__: JSON.stringify(RISE.replace(/\s+/g, ' ').trim()),
+      // scripts/track.ts: the anonymous counts are kept on the club's own address only
+      __HOME__: JSON.stringify(site.url),
+    },
   },
 });

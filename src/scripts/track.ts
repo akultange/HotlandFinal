@@ -1,10 +1,15 @@
-// Anonymous measurement: page views and taps on booking, call, WhatsApp, Telegram, directions and the club's channel.
-// Sent to our own /api/event, which writes them to Workers Logs. No cookies, no personal data. (And, once a visitor
-// has accepted Yandex Metrica in the cookie card, each tap is also a Metrica goal of the same name.)
+// Anonymous counts: page views and taps on booking, call, WhatsApp, Telegram, directions and the club's channel, sent
+// to the site's own /api/event, which keeps them in a monthly file. No cookies, no personal data. (Once a visitor has
+// accepted Yandex Metrica in the cookie card, each tap is also a Metrica goal of the same name.)
+
+/** The site's own address (data/site.ts, by way of astro.config.ts): a copy anywhere else has no server to count. */
+declare const __HOME__: string;
+
 export function track(e: string): void {
   try {
     // where the visitor has accepted Yandex Metrica, the same tap is also a goal there, by the same name: consent.ts
     if (e !== 'view' && window.ym && window.__hlYm) window.ym(window.__hlYm, 'reachGoal', e);
+    if (location.origin !== __HOME__) return;
     const body = JSON.stringify({
       e,
       p: location.pathname,

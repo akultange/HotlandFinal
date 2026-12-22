@@ -1,21 +1,22 @@
 /* The drawn film of «Ваш праздник, ваш сценарий» (Parties.astro): one film, a chapter for each occasion. Each
-   chapter is one camera move round our hero at the occasion (public/media/pty-film-*.mp4, tools/inkfilm). */
+   chapter is one camera move round our hero at the occasion (public/media/pty-film-*.mp4), drawn as a comic by
+   the shader below. */
 
 export type FilmClip = {
   /** the clip */
   src: string;
-  /** its levels: the light that is the clip's black and its white (from tools/inkfilm/levels.py) */
+  /** its levels: the light that is the clip's black and its white */
   lo: number;
   hi: number;
   /** when its second line (to the room as it is) sets out, in seconds of the chapter */
   real?: number;
   /** its camera's motion, a sample every quarter second of the clip: the picture's slide (its width and height a
-   *  second, right and down) and growth (ln(scale) a second); src/data/inkmotion.ts, tools/inkfilm/motion.py */
+   *  second, right and down) and growth (ln(scale) a second); data/inkmotion.ts */
   mv?: [number, number, number][];
 };
 export type Film = {
-  /** begins with chapter k, already drawn: its still on the stage comes alive (the stage's stills are the
-   *  chapters' first frames drawn by this film: ?ptydebug, at(k, -1)) */
+  /** begins with chapter k, already drawn: its still on the stage comes alive (the stage's stills are the chapters'
+   *  first frames, drawn by this film) */
   start: (k: number) => void;
   /** a guest's choice */
   go: (k: number) => void;
@@ -24,13 +25,6 @@ export type Film = {
   /** the chosen chapter plays again after itself instead of the next */
   hold: (v: boolean) => void;
   chapter: () => number;
-  /** the chapter's progress, 0..1 (for the fuse in the script) */
-  progress: () => number;
-  destroy: () => void;
-  /** (tests: ?ptydebug) the frame at chapter k, `t` seconds in, the line as in that moment */
-  at?: (k: number, t: number, before?: { k: number; t: number; mode: 0 | 1 | 2 }) => Promise<void>;
-  /** (tests) the same, with the clips' frames given as pictures (a headless browser doesn't show a seek's frame) */
-  frame?: (k: number, t: number, src: string, before?: { k: number; mode: 0 | 1 | 2; src?: string }) => Promise<void>;
 };
 
 const RATE = 0.85;
@@ -189,7 +183,7 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-type Above = { tex: WebGLTexture; mode: 0 | 1 | 2; lv: [number, number]; video: HTMLVideoElement | null; same?: boolean; j?: number[]; fg?: [number, number] };
+type Above = { tex: WebGLTexture; mode: 0 | 1; lv: [number, number]; video: HTMLVideoElement | null; same?: boolean; j?: number[]; fg?: [number, number] };
 
 // drawn: its picture can be read straight after, before the page shows it; its drawing isn't kept
 const SAID = new Event('hl:drawn');
@@ -208,12 +202,11 @@ export function inkFilm(
     onFirst?: () => void;
     /** it can't play here after all (a phone in low-power mode, the GPU lost): back to the stills */
     onFail?: () => void;
-    debug?: boolean;
   },
 ): Film | null {
   let gl: WebGLRenderingContext | null = null;
   try {
-    gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: !!o.debug, powerPreference: 'low-power' })
+    gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' })
       || (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
   } catch { gl = null; }
   if (!gl) return null;
@@ -325,7 +318,6 @@ export function inkFilm(
   let dead = false;
   let raf = 0;
   let ahead = 0;                    // the first chapter: drawn already, its line long gone
-  let frozen = false;               // tests: the clips' frames come as pictures
   let waiting = -1;
   let waitSince = 0;
   let waitAuto = false;
@@ -439,7 +431,7 @@ export function inkFilm(
   const render = () => {
     if (k < 0 || dead) return;
     const v = vids[k];
-    if (!frozen && v.readyState >= 2) { upload(texs[k], v); got = true; }
+    if (v.readyState >= 2) { upload(texs[k], v); got = true; }
     g.activeTexture(g.TEXTURE0);
     g.bindTexture(g.TEXTURE_2D, texs[k]);
     g.uniform2f(u.lv0, clips[k].lo, clips[k].hi);
@@ -456,7 +448,7 @@ export function inkFilm(
     else if (above?.j && above.fg) { j1 = above.j; fg1 = above.fg; }
     g.uniform4f(u.j1, j1[0], j1[1], j1[2], j1[3]);
     g.uniform2f(u.fg1, fg1[0], fg1[1]);
-    if (!frozen && above?.video && above.video.readyState >= 2 && above.tex !== texs[k]) upload(above.tex, above.video);
+    if (above?.video && above.video.readyState >= 2 && above.tex !== texs[k]) upload(above.tex, above.video);
     g.activeTexture(g.TEXTURE1);
     g.bindTexture(g.TEXTURE_2D, above ? above.tex : dark);
     g.uniform2f(u.lv1, above ? above.lv[0] : 0, above ? above.lv[1] : 1);
@@ -525,75 +517,6 @@ export function inkFilm(
     },
     hold: (v) => { held = v; },
     chapter: () => k,
-    progress: () => (k >= 0 ? Math.min(1, Math.max(0, T / length(k))) : 0),
-    destroy,
   };
-
-  if (o.debug) {
-    // (tests) the frame at chapter n, t seconds in; `before`: what the line rises over (chapter, its time, as it is
-    // 0, drawn 1, or the dark 2); t < 0: its first frame, drawn (the stage's still)
-    const seek = (v: HTMLVideoElement, s: number) => new Promise<void>((res) => {
-      const go = () => {
-        const to = Math.max(0, Math.min(s, (v.duration || 7.04) - 0.02));
-        if (Math.abs(v.currentTime - to) < 0.001 && v.readyState >= 2) { requestAnimationFrame(() => res()); return; }
-        v.addEventListener('seeked', () => requestAnimationFrame(() => res()), { once: true });
-        v.currentTime = to;
-      };
-      want(vids.indexOf(v));
-      if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
-    });
-    film.at = async (n, t, before) => {
-      paused = true;
-      started = true;
-      cancelAnimationFrame(raf);
-      vids.forEach((x) => x.pause());
-      await seek(vids[n], Math.max(0, t) * RATE);
-      k = n;
-      queued = -1;
-      ahead = 0;
-      if (t < 0) { phase = 'draw'; T = 99; above = null; render(); return; }
-      T = t;
-      phase = t >= realAt(n) ? 'real' : 'draw';
-      above = null;
-      if (phase === 'draw' && t < CROSS + 0.1 && before) {
-        if (before.mode === 2) above = { tex: dark, mode: 2, lv: [0, 1], video: null };
-        else {
-          await seek(vids[before.k], before.t * RATE);
-          upload(texs[before.k], vids[before.k]);
-          above = { tex: texs[before.k], mode: before.mode, lv: [clips[before.k].lo, clips[before.k].hi], video: null };
-        }
-      } else if (phase === 'real' && ft() < CROSS + 0.1) above = { tex: texs[n], mode: 1, lv: [clips[n].lo, clips[n].hi], video: null };
-      render();
-    };
-    const picture = (src: string) => new Promise<HTMLImageElement>((res, rej) => {
-      const img = new Image();
-      img.onload = () => res(img);
-      img.onerror = rej;
-      img.src = src;
-    });
-    film.frame = async (n, t, src, before) => {
-      paused = true;
-      started = true;
-      frozen = true;
-      cancelAnimationFrame(raf);
-      vids.forEach((x) => x.pause());
-      upload(texs[n], await picture(src));
-      got = true;
-      k = n;
-      queued = -1;
-      ahead = 0;
-      T = t;
-      phase = t >= realAt(n) ? 'real' : 'draw';
-      above = null;
-      if (phase === 'draw' && t < CROSS + 0.1 && before) {
-        if (before.mode === 2 || !before.src) above = { tex: dark, mode: 2, lv: [0, 1], video: null };
-        else {
-          upload(spare, await picture(before.src));
-          above = { tex: spare, mode: before.mode, lv: [clips[before.k].lo, clips[before.k].hi], video: null };
-        }
-      } else if (phase === 'real' && ft() < CROSS + 0.1) above = { tex: texs[n], mode: 1, lv: [clips[n].lo, clips[n].hi], video: null };
-      render();
-    };
-  }
   return film;
 }

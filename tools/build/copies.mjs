@@ -1,7 +1,7 @@
-// The hidden copies (npm run build:github, after github-pages.mjs): branches built a second time into folders of this
-// copy, so they can be seen on a phone before they go to main. A branch that's gone leaves its folder out. A copy
-// never stops main's own publish: if it fails to build, the run says so and goes on without it. Only on GitHub's
-// runner.
+// Copies of other branches for review (npm run build:github, after github-pages.mjs): each branch is built a second time
+// into a folder of this copy, so that it can be seen on a phone before it goes to main. Nothing links to them. A branch
+// that is gone leaves its folder out, and one that fails to build never stops main's own publish. Runs on GitHub, or
+// anywhere with COPIES=1.
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,51 +12,49 @@ const COPIES = [
   { branch: 'phase-1', folder: 'phase' },
 ];
 const github = process.env.GITHUB_ACTIONS === 'true';
-// a copy's own build, should its scripts ever include this one
-if (process.env.COPY_INNER || process.env.SKHILA_INNER) process.exit(0);
-if (!github && process.env.COPIES !== '1' && process.env.SKHILA !== '1') {
-  console.log('copies: only on GitHub (COPIES=1 to build them here)');
-  process.exit(0);
+// a copy's own build makes no copies
+if (process.env.COPY_INNER || (!github && process.env.COPIES !== '1')) process.exit(0);
+
+const run = (command, options = {}) => execSync(command, { stdio: 'inherit', ...options });
+const base = (process.env.PAGES_BASE ?? '/HotlandFinal').replace(/\/+$/, '');
+const lock = (folder) => fs.readFileSync(path.join(folder, 'package-lock.json'), 'utf8');
+
+/** The branch as GitHub has it: a checkout there holds main alone, one commit deep. */
+function fetched(branch) {
+  try {
+    execSync(`git ls-remote --exit-code --heads origin ${branch}`, { stdio: 'ignore' });
+  } catch {
+    return null;
+  }
+  run(`git fetch --no-tags --depth=1 origin +refs/heads/${branch}:refs/remotes/origin/${branch}`);
+  return `refs/remotes/origin/${branch}`;
 }
-const sh = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', ...opts });
-const warn = (folder, msg) => console.log(github ? `::warning title=${folder}::${msg}` : `${folder}: ${msg}`);
-const root = (process.env.PAGES_BASE ?? '/hotlandbeta').replace(/\/+$/, '');
-const lock = (dir) => fs.readFileSync(path.join(dir, 'package-lock.json'), 'utf8');
 
 for (const { branch, folder } of COPIES) {
-  let ref = process.env[`COPY_REF_${folder}`] || (folder === 'skhila' ? process.env.SKHILA_REF : undefined);
+  const ref = process.env[`COPY_REF_${folder}`] || fetched(branch);
   if (!ref) {
-    // the runner's checkout holds main alone, one commit deep
-    try {
-      execSync(`git ls-remote --exit-code --heads origin ${branch}`, { stdio: 'ignore' });
-    } catch {
-      console.log(`${folder}: no branch ${branch} on GitHub, no folder`);
-      continue;
-    }
-    sh(`git fetch --no-tags --depth=1 origin +refs/heads/${branch}:refs/remotes/origin/${branch}`);
-    ref = `refs/remotes/origin/${branch}`;
+    console.log(`copies: no branch ${branch}, no folder /${folder}/`);
+    continue;
   }
-  const base = `${root}/${folder}`;
-  const src = fs.mkdtempSync(path.join(os.tmpdir(), `${folder}-`));
-  const modules = path.join(src, 'node_modules');
+  const source = fs.mkdtempSync(path.join(os.tmpdir(), `${folder}-`));
+  const modules = path.join(source, 'node_modules');
   try {
-    // 1. The branch's files, outside this checkout
-    sh(`git archive --format=tar ${ref} | tar -x -C "${src}"`);
-    // 2. Its packages: this checkout's when they are the same (and with them the photos' cache), else its own
-    if (fs.existsSync('node_modules') && lock('.') === lock(src)) fs.symlinkSync(path.resolve('node_modules'), modules, 'dir');
-    else sh('npm ci --no-audit --no-fund', { cwd: src });
-    // 3. Built as this copy is, under the folder (github-pages.mjs moves its addresses there, and stops the build if
-    // one still points at the root)
-    sh('npm run build:github', { cwd: src, env: { ...process.env, PAGES_BASE: base, COPY_INNER: '1', SKHILA_INNER: '1' } });
-    // 4. Into this copy
+    // its files, outside this checkout; its packages, this checkout's where they are the same
+    run(`git archive --format=tar ${ref} | tar -x -C "${source}"`);
+    if (lock('.') === lock(source)) fs.symlinkSync(path.resolve('node_modules'), modules, 'dir');
+    else run('npm ci --no-audit --no-fund', { cwd: source });
+    // SKHILA_INNER: what COPY_INNER is called in the branches made before it
+    run('npm run build:github', { cwd: source, env: { ...process.env, PAGES_BASE: `${base}/${folder}`, COPY_INNER: '1', SKHILA_INNER: '1' } });
     const out = path.resolve('dist', folder);
     fs.rmSync(out, { recursive: true, force: true });
-    fs.cpSync(path.join(src, 'dist'), out, { recursive: true });
-    console.log(`${folder}: ${ref} built under ${base}/`);
-  } catch (e) {
-    warn(folder, `the hidden copy didn't build (${e.message.split('\n')[0]}); main is published without it`);
+    fs.cpSync(path.join(source, 'dist'), out, { recursive: true });
+    console.log(`copies: ${branch} at ${base}/${folder}/`);
+  } catch (error) {
+    const said = `${branch} didn't build (${error.message.split('\n')[0]}); main is published without it`;
+    console.log(github ? `::warning title=/${folder}/::${said}` : `copies: ${said}`);
   } finally {
+    // the link itself, not what it leads to
     if (fs.lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(modules);
-    fs.rmSync(src, { recursive: true, force: true });
+    fs.rmSync(source, { recursive: true, force: true });
   }
 }

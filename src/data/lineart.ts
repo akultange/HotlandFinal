@@ -1,5 +1,5 @@
-// The line-art set: the guest's world in fine chalk-white lines on black, with amber or red only where there is
-// light. It takes the place of the glossy 3D props and the lily, and stands in where a photograph would be wrong.
+// The line-art set (components/LineArt.astro draws it): the guest's world in fine pale lines on black, with colour
+// only where there is light.
 import type { L } from './i18n';
 
 export type LineArtName = 'glass' | 'bottle' | 'cigar' | 'cloche' | 'cuff' | 'car' | 'door' | 'lamp' | 'card' | 'guest' | 'hookah' | 'mic';
@@ -97,7 +97,6 @@ export const lineArt: Record<LineArtName, Drawing> = {
     defs: '<filter id="{id}-vb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="11.0"/></filter><mask id="{id}-v" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="420"><rect x="20" y="20" width="920" height="380" fill="#fff" filter="url(#{id}-vb)"/></mask><filter id="{id}-g" x="-900%" y="-5%" width="1900%" height="110%"><feGaussianBlur stdDeviation="3.6"/></filter>',
     light: '<g mask="url(#{id}-v)"><path class="la-g" d="M599.2-4l0 78.3" stroke-width="8" stroke-opacity=".32" style="stroke:var(--la-red);vector-effect:none" filter="url(#{id}-g)"/><path class="la-g" d="M599.2-4l0 78.3" stroke-width="1.5" style="stroke:var(--la-red)"/><path class="la-g" d="M599.2-4l0 78.3" style="stroke:var(--la-core)" stroke-width=".55"/></g><path class="la-g" d="M599.2 286.1l0 31.4" stroke-width="1.3" stroke-opacity=".85" style="stroke:var(--la-red)"/><path class="la-g" d="M599.2 319.8l0 8.8m0 3.4l0 6.7m0 3.6l0 4.3m0 3.6l0 2.5m0 3.6l0 1.2" stroke-width="1.1" stroke-opacity=".5" style="stroke:var(--la-red)"/><path class="la-g" d="M585.5 74.5c2.3 0 9.1-.2 13.7-.2c4.6 0 11.4 .2 13.7 .2m-63.9 92c8.4-.1 34.2-.5 50.2-.7c16-.2 38-.5 45.6-.6M590.1 285.8l18.2 0" stroke-width="1.1" stroke-opacity=".9" style="stroke:var(--la-red)"/>',
   },
-
 
   // The club's door, close: a heavy pivot door clad in the wall's own board-formed concrete, standing open a little.
   door: {

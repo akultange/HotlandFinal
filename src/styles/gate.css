@@ -1,7 +1,7 @@
 /* The 18+ question: the club's door (AgeGate.astro). A wall of dark concrete in two slabs, the name across it in
-   steel, and in the joint the club's glowing sign. "Yes" opens it. Where the name, the question and the buttons
-   stand is the first screen's shared skeleton (first-screen.css:.gate-in is the door's copy of the home header's
-   box). Here: the wall, the light, the small links, and how the door arrives. */
+   steel, and in the joint the club's glowing sign; the key opens it. Where the name and the question stand is
+   the first screen's shared skeleton (first-screen.css). Here: the wall, the light, the small links, the key,
+   and how the door arrives. */
 .gate { display: none; }
 html.js:not(.age-ok) .gate { display: block; }
 .gate:focus { outline: none; } /* it holds the focus while it shows; its buttons keep their ring */
@@ -11,11 +11,11 @@ html.js:not(.age-ok) .gate { display: block; }
   touch-action: pinch-zoom; /* a finger on the door does not scroll the page behind it */
 }
 /* the page behind the door holds still until the door has gone (the page after "No" has no door: it scrolls) */
-html.js:not(.age-ok) body:not(.bare) { overflow: hidden; }
+html.js:not(.age-ok) body { overflow: hidden; }
 /* While the door is shut, the page behind it does not run: its slow loops (the header's drifting light, the
    artists' pictures) cost the door its frames on a slow phone, for nothing anyone can see. */
-/* Keyed on the page's own classes:.has-gate where the door is in the page, Base.astro;.gate-run once the page is
-   given back, AgeGate.astro. */
+/* Keyed on the page's own classes: .has-gate where the door is in the page (Base.astro), .gate-run once the page
+   is given back (scripts/gate.ts). */
 html.js.has-gate:not(.door-set, .gate-run) body > :not(.gate, .gk-under, .svg-defs) { visibility: hidden; }
 html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs),
 html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *,
@@ -155,11 +155,10 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
   position: absolute; z-index: 3; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom));
   display: flex; justify-content: center; align-items: center; gap: 6px;
 }
-/* in the Label's small capitals, as the header sets its language and its sections: the current one shirt white,
-   the others ash */
+/* the languages: the current one in white, the others in ash */
 .gate-foot a {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px;
-  font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
+  font: 400 12px/1 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase;
   color: var(--ash); transition: color .3s; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
@@ -224,8 +223,8 @@ html.door-still :is(.gate-sign-blade, .gate-sign-blade svg, .gate-sign-aura, .ga
 html.door-still.motion .gate:not(.out) .gate-sign { animation: gate-breathe 5.5s ease-in-out .6s infinite; }
 
 /* ---------- The door as a place (src/scenes/door; AgeGate.astro) ----------
-   Html.d3: this browser gets the door as a scene drawn in three dimensions, shown first as a picture of itself (the
-   poster,.d3-poster: the scene's own frame for this shape of window). */
+   Html .d3: this browser gets the door as a scene drawn in three dimensions, shown first as a picture of itself (the
+   poster, .d3-poster: the scene's own frame for this shape of window). */
 html.d3:not(.age-ok) .gate { background: #020203; }
 html.d3:is(.d3-on, .d3-split):not(.age-ok) .gate { background: none; }
 html.d3 .gate .gate-slab { display: none; } /* its concrete is not fetched where the flat door is not shown */
@@ -270,31 +269,16 @@ html.d3-on .d3-scene { opacity: 1; transition: opacity .6s ease; }
 .d3-half-r::after { left: 50%; }
 @keyframes d3-edge { 0% { opacity: .6; } 12% { opacity: 1; filter: brightness(1.6); } 100% { opacity: .85; } }
 html.d3-split .d3-poster, html.d3-split .d3-scene { visibility: hidden; }
-html.d3-split .gate :is(.d3-ask, .gate-foot) { opacity: 0; transition: opacity .2s ease; }
+html.d3-split .gate .gate-foot { opacity: 0; transition: opacity .2s ease; }
 /* The frame is in the page from the start, AgeGate.astro. */
-html:not(.d3) .d3-ask { display: none; }
-.d3-ask {
-  position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; text-align: center;
-  padding: 0 22px calc(max(26px, env(safe-area-inset-bottom)) + 48px); opacity: var(--d3-ui, 1);
-}
 /* The block lets a tap through where it is empty: on a phone it stands over the small links at the foot, the
    languages and the privacy page, and took their taps, its shade over them too; they stand over it now, seen and
    working. */
-.d3-ask { pointer-events: none; }
-.d3-ask > * { pointer-events: auto; }
 html.d3 .gate-foot { z-index: 4; }
-.d3-ask::before { content: ''; position: absolute; z-index: -1; inset: -80px 0 0; background: linear-gradient(180deg, rgba(2, 2, 3, 0) 0%, rgba(2, 2, 3, .46) 45%, rgba(2, 2, 3, .78) 100%); pointer-events: none; }
-.d3-ask .hv-act { margin-top: 18px; flex-wrap: nowrap; justify-content: center; gap: 12px; }
 html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 @media (min-width: 700px) and (min-aspect-ratio: 5/4) {
-  .d3-ask { grid-template-columns: 1fr 1fr; column-gap: clamp(48px, 8vw, 132px); align-items: center; padding: 0 20px clamp(26px, 6.4vh, 70px); }
-  .d3-ask::before { inset: -90px 0 0; background: linear-gradient(180deg, rgba(2, 2, 3, 0) 0%, rgba(2, 2, 3, .2) 55%, rgba(2, 2, 3, .4) 100%); }
   /* The question and its line centred on each other, the pair standing against the middle: set flush right, a
      line shorter than its question sat off to the right under it, as the English one does. */
-  .d3-q { justify-self: end; text-align: center; }
-  .d3-a { justify-self: start; }
-  .d3-ask .hv-act { margin-top: 0; }
-  .d3-ask .btn { padding-inline: clamp(18px, 2.2vw, 26px); }
   html.d3 .gate-foot { top: 16px; bottom: auto; left: auto; right: 22px; justify-content: flex-end; }
 }
 
@@ -323,8 +307,7 @@ html.d3 .gate-foot { opacity: var(--d3-ui, 1); animation: none; }
 /* The key's screen to the window's right edge: the page keeps a strip there for its scrollbar (global.css,
    scrollbar- gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges. */
 html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter: auto; }
-/* the flight as pieces (AgeGate.astro, splitFlight): the scene's canvas under the key's box draws the picture
-   now */
+/* the key broken: the scene's canvas under the key's box draws the picture (scripts/gate.ts, flyThrough) */
 .gk.gk-shards { background: transparent; }
 .gk.gk-shards :is(.gk-stage, .gk-fly) { visibility: hidden; }
 /* A screen taller than wide: the upright cut, filling the screen to its foot: as tall as the screen (a tablet's
@@ -349,8 +332,8 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
     mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
   }
 }
-/* Safari 26 on an iPhone shows what lies under its floating bar, below the window, and the door ended there: a
-   black band under the picture's foot. */
+/* Safari 26 on an iPhone shows what lies under its floating bar, below the window: the picture's foot goes on
+   there, not a black band. */
 .gk-under { display: none; }
 @media (max-aspect-ratio: 1/1) {
   html.js:not(.age-ok) .gk-under {
@@ -370,9 +353,8 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
 @media (max-aspect-ratio: 1/1) { .gk-foot { background-image: url('/img/key/key-under-p.webp'); } }
 .gk.gk-flying .gk-foot { visibility: visible; opacity: 0; transition: opacity .45s ease; }
 .gk-first img, .gk-rest img, .gk-film { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* the film shows once it plays, over its own first frame, and keeps its last frame when it has played: no
-   picture takes its place then, which showed as a blink; the last frame as a picture stands only where no film
-   played */
+/* the film shows once it plays, over its own first frame, and keeps its last frame when it has played; the last
+   frame as a picture stands only where no film has played */
 .gk-film { opacity: 0; }
 .gk.is-playing .gk-film { opacity: 1; }
 .gk-rest { opacity: 0; }

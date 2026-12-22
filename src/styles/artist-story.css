@@ -1,15 +1,12 @@
-/* Models. Loaded after global.css (Base.astro). A row of tall portraits to slide through, each with a name and
-   two lines. The row runs from the page margin out to the edge of the screen (desktop: three portraits and a
-   fifth of the next; tablets about two and a quarter; phones about one and a quarter). */
+/* An artist's story, full screen (ArtistStory.astro, scripts/story.ts). */
 
 /* ---------- The portrait steps into the light under the pointer ----------
    It lifts and grows a little and leans toward the pointer, and the photograph zooms; the name comes up to white.
    The model in the light breathes: a slow zoom in and out. */
 
 /* ---------- Her profile: full screen ----------
-   Desktop: the portrait stands tall on the left, her name huge behind it as a hairline in the Dial, and beside it
-   the name, her two lines and the booking button. On lacquer, the deepest black, with a faint white light where she
-   stands. */
+   Desktop: the portrait stands tall on the left, her name huge behind it, and beside it the name, her two lines and
+   the booking button. On the deepest black, with a faint white light where she stands. */
 html.mdv-lock { overflow: hidden; }
 .mdv { position: fixed; inset: 0; z-index: 96; color: var(--fg); overscroll-behavior: contain; }
 .mdv-veil {
@@ -17,8 +14,7 @@ html.mdv-lock { overflow: hidden; }
   background: radial-gradient(50% 64% at var(--vx, 36%) 54%, rgba(236, 236, 232, .045) 0%, rgba(236, 236, 232, 0) 70%), var(--lacquer);
 }
 .mdv-big {
-  /* Her name in the Dial, light in capitals, as big as the space above the words allows (the script fits it:
-     --bs), faint: the page's own name for her, behind her */
+  /* her name, as big as the space above the words allows (the script fits it: --bs), faint, behind her */
   position: absolute; left: var(--ix, 60%); top: var(--bt, 80px); z-index: 0; margin: 0; white-space: nowrap; pointer-events: none;
   font: 400 var(--bs, 120px)/.9 var(--f-text); text-transform: uppercase; letter-spacing: .12em;
   color: rgba(236, 236, 237, .12);

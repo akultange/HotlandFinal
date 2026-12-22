@@ -1,24 +1,21 @@
-/* The home hero (Hero.astro). Loaded after global.css (Base.astro). Three takes while we choose. All are exactly
-   one screen tall. Their entrances are here. */
+/* The home hero (Hero.astro): exactly one screen tall. Its entrance is here; where its things stand is shared
+   with the 18+ door (first-screen.css). */
 
 /* ---------- Shared ---------- */
 .hero { position: relative; }
-/* the screen's box, the words under the name and where everything stands are shared with the 18+ door:
-   styles/first-screen.css */
 .hv { position: relative; overflow: clip; isolation: isolate; }
-/* the take that isn't chosen (html[data-hero] is set before the first paint) */
 .hv-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hv-stage { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: var(--hdr) var(--inl) var(--hv-pb); }
 
-/* the pause / play switch for the film (WCAG 2.2.2): the Label's small capitals over a hairline, as a section's
-   way on (.lnk) is set; the hairline catches the light under the pointer */
+/* the pause and play switch for the film (WCAG 2.2.2): small capitals over a hairline, which catches the light
+   under the pointer */
 .vid-toggle {
   position: absolute; z-index: 3;
   display: inline-flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-2);
-  font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
+  font: 400 12px/1 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase;
   color: var(--fg); white-space: nowrap; transition: border-color .2s;
 }
-.vid-toggle:is(:hover, :focus-visible) { border-color: var(--lit); }
+.vid-toggle:is(:hover, :focus-visible) { border-color: var(--light); }
 .vid-toggle i { color: var(--steel-hi); width: 8px; height: 10px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; }
 @media (pointer: coarse) and (min-width: 900px) { .vid-toggle::after { content: ''; position: absolute; inset: -14px -10px -12px; } }
 .vid-toggle.paused i { width: 0; height: 0; border-left: 8px solid currentColor; border-right: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
@@ -58,7 +55,6 @@ html.motion.hero-again.gate-past .hv .vid-toggle { animation-delay: .6s; }
 /* a band of light crosses the steel now and then */
 /* Behind the 18+ door as it opens (AgeGate.astro marks the page.gate-keep or.gate-plain). */
 
-
 /* The concrete wall in two halves over the film, each half carrying the whole logo and showing its own side of
    the break (clip-path), which runs through the L's stem at the middle of the screen: where the 18+ door's joint
    is. */
@@ -85,7 +81,6 @@ html.cover-on .hdr.is-scrolled .hdr-bar { background-color: transparent; }
 html.docking .hdr .hdr-name { opacity: var(--hdr-logo, 1); visibility: visible; transition: none; }
 html.docking.hl-off .hdr .hdr-name { visibility: hidden; }
 
-
 /* The film across the screen, from the moment the 18+ door opens. A shade keeps the logo and the words clear of
    the film's light. As the page moves on (--away, Hero.astro) the film sinks a little and dims. */
 .hv-film { position: absolute; inset: 0; z-index: 0; overflow: clip; background: #000; }
@@ -110,7 +105,7 @@ html.docking.hl-off .hdr .hdr-name { visibility: hidden; }
    while the name flies up to the header, and goes as the page moves on. */
 .hv-sub {
   width: calc(var(--lw) * .53708); margin: calc(var(--ch) * 1.15) 0 0 50cqw; padding-left: .32em; text-align: center;
-  font: var(--label-wght) clamp(11px, .82cqw, 14px)/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: .32em; text-transform: uppercase;
+  font: 400 clamp(11px, .82cqw, 14px)/1 var(--f-text); letter-spacing: .32em; text-transform: uppercase;
   color: var(--fg); text-shadow: 0 1px 14px rgb(0 0 0 / .85); white-space: nowrap;
   /* gone with the page's first move, as the name rises into the bar: Hero.astro, --lift */
   opacity: calc(1 - var(--lift, 0)); translate: 0 calc(var(--lift, 0) * -8px);
@@ -161,7 +156,6 @@ html.motion.gate-past:not(.hero-again) .hv-film video { animation: hv-settle 3.4
   .hv > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 26), 1); }
 }
 
-/* ---------- In the house lights (global.css, scripts/house.ts) ----------
-   The hero is the first of the page's dark rooms: it paints no ground of its own, and its film (with the shade over
-   it) sinks at its foot into the house's black, so the page's next things come up out of that black as it lifts. */
+/* The hero is the first of the page's dark rooms: no ground of its own, and its film sinks at its foot into the
+   room's black. */
 :root :is(.hero, .hv) { background: none; }

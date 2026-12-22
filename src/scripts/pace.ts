@@ -1,6 +1,5 @@
-// The 3D scenes' pace. The rooms drew on the screen's refreshes: every one while anything moved, every other one at
-// rest, as the haze and grain drift. On a 60 Hz screen that is 60 and 30 frames a second; on a laptop's 165 Hz
-// screen, 165 and 82 for every room, and the door as many as the card could finish.
+// The 3D scenes' pace: no more pictures a second than a scene needs, whatever the screen's refresh rate (a laptop's
+// 165 Hz screen would have it draw 165), and no new one before the graphics card has finished the last.
 
 /** Whether a frame is due at `now` (the frame's own time, as requestAnimationFrame gives it) for about `fps`
  *  frames a second. */

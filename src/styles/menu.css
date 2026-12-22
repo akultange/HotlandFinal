@@ -1,7 +1,6 @@
-/* The menu page (menu.astro). Loaded after global.css (Base.astro). The page's header is the shared one
-   (PageTitle); under it, the bar card: three tabs, the chosen list, and that tab's photograph. Each tab is as
-   long as its own list. The names in the text face, the prices and volumes in the Label's small capitals (the
-   prices in shirt white, the volumes in ash), one hairline under each row. */
+/* The menu page (menu.astro). Under the page's head, the bar's card: three tabs, the chosen list, and that tab's
+   photograph. Each tab is as long as its own list. The names in the text's size, the prices and volumes in small
+   capitals (the prices in white, the volumes in ash), one hairline under each row. */
 
 /* ---------- The card ---------- */
 /* right under the page's header, as any content without a heading of its own: the lists' headings are hidden
@@ -29,9 +28,8 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
   position: relative; z-index: 5; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
   background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat;
 }
-/* The tabs themselves: plain words in the Label's capitals, the chosen one in shirt white over a line of the
-   light (.tabs-ink, global.css: the needle), as the current page is lit on the header's line. No panel round
-   them. */
+/* The tabs: plain words in capitals, the chosen one in white over a line of the light (.tabs-ink, global.css),
+   as the current page is lit in the header. No panel round them. */
 .bm-tabs .tabs { display: flex; gap: clamp(28px, 3vw, 44px); padding: 0; overflow: visible; background: none; box-shadow: none; }
 .bm-tabs .tabs button { height: 52px; padding: 0; font-size: 13px; }
 .bm-tabs .tabs button::before { content: ''; position: absolute; inset: 0 -14px; z-index: -1; }
@@ -79,19 +77,19 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
 :is(.bm, .hk-offers) .mrow .ds { grid-column: 1 / -1; margin-top: 4px; font: 400 16px/1.45 var(--f-text); color: var(--ash); }
 .bm .mrow .ds .own { color: var(--steel-hi); }
 .bm .mrow .ds .desc + .own::before { content: '·'; margin: 0 .45em; color: var(--ash); }
-/* the price: the Label (global.css, Price lists), in shirt white; «по запросу» in it too, in ash */
+/* the price (global.css, Price lists), in white; «по запросу» in ash */
 :is(.bm, .hk-offers) .mrow .pr { justify-self: end; }
-:is(.bm, .hk-offers) .mrow .pr.req { font: var(--label-wght) 13px/1.05 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash); }
+:is(.bm, .hk-offers) .mrow .pr.req { font: 400 13px/1.05 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash); }
 .hk-offers { border-top: 1px solid var(--rule-2); }
 /* a group of the bar is one grid, and its rows share the group's columns: the volumes line up, right-aligned,
    whatever the widths of the prices after them, and a volume never drops under its name */
 .bm .mgroup { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; }
 .bm .mgroup > .mgroup-h { grid-column: 1 / -1; }
 .bm .mgroup > .mrow { grid-column: 1 / -1; grid-template-columns: subgrid; }
-/* the volume: the Label too, a size down and in ash, so the eye takes the price first */
+/* the volume: a size down and in ash, so the eye takes the price first */
 .bm .mgroup > .mrow .vol {
   grid-column: 2; justify-self: end; margin-left: 0;
-  font: var(--label-wght) 12px/1.05 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
+  font: 400 12px/1.05 var(--f-text); letter-spacing: var(--label-track); text-transform: uppercase;
   font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; color: var(--ash);
 }
 .bm .mgroup > .mrow .pr { grid-column: 3; }
@@ -132,7 +130,7 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
   .bm-draw { aspect-ratio: 6 / 5; max-height: 42svh; margin-inline: auto; }
   .bm-media { margin-bottom: 22px; }
   .bm-tabs { position: sticky; top: var(--hdr); margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); transition: translate .4s var(--ease-out); }
-  /* stuck under the header, the tabs take the header bar’s own black, so the two read as one bar */
+  /* stuck under the header, the tabs take the header bar's own black, so the two are one bar */
   /* the black under the header's row: exactly its height, whatever the band's own */
   .bm-tabs.is-stuck::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--hdr); pointer-events: none; }
   html.hdr-hide .bm-tabs.is-stuck { translate: 0 calc(-1 * var(--hdr)); }

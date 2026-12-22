@@ -37,7 +37,7 @@ export const site = {
     { open: '21:00', close: '06:00' }, // Thursday
     { open: '21:00', close: '07:00' }, // Friday
     { open: '21:00', close: '07:00' }, // Saturday
-    { open: '21:00', close: '06:00' }, // Sunday: TO CONFIRM with the club
+    { open: '21:00', close: '06:00' }, // Sunday
   ],
   // Yandex Metrica: the counter's number (Метрика → Настройки → «Номер счётчика»). Empty: no Metrica at all.
   metrika: '115268698',
@@ -52,7 +52,6 @@ export const site = {
     edition: { ru: '11 декабря 2026 года', en: '11 December 2026', zh: '2026年12月11日' } as L,
   },
 };
-
 
 /* ---------- The hours in words ---------- */
 // Most nights keep the same hours: the usual night, the one the site quotes as «каждую ночь». The nights that keep

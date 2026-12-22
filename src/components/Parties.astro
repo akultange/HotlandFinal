@@ -1,8 +1,7 @@
 ---
 // Parties: «Ваш праздник, ваш сценарий» (styles in styles/parties.css). The same section on the home page and on the
-// VIP page; only its anchor differs (`id`). The heading row, then the stage beside the evening's script: four scenes,
-// their names in the heading's capitals. The clips are tools/inkfilm's. Corporate keeps its place with our version of
-// its scene.
+// membership page; only its anchor differs (`id`). The heading row, then the stage beside the evening's script: four
+// scenes, their names in the heading's capitals, and one film for them all (scripts/inkfilm.ts).
 import { parties, occasions, media } from '../data/content';
 import { ovl } from '../data/overlines';
 import { type Lang, tr } from '../data/i18n';
@@ -90,7 +89,6 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
     const html = document.documentElement;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const motion = html.classList.contains('motion') && !still.matches;
-    const debug = /[?&]ptydebug\b/.test(location.search);
     let on = 0;
     let held = !motion;          // a guest has chosen (or there is no motion): the scenes stay where they are
     let swap = 0;
@@ -100,10 +98,9 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
 
     // the film (or not)
     let film: Film | null = null;
-    if ((motion || debug) && !saving() && clips.length) {
+    if (motion && !saving() && clips.length) {
       film = inkFilm(canvas, clips, {
         host: stage,
-        debug,
         onChapter: (k, auto) => { if (auto) show(k, 'film'); },
         onTick: (k, p) => { fuses[k]?.style.setProperty('--run', `${(p * 100).toFixed(2)}%`); },
         onFirst: () => stage.classList.add('has-film'),
@@ -111,7 +108,6 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
       });
     }
     if (film) root.classList.add('has-film');
-    if (debug && film) (window as unknown as { __ptyFilm: Film }).__ptyFilm = film;
 
     const mark = (n: number) => {
       scenes.forEach((s, i) => {
@@ -180,9 +176,9 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
     };
     if ('IntersectionObserver' in window) {
       if (!held || film) pause(true);
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!debug) pause(!seen); }, { threshold: 0.3 }).observe(stage);
-    } else if (film && !debug) film.start(0);
-    document.addEventListener('visibilitychange', () => { if (seen && !debug) pause(document.hidden); });
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; pause(!seen); }, { threshold: 0.3 }).observe(stage);
+    } else film?.start(0);
+    document.addEventListener('visibilitychange', () => { if (seen) pause(document.hidden); });
 
     // a phone's row of cards (styles/rail.css): a swipe to a card is a guest's choice; the film moves the row
     const rowEl = root.querySelector<HTMLElement>('[data-rail]');

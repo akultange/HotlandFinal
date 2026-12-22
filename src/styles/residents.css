@@ -1,9 +1,8 @@
-/* The artists' colonnade The section holds still on the screen, edge to edge, while the page scrolls on through
-   it: the track is a screen tall, plus the colonnade's own stretch (the lamps are struck, the camera walks in),
-   plus a stretch per artist after the first; the stage stands in it (sticky). */
-.mco { --mco-per: 52svh; --mco-col: clamp(250px, 24vw, 400px); position: relative; padding: 0; }
-.mco-track { position: relative; height: calc(100svh + 60svh + (var(--mco-n, 7) - 1) * var(--mco-per)); }   /* 60svh: INTRO in the script */
-.mco-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate;
+/* «Резиденты» (Residents.astro): the residents' room, edge to edge, one screen tall; her words on the left, the
+   cast under them, the arrows under her portrait. */
+.mco { --mco-col: clamp(250px, 24vw, 400px); position: relative; padding: 0; }
+.mco-track { position: relative; height: max(100svh, 560px); }
+.mco-stage { position: relative; height: 100%; overflow: hidden; isolation: isolate; touch-action: pan-y;
   /* the dark of the room meets the wall's concrete softly at the screen's top and foot, never in a hard line */ }
 .mco-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
 .mco.is-3d .mco-canvas { opacity: 1; }
@@ -29,8 +28,7 @@
 .mco-foot { grid-row: 3; padding-bottom: clamp(44px, 7vh, 84px); }
 .mco-foot > * { max-width: var(--mco-col); }
 
-/* her: the name in the brandbook's heading (spaced capitals), held to the column by the longest name
-   (--name-len) */
+/* her name, held to the column by the longest name (--name-len) */
 .mco-her > * { transition: opacity .2s ease, translate .2s ease; }
 .mco.swap .mco-her > * { opacity: 0; translate: 0 6px; }
 .mco-name {
@@ -39,11 +37,11 @@
   font-size: min(clamp(36px, 3.6vw, 62px), calc(var(--mco-col) / var(--name-len, 7.4)));
   text-box: trim-both cap alphabetic;
 }
-.mco-name:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 6px; }
+.mco-name:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 6px; }
 @media (hover: hover) { .mco-name:hover { color: #fff; } }
-/* Her role under her name: the label's spaced capitals */
+/* her role under her name */
 .mco-role {
-  margin: clamp(12px, 1.8vh, 18px) 0 0; font: var(--label-wght) clamp(12px, .95vw, 14px)/1 var(--f-label); font-stretch: var(--label-wdth);
+  margin: clamp(12px, 1.8vh, 18px) 0 0; font: 400 clamp(12px, .95vw, 14px)/1 var(--f-text);
   letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2);
 }
 .mco-meet { margin-top: clamp(20px, 3vh, 30px); }
@@ -67,16 +65,15 @@
 .mco-dot { transition: opacity .3s ease; }
 .mco-ci:has(+ .mco-ci > .mco-c.on) > .mco-dot { opacity: 0; }
 @media (hover: hover) { .mco-c:not(.on):hover { color: var(--fg); } }
-.mco-c:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
+.mco-c:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 3px; }
 .mco-dot { margin: 0 .55em; opacity: .5; }
 
 /* without the 3D: her portrait flat where her niche would be, on the velvet within the steel hairline, and the
    next one beside it, smaller, as if further back */
 .mco-flat { position: absolute; inset: 0; }
 .mco.is-3d .mco-flat { display: none; }
-/* The room's own still (tools/stills/render.mjs; scripts/still.ts, the phone audit's fix 6): where the 3D is
-   coming, it stands in the 3D's own place instead of the flat room, whose pictures on a first visit were still
-   on their way. */
+/* The room's own still (tools/pictures/scenes.mjs; scripts/still.ts): where the 3D is coming, it stands in the
+   3D's place until then. */
 .mco-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
 .mco.will-3d .mco-still { display: block; }
 .mco.will-3d:not(.is-3d) .mco-flat { visibility: hidden; }
@@ -91,7 +88,7 @@
 
 /* ---------- phones: her niche in the upper middle, her words under it, above the dock ---------- */
 @media (max-width: 899px) {
-  .mco { --mco-per: 60svh; --mco-col: 100%; }
+  .mco { --mco-col: 100%; }
   .mco-stage::after { display: none; }
   .mco-top { padding-top: clamp(76px, 10vh, 100px); }
   .mco-top .body { display: none; }
@@ -113,24 +110,21 @@
 }
 @media (prefers-reduced-motion: reduce) { .mco-her > * { transition: none; } .mco-canvas { transition: none; } }
 
-/* ---------- the opened column as a slider ---------- One screen, the page passing straight by: no track to
-   scroll through, the stage simply the section. */
-.mco-slider .mco-track { height: max(100svh, 560px); }
-.mco-slider .mco-stage { position: relative; top: auto; height: 100%; touch-action: pan-y; }
+/* ---------- the hand: the room slides sideways under it ---------- */
 @media (hover: hover) and (pointer: fine) {
-  .mco-slider .mco-stage { cursor: grab; }
-  .mco-slider .mco-stage.on-pic { cursor: pointer; }
-  .mco-slider .mco-stage.is-dragging { cursor: grabbing; }
+  .mco-stage { cursor: grab; }
+  .mco-stage.on-pic { cursor: pointer; }
+  .mco-stage.is-dragging { cursor: grabbing; }
 }
-.mco-slider .mco-stage.is-dragging .mco-ui { user-select: none; -webkit-user-select: none; }
+.mco-stage.is-dragging .mco-ui { user-select: none; -webkit-user-select: none; }
 .mco-arrows {
   position: absolute; z-index: 3; bottom: clamp(44px, 7vh, 84px);
   /* the page column's right edge, as the words keep its left */
   right: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad)));
   display: flex; align-items: center; pointer-events: none;
 }
-/* The switcher: the arrow before and the arrow after, cut in the logo's steel (the shared gradient,
-   url(#g-steel), on their strokes) and standing on the room itself, with the club's lily between them. */
+/* The arrow before and the arrow after, cut in the logo's steel (the shared gradient, url(#g-steel), on their
+   strokes) and standing on the room itself, with the club's lily between them. */
 .mco-key {
   position: relative; display: grid; place-items: center; flex: none;
   width: clamp(52px, 4vw, 64px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; background: none;
@@ -152,7 +146,7 @@
   .mco-key-prev:hover svg { translate: -4px 0; }
 }
 .mco-key:active { translate: 0 1px; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .85)) brightness(.95); }
-.mco-key:focus-visible { outline: 1px solid var(--lit); outline-offset: 2px; }
+.mco-key:focus-visible { outline: 1px solid var(--light); outline-offset: 2px; }
 .mco-key:focus-visible::after { opacity: 1; transform: none; }
 /* The lily between them: the club's own flower in stainless steel, no glow, a breath of shadow under it on the
    wall */

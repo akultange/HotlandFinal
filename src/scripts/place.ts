@@ -1,5 +1,5 @@
-// Where a part stands on the page, read once and again only when the page's length changes. Now they ask here: a
-// subtraction from the page's scroll.
+// Where a part stands on the page: read once, and again only when the page's length changes, so that asking while the
+// page scrolls costs a subtraction, not a layout.
 type Spot = { top: number; height: number };
 const lenis = () => window.__lenis;
 /** How far the page is scrolled, now: the smooth scroller's own number when it runs (asking the browser for

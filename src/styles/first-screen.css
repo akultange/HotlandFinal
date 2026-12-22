@@ -43,7 +43,7 @@
 .wall-name {
   --ng: calc(var(--nh) * var(--ngu) / 735);
   /* where the light stands from the L's left edge: in the club's logo the sign's needle runs along the stem's
-     outer edge, a hair to its left, so --nsu is a small negative number: nameHalves().axis */
+     outer edge, a hair to its left, so --nsu is a small negative number: nameHalves() .axis */
   --ns: calc(var(--nh) * var(--nsu, -6) / 735);
   position: absolute; z-index: 2; left: 0; right: 0; top: var(--ny); height: 0; pointer-events: none;
 }
@@ -113,7 +113,6 @@
     --ny: var(--cy);
   }
 }
-
 
 /* ---------- A phone's header has no buttons of its own ----------
    On a phone a "Book" is always on the screen already: the dock under the thumb (under 900px wide), or the bar's

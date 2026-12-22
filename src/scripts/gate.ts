@@ -1,7 +1,8 @@
 // The 18+ door (components/AgeGate.astro): the question, with the page held behind it, and the ways in.
 //   With a graphics card: the key is pressed, she cracks as porcelain and the camera goes through her cracks to the club's
 //   door, which is drawn, made out of the dark and opened: one shot, all of it one scene (scenes/door).
-//   Without one: the same way as a film, to a picture of the door that parts in two.
+//   Without one: straight to a picture of the door, which parts in two; in a browser without WebGL 2, by way of a film of
+//   the same flight.
 //   Asked for less motion, or saving data: the concrete door simply opens.
 import type { Door, Drift } from '../scenes/door/scene';
 import type { Shatter } from '../scenes/door/shatter';
@@ -112,7 +113,8 @@ function ask(gate: HTMLElement) {
         door = d;
         readyShatter();
       }).catch((err) => {
-        console.error(err);
+        // no graphics card worth the name after all: the picture of the door parts in two instead
+        console.warn(err);
         c.remove();
         canvas = null;
         if (has('d3-lit-x')) flat();
@@ -286,7 +288,7 @@ function ask(gate: HTMLElement) {
     door?.stop();
     door = null;
     part(picture);
-    // quickly: the halves are already parting, and a longer giving way showed the name twice
+    // quickly: the halves are already parting, and a slower change would show the name twice
     give(70);
   }
 
@@ -330,7 +332,7 @@ function ask(gate: HTMLElement) {
         gate.classList.add('out');
         if (held) { root.classList.remove('gate-hold'); for (const a of held) a.play(); held = null; }
         begin();
-        const done = once(() => { root.classList.add('age-ok'); d.stop(); door = null; }, /[?&]d3debug\b/.test(location.search) ? 6e5 : 3000);
+        const done = once(() => { root.classList.add('age-ok'); d.stop(); door = null; }, 3000);
         const h = handover;
         handover = null;
         d.open(h ? { drift: h.drift, scale: h.scale, lag: h.lag(), shown: h.shown } : {}).then(done, done);

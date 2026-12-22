@@ -17,7 +17,7 @@
      Safari leaves a row's own end padding out of what it scrolls */
   .rail::after { content: ''; flex: 0 0 max(1px, calc(100vw - var(--pad) - var(--rail-card) - var(--rail-gap))); }
   .rail-card { position: relative; flex: 0 0 var(--rail-card); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-  .rail-card:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 4px; }
+  .rail-card:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 4px; }
 
   /* the picture: at full light in front, back in the dark at the edge */
   .rail-pic { position: relative; overflow: hidden; transition: opacity .45s ease; }
@@ -54,13 +54,13 @@
   .rail-dot.is-on { width: 58px; }
   .rail-dot.is-on::before { background: var(--shirt); box-shadow: 0 0 7px rgb(255 241 213 / .45); }
   .rail-dot:focus-visible { outline: none; }
-  .rail-dot:focus-visible::before { box-shadow: 0 0 0 1px var(--lit); }
+  .rail-dot:focus-visible::before { box-shadow: 0 0 0 1px var(--light); }
 
   /* the first time the row is in sight, it leans toward the next card and back: there is more to see */
   html.motion .rail.is-hint .rail-card { animation: rail-hint 1.3s cubic-bezier(.45, 0, .2, 1) .2s 1 both; }
   @keyframes rail-hint { 0%, 100% { translate: 0 0; } 40% { translate: -26px 0; } }
 }
-@media (min-width: 900px) { :is( .rail-dots) { display: none; } }
+@media (min-width: 900px) { .rail-dots { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .rail-pic, .rail-cap, .rail-name::after, .rail-dot, .rail-dot::before { transition: none; }
 }

@@ -16,8 +16,7 @@ const path = Astro.url.pathname;
 const nm = nameHalves();
 // the big word's proportions (the header's HOTLAND): the skeleton places the name and the words around it
 const wr = 735 / line('HOTLAND').width;
-// A half's letters as one shape, for the band of light that crosses the steel once the name is lit: the band shows
-// only where there is a letter (a mask, gate.css.gate-glint) the sign's picture.
+// the box of the sign's picture
 const SIGN_BOX = art.box.join(' ');
 // the door's posters (scenes/door/frames.js): the first whose shape the window is no wider than
 const ratio = (v: number) => `${Math.round(v * 1000)}/1000`;
@@ -35,6 +34,8 @@ const FLY = {
   p: { film: '/img/key/fly-p.mp4', at: 3.7083, picture: posterUrl('p', 'lit') },
 };
 const way = (cut: 'w' | 'p') => JSON.stringify({ at: FLY[cut].at, push: { rate: 0.26, ramp: 1 }, drift: { zoom: 0.02 }, picture: FLY[cut].picture });
+// a half's letters as one shape, for the band of light that crosses the steel once the name is lit: it shows only where
+// there is a letter (a mask: gate.css, .gate-glint)
 const shape = (h: { paths: string[]; width: number }) =>
   `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${nm.box(h.width)}'><path d='${h.paths.join(' ')}'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23')}")`;
 ---
@@ -56,7 +57,7 @@ const shape = (h: { paths: string[]; width: number }) =>
     (function (gate) {
       gate.querySelectorAll('[data-d3]').forEach(function (img) {
         var kind = img.getAttribute('data-d3');
-        var here = function () { gate.classList.add('d3-' + kind + '-in'); performance.mark('door:' + kind); };
+        var here = function () { gate.classList.add('d3-' + kind + '-in'); };
         var gone = function () { gate.classList.add('d3-' + kind + '-x'); };
         if (img.complete && img.currentSrc) { (img.naturalWidth ? here : gone)(); return; }
         img.addEventListener('load', here);

@@ -1,6 +1,6 @@
 // Pictures for the 3D rooms, decoded away from the page's own thread. A picture handed to the graphics card as an
-// <img> is decoded there and then, on the page's thread, in the middle of a frame: a room's dozen pictures held a
-// phone's page up for over a second as it scrolled toward the artists' column.
+// <img> is decoded there and then, on the page's thread, in the middle of a frame: a room's dozen pictures would hold
+// a phone's page up for over a second.
 
 let ok: boolean | null = null;
 export function bitmapsOk(): boolean {

@@ -1,6 +1,6 @@
 /* The footer (Footer.astro): the closing invitation, then the footer proper on a surface of its own. Nothing
-   glossy, no glass, no shadow. The only light is the logo's needle and, under a link the pointer is on, a line
-   of the light (red; amber after 04:00: --lit). */
+   glossy, no shadow. The only light is the logo's needle and, under a link the pointer is on, a line of the
+   light. */
 
 /* ---------- The closing invitation's drawing ----------
    The card (.cta-card, global.css) holds the words on the left and, on the right, the guest, in chalk on lacquer.
@@ -26,19 +26,7 @@
   .cta-guest { height: auto; }
 }
 
-/* ---------- The surface ----------
-   The footer proper stands on a surface of its own: lacquer, the deepest black, matte, with one hairline along its
-   top and the invitation's air above it, so the closing invitation and the footer never read as one section. */
-.ft-host { position: relative; isolation: isolate; } /* the air above it: the invitation's own, --sec-y */
-.ft-host::before {
-  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw);
-  /* HotlandFinal: the wall's own concrete runs on under the footer, a shade deeper, under one hairline. */
-}
-@media (max-width: 899px) { .ft-host::before { bottom: calc(-1 * (var(--dock) + 14px)); } }
-@media (max-width: 899px) { html.dock-away .ft-host::before { bottom: 0; } } /* no room kept for the bar: MobileBar.astro */
-/* in the house lights (global.css, scripts/house.ts) the footer is the last of the page's dark rooms, the night
-   outside: it paints no surface and no hairline of its own; the house's black comes up under it out of the wall */
-:root .ft-host::before { background: none; border-top: 0; }
+.ft-host { position: relative; isolation: isolate; }
 
 /* a line icon (FooterIcon.astro; the dock's and the menu sheet's too): the line art's pen, 1.25 in 24, round
    ends, in the colour of the words beside it or the part's own */
@@ -73,14 +61,14 @@
 .ftg-night { align-items: center; text-align: center; }
 .ftg-where { align-items: flex-end; text-align: right; }
 .ftg-k {
-  margin: 0 0 clamp(12px, 2vh, 20px); font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); text-transform: uppercase; color: var(--ash);
+  margin: 0 0 clamp(12px, 2vh, 20px); font: 400 11px/1 var(--f-text); text-transform: uppercase; color: var(--ash);
 }
 /* The eight pages as two columns of four. */
 .ftg-list { list-style-type: ""; margin: 0; padding: 0; display: grid; gap: clamp(9px, 1.5vh, 14px); justify-items: start; }
 .ftg-nav .ftg-list { grid-template-columns: repeat(2, max-content); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: clamp(28px, 3.4vw, 56px); }
 .ftg-a {
   position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 2px 0 4px; border: 0; background: none;
-  font: var(--label-wght) 12px/1.25 var(--f-label); font-stretch: var(--label-wdth); text-transform: uppercase;
+  font: 400 12px/1.25 var(--f-text); text-transform: uppercase;
   white-space: nowrap; color: var(--fg-2); cursor: pointer; text-align: left;
   transition: color .35s var(--ease-on);
 }
@@ -95,7 +83,7 @@
   .ftg-a:hover { color: var(--shirt); }
   .ftg-a:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
 }
-.ftg-a:focus-visible { outline: 1px solid var(--lit); outline-offset: 4px; }
+.ftg-a:focus-visible { outline: 1px solid var(--light); outline-offset: 4px; }
 
 /* the hours, large in the letters' steel, with the nights that close later under them, and the booking */
 .ftg-hours {
@@ -108,7 +96,7 @@
 .ftg-dash { width: clamp(22px, 2.2vw, 36px); height: var(--needle-line-h); background: var(--needle-line); flex: none; }
 /* the nights that close later, in the labels' spaced capitals: «пт–сб до 07:00» */
 .ftg-also {
-  margin: clamp(12px, 1.8vh, 16px) 0 0; font: var(--label-wght) 11px/1.2 var(--f-label); font-stretch: var(--label-wdth);
+  margin: clamp(12px, 1.8vh, 16px) 0 0; font: 400 11px/1.2 var(--f-text);
   letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2);
 }
 .ftg-book { margin-top: clamp(16px, 2.6vh, 26px); }

@@ -1,7 +1,9 @@
-// Written to Russian law as it stands on that date. They describe the site as it works: the forms' requests wait on
-// the Russian hosting (public/api/index.php) and reach the managers' Telegram and the club's Bitrix24 CRM; the
-// anonymous counts (track.ts) carry nothing personal; the IP address is kept only as a hash, for a day, against
-// abuse; Metrica runs with Webvisor off. Change the site, change these.
+// The legal pages: the privacy policy, the cookie policy, the terms of use, the consent to the processing of personal
+// data. Written to Russian law as it stands on the date of the edition (site.ts, legal.edition), and describing the
+// site as it works: the forms' requests wait on the Russian hosting (public/api/index.php) and reach the managers'
+// Telegram and the club's Bitrix24 CRM; the anonymous counts (scripts/track.ts) carry nothing personal; the IP
+// address is kept only as a hash, for a day, against abuse; Metrica runs with Webvisor off. Change the site, change
+// these.
 import type { Lang } from './i18n';
 import { site } from './site';
 

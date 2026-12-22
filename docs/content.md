@@ -1,0 +1,52 @@
+# Nights, photographs, films
+
+## A night on the Афиша
+
+In `npm run dev` open http://localhost:4321/cms/ (PIN 1234): the nights as the site shows them. A tap opens one; «Сохранить»
+writes it into `src/data/events.json` and its photograph and film into `public/media/`. Then commit and publish. Editing the
+file by hand works as well:
+
+```json
+{
+  "slug": "courchevel", "date": "2027-01-29", "entry": 3000,
+  "title": { "ru": "Courchevel", "en": "Courchevel" },
+  "text": { "ru": "…", "en": "…" },
+  "img": "poster-2-courchevel.webp", "loop": "poster-2-courchevel-loop.mp4",
+  "alt": { "ru": "what is in the picture", "en": "…" }
+}
+```
+
+A night whose date has passed leaves the lists by itself. `past` keeps the old ones: a night's photographs in the gallery
+are found by its name.
+
+For the club to edit the nights itself, `cms/wrangler.jsonc` says how to put the editor online.
+
+## Photographs
+
+Into `public/media/`, as WebP, about 2000 px on the long side. The build makes the smaller copies. Describe each in words
+(`alt`): that is what search engines and screen readers get.
+
+The site has one look, whatever a photograph was lit with: purple and pink turn to the club's crimson, blue cools into
+steel, skin stays warm. Give a new one the same:
+
+```sh
+python3 tools/grade/grade.py photo.jpg public/media/name.webp
+python3 tools/grade/grade.py film.mov  public/media/name.mp4      # --room: for one of the page's dark rooms
+```
+
+## Films
+
+Short, silent, H.264 in MP4, up to 1280 px wide, a megabyte or two. A film replaces a photograph only while it plays, so
+its first frame should be that photograph's.
+
+## The 3D scenes and their stills
+
+A still of each scene stands in for it until it is drawn. After a change to a scene, or to the first resident's portrait:
+
+```sh
+npm run dev                                 # in one terminal
+node tools/pictures/scenes.mjs door         # or: residents
+```
+
+The icons and the link preview are drawn from the club's own artwork: `node tools/pictures/icons.mjs`,
+`node tools/pictures/preview.mjs`. (All three need Chrome.)

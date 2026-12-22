@@ -15,7 +15,7 @@
   --print-sweep: linear-gradient(180deg, #000 0 42%, transparent 58%);
 }
 html:root .cr-shot.photo::after,
-:root :is(.trio) .photo:not(.ph)::after { box-shadow: none; }
+:root .trio .photo:not(.ph)::after { box-shadow: none; }
 
 /* The two stages (the parties' film, the night's four acts) and the night's cards on a phone: prints, as every
    picture beside its words is. */
@@ -62,7 +62,7 @@ html.motion:root .nta-stage.is-lit { animation: print-on 2.3s linear calc(var(--
 
 /* the pictures that hung in a room's dark, their edges going into it: on the wall now, as every picture on the
    site, cut clean, a hairline of steel, their shadow on the stone */
-:root :is(.pic-room :is(.photo, .ab-entry-ph), :is( #hookah .g12 > :first-child) .photo:not(.ph)) {
+:root :is(.pic-room :is(.photo, .ab-entry-ph), :is(#hookah .g12 > :first-child) .photo:not(.ph)) {
   -webkit-mask: none !important; mask: none !important;
   outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
 }
@@ -70,7 +70,7 @@ html.motion:root .nta-stage.is-lit { animation: print-on 2.3s linear calc(var(--
    the stone so no line marks where the poster begins, with the words' own halo. */
 :root .poster-frame { outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
 
-:root :is(.sp-print, .ab-entry-ph, .ptitle-media.ptitle-band, :is(.trio) .photo:not(.ph)) { box-shadow: none; }
+:root :is(.sp-print, .ab-entry-ph, .ptitle-media.ptitle-band, .trio .photo:not(.ph)) { box-shadow: none; }
 :root :is(.pty-stage, .nta-stage) { box-shadow: none !important; }
 :root .sp-lamp,
 :root .sp-print::after { display: none; }

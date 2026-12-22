@@ -21,7 +21,7 @@ import hazeT from '../door/assets/haze.webp?url';
 import wallC from '../door/assets/wall-c.webp?url';
 import wallN from '../door/assets/wall-n.webp?url';
 import wallO from '../door/assets/wall-o.webp?url';
-// a phone's copies, half the width: tools/textures/phone.mjs
+// a phone's copies, half the width (tools/pictures/phone-maps.mjs)
 import pillarCp from './assets/pillar-c.phone.webp?url';
 import pillarNp from './assets/pillar-n.phone.webp?url';
 import pillarOp from './assets/pillar-o.phone.webp?url';
@@ -53,15 +53,13 @@ const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 
 export async function start(canvas, { artists, lit = '#e3160b', small = false, still = false, calm = null }) {
   const N = artists.length;
-  const Q = new URLSearchParams(location.search);
-  const num = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k)) ? +Q.get(k) : d);
-  const MSAA = num('msaa', small ? 2 : 4), REFL = num('refl', small ? 512 : 768), REFL_MSAA = num('reflmsaa', small ? 0 : 4);
-  // nor a depth buffer on the canvas itself: the room is drawn into the effects' buffers, which have their own, and
-  // only the last flat pass reaches the canvas
+  const MSAA = small ? 2 : 4, REFL = small ? 512 : 768, REFL_MSAA = small ? 0 : 4;
+  // no depth buffer on the canvas itself: the room is drawn into the effects' buffers, which have their own, and only
+  // the last flat pass reaches the canvas
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   let quality = 1, sharp = false, sharpOk = true;
   const budget = () => {
-    if (Q.has('dpr')) return +Q.get('dpr');
+    if (window.hlStill) return window.hlStill.dpr;      // for tools/pictures/scenes.mjs
     const dpr = devicePixelRatio || 1, area = Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1));
     return sharp ? Math.min(dpr, 2, Math.sqrt(5.2e6 / area)) : quality * Math.min(dpr, 1.25, Math.sqrt(1.6e6 / area));
   };
@@ -339,8 +337,8 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   key.position.set(-1.3, 9.8, 4.4);
   key.target.position.set(0.05, PY - 0.1, 0.4);
   key.castShadow = true;
-  // a phone's lamp shadow at 512: all penumbra, it looks the same as at 1024, for a quarter of the memory; ?shadow=
-  const SHADOW = num('shadow', small ? 512 : 2048);
+  // a phone's lamp shadow at 512: all penumbra, it looks the same as at 1024, for a quarter of the memory
+  const SHADOW = small ? 512 : 2048;
   key.shadow.mapSize.set(SHADOW, SHADOW);
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.camera.near = 3; key.shadow.camera.far = 20; key.shadow.radius = 3;
   scene.add(key, key.target);
@@ -465,8 +463,8 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
 
   // ---------- framing ----------
   const SHOTS = {
-    wide: { d: num('d', 6.4), fov: num('fov', 29), tx: num('tx', 0.6), ty: num('ty', 0.47), eye: 1.45, pull: num('pull', 3.4) },
-    tall: { d: num('d', 7.6), fov: num('fov', 36), tx: num('tx', 0.5), ty: num('ty', 0.4), eye: 1.45, pull: num('pull', 3.2) },
+    wide: { d: 6.4, fov: 29, tx: 0.6, ty: 0.47, eye: 1.45, pull: 3.4 },
+    tall: { d: 7.6, fov: 36, tx: 0.5, ty: 0.4, eye: 1.45, pull: 3.2 },
   };
   const look = new THREE.Vector3();
   function frame() {
@@ -560,7 +558,7 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // When nothing has moved for a moment, only the haze and the grain drift: the films' own rate is enough, and the
   // page's own scrolling keeps the rest of the machine.
   const due = pacer(), gpu = cardGuard(renderer.getContext());
-  let busyUntil = 0, sig = '', every = 1, lastDrawn = 0, slowSum = 0, slowN = 0, scrollSig = '', scrolledAt = 0;
+  let busyUntil = 0, sig = '', lastDrawn = 0, slowSum = 0, slowN = 0, scrollSig = '', scrolledAt = 0;
   const loop = (now) => {
     raf = 0; if (!running) return;
     const s2 = `${st.pos.toFixed(4)}|${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}|${shown.pos.toFixed(4)}|${flick > 0}`;
@@ -570,16 +568,16 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     const s3 = `${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}`;
     if (s3 !== scrollSig) { scrollSig = s3; scrolledAt = now; }
     const want = sharpOk && quality === 1 && now - scrolledAt > 500;
-    // about 75 a second while it moves, 28 when still; a third of that while another room has the screen
+    // about 75 a second while it moves, 28 when still
     const moving = now <= busyUntil;
     const switched = want !== sharp;
     let drew = false;
     if (switched) { sharp = want; resize(); render(now); drew = true; slowSum = 0; slowN = 0; }
-    else if (gpu.ready() && due(now, (moving ? 75 : 28) / every)) { render(now); drew = true; }
+    else if (gpu.ready() && due(now, moving ? 75 : 28)) { render(now); drew = true; }
     if (drew) gpu.sent();
     // Where the frames come slower than about forty a second while it moves, it draws with fewer pixels, a step at a
     // time, never under 0.55 of its budget; the measure starts again after each step.
-    if (!moving || switched || every > 1 || Q.has('dpr')) lastDrawn = 0;
+    if (!moving || switched || window.hlStill) lastDrawn = 0;
     else if (drew) {
       if (lastDrawn && now - lastDrawn < 250) { slowSum += now - lastDrawn; slowN++; }
       lastDrawn = now;
@@ -630,16 +628,12 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     /** Drive it: pos (artists, fractional between two), intro, enter, leave (0..1), clear (share of the width the
      *  words take); `direct: true` shows pos as given, unsmoothed (the slider eases it itself). */
     set(s) { Object.assign(st, s); },
-    /** Draw at its full pace (1), or at an n-th of it while another room has more of the screen
-     *  (scripts/turns.ts). */
-    pace(n) { every = Math.max(1, n | 0); },
     run(on) {
       running = on;
       if (on && !raf) { lastT = 0; raf = requestAnimationFrame(loop); }
       if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
     },
     resize,
-    render,
     /** The artist whose portrait is under the point (CSS px in the canvas), or -1 (the column closed: none). */
     pick(x, y) {
       ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1);

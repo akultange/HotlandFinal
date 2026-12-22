@@ -1,9 +1,8 @@
-/* Line art (components/LineArt.astro draws it, data/lineart.ts holds it) The guest's world in fine lines on
-   blackened steel, as an engraving (HotlandFinal: the brandbook's steel): a pale steel line in three weights,
-   and light, the needle's red, only where there is light. */
+/* Line art (components/LineArt.astro draws it, data/lineart.ts holds it): the guest's world in fine lines, as an
+   engraving on steel. A pale line in three weights, and light, the needle's red, only where there is light. */
 
 .la {
-  --la-line: #e3e7e9;   /* Steel's pale band: the drawings are engravings on steel now, HotlandFinal. */
+  --la-line: #e3e7e9;   /* steel's pale band */
   --la-red: var(--light, #e3160b);
   --la-core: var(--light-core, #ffe4de);
   /* each drawing's light fades out before its edge; nothing is drawn outside its box */
@@ -19,7 +18,7 @@
 .la .la-1 { stroke-width: 1.5px; }
 .la .la-2 { stroke-width: 1px; stroke-opacity: .6; }
 .la .la-3 { stroke-width: .75px; stroke-opacity: .35; }
-/* Under each contour and detail, a band of black three times as wide (LineArt.astro,.la-case): the stone's grain
+/* Under each contour and detail, a band of black three times as wide (LineArt.astro, .la-case): the stone's grain
    never runs up to a line, which reads cut into the stone, not laid over its noise. */
 .la .la-case .la-s { stroke: #000; stroke-opacity: .72; }
 .la .la-case .la-1 { stroke-width: 5px; }
@@ -27,12 +26,8 @@
 /* lines of light (a seam, a meniscus, the edge of a lamp's shade) bring their own colour and width */
 .la .la-g { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
-/* The hour (html[data-hour]; global.css, Light of the hour). A laser burns while the show runs (--lasers); after
-   it, the room's amber is what catches an edge (--room). The door's seam and the logo's needle are always lit. */
-.la .la-laser { opacity: var(--lasers, 1); transition: opacity 1.2s ease; }
-
 /* ---------- The draw-in ----------
-   Once, the first time a drawing is well in view (LineArt.astro's script adds.la-in): the pen draws the contour,
+   Once, the first time a drawing is well in view (LineArt.astro's script adds .la-in): the pen draws the contour,
    then the details, then the reflections, and the light comes up last. */
 html.motion .la[data-draw]:not(.la-in) > :not(defs) { opacity: 0; }
 html.motion .la.la-in:not(.la-done) .la-s { vector-effect: none; stroke-dasharray: 1 1; animation: la-pen 1.25s cubic-bezier(.5, 0, .2, 1) both; }
@@ -46,7 +41,7 @@ html.motion .la.la-in:not(.la-done) :is(.la-shade, .la-light) { animation: la-up
 @keyframes la-up { from { opacity: 0; } }
 
 /* ---------- The club's needle (the closing card's drawing, "guest") ----------
-   A drawing with the logo's needle in it (its light grouped as.la-needle, then.la-warm) lights in turn once the pen
+   A drawing with the logo's needle in it (its light grouped as .la-needle, then .la-warm) lights in turn once the pen
    is done, as the door's sign does. */
 html.motion .la.la-in:not(.la-done) .la-light:has(> .la-needle) { animation: none; }
 html.motion .la.la-in:not(.la-done) .la-needle .la-foot { animation: la-up .5s ease-out 1.4s both; }

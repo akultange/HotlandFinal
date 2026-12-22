@@ -1,7 +1,6 @@
-// The gallery page (/ru/gallery/, /en/gallery/): 18 pictures and 16 films. The pictures are the club's new set of
-// photographs and the bar card's three films, which come to life in the walk when you stop in front of them; all in a
-// shuffled order (`order`). Captions (RU and EN) and alt texts describe each picture for screen readers and the
-// full-screen viewer.
+// The gallery page's pictures and films, in the order they are walked past (`order`). Three of the pictures come to
+// life when the walk stops in front of them. The captions and the alternative texts describe each for the full-screen
+// viewer and for screen readers.
 import type { L } from './i18n';
 import { night, pastEvents } from './content';
 

@@ -8,7 +8,7 @@ const KEY = 'hl-consent';
 const YEAR = 365 * 24 * 3600 * 1000;
 type Choice = { v: 1; a: boolean; t: number };
 
-const card = document.getElementById('ck');
+const card = document.getElementById('cookie-settings');
 const counter = Number(card?.dataset.metrika || 0);
 
 const read = (): Choice | null => {

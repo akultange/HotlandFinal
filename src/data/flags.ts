@@ -1,7 +1,6 @@
 // The three languages' flags, small, for the language switch: Russia's, the United States' for English and China's,
-// drawn here so they read the same on every system (Windows draws no flag emoji). Kept out of the component: drawings
-// as strings in an.astro file's frontmatter confused its compiler. (a five-pointed star's points round cx, cy at
-// radius r, turned by rot degrees: China's flag)
+// drawn here so they read the same on every system (Windows draws no flag emoji). star: a five-pointed star's points
+// round cx, cy at radius r, turned by rot degrees.
 const star = (cx: number, cy: number, r: number, rot = 0) =>
   Array.from({ length: 10 }, (_, i) => {
     const a = ((rot - 90 + i * 36) * Math.PI) / 180;

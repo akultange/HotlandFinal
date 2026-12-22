@@ -1,7 +1,7 @@
 ---
-// About us («О нас»): everything about HOTLAND on one page, contacts included. Every section is the home page's own:
-// its heading row (.bighead: the title, one line), then what it heads, the site's air above and below (.sec). 1. The
-// page's name, the slogan, one line and the two actions (book a table, find us). 2.
+// О нас: everything about the club on one page, contacts included: the name and the two actions, the entrance and the
+// reception, the club and its rooms, the house rules, the ways to reach the club (Visit.astro), backstage. Every
+// section is built as the home page's are: its heading row (.bighead), then what it heads.
 import Base from '../../layouts/Base.astro';
 import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
@@ -52,8 +52,7 @@ const rooms = ru
       ['Steam cocktails', 'A pause between shows'],
     ];
 
-// A short name for each house rule (the rules themselves come from content.ts). They are numbered as a code is, in
-// Roman numerals: I to IV, the Dial's tall strokes standing like the logo's needle.
+// A short name for each house rule (the rules themselves come from content.ts).
 const ruleNames = houseRuleNames.map((x) => tr(x, lang));
 
 // The ways to reach the club, as plates. The club's number is never shown: "Request a call" and "Ask a question" open
@@ -106,8 +105,7 @@ const entrySets = await Promise.all([
     <a class="btn btn-line" href="#contacts">{ru ? 'Как нас найти' : zh ? '如何找到我们' : 'Find us'}</a>
   </PageTitle>
 
-  {/* THE DOOR (HotlandFinal, the brandbook's own pictures of the club's entrance and reception): where the door
-       is, as the page's lead promised. */}
+  {/* THE DOOR: where the club's entrance is, as the page's lead promised */}
   <section class="sec ab-entry pic-room" data-room aria-label={ru ? 'Вход и ресепшн' : zh ? '入口与前台' : 'The entrance and reception'}>
     <div class="wrap ab-entry-in">
       <figure class="ab-entry-a">
@@ -148,7 +146,7 @@ const entrySets = await Promise.all([
     </div>
   </section>
 
-  {/* HOUSE RULES: a programme, each rule under its numeral in the Dial, beside the door and its sealed pouches */}
+  {/* HOUSE RULES: a programme, beside the club's door */}
   <section class="sec soot ab-rules" id="rules" aria-labelledby="rules-h">
     <div class="wrap">
       <div class="bighead bh-line">
@@ -166,8 +164,7 @@ const entrySets = await Promise.all([
           ))}
         </ol>
         <figure class="ab-plate ab-pouches">
-          {/* With the door's top and the tip of its needle of light in, where they were cut flat at the
-               drawing's top edge. */}
+          {/* drawn with room above it for the door's top and the tip of its needle of light */}
           <LineArt name="door" class="ab-art" label={tr(lineArt.door.alt, lang)} head={160} />
         </figure>
       </div>

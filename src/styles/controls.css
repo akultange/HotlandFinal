@@ -34,19 +34,19 @@ html:root .mbar-word { gap: var(--label-track); } /* «Забронироват�
 /* one viewer arrow: a 52px square, the long arrow (GalleryViewer.astro takes the artists' story's) */
 :root .mdv-nav { width: 52px; height: 52px; margin-top: -26px; }
 /* one underline for a link in a line of text (.tl) */
-:root #ck .ck-text a, html:root .cr-tel, :root .ftg-addr, :root .gx-count a {
+:root #cookie-settings .ck-text a, html:root .cr-tel, :root .ftg-addr, :root .gx-count a {
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2);
   transition: text-decoration-color .2s, color .2s;
 }
 :root .gx-count a { padding-bottom: 0; background: none; }
-:root :is( .ftg-addr, .gx-count a):is(:hover, :focus-visible),
-:root #ck .ck-text a:is(:hover, :focus-visible),
-html:root .cr-tel:is(:hover, :focus-visible) { text-decoration-color: var(--lit); }
+:root :is(.ftg-addr, .gx-count a):is(:hover, :focus-visible),
+:root #cookie-settings .ck-text a:is(:hover, :focus-visible),
+html:root .cr-tel:is(:hover, :focus-visible) { text-decoration-color: var(--light); }
 /* the cookie card: «Принять» and «Отказаться» the same steel button (equal weight is also the fair way to ask) */
-:root #ck .ck-yes { color: var(--fg); background-color: rgb(7 7 7 / .38); box-shadow: var(--ctl-line); }
-:root #ck .ck-yes::before { display: block; }
-:root #ck .ck-yes:is(:focus-visible, :active) { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
-@media (hover: hover) { :root #ck .ck-yes:hover { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); } }
+:root #cookie-settings .ck-yes { color: var(--fg); background-color: rgb(7 7 7 / .38); box-shadow: var(--ctl-line); }
+:root #cookie-settings .ck-yes::before { display: block; }
+:root #cookie-settings .ck-yes:is(:focus-visible, :active) { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
+@media (hover: hover) { :root #cookie-settings .ck-yes:hover { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); } }
 
 /* ---------- Icons and corners ----------
    Telegram and VK in steel as the phone is beside them (their own marks kept, BrandIcon.astro), in the same square
@@ -64,12 +64,12 @@ html:root .cr-tel:is(:hover, :focus-visible) { text-decoration-color: var(--lit)
 :root :is(.vmeter-bar, .vmeter-bar i) { border-radius: 0; }
 @media (max-width: 899px) { :root .rail-dot::before { border-radius: 0; } }
 :root :is(.ic-btn, .mbar-call, .ftg-addr, .ab-way):focus-visible,
-html:root .cr-tel:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
-:root .gk-key:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 10px; }
+html:root .cr-tel:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 3px; }
+:root .gk-key:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 10px; }
 
 /* ---------- The cookie card ---------- */
-:root #ck { background: var(--chrome); -webkit-backdrop-filter: none; backdrop-filter: none; }
-@media (max-width: 899px) { :root #ck { bottom: calc(var(--dock) + 10px); } } /* clear of the phone's bar, whatever its height */
+:root #cookie-settings { background: var(--chrome); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 899px) { :root #cookie-settings { bottom: calc(var(--dock) + 10px); } } /* clear of the phone's bar, whatever its height */
 /* THE BUTTONS IN THE CLUB'S OWN MATERIALS the main action bordeaux lacquer, as the club's burgundy card
    (styles/member-cards.css.vtier-bordeaux): the same gloss from its top corner into its foot and a steel rim. Every red
    button takes it. Everywhere it stands (the phone's bar and its menu). */
