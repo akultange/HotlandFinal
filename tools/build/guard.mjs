@@ -79,7 +79,12 @@ function policy(html) {
 }
 
 export async function guard(dist) {
-  if (process.env.PUBLIC_CMS !== '1') await fs.rm(path.join(dist, 'cms'), { recursive: true, force: true });
+  if (process.env.PUBLIC_CMS !== '1') {
+    await fs.rm(path.join(dist, 'cms'), { recursive: true, force: true });
+    // (and its script, which no other page asks for)
+    const built = path.join(dist, '_astro');
+    for (const f of await fs.readdir(built).catch(() => [])) if (/^cms\./.test(f)) await fs.rm(path.join(built, f));
+  }
   const pages = [];
   for (const e of await fs.readdir(dist, { withFileTypes: true, recursive: true })) if (e.isFile() && e.name.endsWith('.html')) pages.push(path.join(e.parentPath ?? e.path, e.name));
   for (const p of pages) {
