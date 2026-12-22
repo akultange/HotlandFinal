@@ -14,7 +14,8 @@
 // stop. Two more ways can be set up alongside: an e-mail copy through the host, and Telegram directly (for hosting
 // outside Russia). The visitor is told "sent" when the request is on its way: the worker has been collecting (it came
 // in the last 10 minutes and nothing waits longer than that), or the e-mail or Telegram took it. Otherwise the
-// visitor is asked to try again or write in a messenger, and the request still waits in the outbox.
+// visitor is asked to try again or write in a messenger, and the request still waits in the outbox, 30 days at most.
+// The e-mail alone is enough: with no worker set up, a request the e-mail took leaves nothing behind here.
 //
 // What the forms keep (the outbox, the counts' logs, the rate limits) goes to api/private, inside the site: the web
 // server refuses that folder, and every file in it is a PHP file that shows nothing even if run. (Not next to
@@ -41,6 +42,7 @@ const PASS_FROM = 3;                                   // seconds: nobody fills 
 const PASS_FOR = 3 * 3600;                             // seconds: how long a form may stand open (then the page asks for a new pass)
 const COLLECTED_WITHIN = 600;        // seconds: the worker counts as collecting if it came this recently
 const OUTBOX_MAX = 500;              // requests waiting at most (spam can't fill the disk)
+const OUTBOX_DAYS = 30;              // and for how long: a guest's name and number are not kept here longer
 
 function reply($data, int $status = 200): void
 {
@@ -185,6 +187,7 @@ function allowed(string $kind, string $who, array $limits): bool
     fclose($h);
     if (mt_rand(1, 200) === 1) {   // now and then, forget what hasn't been seen for a day
         foreach ([$dir, privateDir('passes')] as $d) foreach ((array) glob($d . '/*.php') as $old) if (is_file($old) && filemtime($old) < $now - 86400) @unlink($old);
+        foreach ((array) glob(privateDir('outbox') . '/r-*.php') as $old) if (is_file($old) && filemtime($old) < $now - OUTBOX_DAYS * 86400) @unlink($old);
     }
     return $ok;
 }
@@ -342,16 +345,23 @@ function handleOutbox(): void
     reply(['ok' => true, 'items' => $items]);
 }
 
-/** E-mail through the host. */
+/** E-mail through the host. The sender goes to the mail server too (-f, as Timeweb asks): without it the letter leaves
+ *  from the server's own technical address, and mail services put such letters into spam. */
 function viaMail(string $subject, string $text): ?bool
 {
     $to = setting('MAIL_TO');
     if ($to === '' || !function_exists('mail')) return null;
     $host = preg_replace('/[^a-z0-9.-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-    $from = setting('MAIL_FROM') !== '' ? setting('MAIL_FROM') : "noreply@{$host}";
+    $from = filter_var(setting('MAIL_FROM'), FILTER_VALIDATE_EMAIL) ?: "noreply@{$host}";
     $plain = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $headers = implode("\r\n", ["From: HOTLAND <{$from}>", 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: 8bit']);
-    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $plain, $headers);
+    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $plain, $headers, '-f' . $from);
+}
+
+/** Gone by a way that needs no collecting: Telegram directly, or the e-mail when no worker is set up. */
+function gone(array $tried): bool
+{
+    return ($tried['telegram'] ?? null) === true || (($tried['mail'] ?? null) === true && setting('RELAY_SECRET') === '');
 }
 
 /** One line in a monthly file in the private folder. */
@@ -389,9 +399,8 @@ function flood(): void
     if (!allowed('flood', 'all', [3600 => 1])) return;
     $at = (new DateTime('now', new DateTimeZone('Europe/Moscow')))->format('d.m, H:i');
     $text = "⚠️ <b>Слишком много заявок с сайта — HOTLAND</b>\nБольше " . FROM_ALL[3600] . " за час, похоже на спам. Новые заявки временно не принимаются, приём откроется сам.\n<i>{$at}</i>";
-    outboxPut('flood', $text);
-    viaTelegram($text);
-    viaMail('Слишком много заявок с сайта — HOTLAND', $text);
+    $id = outboxPut('flood', $text);
+    if (gone(['telegram' => viaTelegram($text), 'mail' => viaMail('Слишком много заявок с сайта — HOTLAND', $text)])) outboxDrop($id);
 }
 
 function handleForm(string $kind): void
@@ -464,11 +473,11 @@ function handleForm(string $kind): void
     }
     $text = implode("\n", array_values(array_filter($lines, function ($l) { return $l !== ''; })));
 
-    // first into the outbox, so nothing is lost whatever happens next; Telegram directly takes it out again
+    // first into the outbox, so nothing is lost whatever happens next; once it has gone it is taken out again
     $id = outboxPut($kind, $text);
     $tried = ['telegram' => viaTelegram($text), 'mail' => viaMail($subject, $text)];
-    if ($tried['telegram'] === true && $id !== '') outboxDrop($id);
-    $tried['outbox'] = $id !== '' && $tried['telegram'] !== true && collecting() ? true : null;
+    if (gone($tried)) outboxDrop($id);
+    $tried['outbox'] = $id !== '' && !gone($tried) && collecting() ? true : null;
     $sent = in_array(true, $tried, true);
     $set = $tried['telegram'] !== null || $tried['mail'] !== null || setting('RELAY_SECRET') !== '';
     $result = $sent ? 'sent' : ($set ? 'failed' : 'not-configured');

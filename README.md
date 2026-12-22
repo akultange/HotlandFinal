@@ -152,12 +152,15 @@ written.
 
 - **On Cloudflare** (the preview) the worker (`worker/index.ts`) posts straight to Telegram.
 - **On Timeweb** (Russia), servers can't reach Telegram (blocked since 2026), so `public/api/index.php` writes each
-  request to its outbox (`hotland-private/outbox/`), and once a minute the Cloudflare worker, outside Russia,
+  request to its outbox (`api/private/outbox/`), and once a minute the Cloudflare worker, outside Russia,
   collects the outbox, posts each request to the chat and tells Timeweb which ones went. The connection goes from
-  outside Russia in, which the blocks don't stop; a request waits at most a minute. Nothing is ever lost: until it
-  is posted, it stays in the outbox. The visitor is told it went once the worker has been collecting (it came in the
-  last 10 minutes, and nothing waits longer than that); otherwise they get «send again» and WhatsApp. An e-mail copy
-  of every request is optional (`MAIL_TO` in `secrets.php`).
+  outside Russia in, which the blocks don't stop; a request waits at most a minute. Nothing is lost on the way: until it
+  is posted, it stays in the outbox (30 days at most: a guest's name and number are not kept longer). The visitor is
+  told it went once the worker has been collecting (it came in the last 10 minutes, and nothing waits longer than
+  that); otherwise they get «send again» and WhatsApp.
+- **By e-mail**, beside Telegram or alone (`MAIL_TO` in `secrets.php`), which is enough for the site to open: a request
+  the e-mail took leaves nothing on the server. `MAIL_FROM` is a mailbox made on the site's own domain in the hosting's
+  «Почта»; without one the letters go to spam.
 
 One-time setup:
 1. In Telegram, message @BotFather, send `/newbot`, and copy the token.
@@ -167,7 +170,7 @@ One-time setup:
    `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and `RELAY_SECRET` (a long random string, 40+ letters and digits).
    Or from a terminal: `npx wrangler secret put TELEGRAM_BOT_TOKEN` and so on. They are stored in Cloudflare, not in
    the code.
-5. On Timeweb, in `hotland-private/secrets.php`, the same `RELAY_SECRET` (and `MAIL_TO`, if wanted).
+5. On Timeweb, in `api/secrets.php`, the same `RELAY_SECRET` (and `MAIL_TO`, if wanted).
 6. The outbox's address is `OUTBOX_URL` in `wrangler.jsonc` (the Timeweb address now); with the club's own domain,
    change it there.
 
