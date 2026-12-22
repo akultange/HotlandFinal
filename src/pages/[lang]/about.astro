@@ -10,47 +10,47 @@ import RoomArt from '../../components/RoomArt.astro';
 import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
 import Backstage from '../../components/Backstage.astro';
-import { type Lang, ui, tr, langPaths } from '../../data/i18n';
+import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
 import { site, hoursLine, hoursSchema } from '../../data/site';
 import { houseRules, houseRulesTitle, houseRuleNames } from '../../data/content';
+import { holdShort } from '../../data/format';
+import { photo } from '../../data/images';
 import { lineArt } from '../../data/lineart';
+import '../../styles/about.css';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 const p = (s: string) => `/${lang}/${s}/`;
-// Russian typesetting: a short word stays on the line of the word after it ("в которых", "и костюмы").
-const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без|что)\s/gi, '$1 ') : s);
-// …and a word with a hyphen ("дресс-код") never breaks at it. Our own copy only (returns HTML).
+const keep = (s: string) => holdShort(s, lang);
+// a word with a hyphen («дресс-код») never breaks at it (returns HTML)
 const nowrapHyphens = (s: string) => s.replace(/[^\s-]+(?:-[^\s-]+)+/g, (w) => `<span class="ab-nw">${w}</span>`);
 const hours = hoursLine(lang); // «21:00–06:00, пт–сб до 07:00»
 
 // The club's rooms, as the membership page names them (data/content.ts: zones, tiers), each with one line.
-const rooms = ru
-  ? [
-      ['Зал', 'Вся сцена перед вами, два шоу за ночь'],
-      ['Ложа у сцены', 'Ближе к сцене только артистки'],
-      ['Отдельный кабинет', 'Дверь закрыта, вечер ваш'],
-      ['Бар и кухня', 'Открыты до утра'],
-      ['Паровые коктейли', 'Пауза между шоу'],
-    ]
-  : zh
-  ? [
-      ['主厅', '整个舞台尽在眼前，每晚两场演出'],
-      ['舞台边包厢', '比这里更靠近舞台的，只有艺人'],
-      ['私人包间', '门已关上，夜晚属于您'],
-      ['酒吧与厨房', '营业至清晨'],
-      ['蒸汽鸡尾酒', '两场演出之间的小憩'],
-    ]
-  : [
-      ['The main room', 'The whole stage in front of you, two shows a night'],
-      ['A booth by the stage', 'Only the artists are closer to the stage'],
-      ['A private room', 'The door closed, the evening yours'],
-      ['Bar and kitchen', 'Open until morning'],
-      ['Steam cocktails', 'A pause between shows'],
-    ];
+const rooms = {
+  ru: [
+    ['Зал', 'Вся сцена перед вами, два шоу за ночь'],
+    ['Ложа у сцены', 'Ближе к сцене только артистки'],
+    ['Отдельный кабинет', 'Дверь закрыта, вечер ваш'],
+    ['Бар и кухня', 'Открыты до утра'],
+    ['Паровые коктейли', 'Пауза между шоу'],
+  ],
+  en: [
+    ['The main room', 'The whole stage in front of you, two shows a night'],
+    ['A booth by the stage', 'Only the artists are closer to the stage'],
+    ['A private room', 'The door closed, the evening yours'],
+    ['Bar and kitchen', 'Open until morning'],
+    ['Steam cocktails', 'A pause between shows'],
+  ],
+  zh: [
+    ['主厅', '整个舞台尽在眼前，每晚两场演出'],
+    ['舞台边包厢', '比这里更靠近舞台的，只有艺人'],
+    ['私人包间', '门已关上，夜晚属于您'],
+    ['酒吧与厨房', '营业至清晨'],
+    ['蒸汽鸡尾酒', '两场演出之间的小憩'],
+  ],
+}[lang];
 
 // A short name for each house rule (the rules themselves come from content.ts).
 const ruleNames = houseRuleNames.map((x) => tr(x, lang));
@@ -66,9 +66,9 @@ const icons = {
 };
 type Way = { k: string; v: string; html?: string; ic: string; href?: string; contact?: 'callback' | 'question'; ext?: boolean };
 const ways: Way[] = ([
-  { k: ru ? 'Заказать звонок' : zh ? '预约回电' : 'Request a call', v: ru ? 'Менеджер перезвонит' : zh ? '经理会给您回电' : 'A manager calls you back', contact: 'callback', ic: icons.phone },
-  { k: ru ? 'Задать вопрос' : zh ? '咨询问题' : 'Ask a question', v: ru ? 'Ответим, где удобно' : zh ? '在您方便的渠道回复' : 'Answered where you like', contact: 'question', ic: icons.ask },
-  { k: t.whatsapp, v: ru ? 'Написать менеджеру' : zh ? '联系经理' : 'Message a manager', href: site.whatsapp, ic: icons.wa, ext: true },
+  { k: t.callback, v: say(lang, 'Менеджер перезвонит', 'A manager calls you back', '经理会给您回电'), contact: 'callback', ic: icons.phone },
+  { k: t.ask, v: say(lang, 'Ответим, где удобно', 'Answered where you like', '在您方便的渠道回复'), contact: 'question', ic: icons.ask },
+  { k: t.whatsapp, v: say(lang, 'Написать менеджеру', 'Message a manager', '联系经理'), href: site.whatsapp, ic: icons.wa, ext: true },
   { k: t.telegram, v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'), href: site.telegram, ic: icons.tg, ext: true },
 ] satisfies Way[]).filter((w) => w.contact || w.href); // a messenger the club doesn't have yet is left out: site.ts
 
@@ -81,8 +81,6 @@ const schema = {
   hasMap: site.mapUrl,
   ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),
 };
-import { photo } from '../../data/images';
-import '../../styles/about.css';
 const entrySets = await Promise.all([
   photo('/media/brand-entrance.webp', '(max-width: 699px) 92vw, 54vw'),
   photo('/media/brand-reception.webp', '(max-width: 699px) 92vw, 38vw'),
@@ -91,30 +89,33 @@ const entrySets = await Promise.all([
 <Base
   lang={lang}
   title={t.nav.about}
-  description={ru
-    ? `HOTLAND, мужской клуб в Москве: зал со сценой, бар и кухня до утра. Правила дома, адрес и часы. Каждую ночь ${hours}.`
-    : zh ? `HOTLAND，莫斯科的绅士俱乐部：带舞台的主厅，营业至清晨的酒吧与厨房。场内规则、地址与营业时间。每晚${hours}。` : `HOTLAND, a gentlemen’s club in Moscow: the main room and its stage, the bar and the kitchen until morning. House rules, the address and the hours. Every night ${hours}.`}
+  description={say(
+    lang,
+    `HOTLAND, мужской клуб в Москве: зал со сценой, бар и кухня до утра. Правила дома, адрес и часы. Каждую ночь ${hours}.`,
+    `HOTLAND, a gentlemen’s club in Moscow: the main room and its stage, the bar and the kitchen until morning. House rules, the address and the hours. Every night ${hours}.`,
+    `HOTLAND，莫斯科的绅士俱乐部：带舞台的主厅，营业至清晨的酒吧与厨房。场内规则、地址与营业时间。每晚${hours}。`,
+  )}
   schema={schema}
 >
   <PageTitle
-    title={ru ? 'О&nbsp;нас' : zh ? '关于我们' : 'About&nbsp;us'}
-    sub={ru ? 'Город остаётся <em>за&nbsp;дверью</em>' : zh ? '城市<em>留在门外</em>' : 'The city <em>stays outside</em>'}
-    lead={ru ? 'Кто мы, как здесь принято и где дверь. Остальное расскажем при встрече.' : zh ? '我们是谁，这里的规矩，门在哪里。其余的，见面时再告诉您。' : 'Who we are, how things are done here and where the door is. The rest we’ll tell you in person.'}
+    title={say(lang, 'О&nbsp;нас', 'About&nbsp;us', '关于我们')}
+    sub={say(lang, 'Город остаётся <em>за&nbsp;дверью</em>', 'The city <em>stays outside</em>', '城市<em>留在门外</em>')}
+    lead={say(lang, 'Кто мы, как здесь принято и где дверь. Остальное расскажем при встрече.', 'Who we are, how things are done here and where the door is. The rest we’ll tell you in person.', '我们是谁，这里的规矩，门在哪里。其余的，见面时再告诉您。')}
   >
     <a class="btn btn-crimson" href={p('booking')}>{t.bookTable}</a>
-    <a class="btn btn-line" href="#contacts">{ru ? 'Как нас найти' : zh ? '如何找到我们' : 'Find us'}</a>
+    <a class="btn btn-line" href="#contacts">{say(lang, 'Как нас найти', 'Find us', '如何找到我们')}</a>
   </PageTitle>
 
   {/* THE DOOR: where the club's entrance is, as the page's lead promised */}
-  <section class="sec ab-entry pic-room" data-room aria-label={ru ? 'Вход и ресепшн' : zh ? '入口与前台' : 'The entrance and reception'}>
+  <section class="sec ab-entry pic-room" data-room aria-label={say(lang, 'Вход и ресепшн', 'The entrance and reception', '入口与前台')}>
     <div class="wrap ab-entry-in">
       <figure class="ab-entry-a">
-        <div class="ab-entry-ph"><img class="ungraded" src="/media/brand-entrance.webp" {...entrySets[0]} alt={ru ? 'Вход в HOTLAND: чёрный фасад с вывеской, красная линия света по двери и по полу' : zh ? 'HOTLAND入口：带招牌的黑色门面，一道红光沿着门和地面延伸' : 'The way into HOTLAND: a black front with the sign, a red line of light down the door and across the floor'} loading="lazy" decoding="async" /></div>
-        <figcaption><span class="ab-entry-k">{ru ? 'Вход' : zh ? '入口' : 'The entrance'}</span>{ru ? 'Красная линия света ведёт к двери.' : zh ? '一道红光引您走向大门。' : 'A red line of light leads to the door.'}</figcaption>
+        <div class="ab-entry-ph"><img src="/media/brand-entrance.webp" {...entrySets[0]} alt={say(lang, 'Вход в HOTLAND: чёрный фасад с вывеской, красная линия света по двери и по полу', 'The way into HOTLAND: a black front with the sign, a red line of light down the door and across the floor', 'HOTLAND入口：带招牌的黑色门面，一道红光沿着门和地面延伸')} loading="lazy" decoding="async" /></div>
+        <figcaption><span class="ab-entry-k">{say(lang, 'Вход', 'The entrance', '入口')}</span>{say(lang, 'Красная линия света ведёт к двери.', 'A red line of light leads to the door.', '一道红光引您走向大门。')}</figcaption>
       </figure>
       <figure class="ab-entry-b">
-        <div class="ab-entry-ph"><img class="ungraded" src="/media/brand-reception.webp" {...entrySets[1]} alt={ru ? 'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа' : zh ? '前台：刻有百合的大理石台、格栅屏风、台灯' : 'Reception: a marble desk with the lily, lattice screens, a lamp'} loading="lazy" decoding="async" /></div>
-        <figcaption><span class="ab-entry-k">{ru ? 'Ресепшн' : zh ? '前台' : 'Reception'}</span>{ru ? 'Лилия на стойке: знак клуба.' : zh ? '台上的百合：俱乐部的标志。' : 'The lily on the desk: the club’s sign.'}</figcaption>
+        <div class="ab-entry-ph"><img src="/media/brand-reception.webp" {...entrySets[1]} alt={say(lang, 'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа', 'Reception: a marble desk with the lily, lattice screens, a lamp', '前台：刻有百合的大理石台、格栅屏风、台灯')} loading="lazy" decoding="async" /></div>
+        <figcaption><span class="ab-entry-k">{say(lang, 'Ресепшн', 'Reception', '前台')}</span>{say(lang, 'Лилия на стойке: знак клуба.', 'The lily on the desk: the club’s sign.', '台上的百合：俱乐部的标志。')}</figcaption>
       </figure>
     </div>
   </section>
@@ -124,16 +125,19 @@ const entrySets = await Promise.all([
     <div class="wrap">
       <div class="bighead bh-line">
         <p class="ovl">{tr(ovl.club, lang)}</p>
-        <h2 class="t-l" id="club-h" set:html={ru ? 'Частная <em>территория</em>' : zh ? '私人<em>领地</em>' : 'Strictly <em>private</em>'} />
+        <h2 class="t-l" id="club-h" set:html={say(lang, 'Частная <em>территория</em>', 'Strictly <em>private</em>', '私人<em>领地</em>')} />
         <div class="bighead-side">
-          <p class="body">{keep(ru
-            ? 'Мужской клуб в Москве. Сцена, бар и кухня до утра, у каждого гостя свой менеджер.'
-            : zh ? '莫斯科的绅士俱乐部。舞台、酒吧和厨房营业至清晨，每位宾客都有专属经理。' : 'A gentlemen’s club in Moscow. The stage, the bar and the kitchen until morning, and a manager of your own.')}</p>
-          <a class="lnk" href={p('membership')}>{ru ? 'О членстве' : zh ? '关于会员' : 'About membership'}</a>
+          <p class="body">{keep(say(
+            lang,
+            'Мужской клуб в Москве. Сцена, бар и кухня до утра, у каждого гостя свой менеджер.',
+            'A gentlemen’s club in Moscow. The stage, the bar and the kitchen until morning, and a manager of your own.',
+            '莫斯科的绅士俱乐部。舞台、酒吧和厨房营业至清晨，每位宾客都有专属经理。',
+          ))}</p>
+          <a class="lnk" href={p('membership')}>{say(lang, 'О членстве', 'About membership', '关于会员')}</a>
         </div>
       </div>
       <div class="ab-club-in">
-        <RoomArt class="ab-shot" names={['lamp', 'guest', 'door', 'glass', 'hookah']} items={rooms.map(([k, v]) => ({ name: k, text: keep(v) }))} label={ru ? 'Залы клуба' : zh ? '俱乐部空间' : 'The club’s rooms'} />
+        <RoomArt class="ab-shot" names={['lamp', 'guest', 'door', 'glass', 'hookah']} items={rooms.map(([k, v]) => ({ name: k, text: keep(v) }))} label={say(lang, 'Залы клуба', 'The club’s rooms', '俱乐部空间')} />
         <dl class="ab-rooms">
           {rooms.map(([k, v], i) => (
             <div class="ab-room" data-rise data-ra-i={i}>
@@ -152,7 +156,7 @@ const entrySets = await Promise.all([
       <div class="bighead bh-line">
         <p class="ovl">{tr(ovl.rules, lang)}</p>
         <h2 class="t-l" id="rules-h">{tr(houseRulesTitle, lang)}</h2>
-        <div class="bighead-side"><p class="body">{keep(ru ? 'Их четыре, и каждое бережёт ваш вечер.' : zh ? '共四条，每一条都守护着您的夜晚。' : 'There are four, and each one protects your evening.')}</p></div>
+        <div class="bighead-side"><p class="body">{keep(say(lang, 'Их четыре, и каждое бережёт ваш вечер.', 'There are four, and each one protects your evening.', '共四条，每一条都守护着您的夜晚。'))}</p></div>
       </div>
       <div class="ab-rules-in">
         <ol class="ab-rules-list">
@@ -171,8 +175,8 @@ const entrySets = await Promise.all([
     </div>
   </section>
 
-  <Visit lang={lang} id="contacts" facts={2} call={false}>
-    <ul class="ab-ways" style={`--n:${ways.length};--r:${Math.ceil(ways.length / 2)}`} aria-label={ru ? 'Связаться с клубом' : zh ? '联系俱乐部' : 'Reach the club'}>
+  <Visit lang={lang} id="contacts">
+    <ul class="ab-ways" style={`--n:${ways.length};--r:${Math.ceil(ways.length / 2)}`} aria-label={say(lang, 'Связаться с клубом', 'Reach the club', '联系俱乐部')}>
       {ways.map((w) => (
         <li data-rise>
           {w.contact ? (
@@ -200,6 +204,7 @@ const entrySets = await Promise.all([
   <CastingCall lang={lang} />
 
   <script>
+    import { onceOpen } from '../../scripts/door';
     // The page's own pieces (the rooms, the rules, the ways to reach us) rise into view like the rest of the site,
     // after the 18+ question. They wait hidden only under html.motion (about.css), so with reduced motion, or if motion
     // never starts (Base.astro then drops html.motion), they simply show.
@@ -209,7 +214,6 @@ const entrySets = await Promise.all([
     const start = () => {
       try {
         if (!root.classList.contains('motion')) return;
-        if (!('IntersectionObserver' in window)) return showAll();
         const io = new IntersectionObserver((entries) => {
           entries
             .filter((e) => e.isIntersecting)
@@ -231,8 +235,6 @@ const entrySets = await Promise.all([
         console.error(err);
       }
     };
-    const gate = document.getElementById('gate');
-    if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) start();
-    else addEventListener('hotland:gate', start, { once: true });
+    onceOpen(start);
   </script>
 </Base>

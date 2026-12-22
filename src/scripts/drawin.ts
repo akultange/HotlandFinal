@@ -17,23 +17,20 @@ const drawIn = (svg: SVGSVGElement) => {
   setTimeout(() => svg.classList.add('la-done'), svg.querySelector('.la-needle') ? 4700 : 2300);
 };
 if (root.classList.contains('motion') && waiting().length) {
-  if (!('IntersectionObserver' in window)) waiting().forEach(complete);
-  else {
-    const arriving = root.classList.contains('lang-in');
-    let first = true;
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        io.unobserve(e.target);
-        const svg = e.target as SVGSVGElement;
-        if (first && arriving) complete(svg);
-        else drawIn(svg);
-      }
-      first = false;
-    }, { threshold: 0.25, rootMargin: '0px 0px -6% 0px' });
-    // a needle rests while it is out of sight
-    const rest = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('la-off', !e.isIntersecting)));
-    waiting().forEach((svg) => { if (svg.querySelector('.la-needle')) rest.observe(svg); });
-    onceOpen(() => waiting().forEach((svg) => io.observe(svg)));
-  }
+  const arriving = root.classList.contains('lang-in');
+  let first = true;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const svg = e.target as SVGSVGElement;
+      if (first && arriving) complete(svg);
+      else drawIn(svg);
+    }
+    first = false;
+  }, { threshold: 0.25, rootMargin: '0px 0px -6% 0px' });
+  // a needle rests while it is out of sight
+  const rest = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('la-off', !e.isIntersecting)));
+  waiting().forEach((svg) => { if (svg.querySelector('.la-needle')) rest.observe(svg); });
+  onceOpen(() => waiting().forEach((svg) => io.observe(svg)));
 }

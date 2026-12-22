@@ -238,7 +238,7 @@ html.d3 .gate:is(.d3-dark-in, .d3-lit-in)::before, html.d3.d3-on .gate::before {
 @keyframes d3-wait { from { scale: 1 0; opacity: 0; } }
 .d3-poster { display: none; }
 html.d3 .d3-poster { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-/* ungraded, as the scene is: the poster is the scene's own picture, and the two must match exactly */
+/* the poster is the scene's own picture, and the two must match exactly */
 .d3-poster picture { position: absolute; inset: 0; display: block; }
 .d3-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: 0; }
 html:is(.d3-seen, .door-still) .d3-poster .d3-dark { display: none; }

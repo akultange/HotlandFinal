@@ -1,8 +1,9 @@
 // The visitor's choice about cookies (CookieConsent.astro), and what follows from it. 152-ФЗ: analytics that sets
 // cookies and reads the visitor's address and device is processing personal data, and needs the visitor's own
 // consent: specific, informed, given by an act of their own, as easy to refuse as to give, and as easy to take back.
-import { track } from './track';
+import { around } from './click';
 import { onceOpen } from './door';
+import { track } from './track';
 
 const KEY = 'hl-consent';
 const YEAR = 365 * 24 * 3600 * 1000;
@@ -75,13 +76,12 @@ const choose = (yes: boolean) => {
 
 if (card) {
   card.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLButtonElement>('[data-ck]');
-    if (b) choose(b.dataset.ck === 'yes');
+    const answer = around(e, '[data-ck]');
+    if (answer) choose(answer.dataset.ck === 'yes');
   });
   // «Настройки cookie», at the foot of every page and in the cookie policy
   document.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href$="#cookie-settings"]');
-    if (!a) return;
+    if (!around(e, 'a[href$="#cookie-settings"]')) return;
     e.preventDefault();
     show(true);
   });

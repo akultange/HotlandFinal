@@ -1,39 +1,23 @@
 ---
+// A photograph in its own frame. With `loop`, a short film of the same shot plays over it: under the pointer, or, on a
+// touch screen, while it is the one most in view (scripts/films.ts).
 import { photo } from '../data/images';
-// A photograph in its own frame. With `loop`, a short film of the same shot plays while the mouse is over it
-// (scripts/site.ts); with `autoplay` as well, the film plays by itself whenever the photo is on screen.
 interface Props {
-  src?: string;
-  alt?: string;
+  src: string;
+  alt: string;
+  /** width / height; the frame's own where it isn't said (styles/global.css, .photo) */
   ratio?: string;
+  /** which part of it a frame of another shape keeps (CSS object-position) */
   pos?: string;
-  cap?: string;
-  capR?: string;
-  label?: string;
-  eager?: boolean;
   loop?: string;
-  /** Play the film whenever the photo is on screen, not only under the mouse. */
-  autoplay?: boolean;
-  /** The site's black-and-white grade (default). */
-  grade?: boolean;
-  class?: string;
+  /** On the first screen: fetched with the page. */
+  eager?: boolean;
 }
-const { src, alt = '', ratio, pos, cap, capR, label = 'Photo', eager = false, loop, autoplay = false, grade = true, class: cls = '' } = Astro.props;
-// a phone's own copy: src/data/images.ts
-const r = await photo(src, '(max-width: 899px) 95vw, 52vw', !eager);
+const { src, alt, ratio, pos, loop, eager = false } = Astro.props;
+const copies = await photo(src, '(max-width: 899px) 95vw, 52vw', !eager);
 ---
-<figure class:list={['fig', cls]}>
-  <div class:list={['photo', { ph: !src, ungraded: !grade }]} style={ratio ? `aspect-ratio:${ratio}` : undefined} data-loop={src ? loop : undefined} data-autoloop={src && loop && autoplay ? '' : undefined}>
-    {src ? (
-      <img src={src} {...r} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={pos ? `object-position:${pos}` : undefined} />
-    ) : (
-      <span class="ph-label">{label}</span>
-    )}
+<figure class="fig">
+  <div class="photo" style={ratio && `aspect-ratio:${ratio}`} data-loop={loop}>
+    <img src={src} {...copies} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={pos && `object-position:${pos}`} />
   </div>
-  {(cap || capR) && (
-    <figcaption class="cap">
-      <span class="label">{cap}</span>
-      {capR && <span class="label">{capR}</span>}
-    </figcaption>
-  )}
 </figure>

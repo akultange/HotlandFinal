@@ -8,7 +8,7 @@ import { media, type Event } from '../data/content';
 import { tenorWidth, TRACK } from '../data/tenor';
 import '../styles/posters.css';
 interface Props {
-  e: Omit<Event, 'loop'> & { loop?: string };
+  e: Event;
   lang: Lang;
   /** The names of the nights in the same row: the longest one sizes them all. */
   row?: string[];
@@ -29,7 +29,7 @@ const shotStyle = [e.zoom || e.drop ? `--pz:${e.zoom ?? 1};--pdy:${e.drop ?? 0}%
 const loop = e.loop ? media(e.loop) : undefined;
 ---
 <div class="poster" data-event-date={e.date}>
-  <a class="poster-link" href={`/${lang}/booking/`} aria-label={`${say(lang, 'Забронировать', 'Book', '预订')}: ${title}`}>
+  <a class="poster-link" href={`/${lang}/booking/`} data-cue={say(lang, 'Бронь', 'Book', '预订')} aria-label={`${say(lang, 'Забронировать', 'Book', '预订')}: ${title}`}>
     <span class="poster-frame" style={`--len:${len}`}>
       <span class="poster-shot" data-loop={loop} style={shotStyle}><img src={src} {...shot} alt={`${title}: ${tr(e.alt, lang)}`} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
       <span class="poster-top" aria-hidden="true"><span class="poster-name">{title}</span></span>
@@ -48,13 +48,13 @@ const loop = e.loop ? media(e.loop) : undefined;
     const disc = document.createElement('div');
     disc.className = 'poster-cursor';
     disc.setAttribute('aria-hidden', 'true');
-    disc.innerHTML = `<span>${document.documentElement.lang === 'ru' ? 'Бронь' : document.documentElement.lang.startsWith('zh') ? '预订' : 'Book'}</span>`;
+    const word = document.createElement('span');
+    word.textContent = document.querySelector<HTMLElement>('.poster-link')?.dataset.cue ?? '';
+    disc.append(word);
     document.body.append(disc);
     const xTo = gsap.quickTo(disc, 'x', { duration: still ? 0 : 0.42, ease: 'power3' });
     const yTo = gsap.quickTo(disc, 'y', { duration: still ? 0 : 0.42, ease: 'power3' });
-    const show = (on: boolean) => {
-      disc.classList.toggle('on', on);
-    };
+    const show = (on: boolean) => disc.classList.toggle('on', on);
     let px = -1, py = -1, rq = 0;
     const appear = (e: PointerEvent) => {
       px = e.clientX;
@@ -64,7 +64,6 @@ const loop = e.loop ? media(e.loop) : undefined;
       yTo(e.clientY);
       show(true);
     };
-    // not on a night that has been: it leads to the gallery, not to a booking
     document.querySelectorAll<HTMLElement>('.poster .poster-frame').forEach((frame) => {
       frame.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') appear(e); });
       frame.addEventListener('pointermove', (e) => {

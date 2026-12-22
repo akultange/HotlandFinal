@@ -4,19 +4,16 @@
 import { photo } from '../data/images';
 import { ovl } from '../data/overlines';
 import { night, media } from '../data/content';
-import { type Lang, tr } from '../data/i18n';
-import { keepShort, headClass } from '../data/format';
+import { tr, say, type Lang } from '../data/i18n';
+import { keepShort, headClass, holdHyphens } from '../data/format';
 import '../styles/night.css';
 import '../styles/rail.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
-// a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
-const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1‑');
 const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-width: 899px) 100vw, 58vw')));
 // a phone's cards: each act's upright scene, a little narrower than the screen
 const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone), '(max-width: 899px) 86vw, 1px')));
+const listLabel = say(lang, 'Акты ночи', 'The acts of the night', '夜晚的四幕');
 ---
 <section class="sec nightly nta" aria-labelledby="nightly-h" data-nta data-room>
   <div class="wrap">
@@ -39,7 +36,7 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
         <i class="nta-dark" aria-hidden="true"></i>
       </figure>
       {/* a phone's row of cards: the same four acts, each with its scene and its words; hidden on a computer */}
-      <div class="rail nta-rail" data-rail role="list" aria-label={ru ? 'Акты ночи' : zh ? '夜晚的四幕' : 'The acts of the night'}>
+      <div class="rail nta-rail" data-rail role="list" aria-label={listLabel}>
         {night.acts.map((a, i) => (
           <div class="rail-card nta-card" data-rail-card role="listitem" aria-labelledby={`nta-c${i}`}>
             <div class="rail-pic nta-card-pic">
@@ -48,13 +45,13 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
             </div>
             <div class="rail-cap">
               <h3 class="rail-name nta-card-name" id={`nta-c${i}`}><time class="nta-card-time">{a.time}</time><span>{tr(a.title, lang)}</span></h3>
-              <p class="body" set:html={keepShort(nb(tr(a.text, lang)), lang)} />
+              <p class="body" set:html={keepShort(holdHyphens(tr(a.text, lang)), lang)} />
             </div>
           </div>
         ))}
       </div>
-      <div class="rail-dots nta-dots" data-rail-dots role="group" aria-label={ru ? 'Акты ночи' : zh ? '夜晚的四幕' : 'The acts of the night'}></div>
-      <ol class="nta-acts" aria-label={ru ? 'Акты ночи' : zh ? '夜晚的四幕' : 'The acts of the night'}>
+      <div class="rail-dots nta-dots" data-rail-dots role="group" aria-label={listLabel}></div>
+      <ol class="nta-acts" aria-label={listLabel}>
         {night.acts.map((a, i) => (
           <li class:list={['nta-act', { on: i === 0 }]} data-nta-act>
             <button class="nta-tab" type="button" id={`nta-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`nta-${i}-words`} data-nta-tab>
@@ -62,7 +59,7 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
               <span class="nta-name">{tr(a.title, lang)}</span>
             </button>
             <div class="nta-words" id={`nta-${i}-words`} inert={i === 0 ? undefined : true}>
-              <div class="nta-words-in"><p class="body" set:html={keepShort(nb(tr(a.text, lang)), lang)} /></div>
+              <div class="nta-words-in"><p class="body" set:html={keepShort(holdHyphens(tr(a.text, lang)), lang)} /></div>
             </div>
             <i class="nta-fuse" aria-hidden="true"></i>
           </li>
@@ -75,7 +72,9 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
 <script>
   import { setUp } from '../scripts/door';
   import { saving } from '../scripts/line';
+  import { player } from '../scripts/play';
   import { rail } from '../scripts/rail';
+  import { names, swipe } from '../scripts/stage';
   // The night and its stage.
   document.querySelectorAll<HTMLElement>('[data-nta]').forEach((root) => setUp(() => {
     const acts = Array.from(root.querySelectorAll<HTMLElement>('[data-nta-act]'));
@@ -132,61 +131,41 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
       } else place(n);
     };
 
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => show(i, 'guest'));
-      t.addEventListener('focus', () => { if (t.matches(':focus-visible')) show(i, 'guest'); });
-      t.addEventListener('keydown', (e) => {
-        const to = ({ ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 } as Record<string, number>)[e.key];
-        if (to === undefined) return;
-        e.preventDefault();
-        tabs[(to + tabs.length) % tabs.length].focus();
-      });
-    });
+    names(tabs, (i) => show(i, 'guest'));
     // the fuse: when the line has run the length of the rule, the next act
     acts.forEach((s) => s.querySelector('.nta-fuse')!.addEventListener('animationend', () => { if (!held) show(on + 1, 'fuse'); }));
     stage.addEventListener('animationend', (e) => { if (e.target === stage.querySelector('.nta-dark')) stage.classList.remove('is-dimming'); });
 
     // a phone: a swipe across the stage moves on or back
-    let x0 = 0, y0 = 0;
-    stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
-    stage.addEventListener('pointerup', (e) => {
-      const dx = e.clientX - x0, dy = e.clientY - y0;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(on + (dx < 0 ? 1 : -1), 'guest');
-    });
+    swipe(stage, (way) => show(on + way, 'guest'));
 
     // In view: the film plays and the fuse burns, wherever the pointer is; a choice of the guest's stops it for good
     const pause = (v: boolean) => root.classList.toggle('is-paused', v);
-    if ('IntersectionObserver' in window) {
-      pause(true);
-      new IntersectionObserver(([e]) => {
-        seen = e.isIntersecting;
-        // The first time the stage comes into view, its light comes on from above
-        if (seen) stage.classList.add('is-lit');
-        pause(!seen);
-        films();
-      }, { threshold: 0.4 }).observe(stage);
-    } else stage.classList.add('is-lit');
+    pause(true);
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (seen) stage.classList.add('is-lit'); // the first time, its light comes on from above
+      pause(!seen);
+      films();
+    }, { threshold: 0.4 }).observe(stage);
 
     // A phone's row of cards (styles/rail.css): the film of the card in front plays while the row is in sight.
     const row = root.querySelector<HTMLElement>('[data-rail]');
     if (row) {
       const cards = Array.from(row.querySelectorAll<HTMLElement>('[data-rail-card]'));
-      let refused = false;
-      const play = (i: number, inSight: boolean) => cards.forEach((c, k) => {
+      const play = player(() => settle(r.front(), r.inSight()));
+      const settle = (i: number, inSight: boolean) => cards.forEach((c, k) => {
         const v = c.querySelector('video');
         if (!v) return;
         if (k === i && inSight && !still && !saveData) {
           if (!v.getAttribute('src')) v.src = v.dataset.src!;
-          v.play()
-            .then(() => { refused = false; c.classList.add('looping'); })
-            .catch((err: DOMException) => { if (err?.name === 'NotAllowedError') refused = true; });
+          play(v, () => c.classList.add('looping'));
         } else {
           v.pause();
           c.classList.remove('looping');
         }
       });
-      const r = rail(row, { dots: root.querySelector<HTMLElement>('.nta-dots'), settle: play });
-      addEventListener('touchend', () => { if (refused) play(r.front(), r.inSight()); }, { passive: true });
+      const r = rail(row, { dots: root.querySelector<HTMLElement>('.nta-dots'), settle });
     }
   }));
 </script>

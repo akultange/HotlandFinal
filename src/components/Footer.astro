@@ -3,15 +3,14 @@
 // the foot the legal pages and the copyright line. Styles: styles/footer.css.
 import { type Lang, ui, say } from '../data/i18n';
 import { site, usualNight, hoursOther } from '../data/site';
-import { footerLinks } from '../data/footer';
-import FooterIcon from './FooterIcon.astro';
-import BrandIcon from './BrandIcon.astro';
+import { documents, sections } from '../data/links';
+import PhoneIcon from './PhoneIcon.astro';
+import Channels from './Channels.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
-const links = footerLinks(lang);
 const here = Astro.url.pathname;
-const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' : undefined);
+const isHere = (href: string) => (here.startsWith(href) ? 'page' : undefined);
 const otherNights = hoursOther(lang);
 ---
 <footer class="ft">
@@ -20,9 +19,9 @@ const otherNights = hoursOther(lang);
       <div class="ftg" data-ftg>
         <div class="ftg-bill">
           <nav class="ftg-col ftg-nav" aria-label={say(lang, 'Разделы внизу страницы', 'Sections, at the foot of the page', '页脚栏目')}>
-            <p class="ftg-k">{say(lang, 'Разделы', 'Sections', '栏目')}</p>
+            <p class="ftg-k">{t.sections}</p>
             <ul class="ftg-list">
-              {links.pages.map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
+              {sections(lang).map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
             </ul>
           </nav>
           <div class="ftg-col ftg-night">
@@ -40,9 +39,8 @@ const otherNights = hoursOther(lang);
               <p class="ftg-k">{say(lang, 'Связаться', 'Reach us', '联系')}</p>
               <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a>
               <div class="ftg-ics">
-                <button class="ic-btn" type="button" data-contact="callback" aria-label={say(lang, 'Заказать звонок', 'Request a call', '预约回电')}><FooterIcon name="phone" /></button>
-                {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={say(lang, 'Telegram-канал клуба', 'The club’s Telegram channel', '俱乐部Telegram频道')}><BrandIcon name="telegram" /></a>}
-                {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={say(lang, 'Клуб во ВКонтакте', 'The club on VK', '俱乐部VK主页')}><BrandIcon name="vk" /></a>}
+                <button class="ic-btn" type="button" data-contact="callback" aria-label={t.callback}><PhoneIcon /></button>
+                <Channels lang={lang} />
               </div>
             </div>
           </div>
@@ -53,7 +51,7 @@ const otherNights = hoursOther(lang);
             <details class="ftg-pol" data-ftg-pol>
               <summary class="ftg-a">{say(lang, 'Политика конфиденциальности', 'Privacy policy', '隐私政策')}<svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 5 5 1l4 4" /></svg></summary>
               <ul class="ftg-pol-list">
-                {links.legal.map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
+                {documents(lang).map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
               </ul>
             </details>
           </div>
@@ -64,14 +62,10 @@ const otherNights = hoursOther(lang);
 </footer>
 
 <script>
-  // The legal links open over the foot and close with a tap anywhere else, Esc, or a choice.
+  import { popover } from '../scripts/popover';
+  // the legal pages open over the foot; a choice among them closes the list
   document.querySelectorAll<HTMLDetailsElement>('[data-ftg-pol]').forEach((d) => {
-    document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
-    d.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || !d.open) return;
-      d.open = false;
-      d.querySelector('summary')?.focus();
-    });
+    popover(d);
     d.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { d.open = false; }));
   });
 </script>

@@ -1,6 +1,5 @@
 // The gallery page's pictures and films, in the order they are walked past (`order`). Three of the pictures come to
-// life when the walk stops in front of them. The captions and the alternative texts describe each for the full-screen
-// viewer and for screen readers.
+// life when the walk stops in front of them. The alternative texts describe each for screen readers.
 import type { L } from './i18n';
 import { night, pastEvents } from './content';
 
@@ -13,9 +12,6 @@ export type GalleryPhoto = {
   w: number;
   /** Width / height, as CSS aspect-ratio. */
   ratio: string;
-  cap: L;
-  /** A second line under the caption, for the big moments. */
-  sub?: L;
   alt: L;
   /** A short film of the same scene: it comes to life when the picture is in focus. */
   film?: string;
@@ -41,31 +37,31 @@ type GalleryFilm = {
 };
 
 const m = (file: string) => `/media/${file}`;
-const shot = (name: string, w: number, ratio: string, cap: L, alt: L, more: Partial<GalleryPhoto> = {}): GalleryPhoto => ({
-  src: m(`${name}.webp`), thumb: m(`${name}-thumb.webp`), w, ratio, cap, alt, ...more,
+const shot = (name: string, w: number, ratio: string, alt: L, more: Partial<GalleryPhoto> = {}): GalleryPhoto => ({
+  src: m(`${name}.webp`), thumb: m(`${name}-thumb.webp`), w, ratio, alt, ...more,
 });
 
 /** Every picture of the walk: the club's new set of photographs, and the bar card's three films (the menu page's
  *  tabs) as pictures that come to life when you stop in front of them. */
 const pictures: GalleryPhoto[] = [
-  shot('gal-01-pole-red-smoke', 1152, '2/3', { ru: 'В красном дыму', en: 'In the red smoke', zh: '红色烟雾中' }, { ru: 'Артистка вниз головой на пилоне, вокруг красный дым и бархатный занавес', en: 'An artist upside down on the pole, red smoke and a velvet curtain around her', zh: '艺人倒挂在钢管上，四周是红色烟雾和天鹅绒大幕' }),
-  shot('gal-02-duet-red-blue', 1152, '2/3', { ru: 'Дуэт', en: 'The duet', zh: '双人' }, { ru: 'Две артистки в чёрном кружеве обнимаются в красном свете', en: 'Two artists in black lace embrace in red light', zh: '两位身着黑色蕾丝的艺人在红光中相拥' }),
-  shot('gal-03-on-the-bar', 1152, '2/3', { ru: 'На стойке', en: 'On the bar', zh: '吧台上' }, { ru: 'Артистка в прозрачном чёрном боди лежит на мраморной стойке бара, ноги вверх', en: 'An artist in a sheer black bodysuit lies on the marble bar, legs raised', zh: '身着透明黑色连体衣的艺人躺在大理石吧台上，双腿抬起' }),
-  shot('gal-04-blue-velvet-chair', 1152, '2/3', { ru: 'Бархатный стул', en: 'The velvet chair', zh: '天鹅绒椅' }, { ru: 'Артистка с татуировками, в чёрном корсете и чулках, на красном бархатном стуле', en: 'A tattooed artist in a black corset and stockings on a red velvet chair', zh: '身着黑色束身衣和长筒袜、带有纹身的艺人坐在红色天鹅绒椅上' }),
-  shot('gal-05-foam-from-above', 1152, '2/3', { ru: 'Пена', en: 'Foam', zh: '泡沫' }, { ru: 'Вид сверху: артистка лежит в белой пене, руки раскинуты', en: 'From above: an artist lies in white foam, arms spread', zh: '俯视：艺人躺在白色泡沫中，双臂展开' }),
-  shot('gal-06-dressing-room', 1152, '2/3', { ru: 'Гримёрка', en: 'The dressing room', zh: '化妆间' }, { ru: 'За кулисами: две артистки у зеркала в гримёрке, позади вешалка с костюмами', en: 'Backstage: two artists at the dressing-room mirror, a rail of costumes behind them', zh: '后台：两位艺人在化妆间镜前，身后挂着一排演出服' }),
-  shot('gal-07-red-stripes', 1152, '2/3', { ru: 'Полосы света', en: 'Stripes of light', zh: '光影条纹' }, { ru: 'Артистка в полосах красного света у бархатного занавеса и пилона', en: 'An artist in stripes of red light by a velvet curtain and the pole', zh: '艺人站在天鹅绒大幕和钢管旁，身上落着红色光影条纹' }),
-  shot('gal-08-over-the-shoulder', 1408, '1/1', { ru: 'Через плечо', en: 'Over the shoulder', zh: '回眸' }, { ru: 'Артистка спиной, в длинных чёрных кружевных перчатках, смотрит через плечо', en: 'An artist seen from behind in long black lace gloves, looking over her shoulder', zh: '背对镜头的艺人，戴着黑色蕾丝长手套，回眸一望' }),
-  shot('gal-09-duet-curtain', 1152, '2/3', { ru: 'У занавеса', en: 'By the curtain', zh: '大幕旁' }, { ru: 'Две артистки в чёрном белье и чулках у красного занавеса и пилона', en: 'Two artists in black lingerie and stockings by the red curtain and the pole', zh: '两位身着黑色内衣和长筒袜的艺人站在红色大幕和钢管旁' }),
-  shot('gal-10-red-light', 1152, '2/3', { ru: 'Красный свет', en: 'Red light', zh: '红光' }, { ru: 'Артистка в красном латексе, с косами, на зеркальном полу под красным прожектором', en: 'An artist in red latex, her hair in braids, on a mirrored floor under a red spotlight', zh: '身着红色乳胶装、梳着辫子的艺人站在红色聚光灯下的镜面地板上' }),
-  shot('gal-11-foam-bath', 1152, '2/3', { ru: 'Пенная ванна', en: 'The foam bath', zh: '泡沫浴' }, { ru: 'Артистка в пенной ванне, позади огни бара', en: 'An artist in a foam bath, the lights of the bar behind her', zh: '泡沫浴中的艺人，身后是酒吧的灯光' }),
-  shot('gal-12-corset-chair', 1152, '2/3', { ru: 'Корсет', en: 'The corset', zh: '束身衣' }, { ru: 'Брюнетка в чёрном корсете и чулках на красном бархатном стуле', en: 'A brunette in a black corset and stockings on a red velvet chair', zh: '身着黑色束身衣和长筒袜的黑发女子坐在红色天鹅绒椅上' }),
-  shot('gal-13-blue-stripes', 1152, '2/3', { ru: 'Под лучами', en: 'Under the beams', zh: '光束之下' }, { ru: 'Артистка с поднятыми руками, по телу полосы красного света', en: 'An artist with her arms raised, stripes of red light across her body', zh: '举起双臂的艺人，红色光束掠过身体' }),
-  shot('gal-14-armchair-duet', 1152, '2/3', { ru: 'Кресло', en: 'The armchair', zh: '扶手椅' }, { ru: 'Две артистки в чёрных корсетах: рыжая стоит за креслом, брюнетка сидит в нём', en: 'Two artists in black corsets: a redhead stands behind the armchair, a brunette sits in it', zh: '两位身着黑色束身衣的艺人：红发女子站在扶手椅后，黑发女子坐在椅中' }),
-  shot('gal-15-behind-the-curtain', 1152, '2/3', { ru: 'За занавесом', en: 'Behind the curtain', zh: '大幕之后' }, { ru: 'Артистка выглядывает из-за красного бархатного занавеса', en: 'An artist looks out from behind the red velvet curtain', zh: '艺人从红色天鹅绒大幕后探出身来' }),
-  shot('bar-menu-bar', 848, '4/5', { ru: 'Бар', en: 'The bar', zh: '酒吧' }, { ru: 'Бар: артистка в чёрном кружеве и чулках сидит на стойке и льёт шампанское из бутылки', en: 'The bar: an artist in black lace and stockings sits on the bar and pours champagne from the bottle', zh: '酒吧：身着黑色蕾丝和长筒袜的艺人坐在吧台上，从瓶中倒出香槟' }, { film: m('bar-menu-bar-loop.mp4') }),
-  shot('bar-menu-kitchen', 848, '4/5', { ru: 'Кухня до утра', en: 'The kitchen until morning', zh: '厨房营业至清晨' }, { ru: 'Кухня: артистка в чёрном атласе на красном бархатном диване ест клубнику в шоколаде; торт, свечи и бокалы', en: 'The kitchen: an artist in black satin on a red velvet banquette eats a chocolate strawberry; cake, candles and coupes', zh: '厨房：身着黑色缎面服装的艺人坐在红色天鹅绒卡座上吃巧克力草莓；蛋糕、蜡烛和香槟杯' }, { film: m('bar-menu-kitchen-loop.mp4') }),
-  shot('bar-menu-entry', 848, '4/5', { ru: 'Сцена', en: 'The stage', zh: '舞台' }, { ru: 'Сцена: артистка танцует у пилона на круглой сцене, позади красный занавес, на столах свечи', en: 'The stage: an artist dances at the pole on the round stage, a red curtain behind her, candles on the tables', zh: '舞台：艺人在圆形舞台的钢管旁起舞，身后是红色大幕，桌上点着蜡烛' }, { film: m('bar-menu-entry-loop.mp4') }),
+  shot('gal-01-pole-red-smoke', 1152, '2/3', { ru: 'Артистка вниз головой на пилоне, вокруг красный дым и бархатный занавес', en: 'An artist upside down on the pole, red smoke and a velvet curtain around her', zh: '艺人倒挂在钢管上，四周是红色烟雾和天鹅绒大幕' }),
+  shot('gal-02-duet-red-blue', 1152, '2/3', { ru: 'Две артистки в чёрном кружеве обнимаются в красном свете', en: 'Two artists in black lace embrace in red light', zh: '两位身着黑色蕾丝的艺人在红光中相拥' }),
+  shot('gal-03-on-the-bar', 1152, '2/3', { ru: 'Артистка в прозрачном чёрном боди лежит на мраморной стойке бара, ноги вверх', en: 'An artist in a sheer black bodysuit lies on the marble bar, legs raised', zh: '身着透明黑色连体衣的艺人躺在大理石吧台上，双腿抬起' }),
+  shot('gal-04-blue-velvet-chair', 1152, '2/3', { ru: 'Артистка с татуировками, в чёрном корсете и чулках, на красном бархатном стуле', en: 'A tattooed artist in a black corset and stockings on a red velvet chair', zh: '身着黑色束身衣和长筒袜、带有纹身的艺人坐在红色天鹅绒椅上' }),
+  shot('gal-05-foam-from-above', 1152, '2/3', { ru: 'Вид сверху: артистка лежит в белой пене, руки раскинуты', en: 'From above: an artist lies in white foam, arms spread', zh: '俯视：艺人躺在白色泡沫中，双臂展开' }),
+  shot('gal-06-dressing-room', 1152, '2/3', { ru: 'За кулисами: две артистки у зеркала в гримёрке, позади вешалка с костюмами', en: 'Backstage: two artists at the dressing-room mirror, a rail of costumes behind them', zh: '后台：两位艺人在化妆间镜前，身后挂着一排演出服' }),
+  shot('gal-07-red-stripes', 1152, '2/3', { ru: 'Артистка в полосах красного света у бархатного занавеса и пилона', en: 'An artist in stripes of red light by a velvet curtain and the pole', zh: '艺人站在天鹅绒大幕和钢管旁，身上落着红色光影条纹' }),
+  shot('gal-08-over-the-shoulder', 1408, '1/1', { ru: 'Артистка спиной, в длинных чёрных кружевных перчатках, смотрит через плечо', en: 'An artist seen from behind in long black lace gloves, looking over her shoulder', zh: '背对镜头的艺人，戴着黑色蕾丝长手套，回眸一望' }),
+  shot('gal-09-duet-curtain', 1152, '2/3', { ru: 'Две артистки в чёрном белье и чулках у красного занавеса и пилона', en: 'Two artists in black lingerie and stockings by the red curtain and the pole', zh: '两位身着黑色内衣和长筒袜的艺人站在红色大幕和钢管旁' }),
+  shot('gal-10-red-light', 1152, '2/3', { ru: 'Артистка в красном латексе, с косами, на зеркальном полу под красным прожектором', en: 'An artist in red latex, her hair in braids, on a mirrored floor under a red spotlight', zh: '身着红色乳胶装、梳着辫子的艺人站在红色聚光灯下的镜面地板上' }),
+  shot('gal-11-foam-bath', 1152, '2/3', { ru: 'Артистка в пенной ванне, позади огни бара', en: 'An artist in a foam bath, the lights of the bar behind her', zh: '泡沫浴中的艺人，身后是酒吧的灯光' }),
+  shot('gal-12-corset-chair', 1152, '2/3', { ru: 'Брюнетка в чёрном корсете и чулках на красном бархатном стуле', en: 'A brunette in a black corset and stockings on a red velvet chair', zh: '身着黑色束身衣和长筒袜的黑发女子坐在红色天鹅绒椅上' }),
+  shot('gal-13-blue-stripes', 1152, '2/3', { ru: 'Артистка с поднятыми руками, по телу полосы красного света', en: 'An artist with her arms raised, stripes of red light across her body', zh: '举起双臂的艺人，红色光束掠过身体' }),
+  shot('gal-14-armchair-duet', 1152, '2/3', { ru: 'Две артистки в чёрных корсетах: рыжая стоит за креслом, брюнетка сидит в нём', en: 'Two artists in black corsets: a redhead stands behind the armchair, a brunette sits in it', zh: '两位身着黑色束身衣的艺人：红发女子站在扶手椅后，黑发女子坐在椅中' }),
+  shot('gal-15-behind-the-curtain', 1152, '2/3', { ru: 'Артистка выглядывает из-за красного бархатного занавеса', en: 'An artist looks out from behind the red velvet curtain', zh: '艺人从红色天鹅绒大幕后探出身来' }),
+  shot('bar-menu-bar', 848, '4/5', { ru: 'Бар: артистка в чёрном кружеве и чулках сидит на стойке и льёт шампанское из бутылки', en: 'The bar: an artist in black lace and stockings sits on the bar and pours champagne from the bottle', zh: '酒吧：身着黑色蕾丝和长筒袜的艺人坐在吧台上，从瓶中倒出香槟' }, { film: m('bar-menu-bar-loop.mp4') }),
+  shot('bar-menu-kitchen', 848, '4/5', { ru: 'Кухня: артистка в чёрном атласе на красном бархатном диване ест клубнику в шоколаде; торт, свечи и бокалы', en: 'The kitchen: an artist in black satin on a red velvet banquette eats a chocolate strawberry; cake, candles and coupes', zh: '厨房：身着黑色缎面服装的艺人坐在红色天鹅绒卡座上吃巧克力草莓；蛋糕、蜡烛和香槟杯' }, { film: m('bar-menu-kitchen-loop.mp4') }),
+  shot('bar-menu-entry', 848, '4/5', { ru: 'Сцена: артистка танцует у пилона на круглой сцене, позади красный занавес, на столах свечи', en: 'The stage: an artist dances at the pole on the round stage, a red curtain behind her, candles on the tables', zh: '舞台：艺人在圆形舞台的钢管旁起舞，身后是红色大幕，桌上点着蜡烛' }, { film: m('bar-menu-entry-loop.mp4') }),
 ];
 
 /** The walk's order: shuffled, with the three films spread through it (the first picture is one, so the walk

@@ -157,14 +157,8 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 .gxd-film.on { opacity: 1; }
 .gxd.is-3d .gxd-open:focus-visible { outline-offset: 6px; }
 
-/* the caption that travels under the picture in focus, and the count at the foot of the stage */
+/* over the walk: the nights' names and the marks at the foot of the stage */
 .gxd.is-3d .gxd-hud { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-/* the photographs carry no captions now (the labels stay out of sight) */
-.gxd-labs { display: none; }
-.gxd-lab { position: absolute; left: 0; top: 0; display: none; width: max-content; max-width: min(420px, 34vw); opacity: 0; will-change: transform, opacity; }
-.gxd-lab.show { display: block; }
-/* as wide as its picture, 62% of the screen */
-.gxd-lab.wide { max-width: min(1200px, 62vw); }
 .gxd-meter { position: absolute; right: var(--pad); bottom: clamp(22px, 3.6vh, 40px); display: flex; align-items: flex-end; gap: 22px; }
 .gxd-ticks { display: flex; align-items: flex-end; gap: 5px; height: 24px; }
 .gxd-ticks i { display: block; flex: none; width: 1px; height: 9px; background: var(--rule-2); transition: height .5s var(--ease-out), background-color .5s ease, box-shadow .5s ease; }
@@ -180,8 +174,6 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item { display: none; }
 @media (hover: hover) and (pointer: fine) { .gxd-ticks:hover i:not(.now):not(.past) { background: color-mix(in srgb, var(--shirt) 40%, transparent); } }
 @media (max-width: 899px) {
   :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) { --gx-step: clamp(300px, 46svh, 440px); }
-  .gxd-lab { max-width: calc(100vw - 2 * var(--pad)); }
-  .gxd-lab.wide { max-width: calc(100vw - 2 * var(--pad)); }
   .gxd-meter { left: var(--pad); right: var(--pad); bottom: calc(var(--dock) + 16px); justify-content: space-between; gap: 16px; }
   .gxd-ticks { flex: 1; max-width: 270px; justify-content: space-between; gap: 0; height: 20px; }
   .gxd-ticks i.now { height: 20px; }
@@ -353,7 +345,7 @@ html.gx-lock { overflow: hidden; }
   .gxv-n b { font-size: 40px; }
   .gxv-nav { top: 50%; bottom: auto; margin-top: -24px; width: 48px; height: 48px; }
   .gxv-close { top: 12px; }
-  .gxv-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .gxv-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* the words lie over the film's foot here: on a smoked plate inside one hairline, as the controls are, not on
      a shadow */
   .gxv-cap { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: min(560px, 62%); padding: 8px 14px; background: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2); }

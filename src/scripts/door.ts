@@ -1,5 +1,7 @@
 // The 18+ door, for the page's other scripts: whether it still stands, what to do once it opens, and the work that can be
 // done behind it (AgeGate.astro opens it).
+import { idle } from './idle';
+
 const root = document.documentElement;
 let open = !document.getElementById('gate') || root.classList.contains('age-ok');
 addEventListener('hotland:gate', () => { open = true; while (parts.length) next(); }, { once: true });
@@ -24,12 +26,11 @@ function next() {
   const part = parts.shift();
   try { part?.(); } catch (err) { console.error(err); }
 }
-const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 60));
 const step = () => { next(); busy = false; begin(); };
 function begin() {
   if (busy || !parts.length) return;
   busy = true;
-  idle(step);
+  idle(step, 500);
 }
 
 /** A piece of the page's set-up: at once where there is no door in front of it, else in its turn. */

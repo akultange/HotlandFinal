@@ -7,14 +7,12 @@ import MemberCards from '../../../components/MemberCards.astro';
 import Zones from '../../../components/Zones.astro';
 import Parties from '../../../components/Parties.astro';
 import LineArt from '../../../components/LineArt.astro';
-import { type Lang, ui, tr, langPaths } from '../../../data/i18n';
+import { ui, tr, langPaths, say, type Lang } from '../../../data/i18n';
 import { membership, visit, bookingTypes, tiers } from '../../../data/content';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 const request = `/${lang}/booking/?type=card`;
 // the two notes' words, the site's own: what the booking form calls a card, and the dress code from the visit
 const card = bookingTypes.find((b) => b.id === 'card')!.label;
@@ -23,16 +21,18 @@ const dress = visit.rows.find((r) => r.k.en === 'Dress code')!;
 const names = tiers.map((p) => tr(p.name, lang));
 const ages = names.map((n) => n.replace(/^\D+/, ''));
 const series = names[0].replace(/\s*\d+$/, '');
-const cardsList = `${series} ${ages.slice(0, -1).join(', ')} ${ru ? 'и' : zh ? '和' : 'and'} ${ages[ages.length - 1]}`;
-const description = ru
-  ? `Членство в HOTLAND: карты ${cardsList}. Стол в зале, ложа у сцены, отдельный кабинет. Зоны клуба и праздники по вашему сценарию.`
-  : zh ? `HOTLAND会员：${cardsList}会员卡。大厅桌位、舞台边包厢、私人包间。俱乐部空间，以及由您编排的庆典。` : `Membership at HOTLAND: the ${cardsList} cards. A table in the main room, a booth by the stage, a private room. The club’s rooms, and parties to your own script.`;
+const cardsList = `${series} ${ages.slice(0, -1).join(', ')} ${say(lang, 'и', 'and', '和')} ${ages[ages.length - 1]}`;
+const description = say(
+  lang,
+  `Членство в HOTLAND: карты ${cardsList}. Стол в зале, ложа у сцены, отдельный кабинет. Зоны клуба и праздники по вашему сценарию.`,
+  `Membership at HOTLAND: the ${cardsList} cards. A table in the main room, a booth by the stage, a private room. The club’s rooms, and parties to your own script.`,
+  `HOTLAND会员：${cardsList}会员卡。大厅桌位、舞台边包厢、私人包间。俱乐部空间，以及由您编排的庆典。`,
+);
 ---
 <Base lang={lang} title={t.nav.membership} description={description}>
   <PageTitle
-    crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.nav.membership }]}
     title={t.nav.membership}
-    sub={ru ? 'Карта клуба <em>и ваш праздник</em>' : zh ? '会员卡<em>与您的庆典</em>' : 'A club card <em>and your party</em>'}
+    sub={say(lang, 'Карта клуба <em>и ваш праздник</em>', 'A club card <em>and your party</em>', '会员卡<em>与您的庆典</em>')}
   >
     <a class="btn btn-crimson" href={request}>{tr(membership.request, lang)}</a>
   </PageTitle>
@@ -40,7 +40,7 @@ const description = ru
   {/* 01 The cards on the velvet; at its foot the two things a member carries in. A room in the house lights, as
        the home page's band is: the wall goes down as it comes and the velvet comes up out of the dark */}
   <section class="sec cloth mem-suit" data-room>
-    <h2 class="sr-only">{ru ? 'Карты клуба' : zh ? '俱乐部会员卡' : 'The club’s cards'}</h2>
+    <h2 class="sr-only">{say(lang, 'Карты клуба', 'The club’s cards', '俱乐部会员卡')}</h2>
     <div class="wrap">
       <MemberCards lang={lang} />
       <div class="mem-notes">

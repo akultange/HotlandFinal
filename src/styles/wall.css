@@ -55,12 +55,8 @@ html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
 .wall-gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease-on); }
 .wall.gl-on .wall-gl { opacity: 1; }
 .wall.is-gl > :not(.wall-gl) { display: none; }
-/* the stone, and what is cast in it: one strip longer than the screen by its own length, slid up by --wy (0 to
-   that length, then round again: components/Wall.astro) */
-.wall-stone, .wall-cast {
-  position: absolute; top: 0; left: 50%; width: var(--stone-w); height: calc(100lvh + var(--stone-len)); margin-left: calc(var(--stone-w) / -2);
-  transform: translate3d(0, calc(var(--wy, 0) * -1px), 0); will-change: transform;
-}
+/* the stone, and what is cast in it */
+.wall-stone, .wall-cast { position: absolute; top: 0; left: 50%; width: var(--stone-w); height: 100lvh; margin-left: calc(var(--stone-w) / -2); }
 /* Over it, the glow from above, as light falls: one screen of it at the top, laid on in overlay so it brightens
    what the grain has caught and leaves its black black. */
 .wall-stone { background: var(--glow) 50% 0 / 100vw 100lvh no-repeat, var(--stone) 0 0 / 100% auto repeat-y; background-blend-mode: overlay, normal; }

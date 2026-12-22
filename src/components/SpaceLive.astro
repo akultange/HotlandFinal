@@ -1,13 +1,11 @@
 ---
-// The night as it is now (Интерьер, Караоке; scripts/spaces.ts): a point of light and a line saying what comes next
-// in the club by Moscow's clock (`night`: the doors, the second show, the bar until closing) or how long the room is
-// open yet (`close`), from the club's own hours (data/site.ts), said again each minute. Without the script: the
-// hours, as the footer says them.
+// How long the karaoke is open yet, or when it opens, by Moscow's clock and the club's own hours (data/site.ts), said again
+// each minute (scripts/spaces.ts). Without the script: the hours, as the footer says them.
 import type { Lang } from '../data/i18n';
 import { site, hoursLine } from '../data/site';
 import { liveWords } from '../data/spaces';
-interface Props { lang: Lang; live: 'night' | 'close'; class?: string }
-const { lang, live, class: cls = '' } = Astro.props;
-const words = liveWords(lang, live);
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const words = liveWords[lang];
 ---
-<p class:list={['sp-live', cls]} data-sp-live={live} data-hours={JSON.stringify(site.hours)} data-shows={JSON.stringify(site.showTimes)} data-say={JSON.stringify(words)}><i class="sp-live-dot" aria-hidden="true"></i><span>{words.every} {hoursLine(lang)}</span></p>
+<p class="sp-live" data-sp-live data-hours={JSON.stringify(site.hours)} data-say={JSON.stringify(words)}><i class="sp-live-dot" aria-hidden="true"></i><span>{words.every} {hoursLine(lang)}</span></p>

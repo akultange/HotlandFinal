@@ -10,19 +10,20 @@ import WallMark from '../../components/WallMark.astro';
 import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
 import { site, usualNight, hoursOther } from '../../data/site';
-import { events } from '../../data/content';
+import { events, noNights } from '../../data/content';
 import { PHONE } from '../../data/screens';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
-const ru = lang === 'ru';
-const zh = lang === 'zh';
-// the facts the copy quotes come from site.ts: the hours and the two shows
-const hours = [usualNight.open, usualNight.close];
-// the nights that close later, after the usual night in the description: «(пт–сб до 07:00)»
-const also = { ru: hoursOther('ru'), en: hoursOther('en'), zh: hoursOther('zh') };
-const shows = site.showTimes;
+// the usual night's hours, and after them the nights that close later: «(пт–сб до 07:00)»
+const also = hoursOther(lang);
+const description = say(
+  lang,
+  `HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с ${usualNight.open} до ${usualNight.close}${also && ` (${also})`}. Стол в зале, ложа у сцены, отдельный кабинет. 18+`,
+  `HOTLAND, a gentlemen’s club in Moscow. The show, dinner and the bar every night from ${usualNight.open} to ${usualNight.close}${also && ` (${also})`}. A table in the main room, a booth by the stage, a private room. 18+`,
+  `HOTLAND，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${usualNight.open}至${usualNight.close}${also && `（${also}）`}。大厅桌位、舞台边包厢、私人包间。18+`,
+);
 
 // the hero's poster, fetched along with the page
 const first = [{ href: '/video/hero-m.webp', media: PHONE }, { href: '/video/hero-d.webp', media: `not all and ${PHONE}` }];
@@ -44,7 +45,7 @@ const schema = {
   })),
 };
 ---
-<Base lang={lang} description={ru ? `HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с ${hours[0]} до ${hours[1]}${also.ru ? ` (${also.ru})` : ''}. Стол в зале, ложа у сцены, отдельный кабинет. 18+` : zh ? `HOTLAND，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${hours[0]}至${hours[1]}${also.zh ? `（${also.zh}）` : ''}。大厅桌位、舞台边包厢、私人包间。18+` : `HOTLAND, a gentlemen’s club in Moscow. The show, dinner and the bar every night from ${hours[0]} to ${hours[1]}${also.en ? ` (${also.en})` : ''}. A table in the main room, a booth by the stage, a private room. 18+`} schema={schema} first={first}>
+<Base lang={lang} description={description} schema={schema} first={first}>
 
   <Hero lang={lang} />
 
@@ -63,7 +64,7 @@ const schema = {
           </div>
           <div class="prow-quiet" data-events-empty hidden>
             <LineArt name="cigar" class="prow-quiet-art" />
-            <p class="body" set:html={keepShort(ru ? `Новых особых вечеров пока нет. Шоу-программа каждую ночь в ${shows[0]} и ${shows[1]}.` : zh ? `暂时还没有新的特别之夜。演出每晚${shows[0]}和${shows[1]}开始。` : `No special nights on the list yet. The show runs every night at ${shows[0]} and ${shows[1]}.`, lang)} />
+            <p class="body" set:html={keepShort(noNights(lang), lang)} />
           </div>
         </div>
       </div>

@@ -1,28 +1,17 @@
 ---
-// Inner-page header, short and to the point: the page's own name, big (so you always know where you are), an optional
-// second line under it, then the lead and the actions in one row. No breadcrumbs, no labels above the title, no photo
-// filling the screen. The name is the brandbook's heading (global.css, .t-xl): Tenor in capitals, spaced wide, the
-// brandbook's white: quiet and expensive, as the logo is.
+// An inner page's header: the page's own name, big, a second line under it, then the lead and the actions in one row. The
+// name is the brandbook's heading (global.css, .t-xl): Tenor in capitals, spaced wide, in the brandbook's white.
 import { keepShort } from '../data/format';
 import { tenorWidth, TRACK } from '../data/tenor';
 interface Props {
-  crumbs?: { href?: string; label: string }[];
   title: string;
-  /** A second line under the page name (may contain <em>). */
+  /** A second line under the page's name (may contain <em>). */
   sub?: string;
-  label?: string;
   lead?: string;
-  img?: string;
-  /** A short film shown in place of the photo (muted, looping, plays while on screen); `img` is its poster. */
-  film?: string;
-  imgAlt?: string;
-  imgPos?: string;
-  /** Show `img` / `film` as a wide band under the header (detail pages only). */
-  band?: boolean;
-  cap?: string;
-  capR?: string;
+  /** A photograph as a wide band under the header. */
+  band?: { src: string; alt: string };
 }
-const { title, sub, lead, img, film, imgAlt = '', imgPos, band = false } = Astro.props;
+const { title, sub, lead, band } = Astro.props;
 const hasActions = Astro.slots.has('default');
 // Size the name so it always fits its column: Tenor's capitals, spaced as the page's name is spaced (.t-xl: the
 // heading's spacing, data/tenor.ts TRACK; on a phone a step closer).
@@ -33,11 +22,10 @@ const longest = Math.max(...words.map((w) => tenorWidth(w, T)));
 const whole = plain.trim().split(/\s+/).length <= 3 ? tenorWidth(plain.trim().replace(/\s+/g, ' ').replace(/\u00a0/g, ' '), T) : 0;
 const fit = Math.max(2.4, longest, whole).toFixed(2);
 const fitM = Math.max(2.4, ...words.map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2);
-const showBand = band && img;
 // The lead is plain text. In Russian a short word stays on the line of the word after it ("не обязательно").
 const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), /[а-яё]/i.test(lead) ? 'ru' : 'en');
 ---
-<section class:list={['ptitle', { 'has-band': showBand }]}>
+<section class:list={['ptitle', { 'has-band': band }]}>
   <div class="wrap ptitle-in">
     <h1 class="ptitle-h">
       <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fitM}`} set:html={title} />
@@ -50,13 +38,5 @@ const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&l
       </div>
     )}
   </div>
-  {showBand && (
-    <figure class="ptitle-media ptitle-band">
-      {film ? (
-        <video muted loop playsinline preload="metadata" poster={img} data-autoplay aria-label={imgAlt || undefined} style={imgPos ? `object-position:${imgPos}` : undefined}><source src={film} type="video/mp4" /></video>
-      ) : (
-        <img src={img} alt={imgAlt} decoding="async" style={imgPos ? `object-position:${imgPos}` : undefined} />
-      )}
-    </figure>
-  )}
+  {band && <figure class="ptitle-media ptitle-band"><img src={band.src} alt={band.alt} decoding="async" /></figure>}
 </section>

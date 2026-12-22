@@ -4,7 +4,7 @@
 // scenes, their names in the heading's capitals, and one film for them all (scripts/inkfilm.ts).
 import { parties, occasions, media } from '../data/content';
 import { ovl } from '../data/overlines';
-import { type Lang, tr } from '../data/i18n';
+import { tr, say, type Lang } from '../data/i18n';
 import { headClass } from '../data/format';
 import { photo } from '../data/images';
 import { inkMotion } from '../data/inkmotion';
@@ -15,14 +15,13 @@ interface Props {
   id?: string;
 }
 const { lang, id = 'events' } = Astro.props;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 const p = (s: string) => `/${lang}/${s}/`;
 // the film's chapters, for the script (scripts/inkfilm.ts, FilmClip), and what each shows (with each clip's camera
 // motion, so the film joins one chapter's move to the next: data/inkmotion.ts)
 const film = occasions.map((o) => ({ src: media(o.film), lo: o.lv[0], hi: o.lv[1], real: o.real, mv: inkMotion[o.film]?.v }));
 const labels = occasions.map((o) => tr(o.filmAlt, lang));
 const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(max-width: 899px) 100vw, 62vw')));
+const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
 ---
 {/* PARTIES: the heading row as every section's, then the evening's script beside one stage */}
 <section class="sec pty" id={id} data-pty data-room>
@@ -42,7 +41,7 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
       </figure>
       {/* a phone's row of cards: the same four scenes, each with its words, in step with the film above them;
            hidden on a computer */}
-      <div class="rail pty-rail" data-rail role="list" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}>
+      <div class="rail pty-rail" data-rail role="list" aria-label={listLabel}>
         {occasions.map((o, i) => (
           <div class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
             <div class="rail-cap">
@@ -51,9 +50,9 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
           </div>
         ))}
       </div>
-      <div class="rail-dots pty-dots" data-rail-dots role="group" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}></div>
+      <div class="rail-dots pty-dots" data-rail-dots role="group" aria-label={listLabel}></div>
       <div class="pty-script">
-        <ol class="pty-scenes" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}>
+        <ol class="pty-scenes" aria-label={listLabel}>
           {occasions.map((o, i) => (
             <li class:list={['pty-scene', { on: i === 0 }]} data-pty-scene>
               {/* The occasion's name alone. */}
@@ -72,6 +71,7 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
 
 <script>
   import { rail, type Rail } from '../scripts/rail';
+  import { names, swipe } from '../scripts/stage';
   import { inkFilm, type Film, type FilmClip } from '../scripts/inkfilm';
   import { saving } from '../scripts/line';
   import { doorShut, onceOpen, setUp } from '../scripts/door';
@@ -143,27 +143,13 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
       if (by !== 'guest' && row && row.front() !== n) row.go(n);
     };
 
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => show(i, 'guest'));
-      t.addEventListener('focus', () => { if (t.matches(':focus-visible')) show(i, 'guest'); });
-      t.addEventListener('keydown', (e) => {
-        const to = ({ ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 } as Record<string, number>)[e.key];
-        if (to === undefined) return;
-        e.preventDefault();
-        tabs[(to + tabs.length) % tabs.length].focus();
-      });
-    });
+    names(tabs, (i) => show(i, 'guest'));
     // without the film, the fuse: when the line has run the length of the rule, the next scene
     fuses.forEach((f) => f.addEventListener('animationend', () => { if (!held && !film) show(on + 1, 'fuse'); }));
     stage.addEventListener('animationend', (e) => { if (e.target === stage.querySelector('.pty-dark')) stage.classList.remove('is-dimming'); });
 
     // a swipe across the stage moves on or back
-    let x0 = 0, y0 = 0;
-    stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
-    stage.addEventListener('pointerup', (e) => {
-      const dx = e.clientX - x0, dy = e.clientY - y0;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(on + (dx < 0 ? 1 : -1), 'swipe');
-    });
+    swipe(stage, (way) => show(on + way, 'swipe'));
 
     // in view, it plays (and the first time, it begins: the line rises over the still); out of view, it waits
     const pause = (v: boolean) => {
@@ -174,10 +160,8 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
       else if (film.chapter() < 0) film.start(on);
       else film.pause(false);
     };
-    if ('IntersectionObserver' in window) {
-      if (!held || film) pause(true);
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; pause(!seen); }, { threshold: 0.3 }).observe(stage);
-    } else film?.start(0);
+    if (!held || film) pause(true);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; pause(!seen); }, { threshold: 0.3 }).observe(stage);
     document.addEventListener('visibilitychange', () => { if (seen) pause(document.hidden); });
 
     // a phone's row of cards (styles/rail.css): a swipe to a card is a guest's choice; the film moves the row

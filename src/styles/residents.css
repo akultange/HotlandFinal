@@ -48,7 +48,7 @@
 
 /* the troupe, as a programme names it: names as written, a dot between, hers white with the rupture's light
    under it */
-.mco-cast { margin: clamp(26px, 4.4vh, 44px) 0 0; padding-top: clamp(16px, 2.4vh, 22px); border-top: 1px solid var(--rule-2, rgb(255 255 255 / .1)); line-height: 1.9; font: 400 15px/1.9 var(--f-text); letter-spacing: .02em; color: var(--ash); }
+.mco-cast { margin: clamp(26px, 4.4vh, 44px) 0 0; padding-top: clamp(16px, 2.4vh, 22px); border-top: 1px solid var(--rule-2, rgb(255 255 255 / .1)); font: 400 15px/1.9 var(--f-text); letter-spacing: .02em; color: var(--ash); }
 .mco-ci { white-space: nowrap; }
 .mco-c { position: relative; margin: 0; padding: 2px 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; transition: color .3s ease; }
 /* Hers lit as the header lights the current page (nav.css, A): the logo's needle upright at the name's left, its

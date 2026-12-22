@@ -15,6 +15,13 @@ export const nightDate = (s: string, lang: Lang, year = false) =>
 export const keepShort = (s: string, lang: Lang) =>
   lang !== 'ru' ? s : s.replace(/(^|\s)((?:(?:в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|из|от|для|без|под)\s)+[^\s<]+)/gi, '$1<span style="white-space:nowrap">$2</span>');
 
+/** The same in plain text, by a no-break space after the short word. */
+export const holdShort = (s: string, lang: Lang) =>
+  lang !== 'ru' ? s : s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|из|от|для|без|под|что)\s/gi, '$1\u00a0');
+
+/** A hyphenated word («шоу-балет», «дресс-код») never breaks at its hyphen. */
+export const holdHyphens = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
+
 /** A heading's class: one to three words in the display setting (.t-l), four or more in the text setting. Words
  *  held together by a no-break space count as one. */
 export const headClass = (html: string) =>

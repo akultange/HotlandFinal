@@ -5,6 +5,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { doorShut, onceOpen, setUp } from './door';
+import { idle } from './idle';
 import { follow, pageY } from './place';
 import { SplitText } from 'gsap/SplitText';
 import type Lenis from 'lenis'; // fetched only where it is used: Start, below
@@ -48,7 +49,7 @@ function safely(part: () => void) {
 
 /** The web fonts, without waiting long: headlines are split into lines, which needs the real font. */
 const fontsReady = () =>
-  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 900))]);
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]);
 
 /* ---------- Scroll reveals ----------
    .is-in starts an element's entrance (global.css, Motion). Finding what to watch is done while the 18+ door still
@@ -136,19 +137,18 @@ function headlines(ahead: boolean) {
   };
   const near = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && now(e.target as HTMLElement)), { rootMargin: '100% 0px' });
   later.forEach((h) => near.observe(h));
-  const idle = (fn: (d?: IdleDeadline) => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: ahead ? 1200 : 4000 }) : setTimeout(fn, 60));
-  const step = (d?: IdleDeadline) => {
+  const most = ahead ? 1200 : 4000;
+  const step = (moment?: IdleDeadline) => {
     let n = 0;
-    while (later.length && (d ? d.timeRemaining() > (ahead ? 6 : 12) || (d.didTimeout && n < 1) : n < 1)) { now(later.shift()!); n++; }
-    if (later.length) idle(step);
+    while (later.length && (moment ? moment.timeRemaining() > (ahead ? 6 : 12) || (moment.didTimeout && n < 1) : n < 1)) { now(later.shift()!); n++; }
+    if (later.length) idle(step, most);
   };
-  if (ahead) idle(step);
-  else setTimeout(() => idle(step), 2200);
+  if (ahead) idle(step, most);
+  else setTimeout(() => idle(step, most), 2200);
 }
 // A heading out of sight would be measured at no width at all: it is split when it first shows.
 function whenShown(el: HTMLElement, run: () => void) {
   if (el.getClientRects().length) return run();
-  if (!('ResizeObserver' in window)) return run();
   const ro = new ResizeObserver(() => {
     if (!el.getClientRects().length) return;
     ro.disconnect();
@@ -256,7 +256,7 @@ function header() {
   const show = () => root.classList.remove('hdr-hide');
   // The reading line along the header's edge is a scroll-driven animation (nav.css), except in Safari, where that
   // animation can bring the page down on a phone: there it is drawn here.
-  const drawn = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()') && CSS.supports('font: -apple-system-body');
+  const drawn = CSS.supports('animation-timeline: scroll()') && CSS.supports('font: -apple-system-body');
   let reach = 1;
   let read = '';
   const span = () => { reach = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
@@ -269,7 +269,7 @@ function header() {
     line(pageY());
     addEventListener('resize', () => { span(); line(pageY()); });
     addEventListener('load', () => { span(); line(pageY()); });
-    if ('ResizeObserver' in window) new ResizeObserver(() => { span(); line(pageY()); }).observe(document.body);
+    new ResizeObserver(() => { span(); line(pageY()); }).observe(document.body);
   }
   const update = (at: number) => {
     if (drawn) line(at);

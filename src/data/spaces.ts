@@ -8,7 +8,7 @@ import type { L, Lang } from './i18n';
  *  have its own cut of either. `pos`: where the picture's middle is when its frame cuts it. */
 export type SpaceShot = { img: string; imgPhone?: string; film?: string; filmPhone?: string; alt: L; pos?: string };
 /** One room on the walk. */
-type Station = { kind: 'hall' | 'stage' | 'bar' | 'private' | 'hookah' | 'pair'; name?: L; split?: Record<keyof L, [string, string]>; line?: L; shots: (SpaceShot & { name?: L })[] };
+type Station = { kind: 'hall' | 'stage' | 'bar' | 'private' | 'hookah' | 'pair'; name?: L; line?: L; shots: (SpaceShot & { name?: L })[] };
 /** The way on to the other section: its name, its words, its picture. */
 export type SpaceNext = { page: 'karaoke' | 'interior'; name: L; line: L; shot: SpaceShot };
 
@@ -49,7 +49,7 @@ export const interior = {
       ],
     },
     {
-      kind: 'private', name: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' }, split: { ru: ['Отдельный', 'кабинет'], en: ['A private', 'room'], zh: ['私人', '包间'] },
+      kind: 'private', name: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' },
       line: { ru: 'Дверь закрыта. Вечер ваш.', en: 'The door is closed. The evening is yours.', zh: '门已关上。夜晚属于您。' },
       shots: [{ img: 'gallery-03-vip-sofa.webp', pos: '50% 40%', alt: { ru: 'Отдельный кабинет: девушка в атласном платье на багровом бархатном диване, рядом лампа', en: 'A private room: a woman in a satin dress on a crimson velvet sofa beside a lamp', zh: '私人包间：身着缎面裙的女子坐在台灯旁的深红色天鹅绒沙发上' } }],
     },
@@ -97,31 +97,21 @@ export const karaoke = {
   request: { ru: 'Забронировать <em>караоке</em>', en: 'Book <em>the karaoke</em>', zh: '预订<em>卡拉OK</em>' } as L,
 };
 
-/** The night as it is now, in each language (SpaceLive.astro, scripts/spaces.ts). `night`: what comes next in the
- *  club; `close`: how long the room is open yet. */
-export const liveWords = (lang: Lang, live: 'night' | 'close'): Record<string, string> => ({
+/** The line about the karaoke as it is now (SpaceLive.astro, scripts/spaces.ts). */
+export const liveWords: Record<Lang, Record<'closed' | 'open' | 'h' | 'm' | 'every', string>> = {
   ru: {
-    closed: live === 'night' ? 'Сейчас в\u00a0Москве {now}. Двери откроются в\u00a0{open}.' : 'Сейчас в\u00a0Москве {now}. Откроемся в\u00a0{open}.',
-    doors: 'Сейчас в\u00a0Москве {now}. Двери открыты, первое шоу в\u00a0{s1}.',
-    between: 'Сейчас в\u00a0Москве {now}. Второе шоу в\u00a0{s2}.',
-    late: 'Сейчас в\u00a0Москве {now}. Бар открыт до\u00a0{close}.',
+    closed: 'Сейчас в\u00a0Москве {now}. Откроемся в\u00a0{open}.',
     open: 'Сейчас в\u00a0Москве {now}. Караоке до\u00a0{close}, ещё {left}.',
     h: '{h}\u00a0ч', m: '{m}\u00a0мин', every: 'Каждую ночь',
   },
   en: {
-    closed: live === 'night' ? 'It’s {now} in Moscow. The doors open at\u00a0{open}.' : 'It’s {now} in Moscow. We open at\u00a0{open}.',
-    doors: 'It’s {now} in Moscow. The doors are open; the first show is at\u00a0{s1}.',
-    between: 'It’s {now} in Moscow. The second show is at\u00a0{s2}.',
-    late: 'It’s {now} in Moscow. The bar is open until\u00a0{close}.',
+    closed: 'It’s {now} in Moscow. We open at\u00a0{open}.',
     open: 'It’s {now} in Moscow. Karaoke until\u00a0{close}: {left} to\u00a0go.',
     h: '{h}\u00a0h', m: '{m}\u00a0min', every: 'Every night',
   },
   zh: {
-    closed: live === 'night' ? '莫斯科时间{now}。{open}开门。' : '莫斯科时间{now}。{open}开始营业。',
-    doors: '莫斯科时间{now}。大门已开，第一场演出{s1}开始。',
-    between: '莫斯科时间{now}。第二场演出{s2}开始。',
-    late: '莫斯科时间{now}。酒吧营业至{close}。',
+    closed: '莫斯科时间{now}。{open}开始营业。',
     open: '莫斯科时间{now}。卡拉OK营业至{close}，还有{left}。',
     h: '{h}小时', m: '{m}分钟', every: '每晚',
   },
-}[lang]);
+};

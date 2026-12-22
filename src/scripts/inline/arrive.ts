@@ -1,10 +1,8 @@
 // The end of the body, before the page is first drawn: just come from the same page in another language, it opens at the
 // place the visitor was at (inline/head.ts, language).
-const from = window.__hlLang;
+import { parts } from '../parts';
 
-/** The page's parts, top to bottom: the same ones in every language, of other heights. */
-const parts = () => [...(document.getElementById('main')?.children ?? []), document.querySelector('footer.ft')]
-  .filter((el): el is HTMLElement => el instanceof HTMLElement && el.offsetHeight > 0);
+const from = window.__hlLang;
 
 function place(at: { i: number; f: number }) {
   const box = parts()[at.i]?.getBoundingClientRect();
@@ -17,6 +15,6 @@ if (from && from.i >= 0) {
   let moved = false;
   for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => { moved = true; }, { once: true, passive: true });
   const again = () => { if (!moved) place(from); };
-  document.fonts?.ready.then(again);
+  document.fonts.ready.then(again);
   addEventListener('load', again, { once: true });
 }

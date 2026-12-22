@@ -70,7 +70,7 @@ export default function cms() {
       const from = String(req.socket?.remoteAddress || '');
       if (!/^(::1|(::ffff:)?127\.\d+\.\d+\.\d+)$/.test(from) || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''))) return send(403, { ok: false, error: 'origin' });
       try {
-        const { check, files: dataFiles, upload, issue, valid, same, PATHS, SAVE_MAX } = await rules();
+        const { check, named, files: dataFiles, upload, issue, valid, same, PATHS, SAVE_MAX } = await rules();
         if (route === 'login' && req.method === 'POST') {
           const { pin } = await body(req, 1 << 12);
           if (!same(String(pin ?? ''), process.env.CMS_PIN || '1234')) return send(401, { ok: false, error: 'pin' });
@@ -95,13 +95,12 @@ export default function cms() {
           const names = new Set(uploads.map((u) => u.name));
           const result = check(b.content, (f) => names.has(f) || existsSync(path.join(media(), path.basename(f))));
           if (!result.ok) return send(400, { ok: false, errors: result.errors });
-          // Only the files the nights now name
-          const named = new Set();
-          for (const n of [...result.content.events.coming, ...result.content.events.past]) { named.add(n.img); named.add(n.img.replace(/\.webp$/, '.jpg')); if (n.loop) named.add(n.loop); }
-          for (const u of uploads) if (named.has(u.name)) await fs.writeFile(path.join(media(), u.name), u.bytes);
+          const { coming, past } = result.content.events;
+          const used = named([...coming, ...past]);
+          for (const u of uploads) if (used.has(u.name)) await fs.writeFile(path.join(media(), u.name), u.bytes);
           for (const [p, text] of Object.entries(dataFiles(result.content))) await fs.writeFile(path.join(root, p), text);
           await webps(root, (m) => logger.info(m));
-          logger.info(`CMS saved: ${result.content.events.coming.length} coming nights, ${result.content.events.past.length} past, ${uploads.length} new files`);
+          logger.info(`CMS saved: ${coming.length} coming nights, ${past.length} past, ${uploads.length} new files`);
           return send(200, { ok: true, mode: 'local' });
         }
         return send(404, { ok: false, error: 'route' });

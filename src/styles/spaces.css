@@ -269,7 +269,6 @@ html:root .sp .sp-title.t-xl,
 html:root .sp .spk-dawn-name.t-xl { font-size: min(var(--fs-display), calc(100cqw / var(--fit, 6))); }
 html:root .sp .sp-name.t-l { font-size: min(var(--nmax, var(--fs-h2)), var(--fs-h2), calc(var(--share, 100) * 1cqw / var(--fit, 6))); }
 html:root .sp .sp-name--huge.t-l { font-size: min(var(--fs-display), calc(var(--share, 100) * 1cqw / var(--fit, 6))); }
-:root .sp { }
 :root .sp :is(.spk-song, .spk-trio, .spk-dawn, .spk-on, .sp-close) { padding-block: var(--sec-y); }
 :root .spk-trio-in { column-gap: var(--gap); }
 /* «До утра»: its name sat.42em over its picture, which only worked over the cut-out's soft edge; over a print it

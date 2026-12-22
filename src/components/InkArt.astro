@@ -134,17 +134,15 @@ const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
     const back = () => { a.classList.remove('is-draw', 'is-drawing'); a.classList.add('is-in'); };
     drawIt(a).then((ok) => { if (!ok) back(); }, back);
   };
-  if (arts.length && 'IntersectionObserver' in window) {
-    const on = new IntersectionObserver((es) => es.forEach((e) => {
-      e.target.classList.toggle('is-on', e.isIntersecting);
-      if (e.isIntersecting) wake(e.target as HTMLElement);
-    }), { rootMargin: '120px 0px' });
-    arts.forEach((a) => on.observe(a));
-    const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !still) { prep(e.target as HTMLElement); near.unobserve(e.target); } }), { rootMargin: '900px 0px' });
-    arts.forEach((a) => { if (a.dataset.draw) near.observe(a); });
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => { if (e.isIntersecting) { reveal(e.target as HTMLElement); io.unobserve(e.target); } });
-    }, { threshold: 0.35 });
-    onceOpen(() => arts.forEach((a) => io.observe(a)));
-  } else arts.forEach((a) => a.classList.add('is-in'));
+  const on = new IntersectionObserver((es) => es.forEach((e) => {
+    e.target.classList.toggle('is-on', e.isIntersecting);
+    if (e.isIntersecting) wake(e.target as HTMLElement);
+  }), { rootMargin: '120px 0px' });
+  arts.forEach((a) => on.observe(a));
+  const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !still) { prep(e.target as HTMLElement); near.unobserve(e.target); } }), { rootMargin: '900px 0px' });
+  arts.forEach((a) => { if (a.dataset.draw) near.observe(a); });
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => { if (e.isIntersecting) { reveal(e.target as HTMLElement); io.unobserve(e.target); } });
+  }, { threshold: 0.35 });
+  onceOpen(() => arts.forEach((a) => io.observe(a)));
 </script>

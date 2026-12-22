@@ -6,7 +6,7 @@ import SpaceHero from './SpaceHero.astro';
 import SpacePrint from './SpacePrint.astro';
 import SpaceNext from './SpaceNext.astro';
 import InkArt from './InkArt.astro';
-import { type Lang, ui, tr } from '../data/i18n';
+import { ui, tr, say, type Lang } from '../data/i18n';
 import { bookingFine } from '../data/content';
 import { ovl } from '../data/overlines';
 import { tenorWidth, TRACK } from '../data/tenor';
@@ -20,7 +20,7 @@ const title = tr(page.title, lang);
 const book = `/${lang}/booking/`;
 // a name's width in em in each face, as a section's heading sets it (spaced capitals), for sizing it to its column
 const fit = (s: string) => [`--fit:${Math.max(2, tenorWidth(s, TRACK.h)).toFixed(2)}`, `--fit-ph:${Math.max(2, ...s.split(/\s+/).map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2)}`].join(';');
-const say = (s: string) => keepShort(s, lang);
+const keep = (s: string) => keepShort(s, lang);
 const next = page.next;
 ---
 <Base lang={lang} title={title} description={tr(page.lead, lang)}>
@@ -46,7 +46,7 @@ const next = page.next;
                 <>
                   <div class="spi-head">
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
-                    {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
+                    {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
                   </div>
                   <SpacePrint lang={lang} shot={s.shots[0]} ratio="2 / 1" sizes="(max-width: 899px) 92vw, 90vw" class="spi-hall-print" />
                 </>
@@ -57,7 +57,7 @@ const next = page.next;
                   <div class="spi-stage-side">
                     <div class="spi-head">
                       <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
-                      {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
+                      {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
                     </div>
                     <SpacePrint lang={lang} shot={s.shots[1]} ratio="16 / 10" sizes="(max-width: 899px) 92vw, 50vw" class="spi-stage-photo" />
                   </div>
@@ -67,7 +67,7 @@ const next = page.next;
                 <>
                   <div class="spi-head spi-bar-head">
                     <h2 class="t-l sp-name sp-name--huge" style={fit(name)} data-rise>{name}</h2>
-                    {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
+                    {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
                   </div>
                   <SpacePrint lang={lang} shot={s.shots[1]} ratio="2 / 3" sizes="(max-width: 899px) 60vw, 26vw" class="spi-bar-photo" />
                   <SpacePrint lang={lang} shot={s.shots[0]} ratio="4 / 5" sizes="(max-width: 899px) 92vw, 44vw" class="spi-bar-film" />
@@ -77,7 +77,7 @@ const next = page.next;
                 <>
                   <div class="spi-head spi-private-head">
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
-                    {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
+                    {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
                   </div>
                   <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" />
                 </>
@@ -86,7 +86,7 @@ const next = page.next;
                 <>
                   <div class="spi-head spi-hookah-head">
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
-                    {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
+                    {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
                   </div>
                   <SpacePrint lang={lang} shot={s.shots[0]} ratio="4 / 5" sizes="(max-width: 899px) 92vw, 40vw" class="spi-hookah-film" />
                 </>
@@ -124,7 +124,7 @@ const next = page.next;
             </div>
           </div>
           <div class="cta-art">
-            <InkArt class="ink-end" src="comic-table.webp" boil="comic-table-boil.webp" draw="comic-table-draw.webp" fx="dust" w={896} h={1120} alt={lang === 'ru' ? 'Рисунок тушью: лампа под чёрным куполом светит на столик, на нём виски и спички, рядом красное бархатное кресло' : lang === 'zh' ? '墨线画：黑色圆顶台灯照亮小桌，桌上有威士忌和火柴，旁边是红色天鹅绒扶手椅' : 'An ink drawing: a black dome lamp lights a small table with a whisky and matches, a red velvet armchair beside it'} />
+            <InkArt class="ink-end" src="comic-table.webp" boil="comic-table-boil.webp" draw="comic-table-draw.webp" fx="dust" w={896} h={1120} alt={say(lang, 'Рисунок тушью: лампа под чёрным куполом светит на столик, на нём виски и спички, рядом красное бархатное кресло', 'An ink drawing: a black dome lamp lights a small table with a whisky and matches, a red velvet armchair beside it', '墨线画：黑色圆顶台灯照亮小桌，桌上有威士忌和火柴，旁边是红色天鹅绒扶手椅')} />
           </div>
         </div>
       </div>

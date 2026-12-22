@@ -476,8 +476,8 @@ export function inkFilm(
   };
 
   // A new size clears the canvas, so it is drawn again at once, in the same frame, playing or not.
-  const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { size(); if (first) render(); }) : null;
-  ro?.observe(canvas);
+  const ro = new ResizeObserver(() => { size(); if (first) render(); });
+  ro.observe(canvas);
   size();
 
   const fail = () => {
@@ -489,7 +489,7 @@ export function inkFilm(
   const destroy = () => {
     dead = true;
     cancelAnimationFrame(raf);
-    ro?.disconnect();
+    ro.disconnect();
     vids.forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); });
   };
 

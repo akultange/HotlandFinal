@@ -438,12 +438,9 @@ function handleForm(string $kind): void
             "🔔 <b>{$subject}</b>",
             line('Что', $what !== '' ? $what : clean($b['type'] ?? '', 60)),
             line('Вечер', clean($b['night'] ?? '', 80)),
-            line('Гостей', clean($b['guests'] ?? '', 5)),
             line('Повод', clean($b['occasionLabel'] ?? '', 60)),
             line('Имя', $name),
             line('Телефон', $phone),
-            line('Связаться', clean($b['messenger'] ?? '', 30)),
-            line('Пожелания', clean($b['wishes'] ?? '', 600)),
             $foot,
         ];
     } else {

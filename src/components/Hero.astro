@@ -49,7 +49,9 @@ const poster = await inlineScript('poster');
   import { warmRooms } from '../scripts/warm';
   import { glitchIn } from '../scripts/logoGlitch';
   import { setUp } from '../scripts/door';
+  import { idle } from '../scripts/idle';
   import { frugal } from '../scripts/line';
+  import { player } from '../scripts/play';
 
   const root = document.documentElement;
   const hero = document.querySelector<HTMLElement>('.hero');
@@ -62,8 +64,7 @@ const poster = await inlineScript('poster');
      Plays only while the hero is in view and the 18+ question is answered. A visitor can pause it (WCAG 2.2.2);
      with reduced motion it stays still until play is pressed. */
   let inView = true;
-  // An iPhone saving power refuses to start a film by itself: then the visitor's next tap starts it.
-  let refused = false;
+  const play = player(() => run());
   const gateEl = document.getElementById('gate');
   // the page is made ready at the key's press but begins later (.gate-hold, scripts/gate.ts)
   const answered = () => !gateEl || root.classList.contains('age-ok') || (gateEl.classList.contains('out') && !root.classList.contains('gate-hold'));
@@ -81,8 +82,8 @@ const poster = await inlineScript('poster');
   const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
   const someone = () => { presence.forEach((t) => removeEventListener(t, someone)); setTimeout(warm, 300); };
   const awaitSomeone = () => presence.forEach((t) => addEventListener(t, someone, { passive: true }));
-  if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); awaitSomeone(); soon(prefetch); }, { once: true });
-  else { awaitSomeone(); soon(prefetch); }
+  if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); awaitSomeone(); idle(prefetch, 600); }, { once: true });
+  else { awaitSomeone(); idle(prefetch, 600); }
 
   /** Makes the film ready behind the shut door, unless the line is slow or metered. */
   function warm() {
@@ -121,9 +122,6 @@ const poster = await inlineScript('poster');
     const perMs = p.got / Math.max(1, performance.now() - p.t0);
     return (p.total - p.got) / perMs / 1000;
   };
-  function soon(fn: () => void) {
-    if ('requestIdleCallback' in window) requestIdleCallback(() => fn(), { timeout: 600 }); else setTimeout(fn, 60);
-  }
   function prefetch() {
     if (!doorHere || answered() || reduce || frugal()) return;
     const url = video && !video.getAttribute('src') ? cutFor(video) : '';
@@ -154,14 +152,10 @@ const poster = await inlineScript('poster');
       if (video.paused) {
         if (!ready(video)) return;
         video.preload = 'auto';
-        video.play()
-          .then(() => { refused = false; })
-          .catch((err: DOMException) => { if (err?.name === 'NotAllowedError') refused = true; });
+        play(video);
       }
     } else if (!video.paused) video.pause();
   }
-  addEventListener('touchend', () => { if (refused) run(); }, { passive: true });
-  addEventListener('click', () => { if (refused) run(); });
   if (video && toggle) {
     const label = toggle.querySelector('span');
     const sync = () => {
@@ -176,12 +170,7 @@ const poster = await inlineScript('poster');
     });
     sync();
   }
-  if (hero && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => {
-      inView = e.isIntersecting;
-      run();
-    }).observe(hero);
-  }
+  if (hero) new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }).observe(hero);
   run();
 
   const motion = root.classList.contains('motion');
@@ -295,7 +284,7 @@ const poster = await inlineScript('poster');
     if (motion) root.classList.add('docking');
     addEventListener('resize', again, { passive: true });
     addEventListener('load', again);
-    document.fonts?.ready.then(again);
+    document.fonts.ready.then(again);
     // and once the logo has landed: its entrance starts it a shade small, hero.css, hv-land
     setTimeout(again, 2600);
     again();
@@ -309,7 +298,7 @@ const poster = await inlineScript('poster');
     const logo = el.querySelector<HTMLElement>('.hv-logo');
     const svg = logo?.querySelector<SVGSVGElement>('svg.logo');
     const sign = svg?.querySelector<SVGGElement>('.logo-sign');
-    if (!logo || !svg || !('decode' in HTMLImageElement.prototype)) return;
+    if (!logo || !svg) return;
     el.classList.add('glx');
     logo.classList.add('is-glx');
     if (sign) sign.style.opacity = '0';

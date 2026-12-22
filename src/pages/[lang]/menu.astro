@@ -9,26 +9,24 @@ import Photo from '../../components/Photo.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import LineArt from '../../components/LineArt.astro';
 import '../../styles/menu.css'; // after the layout, so it follows global.css
-import { type Lang, tr, langPaths } from '../../data/i18n';
+import { tr, langPaths, say, intlLocale, type Lang } from '../../data/i18n';
 import { barMenu, bar, kitchen, entryShows, hookah, media, type Item } from '../../data/content';
 import { keepShort } from '../../data/format';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 /** A price as the menu sets it: the number, its rouble sign a little quieter and «от» / "from" quieter still; or
  *  "on request". (HTML: our own figures only.) */
 const cost = (x: Item) => {
   if (x.price === null) return tr(barMenu.onRequest, lang);
-  const n = x.price.toLocaleString(ru ? 'ru-RU' : zh ? 'zh-CN' : 'en-GB') + '<span class="pr-cur"> ₽</span>';
+  const n = `${x.price.toLocaleString(intlLocale(lang))}<span class="pr-cur"> ₽</span>`;
+  if (!x.from) return n;
   // Chinese puts its «от» after the price: «5 000 ₽起»
-  if (zh) return n + (x.from ? '<span class="pr-from pr-from-after">起</span>' : '');
-  const from = x.from ? '<span class="pr-from">' + (ru ? 'от' : 'from') + '</span>' : '';
-  return from + n;
+  if (lang === 'zh') return `${n}<span class="pr-from pr-from-after">起</span>`;
+  return `<span class="pr-from">${say(lang, 'от', 'from', '起')}</span>${n}`;
 };
 /** The few words under a name, and the house cocktails' mark. */
-const own = ru ? 'фирменный' : zh ? '招牌' : 'signature';
+const own = say(lang, 'фирменный', 'signature', '招牌');
 const tabs = [
   { id: 'bar', label: tr(barMenu.tabs.bar, lang), art: 'glass' },
   { id: 'kitchen', label: tr(barMenu.tabs.kitchen, lang), art: 'cloche' },
@@ -52,7 +50,7 @@ const tabs = [
 
       <i class="bm-pin" aria-hidden="true"></i>
       <div class="bm-tabs">
-        <div class="tabs" role="tablist" aria-label={ru ? 'Разделы меню' : zh ? '菜单分类' : 'Menu sections'}>
+        <div class="tabs" role="tablist" aria-label={say(lang, 'Разделы меню', 'Menu sections', '菜单分类')}>
           <span class="tabs-ink" aria-hidden="true"></span>
           {tabs.map((x, i) => (
             <button type="button" role="tab" id={`tab-${x.id}`} aria-controls={x.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{x.label}</button>
@@ -182,22 +180,20 @@ const tabs = [
         });
       });
       addEventListener('resize', moveInk);
-      if (document.fonts) document.fonts.ready.then(moveInk);
-      if ('IntersectionObserver' in window) {
-        // Stuck or not: the tabs are stuck once the mark standing where they start has gone up under the header. Only
-        // then do they carry the matte band behind them and under the header (menu.css, .is-stuck).
-        const pin = bm.querySelector('.bm-pin');
-        let watch = null;
-        const watchPin = () => {
-          if (watch) watch.disconnect();
-          const h = hdrHeight();
-          watch = new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < h + 1), { rootMargin: `-${h + 1}px 0px 0px 0px` });
-          watch.observe(pin);
-        };
-        watchPin();
-        let w = innerWidth;
-        addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; watchPin(); } });
-      }
+      document.fonts.ready.then(moveInk);
+      // Stuck or not: the tabs are stuck once the mark standing where they start has gone up under the header. Only
+      // then do they carry the matte band behind them and under the header (menu.css, .is-stuck).
+      const pin = bm.querySelector('.bm-pin');
+      let watch = null;
+      const watchPin = () => {
+        if (watch) watch.disconnect();
+        const h = hdrHeight();
+        watch = new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < h + 1), { rootMargin: `-${h + 1}px 0px 0px 0px` });
+        watch.observe(pin);
+      };
+      watchPin();
+      let w = innerWidth;
+      addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; watchPin(); } });
     })();
   </script>
 

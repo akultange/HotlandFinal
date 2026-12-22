@@ -1,17 +1,17 @@
 ---
-// The club's flower, glowing: a lily of three blades in the sign's own light. It is the club's emblem where the name
-// has no room or is not wanted: the header's plate, the phone menu's, the site's icon.
-import { flowerGlow as F } from '../data/art';
-// `steel` sets it in stainless steel, the brandbook's steel (Base.astro's url(#g-steel-d), across it on the slant)
-// and no glow: the club's lily as it will run through their design and clothing.
-interface Props { height?: number; glow?: boolean; label?: boolean; steel?: boolean; class?: string }
-const { height, glow = true, label = false, steel = false, class: cls } = Astro.props;
-const lilyD = F.lily.match(/ d="([^"]+)"/)?.[1] ?? '';
-// where the lily stands in the club's file, which is the glow's box: 166.46 by 216.16
-const BOX = '59.21 40.23 48.03 141.04';
+// The club's flower, a lily of three blades: glowing in the sign's own light, or in the brandbook's steel (`steel`: the
+// shared gradient, Base.astro).
+import { flowerGlow } from '../data/art';
+interface Props { steel?: boolean; class?: string }
+const { steel = false, class: cls } = Astro.props;
+const lily = flowerGlow.lily.match(/ d="([^"]+)"/)![1];
 ---
-<svg class:list={['flower', { 'is-steel': steel }, cls]} viewBox={BOX} style={height ? `height:${height}px` : undefined}
-  role={label ? 'img' : undefined} aria-label={label ? 'HOTLAND' : undefined} aria-hidden={label ? undefined : 'true'} focusable="false">
-  {glow && !steel && <g class="flower-aura" set:html={F.aura} />}
-  {steel ? <g class="flower-lily flower-steel"><path d={lilyD} fill="url(#g-steel-d)" /></g> : <g class="flower-lily" set:html={F.lily} />}
+{/* the lily's own part of the club's file, whose box is the glow's */}
+<svg class:list={['flower', { 'is-steel': steel }, cls]} viewBox="59.21 40.23 48.03 141.04" aria-hidden="true" focusable="false">
+  {steel ? <g class="flower-lily flower-steel"><path d={lily} fill="url(#g-steel-d)" /></g> : (
+    <Fragment>
+      <g class="flower-aura" set:html={flowerGlow.aura} />
+      <g class="flower-lily" set:html={flowerGlow.lily} />
+    </Fragment>
+  )}
 </svg>

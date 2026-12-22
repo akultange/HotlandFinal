@@ -4,16 +4,13 @@
 // the way in. Behind the words: the dressing room, an empty chair at a bulb-lit mirror.
 import { photo } from '../data/images';
 import { ovl } from '../data/overlines';
-import { type Lang, tr } from '../data/i18n';
+import { ui, tr, say, type Lang } from '../data/i18n';
 import { careers } from '../data/content';
-import { headClass } from '../data/format';
+import { headClass, holdShort } from '../data/format';
 import '../styles/casting.css';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
-const keep = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без|что)\s/gi, '$1\u00a0') : s);
 // The mirror's bulbs in casting-room.webp: where each one is, as a share of the picture (x, y), and how big (a share
 // of its width), in the order they come on: up the left side, along the top, down the right.
 const BULBS: [number, number, number][] = [
@@ -36,8 +33,8 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
     <div class="cc-txt">
       <p class="ovl">{tr(ovl.casting, lang)}</p>
       <h2 class={headClass(tr(careers.title, lang))} id="cc-h" set:html={tr(careers.title, lang)} />
-      <p class="body">{keep(tr(careers.lead, lang))}</p>
-      <p class="t-label cc-label" id="cc-who">{ru ? 'Кого мы ищем' : zh ? '我们在找谁' : 'Who we’re looking for'}</p>
+      <p class="body">{holdShort(tr(careers.lead, lang), lang)}</p>
+      <p class="t-label cc-label" id="cc-who">{say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}</p>
       <ul class="cc-roles" aria-labelledby="cc-who">
         {careers.roles.map((r, i) => (
           <li>
@@ -48,8 +45,8 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
         ))}
       </ul>
       <div class="btns">
-        <a class="btn btn-crimson" href={`/${lang}/careers/`}>{ru ? 'Подробнее' : zh ? '了解更多' : 'Learn more'}</a>
-        <a class="btn btn-line" href={`/${lang}/careers/#apply`} data-apply>{ru ? 'Заполнить анкету' : zh ? '填写申请表' : 'Apply'}</a>
+        <a class="btn btn-crimson" href={`/${lang}/careers/`}>{ui[lang].more}</a>
+        <a class="btn btn-line" href={`/${lang}/careers/#apply`} data-apply>{ui[lang].apply}</a>
       </div>
     </div>
   </div>
@@ -60,7 +57,7 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
   const room = document.querySelector<HTMLElement>('[data-cc-room]');
   if (room) {
     const lit = () => room.classList.add('lit');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) lit();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) lit();
     else {
       const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { lit(); io.disconnect(); } }, { threshold: 0.35 });
       io.observe(room);

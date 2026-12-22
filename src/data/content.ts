@@ -1,9 +1,9 @@
 // The pages' texts in the three languages, with the prices, the nights and the pictures they name (public/media). The
 // club's address, hours and links are in site.ts; the interface's own words in i18n.ts; the legal pages in legal.ts.
-import type { L } from './i18n';
+import { say, type L, type Lang } from './i18n';
 import eventsData from './events.json';
 // the club's hours, from site.ts: the doors, the last act and the hours the copy quotes are its usual night
-import { usualNight, hoursOther } from './site';
+import { site, usualNight, hoursOther } from './site';
 
 /** A file in /public/media. */
 export const media = (file: string) => `/media/${file}`;
@@ -17,7 +17,7 @@ export const manifesto = {
 };
 
 export const houseRulesTitle: L = { ru: 'Правила дома', en: 'House rules', zh: '场内规则' };
-/** A short name for each house rule, numbered as a code is, I to IV (About, the home page's objects). */
+/** A short name for each house rule (О нас, the home page). */
 export const houseRuleNames: L[] = [
   { ru: 'Телефон в чехле', en: 'Phone in a pouch', zh: '手机封存' },
   { ru: 'Конфиденциальность', en: 'Confidentiality', zh: '保密' },
@@ -71,32 +71,36 @@ export const night = {
 
 /* ---------- Events ---------- */
 
-/** Each night's poster shows its photograph, img (with its alt), and plays its short film, loop, over it. zoom
- *  and drop: how much closer the poster frames its photo and film. */
-export type Event = { slug: string; date: string; title: L; text: L; entry: number; dress?: L; zoom?: number; drop?: number; pos?: string } & Shot & { loop?: string };
+/** A night. Its poster shows the photograph (img) with the name, and plays the film (loop) over it; its words, price and
+ *  dress code are kept for the managers and the editor (cms/). zoom, drop, pos: how the poster frames the photograph. */
+export type Event = { slug: string; date: string; title: L; text: L; entry: number; dress?: L; zoom?: number; drop?: number; pos?: string } & Shot;
 
-// The nights live in src/data/events.json, which the CMS (cms/) edits: «coming» the nights ahead (the
-// posters, the booking form's special nights). Chinese for the nights.
-const zhNights: Record<string, Partial<Record<'text' | 'dress' | 'alt', [ru: string, zh: string]>>> = {
-  courchevel: { text: ["Альпийская ночь: белый мех и ледяное шампанское до утра.", "阿尔卑斯之夜：白色皮草与冰镇香槟，直到清晨。"], alt: ["блондинка в белом меху и кристаллах, бокал шампанского, падает снег", "Courchevel：身披白色皮草、佩戴水晶的金发女郎，一杯香槟，雪花飘落"] },
-  velvet: { text: ["Бархат и красный свет. Дресс-код: красная деталь.", "天鹅绒与红色灯光。着装要求：一处红色点缀。"], dress: ["Красный", "红色"], alt: ["артистка в бархатном корсете и длинных перчатках на фоне багрового занавеса", "Velvet：身着天鹅绒束身衣、戴长手套的艺人，背后是深红色帷幕"] },
-  ritual: { text: ["Фирменная ночь HOTLAND: свечи и маски. О ней потом не рассказывают.", "HOTLAND的招牌之夜：烛光与面具。事后无人谈起。"], alt: ["девушка в кружевной маске среди чёрных свечей и багрового воска", "Ritual：戴蕾丝面具的女子，身处黑色蜡烛与深红蜡油之间"] },
-  silver: { text: ["Серебро, блёстки и шампанское: ночь, когда сверкал весь зал.", "银色、亮片与香槟：整个大厅熠熠生辉的一夜。"], alt: ["артистка в серебряном платье с бокалом шампанского, вокруг летят блёстки", "Silver：身穿银色礼服、手持香槟的艺人，四周亮片飞舞"] },
-  neon: { text: ["Неон, цилиндры и перья: Хеллоуин по‑нашему.", "霓虹、礼帽与羽毛：我们风格的万圣节。"], alt: ["артистка в цилиндре и розовых рукавах под неоновым кольцом", "Neon：头戴礼帽、身着粉色袖套的艺人，站在霓虹光环下"] },
-  pink: { text: ["Розовое шампанское башней и красные перчатки. Самая сладкая ночь осени.", "粉红香槟塔与红手套。秋天最甜蜜的一夜。"], alt: ["башня из бокалов с розовым шампанским, рука в красной атласной перчатке", "Pink：盛满粉红香槟的酒杯塔，一只戴红色缎面手套的手"] },
-  blue: { text: ["Синий свет и живой джаз: грустил в ту ночь только саксофон.", "蓝色灯光与现场爵士：那一夜，只有萨克斯在忧伤。"], alt: ["певица в чёрном платье с блёстками у микрофона в бирюзовых лучах, за ней артистки", "Blue：身穿黑色亮片礼服的歌手站在麦克风前，沐浴在青绿色光束中，身后是艺人们"] },
+// The nights live in events.json, which the editor (cms/) writes in Russian and English: «coming» the nights ahead,
+// «past» those that have been. The Chinese for a poster's picture is here, by the night's slug, and holds while the
+// Russian stays the one it was made from.
+const zhAlt: Record<string, { ru: string; zh: string }> = {
+  courchevel: { ru: 'блондинка в белом меху и кристаллах, бокал шампанского, падает снег', zh: 'Courchevel：身披白色皮草、佩戴水晶的金发女郎，一杯香槟，雪花飘落' },
+  velvet: { ru: 'артистка в бархатном корсете и длинных перчатках на фоне багрового занавеса', zh: 'Velvet：身着天鹅绒束身衣、戴长手套的艺人，背后是深红色帷幕' },
+  ritual: { ru: 'девушка в кружевной маске среди чёрных свечей и багрового воска', zh: 'Ritual：戴蕾丝面具的女子，身处黑色蜡烛与深红蜡油之间' },
 };
-const withZh = (e: Event): Event => {
-  const z = zhNights[e.slug];
-  if (!z) return e;
-  const add = <T extends L | undefined>(f: T, k: 'text' | 'dress' | 'alt'): T => (f && z[k] && z[k]![0] === f.ru ? { ...f, zh: z[k]![1] } : f);
-  return { ...e, text: add(e.text, 'text'), dress: add(e.dress, 'dress'), alt: add(e.alt, 'alt') };
-};
-export const events: Event[] = (eventsData.coming as Event[]).map(withZh);
+export const events = (eventsData.coming as Event[]).map((e) => {
+  const own = zhAlt[e.slug];
+  return own?.ru === e.alt.ru ? { ...e, alt: { ...e.alt, zh: own.zh } } : e;
+});
 
-/** Nights that have been (the events page shows them under the coming ones, smaller and in black and white, each
- *  leading to the gallery). */
-export const pastEvents: Event[] = (eventsData.past as Event[]).map(withZh);
+/** What stands in the posters' place while no special night is on the list. */
+export const noNights = (lang: Lang) => {
+  const [first, second] = site.showTimes;
+  return say(
+    lang,
+    `Новых особых вечеров пока нет. Шоу-программа каждую ночь в ${first} и ${second}.`,
+    `No special nights on the list yet. The show runs every night at ${first} and ${second}.`,
+    `暂时还没有新的特别之夜。演出每晚${first}和${second}开始。`,
+  );
+};
+
+/** Nights that have been: a night's photographs in the gallery are found by its name (gallery.ts). */
+export const pastEvents = eventsData.past as Event[];
 
 /* ---------- Membership: three cards, five zones ---------- */
 
@@ -278,7 +282,7 @@ const cardNames = (lang: keyof L) => {
   const names = tiers.map((t) => t.name[lang]);
   const head = names[0].split(' ')[0] + ' ';
   const parts = names.length > 1 && names.every((n) => n.startsWith(head)) ? names.map((n, i) => (i ? n.slice(head.length) : n)) : names;
-  return parts.length > 1 ? `${parts.slice(0, -1).join(lang === 'zh' ? '、' : ', ')}${lang === 'ru' ? ' и ' : lang === 'zh' ? '和' : ' and '}${parts[parts.length - 1]}` : parts.join('');
+  return parts.length > 1 ? `${parts.slice(0, -1).join(lang === 'zh' ? '、' : ', ')}${say(lang, ' и ', ' and ', '和')}${parts[parts.length - 1]}` : parts.join('');
 };
 
 export const entryShows: Item[] = [

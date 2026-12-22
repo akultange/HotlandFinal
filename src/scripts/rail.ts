@@ -82,19 +82,17 @@ export function rail(
     go(to);
   });
 
-  if ('IntersectionObserver' in window) {
-    let hinted = false;
-    new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      if (seen && !hinted && !touched && cards.length > 1 && e.intersectionRatio > 0.6) {
-        hinted = true;
-        row.classList.add('is-hint');
-        row.addEventListener('animationend', () => row.classList.remove('is-hint'), { once: true });
-      }
-      settled();
-    }, { threshold: [0, 0.6] }).observe(row);
-  } else seen = true;
-  if ('ResizeObserver' in window) new ResizeObserver(() => ask()).observe(row);
+  let hinted = false;
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen && !hinted && !touched && cards.length > 1 && e.intersectionRatio > 0.6) {
+      hinted = true;
+      row.classList.add('is-hint');
+      row.addEventListener('animationend', () => row.classList.remove('is-hint'), { once: true });
+    }
+    settled();
+  }, { threshold: [0, 0.6] }).observe(row);
+  new ResizeObserver(ask).observe(row);
   measure();
 
   return { go, front: () => front, inSight: () => seen };

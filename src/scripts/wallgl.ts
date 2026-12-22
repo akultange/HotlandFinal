@@ -8,10 +8,9 @@ import { bitmapsOk } from './bitmap';
 import { glows, SLOTS, NEAR, ZW } from './lights';
 
 export type GlWall = {
-  /** Draw the wall with the stone slid up by `wy` and the lamp swung by `lamp` (degrees from straight down, to
-   *  the left for more than 0, as the CSS lamp turns); the page scrolled to `at` (where the pictures that light
-   *  it are: scripts/lights.ts). */
-  draw(wy: number, lamp: number, at: number): void;
+  /** Draw the wall with the lamp swung by `lamp` (degrees from straight down, to the left for more than 0, as the
+   *  CSS lamp turns) and the page scrolled to `at` (where the pictures that light it are: scripts/lights.ts). */
+  draw(lamp: number, at: number): void;
   /** After the window has changed: false if the wall must be made again. */
   resize(): boolean;
   dispose(): void;
@@ -145,7 +144,6 @@ const FS = `#version 300 es
 precision highp float;
 uniform vec2 uCanvas;
 uniform vec2 uSize;
-uniform float uWy;
 uniform sampler2D uRelief;
 uniform vec2 uRelTex;
 uniform sampler2D uRelLo;
@@ -184,7 +182,7 @@ float grain(vec2 q) { uvec2 u = uvec2(ivec2(floor(q)) + 32768); return float(pcg
 
 vec4 castAt(vec2 p, vec4 L) {
   if (L.z <= 0.0) return vec4(0.0);
-  vec2 q = vec2(p.x - L.x, p.y + uWy - L.y);
+  vec2 q = vec2(p.x - L.x, p.y - L.y);
   if (uCastAcross == 0 && (q.x < 0.0 || q.x > L.z)) return vec4(0.0);
   return texture(uCast, q / L.zw);
 }
@@ -193,7 +191,7 @@ void main() {
   vec2 px = vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y);
   vec2 p = px * (uSize / uCanvas);
   // the relief here, and its slope, in its own points
-  vec2 uv = vec2((p.x - uBox.x) / uBox.y, (p.y + uWy) / uBox.z);
+  vec2 uv = vec2((p.x - uBox.x) / uBox.y, p.y / uBox.z);
   vec2 t = 1.0 / uRelTex;
   float hc = texture(uRelief, uv).r;
   vec2 g = vec2(texture(uRelief, uv + vec2(t.x, 0.0)).r - texture(uRelief, uv - vec2(t.x, 0.0)).r,
@@ -453,7 +451,7 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   gl.uniform1i(u('uRelLo'), 2);
   gl.uniform1i(u('uLA'), 5);
   gl.uniform1i(u('uLB'), 6);
-  const uWy = u('uWy'), uLampP = u('uLampP');
+  const uLampP = u('uLampP');
   const uLon = u('uLon');
   const gK = new Float32Array(NEAR * 4), gT = new Float32Array(NEAR * 3);
   const qA = new Float32Array(NEAR * 4), qB = new Float32Array(NEAR * 4);
@@ -519,13 +517,11 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   // last in the wall: over its CSS layers, which it comes up over, Wall.astro and wall.css .gl-on
   wall.append(canvas);
 
-  let args: [number, number, number] = [0, 0, 0];
+  let lamp = 0, at = 0;
   let pending = false;
   const render = () => {
     pending = false;
     if (lost) return;
-    const [wy, lamp, at] = args;
-    gl.uniform1f(uWy, wy);
     gl.uniform2f(uLampP, ...lampAt(lamp));
     // the pictures that light it, nearest the screen first: their light gathered at its grid
     const near = passOk && glows.on && glows.list.length ? glows.at(at, L.W, L.H) : [];
@@ -560,8 +556,9 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   };
 
   return {
-    draw(wy, lamp, at) {
-      args = [wy, lamp, at];
+    draw(swing, scrolled) {
+      lamp = swing;
+      at = scrolled;
       // with pictures that move by themselves on the page (the gallery's walk, its films' strip), once the rest of
       // the page has moved this frame: their boxes as they will be seen
       if (glows.live && glows.on) { if (!pending) { pending = true; queueMicrotask(render); } }

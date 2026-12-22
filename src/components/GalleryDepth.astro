@@ -3,16 +3,15 @@
 // scroll, and the scroll moves the camera forward through the pictures hung at different depths: to the sides and
 // right in the way, higher and lower, bigger and smaller, never simply left, right, left, right (SLOTS in the
 // script).
-import { type Lang, tr } from '../data/i18n';
+import { tr, say, type Lang } from '../data/i18n';
 import { galleryPhotos, galleryText, type GalleryPhoto } from '../data/gallery';
 import GalleryNights from './GalleryNights.astro';
 import '../styles/gallery.css';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 const n = galleryPhotos.length;
+const of = say(lang, 'из', 'of', '/'); // «3 из 16»
 // How much scroll the walk takes while the stage stays on screen, in steps (the script uses the same rule): one step
 // per picture, more around the big moments, and a pause on the last one.
 const weight = 0.6 + galleryPhotos.slice(1).reduce((s, p, i) => s + (p.wide || galleryPhotos[i].wide ? 1.45 : 1), 0);
@@ -49,11 +48,10 @@ const sizesOf = (p: GalleryPhoto) =>
       ))}
     </ul>
     <div class="gxd-hud">
-      <div class="gxd-labs" aria-hidden="true"></div>
       <GalleryNights lang={lang} place="walk" />
       <div class="gxd-meter">
         {/* the ticks are a control too: tap one, or press and slide along them, to walk to that picture */}
-        <span class="gxd-ticks" role="slider" tabindex="0" aria-label={ru ? 'Фотографии' : zh ? '照片' : 'Photographs'} aria-valuemin="1" aria-valuemax={n} aria-valuenow="1" aria-valuetext={ru ? `1 из ${n}` : zh ? `1 / ${n}` : `1 of ${n}`}>{galleryPhotos.map(() => <i />)}</span>
+        <span class="gxd-ticks" role="slider" tabindex="0" aria-label={say(lang, 'Фотографии', 'Photographs', '照片')} aria-valuemin="1" aria-valuemax={n} aria-valuenow="1" aria-valuetext={`1 ${of} ${n}`} data-of={of}>{galleryPhotos.map(() => <i />)}</span>
       </div>
     </div>
   </div>
@@ -63,7 +61,9 @@ const sizesOf = (p: GalleryPhoto) =>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { saving } from '../scripts/line';
+  import { player, silent } from '../scripts/play';
   import { onceOpen, setUp } from '../scripts/door';
+  import { idle } from '../scripts/idle';
 
   const root = document.documentElement;
   // the gallery's page, for its own scroll rule (gallery.css): a class, not a :has() asked of the whole page
@@ -76,7 +76,7 @@ const sizesOf = (p: GalleryPhoto) =>
   const jumpTo = (top: number) => {
     const l = window.__lenis;
     if (l) { l.resize(); l.scrollTo(top, { immediate: true, force: true }); }
-    window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo({ top, behavior: 'instant' });
   };
 
   if (sec) setUp(() => {
@@ -193,8 +193,7 @@ const sizesOf = (p: GalleryPhoto) =>
       place();
     };
     fit();
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(list);
-    else addEventListener('resize', fit);
+    new ResizeObserver(fit).observe(list);
     // another night: the rows made again of its pictures
     return () => { els = all.filter((el) => !el.hidden); rn = shape(); was = 0; fit(); };
   }
@@ -203,7 +202,6 @@ const sizesOf = (p: GalleryPhoto) =>
   function walk(sec: HTMLElement, els: HTMLElement[], first: number[]): Depth {
     const stage = sec.querySelector<HTMLElement>('.gxd-stage')!;
     const world = sec.querySelector<HTMLElement>('.gxd-world')!;
-    const labs = sec.querySelector<HTMLElement>('.gxd-labs')!;
     const nightsRow = sec.querySelector<HTMLElement>('[data-gxn="walk"]');
     const bar = sec.querySelector<HTMLElement>('.gxd-ticks');
     let ticks: HTMLElement[] = [];
@@ -213,16 +211,13 @@ const sizesOf = (p: GalleryPhoto) =>
     const smooth = (t: number) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
 
     type It = {
-      el: HTMLElement; ph: HTMLElement; img: HTMLImageElement | null; lab: HTMLElement; ratio: number; wide: boolean; film?: string;
+      el: HTMLElement; ph: HTMLElement; img: HTMLImageElement | null; ratio: number; wide: boolean; film?: string;
       x: number; y: number; z: number; w: number; h: number; stop: number;
-      on: boolean; op: number; bl: number; lop: number; pe: boolean; lw: number; lh: number;
+      on: boolean; op: number; bl: number; pe: boolean;
     };
     const all: It[] = els.map((el, i) => {
       const [a, b] = (el.dataset.ratio || '3/4').split('/').map(Number);
       const wide = el.hasAttribute('data-wide');
-      const lab = document.createElement('div');
-      lab.className = 'gxd-lab' + (wide ? ' wide' : '');
-      labs.append(lab);
       const img = el.querySelector('img');
       if (img) {
         // each picture fades in once it has arrived, instead of showing an empty frame
@@ -238,8 +233,8 @@ const sizesOf = (p: GalleryPhoto) =>
         }
       }
       return {
-        el, ph: el.querySelector<HTMLElement>('.gxd-ph')!, img, lab, ratio: a / b, wide, film: el.dataset.film,
-        x: 0, y: 0, z: 0, w: 0, h: 0, stop: 0, on: false, op: -1, bl: -1, lop: -1, pe: false, lw: 0, lh: 0,
+        el, ph: el.querySelector<HTMLElement>('.gxd-ph')!, img, ratio: a / b, wide, film: el.dataset.film,
+        x: 0, y: 0, z: 0, w: 0, h: 0, stop: 0, on: false, op: -1, bl: -1, pe: false,
       };
     });
     /** Where the page's picture i stands in the walk now (-1: not in it). */
@@ -293,7 +288,7 @@ const sizesOf = (p: GalleryPhoto) =>
       { x: -0.05, y: 0.035, s: 1.05, ry: 4, rz: 0, dz: 1.05 },
       { x: -0.17, y: -0.03, s: 0.9, ry: 9, rz: 1.2, dz: 0.95 },
     ];
-    let W = 0, H = 0, P = 1000, D = 900, phone = false, ox = 0, oy = 0, padX = 16, foot = 80;
+    let W = 0, H = 0, P = 1000, D = 900, phone = false, ox = 0, oy = 0;
     let wts: number[] = [], cum: number[] = [], total = 1;
 
     function layout() {
@@ -304,8 +299,6 @@ const sizesOf = (p: GalleryPhoto) =>
       D = phone ? P * 0.66 : P * 0.7;
       ox = W / 2;
       oy = H * (phone ? 0.42 : 0.47);
-      padX = clamp(W * 0.032, 16, 48); // the page's side margin (--pad)
-      foot = phone ? 168 : 104; // room for the count (and on phones the dock) at the foot of the stage
       stage.style.perspective = `${P}px`;
       stage.style.perspectiveOrigin = `${ox}px ${oy}px`;
       let z = 0;
@@ -349,10 +342,6 @@ const sizesOf = (p: GalleryPhoto) =>
       wts.forEach((w, k) => cum.push(cum[k] + w));
       total = cum[cum.length - 1];
       sec.style.setProperty('--gxw', total.toFixed(2)); // the section as tall as this walk: gallery.css
-      // label sizes, for keeping them on the stage
-      its.forEach((it) => { it.lab.style.display = 'block'; it.lab.style.visibility = 'hidden'; });
-      its.forEach((it) => { it.lw = it.lab.offsetWidth; it.lh = it.lab.offsetHeight; });
-      its.forEach((it) => { it.lab.style.display = ''; it.lab.style.visibility = ''; it.lop = -1; });
       its.forEach((it) => { it.op = -1; it.bl = -1; });
       force = true;
     }
@@ -413,7 +402,7 @@ const sizesOf = (p: GalleryPhoto) =>
       ticks.forEach((t, i) => { t.classList.toggle('past', i < m); t.classList.toggle('now', i === m); });
       if (bar) {
         bar.setAttribute('aria-valuenow', String(a + 1));
-        bar.setAttribute('aria-valuetext', root.lang.startsWith('zh') ? `${a + 1} / ${N}` : `${a + 1} ${root.lang === 'ru' ? 'из' : 'of'} ${N}`);
+        bar.setAttribute('aria-valuetext', `${a + 1} ${bar.dataset.of} ${N}`);
       }
       active = a;
       // only the pictures around this one are drawn (and only they load)
@@ -432,8 +421,6 @@ const sizesOf = (p: GalleryPhoto) =>
         it.op = 0;
         it.bl = -1;
         if (it.pe) { it.el.classList.remove('live'); it.pe = false; }
-        it.lab.classList.remove('show');
-        it.lop = -1;
       }
     }
     function render(cam: number) {
@@ -466,21 +453,6 @@ const sizesOf = (p: GalleryPhoto) =>
           const bl = b0 < 0.15 ? 0 : b0;
           if (Math.abs(bl - it.bl) > 0.15 || (bl === 0 && it.bl !== 0)) { it.el.style.filter = `blur(${bl.toFixed(2)}px)`; it.bl = bl; }
         }
-        const near = st.intro < -0.3 * D ? 0 : 1 - smooth(Math.abs(fi - i) / 0.35);
-        const lop = near < 0.15 ? 0 : (near - 0.15) / 0.85;
-        if (lop > 0) {
-          // the lowest part of a picture fades into the dark, so the caption tucks in a little
-          const left = (it.x - it.w / 2 - camX) * s + ox;
-          const bottom = (it.y + it.h * 0.43 - camY) * s + oy;
-          const lx = clamp(left, padX, W - padX - it.lw);
-          const ly = Math.min(bottom + (phone ? 14 : 18), H - foot - it.lh);
-          it.lab.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
-          if (Math.abs(lop - it.lop) > 0.004) { it.lab.style.opacity = lop.toFixed(3); it.lop = lop; }
-          if (!it.lab.classList.contains('show')) it.lab.classList.add('show');
-        } else if (it.lop !== 0) {
-          it.lab.classList.remove('show');
-          it.lop = 0;
-        }
       }
     }
 
@@ -500,26 +472,17 @@ const sizesOf = (p: GalleryPhoto) =>
       still = near ? still + dt : 0;
       if (filmOf && (filmOf !== it || Math.abs(fi - active) > 0.22)) stopFilm();
       if (!filmOf && it?.film && still > 450 && !saveData && running) {
-        const v = document.createElement('video');
-        v.className = 'gxd-film';
-        v.muted = true;
-        v.loop = true;
-        v.playsInline = true;
-        v.setAttribute('playsinline', '');
-        v.setAttribute('aria-hidden', 'true');
-        v.preload = 'auto';
-        v.src = it.film;
-        it.ph.append(v);
-        film = v;
+        film = silent(it.film, 'gxd-film');
         filmOf = it;
-        v.play().then(() => { if (film === v) v.classList.add('on'); }).catch(() => {});
+        it.ph.append(film);
+        showFilm();
       }
     }
-    // an iPhone in Low Power Mode refuses to start a film without a touch: the next tap starts the one showing
-    addEventListener('touchend', () => {
+    const play = player(() => showFilm());
+    function showFilm() {
       const v = film;
-      if (v && v.paused && filmOf) v.play().then(() => { if (film === v) v.classList.add('on'); }).catch(() => {});
-    }, { passive: true });
+      if (v?.paused) play(v, () => { if (film === v) v.classList.add('on'); });
+    }
 
     let last = performance.now(), rowIn = false;
     function tick() {
@@ -602,7 +565,7 @@ const sizesOf = (p: GalleryPhoto) =>
     // 720 px copies, about half a megabyte in all).
     function quiet() {
       if (saveData) return;
-      const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 250));
+      const soon = () => idle(more, 1500, 250);
       const of = its, end = Math.min(40, of.length);
       let q = 0;
       const more = () => {
@@ -611,14 +574,14 @@ const sizesOf = (p: GalleryPhoto) =>
         if (q >= end) return;
         const img = of[q].img!;
         load(of[q]);
-        if (img.complete) idle(more);
+        if (img.complete) soon();
         else {
-          const on = () => { img.removeEventListener('load', on); img.removeEventListener('error', on); idle(more); };
+          const on = () => { img.removeEventListener('load', on); img.removeEventListener('error', on); soon(); };
           img.addEventListener('load', on);
           img.addEventListener('error', on);
         }
       };
-      for (let k = 0; k < 3; k++) idle(more);
+      for (let k = 0; k < 3; k++) soon();
     }
     if (phone) {
       if (document.readyState === 'complete') quiet();
@@ -640,18 +603,12 @@ const sizesOf = (p: GalleryPhoto) =>
     document.addEventListener('gx:goto', (e) => {
       const i = clamp(placeOf((e as CustomEvent<{ i: number }>).detail.i), 0, N - 1);
       measure();
-      window.scrollTo({ top: Math.round(scrollFor(i)), behavior: 'instant' as ScrollBehavior });
+      window.scrollTo({ top: Math.round(scrollFor(i)), behavior: 'instant' });
       measure();
       c = cT = camAt(scrollY);
       force = true;
       render(c + st.intro);
     });
-    // hover: the caption of the picture under the pointer lights up
-    if (mouse) all.forEach((it) => {
-      it.el.addEventListener('pointerenter', () => it.lab.classList.add('hov'));
-      it.el.addEventListener('pointerleave', () => it.lab.classList.remove('hov'));
-    });
-
     const go = (i: number) => window.scrollTo({ top: Math.round(scrollFor(i)), behavior: 'smooth' });
 
     /* ---------- the ticks, a control as well ---------- Press anywhere along them and slide: the walk follows
@@ -674,7 +631,7 @@ const sizesOf = (p: GalleryPhoto) =>
       };
       const jump = (u: number) => {
         measure();
-        window.scrollTo({ top: Math.round(scrollAt(u)), behavior: 'instant' as ScrollBehavior });
+        window.scrollTo({ top: Math.round(scrollAt(u)), behavior: 'instant' });
       };
       let held = -1;
       bar.addEventListener('pointerdown', (e) => {

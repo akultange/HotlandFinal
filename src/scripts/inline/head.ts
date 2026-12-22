@@ -7,6 +7,7 @@
 //   gl-wall                the wall behind the page is drawn by the graphics card
 //   lang-in, door-still    just come from the same page in another language
 import { bitmapsOk } from '../bitmap';
+import { around, plain } from '../click';
 import { hardwareGL } from '../gpu';
 import { saving } from '../line';
 
@@ -46,33 +47,26 @@ function question() {
  *  question: bookings go through the booking page, which asks, and other sites are not opened from it. */
 function unasked() {
   add('door-unasked');
-  const plain = (e: MouseEvent) => e.type === 'click' && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+  const pressed = (e: MouseEvent) => e.type === 'click' && plain(e);
   const onClick = (e: MouseEvent) => {
-    if (!has('door-unasked') || !(e.target instanceof Element)) return;
-    if (e.target.closest('[data-door-back]')) {
+    if (!has('door-unasked')) return;
+    if (around(e, '[data-door-back]')) {
       let ours = false;
       try { ours = new URL(document.referrer).origin === location.origin; } catch { /* opened directly */ }
-      if (plain(e) && ours && history.length > 1) { e.preventDefault(); history.back(); }
+      if (pressed(e) && ours && history.length > 1) { e.preventDefault(); history.back(); }
       return;
     }
-    const el = e.target.closest<HTMLElement>('[data-book], [data-apply], [data-contact], [data-open], a[href]');
-    if (!el) return;
-    if (el.matches('[data-open]')) { e.preventDefault(); e.stopPropagation(); return; }
-    const link = el instanceof HTMLAnchorElement;
-    if (link && !el.matches('[data-book], [data-apply], [data-contact]')) {
-      if (el.origin !== location.origin) {
-        if (!el.closest('main')) { e.preventDefault(); e.stopPropagation(); }
-        return;
-      }
-      if (!/\/booking\/?$/.test(el.pathname)) return;
+    const el = around(e, '[data-contact], [data-open], a[href]');
+    if (el instanceof HTMLAnchorElement) {
+      // another site: only from the document's own text; a booking: on its page, not in the window over this one
+      const elsewhere = el.origin !== location.origin;
+      if (elsewhere && !el.closest('main')) e.preventDefault();
+      if (elsewhere ? !el.closest('main') : pressed(e) && /\/booking\/?$/.test(el.pathname)) e.stopPropagation();
+    } else if (el && (el.matches('[data-open]') || pressed(e))) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (el.matches('[data-contact]')) location.href = new URL('../about/#contacts', location.href).href;
     }
-    if (!plain(e) || e.defaultPrevented) return;
-    e.stopPropagation();
-    if (link) return;
-    e.preventDefault();
-    const type = el.dataset.bookType;
-    const to = el.matches('[data-book]') ? `../booking/${type ? `?type=${encodeURIComponent(type)}` : ''}` : el.matches('[data-apply]') ? '../careers/#apply' : '../about/#contacts';
-    location.href = new URL(to, location.href).href;
   };
   addEventListener('click', onClick, true);
   addEventListener('auxclick', onClick, true);
@@ -82,7 +76,7 @@ function unasked() {
 
 /** The home page's entrance plays in full once per visit (styles/global.css, Home hero). */
 function entrance() {
-  if (!/^\/(ru|en|zh)\/?$/.test(location.pathname)) return;
+  if (!/\/(ru|en|zh)\/?$/.test(location.pathname)) return;
   if (stored('sessionStorage', 'hl-hero-seen')) add('hero-again');
   stored('sessionStorage', 'hl-hero-seen', '1');
 }

@@ -3,16 +3,15 @@
 // a phone the home header carries no buttons of its own (first-screen.css). Hidden from 900px up. The bar steps down
 // while the page's own red «Забронировать» is on screen (the Афиша's head, the closing invitation, a party's, the
 // hookah lounge's), so there are never two at once, and while you type in a form.
-import { type Lang } from '../data/i18n';
-import { phoneCode } from '../data/phone';
-import Ic from './FooterIcon.astro';
+import { say, type Lang } from '../data/i18n';
+import CallButton from './CallButton.astro';
 const { lang } = Astro.props as { lang: Lang };
-const label = lang === 'ru' ? 'Забронировать' : lang === 'zh' ? '预订' : 'Book now';
+const label = say(lang, 'Забронировать', 'Book now', '预订');
 ---
-<nav class="mbar" aria-label={lang === 'ru' ? 'Быстрые действия' : lang === 'zh' ? '快捷操作' : 'Quick actions'}>
+<nav class="mbar" aria-label={say(lang, 'Быстрые действия', 'Quick actions', '快捷操作')}>
   {/* its letters set out across the red block, as the header's name spreads its own: nav.css */}
   <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}><span class="mbar-word" aria-hidden="true">{[...label].map((c) => (c === ' ' ? <i></i> : <span>{c}</span>))}</span></a>
-  <a class="mbar-call" href="#" data-tel={phoneCode} aria-label={lang === 'ru' ? 'Звонок в клуб' : lang === 'zh' ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{lang === 'ru' ? 'Звонок' : lang === 'zh' ? '致电' : 'Call'}</span></a>
+  <CallButton lang={lang} />
 </nav>
 
 <script>
@@ -30,7 +29,7 @@ const label = lang === 'ru' ? 'Забронировать' : lang === 'zh' ? '�
     .filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
   // The bar steps down or comes back only once the page goes slowly, a beat after the button has come or gone (a
   // little longer to come back), so a button swept past by a flick leaves the bar where it is.
-  if (bar && own.length && 'IntersectionObserver' in window && matchMedia('(max-width: 899px)').matches) {
+  if (bar && own.length && matchMedia('(max-width: 899px)').matches) {
     const seen = new Set<Element>();
     const html = document.documentElement;
     const FAST = 1.1; // px a millisecond: quicker than reading, a flick's sweep

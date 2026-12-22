@@ -1,6 +1,5 @@
-/* Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; styles/spaces.css): the night as it is now
-   ([data-sp-live]: what comes next in the club by Moscow's clock, or how long the room is open yet, from the
-   club's own hours), and each room's light coming on as the walk reaches it. */
+// Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; styles/spaces.css): how long the karaoke is open yet
+// (SpaceLive.astro), and each room's light coming on as the walk reaches it.
 import { crack } from './crack';
 import { onceOpen } from './door';
 
@@ -8,41 +7,25 @@ const msk = () => new Date(Date.now() + 3 * 3600e3); // Moscow is UTC+3 all year
 const mins = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
-/** What the line says now: the night's state by Moscow's clock and the club's hours (Monday first). */
+/** What the line says now, by Moscow's clock and the club's hours (Monday first). */
 function liveLine(el: HTMLElement) {
-  const hours: { open: string; close: string }[] = JSON.parse(el.dataset.hours || '[]');
-  const [s1, s2] = JSON.parse(el.dataset.shows || '[]') as string[];
-  const say: Record<string, string> = JSON.parse(el.dataset.say || '{}');
-  if (hours.length !== 7 || !say.closed) return;
-  const d = msk();
-  const day = (d.getUTCDay() + 6) % 7;
-  const m = d.getUTCHours() * 60 + d.getUTCMinutes();
-  const prev = hours[(day + 6) % 7];
-  const tonight = hours[day];
+  const hours: { open: string; close: string }[] = JSON.parse(el.dataset.hours!);
+  const say: Record<string, string> = JSON.parse(el.dataset.say!);
+  const now = msk();
+  const day = (now.getUTCDay() + 6) % 7;
+  const m = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const last = hours[(day + 6) % 7], tonight = hours[day];
   // in the night that began yesterday (before its morning close), in tonight's, or between the two
-  let night: { open: string; close: string } | null = null;
-  let t = m;
-  if (mins(prev.close) < mins(prev.open) && m < mins(prev.close)) { night = prev; t = m + 1440; }
-  else if (m >= mins(tonight.open)) night = tonight;
-  const now = hhmm(m);
-  const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
-  let text: string;
-  if (!night) text = fill(say.closed, { now, open: tonight.open });
-  else {
-    const close = mins(night.close) + (mins(night.close) < mins(night.open) ? 1440 : 0);
-    if (el.dataset.spLive === 'close') {
-      const left = Math.max(0, close - t);
-      const h = Math.floor(left / 60), mm = left % 60;
-      const parts = [h ? fill(say.h, { h: String(h) }) : '', mm || !h ? fill(say.m, { m: String(mm) }) : ''].filter(Boolean);
-      text = fill(say.open, { now, close: night.close, left: parts.join('\u00a0') });
-    } else {
-      const a = s1 ? mins(s1) + (mins(s1) < mins(night.open) ? 1440 : 0) : Infinity;
-      const b = s2 ? mins(s2) + (mins(s2) < mins(night.open) ? 1440 : 0) : Infinity;
-      text = t < a ? fill(say.doors, { now, s1 }) : t < b ? fill(say.between, { now, s2 }) : fill(say.late, { now, close: night.close });
-    }
+  const night = mins(last.close) < mins(last.open) && m < mins(last.close) ? last : m >= mins(tonight.open) ? tonight : null;
+  const fill = (words: string, v: Record<string, string>) => words.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+  let text = fill(say.closed, { now: hhmm(m), open: tonight.open });
+  if (night) {
+    const left = (mins(night.close) - m + 1440) % 1440, h = Math.floor(left / 60), rest = left % 60;
+    const parts = [h ? fill(say.h, { h: String(h) }) : '', rest || !h ? fill(say.m, { m: String(rest) }) : ''].filter(Boolean);
+    text = fill(say.open, { now: hhmm(m), close: night.close, left: parts.join('\u00a0') });
   }
-  const span = el.querySelector('span');
-  if (span && span.textContent !== text) span.textContent = text;
+  const span = el.querySelector('span')!;
+  if (span.textContent !== text) span.textContent = text;
   el.classList.add('is-now');
 }
 
@@ -104,8 +87,8 @@ function route(root: HTMLElement) {
   onceOpen(() => {
     open = true; relay();
     // again when the walk's height changes: the faces arriving, the window resized
-    if (ck && 'ResizeObserver' in window) new ResizeObserver(askLay).observe(walk);
-    document.fonts?.ready.then(askLay);
+    if (ck) new ResizeObserver(askLay).observe(walk);
+    document.fonts.ready.then(askLay);
   });
 }
 

@@ -2,6 +2,7 @@
 // pictures they will ask for first are fetched, room by room down the page. They go into the browser's cache only:
 // nothing is decoded and nothing is set up, so the page holds no more memory than before.
 import { doorShut } from './door';
+import { idle } from './idle';
 import { frugal } from './line';
 
 type Job = {
@@ -17,7 +18,7 @@ const jobs: Job[] = [];
 const done = new Set<string>();
 let begun = false, busy = false;
 
-const quiet = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 30)));
+const quiet = () => new Promise<void>((r) => idle(() => r(), 400, 30));
 
 /** One picture into the cache: read to its end and let go. */
 async function cache(url: string) {

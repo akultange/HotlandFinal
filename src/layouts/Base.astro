@@ -27,7 +27,7 @@ import { site } from '../data/site';
 import { type Lang, altPath, ui, langTag, say } from '../data/i18n';
 import fonts from '../data/fonts.json';
 import { LILY_MARK, LILY_MARK_BOX } from '../data/lily';
-import { logoLight, signGlow, flowerGlow } from '../data/art';
+import { flowerGlow, signGlow } from '../data/art';
 import { logoSteel } from '../data/art-steel';
 import { inlineScript } from '../data/inline';
 import { FRAMES, posterUrl } from '../scenes/door/frames.js';
@@ -70,12 +70,12 @@ const abs = (p: string) => new URL(p, Astro.site).href;
 // The face the first screen needs (styles/fonts.css: Tenor Sans, the brandbook's one face), fetched alongside the
 // page instead of after its stylesheet: the page's own letters, and Latin, where the digits.
 const preload = (lang === 'ru' ? ['tenor-sans-cyr', 'tenor-sans-lat'] : ['tenor-sans-lat']).map((k) => fonts[k as keyof typeof fonts]);
-// The steel logo's two fades (Logo.astro, sign "short" and "tight"), measured as the light logo's are below, in
-// capitals: "short" whole to 2 capitals from the name's middle and gone by 3.16.
-const sx = (() => {
-  const c = (logoSteel.top + logoSteel.foot) / 2, cap = logoSteel.foot - logoSteel.top;
-  const fade = (full: number, gone: number) => ({ y: +(c - gone * cap).toFixed(2), h: +(2 * gone * cap).toFixed(2), stop: +((gone - full) / (2 * gone)).toFixed(3) });
-  return { x: logoSteel.stem - 52, w: 112, short: fade(2, 3.165), tight: fade(1.245, 1.793) };
+// The fade that shortens the logo's sign where the whole needle has no room (Logo.astro, sign "tight"), in capitals from
+// the name's middle: whole to 1.245, gone by 1.793.
+const fade = (() => {
+  const cap = logoSteel.foot - logoSteel.top, middle = (logoSteel.top + logoSteel.foot) / 2;
+  const [whole, gone] = [1.245, 1.793];
+  return { x: logoSteel.stem - 52, w: 112, y: +(middle - gone * cap).toFixed(2), h: +(2 * gone * cap).toFixed(2), stop: +((gone - whole) / (2 * gone)).toFixed(3) };
 })();
 ---
 <!doctype html>
@@ -135,10 +135,6 @@ const sx = (() => {
       <defs>
         {/* Steel: the brandbook's (HotLand.pdf, «Фирменные цвета», and the logo's letters, top to bottom: dark
              at the top, the bright band above the middle, the dark under it, a light edge, dark at the foot). */}
-        <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#747c83" /><stop offset=".2" stop-color="#abb2b5" /><stop offset=".4" stop-color="#e2e5e6" />
-          <stop offset=".6" stop-color="#8e979d" /><stop offset=".8" stop-color="#bcc3c7" /><stop offset="1" stop-color="#737e85" />
-        </linearGradient>
         <linearGradient id="g-steel" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#747c83" /><stop offset=".2" stop-color="#abb2b5" /><stop offset=".4" stop-color="#e2e5e6" />
           <stop offset=".6" stop-color="#8e979d" /><stop offset=".8" stop-color="#bcc3c7" /><stop offset="1" stop-color="#737e85" />
@@ -148,25 +144,13 @@ const sx = (() => {
           <stop offset="0" stop-color="#747c83" /><stop offset=".22" stop-color="#b3babd" /><stop offset=".42" stop-color="#eef0f1" />
           <stop offset=".58" stop-color="#8e979d" /><stop offset=".8" stop-color="#c3c9cc" /><stop offset="1" stop-color="#6f7980" />
         </linearGradient>
-        {/* The club's logo: the gradients its glowing sign is drawn with (Logo.astro, the door), and the two
-             fades that shorten the sign where the whole needle (five capitals each way) has no room. */}
-        <Fragment set:html={signGlow.defs + logoLight.defs + logoSteel.defs + flowerGlow.defs} />
-        {(['short', 'tight'] as const).map((k) => (
-          <Fragment>
-            <linearGradient id={`hx-fade-${k}`} gradientUnits="userSpaceOnUse" x1="0" y1={sx[k].y} x2="0" y2={sx[k].y + sx[k].h}>
-              <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset={sx[k].stop} stop-color="#fff" /><stop offset={1 - sx[k].stop} stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
-            </linearGradient>
-            <mask id={`hx-${k}`} maskUnits="userSpaceOnUse" x={sx.x} y={sx[k].y} width={sx.w} height={sx[k].h}><rect x={sx.x} y={sx[k].y} width={sx.w} height={sx[k].h} fill={`url(#hx-fade-${k})`} /></mask>
-          </Fragment>
-        ))}
-        <linearGradient id="hl-fade" gradientUnits="userSpaceOnUse" x1="0" y1="130.8" x2="0" y2="430.8">
-          <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".183" stop-color="#fff" /><stop offset=".817" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+        {/* The club's logo: the gradients its glowing sign is drawn with (Logo.astro, the door), and the fade that
+             shortens the sign where the whole needle has no room. */}
+        <Fragment set:html={signGlow.defs + logoSteel.defs + flowerGlow.defs} />
+        <linearGradient id="hx-fade" gradientUnits="userSpaceOnUse" x1="0" y1={fade.y} x2="0" y2={fade.y + fade.h}>
+          <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset={fade.stop} stop-color="#fff" /><stop offset={1 - fade.stop} stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
         </linearGradient>
-        <mask id="hl-short" maskUnits="userSpaceOnUse" x="280" y="128" width="150" height="306"><rect x="280" y="128" width="150" height="306" fill="url(#hl-fade)" /></mask>
-        <linearGradient id="hl-fade-t" gradientUnits="userSpaceOnUse" x1="0" y1="195.8" x2="0" y2="365.8">
-          <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".153" stop-color="#fff" /><stop offset=".847" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
-        </linearGradient>
-        <mask id="hl-tight" maskUnits="userSpaceOnUse" x="280" y="190" width="150" height="182"><rect x="280" y="190" width="150" height="182" fill="url(#hl-fade-t)" /></mask>
+        <mask id="hx-tight" maskUnits="userSpaceOnUse" x={fade.x} y={fade.y} width={fade.w} height={fade.h}><rect x={fade.x} y={fade.y} width={fade.w} height={fade.h} fill="url(#hx-fade)" /></mask>
         {/* the brandbook's lily (its second graphic element, the club's secret symbol): drawn once, used where
              it shows */}
         <symbol id="hl-lily-mark" viewBox={LILY_MARK_BOX}><path d={LILY_MARK} /></symbol>

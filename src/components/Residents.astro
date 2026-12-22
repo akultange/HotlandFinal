@@ -4,7 +4,7 @@
 // in the cast, by the arrow keys, or by sliding the room sideways (a finger, a trackpad, a mouse held down), the
 // column turning under the hand and coming to rest on whoever is nearest. In 3D where a graphics card can draw it
 // (scenes/residents), flat portraits where not. Styles: styles/residents.css.
-import { type Lang, tr } from '../data/i18n';
+import { tr, say, type Lang } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { artists } from '../data/artists';
 import ArtistStory from './ArtistStory.astro';
@@ -18,8 +18,6 @@ import stillDesk from '../assets/rooms/artists-desk.webp?url';
 
 interface Props { lang: Lang; id?: string }
 const { lang, id = 'models' } = Astro.props;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 /** What the script and the scene need, in the page's language. */
 const data = artists.map((a) => ({ name: a.name[lang], role: tr(a.role, lang), src: `/media/${a.photo}.webp` }));
 const first = data[0];
@@ -28,11 +26,11 @@ const first = data[0];
 const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, TRACK.h))).toFixed(2);
 // the section's heading, which stands in the same narrow column: its width in em at the heading's spacing, so the
 // word comes down to the column instead of breaking in two
-const heading = ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents';
+const heading = say(lang, 'Резиденты', 'Residents', '驻场艺人');
 const headLen = Math.max(4, tenorWidth(heading, TRACK.h)).toFixed(2);
-const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
+const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
 ---
-<section class="sec mco" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={ru ? 'карусель' : zh ? '轮播' : 'carousel'} data-mco style={`--name-len:${nameLen}`}>
+<section class="sec mco" data-room id={id} aria-labelledby={`${id}-title`} aria-roledescription={say(lang, 'карусель', 'carousel', '轮播')} data-mco style={`--name-len:${nameLen}`}>
   <div class="mco-track" data-track>
     <div class="mco-stage" data-stage data-lenis-prevent-horizontal>
       <img class="mco-still" src={BLANK} alt="" aria-hidden="true" decoding="async" data-phone={stillPhone} data-laptop={stillLaptop} data-desk={stillDesk} />
@@ -59,7 +57,7 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
             <p class="mco-role" data-role>{first.role}</p>
             <button type="button" class="lnk mco-meet" data-meet>{meet}</button>
           </div>
-          <p class="mco-cast" data-cast role="group" aria-label={ru ? 'Труппа' : zh ? '艺人阵容' : 'The troupe'}>
+          <p class="mco-cast" data-cast role="group" aria-label={say(lang, 'Труппа', 'The troupe', '艺人阵容')}>
             {data.map((a, i) => (
               <span class="mco-ci"><button type="button" class:list={['mco-c', { on: i === 0 }]} data-go={i} aria-current={i === 0 ? 'true' : undefined}>{a.name}</button>{i < data.length - 1 && <span class="mco-dot" aria-hidden="true">·</span>}</span>
             ))}
@@ -67,12 +65,12 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
         </div>
         {/* The arrow before and the arrow after (round the troupe: after the last, the first), cut in the logo's
              steel, and between them the club's lily */}
-        <div class="mco-arrows" role="group" aria-label={ru ? 'Резиденты' : zh ? '驻场艺人' : 'Residents'}>
-          <button type="button" class="mco-key mco-key-prev" data-prev aria-label={ru ? 'Предыдущий резидент' : zh ? '上一位艺人' : 'Previous resident'}>
+        <div class="mco-arrows" role="group" aria-label={heading}>
+          <button type="button" class="mco-key mco-key-prev" data-prev aria-label={say(lang, 'Предыдущий резидент', 'Previous resident', '上一位艺人')}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6" stroke="url(#g-steel)" /></svg>
           </button>
           <Flower class="mco-lily" steel />
-          <button type="button" class="mco-key mco-key-next" data-next aria-label={ru ? 'Следующий резидент' : zh ? '下一位艺人' : 'Next resident'}>
+          <button type="button" class="mco-key mco-key-next" data-next aria-label={say(lang, 'Следующий резидент', 'Next resident', '下一位艺人')}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" stroke="url(#g-steel)" /></svg>
           </button>
         </div>
@@ -351,7 +349,7 @@ const meet = ru ? 'Познакомиться' : zh ? '认识她' : 'Meet her';
       stage.style.setProperty('--mco-clear', `${Math.round(clear)}px`);
       ctl?.set({ clear: clear / s.width });
     }
-    document.fonts?.ready.then(() => { clearOfWords(); measure(); });
+    document.fonts.ready.then(() => { clearOfWords(); measure(); });
 
     /* ---------- the 3D, where it can be drawn ---------- */
     // A graphics card behind WebGL2, not a software renderer: scripts/gpu.ts

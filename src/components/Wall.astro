@@ -17,37 +17,25 @@
   <div class="wall-shade"></div>
 </div>
 <script>
+  import { idle } from '../scripts/idle';
   import { follow, pageY } from '../scripts/place';
   import type { GlWall } from '../scripts/wallgl';
-  // The lamp swings with the page (styles/wall.css): --lamp the lamp's angle from straight down, in degrees: a slow
-  // swing, one way and back in TURN screens The stone stands.
-  const DEPTH = 0;
+  // The lamp swings slowly as the page goes by (styles/wall.css): --lamp, its angle from straight down, in degrees; one way
+  // and back in TURN screens. The stone stands still.
   const SWING = 23;
   const TURN = 4.6;
   const START = 0.52; // where in its swing the lamp hangs on a page's first screen: a little to the right
   const wall = document.querySelector<HTMLElement>('[data-wall]');
-  const stone = wall?.querySelector<HTMLElement>('.wall-stone');
-  if (wall && stone && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let len = 1;
+  if (wall && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let vh = 1;
     let gw: GlWall | null = null;
-    const measure = () => {
-      vh = wall.offsetHeight || innerHeight;
-      len = Math.max(1, stone.offsetHeight - vh);
-    };
-    // A page that asks for it, data-wall-still, has its wall hold still behind it: the stone and the lamp stay as on
-    // its first screen while the page scrolls over them.
-    const still = !!document.querySelector('[data-wall-still]');
+    const measure = () => { vh = wall.offsetHeight || innerHeight; };
     const draw = (at: number) => {
-      const y = still ? 0 : Math.max(0, at);
-      const lamp = SWING * Math.sin(START + (y / vh) * ((2 * Math.PI) / TURN));
-      const wy = (y * DEPTH) % len;
-      if (gw) return gw.draw(wy, lamp, still ? pageY() : at);
-      if (DEPTH) wall.style.setProperty('--wy', wy.toFixed(1));
-      wall.style.setProperty('--lamp', lamp.toFixed(2));
+      const lamp = SWING * Math.sin(START + (Math.max(0, at) / vh) * ((2 * Math.PI) / TURN));
+      if (gw) gw.draw(lamp, at);
+      else wall.style.setProperty('--lamp', lamp.toFixed(2));
     };
-    // a still wall isn't drawn again as the page moves: only once the window has changed
-    const { ask } = still ? { ask: () => { requestAnimationFrame(() => draw(0)); } } : follow(draw);
+    const { ask } = follow(draw);
     measure();
     draw(pageY());
     // drawn again when a picture's own light on it changes: a film playing, a picture coming on; scripts/pictures.ts
@@ -116,7 +104,7 @@
     // not before the page has loaded, and not while the shut 18+ door keeps the stone away: wall.css, .wall-go
     const root = document.documentElement;
     const seen = () => !root.classList.contains('has-gate') || /\b(age-ok|gate-out|wall-go)\b/.test(root.className);
-    const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(() => make(), { timeout: 2000 }) : setTimeout(make, 300));
+    const soon = () => idle(make, 2000, 300);
     const start = () => {
       if (seen()) return soon();
       const mo = new MutationObserver(() => { if (seen()) { mo.disconnect(); soon(); } });

@@ -1,5 +1,7 @@
 // Where a part stands on the page: read once, and again only when the page's length changes, so that asking while the
 // page scrolls costs a subtraction, not a layout.
+import { idle } from './idle';
+
 type Spot = { top: number; height: number };
 const lenis = () => window.__lenis;
 /** How far the page is scrolled, now: the smooth scroller's own number when it runs (asking the browser for
@@ -23,7 +25,7 @@ function watch() {
   // again from the new boxes: follow, below
   const again = () => { stale = true; for (const p of parts) if (p.near) p.asked = true; queue(); };
   // anything above a part that grows or shrinks moves it: the page's length changes with it
-  if ('ResizeObserver' in window) new ResizeObserver(again).observe(document.body);
+  new ResizeObserver(again).observe(document.body);
   addEventListener('resize', again);
   addEventListener('load', again);
 }
@@ -65,8 +67,8 @@ export const nearing = (el: Element) => (s: number) => {
  *  start no sooner, so nothing of theirs competes with the door or the first screen. */
 export function afterDoor(fn: () => void) {
   const root = document.documentElement;
-  const idle = () => { if ('requestIdleCallback' in window) requestIdleCallback(() => fn(), { timeout: 1500 }); else setTimeout(fn, 300); };
-  const loaded = () => { if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); };
+  const soon = () => idle(fn, 1500, 300);
+  const loaded = () => { if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true }); };
   if (!document.getElementById('gate') || root.classList.contains('age-ok')) return loaded();
   const mo = new MutationObserver(() => { if (root.classList.contains('age-ok')) { mo.disconnect(); loaded(); } });
   mo.observe(root, { attributes: true, attributeFilter: ['class'] });

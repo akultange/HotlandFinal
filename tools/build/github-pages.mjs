@@ -44,6 +44,7 @@ const absolute = new RegExp(`${esc(origin)}/${after}`, 'g');
 const text = /\.(html?|css|m?js|json|xml|txt|svg|webmanifest)$/;
 let changed = 0;
 let moved = 0;
+let loaders = 0;
 
 for (const f of await files(dist)) {
   if (!text.test(f)) continue;
@@ -52,8 +53,8 @@ for (const f of await files(dist)) {
   let s = before.replace(absolute, () => (moved++, `${origin}${base}/`));
   s = s.replace(new RegExp(`${lead[k]}/${after}`, 'g'), (_, p) => (moved++, `${p}${base}/`));
   if (k === 'html') s = s.replace(/(\s(?:href|src|action)=")\/(?=")/g, (_, p) => (moved++, `${p}${base}/`));
-  // Vite's loader for scripts that load later asks for /_astro/… itself (`"/"+file`)
-  if (k === 'js') s = s.replace(/return\s*"\/"\s*\+/g, () => (moved++, `return"${base}/"+`));
+  // Vite's loader for scripts that load later puts the root in front of their names itself
+  if (k === 'js') s = s.replace(/return\s*(["'`])\/\1\s*\+/g, () => (loaders++, `return"${base}/"+`));
   if (s !== before) {
     await fs.writeFile(f, s);
     changed++;
@@ -67,6 +68,7 @@ for (const f of await files(dist)) {
   if (!/\.(html?|css)$/.test(f)) continue;
   for (const m of (await fs.readFile(f, 'utf8')).matchAll(stray)) left.push(`${path.relative(dist, f)}: ${m[0]}`);
 }
+if (!loaders) left.push("_astro: Vite's loader (preload-helper) was not found");
 if (left.length) {
   console.error(`github-pages: ${left.length} addresses still point at the root:\n  ${left.slice(0, 20).join('\n  ')}`);
   process.exit(1);

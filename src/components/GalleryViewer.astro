@@ -3,37 +3,33 @@
 // 'films', i, from, only? }; `only`: the pictures it turns through, by their places on the page, when one night's are
 // being looked at). Arrows, swipe sideways, Esc, pull down or the close button. With motion the picture flies out of
 // the page into place and back again.
-import { type Lang, tr } from '../data/i18n';
+import { ui, tr, say, type Lang } from '../data/i18n';
 import { galleryPhotos, galleryFilms } from '../data/gallery';
+import { holdShort } from '../data/format';
 import '../styles/gallery.css';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
-// Russian typesetting: in the line under a film's name a short word stays with the word after it. (The line is set as
-// plain text, so a no-break space does it, not format.ts's span.)
-const tie = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|из|от|для|без|под)\s/gi, '$1\u00a0') : s);
+// the films have a name and a line under it; the photographs carry no words (they are described for screen readers)
 const data = {
-  // the photographs carry no words in the viewer either (their alt text stays on the picture for screen readers)
-  photos: galleryPhotos.map((p) => ({ src: p.src, thumb: p.thumb, ratio: p.ratio, cap: tr(p.cap, lang), alt: tr(p.alt, lang), bare: true })),
+  photos: galleryPhotos.map((p) => ({ src: p.src, thumb: p.thumb, ratio: p.ratio, alt: tr(p.alt, lang) })),
   films: galleryFilms.map((f) => ({
     src: f.src, srcPhone: f.srcPhone, poster: f.poster, posterPhone: f.posterPhone, ratio: f.ratio, ratioPhone: f.ratioPhone,
-    cap: f.time ? `${f.time} · ${tr(f.cap, lang)}` : tr(f.cap, lang), alt: tr(f.alt, lang), line: tie(tr(f.alt, lang)),
+    cap: f.time ? `${f.time} · ${tr(f.cap, lang)}` : tr(f.cap, lang), alt: holdShort(tr(f.alt, lang), lang),
   })),
 };
-const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏照片' : 'Photo, full screen', films: ru ? 'Фильм на весь экран' : zh ? '全屏影片' : 'Film, full screen' };
+const label = { photos: say(lang, 'Фото на весь экран', 'Photo, full screen', '全屏照片'), films: say(lang, 'Фильм на весь экран', 'Film, full screen', '全屏影片') };
 ---
 <div class="gxv" id="gxv" role="dialog" aria-modal="true" aria-label={label.photos} data-label-photos={label.photos} data-label-films={label.films} hidden data-lenis-prevent>
   <div class="gxv-veil"></div>
   <div class="gxv-stage"></div>
   <div class="gxv-ui">
     <p class="gxv-n" aria-hidden="true"><b></b><span></span></p>
-    <button class="gxv-close" type="button"><span>{ru ? 'Закрыть' : zh ? '关闭' : 'Close'}</span><i aria-hidden="true"></i></button>
-    <button class="gxv-nav gxv-prev" type="button" aria-label={ru ? 'Предыдущее' : zh ? '上一个' : 'Previous'}>
+    <button class="gxv-close" type="button"><span>{ui[lang].close}</span><i aria-hidden="true"></i></button>
+    <button class="gxv-nav gxv-prev" type="button" aria-label={say(lang, 'Предыдущее', 'Previous', '上一个')}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>
     </button>
-    <button class="gxv-nav gxv-next" type="button" aria-label={ru ? 'Следующее' : zh ? '下一个' : 'Next'}>
+    <button class="gxv-nav gxv-next" type="button" aria-label={say(lang, 'Следующее', 'Next', '下一个')}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
     </button>
     <div class="gxv-cap" aria-live="polite"><p class="gxv-t"></p><p class="gxv-d"></p></div>
@@ -45,7 +41,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
   import { PHONE } from '../data/screens';
   import { gsap } from 'gsap';
 
-  type Entry = { src: string; thumb?: string; srcPhone?: string; poster?: string; posterPhone?: string; ratio: string; ratioPhone?: string; cap: string; alt: string; line?: string; bare?: boolean };
+  type Entry = { src: string; thumb?: string; srcPhone?: string; poster?: string; posterPhone?: string; ratio: string; ratioPhone?: string; cap?: string; alt: string };
   type Kind = 'photos' | 'films';
 
   const root = document.documentElement;
@@ -95,7 +91,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
         const closeEnd = closeB.offsetTop + closeB.offsetHeight;
         const row = ph ? vh - (prevB.hidden ? vh - 68 : prevB.offsetTop) : 0; // the bottom row, with the margin under it
         side = ph ? 0 : Math.max(114, vw * 0.08);
-        if (e.bare) top = bottom = ph ? Math.max(closeEnd, row) + 16 : closeEnd + 26;
+        if (!e.cap) top = bottom = ph ? Math.max(closeEnd, row) + 16 : closeEnd + 26;
         else {
           gap = ph ? 16 : 24;
           words = capEl.offsetHeight;
@@ -117,7 +113,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       else capEl.style.setProperty('--cap-top', `${b.cap.toFixed(1)}px`);
     }
     /** The film on screen, when it has its own controls (reduced motion). */
-    const player = () => media?.querySelector<HTMLVideoElement>('video[controls]') ?? null;
+    const player = () => media?.querySelector<HTMLVideoElement>('video[controls]');
     /** The walk is running (the page under the viewer is the 3D room, not the rows). */
     const walking = () => !!document.querySelector('.gxd.is-3d');
 
@@ -143,7 +139,6 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
         v.muted = true;
         v.loop = true;
         v.playsInline = true;
-        v.setAttribute('playsinline', '');
         v.poster = (uprightQ.matches && e.posterPhone) || e.poster || '';
         v.setAttribute('aria-label', e.alt);
         if (reduce) { v.controls = true; v.tabIndex = 0; v.preload = 'metadata'; } else { v.autoplay = true; v.preload = 'auto'; }
@@ -159,8 +154,8 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       const e = list[at];
       nNow.textContent = pad2(at + 1);
       nAll.textContent = ` / ${pad2(list.length)}`;
-      tEl.textContent = e.bare ? '' : e.cap;
-      dEl.textContent = e.bare ? '' : e.line ?? e.alt;
+      tEl.textContent = e.cap ?? '';
+      dEl.textContent = e.cap ? e.alt : '';
       const one = list.length < 2;
       prevB.hidden = one;
       nextB.hidden = one;
@@ -251,7 +246,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       // scroll it to the middle of the screen)
       if (moved) {
         if (walk) document.dispatchEvent(new CustomEvent('gx:goto', { detail: { i: ids[at] } }));
-        else document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
+        else document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
       if (!anim || !media) { done(); return; }
       const el = media;

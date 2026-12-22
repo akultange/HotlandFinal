@@ -1,53 +1,36 @@
 ---
-// The header. Desktop: one bar the width of the window with the club's logo at its centre (Logo.astro). The sections
-// stand either side of it in the footer's order, Home and the next two on the left and the other three on the right,
-// in small capitals.
-import { type Lang, ui } from '../data/i18n';
+// The header. On a computer one bar the width of the window, the club's logo at its middle (Logo.astro) and the sections
+// either side of it in small capitals; on a phone the logo and the menu, a sheet the size of the screen.
+import { ui, say, type Lang } from '../data/i18n';
+import { sections } from '../data/links';
 import { site, hoursLine } from '../data/site';
 import { phoneCode } from '../data/phone';
 import Logo from './Logo.astro';
-import Ic from './FooterIcon.astro';
-import BrandIcon from './BrandIcon.astro';
+import CallButton from './CallButton.astro';
+import Channels from './Channels.astro';
 import LangFlag from './LangFlag.astro';
 import Flower from './Flower.astro';
 interface Props { lang: Lang; solid?: boolean }
 const { lang } = Astro.props;
 const t = ui[lang];
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 const path = Astro.url.pathname;
-// About and Contacts are one page now (/about/, with #contacts); /contacts/ redirects there The sections in the
-// club's own order: four left of HOTLAND, four right of it, and the same order in the phone menu.
-const p = (s: string) => `/${lang}/${s}/`;
-const sections = [
-  { href: p('program'), label: t.nav.program },
-  { href: p('karaoke'), label: ru ? 'Караоке' : zh ? '卡拉OK' : 'Karaoke' },
-  { href: p('menu'), label: t.nav.menu },
-  { href: p('gallery'), label: t.nav.gallery },
-  { href: p('careers'), label: t.footer.careers },
-  { href: p('membership'), label: t.nav.membership },
-  { href: p('interior'), label: ru ? 'Интерьер' : zh ? '空间' : 'Interior' },
-  { href: p('about'), label: t.nav.about },
-];
-const active = (href: string) => path.startsWith(href);
-const shown = (s: typeof sections) => s.filter((i) => i.href).map((i) => ({ ...i, on: active(i.href) }));
-const left = shown(sections.slice(0, 4));
-const right = shown(sections.slice(4));
-const links = [...left, ...right];
+const links = sections(lang).map((l) => ({ ...l, on: path.startsWith(l.href) }));
+// four left of HOTLAND, four right of it
+const left = links.slice(0, 4), right = links.slice(4);
 // The menu's words letter by letter, each with its place from the word's middle, where the slit runs: under the
 // pointer the word gives one pulse, its letters pushed out from the slit and settling back.
 const letters = (w: string): [string, string][] => { const a = [...w]; return a.map((ch, i) => [ch === ' ' ? '\u00a0' : ch, (i - (a.length - 1) / 2).toFixed(1)]); };
 // Where the current section stands among them
 const at = links.findIndex((l) => l.on);
 const hours = hoursLine(lang); // «21:00–06:00, пт–сб до 07:00»
-const homeLabel = `${site.name}, ${ru ? 'главная' : zh ? '首页' : 'home'}`;
+const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')}`;
 ---
 <header class="hdr" id="hdr">
   <span class="hdr-bar" aria-hidden="true">{at >= 0 && <span class:list={['hdr-at', { 'hdr-at-r': at >= left.length }]} style={`--at:${at}`}></span>}</span>
   <div class="hdr-in">
     {/* The language as its flag, at the top left on every screen. */}
     <LangFlag lang={lang} path={path} class="hdr-lang" />
-    <nav class="hdr-nav" aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
+    <nav class="hdr-nav" aria-label={t.sections}>
       <span class="hdr-hl" aria-hidden="true"></span>
       <div class="hdr-links hdr-links-l">
         {left.map((l) => (
@@ -68,11 +51,11 @@ const homeLabel = `${site.name}, ${ru ? 'главная' : zh ? '首页' : 'home
     <div class="hdr-r">
       {/* The club's number where «Забронировать» stood, its digits alone in the bar's type, on a computer. A
            phone has its bar's «Звонок». Put together by the script below; the page's HTML carries no number */}
-      <a class="btn btn-sm hdr-book hdr-tel" href="#" data-tel={phoneCode} data-tel-text hidden aria-label={`${t.call}`}></a>
+      <a class="btn btn-sm hdr-book hdr-tel" href="#" data-tel={phoneCode} data-tel-text hidden aria-label={t.call}></a>
       <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="mnav" data-open><span class="sr-only">{t.menuOpen}</span><i aria-hidden="true"></i></button>
       {/* a document opened from the 18+ door before its question is answered (html.door-unasked, Base.astro):
            the bar's one way on is back to the door (nav.css) */}
-      <a class="hdr-back" href={`/${lang}/`} data-door-back><i aria-hidden="true"></i><span>{ru ? 'Назад' : zh ? '返回' : 'Back'}</span></a>
+      <a class="hdr-back" href={`/${lang}/`} data-door-back><i aria-hidden="true"></i><span>{say(lang, 'Назад', 'Back', '返回')}</span></a>
     </div>
   </div>
 </header>
@@ -81,10 +64,10 @@ const homeLabel = `${site.name}, ${ru ? 'главная' : zh ? '首页' : 'home
   <div class="mnav-top">
     <LangFlag lang={lang} path={path} class="mnav-lang" />
     <a class="hdr-name" href={`/${lang}/`} aria-label={homeLabel}><Logo sign="tight" /></a>
-    <button class="hdr-menu is-close" type="button" data-close><span class="sr-only">{t.menuClose}</span><i aria-hidden="true"></i></button>
+    <button class="hdr-menu is-close" type="button" data-close><span class="sr-only">{t.close}</span><i aria-hidden="true"></i></button>
   </div>
   <div class="mnav-body">
-    <nav class="mnav-links" style={`--mn-n:${links.length}`} aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
+    <nav class="mnav-links" style={`--mn-n:${links.length}`} aria-label={t.sections}>
       {links.map((i, n) => (
         <a href={i.href} class:list={{ on: i.on }} aria-current={i.on ? 'page' : undefined} style={`--i:${n}`}>
           <span>{i.label}</span>{i.on && <Flower class="mnav-lily" />}
@@ -96,15 +79,14 @@ const homeLabel = `${site.name}, ${ru ? 'главная' : zh ? '首页' : 'home
     <div class="mnav-info">
       <div class="mnav-act" style="--i:8">
         <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
-        <a class="mbar-call mnav-call" href="#" data-tel={phoneCode} aria-label={ru ? 'Звонок в клуб' : zh ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : zh ? '致电' : 'Call'}</span></a>
+        <CallButton lang={lang} class="mnav-call" />
       </div>
       {/* The menu's foot, under a hairline: where and when on the left, the club's channel and its VK group as
            their marks on the right, so both edges hold. */}
       <div class="mnav-foot" style="--i:9">
         <p class="mnav-visit"><span>{site.address[lang]}</span><span>{hours}</span></p>
         <div class="mnav-reach">
-          {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : zh ? '俱乐部Telegram频道' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
-          {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : zh ? '俱乐部VK主页' : 'The club on VK'}><BrandIcon name="vk" /></a>}
+          <Channels lang={lang} />
         </div>
       </div>
     </div>
@@ -112,32 +94,9 @@ const homeLabel = `${site.name}, ${ru ? 'главная' : zh ? '首页' : 'home
 </div>
 
 <script>
-  // one pulse of the word under the pointer, the menu's and every button's (scripts/pulse.ts)
+  import '../scripts/call'; // the club's number on its links
   import { pulses } from '../scripts/pulse';
-  pulses();
-</script>
-
-<script>
-  import { canCall } from '../scripts/call';
-
-  // The club's number, put together from data that is not a number (site.ts, phoneCode): the header's digits, the
-  // call in the phone's bar and its menu (MobileBar.astro).
-  document.querySelectorAll<HTMLAnchorElement>('a[data-tel]').forEach((a) => {
-    try {
-      const n = atob(a.dataset.tel || '');
-      if (!n) return;
-      const digits = a.hasAttribute('data-tel-text');
-      if (digits) a.textContent = n;
-      if (!digits || canCall()) {
-        a.href = `tel:${n.replace(/[^\d+]/g, '')}`;
-        if (digits) a.setAttribute('aria-label', `${a.getAttribute('aria-label') || ''}: ${n}`);
-      } else {
-        a.removeAttribute('href');
-        a.removeAttribute('aria-label');
-      }
-      a.hidden = false;
-    } catch { }
-  });
+  pulses(); // one pulse of the word under the pointer, the menu's and every button's
 </script>
 
 <script>

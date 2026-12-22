@@ -28,6 +28,8 @@ export default defineConfig({
       __RISE__: JSON.stringify(RISE.replace(/\s+/g, ' ').trim()),
       // scripts/track.ts: the anonymous counts are kept on the club's own address only
       __HOME__: JSON.stringify(site.url),
+      // scripts/send.ts: GitHub Pages runs no PHP, so the forms on that copy give the club's phone instead of sending
+      __SERVER__: JSON.stringify(!process.env.PAGES_BASE),
     },
   },
 });

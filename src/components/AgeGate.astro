@@ -47,7 +47,7 @@ const shape = (h: { paths: string[]; width: number }) =>
     {(['dark', 'lit'] as const).map((kind) => (
       <picture>
         {FRAMES.slice(0, -1).map((f) => <source media={`(max-aspect-ratio: ${ratio(f.upTo)})`} srcset={posterUrl(f.id, kind)} />)}
-        <img class={`d3-${kind} ungraded`} data-d3={kind} src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)} alt="" loading="lazy" decoding="async" fetchpriority="low" />
+        <img class={`d3-${kind}`} data-d3={kind} src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)} alt="" loading="lazy" decoding="async" fetchpriority="low" />
       </picture>
     ))}
   </div>
@@ -74,8 +74,7 @@ const shape = (h: { paths: string[]; width: number }) =>
   <div class="gate-in">
     <div class="gate-flare gate-flare-l" aria-hidden="true"><i></i></div>
     <div class="gate-flare gate-flare-r" aria-hidden="true"><i></i></div>
-    {/* the lights, as one group: when a light hands over to the header's own line, a copy of that line is added
-         to this group and the two are summed (the script) */}
+    {/* the light on the slabs' edges */}
     <div class="gate-lights" aria-hidden="true">
       <div class="gate-edge gate-edge-l"><i></i></div>
       <div class="gate-edge gate-edge-r"><i></i></div>

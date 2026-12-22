@@ -1,11 +1,12 @@
 // The CMS's page: its words, the posters' grid, the editor and the saving (page.astro has the markup and the look).
+import { named, type Content, type L, type Night, type Upload } from './core';
 
-type L = { ru: string; en: string };
-type Night = {
-  slug: string; date: string; entry: number; title: L; text: L; dress?: L;
-  img: string; alt: L; loop?: string; zoom?: number; drop?: number; pos?: string;
+type Lang = keyof L;
+/** What the server part answers (worker.ts, integration.mjs). */
+type Answer = Partial<Content> & {
+  ok?: boolean; error?: string; errors?: string[];
+  token?: string; mode?: string; media?: string[]; mediaBase?: string;
 };
-type Lang = 'ru' | 'en';
 
 /* ---------- the page's words, in both languages ---------- */
 const WORDS = {
@@ -120,20 +121,19 @@ async function call(route: string, init: RequestInit = {}) {
     ...init,
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
   });
-  let data: any = {};
-  try { data = await r.json(); } catch { /* not JSON */ }
+  const data: Answer = await r.json().catch(() => ({}));
   return { status: r.status, data };
 }
 
 /* ---------- small helpers ---------- */
 type Kid = Node | string | null | undefined | false;
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, any> = {}, ...kids: Kid[]): HTMLElementTagNameMap[K] {
+function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: Kid[]): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (v == null || v === false) continue;
-    if (k === 'class') el.className = v;
-    else if (k === 'text') el.textContent = v;
-    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    if (k === 'class') el.className = String(v);
+    else if (k === 'text') el.textContent = String(v);
+    else if (typeof v === 'function') el.addEventListener(k.slice(2), v as EventListener); // onclick, onkeydown
     else el.setAttribute(k, v === true ? '' : String(v));
   }
   for (const c of kids) if (c != null && c !== false) el.append(c);
@@ -393,7 +393,7 @@ function posterEditor(n: Night) {
     const sx = Math.max(0, nw * s - r.width), sy = Math.max(0, nh * s - r.height);
     // Y: where the photo's top edge stands, in pixels below the poster's top
     from = { x: e.clientX, y: e.clientY, sx, sy, z, px, py, H: r.height, Y: ((n.drop ?? 0) / 100) * r.height - z * sy * (py / 100) };
-    try { el.setPointerCapture(e.pointerId); } catch { }
+    el.setPointerCapture(e.pointerId);
     el.classList.add('dragging');
     hint.hidden = true;
     e.preventDefault();
@@ -655,18 +655,14 @@ const base64 = (b: Blob) => new Promise<string>((res, rej) => {
 /** Sends the whole content, with the new files it names. */
 async function publish(nextNights: Night[], done: Key): Promise<true | 'auth' | string[]> {
   const { coming, past } = split(nextNights);
-  const named = new Set<string>();
-  for (const n of nextNights) {
-    if (n.img) { named.add(n.img); named.add(n.img.replace(/\.webp$/, '.jpg')); }
-    if (n.loop) named.add(n.loop);
-  }
+  const used = named(nextNights);
   saving = true;
   busy(t('saving'));
   // on a developer's machine the dev server may reload the page as soon as the files change: the message waits
   if (mode === 'local') note(done);
   try {
-    const files: { name: string; data: string }[] = [];
-    for (const [name, blob] of pending) if (named.has(name) && !media.has(name)) files.push({ name, data: await base64(blob) });
+    const files: Upload[] = [];
+    for (const [name, blob] of pending) if (used.has(name) && !media.has(name)) files.push({ name, data: await base64(blob) });
     const { status, data } = await call('save', {
       method: 'POST',
       body: JSON.stringify({ content: { events: { coming, past } }, files }),
@@ -689,16 +685,8 @@ async function publish(nextNights: Night[], done: Key): Promise<true | 'auth' | 
   }
 }
 
-async function save() {
-  const e = ed;
-  if (!e || saving) return;
-  const errs = nightErrors(e.draft);
-  if (errs.length) { showErrs(errs); toast(t('fixFirst'), 'bad'); return; }
-  if (e.item && !edDirty()) { closeEditor(true); return; }
-  const item = finishNight(clone(e.draft));
-  const next = e.item ? nights.map((x) => (x === e.item ? item : x)) : [...nights, item];
-  slugs(next);
-  const done: Key = mode === 'local' ? 'savedLocal' : 'savedOnline';
+/** Publishes these nights and shows how it went: the grid with them, the PIN again, or what is wrong. */
+async function settle(next: Night[], done: Key) {
   const r = await publish(next, done);
   if (r === true) {
     nights = next;
@@ -708,22 +696,25 @@ async function save() {
   } else if (r === 'auth') lock(t('sessionEnded'));
   else edAlert(r);
 }
+
+async function save() {
+  const e = ed;
+  if (!e || saving) return;
+  const errs = nightErrors(e.draft);
+  if (errs.length) { showErrs(errs); toast(t('fixFirst'), 'bad'); return; }
+  if (e.item && !edDirty()) { closeEditor(true); return; }
+  const item = finishNight(clone(e.draft));
+  const next = e.item ? nights.map((x) => (x === e.item ? item : x)) : [...nights, item];
+  slugs(next);
+  await settle(next, mode === 'local' ? 'savedLocal' : 'savedOnline');
+}
 q('[data-ed-save]').addEventListener('click', save);
 
 async function remove() {
   const e = ed;
   if (!e?.item || saving) return;
   if (!confirm(t('delNightQ', { name: say(e.draft.title) || '…' }))) return;
-  const next = nights.filter((x) => x !== e.item);
-  const done: Key = mode === 'local' ? 'deletedLocal' : 'deletedOnline';
-  const r = await publish(next, done);
-  if (r === true) {
-    nights = next;
-    closeEditor(true);
-    render();
-    toast(t(done), 'good', 7000);
-  } else if (r === 'auth') lock(t('sessionEnded'));
-  else edAlert(r);
+  await settle(nights.filter((x) => x !== e.item), mode === 'local' ? 'deletedLocal' : 'deletedOnline');
 }
 q('[data-ed-delete]').addEventListener('click', remove);
 
@@ -746,7 +737,7 @@ addEventListener('keydown', (e) => {
   else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
 });
 addEventListener('beforeunload', (e) => {
-  if (!saving && edDirty()) { e.preventDefault(); e.returnValue = ''; }
+  if (!saving && edDirty()) e.preventDefault();
 });
 // a photo dropped beside its place would open in the browser instead of this page
 addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });

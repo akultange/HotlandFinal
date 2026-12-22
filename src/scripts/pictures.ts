@@ -433,8 +433,8 @@ const start = () => {
   setLight();
   onceOpen(wake);
   addEventListener('resize', () => { measure(); wake(); });
-  // What can change a picture's light: the page moving (its light comes up towards the screen's middle: the wall is
-  // asked even where it stands still, data-wall-still), its entrance, its room lit, a film starting.
+  // What can change a picture's light: the page moving (it comes up towards the screen's middle), its entrance, its room
+  // lit, a film starting.
   follow(() => { wake(); askWall(); });
   new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   for (const t of ['playing', 'pause', 'seeked', 'load']) document.addEventListener(t, wake, { capture: true });

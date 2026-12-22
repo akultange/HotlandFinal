@@ -36,7 +36,7 @@ const dawn = page.dawn;
 ---
 <Base lang={lang} title={title} description={tr(page.lead, lang)}>
   <div class="sp spk" data-sp>
-    <SpaceHero lang={lang} title={page.title} sub={page.sub} lead={page.lead} shot={page.hero} layout="split" live="close" book={{ href: book, label: t.bookTable }} />
+    <SpaceHero lang={lang} title={page.title} sub={page.sub} lead={page.lead} shot={page.hero} layout="split" live book={{ href: book, label: t.bookTable }} />
 
     <section class="spk-song" data-song aria-label={song}>
       <div class="spk-song-stage">
@@ -65,7 +65,7 @@ const dawn = page.dawn;
         <SpacePrint lang={lang} shot={dawn.shot} ratio="16 / 9" sizes="(max-width: 899px) 92vw, 80vw" class="spk-dawn-print" />
         <div class="spk-dawn-words">
           <p class="lead" data-rise set:html={keepShort(tr(dawn.line, lang), lang)} />
-          <div data-rise><SpaceLive lang={lang} live="close" /></div>
+          <div data-rise><SpaceLive lang={lang} /></div>
         </div>
       </div>
     </section>

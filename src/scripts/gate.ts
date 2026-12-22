@@ -8,6 +8,7 @@ import type { Door, Drift } from '../scenes/door/scene';
 import type { Shatter } from '../scenes/door/shatter';
 import { behindDoor, setUp } from './door';
 import { hardwareGL } from './gpu';
+import { idle } from './idle';
 import { saving } from './line';
 
 /** How the flight's film arrives at the door (AgeGate.astro, FLY). at: when, in seconds; push: how the page brings it
@@ -64,7 +65,7 @@ function ask(gate: HTMLElement) {
           .catch((err) => console.error(err))
           .finally(done);
       };
-      if (now || !('requestIdleCallback' in window)) go(); else requestIdleCallback(go, { timeout: 1500 });
+      if (now) go(); else idle(go, 1500, 0);
     });
   }
 
@@ -344,7 +345,7 @@ function ask(gate: HTMLElement) {
       else { root.classList.add('gate-run', 'gate-past', 'age-ok'); begin(); }
       return;
     }
-    if (!is('motion') || typeof gate.animate !== 'function') {
+    if (!is('motion')) {
       root.classList.add('gate-run', 'gate-past', 'age-ok');
       begin();
       return;

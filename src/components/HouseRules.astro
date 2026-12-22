@@ -143,9 +143,9 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     if (row && names.length) {
       let width = -1;
       new ResizeObserver((es) => { const w = Math.round(es[0]?.contentRect.width ?? -1); if (w !== width) { width = w; fit(); } }).observe(row);
-      document.fonts?.ready.then(fit);
+      document.fonts.ready.then(fit);
     }
-    if (still || !('IntersectionObserver' in window)) { objs.forEach((o) => o.classList.add('is-set')); inks.forEach((k) => k.classList.add('is-drawn')); return; }
+    if (still) { objs.forEach((o) => o.classList.add('is-set')); inks.forEach((k) => k.classList.add('is-drawn')); return; }
     // Each drawing and its map are fetched as the section nears, then drawn one after another as they come into view.
     const preps = new Map<HTMLElement, Promise<HTMLImageElement[]>>();
     const prep = (k: HTMLElement) => {

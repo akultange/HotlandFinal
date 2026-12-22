@@ -29,13 +29,6 @@ const here = opts.find((o) => o.code === lang)!;
 </details>
 
 <script>
-  // Open over the bar; closed again by a tap anywhere else, by Esc, or by a choice
-  document.querySelectorAll<HTMLDetailsElement>('[data-lgf]').forEach((d) => {
-    document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
-    d.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || !d.open) return;
-      d.open = false;
-      d.querySelector('summary')?.focus();
-    });
-  });
+  import { popover } from '../scripts/popover';
+  document.querySelectorAll<HTMLDetailsElement>('[data-lgf]').forEach(popover);
 </script>

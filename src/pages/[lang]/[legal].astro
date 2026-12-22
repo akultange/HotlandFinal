@@ -4,7 +4,7 @@
 // data/legal.ts. Under each page's name, the date of its edition (site.ts).
 import Base from '../../layouts/Base.astro';
 import PageTitle from '../../components/PageTitle.astro';
-import { type Lang, langs } from '../../data/i18n';
+import { langs, say, type Lang } from '../../data/i18n';
 import { site } from '../../data/site';
 import { LEGAL, legalDoc, type LegalKey } from '../../data/legal';
 
@@ -13,8 +13,6 @@ export function getStaticPaths() {
 }
 const lang = Astro.params.lang as Lang;
 const doc = legalDoc(Astro.params.legal as LegalKey, lang);
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 // [Words](href) in the text becomes a link; the rest is plain text, escaped.
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const md = (s: string) =>
@@ -22,10 +20,8 @@ const md = (s: string) =>
 ---
 <Base lang={lang} title={doc.title} description={doc.description} gate={false}>
   <PageTitle
-    crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: doc.title }]}
     title={doc.title}
-    label={ru ? 'Документ' : zh ? '文件' : 'Document'}
-    lead={`${ru ? 'Редакция от' : zh ? '版本日期' : 'Version of'} ${site.legal.edition[lang]}`}
+    lead={`${say(lang, 'Редакция от', 'Version of', '版本日期')} ${site.legal.edition[lang]}`}
   />
   <section class="sec-t legal">
     <div class="wrap">

@@ -63,7 +63,6 @@ const Title = hasHead ? 'h3' : 'h2';
   // The cards' finishes are pictures (the brushed steel, the brandbook's concrete: a quarter of a megabyte between
   // them).
   document.querySelectorAll<HTMLElement>('.vfield').forEach((field) => {
-    if (!('IntersectionObserver' in window)) return field.classList.add('is-near');
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { field.classList.add('is-near'); io.disconnect(); }
     }, { rootMargin: '150% 0px' });
@@ -76,7 +75,7 @@ const Title = hasHead ? 'h3' : 'h2';
     const wait = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
     const loaded = new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true })));
     onceOpen(() => wait(loaded, 1500)
-      .then(() => wait(document.fonts ? document.fonts.ready : Promise.resolve(), 900))
+      .then(() => wait(document.fonts.ready, 900))
       .then(() => requestAnimationFrame(() => fn())));
   }
 
@@ -163,9 +162,7 @@ const Title = hasHead ? 'h3' : 'h2';
       });
     };
     const part = follow(draw);
-    if ('IntersectionObserver' in window && cards[0]?.parentElement) {
-      new IntersectionObserver(([e]) => part.near(e.isIntersecting), { rootMargin: '50% 0px' }).observe(cards[0].parentElement);
-    }
+    if (cards[0]?.parentElement) new IntersectionObserver(([e]) => part.near(e.isIntersecting), { rootMargin: '50% 0px' }).observe(cards[0].parentElement);
     addEventListener('resize', part.ask);
     draw(pageY());
   }

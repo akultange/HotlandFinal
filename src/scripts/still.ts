@@ -11,11 +11,13 @@ function stillFor(img: HTMLElement): string {
   return (innerWidth >= 1700 ? d.desk : d.laptop) || '';
 }
 
-/** Returns `drop`, which takes it away. */
+/** Shows the still. `drop` takes it away at once, `done` once the room drawn over it has come up (`fade` ms). */
 export function roomStill(sec: HTMLElement, img: HTMLImageElement | null, fade = 1200) {
-  if (!img) return { drop() {}, done() {} };
-  const url = stillFor(img);
-  if (!url) { img.remove(); return { drop() {}, done() {} }; }
+  const url = img ? stillFor(img) : '';
+  if (!img || !url) {
+    img?.remove();
+    return { drop() {}, done() {} };
+  }
   sec.classList.add('will-3d');
   // first in the door's queue, down the page: what is seen before anything else of the room
   warmLater({ at: -1e7 + sec.getBoundingClientRect().top + scrollY, urls: () => [url] });
@@ -29,6 +31,5 @@ export function roomStill(sec: HTMLElement, img: HTMLImageElement | null, fade =
     sec.classList.remove('will-3d');
     img.remove();
   };
-  const done = () => { if (!gone) setTimeout(() => { if (!gone) { gone = true; io.disconnect(); sec.classList.remove('will-3d'); img.remove(); } }, fade); };
-  return { drop, done };
+  return { drop, done() { setTimeout(drop, fade); } };
 }

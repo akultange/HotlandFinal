@@ -1,6 +1,6 @@
 // The CMS online: a Cloudflare Worker that checks the PIN and commits each save to the repository (settings and secrets:
 // wrangler.jsonc; to publish it: npm run deploy:cms).
-import { check, files as dataFiles, upload, issue, valid, same, derive, PATHS, SAVE_MAX, type Upload } from './core';
+import { check, named, files as dataFiles, upload, issue, valid, same, derive, PATHS, SAVE_MAX, type Upload } from './core';
 
 interface Env {
   GITHUB_TOKEN?: string;
@@ -19,7 +19,7 @@ class GitHubError extends Error {
 }
 
 function github(env: Env) {
-  const call = async <T = any>(method: string, path: string, body?: unknown): Promise<T> => {
+  const call = async <T = unknown>(method: string, path: string, body?: unknown): Promise<T> => {
     const r = await fetch(`https://api.github.com/repos/${env.CMS_REPO}${path}`, {
       method,
       headers: {
@@ -127,14 +127,12 @@ export default {
         const media = new Set([...(await gh.media()), ...uploads.map((u) => u.name)]);
         const result = check(body.content, (f) => media.has(f));
         if (!result.ok) return json({ ok: false, errors: result.errors }, 400);
-        // Only the files the nights now name
-        const named = new Set<string>();
-        for (const n of [...result.content.events.coming, ...result.content.events.past]) { named.add(n.img); named.add(n.img.replace(/\.webp$/, '.jpg')); if (n.loop) named.add(n.loop); }
-        const keep = uploads.filter((u) => named.has(u.name));
+        const { coming, past } = result.content.events;
+        const used = named([...coming, ...past]);
+        const keep = uploads.filter((u) => used.has(u.name));
         const data = dataFiles(result.content);
-        const c = result.content;
         const sha = await gh.commit(
-          `CMS: ${c.events.coming.length} coming nights, ${c.events.past.length} past${keep.length ? `; ${keep.length} new file${keep.length > 1 ? 's' : ''}` : ''}`,
+          `CMS: ${coming.length} coming nights, ${past.length} past${keep.length ? `; ${keep.length} new file${keep.length > 1 ? 's' : ''}` : ''}`,
           [...keep.map((u) => ({ path: u.path, base64: u.base64 })), ...Object.entries(data).map(([path, text]) => ({ path, text }))],
         );
         console.log(JSON.stringify({ cms: 'save', commit: sha, files: keep.length }));

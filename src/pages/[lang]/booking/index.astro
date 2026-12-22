@@ -7,57 +7,50 @@ import Base from '../../../layouts/Base.astro';
 import Logo from '../../../components/Logo.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import Photo from '../../../components/Photo.astro';
-import { type Lang, ui, langPaths } from '../../../data/i18n';
+import { ui, langPaths, say, type Lang } from '../../../data/i18n';
 import { site } from '../../../data/site';
 import { media } from '../../../data/content';
 import { keepShort } from '../../../data/format';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
-const f = ui[lang].form;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
-const L = ru
-  ? {
-      title: 'Бронь',
-      description: 'Бронь стола, ложи у сцены или отдельного кабинета в HOTLAND: имя и телефон, затем звонок менеджера.',
-      sub: 'Стол в зале, ложа у сцены <em>или отдельный кабинет</em>',
-      lead: 'Оставьте имя и телефон. Менеджер перезвонит и подтвердит бронь.',
-      book: 'Забронировать',
-      alt: 'За столом: руки в тёмных костюмах поднимают бокалы виски над ведром со льдом',
-      ask: 'Менеджер может перезвонить вам сам.',
-      callback: 'Заказать звонок',
-    }
-  : zh
-  ? {
-      title: '预订',
-      description: '在HOTLAND预订大厅桌位、舞台边包厢或私人包间：留下姓名和电话，经理会给您回电。',
-      sub: '大厅桌位、舞台边包厢<em>或私人包间</em>',
-      lead: '留下姓名和电话，经理会回电确认预订。',
-      book: '预订',
-      alt: '桌边：身着深色西装的手举起威士忌酒杯，下方是冰桶',
-      ask: '经理可以给您回电。',
-      callback: '预约回电',
-    }
-  : {
-      title: 'Booking',
-      description: 'Book a table, a booth by the stage or a private room at HOTLAND: your name and phone, then a call from your manager.',
-      sub: 'A table in the main room, a booth by the stage <em>or a private room</em>',
-      lead: 'Leave your name and phone. Your manager calls back to confirm.',
-      book: 'Book',
-      alt: 'At the table: hands in dark suits raise glasses of whisky over the ice bucket',
-      ask: 'Your manager can call you back.',
-      callback: 'Request a call',
-    };
+const t = ui[lang];
+const f = t.form;
+const L = {
+  ru: {
+    title: 'Бронь',
+    description: 'Бронь стола, ложи у сцены или отдельного кабинета в HOTLAND: имя и телефон, затем звонок менеджера.',
+    sub: 'Стол в зале, ложа у сцены <em>или отдельный кабинет</em>',
+    lead: 'Оставьте имя и телефон. Менеджер перезвонит и подтвердит бронь.',
+    alt: 'За столом: руки в тёмных костюмах поднимают бокалы виски над ведром со льдом',
+    ask: 'Менеджер может перезвонить вам сам.',
+  },
+  en: {
+    title: 'Booking',
+    description: 'Book a table, a booth by the stage or a private room at HOTLAND: your name and phone, then a call from your manager.',
+    sub: 'A table in the main room, a booth by the stage <em>or a private room</em>',
+    lead: 'Leave your name and phone. Your manager calls back to confirm.',
+    alt: 'At the table: hands in dark suits raise glasses of whisky over the ice bucket',
+    ask: 'Your manager can call you back.',
+  },
+  zh: {
+    title: '预订',
+    description: '在HOTLAND预订大厅桌位、舞台边包厢或私人包间：留下姓名和电话，经理会给您回电。',
+    sub: '大厅桌位、舞台边包厢<em>或私人包间</em>',
+    lead: '留下姓名和电话，经理会回电确认预订。',
+    alt: '桌边：身着深色西装的手举起威士忌酒杯，下方是冰桶',
+    ask: '经理可以给您回电。',
+  },
+}[lang];
 ---
 <Base lang={lang} title={L.title} description={L.description}>
   {/* Closed, the button under the page's name opens it again. */}
   <PageTitle title={L.title} sub={L.sub} lead={L.lead}>
-    <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">{L.book}</button>
+    <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">{t.book}</button>
   </PageTitle>
 
   <section class="sec bkp pic-room" data-room>
-    <h2 class="sr-only">{ru ? 'Заявка на бронь' : zh ? '预订申请' : 'Your booking request'}</h2>
+    <h2 class="sr-only">{say(lang, 'Заявка на бронь', 'Your booking request', '预订申请')}</h2>
     <div class="wrap g12 bkp-in">
       {/* an evening at a table: the page's picture */}
       <div class="bkp-shot">
@@ -69,7 +62,7 @@ const L = ru
           <p class="t-s" set:html={keepShort(L.ask, lang)} />
               <div class="btns invite-ask">
                 {/* frames: «Забронировать» stays the page's one main button */}
-                <button class="btn btn-line btn-sm" type="button" data-contact="callback">{L.callback}</button>
+                <button class="btn btn-line btn-sm" type="button" data-contact="callback">{t.callback}</button>
               </div>
               {(site.whatsapp || site.telegram) && <p class="t-s invite-or">{f.faster}</p>}
           {(site.whatsapp || site.telegram) && (

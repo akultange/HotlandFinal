@@ -7,7 +7,7 @@ import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
 import { site, hoursLine } from '../../data/site';
 import { photo } from '../../data/images';
-import { type Lang, ui, tr, langPaths } from '../../data/i18n';
+import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
 import { careers, media } from '../../data/content';
 import { keepShort } from '../../data/format';
 import InkArt from '../../components/InkArt.astro';
@@ -17,8 +17,6 @@ import CareersCall from '../../components/CareersCall.astro';
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
-const ru = lang === 'ru';
-const zh = lang === 'zh';
 
 // Each role's picture, from the gallery: which one, and how it is cut for a card.
 const shots = [
@@ -34,27 +32,26 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   src: media(shots[i].img),
   set: await photo(media(shots[i].img), '(min-width: 900px) min(19vw, 260px), (min-width: 600px) 46vw, 92vw', i > 1),
 })));
-const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : zh ? ['岗位', '联系方式', '自我介绍'] : ['The role', 'How to reach you', 'A few words about you'];
+const steps = say(lang, ['Роль', 'Как связаться', 'Пара слов о себе'], ['The role', 'How to reach you', 'A few words about you'], ['岗位', '联系方式', '自我介绍']);
 // The questions, in two columns: before applying, then after. An answer may name the club's night ({hours}).
 const hours = hoursLine(lang);
 const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lang).replace('{hours}', hours), lang) }));
 const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(faq.length / 2))];
 ---
-<Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} heavyScroll>
+<Base lang={lang} title={t.nav.careers} description={tr(careers.lead, lang)} heavyScroll>
   <PageTitle
-    crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.footer.careers }]}
-    title={t.footer.careers}
+    title={t.nav.careers}
     sub={tr(careers.title, lang)}
   >
     {/* the main action is the form, as in the casting call on the other pages; Telegram is the second one */}
-    <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : zh ? '填写申请表' : 'Apply'}</a>
+    <a class="btn btn-crimson" href="#apply" data-apply>{t.apply}</a>
     {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
     <CareersCall lang={lang} />
   </PageTitle>
 
   {/* 01 The roles */}
   <section class="sec-t cr-sec pic-room" data-room>
-    <h2 class="sr-only" id="cr-who">{ru ? 'Кого мы ищем' : zh ? '我们在找谁' : 'Who we’re looking for'}</h2>
+    <h2 class="sr-only" id="cr-who">{say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}</h2>
     <div class="wrap">
       <ul class="cr-roles" aria-labelledby="cr-who">
         {roles.map((r, i) => (
@@ -62,7 +59,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
             <a class="cr-role" href="#apply" data-apply data-apply-role={i}>
               <span class="photo cr-shot" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}><img src={r.src} {...r.set} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></span>
               <span class="cr-k">{r.name}</span>
-              <span class="cr-go">{ru ? 'Откликнуться' : zh ? '申请' : 'Apply'}<i aria-hidden="true">→</i></span>
+              <span class="cr-go">{say(lang, 'Откликнуться', 'Apply', '申请')}<i aria-hidden="true">→</i></span>
             </a>
           </li>
         ))}
@@ -104,22 +101,22 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
         <div class="cta-words">
           <div class="cr-apply-head">
             <p class="ovl">{tr(ovl.apply, lang)}</p>
-            <h2 class="t-l cta-h" set:html={ru ? 'Отправить <em>анкету</em>' : zh ? '提交<em>申请</em>' : 'Apply <em>in private</em>'} />
-            <p class="lead">{ru ? 'Три коротких шага. Ответим в течение двух дней.' : zh ? '三个简短步骤。我们将在两天内回复。' : 'Three short steps. We reply within two days.'}</p>
+            <h2 class="t-l cta-h" set:html={say(lang, 'Отправить <em>анкету</em>', 'Apply <em>in private</em>', '提交<em>申请</em>')} />
+            <p class="lead">{say(lang, 'Три коротких шага. Ответим в течение двух дней.', 'Three short steps. We reply within two days.', '三个简短步骤。我们将在两天内回复。')}</p>
           </div>
           <div class="cta-act">
-            <ol class="cr-steps" aria-label={ru ? 'Анкета: три шага' : zh ? '申请表：三个步骤' : 'The form: three steps'}>
+            <ol class="cr-steps" aria-label={say(lang, 'Анкета: три шага', 'The form: three steps', '申请表：三个步骤')}>
               {steps.map((s) => <li><span>{s}</span></li>)}
             </ol>
             <div class="btns">
-              <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : zh ? '填写申请表' : 'Apply'}</a>
+              <a class="btn btn-crimson" href="#apply" data-apply>{t.apply}</a>
               {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
             </div>
             <CareersCall lang={lang} />
           </div>
         </div>
         <div class="cta-art cr-art">
-          <InkArt src="comic-door.webp" boil="comic-door-boil.webp" draw="comic-door-draw.webp" fx="snow" w={896} h={1120} alt={ru ? 'Рисунок тушью: дверь клуба приоткрыта, из щели льётся красный свет по мокрой брусчатке, бархатный канат, снег' : zh ? '墨线画：俱乐部的门半开，红光从门缝流到湿漉漉的石板路上，天鹅绒围绳，飘雪' : 'An ink drawing: the club’s door ajar, red light pouring from the gap across the wet cobbles, the velvet rope, falling snow'} />
+          <InkArt src="comic-door.webp" boil="comic-door-boil.webp" draw="comic-door-draw.webp" fx="snow" w={896} h={1120} alt={say(lang, 'Рисунок тушью: дверь клуба приоткрыта, из щели льётся красный свет по мокрой брусчатке, бархатный канат, снег', 'An ink drawing: the club’s door ajar, red light pouring from the gap across the wet cobbles, the velvet rope, falling snow', '墨线画：俱乐部的门半开，红光从门缝流到湿漉漉的石板路上，天鹅绒围绳，飘雪')} />
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@
 // Telegram and the club's Bitrix24 CRM; the anonymous counts (scripts/track.ts) carry nothing personal; the IP
 // address is kept only as a hash, for a day, against abuse; Metrica runs with Webvisor off. Change the site, change
 // these.
-import type { Lang } from './i18n';
+import { say, type Lang } from './i18n';
 import { site } from './site';
 
 type Block = string | readonly string[];
@@ -16,7 +16,7 @@ export type LegalKey = (typeof LEGAL)[number];
 export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
   const op = site.legal.name[lang], inn = site.legal.inn, ogrn = site.legal.ogrn, addr = site.legal.address[lang], mail = site.email;
   const p = (s: string) => `/${lang}/${s}/`;
-  return lang === 'ru' ? ru(key) : lang === 'zh' ? zh(key) : en(key);
+  return say(lang, ru, en, zh)(key);
 
   function ru(k: LegalKey): LegalDoc {
     const who = `${op} (ИНН ${inn}, ОГРН ${ogrn}, адрес: ${addr})`;

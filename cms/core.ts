@@ -1,12 +1,12 @@
 // What the CMS may save: the rules shared by its two ways of saving. On a developer's machine integration.mjs writes the
 // files in this folder; online worker.ts commits them to the repository, and the site is built again from there.
 
-type L = { ru: string; en: string };
-type Night = {
+export type L = { ru: string; en: string };
+export type Night = {
   slug: string; date: string; entry: number; title: L; text: L; dress?: L;
   img: string; alt: L; loop?: string; zoom?: number; drop?: number; pos?: string;
 };
-type Content = { events: { coming: Night[]; past: Night[] } };
+export type Content = { events: { coming: Night[]; past: Night[] } };
 /** A picture or film sent with a save: its file name in public/media and its contents (base64). */
 export type Upload = { name: string; data: string };
 
@@ -26,6 +26,8 @@ const text = (v: unknown, max: number, multiline = false) => {
   return s.trim().slice(0, max);
 };
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v));
+/** What was sent under a name; undefined where there is nothing of the kind. */
+const at = (v: unknown, name: string) => (v as Record<string, unknown> | null | undefined)?.[name];
 
 /** A picture the pages name: a CMS upload may still be a .jpg in the repository (the build makes its .webp). */
 const pictureKnown = (name: string, known: (file: string) => boolean) =>
@@ -35,58 +37,63 @@ const pictureKnown = (name: string, known: (file: string) => boolean) =>
  *  length, nothing else. `known(file)` says whether public/media has a file (or this save brings it). */
 export function check(input: unknown, known: (file: string) => boolean): { ok: true; content: Content } | { ok: false; errors: string[] } {
   const errors: string[] = [];
-  const src = (input ?? {}) as Record<string, any>;
-  const pair = (v: any, where: string, max: number, need = true, multiline = false): L | undefined => {
-    const out = { ru: text(v?.ru, max, multiline), en: text(v?.en, max, multiline) };
+  const pair = (v: unknown, where: string, max: number, need = true, multiline = false): L | undefined => {
+    const out = { ru: text(at(v, 'ru'), max, multiline), en: text(at(v, 'en'), max, multiline) };
     if (need && (!out.ru || !out.en)) errors.push(`${where}: Russian and English are both needed`);
     return !need && !out.ru && !out.en ? undefined : out;
   };
   const slugs = new Set<string>();
-  const night = (v: any, where: string): Night => {
-    const title = pair(v?.title, `${where} title`, 80)!;
-    const slug = text(v?.slug, 60).toLowerCase();
+  const night = (v: unknown, where: string): Night => {
+    const title = pair(at(v, 'title'), `${where} title`, 80)!;
+    const slug = text(at(v, 'slug'), 60).toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(slug)) errors.push(`${where}: its address name (slug) may only have latin letters, digits and dashes`);
     else if (slugs.has(slug)) errors.push(`${where}: another night already has the address name "${slug}"`);
     slugs.add(slug);
-    const date = text(v?.date, 10);
+    const date = text(at(v, 'date'), 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) errors.push(`${where}: the date is missing`);
-    const entry = Math.round(num(v?.entry));
+    const entry = Math.round(num(at(v, 'entry')));
     if (!(entry >= 0 && entry <= 1_000_000)) errors.push(`${where}: the entry price must be a number`);
-    const img = text(v?.img, 120);
+    const img = text(at(v, 'img'), 120);
     if (!img) errors.push(`${where}: a photo is needed`);
     else if (!pictureKnown(img, known)) errors.push(`${where}: the photo ${img} was not found`);
-    const loop = text(v?.loop, 120) || undefined;
+    const loop = text(at(v, 'loop'), 120) || undefined;
     if (loop && (!/\.mp4$/.test(loop) || !known(loop))) errors.push(`${where}: the film ${loop} was not found`);
     const out: Night = {
       slug, date, entry, title,
-      text: pair(v?.text, `${where} text`, 400, true, false)!,
-      img, alt: pair(v?.alt, `${where} photo description`, 300)!,
+      text: pair(at(v, 'text'), `${where} text`, 400, true, false)!,
+      img, alt: pair(at(v, 'alt'), `${where} photo description`, 300)!,
     };
-    const dress = pair(v?.dress, `${where} dress code`, 60, false);
+    const dress = pair(at(v, 'dress'), `${where} dress code`, 60, false);
     if (dress) out.dress = dress;
     if (loop) out.loop = loop;
-    const zoom = num(v?.zoom), drop = num(v?.drop);
-    if (v?.zoom != null && v.zoom !== '' && zoom !== 1) {
+    const given = (name: string) => at(v, name) != null && at(v, name) !== '';
+    const zoom = num(at(v, 'zoom')), drop = num(at(v, 'drop'));
+    if (given('zoom') && zoom !== 1) {
       if (zoom >= 1 && zoom <= 3) out.zoom = +zoom.toFixed(3); else errors.push(`${where}: zoom goes from 1 to 3`);
     }
-    if (v?.drop != null && v.drop !== '' && drop !== 0) {
+    if (given('drop') && drop !== 0) {
       if (drop >= -60 && drop <= 60) out.drop = +drop.toFixed(2); else errors.push(`${where}: lower goes from -60 to 60`);
     }
-    const pos = text(v?.pos, 20);
+    const pos = text(at(v, 'pos'), 20);
     if (pos) {
       if (/^\d{1,3}% \d{1,3}%$/.test(pos)) out.pos = pos; else errors.push(`${where}: the photo's focus is two percentages, like "50% 30%"`);
     }
     return out;
   };
-  const list = (v: any, max: number, where: string) => {
+  const list = (v: unknown, max: number, where: string): unknown[] => {
     if (!Array.isArray(v)) { errors.push(`${where}: missing`); return []; }
     if (v.length > max) errors.push(`${where}: no more than ${max}`);
     return v.slice(0, max);
   };
-  const coming = list(src.events?.coming, 40, 'Coming nights').map((v, i) => night(v, `Coming night ${i + 1}`));
-  const past = list(src.events?.past, 200, 'Past nights').map((v, i) => night(v, `Past night ${i + 1}`));
+  const events = at(input, 'events');
+  const coming = list(at(events, 'coming'), 40, 'Coming nights').map((v, i) => night(v, `Coming night ${i + 1}`));
+  const past = list(at(events, 'past'), 200, 'Past nights').map((v, i) => night(v, `Past night ${i + 1}`));
   return errors.length ? { ok: false, errors: errors.slice(0, 30) } : { ok: true, content: { events: { coming, past } } };
 }
+
+/** The files these nights name in public/media: a photo may be there as the .jpg it came as. */
+export const named = (nights: Night[]) =>
+  new Set(nights.flatMap((n) => [n.img, n.img.replace(/\.webp$/, '.jpg'), ...(n.loop ? [n.loop] : [])]).filter(Boolean));
 
 /** The file the site reads, as the repository keeps it (two spaces, a newline at the end). */
 export const files = (c: Content) => ({

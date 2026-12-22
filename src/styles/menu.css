@@ -46,7 +46,7 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
 /* without scripts: no tabs, the three lists one after another, each under its own heading */
 .bm-panel-h { margin: 0 0 18px; font: 500 var(--item)/1.15 var(--f-text); }
 /* with the tabs, each panel's own heading is for screen readers only (the tab says it on screen) */
-.bm.tabbed .bm-panel-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bm.tabbed .bm-panel-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bm:not(.tabbed) .bm-tabs { display: none; }
 .bm:not(.tabbed) .bm-panel + .bm-panel { margin-top: 56px; }
 /* with them: the chosen list rises in */
