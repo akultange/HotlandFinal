@@ -3,6 +3,7 @@
 // The club's logo (data/art-steel.ts) on the site's concrete, and nothing else. The name is 584 px of the 1200: Telegram
 // and VK show the whole picture, WhatsApp may cut a square from its middle, and in both the name stays whole.
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { openBrowser } from './browser.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -21,6 +22,6 @@ await page.setContent(`<!doctype html><meta charset="utf-8"><style>
   svg { position: absolute; z-index: 1; left: ${(1200 - W) / 2}px; top: ${(306 - mid * k).toFixed(1)}px; width: ${W}px; height: ${(L.box[3] * k).toFixed(1)}px; overflow: visible; }
 </style><div><svg viewBox="0 0 ${L.box[2]} ${L.box[3]}"><defs>${L.defs}</defs>${L.under || ''}${L.aura}${L.sign}${L.core}${L.letters}<g${L.clip ? ` clip-path="url(#${L.clip})"` : ''}>${L.reflect}</g></svg></div>`);
 await page.waitForTimeout(400);
-await page.screenshot({ path: new URL('public/og/hotland.jpg', root).pathname, type: 'jpeg', quality: 88 });
+await page.screenshot({ path: fileURLToPath(new URL('public/og/hotland.jpg', root)), type: 'jpeg', quality: 88 });
 await browser.close();
 console.log('public/og/hotland.jpg');

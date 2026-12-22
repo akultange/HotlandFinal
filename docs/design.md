@@ -48,9 +48,9 @@ own system face.
 
 ## Pictures
 
-On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the stone at
-its top and its foot. Black and white, or with the club's red kept. Drawings are of two kinds: thin steel lines (`src/data/lineart.ts`), and ink with burgundy, drawn live as they come into view
-(`InkArt.astro`, `HouseRules.astro`).
+On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the stone
+at its top and its foot. Black and white, or with the club's red kept. Drawings are of two kinds: thin steel lines
+(`src/data/lineart.ts`), and ink with burgundy, drawn live as they come into view (`InkArt.astro`, `HouseRules.astro`).
 
 ## Motion
 

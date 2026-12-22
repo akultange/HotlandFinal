@@ -109,7 +109,7 @@ const entrySets = await Promise.all([
   {/* THE DOOR: where the club's entrance is, as the page's lead promised */}
   <section class="sec ab-entry" aria-label={say(lang, 'Вход и ресепшн', 'The entrance and reception', '入口与前台')}>
     <div class="wrap ab-entry-in">
-      <figure class="ab-entry-a">
+      <figure>
         <div class="ab-entry-ph"><img src="/media/brand-entrance.webp" {...entrySets[0]} alt={say(lang, 'Вход в HOTLAND: чёрный фасад с вывеской, красная линия света по двери и по полу', 'The way into HOTLAND: a black front with the sign, a red line of light down the door and across the floor', 'HOTLAND入口：带招牌的黑色门面，一道红光沿着门和地面延伸')} loading="lazy" decoding="async" /></div>
         <figcaption><span class="ab-entry-k">{say(lang, 'Вход', 'The entrance', '入口')}</span>{say(lang, 'Красная линия света ведёт к двери.', 'A red line of light leads to the door.', '一道红光引您走向大门。')}</figcaption>
       </figure>
@@ -121,7 +121,7 @@ const entrySets = await Promise.all([
   </section>
 
   {/* THE CLUB: the heading row, then the main room photographed and the club's rooms beside it */}
-  <section class="sec ab-club" id="club" aria-labelledby="club-h" data-ra-host>
+  <section class="sec" id="club" aria-labelledby="club-h" data-ra-host>
     <div class="wrap">
       <div class="bighead">
         <p class="ovl">{tr(ovl.club, lang)}</p>
@@ -151,7 +151,7 @@ const entrySets = await Promise.all([
   </section>
 
   {/* HOUSE RULES: a programme, beside the club's door */}
-  <section class="sec soot ab-rules" id="rules" aria-labelledby="rules-h">
+  <section class="sec soot" id="rules" aria-labelledby="rules-h">
     <div class="wrap">
       <div class="bighead">
         <p class="ovl">{tr(ovl.rules, lang)}</p>

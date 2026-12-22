@@ -94,7 +94,6 @@
 @keyframes poster-settle { from { scale: 1.08; } }
 @keyframes poster-name-in { from { opacity: 0; translate: 0 10%; } }
 @keyframes poster-throw { from { -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
-.poster-frame > .rv-shade { display: none; } /* not the dark that slides off the others: it is a shade deeper than the print */
 html.motion .poster.is-in .poster-shot img { animation: poster-settle 1.8s var(--ease-out) var(--d, 0s) backwards; }
 html.motion .poster.is-in .poster-top { animation: poster-name-in 1s var(--ease-out) calc(var(--d, 0s) + .25s) backwards; }
 html.motion .poster-shot {

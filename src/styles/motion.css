@@ -40,7 +40,7 @@ html.motion :where(.t-xl, .t-l):not(.split, .hero *, .gate *, .mnav *, dialog *)
 .sl-mask { padding: .18em .05em .3em .06em; margin: -.18em -.05em -.3em -.06em; }
 
 /* a picture drifts inside its frame (a computer; motion.ts sets --py) */
-.px img { top: -9%; height: 118%; translate: 0 var(--py, 0); }
+html.motion .px > img { top: -9%; height: 118%; translate: 0 var(--py, 0); }
 
 /* ---------- Turns and pulses ----------
    --run: the time left before the night's acts, or the parties' scenes, take their next turn. --hp: the one pulse of a word

@@ -30,7 +30,7 @@ function ask(gate: HTMLElement) {
   /** Which cut of the films this screen gets: taller than wide, or not. */
   const upright = () => matchMedia('(max-aspect-ratio: 1/1)').matches;
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-  const decoded = (src: string) => { const img = new Image(); img.src = src; return img.decode().catch(() => {}); };
+  const decoded = async (src: string) => { const img = new Image(); img.src = src; await img.decode().catch(() => {}); };
 
   /* ---------- The page behind the door ----------
      Hidden at first (gate.css). Once drawn, it is out of reach (inert): the keyboard and screen readers stay in the

@@ -14,7 +14,7 @@ html.bk-lock { overflow: hidden; }
 .bk .ask-head .ask-h { font-size: min(var(--fs-head), 100cqw / var(--fit, 13.6)); }
 /* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января» */
 .bk-for {
-  margin: 0; font: 400 13px/1.45 var(--f-text); color: var(--fg-2);
+  font: 400 13px/1.45 var(--f-text); color: var(--fg-2);
 }
 
 /* ---------- Sent ---------- */

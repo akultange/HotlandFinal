@@ -164,7 +164,7 @@ const latin = (s: string) => (s || '').toLowerCase().replace(/[а-яё]/g, (c) =
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
 const stamp = () => Date.now().toString(36);
 const loc = () => (lang === 'ru' ? 'ru-RU' : 'en-GB');
-const money = (n: number) => `${(n || 0).toLocaleString(loc())} ₽`;
+const money = (n: number) => `${(n || 0).toLocaleString(loc())}\u00a0₽`;
 /** A text in the page's language, or in the other when it has none. */
 const say = (p: L | undefined) => (p?.[lang] || p?.[other(lang)] || '').trim();
 

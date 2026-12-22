@@ -7,7 +7,7 @@
 }
 
 /* ---------- The stage (its frame and its light: prints.css) ---------- */
-.nta-stage { position: relative; margin: 0; overflow: hidden; touch-action: pan-y; }
+.nta-stage { position: relative; overflow: hidden; touch-action: pan-y; }
 /* ---------- Phones: the row of cards (styles/rail.css) ---------- */
 @media (min-width: 900px) { .nta-rail { display: none; } }
 @media (max-width: 899px) {
@@ -15,7 +15,7 @@
   .nta-stage, .nta-acts { display: none; }
   .nta-card .rail-cap { padding-top: 6px; }
   .nta-card-pic { aspect-ratio: 4 / 5; outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
-  .nta-card-pic :is(img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .nta-card-pic :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .nta-card-pic video { opacity: 0; transition: opacity .6s ease; }
   .nta-card.looping video { opacity: 1; }
   /* the hour large in the brandbook's steel, the act's name beside it */
@@ -42,12 +42,12 @@
 @keyframes nta-lights { 0% { opacity: 0; } 24% { opacity: 1; } 42% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- The programme ---------- */
-.nta-acts { list-style-type: ""; margin: 0; padding: 0; border-top: 1px solid var(--rule); align-self: start; }
+.nta-acts { border-top: 1px solid var(--rule); align-self: start; }
 .nta-act { position: relative; border-bottom: 1px solid var(--rule); }
 .nta-tab {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: clamp(18px, 2vw, 32px);
   width: 100%; padding: var(--row-y) 0; text-align: left; color: var(--ash);
-  -webkit-tap-highlight-color: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 /* the hour: a large figure, in the brand's steel */
 .nta-time {
@@ -72,7 +72,7 @@
 /* the chosen act's words open under its name */
 .nta-words { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease-out); }
 .nta-words-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .35s var(--ease-out), padding-bottom .6s var(--ease-out); }
-.nta-words-in .body { max-width: 44ch; margin: 0; color: var(--fg-2); text-wrap: pretty; }
+.nta-words-in .body { max-width: 44ch; text-wrap: pretty; }
 .nta-act.on .nta-words { grid-template-rows: 1fr; }
 .nta-act.on .nta-words-in { padding-bottom: clamp(22px, 2vw, 30px); opacity: 1; transition: opacity .6s var(--ease-out) .18s, padding-bottom .6s var(--ease-out); }
 

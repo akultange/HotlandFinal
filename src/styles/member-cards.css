@@ -156,7 +156,6 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) { opacity: 0; animat
   margin-top: clamp(56px, 6vw, 96px); padding-top: clamp(32px, 3.4vw, 52px); border-top: 1px solid var(--rule);
 }
 .mem-note { display: grid; grid-template-columns: clamp(132px, 14vw, 210px) minmax(0, 1fr); align-items: center; gap: clamp(20px, 2.6vw, 44px); min-width: 0; }
-.mem-art { width: 100%; }
 .mem-cap { display: grid; justify-items: start; gap: 8px; min-width: 0; }
 /* what it is, quietly, in the text face; then what to know, larger */
 .mem-k { font: 400 15px/1.4 var(--f-text); color: var(--ash); }

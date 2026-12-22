@@ -33,15 +33,13 @@ html.ask-lock { overflow: hidden; }
 .ask-top { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 8px; }
 .ask-switch { display: flex; flex: 0 1 auto; gap: 8px; min-width: 0; }
 .ask-switch button {
-  flex: 1 1 auto; height: 48px; padding: 0 20px; font: 400 16px/1 var(--f-text); color: var(--fg-2); white-space: nowrap;
-  background: none; box-shadow: var(--plate-edge); transition: box-shadow .25s ease, color .25s ease;
+  flex: 1 1 auto; height: 48px; padding: 0 20px; font: 400 16px/1 var(--f-text); color: var(--fg-2); white-space: nowrap; box-shadow: var(--plate-edge); transition: box-shadow .25s ease, color .25s ease;
 }
 @media (hover: hover) { .ask-switch button[aria-pressed="false"]:hover { color: var(--fg); box-shadow: var(--plate-edge-lit); } }
 /* the one you are in: framed in shirt white over its lit seam, as every chosen thing on the site */
 .ask-switch button[aria-pressed="true"] { color: var(--fg); box-shadow: var(--chosen); }
 .ask-x {
-  display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin-left: auto; color: var(--fg-2);
-  background: none; box-shadow: var(--ctl-line); transition: box-shadow .2s ease, color .2s ease;
+  display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin-left: auto; color: var(--fg-2); box-shadow: var(--ctl-line); transition: box-shadow .2s ease, color .2s ease;
 }
 @media (hover: hover) { .ask-x:hover { color: var(--fg); } }
 .ask-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
@@ -55,10 +53,10 @@ html.ask-lock { overflow: hidden; }
    on a 390px phone «Звонок» and the consent ran off the card's right edge. */
 .ask-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .ask-head { display: grid; gap: 8px; }
-.ask-h { margin: 0; font: 400 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); text-wrap: balance; }
+.ask-h { font: 400 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); text-wrap: balance; }
 .ask .field label { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
 .ask-h:focus { outline: none; }
-.ask-lead { margin: 0; font: 400 16px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+.ask-lead { font: 400 16px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 /* The name over the phone, on every screen */
 .ask-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .ask .field textarea { min-height: 84px; }
@@ -66,7 +64,7 @@ html.ask-lock { overflow: hidden; }
 
 /* the foot: what is wrong, in a row of its own, then the button */
 .ask-foot { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--rule); }
-.ask-send { width: 100%; justify-content: center; }
+.ask-send { width: 100%; }
 
 /* sent, or not sent: the words and the ways on, in place of the form. The two ways in and the foot go, and the
    cross keeps its corner without a row of its own: the sign that it is sent (or the heading) stands level with
@@ -96,9 +94,9 @@ html.ask-lock { overflow: hidden; }
   .ask-x { width: 44px; height: 44px; }
   .ask-h { font-size: var(--fs-head); }
   .ask-fail .ask-h { min-height: 44px; padding-right: 56px; }
-  .ask-fields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ask-fields { gap: 16px; }
 }
-@media (max-width: 374px) { .ask-switch button { padding: 0 10px; font-size: 14px; } }
+@media (max-width: 374px) { .ask-switch button { padding: 0 10px; } }
 @keyframes ask-up { from { translate: 0 100%; } }
 @keyframes ask-down { to { translate: 0 100%; } }
 /* less motion: the card and the dark still come and go in a short fade, but nothing moves */

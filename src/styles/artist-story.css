@@ -15,7 +15,7 @@ html.mdv-lock { overflow: hidden; }
 }
 .mdv-big {
   /* her name, as big as the space above the words allows (the script fits it: --bs), faint, behind her */
-  position: absolute; left: var(--ix, 60%); top: var(--bt, 80px); z-index: 0; margin: 0; white-space: nowrap; pointer-events: none;
+  position: absolute; left: var(--ix, 60%); top: var(--bt, 80px); z-index: 0; white-space: nowrap; pointer-events: none;
   font: 400 var(--bs, 120px)/.9 var(--f-text);
   color: rgba(236, 236, 237, .12);
 }
@@ -39,7 +39,7 @@ html.mdv-lock { overflow: hidden; }
 /* the buttons: square plates, smoked and solid, inside one hairline; under the pointer the hairline comes up to
    shirt white */
 .mdv-btn {
-  position: absolute; display: grid; place-items: center; padding: 0; color: #fff; cursor: pointer;
+  position: absolute; display: grid; place-items: center; color: #fff;
   background: var(--smoke); box-shadow: var(--ctl-line);
   transition: box-shadow .3s ease, scale .3s var(--ease-out);
 }
@@ -58,8 +58,7 @@ html.mdv-lock { overflow: hidden; }
 /* her name: the text face at its heavier weight, large, in shirt white (the box as wide as the name;
    scripts/story.ts sets a long name smaller when the room is short) */
 .mdv-name {
-  width: max-content;
-  margin: 0; font: 400 clamp(36px, 3.6vw, 60px)/1.05 var(--f-text); color: var(--fg);
+  width: max-content; font: 400 clamp(36px, 3.6vw, 60px)/1.05 var(--f-text); color: var(--fg);
   padding-bottom: .06em;
 }
 .mdv-text { margin: 14px 0 28px; font: 400 clamp(17px, 1.3vw, 20px)/1.55 var(--f-text); color: var(--fg-2); }

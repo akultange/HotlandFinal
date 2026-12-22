@@ -15,7 +15,7 @@ const opts = [
 const here = opts.find((o) => o.code === lang)!;
 ---
 <details class:list={['lgf', cls]} data-lgf>
-  <summary class="lgf-btn" aria-label={`${say(lang, 'Язык', 'Language', '语言')}: ${here.name}`}>
+  <summary aria-label={`${say(lang, 'Язык', 'Language', '语言')}: ${here.name}`}>
     <Fragment set:html={FLAGS[lang]} />
     <svg class="lgf-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" /></svg>
   </summary>

@@ -1,5 +1,5 @@
 // The 18+ door, for the page's other scripts: whether it still stands, what to do once it opens, and the work that can be
-// done behind it (AgeGate.astro opens it).
+// done behind it (gate.ts opens it).
 import { idle } from './idle';
 
 const root = document.documentElement;
@@ -17,7 +17,7 @@ export function onceOpen(fn: () => void) {
 
 /* ---------- Behind the door ----------
    Setting a page up keeps a slow phone busy for a second or two. While the door stands nobody sees the page, so the work
-   waits until the door's own film is playing (AgeGate.astro calls behindDoor), and is then done a piece at a time, each
+   waits until the door's own film is playing (gate.ts calls behindDoor), and is then done a piece at a time, each
    in an idle moment of its own. Whatever is left as the door opens is done at once, before the page is seen. */
 const parts: (() => void)[] = [];
 let started = false, busy = false;

@@ -1,4 +1,4 @@
-// The 18+ door as a place (AgeGate.astro loads this where a graphics card can draw it). Two concrete slabs thirteen
+// The 18+ door as a place (scripts/gate.ts loads this where a graphics card can draw it). Two concrete slabs thirteen
 // metres tall set back in a wall, the club's sign burning in the joint between them, the name across them in steel,
 // the club's flower standing either side, haze, a wet floor.
 import * as THREE from 'three';

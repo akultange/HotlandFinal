@@ -25,7 +25,7 @@ const keep = (s: string) => keepShort(s, lang);
 const next = page.next;
 ---
 <Base lang={lang} title={title} description={tr(page.lead, lang)}>
-  <div class="sp spi" data-sp>
+  <div class="sp" data-sp>
     <SpaceHero lang={lang} title={page.title} sub={page.sub} shot={page.hero} layout="full" book={{ href: book, label: t.bookTable }} />
 
     <div class="spi-route" data-route>
@@ -97,7 +97,7 @@ const next = page.next;
                   {x.name && (i === 0
                     ? <h2 class="t-l sp-name" style={fit(tr(x.name, lang))} data-rise>{tr(x.name, lang)}</h2>
                     : <h3 class="t-l sp-name" style={fit(tr(x.name, lang))} data-rise>{tr(x.name, lang)}</h3>)}
-                  <SpacePrint lang={lang} shot={x} ratio={i === 0 ? '2 / 3' : '3 / 4'} sizes="(max-width: 899px) 86vw, 36vw" class="spi-pair-print" />
+                  <SpacePrint lang={lang} shot={x} ratio={i === 0 ? '2 / 3' : '3 / 4'} sizes="(max-width: 899px) 86vw, 36vw" />
                 </div>
               ))}
             </div>

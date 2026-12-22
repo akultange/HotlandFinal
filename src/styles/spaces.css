@@ -26,25 +26,25 @@
 /* ---------- A print on the wall ---------- */
 .sp-hang { position: relative; isolation: isolate; }
 .sp-print {
-  position: relative; margin: 0; aspect-ratio: var(--r, 4 / 5); overflow: hidden; background: var(--lacquer);
+  position: relative; aspect-ratio: var(--r, 4 / 5); overflow: hidden; background: var(--lacquer);
   outline: var(--edge); outline-offset: -1px;
 }
 .sp-print > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter 1.6s var(--ease-o), scale 2.6s var(--ease-o); }
 @media (prefers-reduced-motion: reduce) { .sp-print > :is(img, video) { transition: none; } }
 
 /* ---------- The night as it is now ---------- */
-.sp-live { display: flex; align-items: baseline; gap: 10px; margin: 0; font: 400 13px/1.5 var(--f-text); color: var(--ash); }
+.sp-live { display: flex; align-items: baseline; gap: 10px; font: 400 13px/1.5 var(--f-text); color: var(--ash); }
 .sp-live-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; translate: 0 -1px; background: var(--light-core); box-shadow: 0 0 3px 1px var(--light), 0 0 10px 2px rgb(232 32 20 / .4); }
 @media (prefers-reduced-motion: no-preference) { .sp-live.is-now .sp-live-dot { animation: sp-breathe 2.8s ease-in-out infinite; } }
 @keyframes sp-breathe { 50% { opacity: .45; } }
 
 /* ---------- The first screen ---------- */
 .sp-hero { position: relative; isolation: isolate; }
-.sp-hero-media { position: relative; margin: 0; overflow: hidden; background: var(--lacquer); }
+.sp-hero-media { position: relative; overflow: hidden; background: var(--lacquer); }
 .sp-hero-media > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sp-hero-in { position: relative; display: grid; gap: clamp(14px, 2.2svh, 26px); }
 .sp-hero-in:has(> .is-short) { row-gap: clamp(8px, 1.4svh, 16px); }
-.sp-hero-h { display: grid; gap: clamp(8px, 1.4svh, 16px); margin: 0; }
+.sp-hero-h { display: grid; gap: clamp(8px, 1.4svh, 16px); }
 .sp-hero-sub { display: block; margin: 0; font: 400 clamp(18px, 1.7vw, 28px)/1.3 var(--f-text); color: var(--shirt); text-wrap: balance; }
 .sp-hero-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 40px; align-items: end; }
 .sp-hero-words { display: grid; gap: 14px; }
@@ -108,7 +108,7 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 .spi-crack-d { fill: rgb(0 0 0 / .62); } /* the broken stone's edges either side of the light */
 .spi-line.has-crack .spi-line-lit { background: transparent; box-shadow: 0 0 8px 1px rgb(227 22 11 / .32), 0 0 22px 5px rgb(227 22 11 / .12); }
 .spi-line.has-crack .spi-line-head {
-  width: 12px; height: 60px; margin: -54px 0 0 -6px; border-radius: 50%; translate: var(--tip-x, 0px) 0;
+  width: 12px; height: 60px; margin: -54px 0 0 -6px; translate: var(--tip-x, 0px) 0;
   background: radial-gradient(50% 50% at 50% 72%, rgb(255 226 212 / .6), rgb(227 22 11 / .38) 46%, transparent 100%); box-shadow: none;
 }
 
@@ -118,7 +118,7 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 .spi-mark {
   position: absolute; left: var(--pad); top: .5em; width: calc(var(--rgap) - 10px); height: 10px; margin-top: -5px;
   font-size: clamp(34px, 4.6vw, 84px); /* the names' size: the mark stands at their first line's middle */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ffe2d4'/%3E%3Cstop offset='.12' stop-color='%23ff8a70'/%3E%3Cstop offset='.3' stop-color='%23e3160b'/%3E%3Cstop offset='1' stop-color='%23e3160b' stop-opacity='.85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 0C1.2 3 3 4 8 4.1L120 5L8 5.9C3 6 1.2 7 0 10Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  background: url('../assets/light/mark.svg?inline') 0 0 / 100% 100% no-repeat;
   filter: drop-shadow(0 0 2px rgb(227 22 11 / .85)) drop-shadow(0 0 7px rgb(227 22 11 / .35));
   transform-origin: 0 50%; transition: transform .8s var(--ease-o), opacity .6s;
 }
@@ -172,7 +172,7 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 }
 
 /* ---------- The way on (both pages): one link, its words beside its picture ---------- */
-.sp-next { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: center; color: inherit; }
+.sp-next { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
 .sp-next-words { display: grid; gap: clamp(14px, 1.6vw, 22px); justify-items: start; }
 .sp-next-name { --nmax: clamp(40px, 5.4vw, 96px); }
 .sp-next-go { margin-top: 8px; }
@@ -189,7 +189,7 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 /* The song: a statement, its capitals at the face's own spacing, not a heading's; its words light one by one (--f), a ball
    of light over them. */
 .spk-song-in { position: relative; }
-.spk-song-text { margin: 0; font-size: min(28px, calc(100cqw / var(--fitw, 6))); line-height: 1.2; letter-spacing: 0; color: var(--shirt); text-wrap: balance; }
+.spk-song-text { font-size: min(28px, calc(100cqw / var(--fitw, 6))); line-height: 1.2; letter-spacing: 0; color: var(--shirt); text-wrap: balance; }
 .spk-song-text .w { position: relative; display: inline-block; white-space: nowrap; }
 .spk-ball { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 6px rgb(232 32 20 / .5); opacity: 0; transform: translate(var(--bx, 0), var(--by, 0)); transition: opacity .3s, transform .12s linear; }
 html.motion .sp.is-live .spk-song-text .w { color: rgb(236 236 237 / .15); text-shadow: none; }
@@ -213,7 +213,7 @@ html.motion .sp.is-live .spk-ball.is-on { opacity: 1; }
 .spk-dawn-in { display: grid; grid-template-columns: minmax(0, 1fr); }
 .spk-dawn-name { margin-bottom: clamp(22px, 2.6vw, 40px); line-height: .94; }
 .spk-dawn-words { display: grid; gap: 14px; margin-top: clamp(22px, 2.6vw, 36px); }
-.spk-dawn-words .lead { max-width: 46ch; color: var(--shirt); }
+.spk-dawn-words .lead { color: var(--shirt); }
 @media (max-width: 899px) {
   .spk-one--0 { width: 88%; }
   .spk-one--1 { width: 76%; justify-self: end; }

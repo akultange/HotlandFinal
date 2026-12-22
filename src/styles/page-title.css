@@ -2,7 +2,7 @@
    band of its photograph under it (.ptitle-band). */
 .ptitle { padding-top: calc(var(--hdr) + clamp(28px, 4vw, 64px)); }
 .ptitle-in { display: grid; gap: clamp(26px, 2.8vw, 44px); }
-.ptitle-h { display: grid; gap: clamp(10px, 1vw, 16px); margin: 0; }
+.ptitle-h { display: grid; gap: clamp(10px, 1vw, 16px); }
 /* The name is held to the column by its own width: --fit, in em, measured in Tenor (data/tenor.ts); on a phone --fit-m, its
    longest word's. */
 .ptitle-name {

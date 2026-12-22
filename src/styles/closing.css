@@ -10,21 +10,21 @@
 .cta-act .lead { max-width: 30ch; text-wrap: pretty; }
 /* the drawing, inside four corner marks of steel */
 .cta-art {
-  --mark: rgb(167 174 179 / .5);
+  --corner: rgb(167 174 179 / .5);
   --arm: clamp(10px, 1.1vw, 16px);
   position: relative; display: grid; place-items: center; min-width: 0;
   min-height: clamp(300px, 37cqw, 520px); padding: clamp(12px, 1.8cqw, 26px);
   background:
-    linear-gradient(var(--mark), var(--mark)) 0 0 / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 0 0 / 1px var(--arm) no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 0 / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 0 / 1px var(--arm) no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 0 100% / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 0 100% / 1px var(--arm) no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 100% / var(--arm) 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) 100% 100% / 1px var(--arm) no-repeat;
+    linear-gradient(var(--corner), var(--corner)) 0 0 / var(--arm) 1px no-repeat,
+    linear-gradient(var(--corner), var(--corner)) 0 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--corner), var(--corner)) 100% 0 / var(--arm) 1px no-repeat,
+    linear-gradient(var(--corner), var(--corner)) 100% 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--corner), var(--corner)) 0 100% / var(--arm) 1px no-repeat,
+    linear-gradient(var(--corner), var(--corner)) 0 100% / 1px var(--arm) no-repeat,
+    linear-gradient(var(--corner), var(--corner)) 100% 100% / var(--arm) 1px no-repeat,
+    linear-gradient(var(--corner), var(--corner)) 100% 100% / 1px var(--arm) no-repeat;
 }
-.cta-guest { width: 100%; height: 100%; }
+.cta-guest { height: 100%; }
 @media (max-width: 899px) {
   .cta-card { grid-template-columns: minmax(0, 1fr); }
   .cta-words { gap: 22px; padding: 22px 0 12px; }

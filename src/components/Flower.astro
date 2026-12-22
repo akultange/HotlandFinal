@@ -7,11 +7,6 @@ const { steel = false, class: cls } = Astro.props;
 const lily = flowerGlow.lily.match(/ d="([^"]+)"/)![1];
 ---
 {/* the lily's own part of the club's file, whose box is the glow's */}
-<svg class:list={['flower', { 'is-steel': steel }, cls]} viewBox="59.21 40.23 48.03 141.04" aria-hidden="true" focusable="false">
-  {steel ? <g class="flower-lily flower-steel"><path d={lily} fill="url(#g-steel-d)" /></g> : (
-    <Fragment>
-      <g class="flower-aura" set:html={flowerGlow.aura} />
-      <g class="flower-lily" set:html={flowerGlow.lily} />
-    </Fragment>
-  )}
+<svg class:list={['flower', cls]} viewBox="59.21 40.23 48.03 141.04" aria-hidden="true" focusable="false">
+  {steel ? <path d={lily} fill="url(#g-steel-d)" /> : <Fragment set:html={flowerGlow.aura + flowerGlow.lily} />}
 </svg>

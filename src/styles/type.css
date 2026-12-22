@@ -84,7 +84,6 @@ html[lang="zh-Hans"] :is(.lead, .body, .t-s, .bs-x) { line-height: 1.8; }
 :is(.center, .bs) .ovl { justify-content: center; }
 :is(.center, .bs) .ovl::after { content: ''; flex: none; width: 28px; height: 1px; background: currentColor; opacity: .6; margin-left: -.22em; }
 @media (max-width: 599px) { .ovl { gap: 12px; } .ovl::before { width: 22px; } }
-.ovl + :is(h2, h3, .t-l) { margin-top: 0; }
 /* In a part that spaces its children with a grid's gap, the gap would stand between the overline and its heading on top
    of the overline's own step: it is taken back (--ovl-pull, the part's gap). */
 .stack { --ovl-pull: 24px; }

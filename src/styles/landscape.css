@@ -7,8 +7,6 @@
 
   /* ---------- Sections breathe less ---------- */
   :root { --sec-y: clamp(36px, 9svh, 56px); }
-  /* a page's name: Tenor's capitals, a size that leaves the screen's height for what follows */
-  .t-xl { font-size: clamp(34px, 11svh, 54px); }
   /* a section's heading at the size it has on an upright phone */
   .t-l { font-size: clamp(24px, 7svh, 32px); }
   .btn { height: 46px; padding: 0 22px; }

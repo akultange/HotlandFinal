@@ -66,8 +66,6 @@ const sizesOf = (p: GalleryPhoto) =>
   import { idle } from '../scripts/idle';
 
   const root = document.documentElement;
-  // the gallery's page, for its own scroll rule (gallery.css): a class, not a :has() asked of the whole page
-  root.classList.add('gxd-page');
   const sec = document.querySelector<HTMLElement>('[data-gxd]');
 
   type Depth = { click: (i: number) => boolean; focus: (i: number) => void; show: (set: number[], from: 'top' | 'walk') => void };

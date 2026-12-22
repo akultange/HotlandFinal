@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 /** Where the CMS's photos and films go (PATHS.media in core.ts). */
@@ -47,7 +48,7 @@ export default function cms() {
         // a Vite plugin of its own, ahead of Astro's: Astro's dev server would answer /api/cms/… itself
         updateConfig({ vite: { plugins: [{ name: 'hotland-cms-dev', enforce: 'pre', configureServer: (server) => serve(server, logger) }] } });
       },
-      'astro:config:done': ({ config }) => { root = decodeURIComponent(config.root.pathname).replace(/^\/([A-Za-z]:)/, '$1'); },
+      'astro:config:done': ({ config }) => { root = fileURLToPath(config.root); },
       'astro:build:start': async ({ logger }) => { await webps(root, (m) => logger.info(m)); },
       'astro:server:setup': async ({ logger }) => { await webps(root, (m) => logger.info(m)); },
     },

@@ -204,7 +204,7 @@ export function inkFilm(
     onFail?: () => void;
   },
 ): Film | null {
-  let gl: WebGLRenderingContext | null = null;
+  let gl: WebGLRenderingContext | null;
   try {
     gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' })
       || (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);

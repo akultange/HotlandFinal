@@ -15,7 +15,7 @@ const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-
 const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone), '(max-width: 899px) 86vw, 1px')));
 const listLabel = say(lang, 'Акты ночи', 'The acts of the night', '夜晚的四幕');
 ---
-<section class="sec nightly nta" aria-labelledby="nightly-h" data-nta>
+<section class="sec nta" aria-labelledby="nightly-h" data-nta>
   <div class="wrap">
     <div class="bighead">
       <p class="ovl">{tr(ovl.nightly, lang)}</p>

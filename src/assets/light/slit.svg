@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 120" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="h" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e3160b" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#cc130c" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#cc130c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b5100a"/>
+      <stop offset=".3" stop-color="#ee2416"/>
+      <stop offset=".5" stop-color="#ff6a52"/>
+      <stop offset=".7" stop-color="#ee2416"/>
+      <stop offset="1" stop-color="#b5100a"/>
+    </linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1ea" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff4ee"/>
+      <stop offset="1" stop-color="#fff1ea" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="6" cy="60" rx="6" ry="52" fill="url(#h)"/>
+  <path d="M6 0C6.35 34 7.7 50 7.7 60S6.35 86 6 120C5.65 86 4.3 70 4.3 60S5.65 34 6 0Z" fill="url(#c)"/>
+  <path d="M6 18C6.2 42 6.75 54 6.75 60S6.2 78 6 102C5.8 78 5.25 66 5.25 60S5.8 42 6 18Z" fill="url(#w)"/>
+</svg>

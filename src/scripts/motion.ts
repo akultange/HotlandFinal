@@ -25,7 +25,9 @@ declare const __RISE__: string;
 const RISE = __RISE__;
 /** Pictures whose light comes on as they arrive (motion.css). */
 const FRAMES = '.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage';
-/** The dark that slides down off a picture as its light comes on (.rv-shade), taken away once it is lit. */
+/** Those of them the dark slides down off; a poster and the parties' stage have a light of their own. */
+const SHADED = '.photo, .ptitle-media, .ab-entry-ph';
+/** That dark (.rv-shade), taken away once the picture is lit. */
 function shade(el: HTMLElement, delay: number) {
   const i = document.createElement('i');
   i.className = 'rv-shade';
@@ -86,7 +88,7 @@ function reveals(): () => void {
       first = false;
       // every position is read before anything is changed, so the page's style is worked out once
       const sorted = now.sort(order);
-      const lit = sorted.map((el) => el.matches(FRAMES) && getComputedStyle(el).position !== 'static');
+      const lit = sorted.map((el) => el.matches(SHADED) && getComputedStyle(el).position !== 'static');
       sorted.forEach((el, i) => {
         const d = base + Math.min(i, 8) * 0.08;
         el.style.setProperty('--d', `${d}s`);

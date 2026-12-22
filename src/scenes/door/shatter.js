@@ -470,10 +470,10 @@ export async function prepare(renderer, { img, age }) {
   for (const P of pieces) {
     const poly = P.v, n = poly.length;
     // her, here at all? a piece of the dark alone is left out: the dark behind keeps it
-    let cx = 0, cy = 0, area = 0, most = 0;
+    let cx = 0, cy = 0, area = 0;
     for (let j = 0; j < n; j++) { const p = poly[j], q = poly[(j + 1) % n]; cx += p[0]; cy += p[1]; area += p[0] * q[1] - q[0] * p[1]; }
     cx /= n; cy /= n; area = Math.abs(area) / 2;
-    most = P.her > 0.02 ? 1 : 0;
+    let most = P.her > 0.02 ? 1 : 0;
     if (!most) {
       // looked at closely: a sliver of her edge in it keeps it, or she would have a hole there
       let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
@@ -705,7 +705,7 @@ export async function prepare(renderer, { img, age }) {
       // the red inside her: up as the cracks open, dying as the camera arrives and the door's own red line comes up
       common.uInner.value = sstep(0.06, OPEN + 0.04, t) * (1 - sstep(DIVE + 0.05, PASS, t));
       u.uSwap.value = t >= KEY_T ? 1 : 0;
-      // the page's scrollbar strip given back in the thick of it, as she bursts round the camera: AgeGate.astro
+      // the page's scrollbar strip given back in the thick of it, as she bursts round the camera: scripts/gate.ts
       if (t > DIVE + 0.08 && this.gone) { const f = this.gone; this.gone = null; f(); }
       // the first cracks: a jolt through her, the camera knocked in a step, dying away fast
       const b = t - CRACK, e = b > 0 ? Math.exp(-b * 22) : 0;
@@ -738,7 +738,7 @@ export async function prepare(renderer, { img, age }) {
       renderer.render(scene, camera);
       renderer.autoClear = auto;
     },
-    /** called once, as she bursts round the camera: AgeGate.astro gives the page its scrollbar's strip back then */
+    /** called once, as she bursts round the camera: scripts/gate.ts gives the page its scrollbar's strip back then */
     gone: null,
     dispose() {
       if (saved) {

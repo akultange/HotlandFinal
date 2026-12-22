@@ -7,7 +7,6 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 /* The same for every drawing of this kind (Visit's car, the 404's door, the page after "No"). The drawing is as
    wide as its place allows and keeps its own proportions (LineArt.astro). */
 .ab-plate { position: relative; margin: 0; }
-.ab-art { width: 100%; }
 
 /* ---------- The club: the main room, and the rooms beside it ----------
    The photograph takes seven columns at its own 3:2, the rooms the last four (five on a small laptop), their first
@@ -15,7 +14,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 .ab-club-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
 .ab-shot { grid-column: 1 / span 7; }
 .ab-shot.ra { width: min(100%, 560px); justify-self: center; position: sticky; top: calc(var(--hdr) + 24px); }
-.ab-rooms { grid-column: 9 / span 4; margin: 0; border-bottom: 1px solid var(--rule); }
+.ab-rooms { grid-column: 9 / span 4; border-bottom: 1px solid var(--rule); }
 @media (max-width: 1099px) { .ab-rooms { grid-column: 8 / span 5; } }
 /* A room: its name in the text face, one line under it; a hairline above each. It brings its drawing up under the pointer
    (RoomArt.astro) and answers as the membership page's rooms do: a line of light along its rule, struck from its middle,
@@ -34,7 +33,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
   .ab-room:hover dt { color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { .ab-room::after { transition: none; } }
-.ab-room dd { margin: 0; font: 400 16px/1.5 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+.ab-room dd { font: 400 16px/1.5 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 /* phones and tablets: the photograph, then the rooms under it */
 @media (max-width: 899px) {
   .ab-club-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 7vw, 40px); }
@@ -50,7 +49,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 /* ---------- House rules: the programme beside the door ---------- */
 /* a column of air between the four rules and the door, as between the main room and its rooms above */
 .ab-rules-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
-.ab-rules-list { grid-column: 1 / span 5; list-style-type: ""; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+.ab-rules-list { grid-column: 1 / span 5; border-bottom: 1px solid var(--rule); }
 .ab-pouches { grid-column: 7 / span 6; }
 @media (max-width: 1099px) { .ab-rules-list { grid-column: 1 / span 6; } }
 /* A rule: its name, and the rule itself under it; a hairline above each */
@@ -72,10 +71,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 /* ---------- Finding us: the ways to reach the club, under the home page's block (Visit.astro) ---------- */
 /* Four plates in a row (two by two under 900px): the wall's concrete a shade deeper inside one hairline, each with its line
    icon in steel, its name and a line under the name. */
-.ab-ways {
-  list-style-type: ""; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 10px;
-}
+.ab-ways { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 10px; }
 /* --n: how many plates there are, so that two, while the club has no messengers yet, share the row as four do;
    --r: the rows they make two by two, below */
 .ab-ways > li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
@@ -125,9 +121,7 @@ html.motion [data-rise]:not(.is-in) { opacity: 0; }
 /* ---------- The entrance and the reception: the brandbook's own pictures ----------
    The entrance large on the left, reception beside it, smaller and a little lower, as two prints laid on the wall;
    each with its name and one line. On a phone, one under the other. */
-.ab-entry { padding-top: var(--head-gap); }
 .ab-entry-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 56px); align-items: start; }
-.ab-entry figure { margin: 0; }
 .ab-entry-ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
 .ab-entry-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ab-entry figcaption { display: grid; gap: 6px; margin-top: 16px; font: 400 15px/1.55 var(--f-text); color: var(--fg-2); }

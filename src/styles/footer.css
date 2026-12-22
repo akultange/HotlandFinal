@@ -38,8 +38,10 @@
   margin: 0 0 clamp(12px, 2vh, 20px); font: 400 11px/1 var(--f-text); color: var(--ash);
 }
 /* The eight pages as two columns of four. */
-.ftg-list { list-style-type: ""; margin: 0; padding: 0; display: grid; gap: clamp(9px, 1.5vh, 14px); justify-items: start; }
-.ftg-nav .ftg-list { grid-template-columns: repeat(2, max-content); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: clamp(28px, 3.4vw, 56px); }
+.ftg-list {
+  display: grid; grid-template-columns: repeat(2, max-content); grid-template-rows: repeat(4, auto); grid-auto-flow: column;
+  gap: clamp(9px, 1.5vh, 14px) clamp(28px, 3.4vw, 56px); justify-items: start;
+}
 .ftg-a {
   position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 2px 0 4px; border: 0; background: none;
   font: 400 12px/1.25 var(--f-text);
@@ -61,7 +63,7 @@
 
 /* the hours, large in the letters' steel, with the nights that close later under them, and the booking */
 .ftg-hours {
-  display: flex; align-items: center; gap: clamp(12px, 1.2vw, 18px); margin: 0;
+  display: flex; align-items: center; gap: clamp(12px, 1.2vw, 18px);
   font: 400 clamp(38px, 3.5vw, 58px)/1 var(--f-text); font-variant-numeric: lining-nums;
   text-box: trim-both cap alphabetic;
 }
@@ -87,7 +89,7 @@
   padding: clamp(12px, 1.8vh, 18px) 0; border-top: 1px solid var(--ftg-line); border-bottom: 1px solid var(--ftg-line);
 }
 .ftg-fine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; }
-.ftg-copy { margin: 0; font: 400 13px/1.4 var(--f-text); color: var(--ash); }
+.ftg-copy { font: 400 13px/1.4 var(--f-text); color: var(--ash); }
 /* «Политика конфиденциальности»: quiet, beside the ©; it opens upward onto the four legal pages */
 .ftg-pol { position: relative; }
 .ftg-pol > summary { list-style: none; font-size: 11px; color: var(--ash); }
@@ -97,7 +99,7 @@
 .ftg-pol[open] .ftg-pol-v { rotate: 180deg; }
 .ftg-pol-list {
   position: absolute; z-index: 5; left: -18px; bottom: calc(100% + 12px);
-  list-style-type: ""; margin: 0; padding: 16px 18px; display: grid; gap: 12px; justify-items: start; min-width: max-content;
+  padding: 16px 18px; display: grid; gap: 12px; justify-items: start; min-width: max-content;
   background: var(--lacquer); box-shadow: inset 0 0 0 1px var(--rule-2);
 }
 .ftg-pol-list .ftg-a { font-size: 11px; }
@@ -111,38 +113,32 @@ html.motion .ftg-pol[open] .ftg-pol-list { animation: rv-fade .25s var(--ease-ou
   .ftg-bill {
     grid-template-columns: auto minmax(0, 1fr); row-gap: 18px; column-gap: 12px;
     grid-template-areas: "night night" "mail where" "nav nav";
-    padding: 16px 0 18px;
+    padding: 16px 0 28px;
   }
   .ftg-bill .ftg-k { display: none; }
   .ftg-side { display: contents; }
-  .ftg-night { grid-area: night; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; text-align: left; }
+  .ftg-night { grid-area: night; display: grid; grid-template-columns: minmax(0, 1fr) auto; text-align: left; }
   .ftg-night .ftg-k { display: block; margin: 0; }
   .ftg-hours { grid-column: 2; grid-row: 1; gap: 10px; font-size: clamp(28px, 8.2vw, 34px); }
   .ftg-dash { width: 20px; }
   .ftg-also { grid-column: 2; grid-row: 2; justify-self: end; margin: 8px 0 0; font-size: 10px; }
   .ftg-book { display: none; }
-  .ftg-nav { grid-area: nav; }
-  .ftg-nav .ftg-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 2px 12px; align-self: stretch; }
+  .ftg-nav { grid-area: nav; margin-top: 14px; }
+  .ftg-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); gap: 10px 12px; align-self: stretch; }
   .ftg-reach { display: contents; }
-  .ftg-mail { grid-area: mail; justify-self: start; align-self: baseline; white-space: nowrap; }
+  .ftg-mail { grid-area: mail; justify-self: start; align-self: baseline; }
   .ftg-ics { grid-area: nav; align-self: end; justify-self: end; gap: 8px; margin: 0 0 -3px; }
   .ftg-ics .ic-btn { width: 36px; height: 36px; }
   .ftg-ics .ic-btn .fic { width: 17px; height: 17px; }
-  .ftg-where { grid-area: where; justify-self: stretch; align-self: baseline; align-items: flex-end; text-align: right; min-width: 0; }
+  .ftg-where { grid-area: where; justify-self: stretch; align-self: baseline; }
   .ftg-a { padding: 5px 0 7px; font-size: 11px; }
   /* the email on the left, the address on the right, one row */
   .ftg-mail { font-size: min(12.5px, 3.3vw); }
   .ftg-addr { max-width: 15.5em; font-size: min(13px, 3.4vw); line-height: 1.35; }
-  .ftg-print { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ftg-print { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 0 0; border-bottom: 0; }
   .ftg-fine { gap: 4px 18px; }
   .ftg-copy { font-size: 12px; }
   .ftg-pol > summary { font-size: 10px; }
   .ftg-pol-list { left: 0; }
-}
-@media (max-width: 899px) {
-  .ftg-bill { padding-bottom: 28px; }
-  .ftg-nav { margin-top: 14px; }
-  .ftg-nav .ftg-list { row-gap: 10px; }
-  .ftg-print { padding: 12px 0 0; border-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ftg-a, .ftg-a::after, .ftg-addr, .ftg-pol-v { transition: none; } }

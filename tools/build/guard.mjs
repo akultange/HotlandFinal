@@ -66,7 +66,7 @@ export async function guard(dist) {
   const served = all.includes(rules);
   const scripts = new Set();
   for (const file of all) {
-    const where = path.relative(dist, file);
+    const where = path.relative(dist, file).replaceAll(path.sep, '/');
     if (/^_astro\/.+\.(?:js|css)$/.test(where)) {
       const leak = (await fs.readFile(file, 'utf8')).match(LEAK.file);
       if (leak) throw new Error(`guard: «${leak[0]}» can be read in ${where}`);

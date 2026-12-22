@@ -21,7 +21,6 @@
   --wine: #3e0005;     /* bordeaux: velvet, the ground of membership and of the club's objects */
   --wine-2: #2a0004;   /* bordeaux in shadow */
   --crimson: #9f0d14;  /* red: the one colour of action (the main button), the enamel of the brooch */
-  --crimson-hi: #b8141c;
 
   /* ---------- Light: the rupture's glow ----------
      The logo's own red, a light and never a fill behind words. A line of light is drawn in its core colour with its
@@ -116,6 +115,8 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 :is(input, textarea)::placeholder { text-transform: uppercase; }
 :is([href^="mailto:"], [data-mail]) { text-transform: none; }
 p, h1, h2, h3, figure, dl, dd, ol, ul { margin: 0; }
+/* no markers; "" and not none, for which Safari would stop telling a screen reader that it is a list */
+ol, ul { padding: 0; list-style-type: ""; }
 ::selection { background: var(--crimson); color: var(--shirt); }
 /* keyboard focus is the red line: a line of the light round what holds it */
 :focus-visible { outline: var(--seam) solid var(--light); outline-offset: 3px; }
@@ -161,7 +162,7 @@ main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-tim
 .row .k { font: 400 var(--lead)/1.45 var(--f-text); color: var(--fg); }
 
 /* a list marked with the brandbook's lily, in steel */
-.lily-list { list-style-type: ""; padding: 0; display: grid; margin-top: 14px; color: var(--fg-2); }
+.lily-list { display: grid; margin-top: 14px; color: var(--fg-2); }
 .lily-list li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; }
 .lily-list li::before {
   content: ''; width: 7px; height: 19px; margin-top: .08em; justify-self: start;

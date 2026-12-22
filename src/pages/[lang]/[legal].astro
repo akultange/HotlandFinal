@@ -54,7 +54,7 @@ const md = (s: string) =>
   .prose :is(p, li) { overflow-wrap: anywhere; }
   /* a list inside a part: the text's own colour, each line after a short steel dash, a little closer than
      paragraphs */
-  .legal-list { list-style-type: ""; padding: 0; display: grid; gap: 10px; color: var(--fg-2); }
+  .legal-list { display: grid; gap: 10px; color: var(--fg-2); }
   .legal-list li { position: relative; padding-left: 22px; text-wrap: pretty; }
   .legal-list li::before { content: ''; position: absolute; left: 0; top: .8em; width: 10px; height: 1px; background: var(--rule-2); }
   .legal-sign { margin-top: 32px; font-size: 16px; }

@@ -19,6 +19,8 @@ const UPLOAD_MAX = { webp: 8 << 20, jpg: 8 << 20, mp4: 30 << 20 } as const;
 /** The most files and bytes one save may carry. */
 export const SAVE_MAX = { files: 24, bytes: 60 << 20 };
 
+/** Control characters, all but the tab and the new line: a text has none. */
+// eslint-disable-next-line no-control-regex
 const CTRL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 const text = (v: unknown, max: number, multiline = false) => {
   let s = String(v ?? '').replace(CTRL, '');

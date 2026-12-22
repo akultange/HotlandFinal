@@ -24,7 +24,7 @@ const rules = await Promise.all(drawings.map(async (d, i) => ({
 })));
 const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре правила, и каждое бережёт ваш вечер.', '. Four rules, and each one protects your evening.', '。四条规则，每一条都守护着您的夜晚。')}`;
 ---
-<section class="sec hob" id="rules" aria-labelledby="hob-h" data-hob>
+<section class="sec" id="rules" aria-labelledby="hob-h" data-hob>
   <div class="wrap">
     <div class="bighead">
       <p class="ovl">{tr(ovl.rules, lang)}</p>
@@ -53,7 +53,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 </section>
 
 <style>
-  .hob-row { list-style-type: ""; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
+  .hob-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
   .hob-obj { --tx: 0; --ty: 0; --py: 0px; min-width: 0; display: grid; grid-template-rows: auto auto 1fr; }
   .hob-place { position: relative; height: clamp(210px, 19vw, 290px); display: grid; place-items: center; perspective: 900px; }
   /* the drawing: a little wider than its place, as its edges fade into the stone, and never so wide that its height
@@ -63,7 +63,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     transform: translateY(var(--py)) rotateX(calc(var(--ty) * -10deg)) rotateY(calc(var(--tx) * 12deg));
     transform-style: preserve-3d;
   }
-  .hob-ink img { display: block; width: 100%; height: auto; object-fit: contain; user-select: none; }
+  .hob-ink img { width: 100%; height: auto; object-fit: contain; user-select: none; }
   .hob-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
   .hob-ink.is-drawing .hob-draw { opacity: 1; }
   .hob-ink.is-drawn .hob-draw { opacity: 0; transition: opacity .8s ease; }

@@ -72,7 +72,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   <Backstage lang={lang} />
 
   {/* 03 Questions: two columns, before applying and after; each question opens its answer in place */}
-  <section class="sec cr-faq" id="questions" aria-labelledby="cr-faq-h">
+  <section class="sec" id="questions" aria-labelledby="cr-faq-h">
     <div class="wrap">
       <div class="bighead">
         <p class="ovl">{tr(ovl.faq, lang)}</p>
@@ -116,7 +116,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
             <CareersCall lang={lang} />
           </div>
         </div>
-        <div class="cta-art cr-art">
+        <div class="cta-art">
           <InkArt src="comic-door.webp" boil="comic-door-boil.webp" draw="comic-door-draw.webp" fx="snow" w={896} h={1120} alt={say(lang, 'Рисунок тушью: дверь клуба приоткрыта, из щели льётся красный свет по мокрой брусчатке, бархатный канат, снег', 'An ink drawing: the club’s door ajar, red light pouring from the gap across the wet cobbles, the velvet rope, falling snow', '墨线画：俱乐部的门半开，红光从门缝流到湿漉漉的石板路上，天鹅绒围绳，飘雪')} />
         </div>
       </div>
@@ -129,7 +129,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
      Five cards in one row, each a picture with its name and the way in under it (no numbers); the whole card is the
      link. Under 900px: two to a row, and the fifth, the hall, a wide card across both. */
   .cr-sec { padding-bottom: 0; } /* what follows them comes one section's air under them, not two */
-  .cr-roles { list-style-type: ""; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(22px, 2.2vw, 40px); }
+  .cr-roles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(22px, 2.2vw, 40px); }
   .cr-role { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: 6px 10px; color: var(--fg); -webkit-tap-highlight-color: transparent; }
   /* a print with its shadow on the wall, a breath of the red round it under the pointer */
   .cr-shot.photo {
@@ -169,7 +169,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
      spaced capitals. They say what the form asks; they are not fields to fill. */
   .cr-steps {
     --mark: 52px;
-    position: relative; list-style-type: ""; margin: 0 0 clamp(6px, 1cqw, 12px); padding: 0; width: 100%;
+    position: relative; margin: 0 0 clamp(6px, 1cqw, 12px); width: 100%;
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(10px, 1.6cqw, 20px);
   }
   /* the foot of the L stands at .5065 of the mark's height: the line there */
@@ -190,8 +190,8 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     background: var(--cr-mark) 50% 50% / 100% 100% no-repeat;
   }
   .cr-steps li:nth-child(1)::before { z-index: 1; --cr-mark: var(--needle); filter: brightness(1.18) saturate(1.08) drop-shadow(0 0 5px rgb(227 22 11 / .45)); }
-  .cr-steps li:nth-child(2)::before { --h: calc(var(--mark) * .76); --cr-mark: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20127.8%20596.58'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='53.89'%20x2='0'%20y2='550.97'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%23741c2c'%20stop-opacity='0'/%3E%3Cstop%20offset='.14'%20stop-color='%23741c2c'%20stop-opacity='.55'/%3E%3Cstop%20offset='.33'%20stop-color='%23a3304a'/%3E%3Cstop%20offset='.5'%20stop-color='%23c94a62'/%3E%3Cstop%20offset='.67'%20stop-color='%23a3304a'/%3E%3Cstop%20offset='.86'%20stop-color='%23741c2c'%20stop-opacity='.55'/%3E%3Cstop%20offset='1'%20stop-color='%23741c2c'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z'%20fill='url(%23g)'%20stroke='url(%23g)'%20stroke-width='3.4'%20stroke-linejoin='miter'%20stroke-miterlimit='12'/%3E%3C/svg%3E"); }
-  .cr-steps li:nth-child(3)::before { --h: calc(var(--mark) * .54); --cr-mark: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20127.8%20596.58'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='53.89'%20x2='0'%20y2='550.97'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%23cfcac2'%20stop-opacity='0'/%3E%3Cstop%20offset='.14'%20stop-color='%23cfcac2'%20stop-opacity='.55'/%3E%3Cstop%20offset='.33'%20stop-color='%23e9e4dc'/%3E%3Cstop%20offset='.5'%20stop-color='%23fffaf3'/%3E%3Cstop%20offset='.67'%20stop-color='%23e9e4dc'/%3E%3Cstop%20offset='.86'%20stop-color='%23cfcac2'%20stop-opacity='.55'/%3E%3Cstop%20offset='1'%20stop-color='%23cfcac2'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z'%20fill='url(%23g)'%20stroke='url(%23g)'%20stroke-width='3.4'%20stroke-linejoin='miter'%20stroke-miterlimit='12'/%3E%3C/svg%3E"); }
+  .cr-steps li:nth-child(2)::before { --h: calc(var(--mark) * .76); --cr-mark: url('../../assets/light/needle-rose.svg?inline'); }
+  .cr-steps li:nth-child(3)::before { --h: calc(var(--mark) * .54); --cr-mark: url('../../assets/light/needle-pale.svg?inline'); }
   .cr-steps span {
     display: block; font: 400 11px/1.45 var(--f-text); color: var(--fg-2); text-wrap: balance;
   }

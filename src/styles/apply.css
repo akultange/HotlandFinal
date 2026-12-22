@@ -4,7 +4,7 @@
    buttons at the foot. */
 
 /* While a window is open the page behind is held still. */
-html.apl-lock { overflow: hidden; background: var(--lacquer); }
+html.apl-lock { overflow: hidden; }
 /* a control at rest: a frame of one hairline, nothing filled; under the pointer the hairline comes up. What is chosen is
    framed in shirt white over a seam of the light. */
 .apl, .ask {
@@ -29,7 +29,7 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 
 .apl-in { display: grid; height: 100%; grid-template-columns: minmax(0, 1fr); }
 /* one hairline where the picture ends and the steps begin */
-.apl-pic { position: relative; display: none; margin: 0; overflow: hidden; background: var(--lacquer); box-shadow: inset -1px 0 0 var(--rule); }
+.apl-pic { position: relative; display: none; overflow: hidden; background: var(--lacquer); box-shadow: inset -1px 0 0 var(--rule); }
 .apl-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* the application's dressing room: the mirror and its bulbs stand in the picture's right half, the free chair to
    their left; a tall cut holds both */
@@ -45,8 +45,7 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-top { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 /* the cross: a square frame */
 .apl-x {
-  display: grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--fg-2);
-  background: none; box-shadow: var(--ctl-line); transition: box-shadow .2s ease, color .2s ease;
+  display: grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--fg-2); box-shadow: var(--ctl-line); transition: box-shadow .2s ease, color .2s ease;
 }
 @media (hover: hover) { .apl-x:hover { color: var(--fg); } }
 .apl-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
@@ -68,11 +67,11 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-step:not([hidden]) { animation: apl-step .5s var(--ease-out) both; }
 @keyframes apl-step { from { opacity: 0; translate: 0 12px; } }
 .apl-h {
-  float: none; width: 100%; margin: 0; padding: 0;
+  float: none; width: 100%; padding: 0;
   font: 400 clamp(26px, 2.7vw, 44px)/1.12 var(--f-text); text-wrap: balance;
 }
 .apl-h:focus { outline: none; }
-.apl-lead { margin: 0; max-width: 46ch; font: 400 17px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+.apl-lead { max-width: 46ch; font: 400 17px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
 
 /* 1: the kinds (the roles), one to a row over hairlines, their names in the text face and a steel arrow at the
    end; a tap chooses one and moves on. The chosen one lights its seam along its left edge, and its name turns
@@ -101,17 +100,17 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-roles input:focus-visible + span { outline: var(--seam) solid var(--light); outline-offset: 2px; }
 
 /* 2: the chosen role, the two fields, where to reply */
-.apl-chosen { margin: 0; font: 400 16px/1.4 var(--f-text); color: var(--ash); }
+.apl-chosen { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
 .apl-chosen b { color: var(--fg); }
 /* «изменить» is a word in a line, but a finger's height to tap: the extra is unseen, takes no room, and leaves
    the focus ring round the word itself; the same for the two links in a sentence, below */
-.apl-change { position: relative; margin-left: 6px; padding: 0; font: inherit; color: var(--fg-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2); cursor: pointer; transition: text-decoration-color .2s, color .2s; }
+.apl-change { position: relative; margin-left: 6px; color: var(--fg-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2); transition: text-decoration-color .2s, color .2s; }
 .apl-change:is(:hover, :focus-visible) { color: var(--fg); text-decoration-color: var(--light); }
 :is(.apl-change, .apl-hint a)::before { content: ''; position: absolute; inset: -13px -6px; }
 .apl-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px var(--gap); margin-top: 8px; }
 .apl-fields .field input { font-size: 20px; }
 .apl-via { display: grid; gap: 12px; margin-top: 6px; }
-.apl-via-l { margin: 0; font: 400 16px/1.4 var(--f-text); color: var(--ash); }
+.apl-via-l { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
 .apl .field label { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
 .apl-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .apl-pill { position: relative; -webkit-tap-highlight-color: transparent; }
@@ -128,7 +127,7 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 
 /* 3: a few words, the pointer to Telegram, the consent */
 .apl-step .field textarea { min-height: calc(4 * 1.4em + 18px); font-size: 18px; }
-.apl-hint { margin: 0; font: 400 16px/1.5 var(--f-text); color: var(--ash); }
+.apl-hint { font: 400 16px/1.5 var(--f-text); color: var(--ash); }
 .apl-hint a { position: relative; color: var(--fg-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2); transition: text-decoration-color .2s, color .2s; }
 .apl-hint a:is(:hover, :focus-visible) { color: var(--fg); text-decoration-color: var(--light); }
 
@@ -172,7 +171,7 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .consent.is-bad input { box-shadow: inset 0 0 0 1px var(--light); }
 /* the link answers to a finger a little above and well below its words: under it there is nothing else to hit,
    above it is the sentence that ticks the box */
-.consent a { position: relative; padding-bottom: 14px; color: inherit; text-underline-offset: 3px; }
+.consent a { position: relative; padding-bottom: 14px; text-underline-offset: 3px; }
 .consent > span { text-wrap: balance; } /* two even lines, never a last word alone under the rest */
 
 /* the end: sent (the brand's own sign, a short seam of the light, as the door's, over the words), or not sent
@@ -192,7 +191,7 @@ html.apl-lock { overflow: hidden; background: var(--lacquer); }
 .apl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .apl-foot .apl-next, .apl-foot .apl-send { margin-left: auto; }
 /* what is wrong: white words beside a line of the red light */
-.apl-err { flex: 1 0 100%; margin: 0; padding-left: 12px; border-left: var(--seam) solid var(--light); font: 400 16px/1.4 var(--f-text); color: var(--shirt); }
+.apl-err { flex: 1 0 100%; padding-left: 12px; border-left: var(--seam) solid var(--light); font: 400 16px/1.4 var(--f-text); color: var(--shirt); }
 .apl-box[data-step="1"] .apl-foot, .apl-ending .apl-foot { display: none; }
 
 /* ---------- Desktop: the picture on the left ---------- */

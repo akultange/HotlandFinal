@@ -19,8 +19,7 @@ const L = tone === 'dark' ? logoDark : logoSteel;
 <svg class:list={['logo', `logo-${tone}`, cls]} viewBox={`0 ${L.top} ${L.box[2]} ${L.foot - L.top}`} style={height ? `height:${height}px` : undefined} aria-hidden="true" focusable="false">
   {'under' in L && <g class="logo-under" set:html={L.under} />}
   <g class="logo-sign" mask={sign === 'tight' ? 'url(#hx-tight)' : undefined}>
-    <g class="logo-aura" set:html={L.aura} />
-    <g class="logo-blade" set:html={L.sign} />
+    <Fragment set:html={L.aura + L.sign} />
     <g class="logo-core" set:html={L.core} />
   </g>
   <g class="logo-letters" set:html={L.letters} />

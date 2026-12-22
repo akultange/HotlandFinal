@@ -72,8 +72,8 @@ html.js:not(.age-ok) { background-color: var(--gate-end); }
 /* ---------- Where the logo stands ----------
    The door carries the club's whole logo: the name, and through its L the sign, a needle of light ten times the
    name's height (of the name's box, --nh: 4.59 above its middle and 5.47 below). */
-/* An upright phone: the name hands over to the header's own (AgeGate.astro), so it keeps the header's height on
-   the screen, the middle of the gap, and there is room to spare above the question. */
+/* An upright phone: the name stands at the height the header's own will have, in the middle of the gap; there is room to
+   spare above the question. */
 @media (max-width: 899px) and (orientation: portrait) {
   .gate-in {
     --nh: max(var(--nh0), min(36px, calc((50cqw - 22px) * 735 / var(--wl))));
@@ -221,7 +221,7 @@ html.door-still .gate-half svg, html.door-still .gate-glint i, html.door-still .
 html.door-still :is(.gate-sign-blade, .gate-sign-blade svg, .gate-sign-aura, .gate-sign-wash, .gate-heat) { animation: none !important; }
 html.door-still.motion .gate:not(.out) .gate-sign { animation: gate-breathe 5.5s ease-in-out .6s infinite; }
 
-/* ---------- The door as a place (src/scenes/door; AgeGate.astro) ----------
+/* ---------- The door as a place (src/scenes/door) ----------
    Html .d3: this browser gets the door as a scene drawn in three dimensions, shown first as a picture of itself (the
    poster, .d3-poster: the scene's own frame for this shape of window). */
 html.d3:not(.age-ok) .gate { background: #020203; }
@@ -253,11 +253,11 @@ html.d3-live .d3-poster { visibility: hidden; }
 .d3-scene { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; opacity: 0; }
 html.d3-on .d3-scene { opacity: 1; transition: opacity .6s ease; }
 .gate.d3-out { pointer-events: none; }
-/* the key's flight: the gate is answered at the press, AgeGate.astro prime, but nothing behind it may be touched
-   until the door has opened: its canvas takes the pointer */
+/* the key's flight: the gate is answered at the press (scripts/gate.ts, prime), but nothing behind it may be
+   touched until the door has opened: its canvas takes the pointer */
 .gate.keyed .d3-scene { pointer-events: auto; }
-/* "Yes" before the scene has taken the poster's place: the poster parts in two along the joint (AgeGate.astro,
-   split), each half carrying the light on its edge */
+/* "Yes" before the scene has taken the poster's place: the poster parts in two along the joint
+   (scripts/gate.ts, part), each half carrying the light on its edge */
 .d3-half { position: absolute; inset: 0; z-index: 2; background: #020203 center / cover no-repeat; will-change: transform; pointer-events: none; }
 .d3-half-l { clip-path: inset(0 50% 0 0); }
 .d3-half-r { clip-path: inset(0 0 0 50%); }
@@ -339,7 +339,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
 }
 @media (max-aspect-ratio: 1/1) { .gk-foot { background-image: url('/img/key/key-under-p.webp'); } }
 .gk.gk-flying .gk-foot { visibility: visible; opacity: 0; transition: opacity .45s ease; }
-.gk-first img, .gk-rest img, .gk-film { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gk-first img, .gk-rest img, .gk-film { width: 100%; height: 100%; object-fit: cover; }
 /* the film shows once it plays, over its own first frame, and keeps its last frame when it has played; the last
    frame as a picture stands only where no film has played */
 .gk-film { opacity: 0; }
@@ -350,7 +350,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
    lighter), the glow shaped as the key and a little beyond it */
 .gk-key {
   position: absolute; left: var(--kx0); top: var(--ky0); width: calc(var(--kx1) - var(--kx0)); height: calc(var(--ky1) - var(--ky0));
-  margin: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 40px;
+  margin: 0; border: 0; border-radius: 40px;
   -webkit-tap-highlight-color: transparent;
   container-type: inline-size;
 }
@@ -390,7 +390,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
   opacity: 0; translate: -50% 6px; transition: opacity .8s ease, translate .8s cubic-bezier(.2, .7, .2, 1);
 }
 .gk.is-rest .gk-words { opacity: 1; translate: -50% 0; }
-.gk-note { margin: 0; font: 400 clamp(14px, .95vw, 16px)/1.4 var(--f-text); }
+.gk-note { font: 400 clamp(14px, .95vw, 16px)/1.4 var(--f-text); }
 /* on an upright phone the whole sentence, in capitals, is wider than the screen: it takes two lines */
 @media (max-aspect-ratio: 1/1) {
   .gk-words { width: min(88cqw, 25em); white-space: normal; text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 1px 10px rgb(0 0 0 / .9); }
@@ -404,7 +404,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) { scrollbar-gutter:
 .gate.keyed:not(.out) { background: #050404; }
 .gate.keyed .gk-words, .gate.keyed .gate-foot { opacity: 0; transition: opacity .25s ease; }
 .gk-fly { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; visibility: hidden; pointer-events: none; }
-.gk-fly video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+.gk-fly video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
 /* the page's push on the film over its last second, about its middle: the script */
 .gk-fly-zoom { position: absolute; inset: 0; transform-origin: 50% 50%; }
 .gk.gk-flying .gk-fly { visibility: visible; }

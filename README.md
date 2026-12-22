@@ -21,6 +21,7 @@ npm run dev        # http://localhost:4321/ru/, and the editor of the nights at 
 | `npm run check` | types: the pages, the scripts, the workers |
 | `npm run build` | the site, into `dist/` |
 | `npm run preview` | serves `dist/` at http://localhost:4321 |
+| `npm run lint` | ESLint and Prettier; `npm run format` puts the code in Prettier's form |
 | `npm test` | tests of the built site: its pages, the forms (needs PHP), the site in a browser (needs PHP and Chrome) |
 
 ## Where things are
@@ -34,6 +35,7 @@ src/
   scripts/            behaviour, a module for each part; scripts/inline runs before a page is first drawn
   scenes/             the two 3D scenes: the 18+ door, the residents' room
   styles/             what every page shares (global, type, controls, motion, prints), then a stylesheet for each part
+  assets/             what the stylesheets and the scenes bring with them: the light, the ink, the residents' stills
 public/               served as it is: photographs, films, fonts, icons, the server's rules
   .htaccess           https, caching, the content policy, what is never served
   api/index.php       the forms
@@ -85,6 +87,9 @@ a page, the shared one and its own; each page's scripts listed for early fetchin
 film's address, so that a replaced one is never shown stale; files no page names left out; the few scripts that stand
 inside the pages named in the content policy, so that no other can run; and phone numbers and mail addresses written so
 that robots can't collect them. The build stops if one can still be read.
+
+Packages are at their latest, TypeScript at the last one its checkers take. three.js alone stays at 0.170: the light of both
+scenes was set by eye on it, so a newer one means looking at them again.
 
 ## Publishing
 

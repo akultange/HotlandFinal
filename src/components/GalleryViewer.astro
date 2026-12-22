@@ -116,12 +116,14 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
     const player = () => media?.querySelector<HTMLVideoElement>('video[controls]');
     /** The walk is running (the page under the viewer is the 3D room, not the rows). */
     const walking = () => !!document.querySelector('.gxd.is-3d');
+    /** The photo on show, where it hangs on the page. */
+    const hanging = () => document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]];
 
     function make(e: Entry) {
       const d = document.createElement('div');
       d.className = 'gxv-media';
       if (kind === 'photos') {
-        const small = document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.querySelector('img');
+        const small = hanging()?.querySelector('img');
         const standIn = (small?.complete && small.naturalWidth && small.currentSrc) || e.thumb;
         if (standIn) d.style.backgroundImage = `url("${standIn}")`;
         const img = new Image();
@@ -236,9 +238,7 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
         gsap.set([veil, ui], { clearProps: 'opacity' });
         root.classList.remove('gx-lock');
         document.dispatchEvent(new CustomEvent('gx:viewer', { detail: { open: false } }));
-        const back = moved
-          ? document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.querySelector<HTMLElement>('.gxd-open')
-          : lastFocus;
+        const back = moved ? hanging()?.querySelector<HTMLElement>('.gxd-open') : lastFocus;
         // in the rows the page is scrolled to it, and the focus may bring it the rest of the way
         back?.focus({ preventScroll: walk || !moved });
       };
@@ -246,7 +246,7 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
       // scroll it to the middle of the screen)
       if (moved) {
         if (walk) document.dispatchEvent(new CustomEvent('gx:goto', { detail: { i: ids[at] } }));
-        else document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        else hanging()?.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
       if (!anim || !media) { done(); return; }
       const el = media;

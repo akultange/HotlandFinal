@@ -1,6 +1,5 @@
-/* THE WALL: the ground of every page (Wall.astro). The brandbook's stone, a lamp that lights it, the lilies set
-   in it; and, between a page's sections, the marks on it: a line of steel drawing out from a lily
-   (WallMark.astro). */
+/* The wall: the ground of every page (Wall.astro). The brandbook's stone, a lamp that lights it, the lilies set in it; and,
+   between a page's sections, the marks on it (WallMark.astro). */
 :root {
   /* the stone's strip is as wide as the screen (never narrower than 1200px: on a phone the stone keeps its scale
      and the screen sees its middle) and 1.1245 times as long */
@@ -28,7 +27,7 @@
   :root { --stone: image-set(url('/img/wall/stone@2x.avif') type('image/avif') 2x, url('/img/wall/stone.avif') type('image/avif') 1x, url('/img/wall/stone.webp') type('image/webp') 1x); }
 }
 /* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.wall-go,
-   AgeGate.astro) or the door opens, so the door's own pictures and words have the line to themselves */
+   scripts/gate.ts) or the door opens, so the door's own pictures and words have the line to themselves */
 html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
 /* A phone (480px across or less) sees only the middle of the strip, so it gets only that: the same pixels as the
    2x strip, two fifths of its width. */
@@ -105,35 +104,27 @@ html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
       linear-gradient(180deg, transparent 56%, rgb(0 0 0 / .28) 100%),
       radial-gradient(120% 90% at 42% 30%, transparent 34%, rgb(0 0 0 / .4) 100%);
   }
-  /* a phone's screen is a narrow slice of the wall: the cone a little wider for it, and brighter at its heart */
-  :root { --lamp-w: 132lvh; }
 }
-/* Safari and the lights laid on in overlay: while anything near them fades (the new page coming up out of the
-   dark in a change of page, the drawn wall coming up over the CSS one, a light of their own fading back). */
+/* The lamp goes where the drawn wall takes its place, and for the length of a page change: in Safari a light laid on in
+   overlay flickers while anything near it fades. */
 html.gl-wall .wall-lamp { display: none; }
 html.vt .wall-lamp { opacity: 0; }
 
 /* printed, the page is black on white: no wall */
-@media print { .wall, .wfill { display: none; } }
+@media print { .wall, .wmark { display: none; } }
 
-/* FILLERS: what the wall carries between the page's sections (the home page, [lang]/index.astro). Each takes no
-   room of its own: it stands on the line where one section's air meets the next one's, behind the page's own
-   things, on the wall. */
-.wfill { position: relative; z-index: -1; height: 0; pointer-events: none; -webkit-user-select: none; user-select: none; --wf: var(--wf-y, 0px); }
-/* where a section paints its own ground edge to edge on a small screen, as membership does under 900px, the open
-   wall is only on one side of the meeting line: the filler is told how far to move there, --wf-y-s */
-@media (max-width: 899px) { .wfill { --wf: var(--wf-y-s, var(--wf-y, 0px)); } }
-/* over the house's own dark, which is behind the page and comes after it: a filler on the open wall stays under
-   it, as the wall does, but this one stands in the dark the house lays, so it is lifted over it */
-.wmark { --k: 1; --n: 1; --needle-h: clamp(54px, 5.6vw, 88px); }
+/* ---------- The mark between two sections (WallMark.astro) ----------
+   The needle, and a line of steel drawn out from it either side. It takes no room of its own: it stands on the line where
+   one section's air meets the next one's, on the wall, behind the page's own things. */
+.wmark { --k: 1; --n: 1; --h: clamp(54px, 5.6vw, 88px); position: relative; z-index: -1; height: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .wmark-in {
-  position: absolute; left: 50%; top: var(--wf); translate: -50% -50%; width: min(var(--max), 100vw); padding: 0 var(--pad);
+  position: absolute; left: 50%; top: 0; translate: -50% -50%; width: min(var(--max), 100vw); padding: 0 var(--pad);
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
 }
 /* the needle: the logo's own light at the size of a finger, a sliver pointed at both ends, white-hot in its
    middle, its glow the logo's red. It grows from its middle by --n (0 to 1) */
 .wmark-needle {
-  display: block; width: 3px; height: var(--needle-h); transform: scaleY(var(--n)); will-change: transform;
+  display: block; width: 3px; height: var(--h); transform: scaleY(var(--n)); will-change: transform;
   filter: drop-shadow(0 0 3px var(--light)) drop-shadow(0 0 11px color-mix(in srgb, var(--light) 62%, transparent));
 }
 .wmark-needle > b { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, var(--light), var(--light-core) 38%, #fff 50%, var(--light-core) 62%, var(--light)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }

@@ -14,11 +14,11 @@
 .bs .bighead-side .body { max-width: 52ch; margin-inline: auto; text-wrap: balance; }
 
 /* the four points, two by two: the head row's hairline steel, the next row's quieter, as a list's are */
-.bs-list { list-style-type: ""; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 48px); }
+.bs-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 48px); }
 .bs-pt { display: grid; justify-items: center; align-content: start; row-gap: 8px; padding: var(--row-y) 0; border-top: 1px solid var(--rule); }
 .bs-pt:nth-child(-n + 2) { border-top-color: var(--rule-2); }
-.bs-k { margin: 0; font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); text-wrap: balance; }
-.bs-x { margin: 0; max-width: 36ch; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); text-wrap: balance; }
+.bs-k { font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); text-wrap: balance; }
+.bs-x { max-width: 36ch; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); text-wrap: balance; }
 
 /* a small laptop: the words a little narrower, inside the wings */
 @media (min-width: 900px) and (max-width: 1099px) {

@@ -15,7 +15,7 @@
    The three stand in one 4:5 place, each fitted whole into it (the glass is square, the cigar 4:5, the bottle 1:2),
    standing on its foot; the chosen one shows and draws itself again (menu.astro), the others wait unseen. */
 .bm-draw { display: grid; aspect-ratio: 4 / 5; }
-.bm-draw .bm-art { grid-area: 1 / 1; width: 100%; height: 100%; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
+.bm-draw .bm-art { grid-area: 1 / 1; height: 100%; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
 .bm-draw .bm-art.on { opacity: 1; visibility: visible; transition: opacity .5s ease; }
 
 /* ---------- The tabs ----------

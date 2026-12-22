@@ -55,26 +55,18 @@ const schema = {
       <div class="bighead">
         <h2 class="t-l">{t.nav.program}</h2>
       </div>
-      <div class="prow">
-        <div class="prow-pin">
-          <div class="posters in-wrap" data-events data-lenis-prevent-horizontal>
-            {events.map((e) => <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />)}
-          </div>
-          <div class="prow-quiet" data-events-empty hidden>
-            <LineArt name="cigar" class="prow-quiet-art" />
-            <p class="body" set:html={keepShort(noNights(lang), lang)} />
-          </div>
-        </div>
+      <div class="posters in-wrap" data-events data-lenis-prevent-horizontal>
+        {events.map((e) => <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />)}
+      </div>
+      <div class="prow-quiet" data-events-empty hidden>
+        <LineArt name="cigar" class="prow-quiet-art" />
+        <p class="body" set:html={keepShort(noNights(lang), lang)} />
       </div>
     </div>
   </section>
 
-  {/* ON THE WALL between sections, styles/wall.css, Fillers: the lily with its steel drawing out. */}
-
   {/* ARTISTS: the faces of HOTLAND. The one shown is #models (the gallery's way back lands on it) */}
-  <div class="mdl-takes">
-    <Residents lang={lang} id="models" />
-  </div>
+  <Residents lang={lang} id="models" />
 
   {/* THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules */}
   <Parties lang={lang} />

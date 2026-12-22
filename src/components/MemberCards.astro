@@ -41,7 +41,7 @@ const Title = hasHead ? 'h3' : 'h2';
           <p class="vtier-sub" set:html={keepShort(tr(p.sub, lang), lang)} />
           <ul class="lily-list">{p.items.map((x) => <li><span set:html={keepShort(tr(x, lang), lang)} /></li>)}</ul>
           <div class="vtier-foot">
-            <a class="btn btn-sm btn-silver" href={`/${lang}/booking/?type=card`} aria-label={`${tr(membership.request, lang)}: ${tr(p.name, lang)}`}>{tr(membership.request, lang)}</a>
+            <a class="btn btn-sm" href={`/${lang}/booking/?type=card`} aria-label={`${tr(membership.request, lang)}: ${tr(p.name, lang)}`}>{tr(membership.request, lang)}</a>
             <span class="vtier-price">{ui[lang].priceOnRequest}</span>
           </div>
         </div>

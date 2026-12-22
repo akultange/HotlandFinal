@@ -4,7 +4,7 @@
 .ra { position: relative; aspect-ratio: 1; }
 .ra-one { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
 .ra-one.on { opacity: 1; visibility: visible; transition: opacity .45s ease; }
-:is(.ra-one, .ra-pic) > .la { width: 100%; height: auto; max-height: 100%; }
+:is(.ra-one, .ra-pic) > .la { max-height: 100%; }
 /* with `items`, a computer shows the drawing alone: the words are the list's beside it */
 .ra-pic { display: contents; }
 .ra-cap { display: none; }
