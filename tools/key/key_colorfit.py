@@ -7,10 +7,11 @@ def load(f, size):
 def feats(X):
     r, g, b = X[:, 0], X[:, 1], X[:, 2]
     return np.stack([r, g, b, r * r, g * g, b * b, r * g, r * b, g * b, np.ones_like(r)], 1)
+KEYHQ = sys.argv[1]  # the folder with the frames as they went into Topaz
 pairs = []
-pairs += [('kw/%03d.png' % i, '/home/claude/work/keyhq/clean/%03d.png' % i, (480, 270)) for i in range(1, 127, 6)]
-pairs += [('fw/%04d.png' % i, '/home/claude/work/keyhq/fly_w/%04d.png' % (i - 1), (480, 270)) for i in range(12, 122, 5)]
-pairs += [('fp/%04d.png' % i, '/home/claude/work/keyhq/fly_p/%04d.png' % (i - 1), (270, 480)) for i in range(12, 126, 5)]
+pairs += [('kw/%03d.png' % i, KEYHQ + '/clean/%03d.png' % i, (480, 270)) for i in range(1, 127, 6)]
+pairs += [('fw/%04d.png' % i, KEYHQ + '/fly_w/%04d.png' % (i - 1), (480, 270)) for i in range(12, 122, 5)]
+pairs += [('fp/%04d.png' % i, KEYHQ + '/fly_p/%04d.png' % (i - 1), (270, 480)) for i in range(12, 126, 5)]
 A = []; B = []
 for t, o, sz in pairs:
     a = load(t, sz).reshape(-1, 3); b = load(o, sz).reshape(-1, 3); A.append(a); B.append(b)
