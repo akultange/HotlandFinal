@@ -35,7 +35,7 @@ const also = hoursOther(lang);
 ---
 <div class="ftg" data-ftg>
   <div class="ftg-bill">
-    <nav class="ftg-col ftg-nav" aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
+    <nav class="ftg-col ftg-nav" aria-label={ru ? 'Разделы внизу страницы' : zh ? '页脚栏目' : 'Sections, at the foot of the page'}>
       <p class="ftg-k">{ru ? 'Разделы' : zh ? '栏目' : 'Sections'}</p>
       <ul class="ftg-list" role="list">
         {L.pages.map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}

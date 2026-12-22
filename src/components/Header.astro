@@ -125,7 +125,7 @@ import { show } from '../data/variants';
       <div class="mnav-act" style="--i:8">
         <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
         {/* (the call rings the club at a tap since the review call of 15 December; it asked for a call back until then) */}
-        {show('contact', 'luka') && <a class="mbar-call mnav-call" href="#" data-tel={phoneCode} data-v="contact:luka" aria-label={ru ? 'Позвонить в клуб' : zh ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : zh ? '致电' : 'Call'}</span></a>}
+        {show('contact', 'luka') && <a class="mbar-call mnav-call" href="#" data-tel={phoneCode} data-v="contact:luka" aria-label={ru ? 'Звонок в клуб' : zh ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : zh ? '致电' : 'Call'}</span></a>}
         {show('contact', 'gio') && <a class="mbar-call mnav-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
       </div>
       {/* (the menu's foot, under a hairline: where and when on the left, the club's channel and its VK group as their

@@ -10,6 +10,7 @@
 // never published.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { guard } from './guard.mjs';
 
 const dist = path.resolve('dist');
 const base = (process.env.PAGES_BASE ?? '/hotlandbeta').replace(/\/+$/, '');
@@ -78,3 +79,6 @@ if (left.length) {
   process.exit(1);
 }
 console.log(`github-pages: ${moved} addresses in ${changed} files moved under ${base}/`);
+
+// Last: the pages' scripts have new addresses in them, so their fingerprints are taken again (tools/build/guard.mjs).
+await guard(dist);

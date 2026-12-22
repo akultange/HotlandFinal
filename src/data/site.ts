@@ -51,7 +51,10 @@ export const site = {
   // Yandex Metrica: the counter's number (Метрика → Настройки → «Номер счётчика»). Empty: no Metrica at all. It loads
   // only once a visitor has pressed «Принять» in the cookie card, never before (152-ФЗ: analytics cookies need consent;
   // CookieConsent.astro, scripts/consent.ts). Webvisor (session recording) stays off unless the club decides otherwise.
-  metrika: '',
+  // «HOTLAND сайт», made on 22 December 2026 in the club's own Yandex account (Hotland2026); it takes visits from
+  // hotland.su alone. Its goals carry the names scripts/track.ts sends: booking_sent, callback_sent, question_sent,
+  // careers_sent, call, telegram, whatsapp, channel, vk, route, booking_open.
+  metrika: '115268698',
   // The operator of the visitors' personal data (152-ФЗ), named on the legal pages (data/legal.ts): the club's legal
   // entity, from its company card (December 2026). Requests about personal data go to `email` above.
   legal: {

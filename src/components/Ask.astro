@@ -133,6 +133,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
 
 <script>
   import { track } from '../scripts/track';
+  import { ready, send as post, whatsapp } from '../scripts/send';
 
   const dlg = document.querySelector<HTMLDialogElement>('dialog#ask');
   if (dlg) ask(dlg);
@@ -216,6 +217,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       show('form');
       setMode(m);
       opened = Date.now();
+      ready();
       root.classList.add('ask-lock');
       if (typeof dlg.showModal === 'function') dlg.showModal();
       else dlg.setAttribute('open', '');
@@ -292,15 +294,8 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
         // posts at once is still turned away at the server. 2026-12-13, with the booking cut to the same two fields)
         const wait = 2700 - (Date.now() - opened);
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-        const r = await fetch('/api/booking', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          // (a call back reads «Звонок» for the managers, whatever the guest's language)
-          body: JSON.stringify({ ...data, messenger: data.messenger && !['WhatsApp', 'Telegram'].includes(data.messenger) ? 'Звонок' : data.messenger, elapsed: Date.now() - opened, lang: root.lang.slice(0, 2), page: location.pathname }),
-          signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined,
-        });
-        const res = await r.json().catch(() => ({}));
-        if (!(r.ok && res.ok)) throw new Error(res.error || String(r.status));
+        // (a call back reads «Звонок» for the managers, whatever the guest's language)
+        await post('/api/booking', { ...data, messenger: data.messenger && !['WhatsApp', 'Telegram'].includes(data.messenger) ? 'Звонок' : data.messenger, consent: consent.checked, elapsed: Date.now() - opened, lang: root.lang.slice(0, 2), page: location.pathname });
         track(mode === 'callback' ? 'callback_sent' : 'question_sent');
         show('done');
         done.querySelector<HTMLElement>('.ask-h')?.focus({ preventScroll: true });
@@ -308,7 +303,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
         track('contact_failed');
         // hand the same words to WhatsApp, so the visitor doesn't lose what they typed
         const wa = fail.querySelector<HTMLAnchorElement>('[data-ask-wa]');
-        if (wa) wa.href = `${dlg.dataset.wa}?text=${encodeURIComponent(asMessage(data))}`;
+        if (wa) wa.href = whatsapp(dlg, asMessage(data));
         show('fail');
         fail.querySelector<HTMLElement>('.ask-h')?.focus({ preventScroll: true });
       } finally {

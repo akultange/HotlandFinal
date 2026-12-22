@@ -3,7 +3,8 @@
   // the nights from the GitHub repository below and saves the page's changes back there as one
   // commit, and the site is built again from it (GitHub Pages within a couple of minutes).
   // Once: `npx wrangler secret put GITHUB_TOKEN -c wrangler.cms.jsonc` (a token that may write this repository's
-  // contents) and, to change the PIN from 1234, `npx wrangler secret put CMS_PIN -c wrangler.cms.jsonc`.
+  // contents) and `npx wrangler secret put CMS_PIN -c wrangler.cms.jsonc` (the PIN, 8 signs or more: without it the
+  // Worker lets nobody in).
   // Then `npm run deploy:cms`. It answers at https://hotland-cms.<the account's workers.dev name>.workers.dev/api/cms.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "hotland-cms",

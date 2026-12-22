@@ -1,45 +1,32 @@
-// The link-preview pictures (public/og/hotland-ru.jpg, hotland-en.jpg; 1200 x 630): the club's door with the whole
-// logo on it, the sign from near the top edge to near the bottom, and one line at the foot, set either side of the
-// sign's lower point as the name is set either side of the sign. They are photographs of the site's own 18+ door
-// (AgeGate.astro), so they follow its look.
+// The link-preview picture (public/og/hotland.jpg, 1200 x 630): what a messenger or a social network shows when the
+// site's address is sent. The club's own logo (its brandbook's steel letters and the glowing sign, data/art-steel.ts)
+// on the site's concrete, and nothing else. The name is 584px of the 1200: Telegram and VK show the whole picture,
+// WhatsApp may cut a square from its middle, and in both the name stays whole. One picture for the three languages,
+// as it carries no words.
 //
-//   1. npm run dev                      (the site at http://127.0.0.1:4321, or pass BASE=...)
-//   2. node tools/og/og.mjs             (needs Playwright and a Chrome: npm i -D playwright, or point
-//                                        PLAYWRIGHT_FROM at a folder that has it; CHROME at the browser)
-// It writes PNGs next to the JPEGs' place; turn them into JPEGs (quality 88 to 90) with any image tool.
+//   node tools/og/og.mjs     (needs Playwright and a Chrome: npm i -D playwright, or point PLAYWRIGHT_FROM at a
+//                             folder that has it; CHROME at the browser)
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const require = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url);
-const { chromium } = require('playwright');
-const base = process.env.BASE || 'http://127.0.0.1:4321';
-const out = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/og');
-const lines = { ru: ['Премиальный мужской клуб', 'Москва'], en: ['Premium gentlemen’s club', 'Moscow'] };
-
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
+const L = JSON.parse(fs.readFileSync(path.join(root, 'src/data/art-steel.ts'), 'utf8').match(/export const logoSteel = (\{.*?\}) as const;/s)[1]);
+const img = (f) => `data:image/webp;base64,${fs.readFileSync(path.join(root, 'public/img/concrete', f)).toString('base64')}`;
+const W = 584, k = W / L.box[2], mid = (L.top + L.foot) / 2; // (the capitals' middle stands a little above the picture's)
+const html = `<!doctype html><meta charset="utf-8"><style>
+  html, body { margin: 0; background: #0b0b0c; }
+  .p { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #131314 url(${img('concrete.webp')}) 46% 40% / 768px auto; }
+  .p::before { content: ''; position: absolute; inset: 0; background: radial-gradient(62% 80% at 49% 48%, rgb(7 7 8 / .5), rgb(7 7 8 / .76) 60%, rgb(7 7 8 / .93)); }
+  .p::after { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; background: radial-gradient(21% 58% at 48.1% 50%, rgb(150 10 5 / .42), rgb(120 8 4 / .16) 45%, transparent 74%); }
+  svg { position: absolute; z-index: 1; left: ${(1200 - W) / 2}px; top: ${(306 - mid * k).toFixed(1)}px; width: ${W}px; height: ${(L.box[3] * k).toFixed(1)}px; overflow: visible; }
+</style><div class="p"><svg viewBox="0 0 ${L.box[2]} ${L.box[3]}"><defs>${L.defs}</defs>${L.under || ''}${L.aura}${L.sign}${L.core}${L.letters}<g${L.clip ? ` clip-path="url(#${L.clip})"` : ''}>${L.reflect}</g></svg></div>`;
+const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url)('playwright');
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-for (const lang of ['ru', 'en']) {
-  // (15px wider than the picture: where scrollbars take room, the door stops short of the window's right edge)
-  const ctx = await browser.newContext({ viewport: { width: 1230, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
-  await page.goto(`${base}/${lang}/`, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.addStyleTag({ content: `
-    .gate { right: auto !important; width: 1200px; }
-    /* (the name's box 54px tall: the name is 827px of the 1200, and the sign, ten times the box, runs from 28px
-       under the top edge to 59px above the bottom one) */
-    .gate-in { --nh: 54px !important; --ny: 276px !important; }
-    .gate-foot, .gate-copy { display: none !important; }
-    .og-line { position: absolute; top: 549px; font: 500 19px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: #c3c4c8; white-space: nowrap; }
-    .og-line-l { right: calc(50% + 34px); margin-right: -.3em; }
-    .og-line-r { left: calc(50% + 34px); }
-  ` });
-  await page.evaluate(([l, r]) => {
-    const box = document.querySelector('.gate-in');
-    for (const [cls, text] of [['og-line og-line-l', l], ['og-line og-line-r', r]]) { const el = document.createElement('span'); el.className = cls; el.textContent = text; box.append(el); }
-  }, lines[lang]);
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: path.join(out, `hotland-${lang}.png`), clip: { x: 0, y: 0, width: 1200, height: 630 } });
-  await ctx.close();
-}
+const page = await (await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })).newPage();
+await page.setContent(html);
+await page.waitForTimeout(400);
+const out = path.join(root, 'public/og/hotland.jpg');
+await page.screenshot({ path: out, type: 'jpeg', quality: 88 });
 await browser.close();
-console.log('written to', out);
+console.log('written', out);

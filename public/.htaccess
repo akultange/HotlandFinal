@@ -12,21 +12,36 @@ AddDefaultCharset utf-8
   # front server that doesn't say can't cause a loop)
   RewriteCond %{HTTP:X-Forwarded-Proto} =http
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  # one address for the site: www. goes to the name without it
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+  # nothing but the forms' own file runs here: a PHP file that got into any other folder is refused, not run
+  RewriteCond %{REQUEST_URI} !^/api/index\.php$
+  RewriteRule \.(?:php\d?|phtml|phar|pl|py|cgi)$ - [F,L]
   # the bare address goes straight to the Russian site (src/pages/index.astro stays as a fallback)
   RewriteRule ^$ /ru/ [R=302,L]
-  # the forms, the anonymous counts, the outbox the Cloudflare worker collects, and the forms' health check (nothing
-  # from the address's query is passed on)
-  RewriteRule ^api/(booking|careers|event|outbox|health)/?$ api/index.php?route=$1 [L]
+  # the forms and their passes, the anonymous counts, the outbox the Cloudflare worker collects, and the forms' health
+  # check (nothing from the address's query is passed on)
+  RewriteRule ^api/(booking|careers|start|event|outbox|health)/?$ api/index.php?route=$1 [L]
 </IfModule>
+
+# What has no business being fetched: hidden files (.git, .env and their like; .well-known is how the SSL certificate is
+# proved, so it stays), and archives, copies, logs and notes left behind by an upload
+RedirectMatch 404 "/\.(?!well-known(?:/|$))"
+<FilesMatch "(?:~|\.(?:zip|rar|7z|tar|gz|tgz|bz2|sql|bak|old|orig|swp|save|log|ini|conf|env|sh|md|ya?ml|lock|map|patch|diff))$">
+  Require all denied
+</FilesMatch>
 
 AddType font/woff2 .woff2
 AddType image/webp .webp
 AddType image/avif .avif
 AddType video/mp4 .mp4
 AddType image/svg+xml .svg
+AddType image/x-icon .ico
+AddType application/manifest+json .webmanifest
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json image/svg+xml application/xml
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json application/manifest+json image/svg+xml image/x-icon application/xml
 </IfModule>
 
 # How long browsers keep each kind of file (as _headers says for Cloudflare): the pages are checked afresh every time,
@@ -43,6 +58,13 @@ AddType image/svg+xml .svg
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Strict-Transport-Security "max-age=31536000"
-  Header always set X-Frame-Options "DENY"
-  Header always set Content-Security-Policy "frame-ancestors 'none'"
+  # what the pages may load and from where, and who may show them in a frame: themselves, and Yandex Metrica's own pages
+  # (its map of clicks is drawn over the site). Each page narrows the scripts further, to its own (tools/build/guard.mjs).
+  # (data: in connect-src: the 3D door fetches its small textures from the script itself)
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; img-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.by https://mc.yandex.kz https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.kg https://mc.yandex.md https://mc.yandex.tj https://mc.yandex.tm https://mc.yandex.ee https://mc.yandex.lt https://mc.yandex.lv https://mc.yandex.fr https://mc.yandex.co.il https://mc.yandex.com.am https://mc.yandex.com.ge https://mc.yandex.com.tr; connect-src 'self' data: blob: https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.by https://mc.yandex.kz https://mc.yandex.uz https://mc.yandex.az https://mc.yandex.kg https://mc.yandex.md https://mc.yandex.tj https://mc.yandex.tm https://mc.yandex.ee https://mc.yandex.lt https://mc.yandex.lv https://mc.yandex.fr https://mc.yandex.co.il https://mc.yandex.com.am https://mc.yandex.com.ge https://mc.yandex.com.tr wss://mc.yandex.ru wss://mc.yandex.com wss://mc.yandex.by wss://mc.yandex.kz wss://mc.yandex.uz wss://mc.yandex.az wss://mc.yandex.kg wss://mc.yandex.md wss://mc.yandex.tj wss://mc.yandex.tm wss://mc.yandex.ee wss://mc.yandex.lt wss://mc.yandex.lv wss://mc.yandex.fr wss://mc.yandex.co.il wss://mc.yandex.com.am wss://mc.yandex.com.ge wss://mc.yandex.com.tr; frame-src blob: https://mc.yandex.ru https://mc.yandex.com; frame-ancestors 'self' https://metrika.yandex.ru https://metrika.yandex.com https://metrica.yandex.com"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  Header unset X-Powered-By
+  Header always unset X-Powered-By
 </IfModule>

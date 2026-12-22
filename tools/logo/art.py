@@ -54,6 +54,7 @@ def read(name, prefix):
         a = {}
         for k, v in el.attrib.items():
             if k.startswith('data-') or k in ('class', 'id') or k in skip: continue
+            if k == '{http://www.w3.org/1999/xlink}href': k, v = 'href', '#' + ids.get(v[1:], v[1:])  # (a gradient that takes its colours from another)
             a[k] = v
         for c in (el.get('class') or '').split():
             for k, v in css.get(c, {}).items():

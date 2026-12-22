@@ -3,7 +3,8 @@
 // 1. On a developer's machine the /cms page saves here, into the project itself: the dev server answers the same three
 //    calls the online Worker does (worker/cms.ts), with the same rules (worker/cms-core.ts), but writes the nights'
 //    file (src/data/cms/events.json) and the new photos and films (public/media/) straight into the project. Commit
-//    and push them as any change. The PIN is CMS_PIN from the environment, or 1234.
+//    and push them as any change. The PIN is CMS_PIN from the environment, or 1234; only this computer is answered
+//    (a dev server opened to the network with --host doesn't open the project's files with it).
 // 2. A photo the CMS sent from a browser that can't write WebP (Safari) arrives as cms-….jpg; the pages name it as
 //    cms-….webp, which is made here from it, before the build renders a page and whenever the dev server starts or
 //    saves. (The repository keeps the .jpg; each build makes its .webp.)
@@ -79,6 +80,8 @@ export default function cms() {
         res.setHeader('cache-control', 'no-store');
         res.end(JSON.stringify(data));
       };
+      const from = String(req.socket?.remoteAddress || '');
+      if (!/^(::1|(::ffff:)?127\.\d+\.\d+\.\d+)$/.test(from) || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''))) return send(403, { ok: false, error: 'origin' });
       try {
         const { check, files: dataFiles, upload, issue, valid, same, PATHS, SAVE_MAX } = await rules();
         if (route === 'login' && req.method === 'POST') {

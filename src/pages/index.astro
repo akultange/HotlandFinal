@@ -1,6 +1,10 @@
 ---
 // Root URL sends visitors to the Russian version. (For the moment it shows, the page's own ground and words: leather
-// black and shirt white, as global.css has them.)
+// black and shirt white, as global.css has them.) The bare address is the one people send each other, so it carries
+// the link preview and the icons too, for the messengers that don't follow the way on.
+const abs = (p: string) => new URL(p, Astro.site).href;
+const about = 'HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с 21:00 до 06:00 (пт–сб до 07:00). 18+';
+const closed = import.meta.env.PUBLIC_NOINDEX === '1' || import.meta.env.PUBLIC_CLOSED === '1';
 ---
 <!doctype html>
 <html lang="ru">
@@ -8,8 +12,24 @@
     <meta charset="utf-8" />
     <meta http-equiv="refresh" content="0; url=/ru/" />
     <link rel="canonical" href="/ru/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#141414" />
-    <title>HOTLAND</title>
+    <meta name="color-scheme" content="dark" />
+    {closed && <meta name="robots" content="noindex" />}
+    <title>HOTLAND · Только между нами</title>
+    <meta name="description" content={about} />
+    <meta property="og:title" content="HOTLAND · Только между нами" />
+    <meta property="og:description" content={about} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HOTLAND" />
+    <meta property="og:url" content={abs('/ru/')} />
+    <meta property="og:image" content={abs('/og/hotland.jpg')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body style="background:#141414;color:#ecece8;font-family:'Helvetica Neue',Arial,sans-serif">
     <a href="/ru/">Русский</a> · <a href="/en/">English</a> · <a href="/zh/" lang="zh-Hans">中文</a>

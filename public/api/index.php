@@ -2,6 +2,7 @@
 // HOTLAND's forms on regular PHP hosting (Timeweb's virtual hosting): what worker/index.ts does on Cloudflare.
 //   POST /api/booking  — booking requests, call-back requests and questions
 //   POST /api/careers  — job applications
+//   POST /api/start    — a pass for one of them, asked for when a form opens
 //   POST /api/event    — anonymous page views and button taps (no personal data)
 //   POST /api/outbox   — for the Cloudflare worker only (with the shared secret): the requests waiting for Telegram
 // The site's .htaccess sends those addresses here.
@@ -25,11 +26,19 @@
 
 declare(strict_types=1);
 ini_set('display_errors', '0');
+header_remove('X-Powered-By');
 
 const MAX_BODY = 8192;               // bytes: the longest real request is under 3 KB
 const LOG_CAP = 20 * 1024 * 1024;    // a month's counts stop growing past 20 MB
-const FORMS_PER_10_MIN = 5;          // from one address
 const EVENTS_PER_MIN = 60;
+// How many requests are taken (the security audit of 2026-12-22: one address could send 720 a day), as seconds =>
+// how many; every line holds at once. A guest sends one or two.
+const FROM_ONE = [600 => 4, 3600 => 8, 86400 => 15];   // from one address
+const FOR_ONE_PHONE = [86400 => 5];                    // naming one phone number, whatever the address
+const FROM_ALL = [3600 => 60, 86400 => 300];           // from everyone together: past it, a flood from many addresses
+const PASSES = [600 => 40];                            // passes given to one address
+const PASS_FROM = 3;                                   // seconds: nobody fills a form in sooner
+const PASS_FOR = 3 * 3600;                             // seconds: how long a form may stand open (then the page asks for a new pass)
 const COLLECTED_WITHIN = 600;        // seconds: the worker counts as collecting if it came this recently
 const OUTBOX_MAX = 500;              // requests waiting at most (spam can't fill the disk)
 
@@ -115,47 +124,121 @@ function esc(string $s): string
     return str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $s);
 }
 
+/** Words that hold a link (an address, a domain, a mail). In the managers' chat such words are shown and never made
+ *  pressable: a "guest" can't send the staff to a page of theirs. */
+const LINK = '~https?:|www\.|[\w-]+\.(?:ru|com|net|org|su|info|xyz|top|site|online|shop|store|club|pro|app|link|io|me|cc|ly|рф)(?![\w-])~iu';
+
 function line(string $label, string $value): string
 {
-    return $value === '' ? '' : "<b>{$label}:</b> " . esc($value);
+    if ($value === '') return '';
+    return "<b>{$label}:</b> " . (preg_match(LINK, $value) ? '<code>' . esc($value) . '</code>' : esc($value));
 }
 
-/** The visitor's address: behind the host's front server it arrives in X-Real-IP / X-Forwarded-For. */
-function visitor(): string
+/** The visitor's address, or addresses. Behind the host's front server it comes in a header that server writes: the
+ *  last one in X-Forwarded-For (whatever stands before it is what the visitor claimed), or X-Real-IP. Which of the two
+ *  the host writes and which it only passes on isn't known here, so where they differ both are counted, and a claimed
+ *  one gains nothing. An IPv6 address counts by its network (/64: one line has billions of them). */
+function visitors(): array
 {
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-    $public = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
-    if ($public === false) {
-        $fwd = (string) ($_SERVER['HTTP_X_REAL_IP'] ?? '');
-        if ($fwd === '') $fwd = trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0]);
-        if (filter_var($fwd, FILTER_VALIDATE_IP)) $ip = $fwd;
+    $all = [$ip];
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        $chain = explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+        $told = array_filter([trim((string) end($chain)), trim((string) ($_SERVER['HTTP_X_REAL_IP'] ?? ''))], function ($a) { return filter_var($a, FILTER_VALIDATE_IP) !== false; });
+        if ($told) $all = array_values($told);
     }
-    return $ip;
+    return array_values(array_unique(array_map(function ($a) {
+        $bin = @inet_pton($a);
+        return $bin !== false && strlen($bin) === 16 ? bin2hex(substr($bin, 0, 8)) . '/64' : $a;
+    }, $all)));
 }
 
-/** At most $max hits per $window seconds from one address for one kind of request. */
-function allowed(string $kind, int $max, int $window): bool
+/** Sent from anywhere but the site's own pages (a browser always says from where). */
+function foreign(): bool
+{
+    $own = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    $from = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+    if ($from === '') $from = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+    return $own === '' || strtolower((string) parse_url($from, PHP_URL_HOST)) !== $own;
+}
+
+/** Counts one hit by $who, unless one of the limits (seconds => how many) is reached already. */
+function allowed(string $kind, string $who, array $limits): bool
 {
     $dir = privateDir('limits');
     if ($dir === '') return true;
-    $h = @fopen($dir . '/' . $kind . '-' . substr(hash('sha256', visitor() . '|' . $kind), 0, 24) . '.php', 'c+');
+    $h = @fopen($dir . '/' . $kind . '-' . substr(hash('sha256', $who . '|' . $kind), 0, 24) . '.php', 'c+');
     if (!$h) return true;
     flock($h, LOCK_EX);
     $now = time();
     $raw = (string) stream_get_contents($h);
     if (strncmp($raw, GUARD, strlen(GUARD)) === 0) $raw = substr($raw, strlen(GUARD));
-    $hits = array_values(array_filter(array_map('intval', explode(',', $raw)), function ($t) use ($now, $window) { return $t > $now - $window; }));
-    $ok = count($hits) < $max;
+    $within = function (array $hits, int $window) use ($now): array { return array_values(array_filter($hits, function ($t) use ($now, $window) { return $t > $now - $window; })); };
+    $hits = $within(array_map('intval', explode(',', $raw)), max(array_keys($limits)));
+    $ok = true;
+    foreach ($limits as $window => $max) if (count($within($hits, $window)) >= $max) $ok = false;
     if ($ok) $hits[] = $now;
     ftruncate($h, 0);
     rewind($h);
     fwrite($h, GUARD . implode(',', $hits));
     flock($h, LOCK_UN);
     fclose($h);
-    if (mt_rand(1, 200) === 1) {   // now and then, forget addresses not seen for a day
-        foreach ((array) glob($dir . '/*.php') as $old) if (is_file($old) && filemtime($old) < $now - 86400) @unlink($old);
+    if (mt_rand(1, 200) === 1) {   // now and then, forget what hasn't been seen for a day
+        foreach ([$dir, privateDir('passes')] as $d) foreach ((array) glob($d . '/*.php') as $old) if (is_file($old) && filemtime($old) < $now - 86400) @unlink($old);
     }
     return $ok;
+}
+
+/** The same, for every address the visitor may be at. */
+function allowedHere(string $kind, array $limits): bool
+{
+    $ok = true;
+    foreach (visitors() as $who) if (!allowed($kind, $who, $limits)) $ok = false;
+    return $ok;
+}
+
+/** The passes' seal: a key made here once and kept in the private folder. */
+function seal(string $words): string
+{
+    static $key = null;
+    if ($key === null) {
+        $file = privateDir('keys') . '/pass.php';
+        $key = trim(readKept($file));
+        if (strlen($key) !== 64) {
+            $new = bin2hex(random_bytes(32));
+            $h = @fopen($file, 'x');
+            if ($h) { fwrite($h, GUARD . $new); fclose($h); $key = $new; } else { usleep(100000); $key = trim(readKept($file)); }
+        }
+    }
+    return substr(hash_hmac('sha256', $words, $key), 0, 32);
+}
+
+/** What is wrong with a request's pass; '' when it is good, and then it is used up. */
+function passWrong(string $pass): string
+{
+    $dir = privateDir('passes');
+    if ($dir === '') return '';   // (nothing can be kept here at all: /api/health says so)
+    if (!preg_match('/^(\d{10})\.([a-f0-9]{16})\.([a-f0-9]{32})$/', $pass, $m) || !hash_equals(seal("{$m[1]}.{$m[2]}"), $m[3])) return 'pass';
+    $age = time() - (int) $m[1];
+    if ($age < PASS_FROM) return 'early';
+    if ($age > PASS_FOR) return 'pass';
+    $h = @fopen("{$dir}/{$m[2]}.php", 'x');
+    if (!$h) return 'used';
+    fwrite($h, GUARD);
+    fclose($h);
+    return '';
+}
+
+/** POST /api/start: a pass, good for one request, from three seconds after now to three hours. The page asks for it
+ *  when a form opens (src/scripts/send.ts), so a script that only knows the forms' address gets nowhere, a request
+ *  can't be sent twice, and how long the form was open is this clock's word, not the visitor's. */
+function handleStart(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(['ok' => false, 'error' => 'method'], 405);
+    if (foreign()) reply(['ok' => false, 'error' => 'origin'], 403);
+    if (!allowedHere('start', PASSES)) reply(['ok' => false, 'error' => 'too-many'], 429);
+    $words = time() . '.' . bin2hex(random_bytes(8));
+    reply(['ok' => true, 'pass' => $words . '.' . seal($words)]);
 }
 
 /** The request's body as JSON, refusing anything long. */
@@ -283,16 +366,32 @@ function keep(string $name, array $entry): void
 }
 
 /** GET /api/health: whether the forms can keep requests and where, whether they are set up, whether the Cloudflare
- *  worker is collecting. No settings in it. */
+ *  worker is collecting, how the visitor's address comes. No settings in it, and once there is a RELAY_SECRET, only for
+ *  who sends it (X-Relay-Secret); anyone else learns that the forms are there. */
 function handleHealth(): void
 {
+    $secret = setting('RELAY_SECRET');
+    if ($secret !== '' && !hash_equals($secret, (string) ($_SERVER['HTTP_X_RELAY_SECRET'] ?? ''))) reply(['ok' => true]);
     $root = store();
     reply([
         'ok' => true,
         'store' => $root === '' ? 'none' : ($root === __DIR__ . '/private' ? 'inside' : 'outside'),
         'settings' => setting('RELAY_SECRET') !== '' || setting('MAIL_TO') !== '' || setting('TELEGRAM_BOT_TOKEN') !== '',
         'collecting' => collecting(),
+        'address' => filter_var((string) ($_SERVER['REMOTE_ADDR'] ?? ''), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false ? 'direct'
+            : (count(visitors()) > 1 ? 'two headers that differ' : (isset($_SERVER['HTTP_X_FORWARDED_FOR']) || isset($_SERVER['HTTP_X_REAL_IP']) ? 'header' : 'unknown')),
     ]);
+}
+
+/** More requests than a club gets: the managers are told, once an hour, and new ones aren't taken for a while. */
+function flood(): void
+{
+    if (!allowed('flood', 'all', [3600 => 1])) return;
+    $at = (new DateTime('now', new DateTimeZone('Europe/Moscow')))->format('d.m, H:i');
+    $text = "⚠️ <b>Слишком много заявок с сайта — HOTLAND</b>\nБольше " . FROM_ALL[3600] . " за час, похоже на спам. Новые заявки временно не принимаются, приём откроется сам.\n<i>{$at}</i>";
+    outboxPut('flood', $text);
+    viaTelegram($text);
+    viaMail('Слишком много заявок с сайта — HOTLAND', $text);
 }
 
 function handleForm(string $kind): void
@@ -300,18 +399,23 @@ function handleForm(string $kind): void
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(['ok' => false, 'error' => 'method'], 405);
     $type = (string) ($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
     if (strpos($type, 'application/json') === false) reply(['ok' => false, 'error' => 'type'], 415);
+    if (foreign()) reply(['ok' => false, 'error' => 'origin'], 403);
     $b = body();
     if (!$b) reply(['ok' => false, 'error' => 'json'], 400);
 
-    // Spam: a hidden field people never fill, a form sent faster than a person can type it (every form sends how
-    // long it was open), and many requests from one address.
+    // Spam, from the cheapest check to the dearest: a hidden field people never fill; a name with a link in it; no
+    // consent; a pass that is missing, too young, too old or used (/api/start); then the limits: from this address, for
+    // this phone number (nobody's number can be signed up all night), from everyone together.
     if (clean($b['website'] ?? '') !== '') reply(['ok' => true]);
-    if (!isset($b['elapsed']) || !is_numeric($b['elapsed']) || (float) $b['elapsed'] < 2500) reply(['ok' => false, 'error' => 'too-fast'], 400);
-    if (!allowed('form', FORMS_PER_10_MIN, 600)) reply(['ok' => false, 'error' => 'too-many'], 429);
-
     $name = clean($b['name'] ?? '', 80);
     $phone = clean($b['phone'] ?? '', 40);
-    if ($name === '' || strlen((string) preg_replace('/\D/', '', $phone)) < 6) reply(['ok' => false, 'error' => 'fields'], 422);
+    $digits = (string) preg_replace('/\D/', '', $phone);
+    if ($name === '' || strlen($digits) < 6 || preg_match('~https?:|www\.|\w\.\w+/~iu', $name)) reply(['ok' => false, 'error' => 'fields'], 422);
+    if (($b['consent'] ?? null) !== true) reply(['ok' => false, 'error' => 'consent'], 422);
+    $wrong = passWrong(clean($b['pass'] ?? '', 80));
+    if ($wrong !== '') reply(['ok' => false, 'error' => $wrong], 403);
+    if (!allowedHere('form', FROM_ONE) || !allowed('phone', substr($digits, -10), FOR_ONE_PHONE)) reply(['ok' => false, 'error' => 'too-many'], 429);
+    if (!allowed('all', 'all', FROM_ALL)) { flood(); reply(['ok' => false, 'error' => 'too-many'], 429); }
 
     $lang = clean($b['lang'] ?? '', 5);
     $page = clean($b['page'] ?? '', 120);
@@ -374,14 +478,14 @@ function handleForm(string $kind): void
     reply(['ok' => false, 'error' => $result], $result === 'not-configured' ? 503 : 502);
 }
 
-const EVENTS = ['view', 'book', 'call', 'whatsapp', 'telegram', 'channel', 'route', 'booking_open', 'booking_sent', 'booking_failed', 'booking_whatsapp', 'careers_open', 'careers_sent', 'careers_failed', 'callback_open', 'question_open', 'callback_sent', 'question_sent', 'contact_failed', 'consent_yes', 'consent_no'];
+const EVENTS = ['view', 'book', 'call', 'whatsapp', 'telegram', 'channel', 'vk', 'route', 'booking_open', 'booking_sent', 'booking_failed', 'booking_whatsapp', 'careers_open', 'careers_sent', 'careers_failed', 'callback_open', 'question_open', 'callback_sent', 'question_sent', 'contact_failed', 'consent_yes', 'consent_no'];
 
 function handleEvent(): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit; }
     $b = body();
     $name = clean($b['e'] ?? '', 30);
-    if (in_array($name, EVENTS, true) && allowed('event', EVENTS_PER_MIN, 60)) {
+    if (in_array($name, EVENTS, true) && !foreign() && allowedHere('event', [60 => EVENTS_PER_MIN])) {
         keep('events', ['t' => 'event', 'e' => $name, 'page' => clean($b['p'] ?? '', 120), 'lang' => clean($b['l'] ?? '', 5), 'from' => clean($b['r'] ?? '', 120), 'mobile' => !empty($b['m'])]);
     }
     http_response_code(204);
@@ -390,6 +494,7 @@ function handleEvent(): void
 
 $route = (string) ($_GET['route'] ?? '');
 if ($route === 'booking' || $route === 'careers') handleForm($route);
+if ($route === 'start') handleStart();
 if ($route === 'event') handleEvent();
 if ($route === 'outbox') handleOutbox();
 if ($route === 'health') handleHealth();

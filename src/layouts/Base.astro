@@ -65,8 +65,9 @@ interface Props {
   closing?: boolean;
 }
 const { lang, title, description = '', bare = false, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, waContext, closing = true } = Astro.props;
-// Preview builds (GitHub Pages) are kept out of search engines.
-const noindex = noindexPage || import.meta.env.PUBLIC_NOINDEX === '1';
+// Preview builds (GitHub Pages) are kept out of search engines; so is the club's own address until it opens
+// (PUBLIC_CLOSED=1: npm run build:club), which is otherwise a production build, without the versions on trial.
+const noindex = noindexPage || import.meta.env.PUBLIC_NOINDEX === '1' || import.meta.env.PUBLIC_CLOSED === '1';
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${say(lang, 'Только между нами', site.tagline, '只在你我之间')}`;
 const path = Astro.url.pathname;
 const abs = (p: string) => new URL(p, Astro.site).href;
@@ -107,6 +108,10 @@ const sx = (() => {
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
     <meta name="theme-color" content="#070707" />
+    {/* dark from the first moment, before the stylesheet is read: no white flash while a page opens */}
+    <meta name="color-scheme" content="dark" />
+    {/* iPhone: a time or a price that looks like a phone number stays plain text (the real numbers are links) */}
+    <meta name="format-detection" content="telephone=no" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={abs(path)} />
     <link rel="alternate" hreflang="ru" href={abs(altPath(path, 'ru'))} />
@@ -119,13 +124,18 @@ const sx = (() => {
     <meta property="og:site_name" content="HOTLAND" />
     <meta property="og:url" content={abs(path)} />
     <meta property="og:locale" content={say(lang, 'ru_RU', 'en_US', 'zh_CN')} />
-    <meta property="og:image" content={abs(`/og/hotland-${lang === 'zh' ? 'en' : lang}.jpg`)} />
+    <meta property="og:image" content={abs('/og/hotland.jpg')} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={say(lang, 'HOTLAND. Только между нами', 'HOTLAND. Just between us', 'HOTLAND。只在你我之间')} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* the icons (tools/icon/icon.mjs): .ico for Google and older browsers, .svg for the tab and for Yandex, the two
+        phones' home screens; the name under the icon there is the club's alone, not the page's title */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="HOTLAND" />
     {preload.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
 
     {/* the concrete of the 18+ door and of the page itself, found otherwise only after the stylesheet */}

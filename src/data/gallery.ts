@@ -143,7 +143,7 @@ export const galleryFilms: GalleryFilm[] = [
   loop('bar-menu-bar', '4/5', { ru: 'Бар', en: 'The bar', zh: '酒吧' }, { ru: 'Артистка в чёрном кружеве и чулках сидит на стойке и льёт шампанское из бутылки', en: 'An artist in black lace and stockings sits on the bar and pours champagne from the bottle', zh: '身着黑色蕾丝和长筒袜的艺人坐在吧台上，从瓶中倒出香槟' }),
   loop('bar-menu-kitchen', '4/5', { ru: 'Кухня до утра', en: 'The kitchen until morning', zh: '厨房营业至清晨' }, { ru: 'Артистка в чёрном атласе на красном бархатном диване ест клубнику в шоколаде; торт, свечи и бокалы', en: 'An artist in black satin on a red velvet banquette eats a chocolate strawberry; cake, candles and coupes', zh: '身着黑色缎面服装的艺人坐在红色天鹅绒卡座上吃巧克力草莓；蛋糕、蜡烛和香槟杯' }),
   loop('bar-menu-entry', '4/5', { ru: 'Сцена', en: 'The stage', zh: '舞台' }, { ru: 'Артистка танцует у пилона на круглой сцене, позади красный занавес, на столах свечи', en: 'An artist dances at the pole on the round stage, a red curtain behind her, candles on the tables', zh: '艺人在圆形舞台的钢管旁起舞，身后是红色大幕，桌上点着蜡烛' }),
-  loop('hookah-lounge', '4/5', { ru: 'Кальянная', en: 'The hookah lounge', zh: '水烟室' }, { ru: 'Девушка в чёрном атласе выдыхает дым на красном бархатном диване', en: 'A woman in black satin breathes out smoke on a red velvet banquette', zh: '身着黑色缎面服装的女子坐在红色天鹅绒卡座上吐出烟雾' }),
+  loop('hookah-lounge', '4/5', { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' }, { ru: 'Девушка в чёрном атласе выдыхает пар на красном бархатном диване', en: 'A woman in black satin breathes out vapour on a red velvet banquette', zh: '身着黑色缎面服装的女子坐在红色天鹅绒卡座上吐出蒸汽' }),
 ];
 
 /** "18 фото и 16 фильмов" / "18 photos, 16 films", in its parts: the page links each half to its section. */

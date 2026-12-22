@@ -11,7 +11,7 @@ export const ovl = {
   parties: { ru: 'Праздники', en: 'Celebrations', zh: '庆典' },                      // «Ваш праздник, ваш сценарий»
   rules: { ru: 'Перед визитом', en: 'Before you come', zh: '到访须知' },              // «Правила дома»
   nightly: { ru: 'Программа', en: 'The programme', zh: '节目' },                     // Афиша: «Ночь в четырёх актах»
-  hookah: { ru: 'Антракт', en: 'Intermission', zh: '幕间' },                         // Меню: «Кальянная»
+  hookah: { ru: 'Антракт', en: 'Intermission', zh: '幕间' },                         // Меню: «Паровые коктейли»
   films: { ru: 'Видео', en: 'Video', zh: '视频' },                                   // Медиа: «Фильмы ночи»
   zones: { ru: 'Где сесть', en: 'Where to sit', zh: '座位选择' },                     // Членство: «Зоны клуба»
   faq: { ru: 'Перед анкетой', en: 'Before you apply', zh: '申请之前' },               // Работа: «Вопросы и ответы»

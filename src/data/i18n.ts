@@ -35,7 +35,7 @@ export const ui = {
     priceOnRequest: 'Цена по запросу',
     gate: {
       key: 'Нажимая на ключ, вы\u00a0подтверждаете, что вам исполнилось 18',
-      keyLabel: 'Ключ: войти в HOTLAND',
+      keyLabel: 'Ключ 18+: войти в HOTLAND',
       title: 'Вам есть 18?',
       text: 'За этой дверью мужской клуб',
       yes: 'Мне есть 18',
@@ -96,7 +96,7 @@ export const ui = {
     priceOnRequest: 'Price on request',
     gate: {
       key: 'By pressing the key, you confirm that you are 18 or\u00a0over',
-      keyLabel: 'The key: enter HOTLAND',
+      keyLabel: 'The 18+ key: enter HOTLAND',
       title: 'Are you 18 or over?',
       text: 'Behind this door is a gentlemen’s club',
       yes: 'I’m 18 or over',
@@ -154,7 +154,7 @@ export const ui = {
     priceOnRequest: '价格面议',
     gate: {
       key: '按下钥匙，即表示您确认已年满18岁',
-      keyLabel: '钥匙：进入HOTLAND',
+      keyLabel: '18+ 钥匙：进入HOTLAND',
       title: '您已年满18岁吗？',
       text: '门后是一家绅士俱乐部',
       yes: '我已年满18岁',

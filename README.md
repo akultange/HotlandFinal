@@ -33,6 +33,8 @@ npm run dev            # http://localhost:4321
 npm run build:preview  # the preview, output in dist/ (a build needs the site's address: build:preview, build:timeweb,
                        # or SITE_URL=https://… npm run build:prod; a plain `astro build` without SITE_URL stops)
 npm run check          # the type check: the pages and scripts, and the Cloudflare worker
+npm run build:club     # the club's own site, https://hotland.su: production, without the versions on trial, and hidden
+                       # from search engines until it opens (then: SITE_URL=https://hotland.su npm run build:prod)
 npm run deploy         # by hand: build the preview (not indexed by search engines) and publish it to Cloudflare
 ```
 
@@ -41,6 +43,11 @@ The build does a little more after Astro (`tools/build/assets.mjs`): it makes sm
 is quick), puts each picture's and film's fingerprint in its address (`?v=…`, so a replaced photo is never shown stale
 from a visitor's cache), and lists each page's scripts for the browser to fetch early. Nothing to prepare by hand: a
 new photo in `public/media/` gets its copies on the next build.
+
+The last step, `tools/build/guard.mjs`, is the site's safety: our own comments come out of the pages, the WhatsApp number
+and the mail are written so that robots can't collect them (people see and use them as before), each page lists the
+scripts that may run on it, and `/cms` stays out of the build unless `PUBLIC_CMS=1`. A build stops if a number or a mail
+is still readable in a page.
 
 ## Code and hosting
 
@@ -63,8 +70,8 @@ new photo in `public/media/` gets its copies on the next build.
 
 A page of its own at `/cms/` (not linked from the site, never indexed) edits what the club changes most: the nights
 (dates, prices, titles and texts, the poster's photo and film). The artists are not in it (the client, 2026-12-03:
-"remove artists"); they stay in `src/data/artists.ts`. No accounts: a PIN, **1234** unless set otherwise. It speaks
-Russian or English (the switch at the top).
+"remove artists"); they stay in `src/data/artists.ts`. No accounts: a PIN. It speaks Russian or English (the switch at
+the top). It was made to try the idea: builds leave it out unless `PUBLIC_CMS=1`.
 
 - **How it works for the club:** the nights appear as the site shows them, a grid of posters. A tap opens one in its
   own editor; its «Save» puts it on the site at once (there is no separate publish step). The nights sort themselves
@@ -75,14 +82,15 @@ Russian or English (the switch at the top).
 - **Where it lives:** `src/data/cms/events.json` (the site reads it: `content.ts`), and new photos and films in
   `public/media/cms-*.webp|jpg|mp4`. Editing that file by hand works too.
 - **On your machine:** `npm run dev`, open `http://localhost:4321/cms/` (or the port shown); saving writes those files
-  straight into the project (`tools/cms/cms.mjs`). Commit and push them as any change.
+  straight into the project (`tools/cms/cms.mjs`). The PIN there is 1234, and only this computer is answered. Commit
+  and push the changes as any other.
 - **Online:** the page talks to a small Cloudflare Worker of its own, `hotland-cms` (`worker/cms.ts`,
   `wrangler.cms.jsonc`), which commits each publish to this repository; GitHub Pages then rebuilds the site in about
   two minutes (the Cloudflare and Timeweb copies get it with their next deploy). One-time setup:
   1. A GitHub token that may write this repository's contents (a fine-grained token on the repository's owner with
      «Contents: Read and write», or a classic token with `repo` from an account with push access).
-  2. `npx wrangler secret put GITHUB_TOKEN -c wrangler.cms.jsonc` (paste it), and to change the PIN,
-     `npx wrangler secret put CMS_PIN -c wrangler.cms.jsonc`.
+  2. `npx wrangler secret put GITHUB_TOKEN -c wrangler.cms.jsonc` (paste it), and the PIN,
+     `npx wrangler secret put CMS_PIN -c wrangler.cms.jsonc`: 8 signs or more, without it the Worker lets nobody in.
   3. `npm run deploy:cms`. It answers at `https://hotland-cms.club-site.workers.dev/api/cms` (the address the page
      uses unless `PUBLIC_CMS_API` is set at build time). The copies allowed to call it are `CMS_ORIGINS` in
      `wrangler.cms.jsonc`; add the club's own domain there when it has one.
@@ -91,48 +99,56 @@ Russian or English (the switch at the top).
   the picture or film they claim, up to 8 MB a photo and 30 MB a film; a night's address name (slug) made from its
   title. Each save sends the whole content; two people saving at the same moment: the later save wins. Photos a save
   no longer names stay in `public/media` (nothing is deleted from the repository). A PIN session lasts 12 hours; the Worker allows
-  five tries at the PIN a minute from one address. 1234 is easy to guess: set `CMS_PIN` before the site is public.
+  five tries at the PIN a minute from one address.
 - **Photos** are made smaller in the browser (2000 px on the long side) and sent as
   WebP; Safari can't write WebP, so its photos go as JPEG and every build (and the dev server) makes their `.webp`.
 
 ## Hosting in Russia: Timeweb
 
-Cloudflare is slow in Russia without a VPN, so the copy the club looks at lives on Timeweb's regular hosting:
-https://cp482107.tw1.ru/ru/ (not indexed by search engines either). Apache and PHP 8.2 there, no Node.
-- **Build:** `npm run build:timeweb` (the preview build, with the Timeweb address for links and link previews), then
-  zip what's inside `dist/` (the files themselves, not the folder) and in the hosting panel's «Файловый менеджер»
-  upload it into the site's `public_html` and extract it there, replacing what's there.
-- **What runs there:** `public/.htaccess` (https only, the bare address to `/ru/`, the 404 page, compression, how
-  long browsers keep pages, the forms' addresses, security headers) and `public/api/index.php`, which takes the forms
-  and the anonymous counts there (see the next section). Upload `.htaccess` as it is (binary mode), so nothing
-  rewrites it. `public/.assetsignore` keeps these files off Cloudflare.
+The club's site, https://hotland.su, lives on the club's own Timeweb hosting (the ordinary kind: Apache and PHP there, no
+Node; Cloudflare is slow in Russia without a VPN).
+- **Build:** `npm run build:club`, then zip what's inside `dist/` (the files themselves, not the folder) and in the
+  hosting panel's «Файловый менеджер» upload it into the site's `public_html` and extract it there, replacing what's
+  there. Then **delete the zip**: the host's front server would hand it to anyone who asks.
+- **What runs there:** `public/.htaccess` (https only, one address without `www.`, the bare address to `/ru/`, the 404
+  page, compression, how long browsers keep pages, the forms' addresses, what the pages may load, and a refusal for
+  hidden files, archives and any PHP file but the forms' own) and `public/api/index.php`, which takes the forms and the
+  anonymous counts there (see the next section). Upload `.htaccess` as it is (binary mode), so nothing rewrites it.
+  `public/.assetsignore` keeps these files off Cloudflare.
 - **Private folder:** the forms' outbox, counts and rate limits live in `public_html/api/private/`, which the PHP
   makes itself: the web server refuses that folder, and every file in it is a PHP file that shows nothing even if
   run. (Not next to `public_html`: with «Изолировать сайт» on, Timeweb doesn't let the site read there, and what it
   writes there lands in a copy only the site itself sees.) The settings: `secrets.php` (a copy of
-  `public/api/secrets.example.php`, filled in) in `public_html/api/`. `https://<site>/api/health` says where things
-  are kept (`"store": "inside"`), whether the settings were found, and whether the Cloudflare worker is collecting.
-  No settings in it.
+  `public/api/secrets.example.php`, filled in) in `public_html/api/`; never in this repository. `/api/health` says
+  whether the forms work; with the `X-Relay-Secret` header it also says where things are kept, whether the settings were
+  found and whether the outbox is being collected.
 - **What Timeweb decides:** its nginx serves the pictures, fonts, scripts and stylesheets itself, so the `.htaccess`
-  cache rules reach only the pages and the PHP. Check after an upload (below); if `/_astro/` and `/fonts/` don't come
+  rules reach only the pages and the PHP. Check after an upload (below); if `/_astro/` and `/fonts/` don't come
   back with a long lifetime, ask Timeweb's support to set one for the site. Every such file has its contents'
   fingerprint in its name or address, so any lifetime is safe.
-- **SSL:** the technical address (`*.tw1.ru`) has it already; for the club's own domain, «Домены и SSL», the free
-  certificate.
-- **Checks after an upload** (in a terminal; `H=https://cp482107.tw1.ru`):
+- **SSL:** «Домены и SSL», the free certificate, once the domain points to the hosting.
+- **Checks after an upload** (in a terminal; `H=https://hotland.su`):
   ```sh
-  curl -sI $H/ru/ | grep -iE 'HTTP|cache-control|content-encoding|strict-transport'
+  curl -sI $H/ru/ | grep -iE 'HTTP|cache-control|content-encoding|strict-transport|content-security'
   curl -sI $H/fonts/<a font file> | grep -iE 'cache-control|expires|content-type'
-  curl -s -o /dev/null -w '%{http_code}\n' $H/api/secrets.php                     # 403 or 404
-  curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{}' $H/api/booking   # 400
+  for f in api/secrets.php api/private/ .htaccess .git/config site.zip; do curl -s -o /dev/null -w "%{http_code} $f\n" $H/$f; done   # 403 or 404, every one
+  curl -s -X POST -H 'Content-Type: application/json' -d '{}' $H/api/booking   # {"ok":false,"error":"origin"}
   ```
 
 ## Bookings, call-backs, questions and job applications → Telegram
 
 Every form posts to the site's own server part, which sends each request to the managers' Telegram chat. If sending
 fails, everything the visitor typed stays in place with a «send again» button, and WhatsApp with the request already
-written. Spam is filtered by a hidden trap field, a minimum fill-in time and a limit per address (5 requests in 10
-minutes).
+written.
+
+**Against spam and floods** (`public/api/index.php`; the audit of 22 December 2026):
+- A form asks the server for a pass first (`/api/start`, `src/scripts/send.ts`). A pass is good once, from three seconds
+  after it is given to three hours, and only for the address that asked for it. A request without one is not taken.
+- One address may send 4 requests in 10 minutes, 8 in an hour, 15 in a day; one phone number, 5 in a day; the whole site,
+  60 in an hour and 300 in a day. Past the site's limit the managers get one warning an hour, not a flood.
+- The visitor's address is the one the host's front server saw, not the one the visitor claims.
+- Only the site's own pages may send; consent is required; a request over 8 KB or a link in place of a name is refused;
+  a link inside a question reaches the managers as plain text, not as something to tap.
 
 - **On Cloudflare** (the preview) the worker (`worker/index.ts`) posts straight to Telegram.
 - **On Timeweb** (Russia), servers can't reach Telegram (blocked since 2026), so `public/api/index.php` writes each
@@ -157,11 +173,18 @@ One-time setup:
 
 ## Measurement
 
-Every page view and every tap on Book, Call, WhatsApp, Telegram and Directions, plus form sent or failed, is logged anonymously, with no cookies and no personal data. To see them, open Cloudflare, then Workers & Pages, then `hotland`, then Logs, and filter by `t = event`. On Timeweb they are in `hotland-private/logs/`. No third-party script is loaded, on purpose.
+Two counts:
+- **Yandex Metrika**, the counter number `metrika` in `src/data/site.ts`, in the club's own Yandex account. It loads only
+  after a guest presses «Принять» in the cookie notice (`src/scripts/consent.ts`), and without its screen recorder
+  (Webvisor), so what guests type is not recorded. The goals (`src/scripts/track.ts`): `booking_sent`, `callback_sent`,
+  `question_sent`, `careers_sent`, `call`, `telegram`, `whatsapp`, `channel`, `vk`, `route`, `booking_open`.
+- **Our own**, anonymous, with no cookies and no personal data: page views, taps on Book, Call, WhatsApp, Telegram, VK and
+  Directions, forms sent or failed. On Timeweb they are in the forms' private folder, under `logs`; on Cloudflare in
+  Workers & Pages, then `hotland`, then Logs, filtered by `t = event`.
 
 ## Link previews
 
-`public/og/hotland-ru.jpg` and `hotland-en.jpg` (1200×630) are what WhatsApp, Telegram and Instagram show when a link is shared. They are photographs of the site's own 18+ door: the club's whole logo on the wall, its sign from near the top edge to near the bottom, and one line at the foot set either side of the sign's lower point; `tools/og/og.mjs` takes them again (its header says how). Every page also gets prefilled WhatsApp links: event and occasion pages add their name to the message.
+`public/og/hotland.jpg` (1200×630) is what Telegram, WhatsApp and VK show when a link is shared: the club's logo on the site's concrete, one picture for the three languages; `tools/og/og.mjs` draws it (its header says how). Messengers remember a preview for days: after a change, Telegram's @WebpageBot refreshes it. The icons (the browser's tab, Google and Yandex, both phones' home screens) are `tools/icon/icon.mjs`'s, from the club's flower. Every page also gets prefilled WhatsApp links: event and occasion pages add their name to the message.
 - Wrangler's automatic setup tries to add the `@astrojs/cloudflare` server adapter. Keep the site static: don't accept that setup.
 - Why Cloudflare: its hosting rules cover illegal or harmful content but have no rule against legal adult or suggestive content. GitHub Pages bans "sexually themed or suggestive" content, and Vercel's free plan is non-commercial only.
 - For launch: connect the club's own domain in Cloudflare (Workers & Pages, the `hotland` Worker, then Domains), remove `PUBLIC_NOINDEX=1` from the `build:preview` script (or build with `SITE_URL=https://… npm run build:prod`, which is indexable), and set `SITE_URL` to the real domain.
@@ -235,15 +258,14 @@ Media from earlier design rounds is kept in `_unused/` (ignored by git, not publ
 
 ## Before launch (TODO)
 
-- [x] Official HOTLAND logo (set from the club's own files, 2026-11-20)
-- [ ] The brand book, when it comes: check the logo's sizes, clear space and the home header's own lettering against it
-- [ ] Replace the videos with HOTLAND's own footage (currently cut from Honey Bunny's site video, with Honey Bunny signage and intimate scenes removed)
-- [ ] Real club name, city, address, phone, messenger links, hours, currency (`site.ts`)
-- [ ] Real domain: `SITE_URL` in the build scripts (`package.json`) and `OUTBOX_URL` in `wrangler.jsonc`
-- [ ] Photos: currently taken from Honey Bunny (hb-club.ru), including the lingerie studio portraits. Confirm every artist shown agrees to appear on HOTLAND, then replace with a HOTLAND shoot (higher resolution too: the studio portraits are only ~520 px wide)
-- [ ] Delete `_unused/` once the direction is settled
-- [ ] Set the Telegram bot secrets (see "Bookings and job applications → Telegram")
-- [ ] Legal text for privacy, cookies and booking terms, written by a lawyer
-- [ ] Map embed on the contacts page
-- [x] Self-host the fonts (`tools/fonts/build.py`: per face and alphabet, a core file with what the pages use and the rest in a second file)
-- [ ] Cookie banner, only if tracking pixels are added
+- [ ] Where bookings go: the e-mail or the CRM for `secrets.php` on the hosting. Until then a request waits in the
+      outbox and the guest is offered WhatsApp
+- [ ] The club's real WhatsApp, Telegram, VK and mail (`src/data/site.ts`)
+- [ ] The nights: real names, dates and posters (`src/data/cms/events.json`)
+- [ ] Photos and films: made for the site; the club's own shoot replaces them when there is one
+- [ ] The legal texts read by the club's lawyer
+- [ ] On opening day: `SITE_URL=https://hotland.su npm run build:prod` instead of `build:club`, so search engines may come
+      in; then the site is added to Yandex Webmaster
+- [ ] This repository made private once the club's hosting serves the site
+- [x] Logo and icons, link preview, fonts on the site itself, cookie notice, Yandex Metrika with its goals, security audit
+      (22 December 2026)

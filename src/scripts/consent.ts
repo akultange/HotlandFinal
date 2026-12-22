@@ -43,7 +43,7 @@ const metrika = () => {
   w.ym = ym;
   const s = document.createElement('script');
   s.async = true;
-  s.src = 'https://mc.yandex.ru/metrika/tag.js';
+  s.src = `https://mc.yandex.ru/metrika/tag.js?id=${counter}`;
   document.head.appendChild(s);
   ym(counter, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
   w.__hlYm = counter;

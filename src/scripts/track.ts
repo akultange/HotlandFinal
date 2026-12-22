@@ -28,6 +28,7 @@ export function linkEvent(a: HTMLAnchorElement): string | null {
   if (h.startsWith('tel:')) return 'call';
   if (h.includes('wa.me/')) return 'whatsapp';
   if (h.includes('t.me/')) return 'telegram';
+  if (/^https:\/\/vk\.(com|ru|me)\//.test(h)) return 'vk';
   // a map: maps.google.com, maps.apple.com, or Yandex's own yandex.ru/maps/… (the club's link)
   if (h.includes('maps.') || /\/maps(\/|\?|$)/.test(h)) return 'route';
   if (/\/booking\/(\?|#|$)/.test(h) || h === '#book-form') return 'book';

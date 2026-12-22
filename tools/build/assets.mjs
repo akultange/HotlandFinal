@@ -11,9 +11,11 @@
 //    the page instead of after its first script.
 // 4. The 18+ door's scene (src/door3d): the addresses of its scripts and pictures go into the page's head
 //    ("__DOOR3D_FILES__" in Base.astro), which asks for them early where the door will be drawn in three dimensions.
+// 5. What a stranger could read in the pages or slip into them (tools/build/guard.mjs), last.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { guard } from './guard.mjs';
 
 const CACHE = path.join(process.cwd(), 'node_modules', '.cache', 'hotland-images');
 /** A copy's address: /media/w/480/model-08.webp, /img/icons/w/96/emblem.avif */
@@ -187,6 +189,7 @@ export default function assets() {
         await preloads(dist, pages);
         const door = await doorFiles(dist, pages);
         const css = await fingerprints(dist, pages);
+        await guard(dist);
         logger.info(`${made} smaller copies of pictures; fingerprints in picture addresses (${css} stylesheets renamed); script preloads; the door's ${door.files} files named in ${door.n} pages`);
       },
     },

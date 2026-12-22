@@ -48,7 +48,7 @@ const rooms = ru
       ['Ложа у сцены', 'Ближе к сцене только артистки'],
       ['Отдельный кабинет', 'Дверь закрыта, вечер ваш'],
       ['Бар и кухня', 'Открыты до утра'],
-      ['Кальянная', 'Пауза между шоу'],
+      ['Паровые коктейли', 'Пауза между шоу'],
     ]
   : zh
   ? [
@@ -56,14 +56,14 @@ const rooms = ru
       ['舞台边包厢', '比这里更靠近舞台的，只有艺人'],
       ['私人包间', '门已关上，夜晚属于您'],
       ['酒吧与厨房', '营业至清晨'],
-      ['水烟室', '两场演出之间的小憩'],
+      ['蒸汽鸡尾酒', '两场演出之间的小憩'],
     ]
   : [
       ['The main room', 'The whole stage in front of you, two shows a night'],
       ['A booth by the stage', 'Only the artists are closer to the stage'],
       ['A private room', 'The door closed, the evening yours'],
       ['Bar and kitchen', 'Open until morning'],
-      ['Hookah lounge', 'A pause between shows'],
+      ['Steam cocktails', 'A pause between shows'],
     ];
 
 // A short name for each house rule (the rules themselves come from content.ts). They are numbered as a code is, in
@@ -102,7 +102,6 @@ const schema = {
   '@type': 'NightClub',
   name: site.name,
   address: site.address[lang],
-  email: site.email,
   openingHours: hoursSchema(),
   hasMap: site.mapUrl,
   ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),

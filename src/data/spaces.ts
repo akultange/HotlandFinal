@@ -64,8 +64,8 @@ export const interior = {
       shots: [{ img: 'gallery-03-vip-sofa.webp', pos: '50% 40%', alt: { ru: 'Отдельный кабинет: девушка в атласном платье на багровом бархатном диване, рядом лампа', en: 'A private room: a woman in a satin dress on a crimson velvet sofa beside a lamp', zh: '私人包间：身着缎面裙的女子坐在台灯旁的深红色天鹅绒沙发上' } }],
     },
     {
-      kind: 'hookah', name: { ru: 'Кальянная', en: 'The hookah lounge', zh: '水烟室' }, line: { ru: 'Диваны и кальян между двумя шоу.', en: 'Sofas and a hookah between the two shows.', zh: '两场演出之间，沙发与水烟。' },
-      shots: [{ img: 'hookah-lounge.webp', film: 'hookah-lounge-loop.mp4', pos: '50% 36%', alt: { ru: 'Кальянная: девушка в чёрном атласе выдыхает дым на красном бархатном диване', en: 'The hookah lounge: a woman in black satin breathes out smoke on a red velvet banquette', zh: '水烟室：身着黑色缎面服装的女子坐在红色天鹅绒卡座上吐出烟雾' } }],
+      kind: 'hookah', name: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' }, line: { ru: 'Диваны и мягкий свет между двумя шоу.', en: 'Sofas and low light between the two shows.', zh: '两场演出之间，沙发与柔和的灯光。' },
+      shots: [{ img: 'hookah-lounge.webp', film: 'hookah-lounge-loop.mp4', pos: '50% 36%', alt: { ru: 'Девушка в чёрном атласе выдыхает пар на красном бархатном диване', en: 'A woman in black satin breathes out vapour on a red velvet banquette', zh: '身着黑色缎面服装的女子坐在红色天鹅绒卡座上吐出蒸汽' } }],
     },
     {
       kind: 'pair',

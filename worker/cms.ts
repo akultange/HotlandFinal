@@ -7,7 +7,7 @@
 //   POST /api/cms/save     { content, files }            → { ok, commit }
 // Its settings, once (Cloudflare → Workers & Pages → hotland-cms → Settings → Variables and Secrets, or a terminal):
 //   npx wrangler secret put GITHUB_TOKEN -c wrangler.cms.jsonc   a token that may write the repository's contents
-//   npx wrangler secret put CMS_PIN -c wrangler.cms.jsonc        the PIN (without it: 1234)
+//   npx wrangler secret put CMS_PIN -c wrangler.cms.jsonc        the PIN, 8 signs or more (without it nobody gets in)
 // The repository, its branch and the sites allowed to call it are in wrangler.cms.jsonc (vars).
 import { check, files as dataFiles, upload, issue, valid, same, derive, PATHS, SAVE_MAX, type Upload } from './cms-core';
 
@@ -95,7 +95,8 @@ export default {
     if (origin && !allowed) return json({ ok: false, error: 'origin' }, 403);
     const route = url.pathname.replace(/^\/api\/cms\/?/, '').replace(/\/$/, '');
     if (!url.pathname.startsWith('/api/cms')) return json({ ok: false, error: 'route' }, 404);
-    if (!env.GITHUB_TOKEN) return json({ ok: false, error: 'not-configured' }, 503);
+    // (no PIN of its own: until 2026-12-22 it fell back to 1234, written in this public file, for anyone to change the site)
+    if (!env.GITHUB_TOKEN || (env.CMS_PIN || '').length < 8) return json({ ok: false, error: 'not-configured' }, 503);
     const secret = env.CMS_SECRET || (await derive(env.GITHUB_TOKEN));
     const gh = github(env);
 
@@ -104,7 +105,7 @@ export default {
         const ip = req.headers.get('cf-connecting-ip') || 'unknown';
         if (env.LOGIN && !(await env.LOGIN.limit({ key: ip })).success) return json({ ok: false, error: 'wait' }, 429);
         const { pin } = (await req.json().catch(() => ({}))) as { pin?: string };
-        if (!same(String(pin ?? ''), env.CMS_PIN || '1234')) {
+        if (!same(String(pin ?? ''), env.CMS_PIN!)) {
           console.log(JSON.stringify({ cms: 'login', ok: false }));
           return json({ ok: false, error: 'pin' }, 401);
         }

@@ -87,11 +87,24 @@ const shape = (h: { paths: string[]; width: number }) =>
     {(['dark', 'lit'] as const).map((kind) => (
       <picture>
         {FRAMES.slice(0, -1).map((f) => <source media={`(max-aspect-ratio: ${ratio(f.upTo)})`} srcset={posterUrl(f.id, kind)} />)}
-        <img class={`d3-${kind} ungraded`} src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)} alt="" loading="lazy" decoding="async" fetchpriority="low"
-          onload={`this.closest('.gate').classList.add('d3-${kind}-in');performance.mark('door:${kind}')`} onerror={`this.closest('.gate').classList.add('d3-${kind}-x')`} />
+        <img class={`d3-${kind} ungraded`} data-d3={kind} src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)} alt="" loading="lazy" decoding="async" fetchpriority="low" />
       </picture>
     ))}
   </div>
+  {/* (run at once, before either can have arrived; not onload attributes, which the pages' content policy forbids:
+      tools/build/guard.mjs) */}
+  <script is:inline>
+    (function (gate) {
+      gate.querySelectorAll('[data-d3]').forEach(function (img) {
+        var kind = img.getAttribute('data-d3');
+        var here = function () { gate.classList.add('d3-' + kind + '-in'); performance.mark('door:' + kind); };
+        var gone = function () { gate.classList.add('d3-' + kind + '-x'); };
+        if (img.complete && img.currentSrc) { (img.naturalWidth ? here : gone)(); return; }
+        img.addEventListener('load', here);
+        img.addEventListener('error', gone);
+      });
+    })(document.getElementById('gate'));
+  </script>
   <div class="gate-slab gate-slab-l" aria-hidden="true"><div class="gate-clip"><div class="gate-face"></div>
     {/* the club's flower, tall and faint on the wall at its left edge (the club's own sheet sets it so); it is on the
         left slab, so it leaves with it */}

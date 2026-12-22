@@ -36,7 +36,7 @@ html[lang="zh-Hans"][data-v-font="tenor"] {
    (the exceptions inside :where add no weight, so the roles below still win; the hero's wordmark and its line keep
    the spacing of the logo they belong to) */
 html[data-v-font="tenor"] body,
-html[data-v-font="tenor"] body *:not(:where(svg, svg *, input, textarea, select, option, .legal .prose, .legal .prose *, .hv5-rail, .hv5-rail *, [href^="mailto:"], [href^="mailto:"] *)) {
+html[data-v-font="tenor"] body *:not(:where(svg, svg *, input, textarea, select, option, .legal .prose, .legal .prose *, .hv5-rail, .hv5-rail *, [href^="mailto:"], [href^="mailto:"] *, [data-mail], [data-mail] *)) {
   text-transform: uppercase !important;
   letter-spacing: 0 !important;
   font-weight: 400 !important;
@@ -44,7 +44,7 @@ html[data-v-font="tenor"] body *:not(:where(svg, svg *, input, textarea, select,
 }
 html[data-v-font="tenor"] :is(.legal .prose, .legal .prose *, input, textarea, select, option) { text-transform: none !important; }
 /* (an email address is an address, not a word: as it is written, lower case, so it reads and copies as itself) */
-html[data-v-font="tenor"] :is([href^="mailto:"], [href^="mailto:"] *) { text-transform: none !important; letter-spacing: .02em !important; font-weight: 400 !important; }
+html[data-v-font="tenor"] :is([href^="mailto:"], [href^="mailto:"] *, [data-mail], [data-mail] *) { text-transform: none !important; letter-spacing: .02em !important; font-weight: 400 !important; }
 html[data-v-font="tenor"] :is(input, textarea)::placeholder { text-transform: uppercase; }
 
 /* ---------- headings: spaced as «ИНТЕРЬЕР» ---------- */

@@ -51,7 +51,7 @@ const label = lang === 'ru' ? 'Забронировать' : lang === 'zh' ? '�
       «сразу звонок, не перезвони»: its number put together by Header.astro's script, the HTML carrying none. Until then
       it asked for a call back, Ask.astro) */}
   {show('contact', 'luka') && (
-    <a class="mbar-call" href="#" data-tel={phoneCode} data-v="contact:luka" aria-label={lang === 'ru' ? 'Позвонить в клуб' : lang === 'zh' ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{lang === 'ru' ? 'Звонок' : lang === 'zh' ? '致电' : 'Call'}</span></a>
+    <a class="mbar-call" href="#" data-tel={phoneCode} data-v="contact:luka" aria-label={lang === 'ru' ? 'Звонок в клуб' : lang === 'zh' ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{lang === 'ru' ? 'Звонок' : lang === 'zh' ? '致电' : 'Call'}</span></a>
   )}
   {show('contact', 'gio') && (
     <a class="mbar-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>

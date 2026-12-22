@@ -45,10 +45,13 @@ const hello = document.body.dataset.waHello;
 if (hello) {
   const context = document.body.dataset.waContext;
   const text = context ? `${hello}: ${context}` : `${hello}.`;
-  document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach((a) => {
-    if (a.hasAttribute('data-fallback-wa') || a.href.includes('text=')) return;
+  const greet = (a: HTMLAnchorElement) => {
+    if (!a.href.includes('wa.me/') || a.hasAttribute('data-fallback-wa') || a.href.includes('text=')) return;
     a.href += (a.href.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(text);
-  });
+  };
+  document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach(greet);
+  // (a built page keeps the number out of the link until someone reaches for it, and then calls this: tools/build/guard.mjs)
+  (window as unknown as { __hlWa?: typeof greet }).__hlWa = greet;
 }
 
 // 3. Events that have passed disappear from lists; an event page that has passed says so.

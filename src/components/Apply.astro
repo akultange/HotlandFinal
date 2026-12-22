@@ -153,6 +153,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
 
 <script>
   import { track } from '../scripts/track';
+  import { ready, send as post, whatsapp } from '../scripts/send';
   const dlg = document.getElementById('apply-dlg') as HTMLDialogElement | null;
   if (dlg) {
     const root = document.documentElement;
@@ -237,6 +238,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
       if (typeof dlg!.showModal === 'function') dlg!.showModal();
       else dlg!.setAttribute('open', '');
       opened = Date.now();
+      ready();
       show(step);
       track('careers_open');
     }
@@ -306,22 +308,15 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
       send.disabled = true;
       send.textContent = send.dataset.sending || '…';
       try {
-        const r = await fetch('/api/careers', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          // (the role and the way to answer as the managers read them, in Russian: the guest chose them in their own language)
-          body: JSON.stringify({ ...data, role: role()?.dataset.ru || data.role, messenger: data.messenger && !['WhatsApp', 'Telegram'].includes(data.messenger) ? 'Звонок' : data.messenger, elapsed: Date.now() - opened, lang: root.lang.slice(0, 2), page: location.pathname }),
-          signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined,
-        });
-        const res = await r.json().catch(() => ({}));
-        if (!(r.ok && res.ok)) throw new Error(res.error || String(r.status));
+        // (the role and the way to answer as the managers read them, in Russian: the guest chose them in their own language)
+        await post('/api/careers', { ...data, role: role()?.dataset.ru || data.role, messenger: data.messenger && !['WhatsApp', 'Telegram'].includes(data.messenger) ? 'Звонок' : data.messenger, consent: consent.checked, elapsed: Date.now() - opened, lang: root.lang.slice(0, 2), page: location.pathname });
         track('careers_sent');
         show('done');
       } catch {
         track('careers_failed');
         const text = [L.hello, `${data.role}: ${data.name}, ${data.phone} (${data.messenger})`, data.about].filter(Boolean).join('\n');
         const wa = dlg.querySelector<HTMLAnchorElement>('[data-apl-wa]');
-        if (wa) wa.href = `${dlg.dataset.wa}?text=${encodeURIComponent(text)}`;
+        if (wa) wa.href = whatsapp(dlg, text);
         show('fail');
       } finally {
         send.disabled = false;

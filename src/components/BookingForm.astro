@@ -69,9 +69,11 @@ import { show } from '../data/variants';
 
 <script>
   import { track } from '../scripts/track';
+  import { ready, send as post, whatsapp } from '../scripts/send';
 
   document.querySelectorAll<HTMLFormElement>('form[data-booking]').forEach((form) => {
     const started = Date.now();
+    form.addEventListener('focusin', ready, { once: true });
     // Preselect the booking type from ?type=…, and take the night from ?date=YYYY-MM-DD, as a poster does
     // (no personal data in the URL). The night is not a field: a line above the form names it.
     const query = new URLSearchParams(location.search);
@@ -134,19 +136,14 @@ import { show } from '../data/variants';
       const label = button?.textContent || '';
       if (button) { button.disabled = true; button.textContent = form.dataset.sending || '…'; }
       try {
-        const r = await fetch('/api/booking', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...data, elapsed: Date.now() - started, lang: document.documentElement.lang, page: location.pathname }),
-        });
-        const res = await r.json().catch(() => ({}));
-        if (r.ok && res.ok) { track('booking_sent'); location.href = form.dataset.thanks!; return; }
-        throw new Error(res.error || String(r.status));
+        await post('/api/booking', { ...data, consent: form.querySelector<HTMLInputElement>('input[name="consent"]')?.checked === true, elapsed: Date.now() - started, lang: document.documentElement.lang, page: location.pathname });
+        track('booking_sent');
+        location.href = form.dataset.thanks!;
       } catch {
         track('booking_failed');
         // Hand the same request to WhatsApp, so the visitor doesn't lose what they typed.
         const wa = fallback?.querySelector<HTMLAnchorElement>('[data-fallback-wa]');
-        if (wa) wa.href = `${form.dataset.wa}?text=${encodeURIComponent(asMessage(data))}`;
+        if (wa) wa.href = whatsapp(form, asMessage(data));
         wa?.addEventListener('click', () => track('booking_whatsapp'), { once: true });
         if (fallback) { fallback.hidden = false; fallback.scrollIntoView({ block: 'center' }); }
       } finally {
