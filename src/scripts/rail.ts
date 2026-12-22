@@ -29,6 +29,8 @@ export function rail(
           return b;
         })
       : [];
+  // a row with nothing in it to press takes the keyboard's focus itself, for the arrows below
+  if (!row.querySelector('a, button')) row.tabIndex = 0;
   let front = -1;
   let queued = 0;
   let rest = 0;

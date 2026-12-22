@@ -331,10 +331,12 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       let width = -1;
       new ResizeObserver((es) => {
         const w = Math.round(es[0]?.contentRect.width ?? -1);
-        if (w !== width) {
-          width = w;
-          fit();
-        }
+        if (w === width) return;
+        width = w;
+        fit();
+        // a phone swipes the row; the keyboard has to be able to as well
+        if (row.scrollWidth > row.clientWidth) row.tabIndex = 0;
+        else row.removeAttribute('tabindex');
       }).observe(row);
       document.fonts.ready.then(fit);
     }

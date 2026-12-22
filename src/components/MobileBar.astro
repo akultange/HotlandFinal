@@ -13,7 +13,7 @@ const label = say(lang, 'Забронировать', 'Book now', '预订');
   {/* its letters set out across the red block, as the header's name spreads its own: nav.css */}
   <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}>
     <span class="mbar-word" aria-hidden="true">
-      {[...label].map((c) => (c === ' ' ? <i></i> : <span>{c}</span>))}
+      {[...label].map((c) => (c === ' ' ? <i> </i> : <span>{c}</span>))}
     </span>
   </a>
   <CallButton lang={lang} />
