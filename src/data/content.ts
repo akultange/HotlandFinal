@@ -131,41 +131,14 @@ export const night = {
 
 /* ---------- Events ---------- */
 
-/** A night. Its poster shows the photograph (img) with the name, and plays the film (loop) over it; its words, price and
- *  dress code are kept for the managers and the editor (cms/). zoom, drop, pos: how the poster frames the photograph. */
-export type Event = {
-  slug: string;
-  date: string;
-  title: L;
-  text: L;
-  entry: number;
-  dress?: L;
-  zoom?: number;
-  drop?: number;
-  pos?: string;
-} & Shot;
+/** A night's name: Latin letters in every language, unless a language is given its own. */
+type NightName = { ru: string; en: string; zh?: string };
+/** A night on the Афиша. Its poster shows the photograph (img) with the name, and plays the film (loop) over it. zoom,
+ *  drop, pos: how the poster frames the photograph (docs/content.md). */
+export type Event = { slug: string; date: string; title: NightName; zoom?: number; drop?: number; pos?: string } & Shot;
 
-// The nights live in events.json, which the editor (cms/) writes in Russian and English: «coming» the nights ahead,
-// «past» those that have been. The Chinese for a poster's picture is here, by the night's slug, and holds while the
-// Russian stays the one it was made from.
-const zhAlt: Record<string, { ru: string; zh: string }> = {
-  courchevel: {
-    ru: 'блондинка в белом меху и кристаллах, бокал шампанского, падает снег',
-    zh: 'Courchevel：身披白色皮草、佩戴水晶的金发女郎，一杯香槟，雪花飘落',
-  },
-  velvet: {
-    ru: 'артистка в бархатном корсете и длинных перчатках на фоне багрового занавеса',
-    zh: 'Velvet：身着天鹅绒束身衣、戴长手套的艺人，背后是深红色帷幕',
-  },
-  ritual: {
-    ru: 'девушка в кружевной маске среди чёрных свечей и багрового воска',
-    zh: 'Ritual：戴蕾丝面具的女子，身处黑色蜡烛与深红蜡油之间',
-  },
-};
-export const events = (eventsData.coming as Event[]).map((e) => {
-  const own = zhAlt[e.slug];
-  return own?.ru === e.alt.ru ? { ...e, alt: { ...e.alt, zh: own.zh } } : e;
-});
+/** The nights ahead. */
+export const events: Event[] = eventsData.coming;
 
 /** What stands in the posters' place while no special night is on the list. */
 export const noNights = (lang: Lang) => {
@@ -178,8 +151,8 @@ export const noNights = (lang: Lang) => {
   );
 };
 
-/** Nights that have been: a night's photographs in the gallery are found by its name (gallery.ts). */
-export const pastEvents = eventsData.past as Event[];
+/** Nights that have been, for the photographs taken on them: gallery.ts finds them by the night's slug. */
+export const pastEvents: Pick<Event, 'slug' | 'date' | 'title'>[] = eventsData.past;
 
 /* ---------- Membership: three cards, five zones ---------- */
 

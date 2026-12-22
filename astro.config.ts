@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
-import cms from './cms/integration.mjs';
 import { site } from './src/data/site';
 import assets from './tools/build/assets.mjs';
 
@@ -20,7 +19,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // every stylesheet is a file of its own, kept by the browser from page to page
   build: { inlineStylesheets: 'never' },
-  integrations: [cms(), assets()],
+  integrations: [assets()],
   vite: {
     build: {
       // a picture under 4 KB goes inside the script or stylesheet that names it; a script never goes inside a page

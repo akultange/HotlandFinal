@@ -2,27 +2,28 @@
 
 ## A night on the Афиша
 
-In `npm run dev` open http://localhost:4321/cms/ (PIN 1234): the nights as the site shows them. A tap opens one; «Сохранить»
-writes it into `src/data/events.json` and its photograph and film into `public/media/`. Then commit and publish. Editing the
-file by hand works as well:
+A night is an entry in `src/data/events.json`, under `coming`:
 
 ```json
 {
   "slug": "courchevel",
   "date": "2027-01-29",
-  "entry": 3000,
   "title": { "ru": "Courchevel", "en": "Courchevel" },
-  "text": { "ru": "…", "en": "…" },
   "img": "poster-2-courchevel.webp",
   "loop": "poster-2-courchevel-loop.mp4",
-  "alt": { "ru": "what is in the picture", "en": "…" }
+  "alt": { "ru": "what is in the picture", "en": "…", "zh": "…" }
 }
 ```
 
-A night whose date has passed leaves the lists by itself. `past` keeps the old ones: a night's photographs in the gallery
-are found by its name.
+`slug` is the night's short name, in Latin letters, never used twice. The photograph and the film go into `public/media/`; a
+night can do without a film. Where the figure stands too small or too high in the frame: `"zoom": 1.2` brings her nearer,
+`"drop": 18` lowers her by that many per cent (a minus raises her), `"pos": "50% 30%"` names the part of the photograph to
+keep in view.
 
-For the club to edit the nights itself, `cms/wrangler.jsonc` says how to put the editor online.
+Look at it with `npm run dev`; after `npm run build`, `npm test` says what is missing or misspelt.
+
+A night whose date has passed leaves the site by itself. When its photographs are in the gallery, its `slug`, `date` and
+`title` move to `past`, and `src/data/gallery.ts` (`takenOn`) says which pictures are of that night.
 
 ## Photographs
 

@@ -17,8 +17,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "build:github": "astro build && node tools/build/github-pages.mjs && node tools/build/copies.mjs",
-    "deploy:relay": "wrangler deploy -c relay/wrangler.jsonc",
-    "deploy:cms": "wrangler deploy -c cms/wrangler.jsonc"
+    "deploy:relay": "wrangler deploy -c relay/wrangler.jsonc"
   },
   "dependencies": {
     "gsap": "^3.15.1",

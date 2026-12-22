@@ -1,7 +1,7 @@
 // The gallery page's pictures and films, in the order they are walked past (`order`). Three of the pictures come to
 // life when the walk stops in front of them. The alternative texts describe each for screen readers.
 import type { L } from './i18n';
-import { night, pastEvents } from './content';
+import { night, pastEvents, type Event } from './content';
 
 export type GalleryPhoto = {
   /** The picture at full size. */
@@ -213,13 +213,13 @@ export const galleryPhotos: GalleryPhoto[] = order.map((name) => {
 
 /** The nights the photographs can be seen by, the newest first (GalleryNights.astro); `year`: its date is said
  *  with the year, as it is not the latest night's. */
-type GalleryNight = { slug: string; name: L; date: string; year: boolean };
+type GalleryNight = { slug: string; name: Event['title']; date: string; year: boolean };
 export const galleryNights: GalleryNight[] = pastEvents
   .filter((e) => galleryPhotos.some((p) => p.night === e.slug))
   .sort((a, b) => b.date.localeCompare(a.date))
   .map((e, _, all) => ({
     slug: e.slug,
-    name: { ...e.title, zh: e.title.zh ?? e.title.en },
+    name: e.title,
     date: e.date,
     year: e.date.slice(0, 4) !== all[0].date.slice(0, 4),
   }));

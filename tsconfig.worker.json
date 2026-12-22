@@ -9,5 +9,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["relay/index.ts", "cms/worker.ts", "cms/core.ts"]
+  "include": ["relay/index.ts"]
 }

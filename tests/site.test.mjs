@@ -136,11 +136,27 @@ test('the sitemap names every page the home page leads to, and no other', () => 
   assert.deepEqual(listed.sort(), [...reached].sort());
 });
 
+test('the list of nights is whole: a name, a date, a picture and its words for every night', () => {
+  const { coming, past } = JSON.parse(fs.readFileSync('src/data/events.json', 'utf8'));
+  const nights = [...coming, ...past];
+  assert.equal(new Set(nights.map((n) => n.slug)).size, nights.length, 'two nights have one slug');
+  for (const { slug, date, title } of nights) {
+    assert.match(slug, /^[a-z0-9-]+$/);
+    assert.ok(/^\d{4}-\d\d-\d\d$/.test(date) && !Number.isNaN(Date.parse(date)), `${slug}: the date ${date}`);
+    assert.ok(title.ru && title.en, `${slug}: its name`);
+  }
+  for (const { slug, img, loop, alt } of coming) {
+    assert.ok(alt.ru && alt.en && alt.zh, `${slug}: what is in the picture`);
+    for (const file of loop ? [img, loop] : [img])
+      assert.ok(fs.existsSync(`public/media/${file}`), `${slug}: no public/media/${file}`);
+  }
+});
+
 test('the server is given its rules, and nothing it should not have', () => {
   for (const file of ['.htaccess', 'api/index.php', 'api/.htaccess', 'robots.txt', '404.html'])
     assert.ok(files.includes(file), file);
   assert.deepEqual(
-    files.filter((f) => /secrets\.php$|\.(?:md|map|ts|env|zip|psd|py)$|\.DS_Store|^cms\//.test(f)),
+    files.filter((f) => /secrets\.php$|\.(?:md|map|ts|env|zip|psd|py)$|\.DS_Store/.test(f)),
     [],
   );
 });

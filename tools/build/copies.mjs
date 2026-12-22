@@ -51,6 +51,8 @@ for (const { branch, folder } of COPIES) {
     const out = path.resolve('dist', folder);
     fs.rmSync(out, { recursive: true, force: true });
     fs.cpSync(path.join(source, 'dist'), out, { recursive: true });
+    // the editor an older branch may still have is not for a copy that anyone can open
+    fs.rmSync(path.join(out, 'cms'), { recursive: true, force: true });
     console.log(`copies: ${branch} at ${base}/${folder}/`);
   } catch (error) {
     const said = `${branch} didn't build (${error.message.split('\n')[0]}); main is published without it`;

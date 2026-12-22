@@ -9,7 +9,7 @@ What stands in the site until the club gives its own, and where it goes.
 | VK                                                            | leads to vk.com                                               | `vk`                                                                            |
 | E-mail                                                        | to confirm                                                    | `email`                                                                         |
 | Sunday's hours                                                | to confirm                                                    | `hours`                                                                         |
-| The nights: dates, prices, texts, photographs                 | examples                                                      | `/cms/` or `src/data/events.json`                                               |
+| The nights: names, dates, photographs, films                  | examples                                                      | `src/data/events.json`                                                          |
 | Photographs and films of the club, the residents, their names | examples                                                      | `public/media/`, [content.md](content.md)                                       |
 | The occasions' pages (`/membership/birthday/` and the rest)   | made, but nothing leads to them until the club's texts are in | `src/data/content.ts`, `occasions`; then add them to `src/pages/sitemap.xml.ts` |
 | Where bookings go                                             | nowhere until it is set                                       | [hosting.md](hosting.md), the forms                                             |

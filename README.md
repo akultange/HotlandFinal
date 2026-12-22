@@ -13,12 +13,12 @@ Node 22 or newer.
 
 ```sh
 npm install
-npm run dev        # http://localhost:4321/ru/, and the editor of the nights at /cms/
+npm run dev        # http://localhost:4321/ru/
 ```
 
 | Command           | What it does                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------- |
-| `npm run check`   | types: the pages, the scripts, the workers                                                              |
+| `npm run check`   | types: the pages, the scripts, the worker                                                               |
 | `npm run build`   | the site, into `dist/`                                                                                  |
 | `npm run preview` | serves `dist/` at http://localhost:4321                                                                 |
 | `npm run lint`    | ESLint and Prettier; `npm run format` puts the code in Prettier's form                                  |
@@ -40,7 +40,6 @@ public/               served as it is: photographs, films, fonts, icons, the ser
   .htaccess           https, caching, the content policy, what is never served
   api/index.php       the forms
 relay/                a small Cloudflare Worker that carries requests to Telegram (servers in Russia can't reach it)
-cms/                  the editor of the nights: on a developer's machine, or online if the club wants it
 tools/build/          what the build adds to Astro's own work
 tools/pictures/       icons, the link preview, the stills of the 3D scenes
 tools/grade/          the look of new photographs and films
@@ -52,7 +51,7 @@ tests/
 | To change                                                                            | Go to                                                                         |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
 | address, phone, messengers, hours, show times, the Metrica counter, the legal entity | `src/data/site.ts`                                                            |
-| the nights on the Афиша                                                              | `src/data/events.json`, or `/cms/` while `npm run dev` runs                   |
+| the nights on the Афиша                                                              | `src/data/events.json`: [docs/content.md](docs/content.md)                    |
 | texts, menu, prices, house rules, roles                                              | `src/data/content.ts`                                                         |
 | Караоке and Интерьер                                                                 | `src/data/spaces.ts`                                                          |
 | the residents · the gallery                                                          | `src/data/artists.ts` · `src/data/gallery.ts`                                 |
