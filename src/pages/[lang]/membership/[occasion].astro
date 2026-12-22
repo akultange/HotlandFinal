@@ -29,20 +29,24 @@ const keep = (s: string) => holdHyphens(holdShort(s, lang));
 const occasion = (t.form.occasions as Record<string, string>)[o.slug];
 const bookHref = `/${lang}/booking/?type=event${occasion ? `&occasion=${o.slug}` : ''}`;
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-const art: Record<Occasion['slug'], LineArtName> = { birthday: 'glass', bachelor: 'cigar', corporate: 'bottle', hire: 'door' };
+const art: Record<Occasion['slug'], LineArtName> = {
+  birthday: 'glass',
+  bachelor: 'cigar',
+  corporate: 'bottle',
+  hire: 'door',
+};
 const requestSteps = [
   `${say(lang, 'Праздник', 'A party', '庆典')}: ${lower(occasion ?? title)}`,
   say(lang, 'Сколько гостей и ваши пожелания', 'How many guests, and your wishes', '宾客人数与您的需求'),
   say(lang, 'Как с вами связаться', 'How to reach you', '如何联系您'),
 ];
 ---
+
 <Base lang={lang} title={title} description={tr(o.text, lang)} waContext={title}>
-  <PageTitle
-    title={title}
-    lead={tr(o.text, lang)}
-    band={{ src: media(o.img), alt: tr(o.alt, lang) }}
-  >
-    <a class="btn btn-crimson" href={bookHref}>{tr(parties.cta, lang)}</a>
+  <PageTitle title={title} lead={tr(o.text, lang)} band={{ src: media(o.img), alt: tr(o.alt, lang) }}>
+    <a class="btn btn-crimson" href={bookHref}>
+      {tr(parties.cta, lang)}
+    </a>
   </PageTitle>
 
   {/* 01 What comes with a party: the heading and the four rows on the left; the occasion's photograph on the
@@ -52,9 +56,18 @@ const requestSteps = [
       <div class="g12">
         <div class="occ-words">
           <p class="ovl">{tr(ovl.included, lang)}</p>
-          <h2 class="t-l" id="occ-in-h" set:html={say(lang, 'Что входит <em>в&nbsp;праздник</em>', 'What’s <em>included</em>', '庆典<em>包含</em>')} />
+          <h2
+            class="t-l"
+            id="occ-in-h"
+            set:html={say(lang, 'Что входит <em>в&nbsp;праздник</em>', 'What’s <em>included</em>', '庆典<em>包含</em>')}
+          />
           <div class="rows">
-            {parties.included.map((x) => <div class="row"><span class="k">{keep(tr(x, lang))}</span><span></span></div>)}
+            {parties.included.map((x) => (
+              <div class="row">
+                <span class="k">{keep(tr(x, lang))}</span>
+                <span></span>
+              </div>
+            ))}
           </div>
         </div>
         <div class="occ-pic">
@@ -74,7 +87,9 @@ const requestSteps = [
           <h2 class="t-l" set:html={tr(membership.title, lang)} />
           <div class="bighead-side">
             <p class="body">{keep(tr(membership.lead, lang))}</p>
-            <a class="lnk" href={`/${lang}/membership/`}>{t.nav.membership}</a>
+            <a class="lnk" href={`/${lang}/membership/`}>
+              {t.nav.membership}
+            </a>
           </div>
         </div>
       </MemberCards>
@@ -85,7 +100,9 @@ const requestSteps = [
   <section class="sec-t">
     <h2 class="sr-only">{say(lang, 'Как это выглядит', 'How it looks', '现场图片')}</h2>
     <div class="wrap trio">
-      {o.more.map((f, i) => <Photo src={media(f.img)} alt={tr(f.alt, lang)} ratio={ratios[i]} pos={f.pos} />)}
+      {o.more.map((f, i) => (
+        <Photo src={media(f.img)} alt={tr(f.alt, lang)} ratio={ratios[i]} pos={f.pos} />
+      ))}
     </div>
   </section>
 
@@ -96,20 +113,41 @@ const requestSteps = [
       <div class="g12">
         <div class="stack rq-words">
           <p class="ovl">{tr(ovl.request, lang)}</p>
-          <h2 class="t-l" id="rq-h" set:html={say(lang, 'Заявка <em>на&nbsp;праздник</em>', 'Request <em>a party</em>', '庆典<em>预约</em>')} />
+          <h2
+            class="t-l"
+            id="rq-h"
+            set:html={say(lang, 'Заявка <em>на&nbsp;праздник</em>', 'Request <em>a party</em>', '庆典<em>预约</em>')}
+          />
           <p class="body">{tr(bookingFine, lang)}</p>
           <LineArt name={art[o.slug]} class={`rq-art rq-art-${art[o.slug]}`} />
         </div>
         <div class="stack rq-steps">
           <div class="rows">
-            {requestSteps.map((s, i) => <div class="row" aria-current={i === 0 ? 'step' : undefined}><span class="k">{keep(s)}</span><span></span></div>)}
+            {requestSteps.map((s, i) => (
+              <div class="row" aria-current={i === 0 ? 'step' : undefined}>
+                <span class="k">{keep(s)}</span>
+                <span></span>
+              </div>
+            ))}
           </div>
-          <div class="btns"><a class="btn btn-crimson" href={bookHref}>{tr(parties.cta, lang)}</a></div>
+          <div class="btns">
+            <a class="btn btn-crimson" href={bookHref}>
+              {tr(parties.cta, lang)}
+            </a>
+          </div>
         </div>
         {(site.whatsapp || site.telegram) && (
           <div class="btns rq-msg">
-            {site.whatsapp && <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
-            {site.telegram && <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+            {site.whatsapp && (
+              <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">
+                WhatsApp
+              </a>
+            )}
+            {site.telegram && (
+              <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">
+                Telegram
+              </a>
+            )}
           </div>
         )}
       </div>
@@ -120,38 +158,100 @@ const requestSteps = [
 <style>
   /* What comes with a party: the heading and the four rows under it on the left; the occasion's photograph on
      the right (4:3), its top level with the heading's. One column: the heading, the rows, then the photograph. */
-  .occ-words { grid-column: 1 / span 5; display: grid; align-content: start; gap: var(--head-gap); }
-  .occ-words .rows { text-wrap: pretty; }
-  .occ-pic { grid-column: 7 / span 6; align-self: start; }
+  .occ-words {
+    grid-column: 1 / span 5;
+    display: grid;
+    align-content: start;
+    gap: var(--head-gap);
+  }
+  .occ-words .rows {
+    text-wrap: pretty;
+  }
+  .occ-pic {
+    grid-column: 7 / span 6;
+    align-self: start;
+  }
   /* The three more pictures, 4:3, 1:1 and 3:4: columns in that proportion (16:12:9), so all three stand the same height; on
      phones the wide one goes on top and the other two share a row. */
-  .trio { display: grid; grid-template-columns: 16fr 12fr 9fr; gap: var(--gap); align-items: start; }
-  @media (max-width: 899px) { .trio { grid-template-columns: 12fr 9fr; } .trio > :global(:first-child) { grid-column: 1 / -1; } }
+  .trio {
+    display: grid;
+    grid-template-columns: 16fr 12fr 9fr;
+    gap: var(--gap);
+    align-items: start;
+  }
+  @media (max-width: 899px) {
+    .trio {
+      grid-template-columns: 12fr 9fr;
+    }
+    .trio > :global(:first-child) {
+      grid-column: 1 / -1;
+    }
+  }
   /* The request block. A wide screen: the words and, under them, the messengers on the left; the steps and the
      main button on the right, beside both. One column: the words, the steps and the main button, then the
      messengers. */
-  .rq-words { grid-column: 1 / span 4; }
-  .rq-steps { grid-column: 6 / span 7; grid-row: 1 / span 2; }
-  .rq-msg { grid-column: 1 / span 4; grid-row: 2; align-self: start; margin-top: 24px; }
+  .rq-words {
+    grid-column: 1 / span 4;
+  }
+  .rq-steps {
+    grid-column: 6 / span 7;
+    grid-row: 1 / span 2;
+  }
+  .rq-msg {
+    grid-column: 1 / span 4;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 24px;
+  }
   /* the occasion's drawing, an accent under the words: small, in chalk on the concrete, no frame; each sized by
      its own shape, so the four stand at about one weight (the bottle is tall, the cigar mostly smoke, the door a
      piece of wall) */
-  .rq-words :global(.rq-art) { width: clamp(104px, 9.4vw, 136px); margin: 8px 0 0 -6px; }
-  .rq-words :global(.rq-art-cigar) { width: clamp(136px, 12vw, 176px); }
-  .rq-words :global(.rq-art-bottle) { width: clamp(64px, 5.6vw, 84px); margin-left: 0; }
-  .rq-words :global(.rq-art-door) { width: clamp(160px, 14vw, 216px); margin-left: 0; }
-  @media (max-width: 639px), (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
-    .rq-steps, .rq-msg { grid-row: auto; }
-    .rq-msg { margin-top: 0; }
+  .rq-words :global(.rq-art) {
+    width: clamp(104px, 9.4vw, 136px);
+    margin: 8px 0 0 -6px;
+  }
+  .rq-words :global(.rq-art-cigar) {
+    width: clamp(136px, 12vw, 176px);
+  }
+  .rq-words :global(.rq-art-bottle) {
+    width: clamp(64px, 5.6vw, 84px);
+    margin-left: 0;
+  }
+  .rq-words :global(.rq-art-door) {
+    width: clamp(160px, 14vw, 216px);
+    margin-left: 0;
+  }
+  @media (max-width: 639px),
+    (max-width: 899px) and (orientation: portrait),
+    (max-width: 899px) and (min-height: 501px) {
+    .rq-steps,
+    .rq-msg {
+      grid-row: auto;
+    }
+    .rq-msg {
+      margin-top: 0;
+    }
     /* a phone: the steps and the main button come straight after the words; the drawing waits for a wider screen */
-    .rq-words :global(.rq-art) { display: none; }
+    .rq-words :global(.rq-art) {
+      display: none;
+    }
   }
   /* the step you are on: white over the needle along its rule (--needle-line), as a chosen thing is
      marked everywhere on the site; the two to come are quieter */
-  .rq-steps .row { position: relative; }
-  .rq-steps .row[aria-current]::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
-    background: var(--needle-line); pointer-events: none;
+  .rq-steps .row {
+    position: relative;
   }
-  .rq-steps .row:not([aria-current]) .k { color: var(--fg-2); }
+  .rq-steps .row[aria-current]::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--needle-line-h) / -2 - 0.5px);
+    height: var(--needle-line-h);
+    background: var(--needle-line);
+    pointer-events: none;
+  }
+  .rq-steps .row:not([aria-current]) .k {
+    color: var(--fg-2);
+  }
 </style>

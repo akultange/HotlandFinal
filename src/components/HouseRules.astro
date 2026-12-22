@@ -6,32 +6,77 @@ import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto, media } from '../data/content';
 import { dims } from '../data/images';
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 /** One drawing to each rule, in the rules' order: the picture, the map its pen follows, and how fast it drifts with the
  *  page's scroll. */
 const drawings = [
-  { img: 'rule-pouch.webp', draw: 'rule-pouch-draw.webp', drift: -26, alt: { ru: 'Рисунок пером: швейцар в перчатках запирает телефон гостя в чехол, гость отпускает его', en: 'A pen drawing: a doorman in gloves locks a guest’s phone into its pouch as the guest lets go', zh: '钢笔画：戴手套的门童把客人的手机锁进封袋，客人松开了手' } },
-  { img: 'rule-lounge.webp', draw: 'rule-lounge-draw.webp', drift: 18, alt: { ru: 'Рисунок пером: мужчина в кожаном кресле в полумраке лаунжа, его лицо скрыто тенью', en: 'A pen drawing: a man deep in a leather wingback in the dim lounge, his face lost in shadow', zh: '钢笔画：昏暗的休息室里，男人深坐在皮质高背椅中，脸隐没在阴影里' } },
-  { img: 'rule-manager.webp', draw: 'rule-manager-draw.webp', drift: -12, alt: { ru: 'Рисунок пером: менеджер ведёт гостя в пальто по коридору к двери с полосой бордового света', en: 'A pen drawing: the manager leads a guest in an overcoat down the corridor to a door lit by a slit of burgundy light', zh: '钢笔画：经理引领身穿大衣的客人穿过走廊，走向透出一道酒红色光的门' } },
-  { img: 'rule-bowtie.webp', draw: 'rule-bowtie-draw.webp', drift: 30, alt: { ru: 'Рисунок пером: мужчина поправляет бабочку, стальные запонки, паспорт в нагрудном кармане', en: 'A pen drawing: a man straightens his bow tie, steel cufflinks, a passport in his breast pocket', zh: '钢笔画：男士整理领结，钢制袖扣，胸袋里放着护照' } },
+  {
+    img: 'rule-pouch.webp',
+    draw: 'rule-pouch-draw.webp',
+    drift: -26,
+    alt: {
+      ru: 'Рисунок пером: швейцар в перчатках запирает телефон гостя в чехол, гость отпускает его',
+      en: 'A pen drawing: a doorman in gloves locks a guest’s phone into its pouch as the guest lets go',
+      zh: '钢笔画：戴手套的门童把客人的手机锁进封袋，客人松开了手',
+    },
+  },
+  {
+    img: 'rule-lounge.webp',
+    draw: 'rule-lounge-draw.webp',
+    drift: 18,
+    alt: {
+      ru: 'Рисунок пером: мужчина в кожаном кресле в полумраке лаунжа, его лицо скрыто тенью',
+      en: 'A pen drawing: a man deep in a leather wingback in the dim lounge, his face lost in shadow',
+      zh: '钢笔画：昏暗的休息室里，男人深坐在皮质高背椅中，脸隐没在阴影里',
+    },
+  },
+  {
+    img: 'rule-manager.webp',
+    draw: 'rule-manager-draw.webp',
+    drift: -12,
+    alt: {
+      ru: 'Рисунок пером: менеджер ведёт гостя в пальто по коридору к двери с полосой бордового света',
+      en: 'A pen drawing: the manager leads a guest in an overcoat down the corridor to a door lit by a slit of burgundy light',
+      zh: '钢笔画：经理引领身穿大衣的客人穿过走廊，走向透出一道酒红色光的门',
+    },
+  },
+  {
+    img: 'rule-bowtie.webp',
+    draw: 'rule-bowtie-draw.webp',
+    drift: 30,
+    alt: {
+      ru: 'Рисунок пером: мужчина поправляет бабочку, стальные запонки, паспорт в нагрудном кармане',
+      en: 'A pen drawing: a man straightens his bow tie, steel cufflinks, a passport in his breast pocket',
+      zh: '钢笔画：男士整理领结，钢制袖扣，胸袋里放着护照',
+    },
+  },
 ];
-const rules = await Promise.all(drawings.map(async (d, i) => ({
-  ...d,
-  size: (await dims(media(d.img))) ?? { width: 800, height: 600 },
-  name: tr(houseRuleNames[i], lang),
-  text: keepShort(tr(houseRules[i], lang).replace(/&/g, '&amp;').replace(/</g, '&lt;'), lang),
-})));
+const rules = await Promise.all(
+  drawings.map(async (d, i) => ({
+    ...d,
+    size: (await dims(media(d.img))) ?? { width: 800, height: 600 },
+    name: tr(houseRuleNames[i], lang),
+    text: keepShort(tr(houseRules[i], lang).replace(/&/g, '&amp;').replace(/</g, '&lt;'), lang),
+  })),
+);
 const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре правила, и каждое бережёт ваш вечер.', '. Four rules, and each one protects your evening.', '。四条规则，每一条都守护着您的夜晚。')}`;
 ---
+
 <section class="sec" id="rules" aria-labelledby="hob-h" data-hob>
   <div class="wrap">
     <div class="bighead">
       <p class="ovl">{tr(ovl.rules, lang)}</p>
-      <h2 class="t-l" id="hob-h">{tr(houseRulesTitle, lang)}</h2>
+      <h2 class="t-l" id="hob-h">
+        {tr(houseRulesTitle, lang)}
+      </h2>
       <div class="bighead-side">
         <p class="body" set:html={keepShort(lead, lang)} />
-        <a class="lnk" href={`/${lang}/about/#rules`}>{say(lang, 'О клубе', 'About the club', '关于俱乐部')}</a>
+        <a class="lnk" href={`/${lang}/about/#rules`}>
+          {say(lang, 'О клубе', 'About the club', '关于俱乐部')}
+        </a>
       </div>
     </div>
     <ul class="hob-row" data-lenis-prevent-horizontal>
@@ -39,7 +84,15 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
         <li class="hob-obj" style={`--i:${i}`} data-drift={r.drift}>
           <div class="hob-place">
             <span class="hob-ink" data-draw={media(r.draw)}>
-              <img src={media(r.img)} width={r.size.width} height={r.size.height} alt={tr(r.alt, lang)} loading="lazy" decoding="async" draggable="false" />
+              <img
+                src={media(r.img)}
+                width={r.size.width}
+                height={r.size.height}
+                alt={tr(r.alt, lang)}
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
               <canvas class="hob-draw" aria-hidden="true"></canvas>
             </span>
             {i < rules.length - 1 && <i class="hob-slit" aria-hidden="true"></i>}
@@ -53,64 +106,197 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 </section>
 
 <style>
-  .hob-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
-  .hob-obj { --tx: 0; --ty: 0; --py: 0px; min-width: 0; display: grid; grid-template-rows: auto auto 1fr; }
-  .hob-place { position: relative; height: clamp(210px, 19vw, 290px); display: grid; place-items: center; perspective: 900px; }
+  .hob-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .hob-obj {
+    --tx: 0;
+    --ty: 0;
+    --py: 0px;
+    min-width: 0;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+  }
+  .hob-place {
+    position: relative;
+    height: clamp(210px, 19vw, 290px);
+    display: grid;
+    place-items: center;
+    perspective: 900px;
+  }
   /* the drawing: a little wider than its place, as its edges fade into the stone, and never so wide that its height
      would be cut; --py is its drift, --tx and --ty its tilt toward the pointer (the script) */
   .hob-ink {
-    position: relative; display: block; width: min(108%, clamp(210px, 19vw, 290px) * 1.3267); max-height: 100%;
+    position: relative;
+    display: block;
+    width: min(108%, clamp(210px, 19vw, 290px) * 1.3267);
+    max-height: 100%;
     transform: translateY(var(--py)) rotateX(calc(var(--ty) * -10deg)) rotateY(calc(var(--tx) * 12deg));
     transform-style: preserve-3d;
   }
-  .hob-ink img { width: 100%; height: auto; object-fit: contain; user-select: none; }
-  .hob-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
-  .hob-ink.is-drawing .hob-draw { opacity: 1; }
-  .hob-ink.is-drawn .hob-draw { opacity: 0; transition: opacity .8s ease; }
-  .hob-ink.is-drawn img { transition: opacity .8s ease; }
-  .hob-name { margin: clamp(18px, 2vw, 28px) 0 0; font: 400 var(--item-s)/1.25 var(--f-text); color: var(--fg); }
-  .hob-text { margin: 10px 0 0; max-width: 30ch; font: 400 15px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
-  .hob-slit { display: none; }
-  @media (min-width: 900px) {
-    .hob-row { --hob-gap: clamp(32px, 3.6vw, 58px); column-gap: var(--hob-gap); }
-    .hob-obj { grid-template-columns: minmax(0, 1fr); }
-    .hob-ink { width: min(100%, clamp(210px, 19vw, 290px) * 1.3267); }
-    .hob-slit {
-      display: block; position: absolute; z-index: 1; left: calc(100% + var(--hob-gap) / 2); top: 3%; bottom: 3%; width: 13px; translate: -50% 0;
-      background: var(--slit) 50% 50% / 100% 100% no-repeat; pointer-events: none;
-    }
-    :global(html.motion) .hob-slit { transition: clip-path 1.1s cubic-bezier(.16, 1, .3, 1), opacity .3s ease; }
-    :global(html.motion) :is(.hob-obj:not(.is-set), .hob-obj.is-inked:not(.is-told)) .hob-slit { clip-path: inset(50% 0); opacity: 0; }
+  .hob-ink img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    user-select: none;
   }
-  @media (min-width: 900px) and (max-width: 1099px) { .hob-obj:nth-child(2n) .hob-slit { display: none; } }
+  .hob-draw {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .hob-ink.is-drawing .hob-draw {
+    opacity: 1;
+  }
+  .hob-ink.is-drawn .hob-draw {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .hob-ink.is-drawn img {
+    transition: opacity 0.8s ease;
+  }
+  .hob-name {
+    margin: clamp(18px, 2vw, 28px) 0 0;
+    font: 400 var(--item-s)/1.25 var(--f-text);
+    color: var(--fg);
+  }
+  .hob-text {
+    margin: 10px 0 0;
+    max-width: 30ch;
+    font: 400 15px/1.6 var(--f-text);
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
+  .hob-slit {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .hob-row {
+      --hob-gap: clamp(32px, 3.6vw, 58px);
+      column-gap: var(--hob-gap);
+    }
+    .hob-obj {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hob-ink {
+      width: min(100%, clamp(210px, 19vw, 290px) * 1.3267);
+    }
+    .hob-slit {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      left: calc(100% + var(--hob-gap) / 2);
+      top: 3%;
+      bottom: 3%;
+      width: 13px;
+      translate: -50% 0;
+      background: var(--slit) 50% 50% / 100% 100% no-repeat;
+      pointer-events: none;
+    }
+    :global(html.motion) .hob-slit {
+      transition:
+        clip-path 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.3s ease;
+    }
+    :global(html.motion) :is(.hob-obj:not(.is-set), .hob-obj.is-inked:not(.is-told)) .hob-slit {
+      clip-path: inset(50% 0);
+      opacity: 0;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .hob-obj:nth-child(2n) .hob-slit {
+      display: none;
+    }
+  }
 
   /* with motion: each settles into place one after another (.is-set), is drawn, and then its words come (.is-told) */
-  :global(html.motion) .hob-obj .hob-ink { transition: transform 1.1s var(--ease-out), opacity 1.2s var(--ease-out) calc(var(--i) * .12s), translate 1.4s var(--ease-out) calc(var(--i) * .12s); }
-  :global(html.motion) .hob-obj:not(.is-set) .hob-ink { opacity: 0; translate: 0 -34px; }
-  :global(html.motion) .hob-ink:not(.is-drawn) img { opacity: 0; }
-  :global(html.motion) .hob-obj :is(.hob-name, .hob-text) { transition: opacity 1s var(--ease-out) calc(.25s + var(--i) * .12s), translate 1s var(--ease-out) calc(.25s + var(--i) * .12s); }
-  :global(html.motion) .hob-obj:not(.is-set) :is(.hob-name, .hob-text) { opacity: 0; translate: 0 10px; }
-  :global(html.motion) .hob-obj.is-inked :is(.hob-name, .hob-text) { transition: opacity .7s var(--ease-out), translate .7s var(--ease-out); }
-  :global(html.motion) .hob-obj.is-inked:not(.is-told) :is(.hob-name, .hob-text) { opacity: 0; translate: 0 10px; transition-delay: 0s; }
-  :global(html.motion) .hob-obj.is-inked.is-told .hob-text { transition-delay: .12s; }
+  :global(html.motion) .hob-obj .hob-ink {
+    transition:
+      transform 1.1s var(--ease-out),
+      opacity 1.2s var(--ease-out) calc(var(--i) * 0.12s),
+      translate 1.4s var(--ease-out) calc(var(--i) * 0.12s);
+  }
+  :global(html.motion) .hob-obj:not(.is-set) .hob-ink {
+    opacity: 0;
+    translate: 0 -34px;
+  }
+  :global(html.motion) .hob-ink:not(.is-drawn) img {
+    opacity: 0;
+  }
+  :global(html.motion) .hob-obj :is(.hob-name, .hob-text) {
+    transition:
+      opacity 1s var(--ease-out) calc(0.25s + var(--i) * 0.12s),
+      translate 1s var(--ease-out) calc(0.25s + var(--i) * 0.12s);
+  }
+  :global(html.motion) .hob-obj:not(.is-set) :is(.hob-name, .hob-text) {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  :global(html.motion) .hob-obj.is-inked :is(.hob-name, .hob-text) {
+    transition:
+      opacity 0.7s var(--ease-out),
+      translate 0.7s var(--ease-out);
+  }
+  :global(html.motion) .hob-obj.is-inked:not(.is-told) :is(.hob-name, .hob-text) {
+    opacity: 0;
+    translate: 0 10px;
+    transition-delay: 0s;
+  }
+  :global(html.motion) .hob-obj.is-inked.is-told .hob-text {
+    transition-delay: 0.12s;
+  }
 
-  @media (max-width: 1099px) { .hob-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; } }
-  @media (max-width: 899px) { .hob-row { gap: 14px; } }
+  @media (max-width: 1099px) {
+    .hob-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 48px;
+    }
+  }
+  @media (max-width: 899px) {
+    .hob-row {
+      gap: 14px;
+    }
+  }
   /* a phone: a row to swipe, the next one showing at the edge. The row clips above and below, so the room the drawings
      drift in is kept inside it. */
   @media (max-width: 699px) {
     .hob-row {
-      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72vw;
-      margin: 0 calc(-1 * var(--pad)) -28px; padding: 56px calc(var(--pad) + 60px) 32px var(--pad); scroll-padding-inline: var(--pad);
-      overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-      -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade);
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 72vw;
+      margin: 0 calc(-1 * var(--pad)) -28px;
+      padding: 56px calc(var(--pad) + 60px) 32px var(--pad);
+      scroll-padding-inline: var(--pad);
+      overflow: auto hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -webkit-mask-image: var(--peek-fade);
+      mask-image: var(--peek-fade);
     }
-    .hob-row::-webkit-scrollbar { display: none; }
-    .hob-obj { scroll-snap-align: start; }
-    .hob-place { height: 52vw; }
-    .hob-ink { width: min(108%, 52vw * 1.3267); }
+    .hob-row::-webkit-scrollbar {
+      display: none;
+    }
+    .hob-obj {
+      scroll-snap-align: start;
+    }
+    .hob-place {
+      height: 52vw;
+    }
+    .hob-ink {
+      width: min(108%, 52vw * 1.3267);
+    }
   }
-  @media (prefers-reduced-motion: reduce) { .hob-ink { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hob-ink {
+      transition: none;
+    }
+  }
 </style>
 
 <script>
@@ -134,7 +320,8 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
         if (!card) return;
         const clear = Math.max(gap / 2, Math.min(14, gap));
         for (let pass = 0; pass < 2; pass++) {
-          const room = card.clientWidth + gap - clear, need = n.scrollWidth;
+          const room = card.clientWidth + gap - clear,
+            need = n.scrollWidth;
           if (need <= room + 0.5) break;
           n.style.fontSize = `${((parseFloat(getComputedStyle(n).fontSize) * room) / need).toFixed(2)}px`;
         }
@@ -142,23 +329,43 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     };
     if (row && names.length) {
       let width = -1;
-      new ResizeObserver((es) => { const w = Math.round(es[0]?.contentRect.width ?? -1); if (w !== width) { width = w; fit(); } }).observe(row);
+      new ResizeObserver((es) => {
+        const w = Math.round(es[0]?.contentRect.width ?? -1);
+        if (w !== width) {
+          width = w;
+          fit();
+        }
+      }).observe(row);
       document.fonts.ready.then(fit);
     }
-    if (still) { objs.forEach((o) => o.classList.add('is-set')); inks.forEach((k) => k.classList.add('is-drawn')); return; }
+    if (still) {
+      objs.forEach((o) => o.classList.add('is-set'));
+      inks.forEach((k) => k.classList.add('is-drawn'));
+      return;
+    }
     // Each drawing and its map are fetched as the section nears, then drawn one after another as they come into view.
     const preps = new Map<HTMLElement, Promise<HTMLImageElement[]>>();
     const prep = (k: HTMLElement) => {
-      if (!preps.has(k)) { const img = k.querySelector('img')!; preps.set(k, Promise.all([loadImage(img.currentSrc || img.src), loadImage(k.dataset.draw!)])); }
+      if (!preps.has(k)) {
+        const img = k.querySelector('img')!;
+        preps.set(k, Promise.all([loadImage(img.currentSrc || img.src), loadImage(k.dataset.draw!)]));
+      }
       return preps.get(k)!;
     };
-    const told = (o: HTMLElement, k: HTMLElement) => { k.classList.remove('is-drawing'); k.classList.add('is-drawn'); o.classList.add('is-told'); };
+    const told = (o: HTMLElement, k: HTMLElement) => {
+      k.classList.remove('is-drawing');
+      k.classList.add('is-drawn');
+      o.classList.add('is-told');
+    };
     const drawOne = async (o: HTMLElement, k: HTMLElement) => {
       const cv = k.querySelector<HTMLCanvasElement>('.hob-draw');
       try {
         const [im, tm] = await prep(k);
-        if (cv && (await drawLive(cv, im, tm, { paper: true, ms: 1800, onStart: () => k.classList.add('is-drawing') }))) setTimeout(() => release(cv), 1000);
-      } catch { /* shown as it is */ }
+        if (cv && (await drawLive(cv, im, tm, { paper: true, ms: 1800, onStart: () => k.classList.add('is-drawing') })))
+          setTimeout(() => release(cv), 1000);
+      } catch {
+        /* shown as it is */
+      }
       told(o, k);
     };
     const queue: HTMLElement[] = [];
@@ -168,32 +375,56 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       running = true;
       while (queue.length) {
         queue.sort((a, b) => objs.indexOf(a) - objs.indexOf(b));
-        const o = queue.shift()!, k = o.querySelector<HTMLElement>('.hob-ink[data-draw]');
-        if (k && k.offsetParent) await drawOne(o, k); else o.classList.add('is-told');
+        const o = queue.shift()!,
+          k = o.querySelector<HTMLElement>('.hob-ink[data-draw]');
+        if (k && k.offsetParent) await drawOne(o, k);
+        else o.classList.add('is-told');
       }
       running = false;
     };
-    new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { inks.forEach((k) => { if (k.offsetParent) prep(k); }); ob.disconnect(); } }, { rootMargin: '900px 0px' }).observe(sec);
-    const io = new IntersectionObserver((es) => {
-      es.filter((e) => e.isIntersecting).forEach((e) => {
-        const o = e.target as HTMLElement, k = o.querySelector<HTMLElement>('.hob-ink[data-draw]');
-        o.classList.add('is-set'); io.unobserve(o);
-        if (k && k.offsetParent) { o.classList.add('is-inked'); queue.push(o); }
-      });
-      run();
-    }, { threshold: 0.25 });
+    new IntersectionObserver(
+      (es, ob) => {
+        if (es.some((e) => e.isIntersecting)) {
+          inks.forEach((k) => {
+            if (k.offsetParent) prep(k);
+          });
+          ob.disconnect();
+        }
+      },
+      { rootMargin: '900px 0px' },
+    ).observe(sec);
+    const io = new IntersectionObserver(
+      (es) => {
+        es.filter((e) => e.isIntersecting).forEach((e) => {
+          const o = e.target as HTMLElement,
+            k = o.querySelector<HTMLElement>('.hob-ink[data-draw]');
+          o.classList.add('is-set');
+          io.unobserve(o);
+          if (k && k.offsetParent) {
+            o.classList.add('is-inked');
+            queue.push(o);
+          }
+        });
+        run();
+      },
+      { threshold: 0.25 },
+    );
     objs.forEach((o) => io.observe(o));
     // The drift: each its own pace, by how far it is from the middle of the screen
     const pace = objs.map((o) => Number(o.dataset.drift) || 0);
     const was: string[] = [];
     objs.forEach((o) => place(o));
     const drift = (y: number) => {
-      const vh = screen().h, mid = vh / 2;
+      const vh = screen().h,
+        mid = vh / 2;
       objs.forEach((o, i) => {
         const r = place(o, y);
         if (r.bottom < -200 || r.top > vh + 200) return;
         const py = `${(((r.top + r.height / 2 - mid) / vh) * pace[i]).toFixed(1)}px`;
-        if (py !== was[i]) { was[i] = py; o.style.setProperty('--py', py); }
+        if (py !== was[i]) {
+          was[i] = py;
+          o.style.setProperty('--py', py);
+        }
       });
     };
     const part = follow(drift, false);
@@ -209,7 +440,10 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
         o.style.setProperty('--tx', tx.toFixed(3));
         o.style.setProperty('--ty', ty.toFixed(3));
       });
-      o.addEventListener('pointerleave', () => { o.style.setProperty('--tx', '0'); o.style.setProperty('--ty', '0'); });
+      o.addEventListener('pointerleave', () => {
+        o.style.setProperty('--tx', '0');
+        o.style.setProperty('--ty', '0');
+      });
     }
   });
 </script>

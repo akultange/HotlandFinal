@@ -19,7 +19,10 @@ for (const [map, width] of MAPS) {
   for (const [kind, quality] of Object.entries(KINDS)) {
     if ((kind === 'm') !== map.endsWith('floor')) continue;
     const out = `${map}-${kind}.phone.webp`;
-    const { height, size } = await sharp(`${map}-${kind}.webp`).resize({ width, kernel: 'lanczos3' }).webp({ quality, effort: 6, smartSubsample: true }).toFile(out);
+    const { height, size } = await sharp(`${map}-${kind}.webp`)
+      .resize({ width, kernel: 'lanczos3' })
+      .webp({ quality, effort: 6, smartSubsample: true })
+      .toFile(out);
     console.log(`${out}  ${width} x ${height}, ${Math.round(size / 1024)} KB`);
   }
 }

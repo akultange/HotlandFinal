@@ -8,80 +8,147 @@ import { ui, say, type Lang } from '../data/i18n';
 import { site } from '../data/site';
 import { keepShort } from '../data/format';
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = ui[lang];
 const f = t.form;
 const L = {
   ru: {
-    hCallback: 'Перезвоним вам', hQuestion: 'Задайте вопрос',
+    hCallback: 'Перезвоним вам',
+    hQuestion: 'Задайте вопрос',
     leadCallback: 'Оставьте имя и номер: менеджер клуба позвонит сам.',
     leadQuestion: 'Напишите вопрос и выберите, где ответить.',
-    text: 'Вопрос', via: 'Как ответить',
+    text: 'Вопрос',
+    via: 'Как ответить',
     sendQuestion: 'Отправить вопрос',
-    doneCallback: 'Спасибо. Менеджер скоро позвонит.', doneQuestion: 'Спасибо. Менеджер скоро ответит.',
-    doneText: 'Номер видят только менеджеры клуба. Всё остальное между нами.', ok: 'Хорошо',
-    failTitle: 'Не получилось отправить', failText: 'Всё, что вы ввели, сохранено: попробуйте ещё раз.', failWa: ' Или напишите нам в WhatsApp, текст уже в сообщении.',
+    doneCallback: 'Спасибо. Менеджер скоро позвонит.',
+    doneQuestion: 'Спасибо. Менеджер скоро ответит.',
+    doneText: 'Номер видят только менеджеры клуба. Всё остальное между нами.',
+    ok: 'Хорошо',
+    failTitle: 'Не получилось отправить',
+    failText: 'Всё, что вы ввели, сохранено: попробуйте ещё раз.',
+    failWa: ' Или напишите нам в WhatsApp, текст уже в сообщении.',
     needQuestion: 'Напишите ваш вопрос.',
     hello: { callback: 'Здравствуйте. Перезвоните мне, пожалуйста.', question: 'Здравствуйте. У меня вопрос:' },
   },
   en: {
-    hCallback: 'We’ll call you', hQuestion: 'Your question',
+    hCallback: 'We’ll call you',
+    hQuestion: 'Your question',
     leadCallback: 'Leave your name and number, and a club manager will call you.',
     leadQuestion: 'Write your question and choose where we answer.',
-    text: 'Your question', via: 'How should we answer',
+    text: 'Your question',
+    via: 'How should we answer',
     sendQuestion: 'Send your question',
-    doneCallback: 'Thank you. A manager will call you shortly.', doneQuestion: 'Thank you. A manager will answer shortly.',
-    doneText: 'Only the club’s managers see your number. The rest stays between us.', ok: 'All right',
-    failTitle: 'We couldn’t send it', failText: 'Nothing you typed is lost: try again.', failWa: ' Or message us on WhatsApp, your words are already in the message.',
+    doneCallback: 'Thank you. A manager will call you shortly.',
+    doneQuestion: 'Thank you. A manager will answer shortly.',
+    doneText: 'Only the club’s managers see your number. The rest stays between us.',
+    ok: 'All right',
+    failTitle: 'We couldn’t send it',
+    failText: 'Nothing you typed is lost: try again.',
+    failWa: ' Or message us on WhatsApp, your words are already in the message.',
     needQuestion: 'Please write your question.',
     hello: { callback: 'Hello. Please call me back.', question: 'Hello. I have a question:' },
   },
   zh: {
-    hCallback: '我们给您回电', hQuestion: '请提出您的问题',
+    hCallback: '我们给您回电',
+    hQuestion: '请提出您的问题',
     leadCallback: '留下姓名和电话，俱乐部经理会主动给您打电话。',
     leadQuestion: '写下您的问题，并选择回复渠道。',
-    text: '您的问题', via: '如何回复您',
+    text: '您的问题',
+    via: '如何回复您',
     sendQuestion: '发送问题',
-    doneCallback: '谢谢。经理很快会给您打电话。', doneQuestion: '谢谢。经理很快会回复您。',
-    doneText: '只有俱乐部经理能看到您的电话号码。其余只在你我之间。', ok: '好的',
-    failTitle: '发送失败', failText: '您填写的内容都已保存：请再试一次。', failWa: '或者通过WhatsApp联系我们，内容已写在消息中。',
+    doneCallback: '谢谢。经理很快会给您打电话。',
+    doneQuestion: '谢谢。经理很快会回复您。',
+    doneText: '只有俱乐部经理能看到您的电话号码。其余只在你我之间。',
+    ok: '好的',
+    failTitle: '发送失败',
+    failText: '您填写的内容都已保存：请再试一次。',
+    failWa: '或者通过WhatsApp联系我们，内容已写在消息中。',
     needQuestion: '请写下您的问题。',
     hello: { callback: '您好，请给我回电。', question: '您好，我有一个问题：' },
   },
 }[lang];
 // where to answer a question: the booking's three plates
 const vias = ['WhatsApp', 'Telegram', f.call];
-const script = { hello: L.hello, sending: f.sending, needContact: f.needContact, needQuestion: L.needQuestion, needConsent: f.needConsent };
+const script = {
+  hello: L.hello,
+  sending: f.sending,
+  needContact: f.needContact,
+  needQuestion: L.needQuestion,
+  needConsent: f.needConsent,
+};
 ---
-<dialog class="ask" id="ask" aria-labelledby="ask-h" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)}>
+
+<dialog
+  class="ask"
+  id="ask"
+  aria-labelledby="ask-h"
+  data-lenis-prevent
+  data-wa={site.whatsapp}
+  data-l={JSON.stringify(script)}
+>
   <form class="ask-box" method="dialog" novalidate data-mode="callback" data-state="form">
     <header class="ask-top">
-      <div class="ask-switch" role="group" aria-label={say(lang, 'Что вы хотите', 'What you’d like', '您需要什么')} hidden>
-        <button type="button" data-mode="callback" aria-pressed="true">{t.callback}</button>
-        <button type="button" data-mode="question" aria-pressed="false">{t.ask}</button>
+      <div
+        class="ask-switch"
+        role="group"
+        aria-label={say(lang, 'Что вы хотите', 'What you’d like', '您需要什么')}
+        hidden
+      >
+        <button type="button" data-mode="callback" aria-pressed="true">
+          {t.callback}
+        </button>
+        <button type="button" data-mode="question" aria-pressed="false">
+          {t.ask}
+        </button>
       </div>
       <button class="ask-x" type="button" data-ask-close aria-label={t.close}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
       </button>
     </header>
 
     <div class="ask-body">
       <div class="ask-form">
         <div class="ask-head">
-          <h2 class="ask-h" id="ask-h" tabindex="-1"><span data-only="callback">{L.hCallback}</span><span data-only="question" hidden>{L.hQuestion}</span></h2>
-          <p class="ask-lead"><span data-only="callback" set:html={keepShort(L.leadCallback, lang)} /><span data-only="question" hidden set:html={keepShort(L.leadQuestion, lang)} /></p>
+          <h2 class="ask-h" id="ask-h" tabindex="-1">
+            <span data-only="callback">{L.hCallback}</span>
+            <span data-only="question" hidden>
+              {L.hQuestion}
+            </span>
+          </h2>
+          <p class="ask-lead">
+            <span data-only="callback" set:html={keepShort(L.leadCallback, lang)} />
+            <span data-only="question" hidden set:html={keepShort(L.leadQuestion, lang)} />
+          </p>
         </div>
         <div class="ask-fields">
-          <div class="field"><label for="ask-name">{f.name}</label><input id="ask-name" name="name" autocomplete="name" required /></div>
-          <div class="field"><label for="ask-phone">{f.phone}</label><input id="ask-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required /></div>
-          <div class="field full" data-only="question" hidden><label for="ask-text">{L.text}</label><textarea id="ask-text" name="question" rows="3"></textarea></div>
+          <div class="field">
+            <label for="ask-name">{f.name}</label>
+            <input id="ask-name" name="name" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="ask-phone">{f.phone}</label>
+            <input id="ask-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required />
+          </div>
+          <div class="field full" data-only="question" hidden>
+            <label for="ask-text">{L.text}</label>
+            <textarea id="ask-text" name="question" rows="3"></textarea>
+          </div>
         </div>
         <div class="apl-via" role="radiogroup" aria-labelledby="ask-via-l" data-only="question" hidden>
-          <p class="apl-via-l" id="ask-via-l">{L.via}</p>
+          <p class="apl-via-l" id="ask-via-l">
+            {L.via}
+          </p>
           <div class="apl-pills">
             {vias.map((v, i) => (
-              <label class="apl-pill"><input type="radio" name="messenger" value={v} checked={i === 0} /><span>{v}</span></label>
+              <label class="apl-pill">
+                <input type="radio" name="messenger" value={v} checked={i === 0} />
+                <span>{v}</span>
+              </label>
             ))}
           </div>
         </div>
@@ -91,26 +158,52 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
       {/* sent */}
       <div class="ask-done apl-end" role="status" hidden>
         <span class="apl-mark" aria-hidden="true"></span>
-        <p class="ask-h" tabindex="-1"><span data-only="callback">{L.doneCallback}</span><span data-only="question" hidden>{L.doneQuestion}</span></p>
+        <p class="ask-h" tabindex="-1">
+          <span data-only="callback">{L.doneCallback}</span>
+          <span data-only="question" hidden>
+            {L.doneQuestion}
+          </span>
+        </p>
         <p class="ask-lead" set:html={keepShort(L.doneText, lang)} />
-        <div class="btns"><button class="btn btn-crimson" type="button" data-ask-close>{L.ok}</button></div>
+        <div class="btns">
+          <button class="btn btn-crimson" type="button" data-ask-close>
+            {L.ok}
+          </button>
+        </div>
       </div>
 
       {/* not sent: the same words again, or WhatsApp with them in the message */}
       <div class="ask-fail apl-end" role="alert" hidden>
-        <p class="ask-h" tabindex="-1">{L.failTitle}</p>
+        <p class="ask-h" tabindex="-1">
+          {L.failTitle}
+        </p>
         <p class="ask-lead" set:html={keepShort(L.failText + (site.whatsapp ? L.failWa : ''), lang)} />
         <div class="btns">
-          <button class="btn btn-crimson" type="button" data-ask-retry>{f.retry}</button>
-          {site.whatsapp && <a class="btn" data-ask-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
-          {site.telegram && <a class="btn" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+          <button class="btn btn-crimson" type="button" data-ask-retry>
+            {f.retry}
+          </button>
+          {site.whatsapp && (
+            <a class="btn" data-ask-wa href={site.whatsapp} target="_blank" rel="noopener">
+              {f.sendWa}
+            </a>
+          )}
+          {site.telegram && (
+            <a class="btn" href={site.telegram} target="_blank" rel="noopener">
+              Telegram
+            </a>
+          )}
         </div>
       </div>
     </div>
 
     <footer class="ask-foot">
       <p class="apl-err" id="ask-err" role="alert" hidden></p>
-      <button class="btn btn-crimson ask-send" type="submit"><span data-only="callback">{t.callback}</span><span data-only="question" hidden>{L.sendQuestion}</span></button>
+      <button class="btn btn-crimson ask-send" type="submit">
+        <span data-only="callback">{t.callback}</span>
+        <span data-only="question" hidden>
+          {L.sendQuestion}
+        </span>
+      </button>
     </footer>
   </form>
 </dialog>
@@ -128,7 +221,13 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
     type Mode = 'callback' | 'question';
     type State = 'form' | 'done' | 'fail';
     const form = dlg.querySelector<HTMLFormElement>('form')!;
-    const L = JSON.parse(dlg.dataset.l!) as { hello: Record<Mode, string>; sending: string; needContact: string; needQuestion: string; needConsent: string };
+    const L = JSON.parse(dlg.dataset.l!) as {
+      hello: Record<Mode, string>;
+      sending: string;
+      needContact: string;
+      needQuestion: string;
+      needConsent: string;
+    };
     const part = (name: string) => form.querySelector<HTMLElement>(`.ask-${name}`)!;
     const button = form.querySelector<HTMLButtonElement>('.ask-send')!;
     const name = form.querySelector<HTMLInputElement>('input[name="name"]')!;
@@ -139,7 +238,10 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
     let state: State = 'form';
 
     const { clear, wrong } = checker(form, form.querySelector<HTMLElement>('.apl-err')!, [
-      written(name), dialled(phone), [text, () => mode !== 'question' || Boolean(text.value.trim())], agreed(consent),
+      written(name),
+      dialled(phone),
+      [text, () => mode !== 'question' || Boolean(text.value.trim())],
+      agreed(consent),
     ]);
 
     /** The form, or what took its place: sent, or not sent (then the two ways in and the foot go too). */
@@ -153,8 +255,12 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
     function setMode(m: Mode) {
       mode = m;
       form.dataset.mode = m;
-      form.querySelectorAll<HTMLElement>('[data-only]').forEach((el) => { el.hidden = el.dataset.only !== m; });
-      form.querySelectorAll<HTMLButtonElement>('.ask-switch [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+      form.querySelectorAll<HTMLElement>('[data-only]').forEach((el) => {
+        el.hidden = el.dataset.only !== m;
+      });
+      form
+        .querySelectorAll<HTMLButtonElement>('.ask-switch [data-mode]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
       clear();
     }
 
@@ -169,7 +275,10 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
       setMode(m);
       ready();
       card.open();
-      (matchMedia('(hover: hover) and (pointer: fine)').matches ? name : form.querySelector<HTMLElement>('#ask-h'))?.focus({ preventScroll: true });
+      (matchMedia('(hover: hover) and (pointer: fine)').matches
+        ? name
+        : form.querySelector<HTMLElement>('#ask-h')
+      )?.focus({ preventScroll: true });
       track(m === 'callback' ? 'callback_open' : 'question_open');
     }
 
@@ -180,7 +289,9 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
       e.preventDefault();
       open(asked.dataset.contact === 'question' ? 'question' : 'callback');
     });
-    form.querySelectorAll<HTMLButtonElement>('.ask-switch [data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
+    form
+      .querySelectorAll<HTMLButtonElement>('.ask-switch [data-mode]')
+      .forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
     form.querySelectorAll('[data-ask-close]').forEach((b) => b.addEventListener('click', card.close));
 
     /** What the managers need. */
@@ -198,12 +309,14 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
       };
     }
     /** The same as a message, for WhatsApp. */
-    const asMessage = (d: ReturnType<typeof collect>) => [L.hello[mode], d.wishes, `${d.name}, ${d.phone}`].filter(Boolean).join('\n');
+    const asMessage = (d: ReturnType<typeof collect>) =>
+      [L.hello[mode], d.wishes, `${d.name}, ${d.phone}`].filter(Boolean).join('\n');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (state !== 'form' || button.disabled) return;
-      if (wrong([name, phone], L.needContact) || wrong([text], L.needQuestion) || wrong([consent], L.needConsent)) return;
+      if (wrong([name, phone], L.needContact) || wrong([text], L.needQuestion) || wrong([consent], L.needConsent))
+        return;
       const request = collect();
       if (await sending(button, L.sending, () => send('/api/booking', request))) {
         track(mode === 'callback' ? 'callback_sent' : 'question_sent');
@@ -218,6 +331,9 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
       part(state).querySelector<HTMLElement>('.ask-h')?.focus({ preventScroll: true });
     });
     // the same words again: back on the form, everything still filled in, and sent
-    form.querySelector('[data-ask-retry]')?.addEventListener('click', () => { show('form'); form.requestSubmit(); });
+    form.querySelector('[data-ask-retry]')?.addEventListener('click', () => {
+      show('form');
+      form.requestSubmit();
+    });
   }
 </script>

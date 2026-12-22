@@ -31,36 +31,56 @@ import wallNp from '../door/assets/wall-n.phone.webp?url';
 import wallOp from '../door/assets/wall-o.phone.webp?url';
 
 /** The maps it fetches first, for the door's seconds (scripts/warm.ts): the very addresses start() asks for. */
-export const maps = (small) => (small
-  ? [pillarCp, pillarNp, pillarOp, floorMp, floorR, hazeT, wallCp, wallNp, wallOp]
-  : [pillarC, pillarN, pillarO, floorM, floorR, hazeT, wallC, wallN, wallO]);
+export const maps = (small) =>
+  small
+    ? [pillarCp, pillarNp, pillarOp, floorMp, floorR, hazeT, wallCp, wallNp, wallOp]
+    : [pillarC, pillarN, pillarO, floorM, floorR, hazeT, wallC, wallN, wallO];
 
 // ---------- measures (metres) ----------
-const S = 1.6;                       // the pillar's side
-const TALL = 16;                     // its height: its top is never in the picture
-const PW = 1.42, PH = PW * 4 / 3;    // her portrait, 3:4 as every portrait on the site
-const PY = 1.95;                     // the height of its middle
-const GAP = 1.92;                    // how far the halves part
-const BACK_Z = -7.2;                 // the wall behind
-const SEAM_X = 4.6;                  // the red seam in it, well right of the pillar
-const KEY_ANGLE = 0.32;              // the lamp's cone (half its angle), all of it penumbra
-const REST = -0.15;                  // the column at rest stands a little turned: a side shows, the opening is deep
+const S = 1.6; // the pillar's side
+const TALL = 16; // its height: its top is never in the picture
+const PW = 1.42,
+  PH = (PW * 4) / 3; // her portrait, 3:4 as every portrait on the site
+const PY = 1.95; // the height of its middle
+const GAP = 1.92; // how far the halves part
+const BACK_Z = -7.2; // the wall behind
+const SEAM_X = 4.6; // the red seam in it, well right of the pillar
+const KEY_ANGLE = 0.32; // the lamp's cone (half its angle), all of it penumbra
+const REST = -0.15; // the column at rest stands a little turned: a side shows, the opening is deep
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const smooth = (a, b, v) => {
+  const t = clamp((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
 const mix = (a, b, t) => a + (b - a) * t;
-const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const hash = (n) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
 
 export async function start(canvas, { artists, lit = '#e3160b', small = false, still = false, calm = null }) {
   const N = artists.length;
-  const MSAA = small ? 2 : 4, REFL = small ? 512 : 768, REFL_MSAA = small ? 0 : 4;
+  const MSAA = small ? 2 : 4,
+    REFL = small ? 512 : 768,
+    REFL_MSAA = small ? 0 : 4;
   // no depth buffer on the canvas itself: the room is drawn into the effects' buffers, which have their own, and only
   // the last flat pass reaches the canvas
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-  let quality = 1, sharp = false, sharpOk = true;
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'high-performance',
+  });
+  let quality = 1,
+    sharp = false,
+    sharpOk = true;
   const budget = () => {
-    if (window.hlStill) return window.hlStill.dpr;      // for tools/pictures/scenes.mjs
-    const dpr = devicePixelRatio || 1, area = Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1));
+    if (window.hlStill) return window.hlStill.dpr; // for tools/pictures/scenes.mjs
+    const dpr = devicePixelRatio || 1,
+      area = Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1));
     return sharp ? Math.min(dpr, 2, Math.sqrt(5.2e6 / area)) : quality * Math.min(dpr, 1.25, Math.sqrt(1.6e6 / area));
   };
   renderer.setPixelRatio(budget());
@@ -90,13 +110,17 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   const tex = async (url, { srgb = false, repeat = false, width = 0 } = {}) => {
     const bm = await bitmap(url, { data: !srgb, width });
     let t;
-    if (bm) { t = new THREE.Texture(bm); t.flipY = false; t.needsUpdate = true; }
-    else t = await loader.loadAsync(url);
+    if (bm) {
+      t = new THREE.Texture(bm);
+      t.flipY = false;
+      t.needsUpdate = true;
+    } else t = await loader.loadAsync(url);
     // a browser that decoded it wider than asked, or without bitmaps at all: made the size it is drawn at here
     const im = t.image;
     if (width && im && im.width > width) {
       const c = document.createElement('canvas');
-      c.width = width; c.height = Math.round((im.height * width) / im.width);
+      c.width = width;
+      c.height = Math.round((im.height * width) / im.width);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
       if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) im.close();
       t.image = c;
@@ -116,31 +140,51 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   };
   // On a phone each map is the size a phone's screen can show of it: the column's at half its width, the wall's and
   // the floor's at 512.
-  const PILLAR_W = small ? 608 : 0, ROOM_W = small ? 512 : 0;
+  const PILLAR_W = small ? 608 : 0,
+    ROOM_W = small ? 512 : 0;
   const M = small
     ? { pc: pillarCp, pn: pillarNp, po: pillarOp, fm: floorMp, wc: wallCp, wn: wallNp, wo: wallOp }
     : { pc: pillarC, pn: pillarN, po: pillarO, fm: floorM, wc: wallC, wn: wallN, wo: wallO };
   const [pc, pn, po, fm, fr, hz, wc, wn, wo] = await Promise.all([
-    tex(M.pc, { srgb: true, repeat: true, width: PILLAR_W }), tex(M.pn, { repeat: true, width: PILLAR_W }), tex(M.po, { repeat: true, width: PILLAR_W }),
-    tex(M.fm, { repeat: true, width: ROOM_W }), tex(floorR, { repeat: true }), tex(hazeT, { repeat: true }),
-    tex(M.wc, { srgb: true, repeat: true, width: ROOM_W }), tex(M.wn, { repeat: true, width: ROOM_W }), tex(M.wo, { repeat: true, width: ROOM_W }),
+    tex(M.pc, { srgb: true, repeat: true, width: PILLAR_W }),
+    tex(M.pn, { repeat: true, width: PILLAR_W }),
+    tex(M.po, { repeat: true, width: PILLAR_W }),
+    tex(M.fm, { repeat: true, width: ROOM_W }),
+    tex(floorR, { repeat: true }),
+    tex(hazeT, { repeat: true }),
+    tex(M.wc, { srgb: true, repeat: true, width: ROOM_W }),
+    tex(M.wn, { repeat: true, width: ROOM_W }),
+    tex(M.wo, { repeat: true, width: ROOM_W }),
   ]);
   // Each sent up, and the room's light below made, at a calm moment, a step to a frame: the page still, or the room
   // about to be seen (scripts/place.ts calm, given by Residents.astro).
   const quiet = calm || breathe;
-  for (const t of [pc, pn, po, fm, fr, hz, wc, wn, wo]) { await quiet(); send(t); }
+  for (const t of [pc, pn, po, fm, fr, hz, wc, wn, wo]) {
+    await quiet();
+    send(t);
+  }
   await quiet(true);
   const pm = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color(0x010102);
-  const glow = (color, power, pos, size) => { const m = new THREE.Mesh(new THREE.SphereGeometry(size, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power) })); m.position.set(...pos); envScene.add(m); };
+  const glow = (color, power, pos, size) => {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(size, 20, 14),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power) }),
+    );
+    m.position.set(...pos);
+    envScene.add(m);
+  };
   glow(0xfff0e4, 6, [-4, 9, 8], 2.2);
   glow(0x9aa6c0, 0.5, [0, 3, 14], 7);
   glow(RED.getHex(), 5, [SEAM_X, 2, BACK_Z], 1.4);
   const env = pm.fromScene(envScene, 0.04).texture;
   // the generator's own working buffers let go once the light is made: 9 MB it held for nothing
   pm.dispose();
-  envScene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  envScene.traverse((o) => {
+    o.geometry?.dispose();
+    o.material?.dispose();
+  });
   await breathe();
 
   // ---------- the column, in two halves ----------
@@ -149,28 +193,71 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   const pillar = new THREE.Group();
   scene.add(pillar);
   const concrete = small
-    ? new THREE.MeshStandardMaterial({ map: pc, normalMap: pn, aoMap: po, roughnessMap: po, roughness: 1, metalness: 0, color: 0xa4a4a8, normalScale: new THREE.Vector2(1.6, 1.6), envMap: env, envMapIntensity: 0.22 })
-    : new THREE.MeshPhysicalMaterial({ map: pc, normalMap: pn, aoMap: po, roughnessMap: po, roughness: 0.55, metalness: 0, color: 0x727276, normalScale: new THREE.Vector2(1.6, 1.6), envMap: env, envMapIntensity: 1.3, clearcoat: 0.85, clearcoatRoughness: 0.42 });
+    ? new THREE.MeshStandardMaterial({
+        map: pc,
+        normalMap: pn,
+        aoMap: po,
+        roughnessMap: po,
+        roughness: 1,
+        metalness: 0,
+        color: 0xa4a4a8,
+        normalScale: new THREE.Vector2(1.6, 1.6),
+        envMap: env,
+        envMapIntensity: 0.22,
+      })
+    : new THREE.MeshPhysicalMaterial({
+        map: pc,
+        normalMap: pn,
+        aoMap: po,
+        roughnessMap: po,
+        roughness: 0.55,
+        metalness: 0,
+        color: 0x727276,
+        normalScale: new THREE.Vector2(1.6, 1.6),
+        envMap: env,
+        envMapIntensity: 1.3,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.42,
+      });
   concrete.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = (modelMatrix * vec4(transformed, 1.0)).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vY;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.34, vY)) * (0.6 + 0.4 * smoothstep(0.0, 0.05, vY));\ndiffuseColor.rgb *= mix(1.0, 0.3, smoothstep(3.2, 6.6, vY));');
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vY;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vY;')
+      .replace(
+        '#include <map_fragment>',
+        '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.34, vY)) * (0.6 + 0.4 * smoothstep(0.0, 0.05, vY));\ndiffuseColor.rgb *= mix(1.0, 0.3, smoothstep(3.2, 6.6, vY));',
+      );
   };
   const plane = (w, h, uv) => {
     const g = new THREE.PlaneGeometry(w, h);
-    const p = g.attributes.position, t = g.attributes.uv;
-    for (let k = 0; k < p.count; k++) { const [u, v] = uv(p.getX(k), p.getY(k)); t.setXY(k, u, v); }
+    const p = g.attributes.position,
+      t = g.attributes.uv;
+    for (let k = 0; k < p.count; k++) {
+      const [u, v] = uv(p.getX(k), p.getY(k));
+      t.setXY(k, u, v);
+    }
     g.setAttribute('uv1', g.attributes.uv.clone());
     return g;
   };
-  const strip = (u0, x) => u0 + 0.5 * (x + S / 2) / S;   // a face's strip of the picture, x across the face
+  const strip = (u0, x) => u0 + (0.5 * (x + S / 2)) / S; // a face's strip of the picture, x across the face
   function half(sgn) {
-    const x0 = sgn < 0 ? -S / 2 : 0, x1 = sgn < 0 ? 0 : S / 2, cx = (x0 + x1) / 2, w = S / 2;
+    const x0 = sgn < 0 ? -S / 2 : 0,
+      x1 = sgn < 0 ? 0 : S / 2,
+      cx = (x0 + x1) / 2,
+      w = S / 2;
     return mergeGeometries([
       plane(w, TALL, (lx, ly) => [strip(0, cx + lx), (TALL / 2 + ly) / 4.8]).translate(cx, TALL / 2, S / 2),
-      plane(w, TALL, (lx, ly) => [strip(0, -(cx + lx)), (TALL / 2 + ly) / 4.8 + 0.37]).rotateY(Math.PI).translate(cx, TALL / 2, -S / 2),
-      plane(S, TALL, (lx, ly) => [strip(0.5, lx), (TALL / 2 + ly) / 4.8 + 0.18]).rotateY((sgn * Math.PI) / 2).translate((sgn * S) / 2, TALL / 2, 0),
-      plane(S, TALL, (lx, ly) => [strip(0.5, lx) + 0.11, (TALL / 2 + ly) / 4.8 + 0.53]).rotateY((-sgn * Math.PI) / 2).translate(0, TALL / 2, 0),
+      plane(w, TALL, (lx, ly) => [strip(0, -(cx + lx)), (TALL / 2 + ly) / 4.8 + 0.37])
+        .rotateY(Math.PI)
+        .translate(cx, TALL / 2, -S / 2),
+      plane(S, TALL, (lx, ly) => [strip(0.5, lx), (TALL / 2 + ly) / 4.8 + 0.18])
+        .rotateY((sgn * Math.PI) / 2)
+        .translate((sgn * S) / 2, TALL / 2, 0),
+      plane(S, TALL, (lx, ly) => [strip(0.5, lx) + 0.11, (TALL / 2 + ly) / 4.8 + 0.53])
+        .rotateY((-sgn * Math.PI) / 2)
+        .translate(0, TALL / 2, 0),
     ]);
   }
   const halves = [-1, 1].map((sgn) => {
@@ -184,25 +271,32 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // behind; closed, the two lines are one crack down the column's face
   const rupU = { uPower: { value: 0 }, uOpen: { value: 0 }, uRed: { value: RED.clone() } };
   const rupMat = new THREE.ShaderMaterial({
-    uniforms: rupU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
-    vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */`uniform float uPower, uOpen; uniform vec3 uRed; varying vec2 vUv;
+    uniforms: rupU,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+    fog: false,
+    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `uniform float uPower, uOpen; uniform vec3 uRed; varying vec2 vUv;
       void main() { float x = abs(vUv.x - 0.5) * 2.0; float y = vUv.y;
         float core = exp(-x * 40.0), bloom = exp(-x * 7.0) * 0.35;
         float a = (core + bloom) * smoothstep(0.0, 0.01, y) * (1.0 - smoothstep(0.18, 0.5, y));
         vec3 c = mix(uRed * 2.2, vec3(1.0, 0.92, 0.86) * 2.6, core * 0.6);
         gl_FragColor = vec4(c * a * uPower * mix(1.0, 1.6, uOpen), 1.0); }`,
   });
-  for (const h of halves) for (const z of [S / 2 + 0.006, -S / 2 - 0.006]) {
-    const l = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 12), rupMat);
-    l.position.set(0, 6, z);
-    if (z < 0) l.rotation.y = Math.PI;
-    l.renderOrder = 5;
-    h.add(l);
-  }
+  for (const h of halves)
+    for (const z of [S / 2 + 0.006, -S / 2 - 0.006]) {
+      const l = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 12), rupMat);
+      l.position.set(0, 6, z);
+      if (z < 0) l.rotation.y = Math.PI;
+      l.renderOrder = 5;
+      h.add(l);
+    }
 
   // ---------- her portrait in the column's heart: one face toward each side of the opening ----------
-  const blank = new THREE.DataTexture(new Uint8Array([8, 8, 9, 255]), 1, 1); blank.needsUpdate = true;
+  const blank = new THREE.DataTexture(new Uint8Array([8, 8, 9, 255]), 1, 1);
+  blank.needsUpdate = true;
   const pics = artists.map(() => ({ tex: null, loading: false }));
   blank.colorSpace = THREE.SRGBColorSpace;
   const PIC_W = small ? 640 : 1024;
@@ -215,9 +309,17 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
       const t = await tex(artists[i].src, { srgb: true, width: PIC_W });
       send(t);
       p.tex = t;
-    } catch { /* no picture: the dark stays */ }
+    } catch {
+      /* no picture: the dark stays */
+    }
   }
-  const steel = new THREE.MeshStandardMaterial({ color: 0x2c2f32, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.8 });
+  const steel = new THREE.MeshStandardMaterial({
+    color: 0x2c2f32,
+    metalness: 1,
+    roughness: 0.32,
+    envMap: env,
+    envMapIntensity: 0.8,
+  });
   const faces = [1, -1].map((s) => {
     const g = new THREE.Group();
     g.rotation.y = s > 0 ? 0 : Math.PI;
@@ -227,17 +329,26 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     const mat = new THREE.MeshBasicMaterial({ map: blank, fog: true });
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uLight = u.uLight;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform float uLight;')
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform float uLight;')
         // Read from the portrait's own full-size copy, not blended with its smaller ones: drawn a little smaller than
         // her photo, as it mostly is, she stays sharp.
-        .replace('#include <map_fragment>', `${THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.7 )')}\ndiffuseColor.rgb *= mix(0.03, 1.0, uLight);`);
+        .replace(
+          '#include <map_fragment>',
+          `${THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.7 )')}\ndiffuseColor.rgb *= mix(0.03, 1.0, uLight);`,
+        );
     };
     mat.customProgramCacheKey = () => 'heart';
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), mat);
     pic.position.z = 0.012;
     g.add(pic);
     const E = 0.012;
-    for (const [w, h, x, y] of [[PW + 2 * E, E, 0, PH / 2 + E / 2], [PW + 2 * E, E, 0, -PH / 2 - E / 2], [E, PH, -PW / 2 - E / 2, 0], [E, PH, PW / 2 + E / 2, 0]]) {
+    for (const [w, h, x, y] of [
+      [PW + 2 * E, E, 0, PH / 2 + E / 2],
+      [PW + 2 * E, E, 0, -PH / 2 - E / 2],
+      [E, PH, -PW / 2 - E / 2, 0],
+      [E, PH, PW / 2 + E / 2, 0],
+    ]) {
       const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, E), steel);
       b.position.set(x, y, 0.012);
       g.add(b);
@@ -254,7 +365,17 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
 
   // ---------- the room ----------
   // the wall far behind: the door's wall concrete, almost lost in the dark; the club's seam of red light in a joint
-  const wallMat = new THREE.MeshStandardMaterial({ map: wc, normalMap: wn, aoMap: wo, roughnessMap: wo, roughness: 1, normalScale: new THREE.Vector2(1.4, 1.4), color: 0x9a9ca0, envMap: env, envMapIntensity: 0.1 });
+  const wallMat = new THREE.MeshStandardMaterial({
+    map: wc,
+    normalMap: wn,
+    aoMap: wo,
+    roughnessMap: wo,
+    roughness: 1,
+    normalScale: new THREE.Vector2(1.4, 1.4),
+    color: 0x9a9ca0,
+    envMap: env,
+    envMapIntensity: 0.1,
+  });
   for (const t of [wc, wn, wo]) t.repeat.set(40 / 4.932, 20 / 5.2);
   const wallGeo = new THREE.PlaneGeometry(40, 20);
   wallGeo.setAttribute('uv1', wallGeo.attributes.uv.clone());
@@ -263,38 +384,66 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   wall.receiveShadow = true;
   scene.add(wall);
   const seamU = { uPower: { value: 0 }, uTime: { value: 0 }, uRed: { value: RED.clone() } };
-  const seam = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 14), new THREE.ShaderMaterial({
-    uniforms: seamU, toneMapped: false, fog: false,
-    vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */`uniform float uPower, uTime; uniform vec3 uRed; varying vec2 vUv;
+  const seam = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.05, 14),
+    new THREE.ShaderMaterial({
+      uniforms: seamU,
+      toneMapped: false,
+      fog: false,
+      vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */ `uniform float uPower, uTime; uniform vec3 uRed; varying vec2 vUv;
       void main() { float y = vUv.y; float a = smoothstep(0.0, 0.03, y) * (0.55 + 0.45 * exp(-pow((y - 0.16) / 0.16, 2.0)));
         float x = 1.0 - abs(vUv.x - 0.5) * 2.0; float hot = pow(x, 3.0);
         gl_FragColor = vec4((uRed * (1.6 + 3.0 * hot) + vec3(1.0, 0.85, 0.82) * hot * 1.8) * a * uPower, 1.0); }`,
-  }));
+    }),
+  );
   seam.position.set(SEAM_X, 7, BACK_Z + 0.02);
   scene.add(seam);
   // its glow on the wall either side of it
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(7, 14), new THREE.ShaderMaterial({
-    uniforms: seamU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
-    vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */`uniform float uPower; uniform vec3 uRed; varying vec2 vUv;
+  const halo = new THREE.Mesh(
+    new THREE.PlaneGeometry(7, 14),
+    new THREE.ShaderMaterial({
+      uniforms: seamU,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+      fog: false,
+      vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */ `uniform float uPower; uniform vec3 uRed; varying vec2 vUv;
       void main() { float x = abs(vUv.x - 0.5) * 2.0; float y = vUv.y; float a = exp(-x * 22.0) * 0.45 + exp(-x * 6.0) * 0.06 + exp(-x * 1.8) * 0.012;
         a *= smoothstep(0.0, 0.06, y) * (0.5 + 0.5 * exp(-pow((y - 0.18) / 0.22, 2.0)));
         gl_FragColor = vec4(uRed * a * uPower * 0.55, 1.0); }`,
-  }));
+    }),
+  );
   halo.position.set(SEAM_X, 7, BACK_Z + 0.04);
   scene.add(halo);
 
   // the floor: wet stone (the door's), showing the pillar, the prints and the seam upside down, broken by ripples
   const floor = new Reflector(new THREE.PlaneGeometry(60, 40), {
-    textureWidth: REFL, textureHeight: REFL, clipBias: 0.003, multisample: REFL_MSAA,
+    textureWidth: REFL,
+    textureHeight: REFL,
+    clipBias: 0.003,
+    multisample: REFL_MSAA,
     shader: {
       name: 'WetStone',
-      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uMask: { value: fm }, uRipple: { value: fr }, uTime: seamU.uTime, uPower: seamU.uPower, uKey: { value: 0 }, uRed: seamU.uRed, uFog: { value: new THREE.Vector4(GROUND.r, GROUND.g, GROUND.b, 0.052) }, uSeam: { value: new THREE.Vector2(SEAM_X, BACK_Z) } },
-      vertexShader: /* glsl */`
+      uniforms: {
+        color: { value: null },
+        tDiffuse: { value: null },
+        textureMatrix: { value: null },
+        uMask: { value: fm },
+        uRipple: { value: fr },
+        uTime: seamU.uTime,
+        uPower: seamU.uPower,
+        uKey: { value: 0 },
+        uRed: seamU.uRed,
+        uFog: { value: new THREE.Vector4(GROUND.r, GROUND.g, GROUND.b, 0.052) },
+        uSeam: { value: new THREE.Vector2(SEAM_X, BACK_Z) },
+      },
+      vertexShader: /* glsl */ `
         uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
         void main() { vUv = textureMatrix * vec4(position, 1.0); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: /* glsl */`
+      fragmentShader: /* glsl */ `
         uniform sampler2D tDiffuse, uMask, uRipple; uniform float uTime, uPower, uKey; uniform vec3 uRed; uniform vec4 uFog; uniform vec2 uSeam;
         varying vec4 vUv; varying vec3 vW;
         void main() {
@@ -340,10 +489,24 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // a phone's lamp shadow at 512: all penumbra, it looks the same as at 1024, for a quarter of the memory
   const SHADOW = small ? 512 : 2048;
   key.shadow.mapSize.set(SHADOW, SHADOW);
-  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.camera.near = 3; key.shadow.camera.far = 20; key.shadow.radius = 3;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  key.shadow.camera.near = 3;
+  key.shadow.camera.far = 20;
+  key.shadow.radius = 3;
   scene.add(key, key.target);
   // the seam's light: red on the faces turned toward it, and the edge of the one in front
-  const reds = [[SEAM_X - 0.1, 0.9, BACK_Z + 0.6, 1.0], [SEAM_X - 0.1, 3.0, BACK_Z + 0.6, 0.8], [SEAM_X - 0.6, 1.8, -2.4, 0.55]].map(([x, y, z, k]) => { const l = new THREE.PointLight(GLOW, 0, 14, 1.6); l.position.set(x, y, z); l.userData.k = k; scene.add(l); return l; });
+  const reds = [
+    [SEAM_X - 0.1, 0.9, BACK_Z + 0.6, 1.0],
+    [SEAM_X - 0.1, 3.0, BACK_Z + 0.6, 0.8],
+    [SEAM_X - 0.6, 1.8, -2.4, 0.55],
+  ].map(([x, y, z, k]) => {
+    const l = new THREE.PointLight(GLOW, 0, 14, 1.6);
+    l.position.set(x, y, z);
+    l.userData.k = k;
+    scene.add(l);
+    return l;
+  });
   // the club's red from the right, low: on the face that comes round next, and grazing the edge of the one in front
   const side = new THREE.SpotLight(GLOW, 0, 24, 0.42, 0.85, 1.6);
   side.position.set(4.6, 2.6, 3.4);
@@ -363,24 +526,34 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   beamGeo.translate(0, -beamLen / 2, 0);
   beamGeo.rotateX(-Math.PI / 2);
   const beamU = { uPower: { value: 0 }, uHaze: { value: hz }, uTime: seamU.uTime, uLen: { value: beamLen } };
-  const beam = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
-    uniforms: beamU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, fog: false,
-    vertexShader: /* glsl */`varying vec3 vP; varying vec3 vN; varying vec3 vV;
+  const beam = new THREE.Mesh(
+    beamGeo,
+    new THREE.ShaderMaterial({
+      uniforms: beamU,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+      fog: false,
+      vertexShader: /* glsl */ `varying vec3 vP; varying vec3 vN; varying vec3 vV;
       void main() { vP = position; vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: /* glsl */`uniform float uPower, uTime, uLen; uniform sampler2D uHaze; varying vec3 vP; varying vec3 vN; varying vec3 vV;
+      fragmentShader: /* glsl */ `uniform float uPower, uTime, uLen; uniform sampler2D uHaze; varying vec3 vP; varying vec3 vN; varying vec3 vV;
       void main() { float along = clamp(vP.z / uLen, 0.0, 1.0);
         float edge = pow(abs(dot(vN, vV)), 1.6);                       // brightest through the middle of the cone
         float haze = texture2D(uHaze, vec2(vP.x * 0.18 + uTime * 0.01, vP.y * 0.12 - uTime * 0.006)).r;
         float a = edge * (0.25 + 0.75 * along) * smoothstep(1.0, 0.82, along) * (0.4 + 1.2 * haze);
         gl_FragColor = vec4(vec3(1.0, 0.93, 0.85) * a * 0.05 * uPower, 1.0); }`,
-  }));
+    }),
+  );
   beam.position.copy(key.position);
   beam.lookAt(key.target.position);
   scene.add(beam);
 
   // dust in the air: bright only where the lamp's cone passes, red near the seam
   const DUST = small ? 500 : 1100;
-  const dpos = new Float32Array(DUST * 3), dseed = new Float32Array(DUST * 4);
+  const dpos = new Float32Array(DUST * 3),
+    dseed = new Float32Array(DUST * 4);
   for (let i = 0; i < DUST; i++) {
     dpos.set([mix(-3.2, 3.2, hash(i * 1.7)), mix(0, 6.5, hash(i * 2.9)), mix(-3, 5.5, hash(i * 4.3))], i * 3);
     dseed.set([hash(i * 7.1), hash(i * 8.3), hash(i * 9.7), hash(i * 11.9)], i * 4);
@@ -388,10 +561,25 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   const dg = new THREE.BufferGeometry();
   dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
   dg.setAttribute('seed', new THREE.BufferAttribute(dseed, 4));
-  const dustU = { uTime: seamU.uTime, uPx: { value: 1 }, uKey: { value: 0 }, uPower: seamU.uPower, uRed: seamU.uRed, uLamp: { value: key.position.clone() }, uAim: { value: key.target.position.clone().sub(key.position).normalize() } };
-  const dust = new THREE.Points(dg, new THREE.ShaderMaterial({
-    uniforms: dustU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
-    vertexShader: /* glsl */`attribute vec4 seed; uniform float uTime, uPx, uKey, uPower; uniform vec3 uRed, uLamp, uAim; varying vec3 vCol; varying float vA;
+  const dustU = {
+    uTime: seamU.uTime,
+    uPx: { value: 1 },
+    uKey: { value: 0 },
+    uPower: seamU.uPower,
+    uRed: seamU.uRed,
+    uLamp: { value: key.position.clone() },
+    uAim: { value: key.target.position.clone().sub(key.position).normalize() },
+  };
+  const dust = new THREE.Points(
+    dg,
+    new THREE.ShaderMaterial({
+      uniforms: dustU,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+      fog: false,
+      vertexShader: /* glsl */ `attribute vec4 seed; uniform float uTime, uPx, uKey, uPower; uniform vec3 uRed, uLamp, uAim; varying vec3 vCol; varying float vA;
       void main() {
         vec3 p = position; float t = uTime * (0.02 + seed.x * 0.03);
         p.x += sin(t * 6.3 + seed.y * 6.3) * 0.35 + uTime * 0.01 * (seed.z - 0.4);
@@ -407,42 +595,60 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
         gl_PointSize = uPx * (0.8 + 1.6 * seed.y) * 9.0 / max(-mv.z, 1.0);
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: /* glsl */`varying vec3 vCol; varying float vA; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vCol * smoothstep(1.0, 0.15, r) * vA, 1.0); }`,
-  }));
+      fragmentShader: /* glsl */ `varying vec3 vCol; varying float vA; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vCol * smoothstep(1.0, 0.15, r) * vA, 1.0); }`,
+    }),
+  );
   dust.frustumCulled = false;
   dust.renderOrder = 5;
   scene.add(dust);
 
   // ---------- post: bloom, then the film's own look (the door's: edges falling off, grain, a breath of fringe) ----------
-  let W = 1, H = 1;
+  let W = 1,
+    H = 1;
   // The room drawn, multisampled, into a buffer of its own.
   class SceneTo extends RenderPass {
-    constructor(sc, cam, target) { super(sc, cam); this.target = target; }
-    render(r, writeBuffer, _readBuffer, delta, mask) { super.render(r, writeBuffer, this.target, delta, mask); }
+    constructor(sc, cam, target) {
+      super(sc, cam);
+      this.target = target;
+    }
+    render(r, writeBuffer, _readBuffer, delta, mask) {
+      super.render(r, writeBuffer, this.target, delta, mask);
+    }
   }
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: MSAA });
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new SceneTo(scene, camera, sceneRT));
   // it reads the room's own buffer: 'tScene' is no uniform, so the composer never points tDiffuse anywhere else
-  const guard = new ShaderPass({
-    uniforms: { tDiffuse: { value: null } },
-    vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */`uniform sampler2D tDiffuse; varying vec2 vUv;
+  const guard = new ShaderPass(
+    {
+      uniforms: { tDiffuse: { value: null } },
+      vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; varying vec2 vUv;
       float ok(float v) { return (v >= 0.0 && v <= 48.0) ? v : (v > 48.0 ? 48.0 : 0.0); }
       void main() { vec3 c = texture2D(tDiffuse, vUv).rgb; gl_FragColor = vec4(ok(c.r), ok(c.g), ok(c.b), 1.0); }`,
-  }, 'tScene');
+    },
+    'tScene',
+  );
   guard.uniforms.tDiffuse.value = sceneRT.texture;
   composer.addPass(guard);
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.45, 0.92);
   // the bloom's buffers only ever hold flat pictures: no depth buffer each, which three.js gives them by default
-  for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false;
+  for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical])
+    t.depthBuffer = false;
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const film = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uAspect: { value: 1 }, uGrain: { value: 0.035 }, uFade: { value: 0 }, uGround: { value: new THREE.Color(0x0e0d0d) } },
-    vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform float uTime, uAspect, uGrain, uFade; uniform vec3 uGround; varying vec2 vUv;
+    uniforms: {
+      tDiffuse: { value: null },
+      uTime: { value: 0 },
+      uAspect: { value: 1 },
+      uGrain: { value: 0.035 },
+      uFade: { value: 0 },
+      uGround: { value: new THREE.Color(0x0e0d0d) },
+    },
+    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform float uTime, uAspect, uGrain, uFade; uniform vec3 uGround; varying vec2 vUv;
       float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       void main() {
         vec2 c = vUv - 0.5; float r2 = dot(c, c);
@@ -480,11 +686,13 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     camera.fov = s.fov;
     camera.aspect = W / H;
     // the lens: the column's middle (its portrait's) at (tx, ty), clear of the words on a computer
-    const fy = 1 / Math.tan((s.fov * Math.PI) / 360), fx = fy / camera.aspect;
+    const fy = 1 / Math.tan((s.fov * Math.PI) / 360),
+      fx = fy / camera.aspect;
     let tx = s.tx;
     if (st.clear > 0 && W / H >= 0.9) tx = Math.max(tx, st.clear + ((S / 2 + GAP / 2) / (s.d - S / 2)) * fx * 0.5);
     const dz = camera.position.z;
-    const nx = ((0 - camera.position.x) / dz) * fx, ny = ((PY - camera.position.y) / dz) * fy;
+    const nx = ((0 - camera.position.x) / dz) * fx,
+      ny = ((PY - camera.position.y) / dz) * fy;
     camera.setViewOffset(W, H, (-(2 * tx - 1 - nx) * W) / 2, ((1 - 2 * s.ty - ny) * H) / 2, W, H);
     camera.updateMatrixWorld();
   }
@@ -492,7 +700,13 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // ---------- state ----------
   const st = { pos: 0, intro: 0, enter: 0, leave: 0, clear: 0, direct: false };
   const shown = { pos: 0 };
-  let running = false, raf = 0, lastT = 0, struck = false, flick = 0, opened = 1, lastOpen = -1;
+  let running = false,
+    raf = 0,
+    lastT = 0,
+    struck = false,
+    flick = 0,
+    opened = 1,
+    lastOpen = -1;
   const t0 = performance.now();
   const camDir = new THREE.Vector3();
 
@@ -505,7 +719,8 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     shown.pos += (st.pos - shown.pos) * k;
     if (Math.abs(st.pos - shown.pos) < 1e-4) shown.pos = st.pos;
     const p = still ? Math.round(shown.pos) : shown.pos;
-    const i0 = Math.floor(p), f = p - i0;
+    const i0 = Math.floor(p),
+      f = p - i0;
     // open with her; between two artists closed and turned half round; open again with the next. During the column's
     // own stretch it opens as the camera arrives
     const open = (1 - smooth(0.02, 0.32, f) + smooth(0.68, 0.98, f)) * smooth(0.45, 0.9, st.intro);
@@ -514,19 +729,25 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     if (ry !== pillar.rotation.y || open !== lastOpen) renderer.shadowMap.needsUpdate = true;
     lastOpen = open;
     pillar.rotation.y = ry;
-    for (const h of halves) h.position.x = h.userData.sgn * (open * GAP) / 2;
+    for (const h of halves) h.position.x = (h.userData.sgn * (open * GAP)) / 2;
     // each face of the opening carries the artist nearest the turn that brings it toward us
     for (let d = -1; d <= 2; d++) if (i0 + d >= 0 && i0 + d < N) want(i0 + d);
     for (const fc of faces) {
       const side = fc.s > 0 ? 0 : 1;
       const i = Math.max(0, Math.min(N - 1, side + 2 * Math.round((p - side) / 2)));
       const tx = pics[i].tex || blank;
-      if (fc.shows !== i || fc.mat.map !== tx) { fc.shows = i; fc.mat.map = tx; }
+      if (fc.shows !== i || fc.mat.map !== tx) {
+        fc.shows = i;
+        fc.mat.map = tx;
+      }
     }
     // the lights: the seam glows up as the section comes; the lamp is struck once it is here; the crack glows from
     // the start and burns brighter as it opens; the light inside comes with the opening
     const on = smooth(0.1, 0.8, st.enter) * (1 - 0.85 * smooth(0, 1, st.leave));
-    if (!struck && st.intro > 0.06) { struck = true; flick = still ? 0 : 1; }
+    if (!struck && st.intro > 0.06) {
+      struck = true;
+      flick = still ? 0 : 1;
+    }
     if (struck && st.intro < 0.01 && st.enter < 0.05) struck = false;
     flick = Math.max(0, flick - dt * 1.6);
     const sputter = flick > 0 ? (hash(Math.floor(t * 22)) > 0.45 + 0.5 * (1 - flick) ? 1 : 0.18) : 1;
@@ -554,45 +775,80 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // drawn: said on the canvas, for whoever reads its picture as it is drawn (the wall's light, scripts/pictures.ts):
   // its drawing isn't kept once the page shows it
   const DRAWN = new Event('hl:drawn');
-  function render(now = performance.now()) { update(now); composer.render(); canvas.dispatchEvent(DRAWN); }
+  function render(now = performance.now()) {
+    update(now);
+    composer.render();
+    canvas.dispatchEvent(DRAWN);
+  }
   // When nothing has moved for a moment, only the haze and the grain drift: the films' own rate is enough, and the
   // page's own scrolling keeps the rest of the machine.
-  const due = pacer(), gpu = cardGuard(renderer.getContext());
-  let busyUntil = 0, sig = '', lastDrawn = 0, slowSum = 0, slowN = 0, scrollSig = '', scrolledAt = 0;
+  const due = pacer(),
+    gpu = cardGuard(renderer.getContext());
+  let busyUntil = 0,
+    sig = '',
+    lastDrawn = 0,
+    slowSum = 0,
+    slowN = 0,
+    scrollSig = '',
+    scrolledAt = 0;
   const loop = (now) => {
-    raf = 0; if (!running) return;
+    raf = 0;
+    if (!running) return;
     const s2 = `${st.pos.toFixed(4)}|${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}|${shown.pos.toFixed(4)}|${flick > 0}`;
-    if (s2 !== sig) { sig = s2; busyUntil = now + 500; }
+    if (s2 !== sig) {
+      sig = s2;
+      busyUntil = now + 500;
+    }
     // Sharp once the page has stood still for half a second; light from the first frame it scrolls the room. Its size
     // changed, the canvas is drawn at once.
     const s3 = `${st.intro.toFixed(3)}|${st.enter.toFixed(3)}|${st.leave.toFixed(3)}`;
-    if (s3 !== scrollSig) { scrollSig = s3; scrolledAt = now; }
+    if (s3 !== scrollSig) {
+      scrollSig = s3;
+      scrolledAt = now;
+    }
     const want = sharpOk && quality === 1 && now - scrolledAt > 500;
     // about 75 a second while it moves, 28 when still
     const moving = now <= busyUntil;
     const switched = want !== sharp;
     let drew = false;
-    if (switched) { sharp = want; resize(); render(now); drew = true; slowSum = 0; slowN = 0; }
-    else if (gpu.ready() && due(now, moving ? 75 : 28)) { render(now); drew = true; }
+    if (switched) {
+      sharp = want;
+      resize();
+      render(now);
+      drew = true;
+      slowSum = 0;
+      slowN = 0;
+    } else if (gpu.ready() && due(now, moving ? 75 : 28)) {
+      render(now);
+      drew = true;
+    }
     if (drew) gpu.sent();
     // Where the frames come slower than about forty a second while it moves, it draws with fewer pixels, a step at a
     // time, never under 0.55 of its budget; the measure starts again after each step.
     if (!moving || switched || window.hlStill) lastDrawn = 0;
     else if (drew) {
-      if (lastDrawn && now - lastDrawn < 250) { slowSum += now - lastDrawn; slowN++; }
+      if (lastDrawn && now - lastDrawn < 250) {
+        slowSum += now - lastDrawn;
+        slowN++;
+      }
       lastDrawn = now;
       if (slowN >= 45) {
         if (slowSum / slowN > 25) {
           if (sharp) sharpOk = false;
-          else if (quality > 0.56) { quality = Math.max(0.55, quality * 0.85); resize(); }
+          else if (quality > 0.56) {
+            quality = Math.max(0.55, quality * 0.85);
+            resize();
+          }
         }
-        slowSum = 0; slowN = 0;
+        slowSum = 0;
+        slowN = 0;
       }
     }
     raf = requestAnimationFrame(loop);
   };
   function resize() {
-    W = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
+    W = canvas.clientWidth || 1;
+    H = canvas.clientHeight || 1;
     renderer.setPixelRatio(budget());
     renderer.setSize(W, H, false);
     composer.setPixelRatio(renderer.getPixelRatio());
@@ -600,11 +856,15 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     sceneRT.setSize(W * renderer.getPixelRatio(), H * renderer.getPixelRatio());
     bloom.resolution.set(W, H);
     film.uniforms.uAspect.value = W / H;
-    dustU.uPx.value = renderer.getPixelRatio() * H / 800;
+    dustU.uPx.value = (renderer.getPixelRatio() * H) / 800;
     frame();
   }
   // The scene's shaders compiled before its first frame, in parallel where the browser can.
-  try { await renderer.compileAsync(scene, camera); } catch { /* compiled at the first frame instead */ }
+  try {
+    await renderer.compileAsync(scene, camera);
+  } catch {
+    /* compiled at the first frame instead */
+  }
   await Promise.all([0, 1].map((i) => want(i)));
   await quiet(true);
   resize();
@@ -627,11 +887,19 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   return {
     /** Drive it: pos (artists, fractional between two), intro, enter, leave (0..1), clear (share of the width the
      *  words take); `direct: true` shows pos as given, unsmoothed (the slider eases it itself). */
-    set(s) { Object.assign(st, s); },
+    set(s) {
+      Object.assign(st, s);
+    },
     run(on) {
       running = on;
-      if (on && !raf) { lastT = 0; raf = requestAnimationFrame(loop); }
-      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (on && !raf) {
+        lastT = 0;
+        raf = requestAnimationFrame(loop);
+      }
+      if (!on && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
     },
     resize,
     /** The artist whose portrait is under the point (CSS px in the canvas), or -1 (the column closed: none). */
@@ -646,18 +914,35 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     front() {
       const f = facing();
       f.pic.updateWorldMatrix(true, false);
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        v.set((cx * PW) / 2, (cy * PH) / 2, 0).applyMatrix4(f.pic.matrixWorld).project(camera);
-        const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
-        x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+      let x0 = Infinity,
+        y0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity;
+      for (const [cx, cy] of [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ]) {
+        v.set((cx * PW) / 2, (cy * PH) / 2, 0)
+          .applyMatrix4(f.pic.matrixWorld)
+          .project(camera);
+        const x = (v.x * 0.5 + 0.5) * W,
+          y = (-v.y * 0.5 + 0.5) * H;
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
       }
       return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
     },
     dispose() {
       this.run(false);
       for (const p of pics) p.tex?.dispose();
-      gpu.dispose(); composer.dispose(); sceneRT.dispose(); renderer.dispose();
+      gpu.dispose();
+      composer.dispose();
+      sceneRT.dispose();
+      renderer.dispose();
     },
   };
 }

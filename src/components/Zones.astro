@@ -9,7 +9,9 @@ import { zones } from '../data/content';
 import { holdHyphens, keepShort } from '../data/format';
 import '../styles/zones.css';
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const title = say(lang, 'Зоны клуба', 'The club’s rooms', '俱乐部空间');
 // each room's drawing, in the list's order: a table and its lamp; a guest in his armchair by the stage's light; the
@@ -17,16 +19,31 @@ const title = say(lang, 'Зоны клуба', 'The club’s rooms', '俱乐部�
 const arts = ['lamp', 'guest', 'door', 'mic', 'hookah'] as const;
 // a phone's cards: each room's words under its drawing
 const items = zones.map((z) => ({
-  name: holdHyphens(tr(z.title, lang)), text: keepShort(holdHyphens(tr(z.text, lang)), lang),
-  href: `/${lang}/booking/?type=${z.book}`, cta: tr(z.cta, lang), label: tr(z.title, lang),
+  name: holdHyphens(tr(z.title, lang)),
+  text: keepShort(holdHyphens(tr(z.text, lang)), lang),
+  href: `/${lang}/booking/?type=${z.book}`,
+  cta: tr(z.cta, lang),
+  label: tr(z.title, lang),
 }));
 ---
+
 <section class="sec zones" id="zones" aria-labelledby="zones-h" data-ra-host>
   <div class="wrap">
     <div class="bighead">
       <p class="ovl">{tr(ovl.zones, lang)}</p>
-      <h2 class="t-l" id="zones-h">{title}</h2>
-      <div class="bighead-side"><p class="body">{say(lang, 'Любую из них можно забронировать заранее.', 'Any of them can be booked ahead.', '每一处都可以提前预订。')}</p></div>
+      <h2 class="t-l" id="zones-h">
+        {title}
+      </h2>
+      <div class="bighead-side">
+        <p class="body">
+          {say(
+            lang,
+            'Любую из них можно забронировать заранее.',
+            'Any of them can be booked ahead.',
+            '每一处都可以提前预订。',
+          )}
+        </p>
+      </div>
     </div>
     <div class="zones-in">
       <ol class="rows zones-list">
@@ -34,11 +51,16 @@ const items = zones.map((z) => ({
           <li class="row zone" data-ra-i={i}>
             <h3 class="zone-name">{holdHyphens(tr(z.title, lang))}</h3>
             <p class="zone-text" set:html={keepShort(holdHyphens(tr(z.text, lang)), lang)} />
-            <a class="btn btn-sm zone-go" href={`/${lang}/booking/?type=${z.book}`}>{tr(z.cta, lang)}<span class="sr-only">: {tr(z.title, lang)}</span></a>
+            <a class="btn btn-sm zone-go" href={`/${lang}/booking/?type=${z.book}`}>
+              {tr(z.cta, lang)}
+              <span class="sr-only">: {tr(z.title, lang)}</span>
+            </a>
           </li>
         ))}
       </ol>
-      <div class="zones-pic"><RoomArt names={[...arts]} class="zones-art" items={items} label={title} /></div>
+      <div class="zones-pic">
+        <RoomArt names={[...arts]} class="zones-art" items={items} label={title} />
+      </div>
     </div>
   </div>
 </section>

@@ -5,35 +5,68 @@ import { after, before, test } from 'node:test';
 import { SOFTWARE, openBrowser } from '../tools/pictures/browser.mjs';
 import { SECRET, missing, serve } from './server.mjs';
 
-let skip = missing, site, browser;
-if (!skip) try { browser = await openBrowser(SOFTWARE); } catch { skip = 'Chrome is not found'; }
-before(async () => { if (!skip) site = await serve({ RELAY_SECRET: SECRET }); });
-after(async () => { await browser?.close(); site?.stop(); });
+let skip = missing,
+  site,
+  browser;
+if (!skip)
+  try {
+    browser = await openBrowser(SOFTWARE);
+  } catch {
+    skip = 'Chrome is not found';
+  }
+before(async () => {
+  if (!skip) site = await serve({ RELAY_SECRET: SECRET });
+});
+after(async () => {
+  await browser?.close();
+  site?.stop();
+});
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 const COMPUTER = { viewport: { width: 1440, height: 810 } };
 /** A page of its own that keeps what goes wrong on it. answered: past the 18+ question. */
 async function open(path, { answered = true, ...options } = {}) {
   const context = await browser.newContext({ ...COMPUTER, ...options });
-  if (answered) await context.addInitScript(() => { try { sessionStorage.setItem('age_ok', String(Date.now())); } catch { /* no storage on an error page */ } });
+  if (answered)
+    await context.addInitScript(() => {
+      try {
+        sessionStorage.setItem('age_ok', String(Date.now()));
+      } catch {
+        /* no storage on an error page */
+      }
+    });
   const page = await context.newPage();
   page.wrong = [];
-  page.on('console', (m) => { if (m.type() === 'error') page.wrong.push(m.text()); });
+  page.on('console', (m) => {
+    if (m.type() === 'error') page.wrong.push(m.text());
+  });
   page.on('pageerror', (e) => page.wrong.push(String(e)));
-  page.on('response', (r) => { if (r.status() >= 400) page.wrong.push(`${r.status()} ${r.url()}`); });
+  page.on('response', (r) => {
+    if (r.status() >= 400) page.wrong.push(`${r.status()} ${r.url()}`);
+  });
   await page.goto(site.address + path, { waitUntil: 'load' });
   return page;
 }
 /** From the top of the page to its foot, a screen at a time. */
-const read = (page) => page.evaluate(async () => {
-  for (let y = 0; y < document.body.scrollHeight; y += innerHeight) {
-    scrollTo({ top: y, behavior: 'instant' });
-    await new Promise((r) => setTimeout(r, 120));
-  }
-});
+const read = (page) =>
+  page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += innerHeight) {
+      scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  });
 
-const pages = missing ? [] : fs.readdirSync('dist/ru', { recursive: true }).map(String).filter((f) => f.endsWith('index.html')).map((f) => `/ru/${f.replaceAll('\\', '/').replace('index.html', '')}`);
-for (const [screen, options] of [['a computer', COMPUTER], ['a phone', PHONE]]) {
+const pages = missing
+  ? []
+  : fs
+      .readdirSync('dist/ru', { recursive: true })
+      .map(String)
+      .filter((f) => f.endsWith('index.html'))
+      .map((f) => `/ru/${f.replaceAll('\\', '/').replace('index.html', '')}`);
+for (const [screen, options] of [
+  ['a computer', COMPUTER],
+  ['a phone', PHONE],
+]) {
   test(`every page opens and is read to its foot without an error: ${screen}`, { skip }, async () => {
     for (const path of pages) {
       const page = await open(path, options);
@@ -132,7 +165,7 @@ test('a window opens from the keyboard, closes on Escape and gives the focus bac
   await page.context().close();
 });
 
-test('the menu\'s tabs are worked with the arrows', { skip }, async () => {
+test("the menu's tabs are worked with the arrows", { skip }, async () => {
   const page = await open('/ru/menu/');
   const tabs = page.locator('[role=tab]');
   const chosen = () => page.locator('[role=tab][aria-selected=true]').getAttribute('id');
@@ -151,7 +184,10 @@ test('a headline that rises out of its mask keeps the tops of its Й and Ё', { 
   const page = await open('/ru/', { reducedMotion: 'no-preference' });
   // the masks are the text splitter's own, so no page names their class: styles/motion.css
   await page.waitForSelector('main .sl-mask', { state: 'attached', timeout: 15_000 });
-  const room = await page.locator('main .sl-mask').first().evaluate((m) => parseFloat(getComputedStyle(m).paddingTop) / parseFloat(getComputedStyle(m).fontSize));
+  const room = await page
+    .locator('main .sl-mask')
+    .first()
+    .evaluate((m) => parseFloat(getComputedStyle(m).paddingTop) / parseFloat(getComputedStyle(m).fontSize));
   assert.ok(room >= 0.15, `${room}em above the line`);
   await page.context().close();
 });
@@ -159,7 +195,10 @@ test('a headline that rises out of its mask keeps the tops of its Й and Ё', { 
 test('nothing is asked of Yandex before the visitor agrees', { skip }, async () => {
   const page = await open('/ru/about/');
   const asked = [];
-  await page.route(/yandex/, (route) => { asked.push(route.request().url()); return route.fulfill({ contentType: 'text/javascript', body: '' }); });
+  await page.route(/yandex/, (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ contentType: 'text/javascript', body: '' });
+  });
   await page.locator('#cookie-settings').waitFor({ timeout: 15_000 });
   assert.deepEqual(asked, []);
   await page.locator('[data-ck=yes]').click();
@@ -173,7 +212,13 @@ test('a script slipped into a page does not run', { skip }, async () => {
   const page = await context.newPage();
   await page.route('**/ru/terms/', async (route) => {
     const response = await route.fetch();
-    return route.fulfill({ response, body: (await response.text()).replace('</body>', '<script>window.slipped = 1</script><img src="x" onerror="window.slipped = 1"></body>') });
+    return route.fulfill({
+      response,
+      body: (await response.text()).replace(
+        '</body>',
+        '<script>window.slipped = 1</script><img src="x" onerror="window.slipped = 1"></body>',
+      ),
+    });
   });
   await page.goto(`${site.address}/ru/terms/`, { waitUntil: 'load' });
   await page.waitForTimeout(500);

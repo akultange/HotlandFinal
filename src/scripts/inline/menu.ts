@@ -17,12 +17,16 @@ function tabs(card: HTMLElement) {
   const timers = new WeakMap<SVGSVGElement, number>();
   const redraw = (svg: SVGSVGElement) => {
     if (!root.classList.contains('motion') || !svg.classList.contains('la-done')) return;
-    const box = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+    const box = svg.viewBox.baseVal,
+      r = svg.getBoundingClientRect();
     if (!r.width) return;
     clearTimeout(timers.get(svg));
     svg.classList.remove('la-done');
     svg.style.setProperty('--la-u', (1 / Math.min(r.width / box.width, r.height / box.height)).toFixed(4));
-    timers.set(svg, window.setTimeout(() => svg.classList.add('la-done'), 2300));
+    timers.set(
+      svg,
+      window.setTimeout(() => svg.classList.add('la-done'), 2300),
+    );
   };
 
   /** The line of light goes under the chosen tab. */
@@ -33,7 +37,8 @@ function tabs(card: HTMLElement) {
   };
   const choose = (tab: HTMLElement) => {
     tabs.forEach((t, i) => {
-      const on = t === tab, news = on && t.getAttribute('aria-selected') !== 'true';
+      const on = t === tab,
+        news = on && t.getAttribute('aria-selected') !== 'true';
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
       panels[i].hidden = !on;
@@ -84,10 +89,18 @@ function tabs(card: HTMLElement) {
   const watchMark = () => {
     const h = headerHeight() + 1;
     watch?.disconnect();
-    watch = new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < h), { rootMargin: `-${h}px 0px 0px 0px` });
+    watch = new IntersectionObserver(
+      ([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < h),
+      { rootMargin: `-${h}px 0px 0px 0px` },
+    );
     watch.observe(mark);
   };
   watchMark();
   let width = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; watchMark(); } });
+  addEventListener('resize', () => {
+    if (innerWidth !== width) {
+      width = innerWidth;
+      watchMark();
+    }
+  });
 }

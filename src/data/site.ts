@@ -47,7 +47,11 @@ export const site = {
     name: { ru: 'ООО «ШОУ»', en: 'SHOU LLC', zh: 'ООО «ШОУ»（SHOU有限责任公司）' } as L,
     inn: '9714098260',
     ogrn: '1267700375854',
-    address: { ru: '127015, г. Москва, пр-д Бумажный, д. 19, пом. 13/6В', en: 'Premises 13/6V, 19 Bumazhny Proezd, Moscow 127015, Russia', zh: '俄罗斯莫斯科市布马日内通道19号，13/6V室，邮编127015' } as L,
+    address: {
+      ru: '127015, г. Москва, пр-д Бумажный, д. 19, пом. 13/6В',
+      en: 'Premises 13/6V, 19 Bumazhny Proezd, Moscow 127015, Russia',
+      zh: '俄罗斯莫斯科市布马日内通道19号，13/6V室，邮编127015',
+    } as L,
     // the date the legal pages were last changed (shown under each page's name)
     edition: { ru: '11 декабря 2026 года', en: '11 December 2026', zh: '2026年12月11日' } as L,
   },
@@ -59,26 +63,43 @@ export const site = {
 type Night = { open: string; close: string };
 const alike = (a: Night, b: Night) => a.open === b.open && a.close === b.close;
 /** Runs of days in a row that keep the same hours, Monday 0: [{ from: 0, to: 3, h }, { from: 4, to: 5, h }, …]. */
-const runsOf = (hours: Night[]) => hours.reduce<{ from: number; to: number; h: Night }[]>((runs, h, i) => {
-  const last = runs[runs.length - 1];
-  if (last && alike(last.h, h)) last.to = i;
-  else runs.push({ from: i, to: i, h });
-  return runs;
-}, []);
+const runsOf = (hours: Night[]) =>
+  hours.reduce<{ from: number; to: number; h: Night }[]>((runs, h, i) => {
+    const last = runs[runs.length - 1];
+    if (last && alike(last.h, h)) last.to = i;
+    else runs.push({ from: i, to: i, h });
+    return runs;
+  }, []);
 /** The usual night: the hours most nights keep. */
-export const usualNight: Night = site.hours.reduce((best, h) =>
-  (site.hours.filter((x) => alike(x, h)).length > site.hours.filter((x) => alike(x, best)).length ? h : best), site.hours[0]);
-const DAYS = { ru: ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], zh: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] };
+export const usualNight: Night = site.hours.reduce(
+  (best, h) =>
+    site.hours.filter((x) => alike(x, h)).length > site.hours.filter((x) => alike(x, best)).length ? h : best,
+  site.hours[0],
+);
+const DAYS = {
+  ru: ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'],
+  en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  zh: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+};
 /** The nights that differ from the usual one. */
-export const hoursOther = (lang: Lang) => runsOf(site.hours).filter((r) => !alike(r.h, usualNight)).map(({ from, to, h }) => {
-  const ru = lang === 'ru';
-  const days = from === to ? DAYS[lang][from] : `${DAYS[lang][from]}–${DAYS[lang][to]}`;
-  // Chinese: «周五–周六至07:00», «周五–周六21:00起», no spaces
-  if (lang === 'zh') return h.open === usualNight.open ? `${days}至${h.close}` : h.close === usualNight.close ? `${days}${h.open}起` : `${days}${h.open}–${h.close}`;
-  if (h.open === usualNight.open) return `${days} ${ru ? 'до' : 'until'} ${h.close}`;
-  if (h.close === usualNight.close) return `${days} ${ru ? 'с' : 'from'} ${h.open}`;
-  return `${days} ${h.open}–${h.close}`;
-}).join(lang === 'zh' ? '，' : ', ');
+export const hoursOther = (lang: Lang) =>
+  runsOf(site.hours)
+    .filter((r) => !alike(r.h, usualNight))
+    .map(({ from, to, h }) => {
+      const ru = lang === 'ru';
+      const days = from === to ? DAYS[lang][from] : `${DAYS[lang][from]}–${DAYS[lang][to]}`;
+      // Chinese: «周五–周六至07:00», «周五–周六21:00起», no spaces
+      if (lang === 'zh')
+        return h.open === usualNight.open
+          ? `${days}至${h.close}`
+          : h.close === usualNight.close
+            ? `${days}${h.open}起`
+            : `${days}${h.open}–${h.close}`;
+      if (h.open === usualNight.open) return `${days} ${ru ? 'до' : 'until'} ${h.close}`;
+      if (h.close === usualNight.close) return `${days} ${ru ? 'с' : 'from'} ${h.open}`;
+      return `${days} ${h.open}–${h.close}`;
+    })
+    .join(lang === 'zh' ? '，' : ', ');
 export const hoursLine = (lang: Lang, dash = '–') => {
   const other = hoursOther(lang);
   return `${usualNight.open}${dash}${usualNight.close}${other ? `${lang === 'zh' ? '，' : ', '}${other}` : ''}`;

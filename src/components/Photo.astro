@@ -16,8 +16,16 @@ interface Props {
 const { src, alt, ratio, pos, loop, eager = false } = Astro.props;
 const copies = await photo(src, '(max-width: 899px) 95vw, 52vw', !eager);
 ---
+
 <figure class="fig">
   <div class="photo" style={ratio && `aspect-ratio:${ratio}`} data-loop={loop}>
-    <img src={src} {...copies} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={pos && `object-position:${pos}`} />
+    <img
+      src={src}
+      {...copies}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      style={pos && `object-position:${pos}`}
+    />
   </div>
 </figure>

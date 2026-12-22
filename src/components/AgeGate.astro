@@ -35,58 +35,112 @@ const FLY = {
   w: { film: '/img/key/fly-w.mp4', at: 3.5417, picture: posterUrl('w', 'lit') },
   p: { film: '/img/key/fly-p.mp4', at: 3.7083, picture: posterUrl('p', 'lit') },
 };
-const way = (cut: 'w' | 'p') => JSON.stringify({ at: FLY[cut].at, push: { rate: 0.26, ramp: 1 }, drift: { zoom: 0.02 }, picture: FLY[cut].picture });
+const way = (cut: 'w' | 'p') =>
+  JSON.stringify({ at: FLY[cut].at, push: { rate: 0.26, ramp: 1 }, drift: { zoom: 0.02 }, picture: FLY[cut].picture });
 // a half's letters as one shape, for the band of light that crosses the steel once the name is lit: it shows only where
 // there is a letter (a mask: gate.css, .gate-glint)
 const shape = (h: { paths: string[]; width: number }) =>
   `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${nm.box(h.width)}'><path d='${h.paths.join(' ')}'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23')}")`;
 ---
-<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-text" tabindex="-1" data-lenis-prevent
-  style={`--wr:${wr.toFixed(5)};--wl:${nm.land.width};--ngu:${nm.gap};--nsu:${nm.axis}`}>
+
+<div
+  class="gate"
+  id="gate"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="gate-title"
+  aria-describedby="gate-text"
+  tabindex="-1"
+  data-lenis-prevent
+  style={`--wr:${wr.toFixed(5)};--wl:${nm.land.width};--ngu:${nm.gap};--nsu:${nm.axis}`}
+>
   {/* The door as a place, as a picture (html.d3 only: gate.css, The door as a place): the poster for this shape
        of window, dark (only the sign burning) and lit, shown as soon as each has arrived. */}
   <div class="d3-poster" aria-hidden="true">
     {(['dark', 'lit'] as const).map((kind) => (
       <picture>
-        {FRAMES.slice(0, -1).map((f) => <source media={`(max-aspect-ratio: ${ratio(f.upTo)})`} srcset={posterUrl(f.id, kind)} />)}
-        <img class={`d3-${kind}`} data-d3={kind} src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)} alt="" loading="lazy" decoding="async" fetchpriority="low" />
+        {FRAMES.slice(0, -1).map((f) => (
+          <source media={`(max-aspect-ratio: ${ratio(f.upTo)})`} srcset={posterUrl(f.id, kind)} />
+        ))}
+        <img
+          class={`d3-${kind}`}
+          data-d3={kind}
+          src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          fetchpriority="low"
+        />
       </picture>
     ))}
   </div>
   <script is:inline set:html={stills} />
-  <div class="gate-slab gate-slab-l" aria-hidden="true"><div class="gate-clip"><div class="gate-face"></div>
-    {/* the club's flower, tall and faint on the wall at its left edge (the club's own sheet sets it so); it is
+  <div class="gate-slab gate-slab-l" aria-hidden="true">
+    <div class="gate-clip">
+      <div class="gate-face"></div>
+      {/* the club's flower, tall and faint on the wall at its left edge (the club's own sheet sets it so); it is
          on the left slab, so it leaves with it */}
-    <svg class="gate-flower" viewBox={FLOWER.box} focusable="false"><path d={FLOWER.d} /></svg>
-  </div><i class="gate-shade"></i></div>
-  <div class="gate-slab gate-slab-r" aria-hidden="true"><div class="gate-clip"><div class="gate-face"></div></div><i class="gate-shade"></i></div>
+      <svg class="gate-flower" viewBox={FLOWER.box} focusable="false">
+        <path d={FLOWER.d} />
+      </svg>
+    </div>
+    <i class="gate-shade"></i>
+  </div>
+  <div class="gate-slab gate-slab-r" aria-hidden="true">
+    <div class="gate-clip">
+      <div class="gate-face"></div>
+    </div>
+    <i class="gate-shade"></i>
+  </div>
   <div class="gate-in">
-    <div class="gate-flare gate-flare-l" aria-hidden="true"><i></i></div>
-    <div class="gate-flare gate-flare-r" aria-hidden="true"><i></i></div>
+    <div class="gate-flare gate-flare-l" aria-hidden="true">
+      <i></i>
+    </div>
+    <div class="gate-flare gate-flare-r" aria-hidden="true">
+      <i></i>
+    </div>
     {/* the light on the slabs' edges */}
     <div class="gate-lights" aria-hidden="true">
-      <div class="gate-edge gate-edge-l"><i></i></div>
-      <div class="gate-edge gate-edge-r"><i></i></div>
+      <div class="gate-edge gate-edge-l">
+        <i></i>
+      </div>
+      <div class="gate-edge gate-edge-r">
+        <i></i>
+      </div>
     </div>
     {/* The club's sign in the joint: its light on the wall, its aura, and its needle with the core (pictures of
          their own, so each can arrive on its own: gate.css, Arriving). */}
     <div class="gate-sign" aria-hidden="true">
       <i class="gate-sign-wash"></i>
       <svg class="gate-sign-aura" viewBox={SIGN_BOX} focusable="false" set:html={art.aura} />
-      <div class="gate-sign-blade"><svg viewBox={SIGN_BOX} focusable="false" set:html={art.sign + art.core} /></div>
+      <div class="gate-sign-blade">
+        <svg viewBox={SIGN_BOX} focusable="false" set:html={art.sign + art.core} />
+      </div>
     </div>
     <div class="gate-name" aria-hidden="true">
       {/* Each half: a box the size of its word, one small picture per letter laid over it (--i: how many letters
            from the line). */}
       <span class="gate-half gate-half-l" style={`--hw:${nm.hot.width}`}>
-        {nm.hot.paths.map((d, i) => <svg viewBox={nm.box(nm.hot.width)} focusable="false" style={`--i:${nm.hot.paths.length - 1 - i}`}><path d={d} /></svg>)}
+        {nm.hot.paths.map((d, i) => (
+          <svg viewBox={nm.box(nm.hot.width)} focusable="false" style={`--i:${nm.hot.paths.length - 1 - i}`}>
+            <path d={d} />
+          </svg>
+        ))}
         <span class="gate-heat" style={`--m:${shape(nm.hot)}`}></span>
-        <span class="gate-glint" style={`--m:${shape(nm.hot)}`}><i></i></span>
+        <span class="gate-glint" style={`--m:${shape(nm.hot)}`}>
+          <i></i>
+        </span>
       </span>
       <span class="gate-half gate-half-r" style={`--hw:${nm.land.width}`}>
-        {nm.land.paths.map((d, i) => <svg viewBox={nm.box(nm.land.width)} focusable="false" style={`--i:${i}`}><path d={d} /></svg>)}
+        {nm.land.paths.map((d, i) => (
+          <svg viewBox={nm.box(nm.land.width)} focusable="false" style={`--i:${i}`}>
+            <path d={d} />
+          </svg>
+        ))}
         <span class="gate-heat" style={`--m:${shape(nm.land)}`}></span>
-        <span class="gate-glint" style={`--m:${shape(nm.land)}`}><i></i></span>
+        <span class="gate-glint" style={`--m:${shape(nm.land)}`}>
+          <i></i>
+        </span>
       </span>
     </div>
   </div>
@@ -101,21 +155,34 @@ const shape = (h: { paths: string[]; width: number }) =>
           <source media="(max-aspect-ratio: 1/1)" srcset={KEY.first.p} />
           <img src={KEY.first.w} alt="" decoding="async" fetchpriority="high" />
         </picture>
-        <video class="gk-film" muted playsinline preload="auto" aria-hidden="true" data-w={KEY.film.w} data-p={KEY.film.p}></video>
+        <video
+          class="gk-film"
+          muted
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+          data-w={KEY.film.w}
+          data-p={KEY.film.p}
+        ></video>
         <picture class="gk-rest" aria-hidden="true">
           <source media="(max-aspect-ratio: 1/1)" srcset={KEY.last.p} />
           <img src={KEY.last.w} alt="" decoding="async" fetchpriority="low" />
         </picture>
         <button class="gk-key" type="button" data-gate-yes aria-label={t.gate.keyLabel} aria-describedby="gate-text">
-          <i class="gk-halo"></i><i class="gk-shine"></i>
+          <i class="gk-halo"></i>
+          <i class="gk-shine"></i>
           {/* 18+ in the key's ring, once the key is at rest. */}
-          <span class="gk-age" aria-hidden="true">18+</span>
+          <span class="gk-age" aria-hidden="true">
+            18+
+          </span>
         </button>
       </div>
       <i class="gk-foot" aria-hidden="true"></i>
       {/* One small line under the key, the confirmation alone, on one row. */}
       <div class="gk-words">
-        <p class="gk-note" id="gate-text">{t.gate.key}</p>
+        <p class="gk-note" id="gate-text">
+          {t.gate.key}
+        </p>
       </div>
     </div>
     {/* The flight (FLY above): over the key's picture once the key is pressed, in its box to begin with; the
@@ -123,20 +190,59 @@ const shape = (h: { paths: string[]; width: number }) =>
          come out of it. */}
     <div class="gk-fly" aria-hidden="true">
       <div class="gk-fly-zoom">
-        <video muted playsinline preload="none" data-w={FLY.w.film} data-p={FLY.p.film} data-way-w={way('w')} data-way-p={way('p')}></video>
+        <video
+          muted
+          playsinline
+          preload="none"
+          data-w={FLY.w.film}
+          data-p={FLY.p.film}
+          data-way-w={way('w')}
+          data-way-p={way('p')}
+        ></video>
         <i class="gk-fly-edge"></i>
       </div>
     </div>
-    <h2 id="gate-title" class="sr-only">HOTLAND · 18+</h2>
+    <h2 id="gate-title" class="sr-only">
+      HOTLAND · 18+
+    </h2>
   </div>
   <div class="gate-foot">
     {/* The languages as their flags, the header's own. */}
-    <a class="gate-lang" href={altPath(path, 'ru')} hreflang="ru" lang="ru" aria-label="Русский" aria-current={lang === 'ru' ? 'true' : undefined}><Fragment set:html={FLAGS.ru} /></a>
-    <a class="gate-lang" href={altPath(path, 'en')} hreflang="en" lang="en" aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}><Fragment set:html={FLAGS.en} /></a>
-    <a class="gate-lang" href={altPath(path, 'zh')} hreflang="zh-Hans" lang="zh-Hans" aria-label="中文" aria-current={lang === 'zh' ? 'true' : undefined}><Fragment set:html={FLAGS.zh} /></a>
+    <a
+      class="gate-lang"
+      href={altPath(path, 'ru')}
+      hreflang="ru"
+      lang="ru"
+      aria-label="Русский"
+      aria-current={lang === 'ru' ? 'true' : undefined}
+    >
+      <Fragment set:html={FLAGS.ru} />
+    </a>
+    <a
+      class="gate-lang"
+      href={altPath(path, 'en')}
+      hreflang="en"
+      lang="en"
+      aria-label="English"
+      aria-current={lang === 'en' ? 'true' : undefined}
+    >
+      <Fragment set:html={FLAGS.en} />
+    </a>
+    <a
+      class="gate-lang"
+      href={altPath(path, 'zh')}
+      hreflang="zh-Hans"
+      lang="zh-Hans"
+      aria-label="中文"
+      aria-current={lang === 'zh' ? 'true' : undefined}
+    >
+      <Fragment set:html={FLAGS.zh} />
+    </a>
   </div>
 </div>
 {/* the key picture carried on under the window's foot, for Safari 26's floating bar (gate.css, .gk-under): after
      the door, so it can follow the door's states */}
 <i class="gk-under" aria-hidden="true"></i>
-<script>import '../scripts/gate';</script>
+<script>
+  import '../scripts/gate';
+</script>

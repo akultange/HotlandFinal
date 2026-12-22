@@ -26,7 +26,10 @@ const description = say(
 );
 
 // the hero's poster, fetched along with the page
-const first = [{ href: '/video/hero-m.webp', media: PHONE }, { href: '/video/hero-d.webp', media: `not all and ${PHONE}` }];
+const first = [
+  { href: '/video/hero-m.webp', media: PHONE },
+  { href: '/video/hero-d.webp', media: `not all and ${PHONE}` },
+];
 
 const schema = {
   '@context': 'https://schema.org',
@@ -45,8 +48,8 @@ const schema = {
   })),
 };
 ---
-<Base lang={lang} description={description} schema={schema} first={first}>
 
+<Base lang={lang} description={description} schema={schema} first={first}>
   <Hero lang={lang} />
 
   {/* WHAT'S ON: the weekend's three nights as large posters, each with its night's name, the way to book it */}
@@ -56,7 +59,9 @@ const schema = {
         <h2 class="t-l">{t.nav.program}</h2>
       </div>
       <div class="posters in-wrap" data-events data-lenis-prevent-horizontal>
-        {events.map((e) => <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />)}
+        {events.map((e) => (
+          <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />
+        ))}
       </div>
       <div class="prow-quiet" data-events-empty hidden>
         <LineArt name="cigar" class="prow-quiet-art" />
@@ -75,18 +80,31 @@ const schema = {
 
   {/* THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseRules.astro) */}
   <HouseRules lang={lang} />
-
 </Base>
 
 <style>
   /* The Афиша with no nights left on it: the drawing beside the line, standing on the same floor as the words
      (on a phone, the drawing over the line). Hairlines on black, no frame: the drawing is the picture. */
-  .prow-quiet { display: grid; grid-template-columns: minmax(170px, 320px) minmax(0, 46ch); align-items: end; gap: clamp(24px, 3vw, 48px); padding-top: clamp(8px, 1.4vw, 20px); }
-  .prow-quiet > p { padding-bottom: clamp(18px, 2.4vw, 34px); }
+  .prow-quiet {
+    display: grid;
+    grid-template-columns: minmax(170px, 320px) minmax(0, 46ch);
+    align-items: end;
+    gap: clamp(24px, 3vw, 48px);
+    padding-top: clamp(8px, 1.4vw, 20px);
+  }
+  .prow-quiet > p {
+    padding-bottom: clamp(18px, 2.4vw, 34px);
+  }
   @media (max-width: 599px) {
-    .prow-quiet { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .prow-quiet :global(.prow-quiet-art) { width: min(58vw, 220px); }
-    .prow-quiet > p { padding-bottom: 0; }
+    .prow-quiet {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .prow-quiet :global(.prow-quiet-art) {
+      width: min(58vw, 220px);
+    }
+    .prow-quiet > p {
+      padding-bottom: 0;
+    }
   }
 </style>
-

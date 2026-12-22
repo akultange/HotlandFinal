@@ -32,7 +32,10 @@ const fitT = Math.max(2.4, tenorWidth(name, T));
 const inkL = TENOR_SB[capsOf[0]]?.[0] ?? 0;
 const inkR = T + (TENOR_SB[capsOf[capsOf.length - 1]]?.[1] ?? 0);
 const ink = `--fit-t:${fitT.toFixed(2)};--ink-l:${inkL};--ink-w:${Math.max(1, fitT - inkL - inkR).toFixed(3)}`;
-const fits = [`--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`, `--fit-ph:${Math.max(2.4, tenorWidth(name, TRACK.hPhone)).toFixed(2)}`].join(';');
+const fits = [
+  `--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`,
+  `--fit-ph:${Math.max(2.4, tenorWidth(name, TRACK.hPhone)).toFixed(2)}`,
+].join(';');
 const img = media(shot.img);
 const sizes = layout === 'full' ? '100vw' : '(max-width: 899px) 92vw, 44vw';
 const set = await photo(img, sizes, false);
@@ -41,15 +44,26 @@ const pos = layout === 'split' && shot.pos ? `object-position:${shot.pos}` : und
 const poster = await inlineScript('poster');
 const leadHtml = lead ? keepShort(tr(lead, lang), lang) : '';
 ---
+
 <section class:list={['sp-hero', `sp-hero--${layout}`]} data-sp-hero>
   <figure class="sp-hero-media" data-rise>
     {shot.film ? (
       <Fragment>
-      <video muted loop playsinline preload="metadata" data-poster={img} data-autoplay aria-label={tr(shot.alt, lang)} style={pos} data-poster-phone={shot.imgPhone ? media(shot.imgPhone) : undefined}>
-        {shot.filmPhone && <source src={media(shot.filmPhone)} type="video/mp4" media={PHONE} />}
-        <source src={media(shot.film)} type="video/mp4" />
-      </video>
-      <script is:inline set:html={poster} />
+        <video
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          data-poster={img}
+          data-autoplay
+          aria-label={tr(shot.alt, lang)}
+          style={pos}
+          data-poster-phone={shot.imgPhone ? media(shot.imgPhone) : undefined}
+        >
+          {shot.filmPhone && <source src={media(shot.filmPhone)} type="video/mp4" media={PHONE} />}
+          <source src={media(shot.film)} type="video/mp4" />
+        </video>
+        <script is:inline set:html={poster} />
       </Fragment>
     ) : (
       <img src={img} {...set} alt={tr(shot.alt, lang)} decoding="async" style={pos} />
@@ -57,18 +71,32 @@ const leadHtml = lead ? keepShort(tr(lead, lang), lang) : '';
   </figure>
   <div class="wrap sp-hero-in" style={ink}>
     <h1 class="sp-hero-h">
-      <span class="t-xl sp-title" style={fits} data-rise>{name}</span>
-      {leadHtml && <span class="sp-hero-sub" data-rise>{tr(sub, lang)}</span>}
+      <span class="t-xl sp-title" style={fits} data-rise>
+        {name}
+      </span>
+      {leadHtml && (
+        <span class="sp-hero-sub" data-rise>
+          {tr(sub, lang)}
+        </span>
+      )}
     </h1>
     <div class:list={['sp-hero-foot', { 'is-short': !leadHtml }]}>
-      {!leadHtml && <p class="sp-hero-sub" data-rise>{tr(sub, lang)}</p>}
+      {!leadHtml && (
+        <p class="sp-hero-sub" data-rise>
+          {tr(sub, lang)}
+        </p>
+      )}
       {(leadHtml || live) && (
         <div class="sp-hero-words" data-rise>
           {leadHtml && <p class="lead" set:html={leadHtml} />}
           {live && <SpaceLive lang={lang} />}
         </div>
       )}
-      <div class="sp-hero-act" data-rise><a class="btn btn-crimson" href={book.href}>{book.label}</a></div>
+      <div class="sp-hero-act" data-rise>
+        <a class="btn btn-crimson" href={book.href}>
+          {book.label}
+        </a>
+      </div>
     </div>
   </div>
 </section>

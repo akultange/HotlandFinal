@@ -18,15 +18,23 @@ interface Props {
 }
 const { names, items, class: cls, label } = Astro.props;
 ---
+
 <div class:list={['ra', cls, 'ra-cards rail']} data-ra data-rail>
   {names.map((n, i) => (
     <div class:list={['ra-one rail-card', { on: i === 0 }]} data-ra-one data-rail-card>
-      <div class="ra-pic rail-pic" aria-hidden="true"><LineArt name={n} draw={i === 0} /></div>
+      <div class="ra-pic rail-pic" aria-hidden="true">
+        <LineArt name={n} draw={i === 0} />
+      </div>
       {items[i] && (
         <div class="ra-cap rail-cap">
           <h3 class="rail-name" set:html={items[i].name} />
           <p class="body" set:html={items[i].text} />
-          {items[i].href && <a class="btn btn-sm" href={items[i].href}>{items[i].cta}{items[i].label && <span class="sr-only">: {items[i].label}</span>}</a>}
+          {items[i].href && (
+            <a class="btn btn-sm" href={items[i].href}>
+              {items[i].cta}
+              {items[i].label && <span class="sr-only">: {items[i].label}</span>}
+            </a>
+          )}
         </div>
       )}
     </div>
@@ -46,20 +54,26 @@ const { names, items, class: cls, label } = Astro.props;
   const draw = (svg: SVGSVGElement | null) => {
     if (!svg) return;
     clearTimeout(timers.get(svg));
-    const box = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+    const box = svg.viewBox.baseVal,
+      r = svg.getBoundingClientRect();
     const px = box && box.width && r.width ? Math.min(r.width / box.width, r.height / box.height) : 0;
     svg.classList.remove('la-in', 'la-done');
     if (!motion() || !px) return void svg.classList.add('la-in', 'la-done');
     svg.style.setProperty('--la-u', (1 / px).toFixed(4));
     void svg.getBoundingClientRect();
     svg.classList.add('la-in');
-    timers.set(svg, window.setTimeout(() => svg.classList.add('la-done'), svg.querySelector('.la-needle') ? 4700 : 2300));
+    timers.set(
+      svg,
+      window.setTimeout(() => svg.classList.add('la-done'), svg.querySelector('.la-needle') ? 4700 : 2300),
+    );
   };
 
   const setup = (ra: HTMLElement) => {
     const ones = Array.from(ra.querySelectorAll<HTMLElement>('[data-ra-one]'));
     const host = ra.closest<HTMLElement>('[data-ra-host]') || ra.parentElement!;
-    let on = 0, inSight = false, touched = false;
+    let on = 0,
+      inSight = false,
+      touched = false;
     // a drawing that is not shown, or not in sight, rests: its needle stops breathing
     const rest = () => ones.forEach((o, k) => o.querySelector('svg')?.classList.toggle('la-off', k !== on || !inSight));
     const show = (i: number) => {
@@ -71,9 +85,16 @@ const { names, items, class: cls, label } = Astro.props;
     };
     host.querySelectorAll<HTMLElement>('[data-ra-i]').forEach((item) => {
       const i = Number(item.dataset.raI);
-      item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
+      item.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') show(i);
+      });
       item.addEventListener('focusin', () => show(i));
-      item.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { touched = true; show(i); } });
+      item.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') {
+          touched = true;
+          show(i);
+        }
+      });
     });
 
     // a phone: cards to swipe, the one that comes to the front is drawn in
@@ -82,7 +103,7 @@ const { names, items, class: cls, label } = Astro.props;
     const toCards = () => {
       if (cards || !phone.matches) return;
       cards = touched = true;
-      const dots = ra.nextElementSibling?.classList.contains('ra-dots') ? ra.nextElementSibling as HTMLElement : null;
+      const dots = ra.nextElementSibling?.classList.contains('ra-dots') ? (ra.nextElementSibling as HTMLElement) : null;
       rail(ra, { dots, settle: (i) => show(i) });
     };
 
@@ -91,23 +112,29 @@ const { names, items, class: cls, label } = Astro.props;
     const next = () => {
       clearTimeout(turn);
       if (touched || !inSight) return;
-      turn = window.setTimeout(() => {
-        if (touched || !inSight) return;
-        show((on + 1) % ones.length);
-        next();
-      }, ones[on].querySelector('.la-needle') ? 6500 : 4600);
+      turn = window.setTimeout(
+        () => {
+          if (touched || !inSight) return;
+          show((on + 1) % ones.length);
+          next();
+        },
+        ones[on].querySelector('.la-needle') ? 6500 : 4600,
+      );
     };
     const turns = !matchMedia('(hover: hover)').matches && ones.length > 1 && !phone.matches;
     const watch = () => {
       toCards();
       phone.addEventListener('change', toCards);
-      new IntersectionObserver(([e]) => {
-        inSight = e.isIntersecting;
-        rest();
-        if (!turns || !motion()) return;
-        if (inSight) next();
-        else clearTimeout(turn);
-      }, { threshold: 0.5 }).observe(ra);
+      new IntersectionObserver(
+        ([e]) => {
+          inSight = e.isIntersecting;
+          rest();
+          if (!turns || !motion()) return;
+          if (inSight) next();
+          else clearTimeout(turn);
+        },
+        { threshold: 0.5 },
+      ).observe(ra);
     };
     onceOpen(watch);
   };

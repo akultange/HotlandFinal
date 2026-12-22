@@ -16,8 +16,13 @@ const doc = legalDoc(Astro.params.legal as LegalKey, lang);
 // [Words](href) in the text becomes a link; the rest is plain text, escaped.
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const md = (s: string) =>
-  esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t: string, h: string) => `<a href="${h}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`);
+  esc(s).replace(
+    /\[([^\]]+)\]\(([^)\s]+)\)/g,
+    (_, t: string, h: string) =>
+      `<a href="${h}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`,
+  );
 ---
+
 <Base lang={lang} title={doc.title} description={doc.description} gate={false}>
   <PageTitle
     title={doc.title}
@@ -29,12 +34,22 @@ const md = (s: string) =>
         {doc.parts.map((part) => (
           <Fragment>
             <h2>{part.h}</h2>
-            {part.body.map((b) => (typeof b === 'string'
-              ? <p set:html={md(b)} />
-              : <ul class="legal-list">{b.map((li) => <li set:html={md(li)} />)}</ul>))}
+            {part.body.map((b) =>
+              typeof b === 'string' ? (
+                <p set:html={md(b)} />
+              ) : (
+                <ul class="legal-list">
+                  {b.map((li) => (
+                    <li set:html={md(li)} />
+                  ))}
+                </ul>
+              ),
+            )}
           </Fragment>
         ))}
-        <p class="label legal-sign">{site.name} · {site.email}</p>
+        <p class="label legal-sign">
+          {site.name} · {site.email}
+        </p>
       </div>
     </div>
   </section>
@@ -43,19 +58,64 @@ const md = (s: string) =>
 <style is:global>
   /* the name's words stand a little apart, so the capitals of two lines never touch and one line never reads as
      one word */
-  main:has(> .legal) .ptitle-name { line-height: .86; word-spacing: .1em; }
+  main:has(> .legal) .ptitle-name {
+    line-height: 0.86;
+    word-spacing: 0.1em;
+  }
   /* The text, as it is written (no capitals), starts on the name's own left edge and runs in lines of a reading width. */
-  .prose { display: grid; gap: 18px; max-width: 640px; text-transform: none; }
-  @media (min-width: 900px) { .prose { font-size: 18px; line-height: 1.6; } }
-  .prose h2 { margin-top: 24px; font: 400 var(--item)/1.15 var(--f-text); letter-spacing: .01em; text-wrap: balance; overflow-wrap: break-word; }
-  .prose > :first-child { margin-top: 0; }
-  .prose p { color: var(--fg-2); text-wrap: pretty; }
+  .prose {
+    display: grid;
+    gap: 18px;
+    max-width: 640px;
+    text-transform: none;
+  }
+  @media (min-width: 900px) {
+    .prose {
+      font-size: 18px;
+      line-height: 1.6;
+    }
+  }
+  .prose h2 {
+    margin-top: 24px;
+    font: 400 var(--item)/1.15 var(--f-text);
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose p {
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
   /* a long address in the text, an e-mail or a link, breaks rather than run off a phone's screen */
-  .prose :is(p, li) { overflow-wrap: anywhere; }
+  .prose :is(p, li) {
+    overflow-wrap: anywhere;
+  }
   /* a list inside a part: the text's own colour, each line after a short steel dash, a little closer than
      paragraphs */
-  .legal-list { display: grid; gap: 10px; color: var(--fg-2); }
-  .legal-list li { position: relative; padding-left: 22px; text-wrap: pretty; }
-  .legal-list li::before { content: ''; position: absolute; left: 0; top: .8em; width: 10px; height: 1px; background: var(--rule-2); }
-  .legal-sign { margin-top: 32px; font-size: 16px; }
+  .legal-list {
+    display: grid;
+    gap: 10px;
+    color: var(--fg-2);
+  }
+  .legal-list li {
+    position: relative;
+    padding-left: 22px;
+    text-wrap: pretty;
+  }
+  .legal-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.8em;
+    width: 10px;
+    height: 1px;
+    background: var(--rule-2);
+  }
+  .legal-sign {
+    margin-top: 32px;
+    font-size: 16px;
+  }
 </style>

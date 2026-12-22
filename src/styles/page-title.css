@@ -1,40 +1,118 @@
 /* An inner page's head (PageTitle.astro): the page's name, big; its second line; the lead and the buttons. A page may add a wide
    band of its photograph under it (.ptitle-band). */
-.ptitle { padding-top: calc(var(--hdr) + clamp(28px, 4vw, 64px)); }
-.ptitle-in { display: grid; gap: clamp(26px, 2.8vw, 44px); }
-.ptitle-h { display: grid; gap: clamp(10px, 1vw, 16px); }
+.ptitle {
+  padding-top: calc(var(--hdr) + clamp(28px, 4vw, 64px));
+}
+.ptitle-in {
+  display: grid;
+  gap: clamp(26px, 2.8vw, 44px);
+}
+.ptitle-h {
+  display: grid;
+  gap: clamp(10px, 1vw, 16px);
+}
 /* The name is held to the column by its own width: --fit, in em, measured in Tenor (data/tenor.ts); on a phone --fit-m, its
    longest word's. */
 .ptitle-name {
   --fit-size: calc((min(100vw, var(--max)) - 2 * var(--pad)) / var(--fit, 6));
-  display: block; padding-bottom: .04em; font-size: min(clamp(44px, 7.4vw, 120px), var(--fit-size)); line-height: 1.04;
+  display: block;
+  padding-bottom: 0.04em;
+  font-size: min(clamp(44px, 7.4vw, 120px), var(--fit-size));
+  line-height: 1.04;
 }
-.ptitle-sub { display: block; max-width: 34ch; font: 400 clamp(20px, 2vw, 30px)/1.3 var(--f-text); color: var(--fg); text-wrap: balance; }
-.ptitle-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--act-gap) 48px; }
-.ptitle-foot .lead { max-width: 54ch; text-wrap: pretty; }
-.ptitle-act { display: flex; flex-wrap: wrap; gap: 12px; }
+.ptitle-sub {
+  display: block;
+  max-width: 34ch;
+  font: 400 clamp(20px, 2vw, 30px)/1.3 var(--f-text);
+  color: var(--fg);
+  text-wrap: balance;
+}
+.ptitle-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--act-gap) 48px;
+}
+.ptitle-foot .lead {
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+.ptitle-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 /* no lead: the buttons stand on the second line's own row, at its right */
-.is-short .ptitle-foot { grid-template-columns: auto; justify-content: start; }
-@media (min-width: 900px) {
-  .ptitle-in.is-short { grid-template-columns: minmax(0, 1fr) auto; }
-  .is-short .ptitle-h { grid-column: 1 / -1; grid-row: 1 / span 2; grid-template-columns: subgrid; grid-template-rows: subgrid; }
-  .is-short .ptitle-name { grid-column: 1 / -1; grid-row: 1; }
-  .is-short .ptitle-sub { grid-column: 1; grid-row: 2; align-self: center; }
-  .is-short .ptitle-foot { grid-column: 2; grid-row: 2; align-self: center; }
+.is-short .ptitle-foot {
+  grid-template-columns: auto;
+  justify-content: start;
 }
-.ptitle-media { --grade: brightness(.94); position: relative; overflow: clip; min-width: 0; background: var(--lacquer); }
-.ptitle-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 900px) {
+  .ptitle-in.is-short {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .is-short .ptitle-h {
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+  }
+  .is-short .ptitle-name {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .is-short .ptitle-sub {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+  }
+  .is-short .ptitle-foot {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+  }
+}
+.ptitle-media {
+  --grade: brightness(0.94);
+  position: relative;
+  overflow: clip;
+  min-width: 0;
+  background: var(--lacquer);
+}
+.ptitle-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .ptitle-band {
-  aspect-ratio: 21 / 8; max-height: 52svh; width: calc(min(100%, var(--max)) - 2 * var(--pad)); margin: var(--head-gap) auto 0;
-  outline: var(--edge); outline-offset: -1px;
+  aspect-ratio: 21 / 8;
+  max-height: 52svh;
+  width: calc(min(100%, var(--max)) - 2 * var(--pad));
+  margin: var(--head-gap) auto 0;
+  outline: var(--edge);
+  outline-offset: -1px;
 }
 @media (max-width: 899px) {
-  .ptitle-name { --fit-size: calc((100vw - 2 * var(--pad)) / var(--fit-m, 6)); }
-  .ptitle-foot { grid-template-columns: 1fr; }
-  .ptitle-band { aspect-ratio: 4 / 3; }
+  .ptitle-name {
+    --fit-size: calc((100vw - 2 * var(--pad)) / var(--fit-m, 6));
+  }
+  .ptitle-foot {
+    grid-template-columns: 1fr;
+  }
+  .ptitle-band {
+    aspect-ratio: 4 / 3;
+  }
 }
 /* What follows: the page's name is the first section's heading too, so its content starts the heading gap under it. Under a
    band the section has a heading of its own, and its own air. */
-.ptitle:not(.has-band) + :is(.sec, .sec-t) { padding-top: var(--head-gap); }
+.ptitle:not(.has-band) + :is(.sec, .sec-t) {
+  padding-top: var(--head-gap);
+}
 /* a phone on its side: a size that leaves the screen's height for what follows */
-@media (orientation: landscape) and (max-height: 500px) { .ptitle-name { font-size: clamp(34px, 11svh, 54px); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ptitle-name {
+    font-size: clamp(34px, 11svh, 54px);
+  }
+}

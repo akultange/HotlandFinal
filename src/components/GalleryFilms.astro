@@ -8,49 +8,68 @@ import { galleryFilms, galleryText } from '../data/gallery';
 import { keepShort, headClass } from '../data/format';
 import '../styles/gallery.css';
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const n = galleryFilms.length;
-const num = (r: string) => { const [a, b] = r.split('/').map(Number); return (a / b).toFixed(4); };
+const num = (r: string) => {
+  const [a, b] = r.split('/').map(Number);
+  return (a / b).toFixed(4);
+};
 // the last film's shape on a phone: the row keeps room after it, so it too can rest on the left edge (gallery.css)
 const lastFilm = galleryFilms[n - 1];
 const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
 ---
+
 <section class="gxf" id="films" aria-labelledby="gxf-h" data-gxf>
   <div class="gxf-pin">
-  <div class="gxf-stage">
-    <div class="wrap gxf-head">
-      <p class="ovl">{tr(ovl.films, lang)}</p>
-      <h2 class={headClass(tr(galleryText.films, lang))} id="gxf-h">{tr(galleryText.films, lang)}</h2>
-      <p class="gxf-lead" set:html={keepShort(tr(galleryText.filmsLead, lang), lang)} />
+    <div class="gxf-stage">
+      <div class="wrap gxf-head">
+        <p class="ovl">{tr(ovl.films, lang)}</p>
+        <h2 class={headClass(tr(galleryText.films, lang))} id="gxf-h">
+          {tr(galleryText.films, lang)}
+        </h2>
+        <p class="gxf-lead" set:html={keepShort(tr(galleryText.filmsLead, lang), lang)} />
+      </div>
+      <ul class="gxf-rail" style={`--rpl:${rpl}`}>
+        {galleryFilms.map((f) => {
+          const rp = f.ratioPhone ?? f.ratio;
+          const cap = tr(f.cap, lang);
+          return (
+            <li
+              class="gxf-card"
+              style={`--r:${f.ratio};--rp:${rp};--rn:${num(f.ratio)};--rpn:${num(rp)}`}
+              data-src={f.src}
+              data-src-phone={f.srcPhone}
+            >
+              <button
+                class="gxf-open"
+                type="button"
+                aria-label={`${say(lang, 'Смотреть', 'Watch', '观看')}: ${f.time ? `${f.time}, ` : ''}${cap}`}
+              >
+                <span class="gxf-media">
+                  <picture>
+                    {f.posterPhone && <source media="(max-width: 899px)" srcset={f.posterPhone} />}
+                    <img src={f.poster} alt="" loading="lazy" decoding="async" />
+                  </picture>
+                  <span class="gxf-play" aria-hidden="true"></span>
+                </span>
+              </button>
+              <p class="gxf-cap" aria-hidden="true">
+                {f.time && <span class="gxf-time">{f.time}</span>}
+                <span class="gxf-t">{cap}</span>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="wrap gxf-foot" aria-hidden="true">
+        <span class="gxf-bar">
+          <i></i>
+        </span>
+      </div>
     </div>
-    <ul class="gxf-rail" style={`--rpl:${rpl}`}>
-      {galleryFilms.map((f) => {
-        const rp = f.ratioPhone ?? f.ratio;
-        const cap = tr(f.cap, lang);
-        return (
-          <li class="gxf-card" style={`--r:${f.ratio};--rp:${rp};--rn:${num(f.ratio)};--rpn:${num(rp)}`} data-src={f.src} data-src-phone={f.srcPhone}>
-            <button class="gxf-open" type="button" aria-label={`${say(lang, 'Смотреть', 'Watch', '观看')}: ${f.time ? `${f.time}, ` : ''}${cap}`}>
-              <span class="gxf-media">
-                <picture>
-                  {f.posterPhone && <source media="(max-width: 899px)" srcset={f.posterPhone} />}
-                  <img src={f.poster} alt="" loading="lazy" decoding="async" />
-                </picture>
-                <span class="gxf-play" aria-hidden="true"></span>
-              </span>
-            </button>
-            <p class="gxf-cap" aria-hidden="true">
-              {f.time && <span class="gxf-time">{f.time}</span>}
-              <span class="gxf-t">{cap}</span>
-            </p>
-          </li>
-        );
-      })}
-    </ul>
-    <div class="wrap gxf-foot" aria-hidden="true">
-      <span class="gxf-bar"><i></i></span>
-    </div>
-  </div>
   </div>
   <p class="wrap gxf-end">{tr(galleryText.end, lang)}</p>
 </section>
@@ -84,7 +103,9 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
     // click: open the film full screen
     cards.forEach((card, i) => {
       const b = card.querySelector<HTMLButtonElement>('.gxf-open')!;
-      b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('gx:view', { detail: { list: 'films', i, from: b } })));
+      b.addEventListener('click', () =>
+        document.dispatchEvent(new CustomEvent('gx:view', { detail: { list: 'films', i, from: b } })),
+      );
     });
 
     /* ---------- the film in focus plays, the others wait on their first frame ---------- */
@@ -121,12 +142,26 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
       play();
     }
     // the stage, not the rail: in the strip the rail is many screens wide
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; play(); }, { threshold: 0.2 }).observe(sec.querySelector('.gxf-stage')!);
-    document.addEventListener('gx:viewer', (e) => { viewerOpen = (e as CustomEvent<{ open: boolean }>).detail.open; play(); });
+    new IntersectionObserver(
+      ([e]) => {
+        seen = e.isIntersecting;
+        play();
+      },
+      { threshold: 0.2 },
+    ).observe(sec.querySelector('.gxf-stage')!);
+    document.addEventListener('gx:viewer', (e) => {
+      viewerOpen = (e as CustomEvent<{ open: boolean }>).detail.open;
+      play();
+    });
 
     /* ---------- desktop: the strip slides sideways as you scroll ---------- */
     const stripOk = root.classList.contains('motion') && !reduce;
-    let strip = false, dist = 0, x = 0, xT = 0, drawn = NaN, last = performance.now();
+    let strip = false,
+      dist = 0,
+      x = 0,
+      xT = 0,
+      drawn = NaN,
+      last = performance.now();
     let mids: number[] = [];
     const ticker = () => {
       const now = performance.now();
@@ -145,13 +180,17 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
       bar.style.transform = `scaleX(${Math.max(0.02, p).toFixed(4)})`;
       const vw = root.clientWidth;
       const mid = vw / 2;
-      let best = 0, bd = Infinity;
+      let best = 0,
+        bd = Infinity;
       cards.forEach((card, i) => {
         const d = (mids[i] + x - mid) / vw; // from -0.5 to 0.5 is on screen
         const a = Math.min(1, Math.abs(d) * 1.9);
         card.style.setProperty('--f', (1 - a).toFixed(3));
         card.style.setProperty('--d', clamp(d, -1, 1).toFixed(3));
-        if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; }
+        if (Math.abs(d) < bd) {
+          bd = Math.abs(d);
+          best = i;
+        }
       });
       setFocus(best);
     };
@@ -183,7 +222,10 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
         rail.style.paddingLeft = '';
         rail.style.paddingRight = '';
         sec.style.removeProperty('--dist');
-        cards.forEach((c) => { c.style.removeProperty('--f'); c.style.removeProperty('--d'); });
+        cards.forEach((c) => {
+          c.style.removeProperty('--f');
+          c.style.removeProperty('--d');
+        });
       }
     }
     setMode();
@@ -191,26 +233,51 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
     let rz = 0;
     addEventListener('resize', () => {
       clearTimeout(rz);
-      rz = window.setTimeout(() => { setMode(); if (strip) { measure(); drawn = NaN; } }, 150);
+      rz = window.setTimeout(() => {
+        setMode();
+        if (strip) {
+          measure();
+          drawn = NaN;
+        }
+      }, 150);
     });
-    addEventListener('load', () => { if (strip) { measure(); drawn = NaN; } });
+    addEventListener('load', () => {
+      if (strip) {
+        measure();
+        drawn = NaN;
+      }
+    });
 
     /* ---------- phones (and the plain row): the film most in view plays ---------- */
     const ratios = new Map<Element, number>();
-    const rowIO = new IntersectionObserver((es) => {
-      if (strip) return;
-      es.forEach((e) => ratios.set(e.target, e.intersectionRatio));
-      let best = -1, br = 0.6;
-      cards.forEach((c, i) => { const r = ratios.get(c) || 0; if (r > br) { br = r; best = i; } });
-      if (best >= 0) setFocus(best);
-    }, { root: rail, threshold: [0, 0.3, 0.6, 0.8, 1] });
+    const rowIO = new IntersectionObserver(
+      (es) => {
+        if (strip) return;
+        es.forEach((e) => ratios.set(e.target, e.intersectionRatio));
+        let best = -1,
+          br = 0.6;
+        cards.forEach((c, i) => {
+          const r = ratios.get(c) || 0;
+          if (r > br) {
+            br = r;
+            best = i;
+          }
+        });
+        if (best >= 0) setFocus(best);
+      },
+      { root: rail, threshold: [0, 0.3, 0.6, 0.8, 1] },
+    );
     cards.forEach((c) => rowIO.observe(c));
     // The bar follows the swipe
-    rail.addEventListener('scroll', () => {
-      if (strip) return;
-      const max = rail.scrollWidth - rail.clientWidth;
-      bar.style.transform = `scaleX(${Math.max(0.02, max > 0 ? rail.scrollLeft / max : 0).toFixed(4)})`;
-    }, { passive: true });
+    rail.addEventListener(
+      'scroll',
+      () => {
+        if (strip) return;
+        const max = rail.scrollWidth - rail.clientWidth;
+        bar.style.transform = `scaleX(${Math.max(0.02, max > 0 ? rail.scrollLeft / max : 0).toFixed(4)})`;
+      },
+      { passive: true },
+    );
     if (!strip && focus < 0) setFocus(0);
   }
 </script>

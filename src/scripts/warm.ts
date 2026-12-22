@@ -16,7 +16,8 @@ type Job = {
 
 const jobs: Job[] = [];
 const done = new Set<string>();
-let begun = false, busy = false;
+let begun = false,
+  busy = false;
 
 const quiet = () => new Promise<void>((r) => idle(() => r(), 400, 30));
 
@@ -27,7 +28,9 @@ async function cache(url: string) {
   try {
     const reader = (await fetch(url, { priority: 'low' })).body?.getReader();
     while (reader && !(await reader.read()).done);
-  } catch { /* the room will ask for it itself */ }
+  } catch {
+    /* the room will ask for it itself */
+  }
 }
 
 /** For a room: what to bring in behind the door, in its turn. */

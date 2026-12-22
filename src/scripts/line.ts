@@ -7,4 +7,4 @@ export const saving = () => Boolean(line()?.saveData);
 /** Saving, or on 2G or 3G: nothing is fetched ahead. */
 export const frugal = () => saving() || /2g|3g/.test(line()?.effectiveType ?? '');
 /** The same, or under 3 Mbit/s by the browser's own estimate: a 3D room is fetched only as it comes near. */
-export const slow = () => frugal() || ((line()?.downlink || Infinity) < 3);
+export const slow = () => frugal() || (line()?.downlink || Infinity) < 3;

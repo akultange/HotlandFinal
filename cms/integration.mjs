@@ -13,10 +13,14 @@ const MEDIA = 'public/media';
 /** Every cms-….jpg in public/media gets its .webp (once). */
 async function webps(root, log) {
   const dir = path.join(root, MEDIA);
-  const jpgs = readdirSync(dir).filter((f) => /^cms-.+\.jpg$/.test(f) && !existsSync(path.join(dir, f.replace(/\.jpg$/, '.webp'))));
+  const jpgs = readdirSync(dir).filter(
+    (f) => /^cms-.+\.jpg$/.test(f) && !existsSync(path.join(dir, f.replace(/\.jpg$/, '.webp'))),
+  );
   if (!jpgs.length) return;
   for (const f of jpgs) {
-    await sharp(path.join(dir, f)).webp({ quality: 86, effort: 5 }).toFile(path.join(dir, f.replace(/\.jpg$/, '.webp')));
+    await sharp(path.join(dir, f))
+      .webp({ quality: 86, effort: 5 })
+      .toFile(path.join(dir, f.replace(/\.jpg$/, '.webp')));
   }
   log(`${jpgs.length} CMS photo${jpgs.length > 1 ? 's' : ''} made WebP`);
 }
@@ -28,10 +32,20 @@ function body(req, max) {
     let size = 0;
     req.on('data', (c) => {
       size += c.length;
-      if (size > max) { reject(new Error('too-big')); req.destroy(); return; }
+      if (size > max) {
+        reject(new Error('too-big'));
+        req.destroy();
+        return;
+      }
       chunks.push(c);
     });
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch (e) { reject(e); } });
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'));
+      } catch (e) {
+        reject(e);
+      }
+    });
     req.on('error', reject);
   });
 }
@@ -43,14 +57,25 @@ export default function cms() {
     name: 'hotland-cms',
     hooks: {
       'astro:config:setup': ({ updateConfig, injectRoute, logger, command }) => {
-        if (command === 'dev' || process.env.PUBLIC_CMS === '1') injectRoute({ pattern: '/cms', entrypoint: new URL('./page.astro', import.meta.url) });
+        if (command === 'dev' || process.env.PUBLIC_CMS === '1')
+          injectRoute({ pattern: '/cms', entrypoint: new URL('./page.astro', import.meta.url) });
         if (command !== 'dev') return;
         // a Vite plugin of its own, ahead of Astro's: Astro's dev server would answer /api/cms/… itself
-        updateConfig({ vite: { plugins: [{ name: 'hotland-cms-dev', enforce: 'pre', configureServer: (server) => serve(server, logger) }] } });
+        updateConfig({
+          vite: {
+            plugins: [{ name: 'hotland-cms-dev', enforce: 'pre', configureServer: (server) => serve(server, logger) }],
+          },
+        });
       },
-      'astro:config:done': ({ config }) => { root = fileURLToPath(config.root); },
-      'astro:build:start': async ({ logger }) => { await webps(root, (m) => logger.info(m)); },
-      'astro:server:setup': async ({ logger }) => { await webps(root, (m) => logger.info(m)); },
+      'astro:config:done': ({ config }) => {
+        root = fileURLToPath(config.root);
+      },
+      'astro:build:start': async ({ logger }) => {
+        await webps(root, (m) => logger.info(m));
+      },
+      'astro:server:setup': async ({ logger }) => {
+        await webps(root, (m) => logger.info(m));
+      },
     },
   };
 
@@ -61,7 +86,10 @@ export default function cms() {
     const rules = () => server.ssrLoadModule('/cms/core.ts');
     const handle = async (req, res, next) => {
       if (!req.url?.startsWith('/api/cms/')) return next();
-      const route = req.url.replace(/^\/api\/cms\/?/, '').split('?')[0].replace(/\/$/, '');
+      const route = req.url
+        .replace(/^\/api\/cms\/?/, '')
+        .split('?')[0]
+        .replace(/\/$/, '');
       const send = (status, data) => {
         res.statusCode = status;
         res.setHeader('content-type', 'application/json; charset=utf-8');
@@ -69,7 +97,11 @@ export default function cms() {
         res.end(JSON.stringify(data));
       };
       const from = String(req.socket?.remoteAddress || '');
-      if (!/^(::1|(::ffff:)?127\.\d+\.\d+\.\d+)$/.test(from) || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''))) return send(403, { ok: false, error: 'origin' });
+      if (
+        !/^(::1|(::ffff:)?127\.\d+\.\d+\.\d+)$/.test(from) ||
+        !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host || ''))
+      )
+        return send(403, { ok: false, error: 'origin' });
       try {
         const { check, named, files: dataFiles, upload, issue, valid, same, PATHS, SAVE_MAX } = await rules();
         if (route === 'login' && req.method === 'POST') {
@@ -86,7 +118,8 @@ export default function cms() {
         if (route === 'save' && req.method === 'POST') {
           const b = await body(req, SAVE_MAX.bytes * 1.4);
           const sent = Array.isArray(b.files) ? b.files : [];
-          if (sent.length > SAVE_MAX.files) return send(400, { ok: false, errors: [`no more than ${SAVE_MAX.files} new files at once`] });
+          if (sent.length > SAVE_MAX.files)
+            return send(400, { ok: false, errors: [`no more than ${SAVE_MAX.files} new files at once`] });
           const uploads = [];
           for (const f of sent) {
             const u = upload(f);
@@ -99,14 +132,19 @@ export default function cms() {
           const { coming, past } = result.content.events;
           const used = named([...coming, ...past]);
           for (const u of uploads) if (used.has(u.name)) await fs.writeFile(path.join(media(), u.name), u.bytes);
-          for (const [p, text] of Object.entries(dataFiles(result.content))) await fs.writeFile(path.join(root, p), text);
+          for (const [p, text] of Object.entries(dataFiles(result.content)))
+            await fs.writeFile(path.join(root, p), text);
           await webps(root, (m) => logger.info(m));
           logger.info(`CMS saved: ${coming.length} coming nights, ${past.length} past, ${uploads.length} new files`);
           return send(200, { ok: true, mode: 'local' });
         }
         return send(404, { ok: false, error: 'route' });
       } catch (e) {
-        return send(String(e).includes('too-big') ? 413 : 500, { ok: false, error: 'server', detail: String(e).slice(0, 200) });
+        return send(String(e).includes('too-big') ? 413 : 500, {
+          ok: false,
+          error: 'server',
+          detail: String(e).slice(0, 200),
+        });
       }
     };
     logger.info('CMS: /cms saves into this project (PIN from CMS_PIN, or 1234)');

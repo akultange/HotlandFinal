@@ -7,7 +7,10 @@ import assets from './tools/build/assets.mjs';
 // What rises into view as it is reached is listed once, in motion.css (html.motion :where(…)); scripts/motion.ts gets the
 // same list from here.
 const motionCss = readFileSync(new URL('./src/styles/motion.css', import.meta.url), 'utf8');
-const rising = motionCss.match(/html\.motion\s+:where\(([^()]*)\):not\(\s*\.is-in/)?.[1].replace(/\s+/g, ' ').trim();
+const rising = motionCss
+  .match(/html\.motion\s+:where\(([^()]*)\):not\(\s*\.is-in/)?.[1]
+  .replace(/\s+/g, ' ')
+  .trim();
 if (!rising) throw new Error('motion.css: the rising list (html.motion :where(…):not(.is-in, …)) was not found');
 
 export default defineConfig({

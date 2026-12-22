@@ -7,4 +7,5 @@ import { type Lang, langPaths } from '../../data/i18n';
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 ---
+
 <KaraokePage lang={lang} />

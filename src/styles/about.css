@@ -2,131 +2,376 @@
 
 /* the page's own pieces rise into view like the rest of the site (about.astro's script adds .is-in; the animation
    itself: motion.css) */
-html.motion [data-rise]:not(.is-in) { opacity: 0; }
+html.motion [data-rise]:not(.is-in) {
+  opacity: 0;
+}
 
 /* The same for every drawing of this kind (Visit's car, the 404's door, the page after "No"). The drawing is as
    wide as its place allows and keeps its own proportions (LineArt.astro). */
-.ab-plate { position: relative; margin: 0; }
+.ab-plate {
+  position: relative;
+  margin: 0;
+}
 
 /* ---------- The club: the main room, and the rooms beside it ----------
    The photograph takes seven columns at its own 3:2, the rooms the last four (five on a small laptop), their first
    rule level with the picture's top edge. */
-.ab-club-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
-.ab-shot { grid-column: 1 / span 7; }
-.ab-shot.ra { width: min(100%, 560px); justify-self: center; position: sticky; top: calc(var(--hdr) + 24px); }
-.ab-rooms { grid-column: 9 / span 4; border-bottom: 1px solid var(--rule); }
-@media (max-width: 1099px) { .ab-rooms { grid-column: 8 / span 5; } }
+.ab-club-in {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: start;
+}
+.ab-shot {
+  grid-column: 1 / span 7;
+}
+.ab-shot.ra {
+  width: min(100%, 560px);
+  justify-self: center;
+  position: sticky;
+  top: calc(var(--hdr) + 24px);
+}
+.ab-rooms {
+  grid-column: 9 / span 4;
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 1099px) {
+  .ab-rooms {
+    grid-column: 8 / span 5;
+  }
+}
 /* A room: its name in the text face, one line under it; a hairline above each. It brings its drawing up under the pointer
    (RoomArt.astro) and answers as the membership page's rooms do: a line of light along its rule, struck from its middle,
    and its name in white. */
-.ab-room { position: relative; display: grid; gap: 6px; padding: var(--row-y) 0; border-top: 1px solid var(--rule); }
-.ab-room:first-child { border-top-color: var(--rule-2); }
-.ab-room dt { display: flex; align-items: baseline; gap: 14px; font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); transition: color .3s ease; }
+.ab-room {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: var(--row-y) 0;
+  border-top: 1px solid var(--rule);
+}
+.ab-room:first-child {
+  border-top-color: var(--rule-2);
+}
+.ab-room dt {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font: 400 var(--item)/1.15 var(--f-text);
+  color: var(--fg);
+  transition: color 0.3s ease;
+}
 .ab-room::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h); pointer-events: none;
-  background: var(--needle-line); opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--needle-line-h) / -2 - 0.5px);
+  height: var(--needle-line-h);
+  pointer-events: none;
+  background: var(--needle-line);
+  opacity: 0;
+  scale: 0.04 1;
+  transition:
+    opacity 0.35s var(--ease-on),
+    scale 0.5s var(--ease-on);
 }
 @media (hover: hover) {
   /* the pointer stays an arrow over a room: the row answers it, but its name is not a word to select */
-  .ab-room { cursor: default; }
-  .ab-room:hover::after { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
-  .ab-room:hover dt { color: #fff; }
+  .ab-room {
+    cursor: default;
+  }
+  .ab-room:hover::after {
+    opacity: 1;
+    scale: 1 1;
+    transition:
+      opacity 0.3s var(--ease-on),
+      scale 0.9s var(--ease-grow) 0.04s;
+  }
+  .ab-room:hover dt {
+    color: #fff;
+  }
 }
-@media (prefers-reduced-motion: reduce) { .ab-room::after { transition: none; } }
-.ab-room dd { font: 400 16px/1.5 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) {
+  .ab-room::after {
+    transition: none;
+  }
+}
+.ab-room dd {
+  font: 400 16px/1.5 var(--f-text);
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
 /* phones and tablets: the photograph, then the rooms under it */
 @media (max-width: 899px) {
-  .ab-club-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 7vw, 40px); }
-  .ab-shot, .ab-rooms { grid-column: 1; }
-  .ab-shot.ra { position: relative; top: auto; }
+  .ab-club-in {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(28px, 7vw, 40px);
+  }
+  .ab-shot,
+  .ab-rooms {
+    grid-column: 1;
+  }
+  .ab-shot.ra {
+    position: relative;
+    top: auto;
+  }
   /* The club's rooms as a row of cards to swipe, each its drawing over its name and its line (RoomArt.astro,
      styles/rail.css); the list stands down */
-  .ab-shot.ra.rail { width: auto; justify-self: stretch; margin-inline: calc(-1 * var(--pad)); }
-  .ab-club-in > .ra-dots { grid-column: 1; margin-top: calc(-1 * clamp(28px, 7vw, 40px) + 12px); }
-  .ab-rooms { display: none; }
+  .ab-shot.ra.rail {
+    width: auto;
+    justify-self: stretch;
+    margin-inline: calc(-1 * var(--pad));
+  }
+  .ab-club-in > .ra-dots {
+    grid-column: 1;
+    margin-top: calc(-1 * clamp(28px, 7vw, 40px) + 12px);
+  }
+  .ab-rooms {
+    display: none;
+  }
 }
 
 /* ---------- House rules: the programme beside the door ---------- */
 /* a column of air between the four rules and the door, as between the main room and its rooms above */
-.ab-rules-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
-.ab-rules-list { grid-column: 1 / span 5; border-bottom: 1px solid var(--rule); }
-.ab-pouches { grid-column: 7 / span 6; }
-@media (max-width: 1099px) { .ab-rules-list { grid-column: 1 / span 6; } }
+.ab-rules-in {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: center;
+}
+.ab-rules-list {
+  grid-column: 1 / span 5;
+  border-bottom: 1px solid var(--rule);
+}
+.ab-pouches {
+  grid-column: 7 / span 6;
+}
+@media (max-width: 1099px) {
+  .ab-rules-list {
+    grid-column: 1 / span 6;
+  }
+}
 /* A rule: its name, and the rule itself under it; a hairline above each */
 .ab-rule {
-  display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px;
-  align-items: start; padding: var(--row-y) 0; border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 8px;
+  align-items: start;
+  padding: var(--row-y) 0;
+  border-top: 1px solid var(--rule);
 }
-.ab-rule:first-child { border-top-color: var(--rule-2); }
-.ab-rule-t { font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); }
-.ab-rule-x { max-width: 40ch; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
-.ab-nw { white-space: nowrap; }
+.ab-rule:first-child {
+  border-top-color: var(--rule-2);
+}
+.ab-rule-t {
+  font: 400 var(--item)/1.15 var(--f-text);
+  color: var(--fg);
+}
+.ab-rule-x {
+  max-width: 40ch;
+  font: 400 16px/1.6 var(--f-text);
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+.ab-nw {
+  white-space: nowrap;
+}
 /* phones and tablets: the door first, under the heading, then the four rules */
 @media (max-width: 899px) {
-  .ab-rules-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(28px, 6vw, 40px); }
-  .ab-rules-list, .ab-pouches { grid-column: 1; }
-  .ab-pouches { order: -1; width: min(100%, 560px); }
+  .ab-rules-in {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(28px, 6vw, 40px);
+  }
+  .ab-rules-list,
+  .ab-pouches {
+    grid-column: 1;
+  }
+  .ab-pouches {
+    order: -1;
+    width: min(100%, 560px);
+  }
 }
 
 /* ---------- Finding us: the ways to reach the club, under the home page's block (Visit.astro) ---------- */
 /* Four plates in a row (two by two under 900px): the wall's concrete a shade deeper inside one hairline, each with its line
    icon in steel, its name and a line under the name. */
-.ab-ways { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 10px; }
+.ab-ways {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 10px;
+}
 /* --n: how many plates there are, so that two, while the club has no messengers yet, share the row as four do;
    --r: the rows they make two by two, below */
-.ab-ways > li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
+.ab-ways > li {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  min-width: 0;
+}
 .ab-way {
-  position: relative; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; justify-items: start;
-  width: 100%; padding: 20px 20px 22px; text-align: left; color: var(--fg);
-  background: rgb(0 0 0 / .26); box-shadow: inset 0 0 0 1px rgb(167 174 179 / .14);
-  transition: box-shadow .3s ease, scale .2s ease;
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+  justify-items: start;
+  width: 100%;
+  padding: 20px 20px 22px;
+  text-align: left;
+  color: var(--fg);
+  background: rgb(0 0 0 / 0.26);
+  box-shadow: inset 0 0 0 1px rgb(167 174 179 / 0.14);
+  transition:
+    box-shadow 0.3s ease,
+    scale 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .ab-way::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2); height: var(--needle-line-h); pointer-events: none;
-  background: var(--needle-line); opacity: 0; transform: scaleX(.04); transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--needle-line-h) / -2);
+  height: var(--needle-line-h);
+  pointer-events: none;
+  background: var(--needle-line);
+  opacity: 0;
+  transform: scaleX(0.04);
+  transition:
+    opacity 0.35s var(--ease-on),
+    transform 0.5s var(--ease-on);
 }
-.ab-way-ic { width: 24px; height: 24px; margin-bottom: 16px; fill: none; stroke: var(--steel-hi); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s ease; }
-.ab-way-k { font: 400 var(--item-s)/1.25 var(--f-text); }
+.ab-way-ic {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 16px;
+  fill: none;
+  stroke: var(--steel-hi);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.3s ease;
+}
+.ab-way-k {
+  font: 400 var(--item-s)/1.25 var(--f-text);
+}
 /* words break only where a line may: between words, or after the @ of the address */
-.ab-way-v { margin-top: 6px; font: 400 15px/1.45 var(--f-text); color: var(--ash); font-variant-numeric: lining-nums; overflow-wrap: normal; text-wrap: balance; transition: color .3s ease; }
-.ab-way:active { scale: .98; }
-.ab-way:focus-visible::after { opacity: 1; transform: none; }
+.ab-way-v {
+  margin-top: 6px;
+  font: 400 15px/1.45 var(--f-text);
+  color: var(--ash);
+  font-variant-numeric: lining-nums;
+  overflow-wrap: normal;
+  text-wrap: balance;
+  transition: color 0.3s ease;
+}
+.ab-way:active {
+  scale: 0.98;
+}
+.ab-way:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
 @media (hover: hover) {
-  .ab-way:hover { box-shadow: inset 0 0 0 1px rgb(167 174 179 / .34); }
-  .ab-way:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
-  .ab-way:hover .ab-way-ic { stroke: var(--shirt); }
-  .ab-way:hover .ab-way-v { color: var(--fg-2); }
+  .ab-way:hover {
+    box-shadow: inset 0 0 0 1px rgb(167 174 179 / 0.34);
+  }
+  .ab-way:hover::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s var(--ease-on),
+      transform 0.9s var(--ease-grow) 0.04s;
+  }
+  .ab-way:hover .ab-way-ic {
+    stroke: var(--shirt);
+  }
+  .ab-way:hover .ab-way-v {
+    color: var(--fg-2);
+  }
 }
 
 @media (max-width: 899px) {
-  .ab-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--r, 2), auto auto 1fr); }
+  .ab-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--r, 2), auto auto 1fr);
+  }
 }
 /* phones: two by two; the names at 16px, the size at which the longest, «Заказать звонок» (8 times its font size
    wide), keeps to one line in a plate down to a 360px screen */
 @media (max-width: 599px) {
-  .ab-way { padding: 16px 14px 18px; }
-  .ab-way-ic { margin-bottom: 12px; }
-  .ab-way-k { font-size: 16px; }
-  .ab-way-v { font-size: 14px; }
+  .ab-way {
+    padding: 16px 14px 18px;
+  }
+  .ab-way-ic {
+    margin-bottom: 12px;
+  }
+  .ab-way-k {
+    font-size: 16px;
+  }
+  .ab-way-v {
+    font-size: 14px;
+  }
 }
-@media (prefers-reduced-motion: reduce) { .ab-way::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ab-way::after {
+    transition: none;
+  }
+}
 
 /* ---------- A phone held sideways (or any screen as short): see landscape.css ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   /* the drawing and the photograph within the screen */
-  .ab-pouches { width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.05)); } /* the door with its top: 600 × 560 */
+  .ab-pouches {
+    width: min(100%, calc((100svh - var(--hdr) - 32px) * 1.05));
+  } /* the door with its top: 600 × 560 */
 }
 
 /* ---------- The entrance and the reception: the brandbook's own pictures ----------
    The entrance large on the left, reception beside it, smaller and a little lower, as two prints laid on the wall;
    each with its name and one line. On a phone, one under the other. */
-.ab-entry-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 56px); align-items: start; }
-.ab-entry-ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
-.ab-entry-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ab-entry figcaption { display: grid; gap: 6px; margin-top: 16px; font: 400 15px/1.55 var(--f-text); color: var(--fg-2); }
-.ab-entry-k { font: 400 12px/1 var(--f-text); color: var(--fg); }
+.ab-entry-in {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(20px, 3vw, 56px);
+  align-items: start;
+}
+.ab-entry-ph {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  outline: var(--edge);
+  outline-offset: -1px;
+  box-shadow: var(--on-wall);
+}
+.ab-entry-ph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ab-entry figcaption {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  font: 400 15px/1.55 var(--f-text);
+  color: var(--fg-2);
+}
+.ab-entry-k {
+  font: 400 12px/1 var(--f-text);
+  color: var(--fg);
+}
 @media (max-width: 699px) {
-  .ab-entry-in { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .ab-entry-b { width: 82%; justify-self: end; }
+  .ab-entry-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .ab-entry-b {
+    width: 82%;
+    justify-self: end;
+  }
 }

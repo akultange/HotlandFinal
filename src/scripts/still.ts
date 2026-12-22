@@ -21,7 +21,15 @@ export function roomStill(sec: HTMLElement, img: HTMLImageElement | null, fade =
   sec.classList.add('will-3d');
   // first in the door's queue, down the page: what is seen before anything else of the room
   warmLater({ at: -1e7 + sec.getBoundingClientRect().top + scrollY, urls: () => [url] });
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { img.src = url; io.disconnect(); } }, { rootMargin: '200% 0px' });
+  const io = new IntersectionObserver(
+    ([e]) => {
+      if (e.isIntersecting) {
+        img.src = url;
+        io.disconnect();
+      }
+    },
+    { rootMargin: '200% 0px' },
+  );
   io.observe(sec);
   let gone = false;
   const drop = () => {
@@ -31,5 +39,10 @@ export function roomStill(sec: HTMLElement, img: HTMLImageElement | null, fade =
     sec.classList.remove('will-3d');
     img.remove();
   };
-  return { drop, done() { setTimeout(drop, fade); } };
+  return {
+    drop,
+    done() {
+      setTimeout(drop, fade);
+    },
+  };
 }

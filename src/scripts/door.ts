@@ -4,7 +4,14 @@ import { idle } from './idle';
 
 const root = document.documentElement;
 let open = !document.getElementById('gate') || root.classList.contains('age-ok');
-addEventListener('hotland:gate', () => { open = true; while (parts.length) next(); }, { once: true });
+addEventListener(
+  'hotland:gate',
+  () => {
+    open = true;
+    while (parts.length) next();
+  },
+  { once: true },
+);
 
 /** Whether the question is still asked. */
 export const doorShut = () => !open;
@@ -20,13 +27,22 @@ export function onceOpen(fn: () => void) {
    waits until the door's own film is playing (gate.ts calls behindDoor), and is then done a piece at a time, each
    in an idle moment of its own. Whatever is left as the door opens is done at once, before the page is seen. */
 const parts: (() => void)[] = [];
-let started = false, busy = false;
+let started = false,
+  busy = false;
 
 function next() {
   const part = parts.shift();
-  try { part?.(); } catch (err) { console.error(err); }
+  try {
+    part?.();
+  } catch (err) {
+    console.error(err);
+  }
 }
-const step = () => { next(); busy = false; begin(); };
+const step = () => {
+  next();
+  busy = false;
+  begin();
+};
 function begin() {
   if (busy || !parts.length) return;
   busy = true;
@@ -35,7 +51,10 @@ function begin() {
 
 /** A piece of the page's set-up: at once where there is no door in front of it, else in its turn. */
 export function setUp(part: () => void) {
-  if (open) { part(); return; }
+  if (open) {
+    part();
+    return;
+  }
   parts.push(part);
   if (started) begin();
 }

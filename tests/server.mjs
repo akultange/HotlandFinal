@@ -7,8 +7,12 @@ import path from 'node:path';
 
 export const SECRET = 'a-secret-for-the-tests-0123456789abcdef0';
 /** Why these tests can't run here; undefined when they can. */
-export const missing = spawnSync('php', ['-v']).status !== 0 ? 'PHP is not installed'
-  : !fs.existsSync('dist/api/index.php') ? 'the site is not built (npm run build)' : undefined;
+export const missing =
+  spawnSync('php', ['-v']).status !== 0
+    ? 'PHP is not installed'
+    : !fs.existsSync('dist/api/index.php')
+      ? 'the site is not built (npm run build)'
+      : undefined;
 
 // what public/.htaccess does on the hosting, as far as the tests need it
 const ROUTER = `<?php
@@ -28,27 +32,46 @@ export async function serve(settings = {}) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'hotland-'));
   fs.cpSync('dist', folder, { recursive: true });
   fs.writeFileSync(path.join(folder, 'router.php'), ROUTER);
-  const values = Object.entries(settings).map(([name, value]) => `'${name}' => '${value}'`).join(', ');
+  const values = Object.entries(settings)
+    .map(([name, value]) => `'${name}' => '${value}'`)
+    .join(', ');
   fs.writeFileSync(path.join(folder, 'api/secrets.php'), `<?php return [${values}];`);
   const port = 20000 + Math.floor(Math.random() * 20000);
-  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', folder, path.join(folder, 'router.php')], { env: { ...process.env, PHP_CLI_SERVER_WORKERS: '6' }, stdio: 'ignore' });
+  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', folder, path.join(folder, 'router.php')], {
+    env: { ...process.env, PHP_CLI_SERVER_WORKERS: '6' },
+    stdio: 'ignore',
+  });
   const address = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 100; i++) {
-    if (await fetch(`${address}/robots.txt`).then((r) => r.ok, () => false)) break;
+    if (
+      await fetch(`${address}/robots.txt`).then(
+        (r) => r.ok,
+        () => false,
+      )
+    )
+      break;
     await new Promise((r) => setTimeout(r, 50));
   }
   const outbox = path.join(folder, 'api/private/outbox');
   return {
     address,
     /** The requests waiting for the relay, as the managers would read them. */
-    waiting: () => (fs.existsSync(outbox) ? fs.readdirSync(outbox) : [])
-      .filter((f) => f.startsWith('r-'))
-      .map((f) => JSON.parse(fs.readFileSync(path.join(outbox, f), 'utf8').split('\n').slice(1).join('\n')).text),
+    waiting: () =>
+      (fs.existsSync(outbox) ? fs.readdirSync(outbox) : [])
+        .filter((f) => f.startsWith('r-'))
+        .map((f) => JSON.parse(fs.readFileSync(path.join(outbox, f), 'utf8').split('\n').slice(1).join('\n')).text),
     /** The anonymous counts kept so far. */
     counted: () => {
       const logs = path.join(folder, 'api/private/logs');
       return (fs.existsSync(logs) ? fs.readdirSync(logs) : [])
-        .flatMap((f) => fs.readFileSync(path.join(logs, f), 'utf8').split('\n').slice(1).filter(Boolean).map((line) => JSON.parse(line)))
+        .flatMap((f) =>
+          fs
+            .readFileSync(path.join(logs, f), 'utf8')
+            .split('\n')
+            .slice(1)
+            .filter(Boolean)
+            .map((line) => JSON.parse(line)),
+        )
         .filter((entry) => entry.t === 'event');
     },
     stop() {

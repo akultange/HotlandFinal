@@ -16,8 +16,12 @@ const beat = (el: HTMLElement) => {
   runs.set(el, el.animate(KEYS, { duration: 720 }));
 };
 const bind = (el: HTMLElement) => {
-  el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') beat(el); });
-  el.addEventListener('focus', () => { if (el.matches(':focus-visible')) beat(el); });
+  el.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'touch') beat(el);
+  });
+  el.addEventListener('focus', () => {
+    if (el.matches(':focus-visible')) beat(el);
+  });
 };
 
 /** A button's own words, letter by letter, each with its place from the words' middle (--d). Only its text: what
@@ -40,7 +44,10 @@ const split = (el: HTMLElement): boolean => {
     for (const ch of [...(n.textContent || '')]) {
       if (/\s/.test(ch)) run += ch;
       else {
-        if (run) { frag.append(run); run = ''; }
+        if (run) {
+          frag.append(run);
+          run = '';
+        }
         const s = document.createElement('span');
         s.className = 'pl-ch';
         s.style.setProperty('--d', (i - mid).toFixed(1));

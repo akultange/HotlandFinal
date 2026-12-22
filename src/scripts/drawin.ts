@@ -9,7 +9,8 @@ const complete = (svg: SVGSVGElement) => svg.classList.add('la-in', 'la-done');
 // While it draws, a line is as wide as one screen pixel in the drawing's own units (--la-u); once done it is a fixed
 // hairline (.la-done).
 const drawIn = (svg: SVGSVGElement) => {
-  const box = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+  const box = svg.viewBox.baseVal,
+    r = svg.getBoundingClientRect();
   const px = box && box.width && r.width ? Math.min(r.width / box.width, r.height / box.height) : 0;
   if (!px) return complete(svg);
   svg.style.setProperty('--la-u', (1 / px).toFixed(4));
@@ -19,18 +20,25 @@ const drawIn = (svg: SVGSVGElement) => {
 if (root.classList.contains('motion') && waiting().length) {
   const arriving = root.classList.contains('lang-in');
   let first = true;
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      io.unobserve(e.target);
-      const svg = e.target as SVGSVGElement;
-      if (first && arriving) complete(svg);
-      else drawIn(svg);
-    }
-    first = false;
-  }, { threshold: 0.25, rootMargin: '0px 0px -6% 0px' });
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const svg = e.target as SVGSVGElement;
+        if (first && arriving) complete(svg);
+        else drawIn(svg);
+      }
+      first = false;
+    },
+    { threshold: 0.25, rootMargin: '0px 0px -6% 0px' },
+  );
   // a needle rests while it is out of sight
-  const rest = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('la-off', !e.isIntersecting)));
-  waiting().forEach((svg) => { if (svg.querySelector('.la-needle')) rest.observe(svg); });
+  const rest = new IntersectionObserver((es) =>
+    es.forEach((e) => e.target.classList.toggle('la-off', !e.isIntersecting)),
+  );
+  waiting().forEach((svg) => {
+    if (svg.querySelector('.la-needle')) rest.observe(svg);
+  });
   onceOpen(() => waiting().forEach((svg) => io.observe(svg)));
 }

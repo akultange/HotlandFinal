@@ -16,14 +16,26 @@ const browser = await openBrowser(SOFTWARE);
 
 /** A page of its own, told before it loads what to draw (window.hlStill, src/globals.d.ts). */
 async function open({ width, height, dpr, phone = false }, still) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, isMobile: phone, hasTouch: phone });
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: dpr,
+    isMobile: phone,
+    hasTouch: phone,
+  });
   const page = await context.newPage();
-  page.on('pageerror', (e) => { throw e; });
-  await page.addInitScript((s) => { window.hlStill = s; }, still);
+  page.on('pageerror', (e) => {
+    throw e;
+  });
+  await page.addInitScript((s) => {
+    window.hlStill = s;
+  }, still);
   return page;
 }
 const save = async (picture, file, quality) => {
-  const { width, height, size } = await sharp(picture).removeAlpha().webp({ quality, effort: 6, smartSubsample: true }).toFile(file);
+  const { width, height, size } = await sharp(picture)
+    .removeAlpha()
+    .webp({ quality, effort: 6, smartSubsample: true })
+    .toFile(file);
   console.log(`${file}  ${width} x ${height}, ${Math.round(size / 1024)} KB`);
 };
 
@@ -36,9 +48,13 @@ async function door() {
       const page = await open({ width: w / dpr, height: h / dpr, dpr }, { dpr, door: kind });
       await page.goto(`${home}?gl=3d`);
       await page.waitForFunction(() => window.hlStill.drawn, null, { timeout: 600_000 });
-      const picture = Buffer.from((await page.evaluate(() => document.getElementById('d3-scene').toDataURL())).split(',')[1], 'base64');
+      const picture = Buffer.from(
+        (await page.evaluate(() => document.getElementById('d3-scene').toDataURL())).split(',')[1],
+        'base64',
+      );
       const size = await sharp(picture).metadata();
-      if (size.width !== w || size.height !== h) throw new Error(`the door ${id}: drawn ${size.width} x ${size.height}, wanted ${w} x ${h}`);
+      if (size.width !== w || size.height !== h)
+        throw new Error(`the door ${id}: drawn ${size.width} x ${size.height}, wanted ${w} x ${h}`);
       await save(picture, `public/img/door/door-${id}-${kind}.webp`, kind === 'lit' ? 80 : 82);
       await page.context().close();
     }
@@ -57,7 +73,8 @@ async function residents() {
     // past the 18+ question, and with a clock that can be held
     await page.addInitScript(() => {
       sessionStorage.setItem('age_ok', String(Date.now()));
-      const now = performance.now.bind(performance), frame = window.requestAnimationFrame.bind(window);
+      const now = performance.now.bind(performance),
+        frame = window.requestAnimationFrame.bind(window);
       performance.now = () => window.held ?? now();
       window.requestAnimationFrame = (fn) => frame((t) => fn(window.held ?? t));
     });
@@ -67,18 +84,27 @@ async function residents() {
       const r = document.querySelector('.mco-track').getBoundingClientRect();
       return Math.round(r.top + scrollY + (r.height > innerHeight * 1.2 ? innerHeight * 0.6 : 0));
     });
-    for (let y = 0; y <= to; y += screen.height) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(250); }
+    for (let y = 0; y <= to; y += screen.height) {
+      await page.evaluate((v) => scrollTo(0, v), y);
+      await page.waitForTimeout(250);
+    }
     await page.evaluate((v) => scrollTo(0, v), to);
-    await page.waitForFunction(() => document.querySelector('.mco')?.classList.contains('is-3d'), null, { timeout: 300_000 });
+    await page.waitForFunction(() => document.querySelector('.mco')?.classList.contains('is-3d'), null, {
+      timeout: 300_000,
+    });
     // everything at rest, then the clock held and a few frames drawn at that moment
     await page.waitForTimeout(20_000);
-    await page.evaluate(() => { window.held = 43210.5; });
+    await page.evaluate(() => {
+      window.held = 43210.5;
+    });
     await page.waitForTimeout(4000);
-    await page.addStyleTag({ content: `
+    await page.addStyleTag({
+      content: `
       body * { visibility: hidden !important; }
       .mco-stage { visibility: visible !important; mask: none !important; -webkit-mask: none !important; }
       .mco-stage::before, .mco-stage::after { display: none !important; }
-      .mco-canvas { visibility: visible !important; }` });
+      .mco-canvas { visibility: visible !important; }`,
+    });
     await page.waitForTimeout(1500);
     await save(await page.locator('.mco-canvas').screenshot(), `src/assets/rooms/artists-${screen.id}.webp`, 80);
     await page.context().close();

@@ -19,9 +19,12 @@ const uv = `url("data:image/svg+xml,${encodeURIComponent(uvTile)}")`;
 /** The tiers' names: under the section's own heading when it has one, else straight under the page's title. */
 const Title = hasHead ? 'h3' : 'h2';
 ---
+
 <div class="vfield" style={`--uv: ${uv}`}>
   {/* the gradients of the logo for light ground, for the steel card: Logo.astro */}
-  <svg class="svg-defs" aria-hidden="true" focusable="false"><defs set:html={logoDark.defs} /></svg>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs set:html={logoDark.defs} />
+  </svg>
   {hasHead && <slot name="head" />}
   <div class="vdeck" data-deal data-lenis-prevent-horizontal>
     {tiers.map((p, i) => (
@@ -30,7 +33,10 @@ const Title = hasHead ? 'h3' : 'h2';
           <div class="vcard-in">
             <span class="vcard-uv"></span>
             <Logo class="vcard-logo" tone={finish[i % finish.length] === 'silver' ? 'dark' : 'steel'} />
-            <span class="vcard-foot"><span class="vcard-tier">{tr(p.name, lang)}</span><span class="vcard-no">№&nbsp;0001</span></span>
+            <span class="vcard-foot">
+              <span class="vcard-tier">{tr(p.name, lang)}</span>
+              <span class="vcard-no">№&nbsp;0001</span>
+            </span>
             <span class="vcard-sheen"></span>
             <span class="vcard-glint"></span>
             <span class="vcard-glare"></span>
@@ -39,16 +45,32 @@ const Title = hasHead ? 'h3' : 'h2';
         <div class="vtier-body">
           <Title class="card-title">{tr(p.name, lang)}</Title>
           <p class="vtier-sub" set:html={keepShort(tr(p.sub, lang), lang)} />
-          <ul class="lily-list">{p.items.map((x) => <li><span set:html={keepShort(tr(x, lang), lang)} /></li>)}</ul>
+          <ul class="lily-list">
+            {p.items.map((x) => (
+              <li>
+                <span set:html={keepShort(tr(x, lang), lang)} />
+              </li>
+            ))}
+          </ul>
           <div class="vtier-foot">
-            <a class="btn btn-sm" href={`/${lang}/booking/?type=card`} aria-label={`${tr(membership.request, lang)}: ${tr(p.name, lang)}`}>{tr(membership.request, lang)}</a>
+            <a
+              class="btn btn-sm"
+              href={`/${lang}/booking/?type=card`}
+              aria-label={`${tr(membership.request, lang)}: ${tr(p.name, lang)}`}
+            >
+              {tr(membership.request, lang)}
+            </a>
             <span class="vtier-price">{ui[lang].priceOnRequest}</span>
           </div>
         </div>
       </article>
     ))}
   </div>
-  <div class="vmeter" aria-hidden="true"><span class="vmeter-bar"><i></i></span></div>
+  <div class="vmeter" aria-hidden="true">
+    <span class="vmeter-bar">
+      <i></i>
+    </span>
+  </div>
 </div>
 
 <script>
@@ -63,9 +85,15 @@ const Title = hasHead ? 'h3' : 'h2';
   // The cards' finishes are pictures (the brushed steel, the brandbook's concrete: a quarter of a megabyte between
   // them).
   document.querySelectorAll<HTMLElement>('.vfield').forEach((field) => {
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { field.classList.add('is-near'); io.disconnect(); }
-    }, { rootMargin: '150% 0px' });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          field.classList.add('is-near');
+          io.disconnect();
+        }
+      },
+      { rootMargin: '150% 0px' },
+    );
     io.observe(field);
   });
 
@@ -73,10 +101,14 @@ const Title = hasHead ? 'h3' : 'h2';
    *  so the cards are dealt where they end up and never behind the curtain. */
   function whenSettled(fn: () => void) {
     const wait = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
-    const loaded = new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true })));
-    onceOpen(() => wait(loaded, 1500)
-      .then(() => wait(document.fonts.ready, 900))
-      .then(() => requestAnimationFrame(() => fn())));
+    const loaded = new Promise((r) =>
+      document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true }),
+    );
+    onceOpen(() =>
+      wait(loaded, 1500)
+        .then(() => wait(document.fonts.ready, 900))
+        .then(() => requestAnimationFrame(() => fn())),
+    );
   }
 
   /** Phones: the meter under the row says how far along it is and which card is in front. When a swipe comes to
@@ -102,15 +134,24 @@ const Title = hasHead ? 'h3' : 'h2';
       // only the card in front shows its words: member-cards.css
       tiers.forEach((t, i) => t.classList.toggle('is-front', i === now));
     };
-    const queue = () => { if (!queued) queued = requestAnimationFrame(measure); };
-    deck.addEventListener('scroll', () => {
-      queue();
-      clearTimeout(rest);
-      rest = window.setTimeout(() => {
-        const i = frontNow();
-        if (i !== front) { front = i; settle?.(i); }
-      }, 160);
-    }, { passive: true });
+    const queue = () => {
+      if (!queued) queued = requestAnimationFrame(measure);
+    };
+    deck.addEventListener(
+      'scroll',
+      () => {
+        queue();
+        clearTimeout(rest);
+        rest = window.setTimeout(() => {
+          const i = frontNow();
+          if (i !== front) {
+            front = i;
+            settle?.(i);
+          }
+        }, 160);
+      },
+      { passive: true },
+    );
     addEventListener('resize', queue);
     measure();
   }
@@ -154,7 +195,8 @@ const Title = hasHead ? 'h3' : 'h2';
         const r = place(card, y);
         if (!face || r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
         const k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
-        const sx = `${(k * 8).toFixed(2)}deg`, sheen = `${((1 - k) * 50).toFixed(1)}%`;
+        const sx = `${(k * 8).toFixed(2)}deg`,
+          sheen = `${((1 - k) * 50).toFixed(1)}%`;
         if (sx + sheen === was[i]) return;
         was[i] = sx + sheen;
         face.style.setProperty('--sx', sx);
@@ -162,7 +204,10 @@ const Title = hasHead ? 'h3' : 'h2';
       });
     };
     const part = follow(draw);
-    if (cards[0]?.parentElement) new IntersectionObserver(([e]) => part.near(e.isIntersecting), { rootMargin: '50% 0px' }).observe(cards[0].parentElement);
+    if (cards[0]?.parentElement)
+      new IntersectionObserver(([e]) => part.near(e.isIntersecting), { rootMargin: '50% 0px' }).observe(
+        cards[0].parentElement,
+      );
     addEventListener('resize', part.ask);
     draw(pageY());
   }
@@ -180,7 +225,10 @@ const Title = hasHead ? 'h3' : 'h2';
         const tl = gsap.timeline({ onComplete: () => gsap.set([...cards, ...bodies], { clearProps: 'all' }) });
         if (wide) {
           const mid = Math.floor(cards.length / 2);
-          const centre = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+          const centre = (el: HTMLElement) => {
+            const r = el.getBoundingClientRect();
+            return r.left + r.width / 2;
+          };
           const xs = cards.map(centre);
           gsap.set(cards, {
             x: (i: number) => xs[mid] - xs[i],
@@ -192,26 +240,44 @@ const Title = hasHead ? 'h3' : 'h2';
           });
           // the hand rises into the middle, then the outer cards are dealt to their places
           tl.to(cards, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0)
-            .to(cards, { x: 0, rotation: 0, scale: 1, duration: 0.8, ease: 'expo.out', stagger: { each: 0.04, from: 'center' } }, 0.14)
+            .to(
+              cards,
+              { x: 0, rotation: 0, scale: 1, duration: 0.8, ease: 'expo.out', stagger: { each: 0.04, from: 'center' } },
+              0.14,
+            )
             .to(bodies, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.06 }, 0.3);
         } else {
           // the row to swipe: only the card in front has words to bring in; the others' wait unseen, member-cards.css
           gsap.set(cards, { y: 34 });
-          tl.to(cards, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06 }, 0)
-            .to(bodies.slice(0, 1), { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' }, 0.12);
+          tl.to(cards, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06 }, 0).to(
+            bodies.slice(0, 1),
+            { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' },
+            0.12,
+          );
         }
-        tl.fromTo(glints, { backgroundPosition: '105% 0%' }, { backgroundPosition: '-5% 0%', duration: 1.05, ease: 'power2.inOut', stagger: 0.08 }, wide ? 0.45 : 0.3);
+        tl.fromTo(
+          glints,
+          { backgroundPosition: '105% 0%' },
+          { backgroundPosition: '-5% 0%', duration: 1.05, ease: 'power2.inOut', stagger: 0.08 },
+          wide ? 0.45 : 0.3,
+        );
       });
       // as soon as a sliver of the row is on screen: a reader who stops with the field just in view must not look at
       // an empty one
-      const io = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        play();
-      }, { rootMargin: '0px 0px -6% 0px' });
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          play();
+        },
+        { rootMargin: '0px 0px -6% 0px' },
+      );
       let live = true;
       whenSettled(() => live && io.observe(deck));
-      return () => { live = false; io.disconnect(); };
+      return () => {
+        live = false;
+        io.disconnect();
+      };
     });
   }
 
@@ -220,12 +286,17 @@ const Title = hasHead ? 'h3' : 'h2';
       const deck = field.querySelector<HTMLElement>('[data-deal]');
       if (!deck) return;
       const tiers = Array.from(deck.querySelectorAll<HTMLElement>('.vtier'));
-      const pick = (s: string) => tiers.map((t) => t.querySelector<HTMLElement>(s)).filter((el): el is HTMLElement => Boolean(el));
+      const pick = (s: string) =>
+        tiers.map((t) => t.querySelector<HTMLElement>(s)).filter((el): el is HTMLElement => Boolean(el));
       const cards = pick('.vcard');
       const glints = pick('.vcard-glint');
       const shine = (i: number) => {
         if (still || !glints[i]) return;
-        gsap.fromTo(glints[i], { backgroundPosition: '105% 0%' }, { backgroundPosition: '-5% 0%', duration: 1.05, ease: 'power2.inOut', overwrite: true });
+        gsap.fromTo(
+          glints[i],
+          { backgroundPosition: '105% 0%' },
+          { backgroundPosition: '-5% 0%', duration: 1.05, ease: 'power2.inOut', overwrite: true },
+        );
       };
       meter(field, deck, tiers, shine);
       if (still) return;

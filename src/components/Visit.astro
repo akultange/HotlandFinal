@@ -7,7 +7,10 @@ import { lineArt } from '../data/lineart';
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
 import '../styles/visit.css';
-interface Props { lang: Lang; id: string }
+interface Props {
+  lang: Lang;
+  id: string;
+}
 const { lang, id } = Astro.props;
 const t = ui[lang];
 
@@ -29,29 +32,66 @@ const facts = visit.rows.slice(0, 2).map((r) => {
   const m = /[,，]/.exec(all);
   const i = m ? m.index : -1;
   const v = i > 0 ? all.slice(0, i) : all;
-  return { k: tr(r.k, lang), v, whole: !/\s/.test(v), sep: m?.[0] === '，' ? '，' : ', ', note: i > 0 ? all.slice(i + 1).trim() : '' };
+  return {
+    k: tr(r.k, lang),
+    v,
+    whole: !/\s/.test(v),
+    sep: m?.[0] === '，' ? '，' : ', ',
+    note: i > 0 ? all.slice(i + 1).trim() : '',
+  };
 });
 ---
+
 {/* VISIT: read top to bottom: where, the car at the side entrance across the page, then when and the way there */}
 <section class="sec" id={id} aria-labelledby={`${id}-h`} data-visit>
   <div class="wrap vs-wrap">
     <div class="vs-head">
       <p class="ovl">{tr(ovl.visit, lang)}</p>
       <h2 class="t-l" id={`${id}-h`} set:html={tr(visit.title, lang)} />
-      <p class="vs-addr" style={`--len:${street.length}`}><span class="vs-street">{street}{city && <span class="vs-sep">,</span>}</span>{city && <> <span class="vs-city">{city}</span></>}</p>
+      <p class="vs-addr" style={`--len:${street.length}`}>
+        <span class="vs-street">
+          {street}
+          {city && <span class="vs-sep">,</span>}
+        </span>
+        {city && (
+          <>
+            {' '}
+            <span class="vs-city">{city}</span>
+          </>
+        )}
+      </p>
     </div>
     <figure class="vs-fig">
-      <div class="vs-plate ab-plate"><LineArt name="car" class="vs-car" label={tr(lineArt.car.alt, lang)} /></div>
+      <div class="vs-plate ab-plate">
+        <LineArt name="car" class="vs-car" label={tr(lineArt.car.alt, lang)} />
+      </div>
     </figure>
     {/* --n: how many, for the row */}
     <dl class="vs-facts" style={`--n:${facts.length}`}>
-      {facts.map((f) => <div class="vs-fact"><dt>{f.k}</dt><dd><b class:list={{ whole: f.whole }}>{f.v}</b>{f.note && <span>{f.sep}{f.note}</span>}</dd></div>)}
+      {facts.map((f) => (
+        <div class="vs-fact">
+          <dt>{f.k}</dt>
+          <dd>
+            <b class:list={{ whole: f.whole }}>{f.v}</b>
+            {f.note && (
+              <span>
+                {f.sep}
+                {f.note}
+              </span>
+            )}
+          </dd>
+        </div>
+      ))}
     </dl>
     <div class="btns vs-btns">
-      <a class="btn btn-crimson" href={site.mapUrl} target="_blank" rel="noopener">{t.directions}</a>
+      <a class="btn btn-crimson" href={site.mapUrl} target="_blank" rel="noopener">
+        {t.directions}
+      </a>
     </div>
   </div>
-  <div class="wrap vs-more"><slot /></div>
+  <div class="wrap vs-more">
+    <slot />
+  </div>
 </section>
 
 <script>
@@ -65,11 +105,14 @@ const facts = visit.rows.slice(0, 2).map((r) => {
   const root = document.documentElement;
   if (sec && root.classList.contains('motion')) {
     sec.classList.add('vs-wait');
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      sec.classList.add('vs-on');
-      io.disconnect();
-    }, { threshold: 0.3 });
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        sec.classList.add('vs-on');
+        io.disconnect();
+      },
+      { threshold: 0.3 },
+    );
     onceOpen(() => io.observe(sec.querySelector('.vs-wrap') || sec));
   }
 </script>

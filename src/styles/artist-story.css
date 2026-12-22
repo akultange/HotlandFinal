@@ -7,75 +7,228 @@
 /* ---------- Her profile: full screen ----------
    Desktop: the portrait stands tall on the left, her name huge behind it, and beside it the name, her two lines and
    the booking button. On the deepest black, with a faint white light where she stands. */
-html.mdv-lock { overflow: hidden; }
-.mdv { position: fixed; inset: 0; z-index: 96; color: var(--fg); overscroll-behavior: contain; }
+html.mdv-lock {
+  overflow: hidden;
+}
+.mdv {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  color: var(--fg);
+  overscroll-behavior: contain;
+}
 .mdv-veil {
-  position: absolute; inset: 0;
-  background: radial-gradient(50% 64% at var(--vx, 36%) 54%, rgba(236, 236, 232, .045) 0%, rgba(236, 236, 232, 0) 70%), var(--lacquer);
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(50% 64% at var(--vx, 36%) 54%, rgba(236, 236, 232, 0.045) 0%, rgba(236, 236, 232, 0) 70%),
+    var(--lacquer);
 }
 .mdv-big {
   /* her name, as big as the space above the words allows (the script fits it: --bs), faint, behind her */
-  position: absolute; left: var(--ix, 60%); top: var(--bt, 80px); z-index: 0; white-space: nowrap; pointer-events: none;
-  font: 400 var(--bs, 120px)/.9 var(--f-text);
-  color: rgba(236, 236, 237, .12);
+  position: absolute;
+  left: var(--ix, 60%);
+  top: var(--bt, 80px);
+  z-index: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  font: 400 var(--bs, 120px)/0.9 var(--f-text);
+  color: rgba(236, 236, 237, 0.12);
 }
-.mdv-stage { position: absolute; inset: 0; z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; }
-.mdv-media { position: absolute; overflow: hidden; background: var(--lacquer); will-change: transform; }
-.mdv-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mdv-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mdv-media {
+  position: absolute;
+  overflow: hidden;
+  background: var(--lacquer);
+  will-change: transform;
+}
+.mdv-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 /* a phone's story: her second photograph over the first, brought in by the script a moment after she arrives */
-.mdv-media img.mdv-hot { opacity: 0; }
+.mdv-media img.mdv-hot {
+  opacity: 0;
+}
 /* Her portrait's own frame: on a desktop framed as on her card, so the portrait flies out of the row without a
    jump; a phone shows her whole photo, full screen (the script eases the card's framing away). */
-.mdv-frame { position: absolute; inset: 0; }
-.mdv-frame img { transform-origin: calc(var(--ex, .5) * 100%) calc(var(--ey, .5) * 100%); }
+.mdv-frame {
+  position: absolute;
+  inset: 0;
+}
+.mdv-frame img {
+  transform-origin: calc(var(--ex, 0.5) * 100%) calc(var(--ey, 0.5) * 100%);
+}
 @media (min-width: 900px) {
   .mdv-frame {
-    transform-origin: calc(var(--ox, .5) * 100%) calc(var(--oy, .5) * 100%);
-    transform: scale(var(--z, 1)) translate(calc((var(--ox, .5) - var(--ex, .5)) * 100%), calc((var(--oy, .5) - var(--ey, .5)) * 100%));
+    transform-origin: calc(var(--ox, 0.5) * 100%) calc(var(--oy, 0.5) * 100%);
+    transform: scale(var(--z, 1))
+      translate(calc((var(--ox, 0.5) - var(--ex, 0.5)) * 100%), calc((var(--oy, 0.5) - var(--ey, 0.5)) * 100%));
   }
 }
-.mdv-ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.mdv-ui > * { pointer-events: auto; }
+.mdv-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.mdv-ui > * {
+  pointer-events: auto;
+}
 /* the buttons: square plates, smoked and solid, inside one hairline; under the pointer the hairline comes up to
    shirt white */
 .mdv-btn {
-  position: absolute; display: grid; place-items: center; color: #fff;
-  background: var(--smoke); box-shadow: var(--ctl-line);
-  transition: box-shadow .3s ease, scale .3s var(--ease-out);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--smoke);
+  box-shadow: var(--ctl-line);
+  transition:
+    box-shadow 0.3s ease,
+    scale 0.3s var(--ease-out);
 }
-.mdv-btn:active { scale: .94; }
-@media (hover: hover) { .mdv-btn:hover { box-shadow: inset 0 0 0 1px var(--shirt); } }
-.mdv-close { right: var(--pad); top: calc(18px + env(safe-area-inset-top)); width: 48px; height: 48px; }
-.mdv-close i { position: relative; width: 16px; height: 16px; }
-.mdv-close i::before, .mdv-close i::after { content: ''; position: absolute; left: -1.5px; right: -1.5px; top: 50%; height: 1.25px; margin-top: -.625px; background: currentColor; rotate: 45deg; }
-.mdv-close i::after { rotate: -45deg; }
-.mdv-nav { top: 50%; width: 52px; height: 52px; margin-top: -26px; }
-.mdv-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; }
-.mdv-prev { left: var(--pad); }
-.mdv-next { right: var(--pad); }
-.mdv-bars { display: none; }
-.mdv-info { position: absolute; left: var(--ix, 60%); bottom: var(--ib, 80px); width: min(440px, calc(100vw - var(--ix, 60%) - 120px)); }
+.mdv-btn:active {
+  scale: 0.94;
+}
+@media (hover: hover) {
+  .mdv-btn:hover {
+    box-shadow: inset 0 0 0 1px var(--shirt);
+  }
+}
+.mdv-close {
+  right: var(--pad);
+  top: calc(18px + env(safe-area-inset-top));
+  width: 48px;
+  height: 48px;
+}
+.mdv-close i {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+.mdv-close i::before,
+.mdv-close i::after {
+  content: '';
+  position: absolute;
+  left: -1.5px;
+  right: -1.5px;
+  top: 50%;
+  height: 1.25px;
+  margin-top: -0.625px;
+  background: currentColor;
+  rotate: 45deg;
+}
+.mdv-close i::after {
+  rotate: -45deg;
+}
+.mdv-nav {
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+}
+.mdv-nav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.mdv-prev {
+  left: var(--pad);
+}
+.mdv-next {
+  right: var(--pad);
+}
+.mdv-bars {
+  display: none;
+}
+.mdv-info {
+  position: absolute;
+  left: var(--ix, 60%);
+  bottom: var(--ib, 80px);
+  width: min(440px, calc(100vw - var(--ix, 60%) - 120px));
+}
 /* her name: the text face at its heavier weight, large, in shirt white (the box as wide as the name;
    scripts/story.ts sets a long name smaller when the room is short) */
 .mdv-name {
-  width: max-content; font: 400 clamp(36px, 3.6vw, 60px)/1.05 var(--f-text); color: var(--fg);
-  padding-bottom: .06em;
+  width: max-content;
+  font: 400 clamp(36px, 3.6vw, 60px)/1.05 var(--f-text);
+  color: var(--fg);
+  padding-bottom: 0.06em;
 }
-.mdv-text { margin: 14px 0 28px; font: 400 clamp(17px, 1.3vw, 20px)/1.55 var(--f-text); color: var(--fg-2); }
+.mdv-text {
+  margin: 14px 0 28px;
+  font: 400 clamp(17px, 1.3vw, 20px)/1.55 var(--f-text);
+  color: var(--fg-2);
+}
 
 @media (max-width: 899px) {
-  .mdv-big, .mdv-nav { display: none; }
-  .mdv-media { box-shadow: none; }
-  .mdv-media::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(0deg, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .6) 28%, rgba(0, 0, 0, 0) 55%), linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, 0) 18%);
+  .mdv-big,
+  .mdv-nav {
+    display: none;
   }
-  .mdv-bars { position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 4px; pointer-events: none; }
-  .mdv-bars i { flex: 1; height: 2px; background: rgba(236, 236, 232, .3); transition: background-color .4s ease; }
-  .mdv-bars i.on { background: var(--shirt); }
-  .mdv-close { right: 12px; top: calc(24px + env(safe-area-inset-top)); }
-  .mdv-info { left: 20px; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom)); width: auto; }
-  .mdv-name { font-size: clamp(32px, 9.6vw, 46px); }
-  .mdv-text { margin: 10px 0 20px; font-size: 16px; }
-  .mdv-book { width: 100%; }
+  .mdv-media {
+    box-shadow: none;
+  }
+  .mdv-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 28%, rgba(0, 0, 0, 0) 55%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 18%);
+  }
+  .mdv-bars {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: calc(10px + env(safe-area-inset-top));
+    display: flex;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .mdv-bars i {
+    flex: 1;
+    height: 2px;
+    background: rgba(236, 236, 232, 0.3);
+    transition: background-color 0.4s ease;
+  }
+  .mdv-bars i.on {
+    background: var(--shirt);
+  }
+  .mdv-close {
+    right: 12px;
+    top: calc(24px + env(safe-area-inset-top));
+  }
+  .mdv-info {
+    left: 20px;
+    right: 20px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+  .mdv-name {
+    font-size: clamp(32px, 9.6vw, 46px);
+  }
+  .mdv-text {
+    margin: 10px 0 20px;
+    font-size: 16px;
+  }
+  .mdv-book {
+    width: 100%;
+  }
 }

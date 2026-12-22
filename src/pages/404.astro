@@ -3,22 +3,45 @@ import Base from '../layouts/Base.astro';
 import LineArt from '../components/LineArt.astro';
 // A page that isn't there: the club's door, drawn closed, one line about it and the ways back in.
 ---
-<Base lang="ru" title="Страница не найдена" description="Такой страницы нет. This page does not exist. 此页面不存在。" noindex>
+
+<Base
+  lang="ru"
+  title="Страница не найдена"
+  description="Такой страницы нет. This page does not exist. 此页面不存在。"
+  noindex
+>
   <section class="lost">
     <div class="wrap stack center">
-      <figure class="lost-door ab-plate"><LineArt name="door" /></figure>
-      <h1 class="t-xl">Эта дверь <em>закрыта</em></h1>
+      <figure class="lost-door ab-plate">
+        <LineArt name="door" />
+      </figure>
+      <h1 class="t-xl">
+        Эта дверь <em>закрыта</em>
+      </h1>
       {/* the page serves every language: the line in Russian, and the same in English and Chinese, more quietly,
            under it (each sentence keeps to one line, so the line can break only between the two) */}
       <p class="lead lost-lead">
-        <span><span class="lost-nw">Такой страницы нет.</span> <span class="lost-nw">Остальные открыты.</span></span>
-        <span class="lost-en" lang="en"><span class="lost-nw">This door is closed.</span> <span class="lost-nw">The others are open.</span></span>
-        <span class="lost-en" lang="zh-Hans"><span class="lost-nw">此门已关闭。</span><span class="lost-nw">其他门都开着。</span></span>
+        <span>
+          <span class="lost-nw">Такой страницы нет.</span> <span class="lost-nw">Остальные открыты.</span>
+        </span>
+        <span class="lost-en" lang="en">
+          <span class="lost-nw">This door is closed.</span> <span class="lost-nw">The others are open.</span>
+        </span>
+        <span class="lost-en" lang="zh-Hans">
+          <span class="lost-nw">此门已关闭。</span>
+          <span class="lost-nw">其他门都开着。</span>
+        </span>
       </p>
       <div class="btns">
-        <a class="btn btn-crimson" href="/ru/booking/">Забронировать стол</a>
-        <a class="btn" href="/ru/program/">Афиша</a>
-        <a class="btn" href="/ru/">Главная</a>
+        <a class="btn btn-crimson" href="/ru/booking/">
+          Забронировать стол
+        </a>
+        <a class="btn" href="/ru/program/">
+          Афиша
+        </a>
+        <a class="btn" href="/ru/">
+          Главная
+        </a>
       </div>
     </div>
   </section>
@@ -26,20 +49,60 @@ import LineArt from '../components/LineArt.astro';
 
 <style is:global>
   /* the drawing, the words and the ways back, one under another on the page's middle line */
-  .lost { min-height: 92vh; display: grid; place-items: center; padding: calc(var(--hdr) + 64px) 0 96px; text-align: center; }
-  .lost .stack { gap: clamp(20px, 2vw, 28px); }
+  .lost {
+    min-height: 92vh;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--hdr) + 64px) 0 96px;
+    text-align: center;
+  }
+  .lost .stack {
+    gap: clamp(20px, 2vw, 28px);
+  }
   .lost .lost-door {
-    width: min(100%, 560px); margin: 0 0 clamp(4px, 1vw, 12px); padding: 0;
+    width: min(100%, 560px);
+    margin: 0 0 clamp(4px, 1vw, 12px);
+    padding: 0;
   }
   /* the three words stand a little apart, so they never run into one */
-  .lost .t-xl { text-wrap: balance; font-size: min(clamp(40px, 6.4vw, 96px), calc((100vw - 2 * var(--pad)) / 6.4)); line-height: 1.12; }
-  .lost-lead { display: grid; justify-items: center; gap: 6px; }
-  .lost-nw { white-space: nowrap; }
-  .lost-en { font-size: 16px; line-height: 1.5; color: var(--ash); }
-  /* the three ways back: a phone gets one column of plates of one width, a wider screen one row */
-  .lost .btns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: min(100%, 320px); margin-top: 8px; }
-  @media (min-width: 600px) {
-    .lost .btns { display: flex; flex-wrap: nowrap; justify-content: center; gap: 14px; width: auto; }
+  .lost .t-xl {
+    text-wrap: balance;
+    font-size: min(clamp(40px, 6.4vw, 96px), calc((100vw - 2 * var(--pad)) / 6.4));
+    line-height: 1.12;
   }
-  @media (max-width: 599px) { .lost { padding-top: calc(var(--hdr) + 40px); } }
+  .lost-lead {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+  .lost-nw {
+    white-space: nowrap;
+  }
+  .lost-en {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ash);
+  }
+  /* the three ways back: a phone gets one column of plates of one width, a wider screen one row */
+  .lost .btns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: min(100%, 320px);
+    margin-top: 8px;
+  }
+  @media (min-width: 600px) {
+    .lost .btns {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 14px;
+      width: auto;
+    }
+  }
+  @media (max-width: 599px) {
+    .lost {
+      padding-top: calc(var(--hdr) + 40px);
+    }
+  }
 </style>

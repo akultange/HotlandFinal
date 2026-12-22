@@ -1,163 +1,485 @@
 /* «Резиденты» (Residents.astro): the residents' room, edge to edge, one screen tall; her words on the left, the
    cast under them, the arrows under her portrait. */
-.mco { --mco-col: clamp(250px, 24vw, 400px); position: relative; padding: 0; }
-.mco-track { position: relative; height: max(100svh, 560px); }
-.mco-stage { position: relative; height: 100%; overflow: hidden; isolation: isolate; touch-action: pan-y; }
+.mco {
+  --mco-col: clamp(250px, 24vw, 400px);
+  position: relative;
+  padding: 0;
+}
+.mco-track {
+  position: relative;
+  height: max(100svh, 560px);
+}
+.mco-stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+}
 /* the room's picture, and the shade its words stand in, go into the stone together at the top and the foot; the words and
    the buttons over them stay whole */
-:is(.mco-canvas, .mco-still), .mco-stage::after { -webkit-mask: var(--fade-room); mask: var(--fade-room); }
-.mco-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
-.mco.is-3d .mco-canvas { opacity: 1; }
+:is(.mco-canvas, .mco-still),
+.mco-stage::after {
+  -webkit-mask: var(--fade-room);
+  mask: var(--fade-room);
+}
+.mco-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.mco.is-3d .mco-canvas {
+  opacity: 1;
+}
 /* the words' side of the room is in shadow: a pillar the camera passes goes dark under them as it leaves the
    picture (the script gives --mco-clear, where the words end; her pillar at rest stands right of it, untouched) */
 .mco-stage::after {
-  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(90deg, rgb(14 13 13 / .94) 0, rgb(14 13 13 / .86) calc(var(--mco-clear, 30vw) - 90px), rgb(14 13 13 / 0) var(--mco-clear, 30vw));
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(14 13 13 / 0.94) 0,
+    rgb(14 13 13 / 0.86) calc(var(--mco-clear, 30vw) - 90px),
+    rgb(14 13 13 / 0) var(--mco-clear, 30vw)
+  );
 }
-.mco-stage.on-pic { cursor: pointer; }
-.mco-from { position: absolute; pointer-events: none; }
+.mco-stage.on-pic {
+  cursor: pointer;
+}
+.mco-from {
+  position: absolute;
+  pointer-events: none;
+}
 
 /* over the picture: nothing catches the pointer but the words that are buttons (the colonnade is under them) */
-.mco-ui { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); pointer-events: none; }
-.mco-ui > * { min-width: 0; }
-.mco-ui :is(button, a) { pointer-events: auto; }
-.mco-top { padding-top: clamp(96px, 13vh, 150px); }
-.mco-top > * { max-width: var(--mco-col); }
+.mco-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  pointer-events: none;
+}
+.mco-ui > * {
+  min-width: 0;
+}
+.mco-ui :is(button, a) {
+  pointer-events: auto;
+}
+.mco-top {
+  padding-top: clamp(96px, 13vh, 150px);
+}
+.mco-top > * {
+  max-width: var(--mco-col);
+}
 /* the heading held to their narrow column by its own width (--head-len, Residents.astro) */
-@media (min-width: 900px) { .mco-top .t-l { font-size: min(var(--fs-head), calc(var(--mco-col) / var(--head-len, 7))); } }
-.mco-foot { grid-row: 3; padding-bottom: clamp(44px, 7vh, 84px); }
-.mco-foot > * { max-width: var(--mco-col); }
+@media (min-width: 900px) {
+  .mco-top .t-l {
+    font-size: min(var(--fs-head), calc(var(--mco-col) / var(--head-len, 7)));
+  }
+}
+.mco-foot {
+  grid-row: 3;
+  padding-bottom: clamp(44px, 7vh, 84px);
+}
+.mco-foot > * {
+  max-width: var(--mco-col);
+}
 
 /* her name, held to the column by the longest name (--name-len) */
-.mco-her > * { transition: opacity .2s ease, translate .2s ease; }
-.mco.swap .mco-her > * { opacity: 0; translate: 0 6px; }
+.mco-her > * {
+  transition:
+    opacity 0.2s ease,
+    translate 0.2s ease;
+}
+.mco.swap .mco-her > * {
+  opacity: 0;
+  translate: 0 6px;
+}
 .mco-name {
-  display: block; margin: 0; padding: .1em 0; text-align: left;
-  font-family: var(--f-text); line-height: 1; color: var(--shirt);
+  display: block;
+  margin: 0;
+  padding: 0.1em 0;
+  text-align: left;
+  font-family: var(--f-text);
+  line-height: 1;
+  color: var(--shirt);
   font-size: min(clamp(36px, 3.6vw, 62px), calc(var(--mco-col) / var(--name-len, 7.4)));
   text-box: trim-both cap alphabetic;
 }
-.mco-name:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 6px; }
-@media (hover: hover) { .mco-name:hover { color: #fff; } }
+.mco-name:focus-visible {
+  outline: var(--seam) solid var(--light);
+  outline-offset: 6px;
+}
+@media (hover: hover) {
+  .mco-name:hover {
+    color: #fff;
+  }
+}
 /* her role under her name */
 .mco-role {
-  margin: clamp(12px, 1.8vh, 18px) 0 0; font: 400 clamp(12px, .95vw, 14px)/1 var(--f-text); color: var(--fg-2);
+  margin: clamp(12px, 1.8vh, 18px) 0 0;
+  font: 400 clamp(12px, 0.95vw, 14px)/1 var(--f-text);
+  color: var(--fg-2);
 }
-.mco-meet { margin-top: clamp(20px, 3vh, 30px); }
+.mco-meet {
+  margin-top: clamp(20px, 3vh, 30px);
+}
 
 /* the troupe, as a programme names it: names as written, a dot between, hers white with the rupture's light
    under it */
-.mco-cast { margin: clamp(26px, 4.4vh, 44px) 0 0; padding-top: clamp(16px, 2.4vh, 22px); border-top: 1px solid var(--rule-2, rgb(255 255 255 / .1)); font: 400 15px/1.9 var(--f-text); color: var(--ash); }
-.mco-ci { white-space: nowrap; }
-.mco-c { position: relative; margin: 0; padding: 2px 0; transition: color .3s ease; }
+.mco-cast {
+  margin: clamp(26px, 4.4vh, 44px) 0 0;
+  padding-top: clamp(16px, 2.4vh, 22px);
+  border-top: 1px solid var(--rule-2, rgb(255 255 255 / 0.1));
+  font: 400 15px/1.9 var(--f-text);
+  color: var(--ash);
+}
+.mco-ci {
+  white-space: nowrap;
+}
+.mco-c {
+  position: relative;
+  margin: 0;
+  padding: 2px 0;
+  transition: color 0.3s ease;
+}
 /* Hers lit as the header lights the current page (nav.css, A): the logo's needle upright at the name's left, its
    notch turned to the name, in the header's deeper red, rising from its foot. */
 .mco-c::after {
-  content: ''; position: absolute; z-index: 1; left: -12.5px; top: 50%; height: 28px; width: auto; aspect-ratio: 127.8 / 596.58;
-  translate: 0 -54%; pointer-events: none;
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: -12.5px;
+  top: 50%;
+  height: 28px;
+  width: auto;
+  aspect-ratio: 127.8 / 596.58;
+  translate: 0 -54%;
+  pointer-events: none;
   background: var(--needle) 50% 50% / 100% 100% no-repeat;
-  filter: brightness(.8) saturate(1.2) drop-shadow(0 0 2px rgb(150 6 16 / .85)) drop-shadow(0 0 6px rgb(120 4 12 / .5));
-  opacity: 0; transform: scaleY(.15); transform-origin: 50% 100%; transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+  filter: brightness(0.8) saturate(1.2) drop-shadow(0 0 2px rgb(150 6 16 / 0.85))
+    drop-shadow(0 0 6px rgb(120 4 12 / 0.5));
+  opacity: 0;
+  transform: scaleY(0.15);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.35s var(--ease-on),
+    transform 0.5s var(--ease-on);
 }
-.mco-c.on { color: var(--shirt); }
-.mco-c.on::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .8s var(--ease-grow) .03s; }
-.mco-dot { transition: opacity .3s ease; margin: 0 .55em; opacity: .5; }
-.mco-ci:has(+ .mco-ci > .mco-c.on) > .mco-dot { opacity: 0; }
-@media (hover: hover) { .mco-c:not(.on):hover { color: var(--fg); } }
+.mco-c.on {
+  color: var(--shirt);
+}
+.mco-c.on::after {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s var(--ease-on),
+    transform 0.8s var(--ease-grow) 0.03s;
+}
+.mco-dot {
+  transition: opacity 0.3s ease;
+  margin: 0 0.55em;
+  opacity: 0.5;
+}
+.mco-ci:has(+ .mco-ci > .mco-c.on) > .mco-dot {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .mco-c:not(.on):hover {
+    color: var(--fg);
+  }
+}
 
 /* without the 3D: her portrait flat where her niche would be, on the velvet within the steel hairline, and the
    next one beside it, smaller, as if further back */
-.mco-flat { position: absolute; inset: 0; }
-.mco.is-3d .mco-flat { display: none; }
+.mco-flat {
+  position: absolute;
+  inset: 0;
+}
+.mco.is-3d .mco-flat {
+  display: none;
+}
 /* The room's own still (tools/pictures/scenes.mjs; scripts/still.ts): where the 3D is coming, it stands in the
    3D's place until then. */
-.mco-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
-.mco.will-3d .mco-still { display: block; }
-.mco.will-3d:not(.is-3d) .mco-flat { visibility: hidden; }
-.mco-pic {
-  position: absolute; left: 50%; top: 50%; height: 58svh; aspect-ratio: 3 / 4; padding: 1.1svh; translate: -50% -50%;
-  background: radial-gradient(120% 70% at 50% 0, #4a0a10, var(--wine) 55%, var(--wine-2)); box-shadow: 0 30px 80px rgb(0 0 0 / .6);
-  opacity: 0; transition: opacity .5s ease;
+.mco-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
 }
-.mco-pic img { width: 100%; height: 100%; object-fit: cover; outline: 1px solid rgb(167 174 179 / .45); }
-.mco-pic.on { left: max(calc(var(--mco-col) + var(--pad) + 22svh), 46%); opacity: 1; }
-.mco-pic.next { left: max(calc(var(--mco-col) + var(--pad) + 60svh), 80%); height: 36svh; opacity: 1; }
+.mco.will-3d .mco-still {
+  display: block;
+}
+.mco.will-3d:not(.is-3d) .mco-flat {
+  visibility: hidden;
+}
+.mco-pic {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 58svh;
+  aspect-ratio: 3 / 4;
+  padding: 1.1svh;
+  translate: -50% -50%;
+  background: radial-gradient(120% 70% at 50% 0, #4a0a10, var(--wine) 55%, var(--wine-2));
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.mco-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  outline: 1px solid rgb(167 174 179 / 0.45);
+}
+.mco-pic.on {
+  left: max(calc(var(--mco-col) + var(--pad) + 22svh), 46%);
+  opacity: 1;
+}
+.mco-pic.next {
+  left: max(calc(var(--mco-col) + var(--pad) + 60svh), 80%);
+  height: 36svh;
+  opacity: 1;
+}
 
 /* ---------- phones: her niche in the upper middle, her words under it, above the dock ---------- */
 @media (max-width: 899px) {
-  .mco { --mco-col: 100%; }
-  .mco-stage::after { display: none; }
-  .mco-top { padding-top: clamp(76px, 10vh, 100px); }
+  .mco {
+    --mco-col: 100%;
+  }
+  .mco-stage::after {
+    display: none;
+  }
+  .mco-top {
+    padding-top: clamp(76px, 10vh, 100px);
+  }
   /* The shade her words stand in rises behind her name and goes again under the cast, into the stone, on the
      curve the room's own picture fades by at its top and its foot, prints.css --fade-room. */
   /* Clear of the phone's bar: --dock is its height with the iPhone's bottom inset already in it. */
-  .mco-foot { padding-bottom: calc(var(--dock, 76px) + 12px); padding-top: 56px;
-    background: linear-gradient(180deg, transparent, rgb(14 13 13 / .86) 38%, rgb(14 13 13 / .86) 50%,
-      rgb(14 13 13 / .67) calc(50% + 50% * .294), rgb(14 13 13 / .36) calc(50% + 50% * .588), rgb(14 13 13 / .1) calc(50% + 50% * .853), transparent); }
-  .mco-name { font-size: min(clamp(30px, 9.6vw, 46px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4))); }
-  .mco-role { font-size: 12px; margin-top: 10px; }
-  .mco-meet { display: none; }
-  .mco-foot > .mco-cast { max-width: none; }
-  .mco-cast { margin-top: 16px; padding-top: 12px; padding-bottom: 8px; font-size: 13px; line-height: 1.8; display: flex; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
-    margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad) calc(var(--pad) + 40px); -webkit-mask-image: var(--peek-fade); mask-image: var(--peek-fade); }
-  .mco-cast::-webkit-scrollbar { display: none; }
-  .mco-pic.on { left: 50%; top: 42%; height: auto; width: 74vw; }
-  .mco-pic.next { left: 112%; top: 42%; height: auto; width: 74vw; }
+  .mco-foot {
+    padding-bottom: calc(var(--dock, 76px) + 12px);
+    padding-top: 56px;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgb(14 13 13 / 0.86) 38%,
+      rgb(14 13 13 / 0.86) 50%,
+      rgb(14 13 13 / 0.67) calc(50% + 50% * 0.294),
+      rgb(14 13 13 / 0.36) calc(50% + 50% * 0.588),
+      rgb(14 13 13 / 0.1) calc(50% + 50% * 0.853),
+      transparent
+    );
+  }
+  .mco-name {
+    font-size: min(clamp(30px, 9.6vw, 46px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4)));
+  }
+  .mco-role {
+    font-size: 12px;
+    margin-top: 10px;
+  }
+  .mco-meet {
+    display: none;
+  }
+  .mco-foot > .mco-cast {
+    max-width: none;
+  }
+  .mco-cast {
+    margin-top: 16px;
+    padding-top: 12px;
+    padding-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.8;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad) calc(var(--pad) + 40px);
+    -webkit-mask-image: var(--peek-fade);
+    mask-image: var(--peek-fade);
+  }
+  .mco-cast::-webkit-scrollbar {
+    display: none;
+  }
+  .mco-pic.on {
+    left: 50%;
+    top: 42%;
+    height: auto;
+    width: 74vw;
+  }
+  .mco-pic.next {
+    left: 112%;
+    top: 42%;
+    height: auto;
+    width: 74vw;
+  }
 }
-@media (prefers-reduced-motion: reduce) { .mco-her > * { transition: none; } .mco-canvas { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .mco-her > * {
+    transition: none;
+  }
+  .mco-canvas {
+    transition: none;
+  }
+}
 
 /* ---------- the hand: the room slides sideways under it ---------- */
 @media (hover: hover) and (pointer: fine) {
-  .mco-stage { cursor: grab; }
-  .mco-stage.on-pic { cursor: pointer; }
-  .mco-stage.is-dragging { cursor: grabbing; }
+  .mco-stage {
+    cursor: grab;
+  }
+  .mco-stage.on-pic {
+    cursor: pointer;
+  }
+  .mco-stage.is-dragging {
+    cursor: grabbing;
+  }
 }
-.mco-stage.is-dragging .mco-ui { user-select: none; -webkit-user-select: none; }
+.mco-stage.is-dragging .mco-ui {
+  user-select: none;
+  -webkit-user-select: none;
+}
 .mco-arrows {
-  position: absolute; z-index: 3; bottom: clamp(44px, 7vh, 84px);
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(44px, 7vh, 84px);
   /* the page column's right edge, as the words keep its left */
   right: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad)));
-  display: flex; align-items: center; pointer-events: none;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
 }
 /* The arrow before and the arrow after, cut in the logo's steel (the shared gradient, url(#g-steel), on their
    strokes) and standing on the room itself, with the club's lily between them. */
 .mco-key {
-  position: relative; display: grid; place-items: center; flex: none;
-  width: clamp(52px, 4vw, 64px); aspect-ratio: 1; border: 0; border-radius: 0; -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 2px 6px rgb(0 0 0 / .85));
-  transition: translate .16s var(--ease-on), filter .45s var(--ease-on);
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(52px, 4vw, 64px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 0;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.85));
+  transition:
+    translate 0.16s var(--ease-on),
+    filter 0.45s var(--ease-on);
 }
-.mco-key svg { width: 62%; height: 62%; fill: none; stroke-width: 1.4; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; transition: translate .5s var(--ease-grow); }
+.mco-key svg {
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  overflow: visible;
+  transition: translate 0.5s var(--ease-grow);
+}
 /* the line of light under the arrow (--needle-line), struck from the middle */
 .mco-key::after {
-  content: ''; position: absolute; left: 18%; right: 18%; bottom: 14%; height: var(--needle-line-h); pointer-events: none;
-  background: var(--needle-line); opacity: 0; transform: scaleX(.04);
-  transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 14%;
+  height: var(--needle-line-h);
+  pointer-events: none;
+  background: var(--needle-line);
+  opacity: 0;
+  transform: scaleX(0.04);
+  transition:
+    opacity 0.35s var(--ease-on),
+    transform 0.5s var(--ease-on);
 }
 @media (hover: hover) {
-  .mco-key:hover { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .85)) brightness(1.25); }
-  .mco-key:hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
-  .mco-key-next:hover svg { translate: 4px 0; }
-  .mco-key-prev:hover svg { translate: -4px 0; }
+  .mco-key:hover {
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.85)) brightness(1.25);
+  }
+  .mco-key:hover::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s var(--ease-on),
+      transform 0.9s var(--ease-grow) 0.04s;
+  }
+  .mco-key-next:hover svg {
+    translate: 4px 0;
+  }
+  .mco-key-prev:hover svg {
+    translate: -4px 0;
+  }
 }
-.mco-key:active { translate: 0 1px; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .85)) brightness(.95); }
-.mco-key:focus-visible { outline: 1px solid var(--light); outline-offset: 2px; }
-.mco-key:focus-visible::after { opacity: 1; transform: none; }
+.mco-key:active {
+  translate: 0 1px;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.85)) brightness(0.95);
+}
+.mco-key:focus-visible {
+  outline: 1px solid var(--light);
+  outline-offset: 2px;
+}
+.mco-key:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
 /* The lily between them: the club's own flower in stainless steel, no glow, a breath of shadow under it on the
    wall */
-.mco-lily { flex: none; height: clamp(34px, 2.8vw, 44px); width: auto; margin: 0 clamp(10px, 1vw, 16px); pointer-events: none; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .9)) drop-shadow(0 0 6px rgb(0 0 0 / .6)); }
+.mco-lily {
+  flex: none;
+  height: clamp(34px, 2.8vw, 44px);
+  width: auto;
+  margin: 0 clamp(10px, 1vw, 16px);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.9)) drop-shadow(0 0 6px rgb(0 0 0 / 0.6));
+}
 /* A computer: under her portrait, centred on it, once the script has measured where it stands. */
 @media (min-width: 900px) {
-  .mco-arrows.is-docked { right: auto; bottom: auto; left: var(--dock-x); top: calc(var(--dock-y) + clamp(12px, 2vh, 24px)); translate: -50% 0; }
+  .mco-arrows.is-docked {
+    right: auto;
+    bottom: auto;
+    left: var(--dock-x);
+    top: calc(var(--dock-y) + clamp(12px, 2vh, 24px));
+    translate: -50% 0;
+  }
 }
 @media (max-width: 899px) {
   /* a phone: either side of her portrait, the room's middle (the scene's tall shot puts her there); her number
      is the cast's own line under her (the count stands out) */
-  .mco-arrows { left: 10px; right: 10px; bottom: auto; top: 40%; translate: 0 -50%; justify-content: space-between; }
+  .mco-arrows {
+    left: 10px;
+    right: 10px;
+    bottom: auto;
+    top: 40%;
+    translate: 0 -50%;
+    justify-content: space-between;
+  }
   /* over her portrait and the next one's: the arrow a little heavier, a dark breath round it, no square */
-  .mco-key { width: 50px; filter: drop-shadow(0 0 5px rgb(0 0 0 / .95)) drop-shadow(0 1px 2px rgb(0 0 0 / .9)); }
-  .mco-key svg { stroke-width: 2; }
+  .mco-key {
+    width: 50px;
+    filter: drop-shadow(0 0 5px rgb(0 0 0 / 0.95)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.9));
+  }
+  .mco-key svg {
+    stroke-width: 2;
+  }
   /* The lily is the computer's. */
-  .mco-lily { display: none; }
+  .mco-lily {
+    display: none;
+  }
 }
-@media (prefers-reduced-motion: reduce) { .mco-key, .mco-key svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .mco-key,
+  .mco-key svg {
+    transition: none;
+  }
+}

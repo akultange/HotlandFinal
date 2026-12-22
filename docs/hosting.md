@@ -26,11 +26,11 @@ Bookings, call-backs, questions and job applications go to `api/index.php`. A re
 
 `api/secrets.php`, on the server only:
 
-| Setting | |
-|---|---|
-| `MAIL_TO` | where requests are sent; enough for the forms to work |
-| `MAIL_FROM` | a mailbox on the site's own domain (hosting panel, «Почта»), or the letters go to spam |
-| `RELAY_SECRET` | 40 random letters and digits or more, the same as the relay's |
+| Setting        |                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------- |
+| `MAIL_TO`      | where requests are sent; enough for the forms to work                                  |
+| `MAIL_FROM`    | a mailbox on the site's own domain (hosting panel, «Почта»), or the letters go to spam |
+| `RELAY_SECRET` | 40 random letters and digits or more, the same as the relay's                          |
 
 ### Telegram
 

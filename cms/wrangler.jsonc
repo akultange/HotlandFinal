@@ -12,8 +12,8 @@
     "CMS_REPO": "akultange/HotlandFinal",
     "CMS_BRANCH": "main",
     // the sites whose /cms page may call it
-    "CMS_ORIGINS": "https://hotland.su,http://localhost:4321"
+    "CMS_ORIGINS": "https://hotland.su,http://localhost:4321",
   },
   // tries at the PIN from one address: 5 a minute
-  "ratelimits": [{ "name": "LOGIN", "namespace_id": "1703", "simple": { "limit": 5, "period": 60 } }]
+  "ratelimits": [{ "name": "LOGIN", "namespace_id": "1703", "simple": { "limit": 5, "period": 60 } }],
 }

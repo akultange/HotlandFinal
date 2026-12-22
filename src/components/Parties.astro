@@ -18,11 +18,18 @@ const { lang, id = 'events' } = Astro.props;
 const p = (s: string) => `/${lang}/${s}/`;
 // the film's chapters, for the script (scripts/inkfilm.ts, FilmClip), and what each shows (with each clip's camera
 // motion, so the film joins one chapter's move to the next: data/inkmotion.ts)
-const film = occasions.map((o) => ({ src: media(o.film), lo: o.lv[0], hi: o.lv[1], real: o.real, mv: inkMotion[o.film]?.v }));
+const film = occasions.map((o) => ({
+  src: media(o.film),
+  lo: o.lv[0],
+  hi: o.lv[1],
+  real: o.real,
+  mv: inkMotion[o.film]?.v,
+}));
 const labels = occasions.map((o) => tr(o.filmAlt, lang));
 const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(max-width: 899px) 100vw, 62vw')));
 const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
 ---
+
 {/* PARTIES: the heading row as every section's, then the evening's script beside one stage */}
 <section class="sec pty" id={id} data-pty>
   <div class="wrap">
@@ -32,9 +39,26 @@ const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
       <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
     </div>
     <div class="pty-show">
-      <figure class="pty-stage" data-pty-stage role="img" aria-label={labels[0]} data-film={JSON.stringify(film)} data-labels={JSON.stringify(labels)}>
+      <figure
+        class="pty-stage"
+        data-pty-stage
+        role="img"
+        aria-label={labels[0]}
+        data-film={JSON.stringify(film)}
+        data-labels={JSON.stringify(labels)}
+      >
         {occasions.map((o, i) => (
-          <img class:list={['pty-shot', { on: i === 0 }]} src={media(o.still)} width="1280" height="720" alt="" {...stills[i]} loading="lazy" decoding="async" data-pty-shot />
+          <img
+            class:list={['pty-shot', { on: i === 0 }]}
+            src={media(o.still)}
+            width="1280"
+            height="720"
+            alt=""
+            {...stills[i]}
+            loading="lazy"
+            decoding="async"
+            data-pty-shot
+          />
         ))}
         <canvas class="pty-film" aria-hidden="true"></canvas>
         <i class="pty-dark" aria-hidden="true"></i>
@@ -45,7 +69,9 @@ const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
         {occasions.map((o, i) => (
           <div class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
             <div class="rail-cap">
-              <h3 class="rail-name" id={`pty-${id}-c${i}`}>{tr(o.title, lang)}</h3>
+              <h3 class="rail-name" id={`pty-${id}-c${i}`}>
+                {tr(o.title, lang)}
+              </h3>
             </div>
           </div>
         ))}
@@ -56,14 +82,24 @@ const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
           {occasions.map((o, i) => (
             <li class:list={['pty-scene', { on: i === 0 }]} data-pty-scene>
               {/* The occasion's name alone. */}
-              <button class="pty-tab" type="button" id={`pty-${id}-${o.slug}`} aria-pressed={i === 0 ? 'true' : 'false'} data-pty-tab>
+              <button
+                class="pty-tab"
+                type="button"
+                id={`pty-${id}-${o.slug}`}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                data-pty-tab
+              >
                 <span class="pty-name">{tr(o.title, lang)}</span>
               </button>
               <i class="pty-fuse" aria-hidden="true"></i>
             </li>
           ))}
         </ol>
-        <div class="btns pty-cta"><a class="btn btn-crimson" href={`${p('booking')}?type=event`}>{tr(parties.cta, lang)}</a></div>
+        <div class="btns pty-cta">
+          <a class="btn btn-crimson" href={`${p('booking')}?type=event`}>
+            {tr(parties.cta, lang)}
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -77,98 +113,138 @@ const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
   import { doorShut, onceOpen, setUp } from '../scripts/door';
   // The script and its film. The chapters follow one another while nobody has chosen; the scene in the script, and a
   // phone's card, follow the film, and the line along the scene's rule runs out as its chapter does.
-  document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) => setUp(() => {
-    const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-scene]'));
-    const tabs = scenes.map((s) => s.querySelector<HTMLButtonElement>('[data-pty-tab]')!);
-    const fuses = scenes.map((s) => s.querySelector<HTMLElement>('.pty-fuse')!);
-    const shots = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-shot]'));
-    const stage = root.querySelector<HTMLElement>('[data-pty-stage]')!;
-    const canvas = stage.querySelector<HTMLCanvasElement>('.pty-film')!;
-    const clips: FilmClip[] = JSON.parse(stage.dataset.film || '[]');
-    const labels: string[] = JSON.parse(stage.dataset.labels || '[]');
-    const html = document.documentElement;
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const motion = html.classList.contains('motion') && !still.matches;
-    let on = 0;
-    let held = !motion;          // a guest has chosen (or there is no motion): the scenes stay where they are
-    let swap = 0;
-    let seen = false;
-    let row: Rail | null = null;
-    root.classList.toggle('is-held', held);
+  document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) =>
+    setUp(() => {
+      const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-scene]'));
+      const tabs = scenes.map((s) => s.querySelector<HTMLButtonElement>('[data-pty-tab]')!);
+      const fuses = scenes.map((s) => s.querySelector<HTMLElement>('.pty-fuse')!);
+      const shots = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-shot]'));
+      const stage = root.querySelector<HTMLElement>('[data-pty-stage]')!;
+      const canvas = stage.querySelector<HTMLCanvasElement>('.pty-film')!;
+      const clips: FilmClip[] = JSON.parse(stage.dataset.film || '[]');
+      const labels: string[] = JSON.parse(stage.dataset.labels || '[]');
+      const html = document.documentElement;
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      const motion = html.classList.contains('motion') && !still.matches;
+      let on = 0;
+      let held = !motion; // a guest has chosen (or there is no motion): the scenes stay where they are
+      let swap = 0;
+      let seen = false;
+      let row: Rail | null = null;
+      root.classList.toggle('is-held', held);
 
-    // the film (or not)
-    let film: Film | null = null;
-    if (motion && !saving() && clips.length) {
-      film = inkFilm(canvas, clips, {
-        host: stage,
-        onChapter: (k, auto) => { if (auto) show(k, 'film'); },
-        onTick: (k, p) => { fuses[k]?.style.setProperty('--run', `${(p * 100).toFixed(2)}%`); },
-        onFirst: () => stage.classList.add('has-film'),
-        onFail: () => { film = null; stage.classList.remove('has-film'); root.classList.remove('has-film'); place(on); },
+      // the film (or not)
+      let film: Film | null = null;
+      if (motion && !saving() && clips.length) {
+        film = inkFilm(canvas, clips, {
+          host: stage,
+          onChapter: (k, auto) => {
+            if (auto) show(k, 'film');
+          },
+          onTick: (k, p) => {
+            fuses[k]?.style.setProperty('--run', `${(p * 100).toFixed(2)}%`);
+          },
+          onFirst: () => stage.classList.add('has-film'),
+          onFail: () => {
+            film = null;
+            stage.classList.remove('has-film');
+            root.classList.remove('has-film');
+            place(on);
+          },
+        });
+      }
+      if (film) root.classList.add('has-film');
+
+      const mark = (n: number) => {
+        scenes.forEach((s, i) => {
+          s.classList.toggle('on', i === n);
+          tabs[i].setAttribute('aria-pressed', String(i === n));
+        });
+        if (labels[n]) stage.setAttribute('aria-label', labels[n]);
+      };
+      // The stills (before the film, and without it).
+      const place = (n: number) => {
+        shots.forEach((shot, i) => shot.classList.toggle('on', i === n));
+      };
+      const dim = (n: number) => {
+        if (!motion) {
+          place(n);
+          return;
+        }
+        stage.classList.remove('is-dimming');
+        void stage.offsetWidth;
+        stage.classList.add('is-dimming');
+        clearTimeout(swap);
+        swap = window.setTimeout(() => place(n), 260);
+      };
+
+      const show = (n: number, by: 'guest' | 'swipe' | 'film' | 'fuse') => {
+        n = (n + scenes.length) % scenes.length;
+        const guest = by === 'guest' || by === 'swipe';
+        if (guest && !held) {
+          held = true;
+          root.classList.add('is-held');
+          film?.hold(true);
+        }
+        if (guest) film?.go(n);
+        if (n === on) return;
+        on = n;
+        mark(n);
+        if (!root.classList.contains('has-film')) dim(n);
+        else place(n);
+        // A phone's row follows the film
+        if (by !== 'guest' && row && row.front() !== n) row.go(n);
+      };
+
+      names(tabs, (i) => show(i, 'guest'));
+      // without the film, the fuse: when the line has run the length of the rule, the next scene
+      fuses.forEach((f) =>
+        f.addEventListener('animationend', () => {
+          if (!held && !film) show(on + 1, 'fuse');
+        }),
+      );
+      stage.addEventListener('animationend', (e) => {
+        if (e.target === stage.querySelector('.pty-dark')) stage.classList.remove('is-dimming');
       });
-    }
-    if (film) root.classList.add('has-film');
 
-    const mark = (n: number) => {
-      scenes.forEach((s, i) => {
-        s.classList.toggle('on', i === n);
-        tabs[i].setAttribute('aria-pressed', String(i === n));
+      // a swipe across the stage moves on or back
+      swipe(stage, (way) => show(on + way, 'swipe'));
+
+      // in view, it plays (and the first time, it begins: the line rises over the still); out of view, it waits
+      const pause = (v: boolean) => {
+        root.classList.toggle('is-paused', v);
+        if (!film) return;
+        if (!v && doorShut()) {
+          onceOpen(() => {
+            if (seen) pause(false);
+          });
+          return;
+        }
+        if (v) film.pause(true);
+        else if (film.chapter() < 0) film.start(on);
+        else film.pause(false);
+      };
+      if (!held || film) pause(true);
+      new IntersectionObserver(
+        ([e]) => {
+          seen = e.isIntersecting;
+          pause(!seen);
+        },
+        { threshold: 0.3 },
+      ).observe(stage);
+      document.addEventListener('visibilitychange', () => {
+        if (seen) pause(document.hidden);
       });
-      if (labels[n]) stage.setAttribute('aria-label', labels[n]);
-    };
-    // The stills (before the film, and without it).
-    const place = (n: number) => {
-      shots.forEach((shot, i) => shot.classList.toggle('on', i === n));
-    };
-    const dim = (n: number) => {
-      if (!motion) { place(n); return; }
-      stage.classList.remove('is-dimming');
-      void stage.offsetWidth;
-      stage.classList.add('is-dimming');
-      clearTimeout(swap);
-      swap = window.setTimeout(() => place(n), 260);
-    };
 
-    const show = (n: number, by: 'guest' | 'swipe' | 'film' | 'fuse') => {
-      n = (n + scenes.length) % scenes.length;
-      const guest = by === 'guest' || by === 'swipe';
-      if (guest && !held) { held = true; root.classList.add('is-held'); film?.hold(true); }
-      if (guest) film?.go(n);
-      if (n === on) return;
-      on = n;
-      mark(n);
-      if (!root.classList.contains('has-film')) dim(n);
-      else place(n);
-      // A phone's row follows the film
-      if (by !== 'guest' && row && row.front() !== n) row.go(n);
-    };
-
-    names(tabs, (i) => show(i, 'guest'));
-    // without the film, the fuse: when the line has run the length of the rule, the next scene
-    fuses.forEach((f) => f.addEventListener('animationend', () => { if (!held && !film) show(on + 1, 'fuse'); }));
-    stage.addEventListener('animationend', (e) => { if (e.target === stage.querySelector('.pty-dark')) stage.classList.remove('is-dimming'); });
-
-    // a swipe across the stage moves on or back
-    swipe(stage, (way) => show(on + way, 'swipe'));
-
-    // in view, it plays (and the first time, it begins: the line rises over the still); out of view, it waits
-    const pause = (v: boolean) => {
-      root.classList.toggle('is-paused', v);
-      if (!film) return;
-      if (!v && doorShut()) { onceOpen(() => { if (seen) pause(false); }); return; }
-      if (v) film.pause(true);
-      else if (film.chapter() < 0) film.start(on);
-      else film.pause(false);
-    };
-    if (!held || film) pause(true);
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; pause(!seen); }, { threshold: 0.3 }).observe(stage);
-    document.addEventListener('visibilitychange', () => { if (seen) pause(document.hidden); });
-
-    // a phone's row of cards (styles/rail.css): a swipe to a card is a guest's choice; the film moves the row
-    const rowEl = root.querySelector<HTMLElement>('[data-rail]');
-    if (rowEl) row = rail(rowEl, {
-      dots: root.querySelector<HTMLElement>('.pty-dots'),
-      settle: (i) => { if (i >= 0 && i !== on) show(i, 'guest'); },
-    });
-  }));
+      // a phone's row of cards (styles/rail.css): a swipe to a card is a guest's choice; the film moves the row
+      const rowEl = root.querySelector<HTMLElement>('[data-rail]');
+      if (rowEl)
+        row = rail(rowEl, {
+          dots: root.querySelector<HTMLElement>('.pty-dots'),
+          settle: (i) => {
+            if (i >= 0 && i !== on) show(i, 'guest');
+          },
+        });
+    }),
+  );
 </script>

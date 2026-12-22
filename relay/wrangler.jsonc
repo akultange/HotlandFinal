@@ -6,5 +6,5 @@
   "workers_dev": false,
   "observability": { "enabled": true },
   "vars": { "OUTBOX_URL": "https://hotland.su/api/outbox" },
-  "triggers": { "crons": ["* * * * *"] }
+  "triggers": { "crons": ["* * * * *"] },
 }

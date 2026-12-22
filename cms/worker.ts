@@ -1,6 +1,18 @@
 // The CMS online: a Cloudflare Worker that checks the PIN and commits each save to the repository (settings and secrets:
 // wrangler.jsonc; to publish it: npm run deploy:cms).
-import { check, named, files as dataFiles, upload, issue, valid, same, derive, PATHS, SAVE_MAX, type Upload } from './core';
+import {
+  check,
+  named,
+  files as dataFiles,
+  upload,
+  issue,
+  valid,
+  same,
+  derive,
+  PATHS,
+  SAVE_MAX,
+  type Upload,
+} from './core';
 
 interface Env {
   GITHUB_TOKEN?: string;
@@ -15,7 +27,12 @@ interface Env {
 }
 
 class GitHubError extends Error {
-  constructor(public status: number, detail: string) { super(`GitHub ${status}: ${detail.slice(0, 300)}`); }
+  constructor(
+    public status: number,
+    detail: string,
+  ) {
+    super(`GitHub ${status}: ${detail.slice(0, 300)}`);
+  }
 }
 
 function github(env: Env) {
@@ -34,7 +51,8 @@ function github(env: Env) {
     if (!r.ok) throw new GitHubError(r.status, await r.text());
     return (await r.json()) as T;
   };
-  const decode = (b64: string) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+  const decode = (b64: string) =>
+    new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
   const branch = encodeURIComponent(env.CMS_BRANCH);
   return {
     async read(path: string) {
@@ -52,12 +70,19 @@ function github(env: Env) {
         const tip = await call<{ tree: { sha: string } }>('GET', `/git/commits/${ref.object.sha}`);
         const tree = [];
         for (const c of changes) {
-          const blob = await call<{ sha: string }>('POST', '/git/blobs', c.base64 != null ? { content: c.base64, encoding: 'base64' } : { content: c.text, encoding: 'utf-8' });
+          const blob = await call<{ sha: string }>(
+            'POST',
+            '/git/blobs',
+            c.base64 != null ? { content: c.base64, encoding: 'base64' } : { content: c.text, encoding: 'utf-8' },
+          );
           tree.push({ path: c.path, mode: '100644', type: 'blob', sha: blob.sha });
         }
         const t = await call<{ sha: string }>('POST', '/git/trees', { base_tree: tip.tree.sha, tree });
         const commit = await call<{ sha: string }>('POST', '/git/commits', {
-          message, tree: t.sha, parents: [ref.object.sha], author: { name: 'HOTLAND CMS', email: 'cms@hotland.club' },
+          message,
+          tree: t.sha,
+          parents: [ref.object.sha],
+          author: { name: 'HOTLAND CMS', email: 'cms@hotland.club' },
         });
         try {
           await call('PATCH', `/git/refs/heads/${branch}`, { sha: commit.sha, force: false });
@@ -75,12 +100,24 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const origin = req.headers.get('origin') || '';
-    const allowed = env.CMS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean).includes(origin);
+    const allowed = env.CMS_ORIGINS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .includes(origin);
     const cors: Record<string, string> = allowed
-      ? { 'access-control-allow-origin': origin, 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-max-age': '600', vary: 'origin' }
+      ? {
+          'access-control-allow-origin': origin,
+          'access-control-allow-headers': 'authorization, content-type',
+          'access-control-allow-methods': 'GET, POST, OPTIONS',
+          'access-control-max-age': '600',
+          vary: 'origin',
+        }
       : {};
     const json = (data: unknown, status = 200) =>
-      new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors } });
+      new Response(JSON.stringify(data), {
+        status,
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors },
+      });
 
     if (req.method === 'OPTIONS') return new Response(null, { status: allowed ? 204 : 403, headers: cors });
     if (origin && !allowed) return json({ ok: false, error: 'origin' }, 403);
@@ -108,16 +145,21 @@ export default {
       if (route === 'content' && req.method === 'GET') {
         const [events, media] = await Promise.all([gh.read(PATHS.events), gh.media()]);
         return json({
-          ok: true, mode: 'github', events, media,
+          ok: true,
+          mode: 'github',
+          events,
+          media,
           mediaBase: `https://raw.githubusercontent.com/${env.CMS_REPO}/${env.CMS_BRANCH}/${PATHS.media}/`,
         });
       }
 
       if (route === 'save' && req.method === 'POST') {
-        if (Number(req.headers.get('content-length') || 0) > SAVE_MAX.bytes * 1.4) return json({ ok: false, error: 'too-big' }, 413);
+        if (Number(req.headers.get('content-length') || 0) > SAVE_MAX.bytes * 1.4)
+          return json({ ok: false, error: 'too-big' }, 413);
         const body = (await req.json()) as { content?: unknown; files?: Upload[] };
         const sent = Array.isArray(body.files) ? body.files.slice(0, SAVE_MAX.files + 1) : [];
-        if (sent.length > SAVE_MAX.files) return json({ ok: false, errors: [`no more than ${SAVE_MAX.files} new files at once`] }, 400);
+        if (sent.length > SAVE_MAX.files)
+          return json({ ok: false, errors: [`no more than ${SAVE_MAX.files} new files at once`] }, 400);
         const uploads: { path: string; base64: string; name: string }[] = [];
         for (const f of sent) {
           const u = upload(f);
@@ -133,7 +175,10 @@ export default {
         const data = dataFiles(result.content);
         const sha = await gh.commit(
           `CMS: ${coming.length} coming nights, ${past.length} past${keep.length ? `; ${keep.length} new file${keep.length > 1 ? 's' : ''}` : ''}`,
-          [...keep.map((u) => ({ path: u.path, base64: u.base64 })), ...Object.entries(data).map(([path, text]) => ({ path, text }))],
+          [
+            ...keep.map((u) => ({ path: u.path, base64: u.base64 })),
+            ...Object.entries(data).map(([path, text]) => ({ path, text })),
+          ],
         );
         console.log(JSON.stringify({ cms: 'save', commit: sha, files: keep.length }));
         return json({ ok: true, mode: 'github', commit: sha });
@@ -143,7 +188,10 @@ export default {
     } catch (e) {
       console.log(JSON.stringify({ cms: 'error', detail: String(e).slice(0, 400) }));
       const status = e instanceof GitHubError && (e.status === 401 || e.status === 403) ? 503 : 502;
-      return json({ ok: false, error: status === 503 ? 'github-token' : 'github', detail: String(e).slice(0, 200) }, status);
+      return json(
+        { ok: false, error: status === 503 ? 'github-token' : 'github', detail: String(e).slice(0, 200) },
+        status,
+      );
     }
   },
 };

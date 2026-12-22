@@ -10,39 +10,83 @@ import { site } from '../data/site';
 import { careers } from '../data/content';
 import { keepShort } from '../data/format';
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = ui[lang];
 const f = t.form;
 const L = {
   ru: {
-    title: 'Анкета', back: 'Назад', next: 'Дальше', send: 'Отправить',
-    h1: 'Выберите роль', lead1: 'Ответим в течение двух дней. Всё останется между нами.',
-    h2: 'Как с вами связаться?', as: 'Роль', change: 'изменить', via: 'Где удобнее ответить',
-    h3: 'Пара слов о себе', about: 'О себе', aboutPh: 'Опыт, где вы работали или выступали, ссылка на портфолио',
-    tg: 'Фото и видео удобнее прислать в Telegram:', tgLink: 'написать',
-    doneH: 'Спасибо, анкета у нас', doneText: 'Ответим в течение двух дней. Ваш номер видят только менеджеры клуба.', ok: 'Хорошо',
-    failH: 'Не получилось отправить', failText: 'Анкета сохранена: попробуйте отправить ещё раз.', failWa: ' Или напишите нам в WhatsApp, анкета уже в сообщении.',
+    title: 'Анкета',
+    back: 'Назад',
+    next: 'Дальше',
+    send: 'Отправить',
+    h1: 'Выберите роль',
+    lead1: 'Ответим в течение двух дней. Всё останется между нами.',
+    h2: 'Как с вами связаться?',
+    as: 'Роль',
+    change: 'изменить',
+    via: 'Где удобнее ответить',
+    h3: 'Пара слов о себе',
+    about: 'О себе',
+    aboutPh: 'Опыт, где вы работали или выступали, ссылка на портфолио',
+    tg: 'Фото и видео удобнее прислать в Telegram:',
+    tgLink: 'написать',
+    doneH: 'Спасибо, анкета у нас',
+    doneText: 'Ответим в течение двух дней. Ваш номер видят только менеджеры клуба.',
+    ok: 'Хорошо',
+    failH: 'Не получилось отправить',
+    failText: 'Анкета сохранена: попробуйте отправить ещё раз.',
+    failWa: ' Или напишите нам в WhatsApp, анкета уже в сообщении.',
     hello: 'Здравствуйте. Хочу работать в HOTLAND.',
   },
   en: {
-    title: 'Application', back: 'Back', next: 'Next', send: 'Send',
-    h1: 'Choose a role', lead1: 'We reply within two days. It all stays between us.',
-    h2: 'How do we reach you?', as: 'Role', change: 'change', via: 'Where should we reply',
-    h3: 'A few words about you', about: 'About you', aboutPh: 'Experience, where you’ve worked or performed, a link to your portfolio',
-    tg: 'Photos and videos are easiest on Telegram:', tgLink: 'message us',
-    doneH: 'Thank you, we have your application', doneText: 'We’ll reply within two days. Only the club’s managers see your number.', ok: 'Done',
-    failH: 'We couldn’t send it', failText: 'Your application is kept: try sending it again.', failWa: ' Or message us on WhatsApp, your application is already in the message.',
+    title: 'Application',
+    back: 'Back',
+    next: 'Next',
+    send: 'Send',
+    h1: 'Choose a role',
+    lead1: 'We reply within two days. It all stays between us.',
+    h2: 'How do we reach you?',
+    as: 'Role',
+    change: 'change',
+    via: 'Where should we reply',
+    h3: 'A few words about you',
+    about: 'About you',
+    aboutPh: 'Experience, where you’ve worked or performed, a link to your portfolio',
+    tg: 'Photos and videos are easiest on Telegram:',
+    tgLink: 'message us',
+    doneH: 'Thank you, we have your application',
+    doneText: 'We’ll reply within two days. Only the club’s managers see your number.',
+    ok: 'Done',
+    failH: 'We couldn’t send it',
+    failText: 'Your application is kept: try sending it again.',
+    failWa: ' Or message us on WhatsApp, your application is already in the message.',
     hello: 'Hello. I’d like to work at HOTLAND.',
   },
   zh: {
-    title: '申请表', back: '返回', next: '下一步', send: '提交',
-    h1: '选择岗位', lead1: '我们将在两天内回复。一切只在你我之间。',
-    h2: '如何联系您？', as: '岗位', change: '更改', via: '在哪里回复您更方便',
-    h3: '简单介绍一下自己', about: '关于您', aboutPh: '经验、曾经工作或演出的地方、作品集链接',
-    tg: '照片和视频通过Telegram发送更方便：', tgLink: '发消息',
-    doneH: '谢谢，我们已收到您的申请', doneText: '我们将在两天内回复。只有俱乐部经理能看到您的电话号码。', ok: '完成',
-    failH: '发送失败', failText: '申请已保存：请再次尝试发送。', failWa: '或者通过WhatsApp联系我们，申请内容已写在消息中。',
+    title: '申请表',
+    back: '返回',
+    next: '下一步',
+    send: '提交',
+    h1: '选择岗位',
+    lead1: '我们将在两天内回复。一切只在你我之间。',
+    h2: '如何联系您？',
+    as: '岗位',
+    change: '更改',
+    via: '在哪里回复您更方便',
+    h3: '简单介绍一下自己',
+    about: '关于您',
+    aboutPh: '经验、曾经工作或演出的地方、作品集链接',
+    tg: '照片和视频通过Telegram发送更方便：',
+    tgLink: '发消息',
+    doneH: '谢谢，我们已收到您的申请',
+    doneText: '我们将在两天内回复。只有俱乐部经理能看到您的电话号码。',
+    ok: '完成',
+    failH: '发送失败',
+    failText: '申请已保存：请再次尝试发送。',
+    failWa: '或者通过WhatsApp联系我们，申请内容已写在消息中。',
     hello: '您好，我想在HOTLAND工作。',
   },
 }[lang];
@@ -52,43 +96,82 @@ const script = { hello: L.hello, sending: f.sending, needContact: f.needContact,
 // width: its copy is chosen by that, not by the panel's own width, which "auto" would measure.
 const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1px', false);
 ---
-<dialog class="apl" id="apply-dlg" aria-labelledby="apl-title" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)}>
-  <h2 class="sr-only" id="apl-title">{L.title}</h2>
+
+<dialog
+  class="apl"
+  id="apply-dlg"
+  aria-labelledby="apl-title"
+  data-lenis-prevent
+  data-wa={site.whatsapp}
+  data-l={JSON.stringify(script)}
+>
+  <h2 class="sr-only" id="apl-title">
+    {L.title}
+  </h2>
   <div class="apl-in">
-    <figure class="apl-pic apl-room" aria-hidden="true"><img src="/media/casting-room.webp" {...pic} alt="" loading="lazy" decoding="async" /></figure>
+    <figure class="apl-pic apl-room" aria-hidden="true">
+      <img src="/media/casting-room.webp" {...pic} alt="" loading="lazy" decoding="async" />
+    </figure>
     <form class="apl-box" novalidate data-step="1">
       <header class="apl-top">
         <button class="apl-x" type="button" data-apl-close aria-label={t.close}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
         </button>
       </header>
-      <span class="apl-line" aria-hidden="true"><i></i></span>
+      <span class="apl-line" aria-hidden="true">
+        <i></i>
+      </span>
 
       <div class="apl-steps">
         {/* 1: the role */}
         <fieldset class="apl-step" data-s="1" aria-labelledby="apl-h1">
-          <h3 class="apl-h" id="apl-h1" tabindex="-1">{L.h1}</h3>
+          <h3 class="apl-h" id="apl-h1" tabindex="-1">
+            {L.h1}
+          </h3>
           <p class="apl-lead" set:html={keepShort(L.lead1, lang)} />
           <div class="apl-roles">
             {careers.roles.map((r) => (
-              <label><input type="radio" name="role" value={tr(r, lang)} data-ru={r.ru} /><span>{tr(r, lang)}</span></label>
+              <label>
+                <input type="radio" name="role" value={tr(r, lang)} data-ru={r.ru} />
+                <span>{tr(r, lang)}</span>
+              </label>
             ))}
           </div>
         </fieldset>
 
         {/* 2: how to reach you */}
         <fieldset class="apl-step" data-s="2" aria-labelledby="apl-h2" hidden>
-          <h3 class="apl-h" id="apl-h2" tabindex="-1">{L.h2}</h3>
-          <p class="apl-chosen">{L.as}: <b data-apl-role></b> <button type="button" class="apl-change" data-apl-goto="1">{L.change}</button></p>
+          <h3 class="apl-h" id="apl-h2" tabindex="-1">
+            {L.h2}
+          </h3>
+          <p class="apl-chosen">
+            {L.as}: <b data-apl-role></b>{' '}
+            <button type="button" class="apl-change" data-apl-goto="1">
+              {L.change}
+            </button>
+          </p>
           <div class="apl-fields">
-            <div class="field"><label for="apl-name">{f.name}</label><input id="apl-name" name="name" autocomplete="name" required /></div>
-            <div class="field"><label for="apl-phone">{f.phone}</label><input id="apl-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required /></div>
+            <div class="field">
+              <label for="apl-name">{f.name}</label>
+              <input id="apl-name" name="name" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="apl-phone">{f.phone}</label>
+              <input id="apl-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required />
+            </div>
           </div>
           <div class="apl-via" role="radiogroup" aria-labelledby="apl-via-l">
-            <p class="apl-via-l" id="apl-via-l">{L.via}</p>
+            <p class="apl-via-l" id="apl-via-l">
+              {L.via}
+            </p>
             <div class="apl-pills">
               {vias.map((v, i) => (
-                <label class="apl-pill"><input type="radio" name="messenger" value={v} checked={i === 0} /><span>{v}</span></label>
+                <label class="apl-pill">
+                  <input type="radio" name="messenger" value={v} checked={i === 0} />
+                  <span>{v}</span>
+                </label>
               ))}
             </div>
           </div>
@@ -96,37 +179,73 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
 
         {/* 3: a few words, and the consent */}
         <fieldset class="apl-step" data-s="3" aria-labelledby="apl-h3" hidden>
-          <h3 class="apl-h" id="apl-h3" tabindex="-1">{L.h3}</h3>
-          <div class="field full"><label for="apl-about">{L.about}</label><textarea id="apl-about" name="about" rows="5" maxlength="800" placeholder={L.aboutPh}></textarea></div>
-          {site.telegramCasting && <p class="apl-hint">{L.tg} <a href={site.telegramCasting} target="_blank" rel="noopener">{L.tgLink}</a></p>}
+          <h3 class="apl-h" id="apl-h3" tabindex="-1">
+            {L.h3}
+          </h3>
+          <div class="field full">
+            <label for="apl-about">{L.about}</label>
+            <textarea id="apl-about" name="about" rows="5" maxlength="800" placeholder={L.aboutPh}></textarea>
+          </div>
+          {site.telegramCasting && (
+            <p class="apl-hint">
+              {L.tg}{' '}
+              <a href={site.telegramCasting} target="_blank" rel="noopener">
+                {L.tgLink}
+              </a>
+            </p>
+          )}
           <ConsentLine lang={lang} />
         </fieldset>
 
         {/* sent */}
         <div class="apl-step apl-end" data-s="done" role="status" hidden>
           <span class="apl-mark" aria-hidden="true"></span>
-          <p class="apl-h" tabindex="-1">{L.doneH}</p>
+          <p class="apl-h" tabindex="-1">
+            {L.doneH}
+          </p>
           <p class="apl-lead">{L.doneText}</p>
-          <div class="btns"><button class="btn btn-crimson" type="button" data-apl-close>{L.ok}</button></div>
+          <div class="btns">
+            <button class="btn btn-crimson" type="button" data-apl-close>
+              {L.ok}
+            </button>
+          </div>
         </div>
 
         {/* not sent: the same application again, or WhatsApp with it in the message */}
         <div class="apl-step apl-end" data-s="fail" role="alert" hidden>
-          <p class="apl-h" tabindex="-1">{L.failH}</p>
+          <p class="apl-h" tabindex="-1">
+            {L.failH}
+          </p>
           <p class="apl-lead">{L.failText + (site.whatsapp ? L.failWa : '')}</p>
           <div class="btns">
-            <button class="btn btn-crimson" type="button" data-apl-retry>{f.retry}</button>
-            {site.whatsapp && <a class="btn" data-apl-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
-            {site.telegramCasting && <a class="btn" href={site.telegramCasting} target="_blank" rel="noopener">Telegram</a>}
+            <button class="btn btn-crimson" type="button" data-apl-retry>
+              {f.retry}
+            </button>
+            {site.whatsapp && (
+              <a class="btn" data-apl-wa href={site.whatsapp} target="_blank" rel="noopener">
+                {f.sendWa}
+              </a>
+            )}
+            {site.telegramCasting && (
+              <a class="btn" href={site.telegramCasting} target="_blank" rel="noopener">
+                Telegram
+              </a>
+            )}
           </div>
         </div>
       </div>
 
       <footer class="apl-foot">
         <p class="apl-err" id="apl-err" role="alert" hidden></p>
-        <button class="btn apl-back" type="button" data-apl-back>{L.back}</button>
-        <button class="btn btn-crimson apl-next" type="button" data-apl-next>{L.next}</button>
-        <button class="btn btn-crimson apl-send" type="submit" hidden>{L.send}</button>
+        <button class="btn apl-back" type="button" data-apl-back>
+          {L.back}
+        </button>
+        <button class="btn btn-crimson apl-next" type="button" data-apl-next>
+          {L.next}
+        </button>
+        <button class="btn btn-crimson apl-send" type="submit" hidden>
+          {L.send}
+        </button>
       </footer>
     </form>
   </div>
@@ -145,7 +264,12 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
   function apply(dlg: HTMLDialogElement) {
     type Step = '1' | '2' | '3' | 'done' | 'fail';
     const form = dlg.querySelector<HTMLFormElement>('form')!;
-    const L = JSON.parse(dlg.dataset.l!) as { needContact: string; needConsent: string; hello: string; sending: string };
+    const L = JSON.parse(dlg.dataset.l!) as {
+      needContact: string;
+      needConsent: string;
+      hello: string;
+      sending: string;
+    };
     const steps = Array.from(dlg.querySelectorAll<HTMLElement>('[data-s]'));
     const chosen = dlg.querySelector<HTMLElement>('[data-apl-role]')!;
     const back = dlg.querySelector<HTMLButtonElement>('[data-apl-back]')!;
@@ -158,7 +282,11 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
     let step: Step = '1';
 
     // the name and the phone on step 2, the consent on step 3
-    const { clear, wrong } = checker(form, dlg.querySelector<HTMLElement>('.apl-err')!, [written(name), dialled(phone), agreed(consent)]);
+    const { clear, wrong } = checker(form, dlg.querySelector<HTMLElement>('.apl-err')!, [
+      written(name),
+      dialled(phone),
+      agreed(consent),
+    ]);
 
     /** Show a step: its number above, the line filling, the buttons it needs; the eye (and the keyboard) on it. */
     function show(s: Step, focus = true) {
@@ -182,7 +310,10 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
     /** Open it, on the second step where the role is chosen already (`i`). */
     function open(i?: number) {
       if (dlg.open) return;
-      if (step === 'done' || step === 'fail') { form.reset(); step = '1'; }
+      if (step === 'done' || step === 'fail') {
+        form.reset();
+        step = '1';
+      }
       if (i !== undefined && roles[i]) {
         roles[i].checked = true;
         chosen.textContent = roles[i].value;
@@ -213,19 +344,31 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
     const pick = (r: HTMLInputElement) => {
       chosen.textContent = r.value;
       clearTimeout(auto);
-      auto = window.setTimeout(() => { if (step === '1' && dlg.open) show('2'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280);
+      auto = window.setTimeout(
+        () => {
+          if (step === '1' && dlg.open) show('2');
+        },
+        matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280,
+      );
     };
     for (const r of roles) {
       r.addEventListener('change', () => pick(r));
-      r.addEventListener('click', () => { if (r.checked) pick(r); });
+      r.addEventListener('click', () => {
+        if (r.checked) pick(r);
+      });
     }
     dlg.querySelector('[data-apl-goto="1"]')?.addEventListener('click', () => show('1'));
     back.addEventListener('click', () => show(step === '3' ? '2' : '1'));
-    const toThree = () => { if (!wrong([name, phone], L.needContact)) show('3'); };
+    const toThree = () => {
+      if (!wrong([name, phone], L.needContact)) show('3');
+    };
     next.addEventListener('click', toThree);
     // Enter in a field of step 2 goes on to step 3 (not straight to sending)
     form.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && step === '2' && e.target instanceof HTMLInputElement) { e.preventDefault(); toThree(); }
+      if (e.key === 'Enter' && step === '2' && e.target instanceof HTMLInputElement) {
+        e.preventDefault();
+        toThree();
+      }
     });
 
     form.addEventListener('submit', async (e) => {
@@ -233,11 +376,17 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
       if (step !== '3' || button.disabled || wrong([consent], L.needConsent)) return;
       const fields = new FormData(form);
       const said = (k: string) => String(fields.get(k) || '').trim();
-      const applied = await sending(button, L.sending, () => send('/api/careers', {
-        role: role()?.dataset.ru ?? said('role'), // as the managers read it, in Russian
-        name: said('name'), phone: said('phone'), messenger: answerBy(said('messenger')), about: said('about'),
-        website: said('website'), consent: consent.checked,
-      }));
+      const applied = await sending(button, L.sending, () =>
+        send('/api/careers', {
+          role: role()?.dataset.ru ?? said('role'), // as the managers read it, in Russian
+          name: said('name'),
+          phone: said('phone'),
+          messenger: answerBy(said('messenger')),
+          about: said('about'),
+          website: said('website'),
+          consent: consent.checked,
+        }),
+      );
       if (applied) {
         track('careers_sent');
         show('done');
@@ -245,11 +394,20 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
       }
       track('careers_failed');
       const link = dlg.querySelector<HTMLAnchorElement>('[data-apl-wa]');
-      if (link) link.href = whatsapp(dlg, [L.hello, `${said('role')}: ${said('name')}, ${said('phone')} (${said('messenger')})`, said('about')].filter(Boolean).join('\n'));
+      if (link)
+        link.href = whatsapp(
+          dlg,
+          [L.hello, `${said('role')}: ${said('name')}, ${said('phone')} (${said('messenger')})`, said('about')]
+            .filter(Boolean)
+            .join('\n'),
+        );
       show('fail');
     });
     // the same application again: back on its last step, everything still filled in, and sent
-    dlg.querySelector('[data-apl-retry]')?.addEventListener('click', () => { show('3', false); form.requestSubmit(); });
+    dlg.querySelector('[data-apl-retry]')?.addEventListener('click', () => {
+      show('3', false);
+      form.requestSubmit();
+    });
 
     // arriving at /careers/#apply (a shared link, or a link followed without scripts): it opens straight away, with
     // the role from ?role= if there is one

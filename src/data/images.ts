@@ -11,10 +11,15 @@ const known = new Map<string, Promise<{ width: number; height: number } | null>>
 /** A picture's own size, read from the file in public/. */
 export function dims(src: string) {
   if (!known.has(src)) {
-    known.set(src, sharp(path.join(process.cwd(), 'public', src)).metadata().then(
-      (m) => (m.width && m.height ? { width: m.width, height: m.height } : null),
-      () => null,
-    ));
+    known.set(
+      src,
+      sharp(path.join(process.cwd(), 'public', src))
+        .metadata()
+        .then(
+          (m) => (m.width && m.height ? { width: m.width, height: m.height } : null),
+          () => null,
+        ),
+    );
   }
   return known.get(src)!;
 }
@@ -26,7 +31,11 @@ const set = (widths: number[], own: number, url: (w: number) => string, original
 
 /** srcset and sizes for a photograph in public/media. `sizes` says how wide it shows; a lazy picture lets the
  *  browser measure that itself where it can ("auto"), the rest is for those that can't. */
-export async function photo(src: string | undefined, sizes: string, lazy = true): Promise<{ srcset?: string; sizes?: string }> {
+export async function photo(
+  src: string | undefined,
+  sizes: string,
+  lazy = true,
+): Promise<{ srcset?: string; sizes?: string }> {
   const m = src?.match(/^\/media\/([^/]+\.(?:webp|jpe?g|png))$/);
   if (!src || !m) return {};
   const d = await dims(src);

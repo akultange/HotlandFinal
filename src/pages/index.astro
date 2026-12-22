@@ -4,6 +4,7 @@ import { site } from '../data/site';
 const abs = (p: string) => new URL(p, Astro.site).href;
 const noindex = !site.listed || Astro.site?.origin !== site.url;
 ---
+
 <!doctype html>
 <html lang="ru">
   <head>
@@ -29,6 +30,9 @@ const noindex = !site.listed || Astro.site?.origin !== site.url;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body style="background:#141414;color:#ecece8;font-family:'Helvetica Neue',Arial,sans-serif">
-    <a href="/ru/">Русский</a> · <a href="/en/">English</a> · <a href="/zh/" lang="zh-Hans">中文</a>
+    <a href="/ru/">Русский</a> · <a href="/en/">English</a> ·{' '}
+    <a href="/zh/" lang="zh-Hans">
+      中文
+    </a>
   </body>
 </html>

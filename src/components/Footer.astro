@@ -6,40 +6,65 @@ import { site, usualNight, hoursOther } from '../data/site';
 import { documents, sections } from '../data/links';
 import PhoneIcon from './PhoneIcon.astro';
 import Channels from './Channels.astro';
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = ui[lang];
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href) ? 'page' : undefined);
 const otherNights = hoursOther(lang);
 ---
+
 <footer class="ft">
   <div class="wrap">
     <div class="ft-host">
       <div class="ftg" data-ftg>
         <div class="ftg-bill">
-          <nav class="ftg-col ftg-nav" aria-label={say(lang, 'Разделы внизу страницы', 'Sections, at the foot of the page', '页脚栏目')}>
+          <nav
+            class="ftg-col ftg-nav"
+            aria-label={say(lang, 'Разделы внизу страницы', 'Sections, at the foot of the page', '页脚栏目')}
+          >
             <p class="ftg-k">{t.sections}</p>
             <ul class="ftg-list">
-              {sections(lang).map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
+              {sections(lang).map((l) => (
+                <li>
+                  <a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
           <div class="ftg-col ftg-night">
             <p class="ftg-k">{say(lang, 'Время работы', 'Opening hours', '营业时间')}</p>
-            <p class="ftg-hours"><time>{usualNight.open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{say(lang, ' до ', ' to ', '至')}</span><time>{usualNight.close}</time></p>
+            <p class="ftg-hours">
+              <time>{usualNight.open}</time>
+              <span class="ftg-dash" aria-hidden="true"></span>
+              <span class="sr-only">{say(lang, ' до ', ' to ', '至')}</span>
+              <time>{usualNight.close}</time>
+            </p>
             {otherNights && <p class="ftg-also">{otherNights}</p>}
-            <a class="btn btn-crimson ftg-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
+            <a class="btn btn-crimson ftg-book" href={`/${lang}/booking/`}>
+              {t.bookTable}
+            </a>
           </div>
           <div class="ftg-side">
             <div class="ftg-col ftg-where">
               <p class="ftg-k">{say(lang, 'Адрес', 'Address', '地址')}</p>
-              <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">{site.address[lang]}</a>
+              <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">
+                {site.address[lang]}
+              </a>
             </div>
             <div class="ftg-col ftg-reach">
               <p class="ftg-k">{say(lang, 'Связаться', 'Reach us', '联系')}</p>
-              <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a>
+              <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>
+                {site.email}
+              </a>
               <div class="ftg-ics">
-                <button class="ic-btn" type="button" data-contact="callback" aria-label={t.callback}><PhoneIcon /></button>
+                <button class="ic-btn" type="button" data-contact="callback" aria-label={t.callback}>
+                  <PhoneIcon />
+                </button>
                 <Channels lang={lang} />
               </div>
             </div>
@@ -47,11 +72,24 @@ const otherNights = hoursOther(lang);
         </div>
         <div class="ftg-print">
           <div class="ftg-fine">
-            <p class="ftg-copy">© {new Date().getFullYear()} {site.name}</p>
+            <p class="ftg-copy">
+              © {new Date().getFullYear()} {site.name}
+            </p>
             <details class="ftg-pol" data-ftg-pol>
-              <summary class="ftg-a">{say(lang, 'Политика конфиденциальности', 'Privacy policy', '隐私政策')}<svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 5 5 1l4 4" /></svg></summary>
+              <summary class="ftg-a">
+                {say(lang, 'Политика конфиденциальности', 'Privacy policy', '隐私政策')}
+                <svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
+                  <path d="M1 5 5 1l4 4" />
+                </svg>
+              </summary>
               <ul class="ftg-pol-list">
-                {documents(lang).map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
+                {documents(lang).map((l) => (
+                  <li>
+                    <a class="ftg-a" href={l.href}>
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </details>
           </div>
@@ -66,6 +104,10 @@ const otherNights = hoursOther(lang);
   // the legal pages open over the foot; a choice among them closes the list
   document.querySelectorAll<HTMLDetailsElement>('[data-ftg-pol]').forEach((d) => {
     popover(d);
-    d.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { d.open = false; }));
+    d.querySelectorAll('a').forEach((a) =>
+      a.addEventListener('click', () => {
+        d.open = false;
+      }),
+    );
   });
 </script>

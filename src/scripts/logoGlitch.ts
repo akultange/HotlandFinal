@@ -6,25 +6,55 @@ const STILL = 1.6;
 const STEP = 1 / 30; // the broken state changes at most this often, as the clip's frames do
 const SPREAD = 0.73; // the letters' distance from the needle at the start, against their own (opening over STILL)
 // The colours: the clip's, in the club's one light.
-const WINE = '#3e0005', CRIMSON = '#9f0d14', CRIMSON_HI = '#b8141c', LIGHT = '#e3160b', HOT = '#ff4524', HEAT = '#ff8257', CORE = '#ffe2d4', STEEL = '#c4c9cc';
+const WINE = '#3e0005',
+  CRIMSON = '#9f0d14',
+  CRIMSON_HI = '#b8141c',
+  LIGHT = '#e3160b',
+  HOT = '#ff4524',
+  HEAT = '#ff8257',
+  CORE = '#ffe2d4',
+  STEEL = '#c4c9cc';
 // pale ones few: many, and it goes pink; and a dark one, or one red against the next is a flat slab, not noise
 const NOISE = [WINE, CRIMSON_HI, CRIMSON_HI, LIGHT, LIGHT, LIGHT, HOT, HOT, HEAT, CORE, STEEL];
-const BRIGHT = [HOT, LIGHT, HEAT, LIGHT], DARK = [WINE, '#2a0004', CRIMSON, '#5a0710'];
+const BRIGHT = [HOT, LIGHT, HEAT, LIGHT],
+  DARK = [WINE, '#2a0004', CRIMSON, '#5a0710'];
 const BARS = [...BRIGHT, ...DARK];
-const FILLS_EARLY: string[][] = [[HOT, CRIMSON_HI, LIGHT], [LIGHT, HEAT, HOT], [CRIMSON_HI, HOT, HEAT], [HOT, LIGHT, CORE]];
-const FILLS_LATE: string[][] = [[LIGHT, HOT, HEAT], [HEAT, '#ffa27a', LIGHT], [HOT, HEAT, '#ffbf9e'], [CRIMSON_HI, LIGHT, HEAT], [HEAT, LIGHT, HOT]];
+const FILLS_EARLY: string[][] = [
+  [HOT, CRIMSON_HI, LIGHT],
+  [LIGHT, HEAT, HOT],
+  [CRIMSON_HI, HOT, HEAT],
+  [HOT, LIGHT, CORE],
+];
+const FILLS_LATE: string[][] = [
+  [LIGHT, HOT, HEAT],
+  [HEAT, '#ffa27a', LIGHT],
+  [HOT, HEAT, '#ffbf9e'],
+  [CRIMSON_HI, LIGHT, HEAT],
+  [HEAT, LIGHT, HOT],
+];
 const SMEARS = [LIGHT, LIGHT, CRIMSON_HI, HEAT, CRIMSON, HOT];
 
 type Opts = { strike?: () => void; done?: () => void };
 type Layer = { el: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
 type Slice = { y: number; h: number; dx: number; on: boolean };
-type Block = { a: number; b: number; y: number; h: number; kind: 'noise' | 'bar'; color: string; alpha: number; nx: number; ny: number };
+type Block = {
+  a: number;
+  b: number;
+  y: number;
+  h: number;
+  kind: 'noise' | 'bar';
+  color: string;
+  alpha: number;
+  nx: number;
+  ny: number;
+};
 type Fill = { i: number; c: string[]; part: 0 | 1 | 2 | 3 | 4; angle: number; alpha: number };
 type Smear = { i: number; y: number; h: number; dir: -1 | 1; len: number; color: string; alpha: number };
 
 const layer = (w: number, h: number): Layer => {
   const el = document.createElement('canvas');
-  el.width = Math.max(1, w); el.height = Math.max(1, h);
+  el.width = Math.max(1, w);
+  el.height = Math.max(1, h);
   return { el, ctx: el.getContext('2d')! };
 };
 const ease = (x: number) => 1 - (1 - x) * (1 - x);
@@ -35,12 +65,15 @@ const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 /** The clip's noise, made once: big soft blotches of its colours, smeared sideways as its are, on a ground (a
  *  deep wine for the band behind the word; a brighter one for the letters made of it), to be drawn blocky. */
 function noiseTexture(ground: string, count: number): Layer {
-  const n = layer(192, 24), c = n.ctx;
+  const n = layer(192, 24),
+    c = n.ctx;
   c.fillStyle = ground;
   c.fillRect(0, 0, 192, 24);
   // laid over one another, not added: added, they ran to white wherever they gathered
   for (let i = 0; i < count; i++) {
-    const x = Math.random() * 192, y = Math.random() * 24, r = rnd(4, 13);
+    const x = Math.random() * 192,
+      y = Math.random() * 24,
+      r = rnd(4, 13);
     const sx = rnd(1.4, 3);
     c.setTransform(sx, 0, 0, 1, x - sx * x, 0); // stretched sideways about its own middle
     const g = c.createRadialGradient(x, y, 0, x, y, r);
@@ -59,19 +92,26 @@ function noiseTexture(ground: string, count: number): Layer {
 
 /** Plays the entrance on `box` (the logo's own box, positioned) over `svg` (its logo). */
 export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) {
-  let over = false, raf = 0, struck = false;
+  let over = false,
+    raf = 0,
+    struck = false;
   const cv = document.createElement('canvas');
   cv.className = 'hv-glx-cv';
   cv.setAttribute('aria-hidden', 'true');
   const y0 = scrollY;
-  const onScroll = () => { if (Math.abs(scrollY - y0) > 2) finish(); };
+  const onScroll = () => {
+    if (Math.abs(scrollY - y0) > 2) finish();
+  };
   function finish() {
     if (over) return;
     over = true;
     cancelAnimationFrame(raf);
     removeEventListener('scroll', onScroll);
     removeEventListener('resize', finish);
-    if (!struck) { struck = true; opts.strike?.(); }
+    if (!struck) {
+      struck = true;
+      opts.strike?.();
+    }
     // The logo comes back at once, under the canvas, and only the canvas fades.
     box.classList.remove('is-glx');
     cv.style.opacity = '0';
@@ -86,44 +126,67 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
     // frame and the logo are one picture when it hands them over.
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const vb = svg.viewBox.baseVal;
-    const bR = box.getBoundingClientRect(), sR = svg.getBoundingClientRect();
-    const sx0 = sR.left * dpr, sy0 = sR.top * dpr, sW = sR.width * dpr, sH = sR.height * dpr;
+    const bR = box.getBoundingClientRect(),
+      sR = svg.getBoundingClientRect();
+    const sx0 = sR.left * dpr,
+      sy0 = sR.top * dpr,
+      sW = sR.width * dpr,
+      sH = sR.height * dpr;
     const s = Math.min(sW / vb.width, sH / vb.height);
     if (!s || !isFinite(s)) throw new Error('no size');
-    const snapX = Math.round(sx0), snapY = Math.round(sy0), snapW = Math.round(sx0 + sW) - snapX, snapH = Math.round(sy0 + sH) - snapY;
-    const kx = (s * snapW) / sW, ky = (s * snapH) / sH; // a unit, in the screen's pixels
-    const ux = snapX + ((sW - vb.width * s) / 2) * (snapW / sW), uy = snapY + ((sH - vb.height * s) / 2) * (snapH / sH); // the viewBox's corner
-    const padX = Math.round((vb.width * kx) / dpr * 0.22), padY = Math.round((vb.height * ky) / dpr * 2.4); // css px
-    const devL = Math.floor(ux - padX * dpr), devT = Math.floor(uy - padY * dpr);
-    cv.width = Math.ceil(vb.width * kx + 2 * padX * dpr); cv.height = Math.ceil(vb.height * ky + 2 * padY * dpr);
+    const snapX = Math.round(sx0),
+      snapY = Math.round(sy0),
+      snapW = Math.round(sx0 + sW) - snapX,
+      snapH = Math.round(sy0 + sH) - snapY;
+    const kx = (s * snapW) / sW,
+      ky = (s * snapH) / sH; // a unit, in the screen's pixels
+    const ux = snapX + ((sW - vb.width * s) / 2) * (snapW / sW),
+      uy = snapY + ((sH - vb.height * s) / 2) * (snapH / sH); // the viewBox's corner
+    const padX = Math.round(((vb.width * kx) / dpr) * 0.22),
+      padY = Math.round(((vb.height * ky) / dpr) * 2.4); // css px
+    const devL = Math.floor(ux - padX * dpr),
+      devT = Math.floor(uy - padY * dpr);
+    cv.width = Math.ceil(vb.width * kx + 2 * padX * dpr);
+    cv.height = Math.ceil(vb.height * ky + 2 * padY * dpr);
     Object.assign(cv.style, {
-      left: `${(devL / dpr - bR.left).toFixed(4)}px`, top: `${(devT / dpr - bR.top).toFixed(4)}px`,
-      width: `${(cv.width / dpr).toFixed(4)}px`, height: `${(cv.height / dpr).toFixed(4)}px`,
+      left: `${(devL / dpr - bR.left).toFixed(4)}px`,
+      top: `${(devT / dpr - bR.top).toFixed(4)}px`,
+      width: `${(cv.width / dpr).toFixed(4)}px`,
+      height: `${(cv.height / dpr).toFixed(4)}px`,
     });
     const main = cv.getContext('2d');
     if (!main) throw new Error('no canvas');
 
     // The pictures: the logo's letters and the graphite under them, without its sign, a margin of M units round them.
     const M = 4;
-    const X0 = Math.floor(ux - devL - M * kx), Y0 = Math.floor(uy - devT - M * ky); // the pictures' corner on the canvas
-    const vx = vb.x + (devL + X0 - ux) / kx, vy = vb.y + (devT + Y0 - uy) / ky; // ... and in the logo's units
-    const rw = Math.ceil((vb.x + vb.width + M - vx) * kx), rh = Math.ceil((vb.y + vb.height + M - vy) * ky);
+    const X0 = Math.floor(ux - devL - M * kx),
+      Y0 = Math.floor(uy - devT - M * ky); // the pictures' corner on the canvas
+    const vx = vb.x + (devL + X0 - ux) / kx,
+      vy = vb.y + (devT + Y0 - uy) / ky; // ... and in the logo's units
+    const rw = Math.ceil((vb.x + vb.width + M - vx) * kx),
+      rh = Math.ceil((vb.y + vb.height + M - vy) * ky);
     const picture = async (drop: string) => {
       const clone = svg.cloneNode(true) as SVGSVGElement;
       clone.querySelectorAll(drop).forEach((n) => n.remove());
-      clone.removeAttribute('class'); clone.removeAttribute('style');
+      clone.removeAttribute('class');
+      clone.removeAttribute('style');
       clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       clone.setAttribute('viewBox', `${vx} ${vy} ${rw / kx} ${rh / ky}`);
-      clone.setAttribute('width', String(rw)); clone.setAttribute('height', String(rh));
+      clone.setAttribute('width', String(rw));
+      clone.setAttribute('height', String(rh));
       clone.setAttribute('preserveAspectRatio', 'none');
       // Only the gradients and clips the letters point to, from the page's shared ones, and what those point to.
       const ns = 'http://www.w3.org/2000/svg';
       const defs = document.createElementNS(ns, 'defs');
-      const seen = new Set<string>(), queue: string[] = [];
+      const seen = new Set<string>(),
+        queue: string[] = [];
       const scan = (str: string) => {
         for (const m of str.matchAll(/url\(#([^)"']+)\)|href="#([^"]+)"/g)) {
           const id = m[1] || m[2];
-          if (id && !seen.has(id)) { seen.add(id); queue.push(id); }
+          if (id && !seen.has(id)) {
+            seen.add(id);
+            queue.push(id);
+          }
         }
       };
       scan(clone.outerHTML);
@@ -145,26 +208,41 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
     if (over) return;
 
     // each letter's place (in units), and the needle's: the L stands at it, and the others spread from it
-    const glyphs = [...svg.querySelectorAll<SVGGElement>('.logo-letters > g')].map((g) => {
-      const b = ((g.lastElementChild as SVGGraphicsElement | null) ?? g).getBBox();
-      return { x0: b.x - 1.5, x1: b.x + b.width + 1.5, c: b.x + b.width / 2, w: b.width };
-    }).sort((a, b) => a.x0 - b.x0);
+    const glyphs = [...svg.querySelectorAll<SVGGElement>('.logo-letters > g')]
+      .map((g) => {
+        const b = ((g.lastElementChild as SVGGraphicsElement | null) ?? g).getBBox();
+        return { x0: b.x - 1.5, x1: b.x + b.width + 1.5, c: b.x + b.width / 2, w: b.width };
+      })
+      .sort((a, b) => a.x0 - b.x0);
     if (!glyphs.length) throw new Error('no letters');
     const core = svg.querySelector<SVGGraphicsElement>('.logo-core')?.getBBox();
     const needle = core && core.width ? core.x + core.width / 2 : glyphs[Math.floor(glyphs.length / 2)].x0;
-    const ell = glyphs.reduce((best, g, i) => (Math.abs(g.x0 - needle) < Math.abs(glyphs[best].x0 - needle) ? i : best), 0);
+    const ell = glyphs.reduce(
+      (best, g, i) => (Math.abs(g.x0 - needle) < Math.abs(glyphs[best].x0 - needle) ? i : best),
+      0,
+    );
     const last = glyphs.length - 1;
     const rx = (u: number) => (u - vx) * kx; // a unit's x in the pictures' pixels
 
     // the letters tinted: to either side of them while they're broken, the light and its heat; in the smears, the
     // light, the crimson and the heat
-    const comp = layer(rw, rh), lit = layer(rw, rh), edge = layer(rw, rh), heat = layer(rw, rh), ember = layer(rw, rh), deep = layer(rw, rh);
-    const noisy = layer(rw, rh), coarse = layer(Math.ceil(rw / 4), Math.ceil(rh / 4));
+    const comp = layer(rw, rh),
+      lit = layer(rw, rh),
+      edge = layer(rw, rh),
+      heat = layer(rw, rh),
+      ember = layer(rw, rh),
+      deep = layer(rw, rh);
+    const noisy = layer(rw, rh),
+      coarse = layer(Math.ceil(rw / 4), Math.ceil(rh / 4));
     const soft = layer(Math.ceil(cv.width / 3), Math.ceil(cv.height / 3));
-    const noise = noiseTexture('#4a0308', 70), bright = noiseTexture('#650812', 85);
-    const sw = Math.max(1, Math.round(cv.width / 6)), shh = Math.max(1, Math.round(cv.height / 6));
-    const blur1 = layer(sw, shh), blur2 = layer(Math.max(1, Math.round(sw / 2.5)), Math.max(1, Math.round(shh / 2.5)));
-    const capTop = (vb.y - vy) * ky, capPx = vb.height * ky; // the letters' top and height in the pictures
+    const noise = noiseTexture('#4a0308', 70),
+      bright = noiseTexture('#650812', 85);
+    const sw = Math.max(1, Math.round(cv.width / 6)),
+      shh = Math.max(1, Math.round(cv.height / 6));
+    const blur1 = layer(sw, shh),
+      blur2 = layer(Math.max(1, Math.round(sw / 2.5)), Math.max(1, Math.round(shh / 2.5)));
+    const capTop = (vb.y - vy) * ky,
+      capPx = vb.height * ky; // the letters' top and height in the pictures
 
     // where each letter stands now, in the picture's pixels (the spacing opens from the needle)
     let at: number[] = glyphs.map((g) => g.c);
@@ -173,14 +251,19 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       at = glyphs.map((g, i) => (i === ell ? g.c : needle + (g.c - needle) * sp));
     };
     const boxOf = (i: number) => {
-      const g = glyphs[i], w = g.w * kx;
+      const g = glyphs[i],
+        w = g.w * kx;
       return { x: rx(at[i]) - w / 2, w };
     };
 
     // the broken state, stepped
     let step = -1;
-    let slices: Slice[] = [], present: boolean[] = glyphs.map(() => false), scram: (number | null)[] = glyphs.map(() => null);
-    let blocks: Block[] = [], fills: Fill[] = [], smears: Smear[] = [];
+    let slices: Slice[] = [],
+      present: boolean[] = glyphs.map(() => false),
+      scram: (number | null)[] = glyphs.map(() => null);
+    let blocks: Block[] = [],
+      fills: Fill[] = [],
+      smears: Smear[] = [];
     let held: Fill[] | null = null; // the letters' colour once whole, held steady while it fades
     const others = (i: number) => glyphs.map((_, j) => j).filter((j) => j !== i && j !== ell);
     const shake = (t: number) => {
@@ -193,7 +276,12 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       const cuts = Array.from({ length: n - 1 }, () => capTop + Math.random() * capPx).sort((a, b) => a - b);
       const edges = [0, ...cuts, rh];
       const amp = Math.pow(1 - p, 1.3) * 0.45 * capPx;
-      slices = edges.slice(0, -1).map((y, i) => ({ y: Math.floor(y), h: Math.ceil(edges[i + 1] - y), dx: Math.random() < 0.4 ? 0 : rnd(-1, 1) * amp, on: Math.random() < 0.55 + 0.45 * p }));
+      slices = edges.slice(0, -1).map((y, i) => ({
+        y: Math.floor(y),
+        h: Math.ceil(edges[i + 1] - y),
+        dx: Math.random() < 0.4 ? 0 : rnd(-1, 1) * amp,
+        on: Math.random() < 0.55 + 0.45 * p,
+      }));
       // A letter flicking through the others before it lands.
       scram = glyphs.map((_, i) => {
         if (i === ell) return null;
@@ -204,25 +292,67 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       blocks = [];
       const runs = t < 0.14 ? 2 + Math.floor(Math.random() * 3) : t < 0.38 ? 2 + Math.floor(Math.random() * 3) : 0;
       if (t < 0.3) {
-        const a = Math.floor(Math.random() * (t < 0.12 ? 4 : 2)), b = Math.min(last, a + (t < 0.12 ? 1 : 3) + Math.floor(Math.random() * 3));
-        blocks.push({ a, b, y: capTop + capPx / 2 - capPx * 0.55, h: capPx * rnd(0.95, 1.15), kind: 'noise', color: t < 0.12 ? 'dim' : 'bright', alpha: t < 0.12 ? rnd(0.5, 0.7) : rnd(0.55, 0.75), nx: Math.random(), ny: Math.random() });
+        const a = Math.floor(Math.random() * (t < 0.12 ? 4 : 2)),
+          b = Math.min(last, a + (t < 0.12 ? 1 : 3) + Math.floor(Math.random() * 3));
+        blocks.push({
+          a,
+          b,
+          y: capTop + capPx / 2 - capPx * 0.55,
+          h: capPx * rnd(0.95, 1.15),
+          kind: 'noise',
+          color: t < 0.12 ? 'dim' : 'bright',
+          alpha: t < 0.12 ? rnd(0.5, 0.7) : rnd(0.55, 0.75),
+          nx: Math.random(),
+          ny: Math.random(),
+        });
       }
       for (let r = 0; r < runs; r++) {
-        const a = Math.floor(Math.random() * glyphs.length), b = Math.min(last, a + Math.floor(Math.random() * 3));
+        const a = Math.floor(Math.random() * glyphs.length),
+          b = Math.min(last, a + Math.floor(Math.random() * 3));
         const thin = t >= 0.14 && Math.random() < 0.3;
         const h = thin ? rnd(0.14, 0.32) * capPx : rnd(0.75, 1.15) * capPx;
         const y = thin ? capTop + rnd(0.1, 0.9) * capPx - h / 2 : capTop + capPx / 2 - h / 2 + rnd(-0.1, 0.1) * capPx;
-        blocks.push({ a, b, y, h, kind: t < 0.14 || Math.random() < 0.25 ? 'noise' : 'bar', color: pick(BARS), alpha: rnd(0.55, 0.85), nx: Math.random(), ny: Math.random() });
+        blocks.push({
+          a,
+          b,
+          y,
+          h,
+          kind: t < 0.14 || Math.random() < 0.25 ? 'noise' : 'bar',
+          color: pick(BARS),
+          alpha: rnd(0.55, 0.85),
+          nx: Math.random(),
+          ny: Math.random(),
+        });
       }
       // colour in the letters' boxes, seen between the strokes
-      fills = t < 0.12 ? [] : glyphs.map((_, i) => i).filter((i) => i !== ell && i !== ell - 1 && Math.random() < 0.6).map((i) => ({ i, c: pick(t < 0.3 ? FILLS_EARLY : FILLS_LATE), part: (Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 5)) as Fill['part'], angle: rnd(0, Math.PI), alpha: rnd(0.65, 0.95) }));
+      fills =
+        t < 0.12
+          ? []
+          : glyphs
+              .map((_, i) => i)
+              .filter((i) => i !== ell && i !== ell - 1 && Math.random() < 0.6)
+              .map((i) => ({
+                i,
+                c: pick(t < 0.3 ? FILLS_EARLY : FILLS_LATE),
+                part: (Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 5)) as Fill['part'],
+                angle: rnd(0, Math.PI),
+                alpha: rnd(0.65, 0.95),
+              }));
       // rows of letters smeared out into lines
       smears = [];
       if (t > 0.1 && t < 0.42) {
         const m = 1 + Math.floor(Math.random() * 3);
         for (let s = 0; s < m; s++) {
           const h = rnd(0.1, 0.28) * capPx;
-          smears.push({ i: Math.floor(Math.random() * glyphs.length), y: capTop + rnd(0.05, 0.95) * capPx - h / 2, h, dir: Math.random() < 0.5 ? -1 : 1, len: rnd(0.8, 2.6), color: pick(SMEARS), alpha: rnd(0.6, 0.95) });
+          smears.push({
+            i: Math.floor(Math.random() * glyphs.length),
+            y: capTop + rnd(0.05, 0.95) * capPx - h / 2,
+            h,
+            dir: Math.random() < 0.5 ? -1 : 1,
+            len: rnd(0.8, 2.6),
+            color: pick(SMEARS),
+            alpha: rnd(0.6, 0.95),
+          });
         }
       }
     };
@@ -241,10 +371,23 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       const broken = t < 0.42;
       if (broken) {
         const s = Math.floor(t / STEP);
-        if (s !== step) { step = s; shake(t); }
+        if (s !== step) {
+          step = s;
+          shake(t);
+        }
       } else {
-        present = present.map(() => true); scram = scram.map(() => null); slices = []; blocks = []; smears = [];
-        if (!held) held = fills.length ? fills : glyphs.map((_, i) => i).filter((i) => i !== ell && i !== ell - 1 && i % 2 === 0).map((i) => ({ i, c: pick(FILLS_LATE), part: 0 as const, angle: rnd(0, Math.PI), alpha: 0.8 }));
+        present = present.map(() => true);
+        scram = scram.map(() => null);
+        slices = [];
+        blocks = [];
+        smears = [];
+        if (!held)
+          held = fills.length
+            ? fills
+            : glyphs
+                .map((_, i) => i)
+                .filter((i) => i !== ell && i !== ell - 1 && i % 2 === 0)
+                .map((i) => ({ i, c: pick(FILLS_LATE), part: 0 as const, angle: rnd(0, Math.PI), alpha: 0.8 }));
         fills = held;
       }
       place(t);
@@ -255,13 +398,14 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       // the needle's light coming onto them from 0.42 s, there by 0.92 s; the two pictures added in proportion, so
       // their edges, the same in both, stay as they are
       const warmth = clamp((t - 0.42) / 0.5);
-      const put = (src: Layer, alpha: number) => glyphs.forEach((_, i) => {
-        if (!present[i]) return;
-        const g = glyphs[scram[i] ?? i];
-        const w = (g.x1 - g.x0) * kx;
-        cc.globalAlpha = alpha;
-        cc.drawImage(src.el, rx(g.x0), 0, w, rh, rx(at[i]) - w / 2, 0, w, rh);
-      });
+      const put = (src: Layer, alpha: number) =>
+        glyphs.forEach((_, i) => {
+          if (!present[i]) return;
+          const g = glyphs[scram[i] ?? i];
+          const w = (g.x1 - g.x0) * kx;
+          cc.globalAlpha = alpha;
+          cc.drawImage(src.el, rx(g.x0), 0, w, rh, rx(at[i]) - w / 2, 0, w, rh);
+        });
       cc.globalCompositeOperation = 'lighter';
       if (warmth < 1) put(word, 1 - warmth);
       if (warmth > 0) put(warm, warmth);
@@ -279,21 +423,33 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       // in the first moments the letters are blocky and made of the clip's noise, then white: nf, 1 to 0 by 0.3 s
       const nf = clamp(1 - t / 0.3);
       if (nf > 0.01) {
-        const kc = coarse.ctx, nc = noisy.ctx;
+        const kc = coarse.ctx,
+          nc = noisy.ctx;
         // the logo's strokes are thin: thickened as they're made blocky, or they'd vanish where the clip's bold ones
         // don't
-        const qw = coarse.el.width, qh = coarse.el.height;
+        const qw = coarse.el.width,
+          qh = coarse.el.height;
         kc.globalCompositeOperation = 'copy';
         kc.drawImage(comp.el, 0, 0, qw, qh);
         kc.globalCompositeOperation = 'lighter';
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0]]) kc.drawImage(comp.el, dx, dy, qw, qh);
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+          [2, 0],
+          [-2, 0],
+        ])
+          kc.drawImage(comp.el, dx, dy, qw, qh);
         kc.globalCompositeOperation = 'source-over';
         nc.globalCompositeOperation = 'copy';
         nc.imageSmoothingEnabled = false;
         nc.drawImage(coarse.el, 0, 0, rw, rh);
         // the noise tiled at the clip's scale, its patches smaller than a letter, and blocky as its are
         nc.globalCompositeOperation = 'source-atop';
-        const sc = rh / 24, tw = 192 * sc, off = ((Math.max(0, step) * 53) % 192) * sc;
+        const sc = rh / 24,
+          tw = 192 * sc,
+          off = ((Math.max(0, step) * 53) % 192) * sc;
         for (let x = -off; x < rw; x += tw) nc.drawImage(bright.el, x, 0, tw, rh);
         nc.globalCompositeOperation = 'source-over';
         nc.imageSmoothingEnabled = true;
@@ -305,13 +461,26 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
 
       // behind the letters: the blocks of noise and bars of colour
       blocks.forEach((b) => {
-        const A = boxOf(b.a), B = boxOf(b.b);
-        const x = X0 + A.x - 0.15 * capPx, w = B.x + B.w - A.x + 0.3 * capPx;
+        const A = boxOf(b.a),
+          B = boxOf(b.b);
+        const x = X0 + A.x - 0.15 * capPx,
+          w = B.x + B.w - A.x + 0.3 * capPx;
         c.globalAlpha = b.alpha;
         if (b.kind === 'noise') {
           c.imageSmoothingEnabled = false; // blocky, as the clip's compressed noise is
-          const nw = Math.max(8, Math.min(192, w / (capPx / 10))), nh = Math.max(4, Math.min(24, b.h / (capPx / 10)));
-          c.drawImage((b.color === 'bright' ? bright : noise).el, b.nx * (192 - nw), b.ny * (24 - nh), nw, nh, x, Y0 + b.y, w, b.h);
+          const nw = Math.max(8, Math.min(192, w / (capPx / 10))),
+            nh = Math.max(4, Math.min(24, b.h / (capPx / 10)));
+          c.drawImage(
+            (b.color === 'bright' ? bright : noise).el,
+            b.nx * (192 - nw),
+            b.ny * (24 - nh),
+            nw,
+            nh,
+            x,
+            Y0 + b.y,
+            w,
+            b.h,
+          );
           c.imageSmoothingEnabled = true;
         } else {
           const g = c.createLinearGradient(x, 0, x + w, 0);
@@ -324,15 +493,34 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       // the colour in the letters' boxes (behind them, so it shows between the strokes), fading once they're whole
       const fa = broken ? 1 : clamp(1 - (t - 0.42) / 0.43);
       if (fa > 0.01 && fills.length) {
-        const sc = soft.ctx, q = soft.el.width / cv.width;
+        const sc = soft.ctx,
+          q = soft.el.width / cv.width;
         sc.clearRect(0, 0, soft.el.width, soft.el.height);
         fills.forEach((f) => {
           if (!present[f.i]) return;
           const bx = boxOf(f.i);
-          let x = X0 + bx.x, y = Y0 + capTop, w = bx.w, h = capPx;
-          if (f.part === 1) w *= 0.55; else if (f.part === 2) { x += w * 0.45; w *= 0.55; } else if (f.part === 3) h *= 0.55; else if (f.part === 4) { y += h * 0.45; h *= 0.55; }
-          const cx = x + w / 2, cy = y + h / 2, r = Math.max(w, h) / 2;
-          const g = sc.createLinearGradient((cx - Math.cos(f.angle) * r) * q, (cy - Math.sin(f.angle) * r) * q, (cx + Math.cos(f.angle) * r) * q, (cy + Math.sin(f.angle) * r) * q);
+          let x = X0 + bx.x,
+            y = Y0 + capTop,
+            w = bx.w,
+            h = capPx;
+          if (f.part === 1) w *= 0.55;
+          else if (f.part === 2) {
+            x += w * 0.45;
+            w *= 0.55;
+          } else if (f.part === 3) h *= 0.55;
+          else if (f.part === 4) {
+            y += h * 0.45;
+            h *= 0.55;
+          }
+          const cx = x + w / 2,
+            cy = y + h / 2,
+            r = Math.max(w, h) / 2;
+          const g = sc.createLinearGradient(
+            (cx - Math.cos(f.angle) * r) * q,
+            (cy - Math.sin(f.angle) * r) * q,
+            (cx + Math.cos(f.angle) * r) * q,
+            (cy + Math.sin(f.angle) * r) * q,
+          );
           f.c.forEach((col, n) => g.addColorStop(n / (f.c.length - 1), col));
           sc.globalAlpha = f.alpha;
           sc.fillStyle = g;
@@ -359,24 +547,34 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       }
 
       // the letters themselves, in slices while broken, with the shadow the page gives them (hero.css)
-      c.shadowColor = 'rgba(0, 0, 0, .6)'; c.shadowBlur = 10 * dpr; c.shadowOffsetY = 2 * dpr;
+      c.shadowColor = 'rgba(0, 0, 0, .6)';
+      c.shadowBlur = 10 * dpr;
+      c.shadowOffsetY = 2 * dpr;
       const letters = (src: Layer, alpha: number) => {
         c.globalAlpha = alpha;
-        if (slices.length) slices.forEach((s) => { if (s.on) c.drawImage(src.el, 0, s.y, rw, s.h, X0 + s.dx, Y0 + s.y, rw, s.h); });
+        if (slices.length)
+          slices.forEach((s) => {
+            if (s.on) c.drawImage(src.el, 0, s.y, rw, s.h, X0 + s.dx, Y0 + s.y, rw, s.h);
+          });
         else c.drawImage(src.el, X0, Y0);
         c.globalAlpha = 1;
       };
       if (nf > 0.01) letters(noisy, Math.min(1, nf * 1.4));
       letters(lit, 1 - nf);
-      c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.shadowColor = 'transparent';
+      c.shadowBlur = 0;
+      c.shadowOffsetY = 0;
       // the band of noise in the first moments lies over the letters too, washing them
       blocks.forEach((b) => {
         if (b.kind !== 'noise' || b.color === 'bright' || t > 0.2) return;
-        const A = boxOf(b.a), B = boxOf(b.b);
-        const x = X0 + A.x - 0.15 * capPx, w = B.x + B.w - A.x + 0.3 * capPx;
+        const A = boxOf(b.a),
+          B = boxOf(b.b);
+        const x = X0 + A.x - 0.15 * capPx,
+          w = B.x + B.w - A.x + 0.3 * capPx;
         c.globalAlpha = b.alpha * 0.18;
         c.imageSmoothingEnabled = false;
-        const nw = Math.max(8, Math.min(192, w / (capPx / 10))), nh = Math.max(4, Math.min(24, b.h / (capPx / 10)));
+        const nw = Math.max(8, Math.min(192, w / (capPx / 10))),
+          nh = Math.max(4, Math.min(24, b.h / (capPx / 10)));
         c.drawImage(noise.el, b.nx * (192 - nw), b.ny * (24 - nh), nw, nh, x, Y0 + b.y, w, b.h);
         c.imageSmoothingEnabled = true;
         c.globalAlpha = 1;
@@ -387,13 +585,20 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
         tint(ember, comp, LIGHT);
         tint(deep, comp, CRIMSON_HI);
         if (sa <= 0.01) tint(heat, comp, HEAT);
-        const byColor: Record<string, Layer> = { [LIGHT]: ember, [HOT]: ember, [CRIMSON_HI]: deep, [CRIMSON]: deep, [HEAT]: heat };
+        const byColor: Record<string, Layer> = {
+          [LIGHT]: ember,
+          [HOT]: ember,
+          [CRIMSON_HI]: deep,
+          [CRIMSON]: deep,
+          [HEAT]: heat,
+        };
         smears.forEach((s) => {
           if (!present[s.i]) return;
           const bx = boxOf(s.i);
           const len = s.len * bx.w;
           // the row's edge (a stroke's end), stretched along itself, in the smear's colour
-          const sx = s.dir < 0 ? bx.x : bx.x + bx.w * 0.6, sw2 = bx.w * 0.4;
+          const sx = s.dir < 0 ? bx.x : bx.x + bx.w * 0.6,
+            sw2 = bx.w * 0.4;
           const dx = s.dir < 0 ? bx.x + bx.w * 0.4 - len : bx.x + bx.w * 0.6;
           c.globalCompositeOperation = 'lighter';
           c.globalAlpha = s.alpha;
@@ -409,11 +614,19 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
       // clip's goes bluer)
       const glow = t < 0.4 ? 0.12 + 0.88 * (t / 0.4) ** 1.4 : clamp(1 - (t - 0.4) / 0.95) ** 1.6;
       if (glow > 0.01) {
-        const b1 = blur1.ctx, b2 = blur2.ctx, q = sw / cv.width;
+        const b1 = blur1.ctx,
+          b2 = blur2.ctx,
+          q = sw / cv.width;
         b1.clearRect(0, 0, sw, shh);
-        const into = (src: Layer, dx: number, alpha: number) => { b1.globalAlpha = alpha; b1.drawImage(src.el, (X0 + dx) * q, Y0 * q, rw * q, rh * q); };
+        const into = (src: Layer, dx: number, alpha: number) => {
+          b1.globalAlpha = alpha;
+          b1.drawImage(src.el, (X0 + dx) * q, Y0 * q, rw * q, rh * q);
+        };
         b1.globalCompositeOperation = 'lighter';
-        if (sa > 0.01) { into(edge, -split, sa); into(heat, split, sa); }
+        if (sa > 0.01) {
+          into(edge, -split, sa);
+          into(heat, split, sa);
+        }
         if (nf > 0.01) into(noisy, 0, nf);
         into(lit, 0, 1 - nf);
         b1.globalAlpha = 1;
@@ -437,13 +650,21 @@ export function glitchIn(box: HTMLElement, svg: SVGSVGElement, opts: Opts = {}) 
     };
 
     box.appendChild(cv);
-    let prev = 0, t = 0;
+    let prev = 0,
+      t = 0;
     const frame = (now: number) => {
       if (over) return;
       if (prev) t += Math.min(0.05, Math.max(0, now - prev) / 1000);
       prev = now;
-      if (!struck && t >= 0.38) { struck = true; opts.strike?.(); }
-      if (t >= STILL) { draw(STILL); finish(); return; }
+      if (!struck && t >= 0.38) {
+        struck = true;
+        opts.strike?.();
+      }
+      if (t >= STILL) {
+        draw(STILL);
+        finish();
+        return;
+      }
       draw(t);
       raf = requestAnimationFrame(frame);
     };

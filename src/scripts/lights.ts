@@ -72,11 +72,18 @@ let frame = 0;
 /** A row for g: its own, a free one, or the one longest unlit. */
 function slotFor(g: Glow) {
   if (g.slot >= 0 && owners[g.slot] === g) return;
-  let pick = 0, oldest = Infinity;
+  let pick = 0,
+    oldest = Infinity;
   for (let s = 0; s < SLOTS; s++) {
     const o = owners[s];
-    if (!o) { pick = s; break; }
-    if (o.used < oldest) { oldest = o.used; pick = s; }
+    if (!o) {
+      pick = s;
+      break;
+    }
+    if (o.used < oldest) {
+      oldest = o.used;
+      pick = s;
+    }
   }
   const was = owners[pick];
   if (was) was.slot = -1;
@@ -110,31 +117,55 @@ export const glows = {
         if (hb.bottom < -H || hb.top > 2 * H) continue;
         const q = g.el.getBoundingClientRect();
         if (q.width < 1 || q.height < 1) continue;
-        l = q.left; t = q.top; r = q.right; b = q.bottom;
+        l = q.left;
+        t = q.top;
+        r = q.right;
+        b = q.bottom;
         if (g.corners) {
           quad = [];
-          for (const c of g.corners) { const p = c.getBoundingClientRect(); quad.push(p.left, p.top); }
+          for (const c of g.corners) {
+            const p = c.getBoundingClientRect();
+            quad.push(p.left, p.top);
+          }
         }
       } else {
         if (g.w <= 0) continue;
         const q = box(g.el, y);
-        l = g.x; r = g.x + g.w; t = q.top; b = q.bottom;
+        l = g.x;
+        r = g.x + g.w;
+        t = q.top;
+        b = q.bottom;
       }
       // as far as its light carries: wallgl.ts, GLOW, its wash
       const reach = Math.max(260, 1.8 * Math.min(r - l, b - t));
       if (b < -reach || t > H + reach || r < -reach || l > W + reach) continue;
-      const dx = l > W ? l - W : r < 0 ? -r : 0, dy = t > H ? t - H : b < 0 ? -b : 0;
+      const dx = l > W ? l - W : r < 0 ? -r : 0,
+        dy = t > H ? t - H : b < 0 ? -b : 0;
       // all its light with its middle near the screen's, down to FLOOR of it as it goes off
       const h = b - t;
       const u = Math.abs(t + h / 2 - H / 2) / (H / 2 + h / 2);
       const k = g.k * (1 + LIFT * g.lift) * (FLOOR + (1 - FLOOR) * (1 - ease(0.15, 0.95, u)));
       // a room's light from inside its fades
-      const it = Math.min(g.inset[0], h * 0.45), ib = Math.min(g.inset[1], h * 0.45);
-      const bt = t + it, bb = b - ib;
-      out.push({ q: quad ?? [l, bt, r, bt, r, bb, l, bb], k, slot: -1, kind: g.kind, whole: g.whole, d: Math.hypot(dx, dy), g });
+      const it = Math.min(g.inset[0], h * 0.45),
+        ib = Math.min(g.inset[1], h * 0.45);
+      const bt = t + it,
+        bb = b - ib;
+      out.push({
+        q: quad ?? [l, bt, r, bt, r, bb, l, bb],
+        k,
+        slot: -1,
+        kind: g.kind,
+        whole: g.whole,
+        d: Math.hypot(dx, dy),
+        g,
+      });
     }
     const near = out.sort((a, b) => a.d - b.d).slice(0, NEAR);
-    for (const n of near) { n.g.used = frame; slotFor(n.g); n.slot = n.g.slot; }
+    for (const n of near) {
+      n.g.used = frame;
+      slotFor(n.g);
+      n.slot = n.g.slot;
+    }
     return near;
   },
 };

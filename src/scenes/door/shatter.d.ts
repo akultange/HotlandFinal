@@ -14,4 +14,7 @@ export type Shatter = {
   dispose(): void;
 };
 /** Her pieces made ready, to be drawn over the door's scene by its renderer. */
-export function prepare(renderer: WebGLRenderer, o: { img: HTMLImageElement; age: HTMLElement | null }): Promise<Shatter>;
+export function prepare(
+  renderer: WebGLRenderer,
+  o: { img: HTMLImageElement; age: HTMLElement | null },
+): Promise<Shatter>;

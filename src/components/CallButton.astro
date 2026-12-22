@@ -3,7 +3,21 @@
 import { say, type Lang } from '../data/i18n';
 import { phoneCode } from '../data/phone';
 import PhoneIcon from './PhoneIcon.astro';
-interface Props { lang: Lang; class?: string }
+interface Props {
+  lang: Lang;
+  class?: string;
+}
 const { lang, class: cls } = Astro.props;
 ---
-<a class:list={['mbar-call', cls]} href="#" data-tel={phoneCode} aria-label={say(lang, 'Звонок в клуб', 'Call the club', '致电俱乐部')}><PhoneIcon /><span class="mbar-call-t" aria-hidden="true">{say(lang, 'Звонок', 'Call', '致电')}</span></a>
+
+<a
+  class:list={['mbar-call', cls]}
+  href="#"
+  data-tel={phoneCode}
+  aria-label={say(lang, 'Звонок в клуб', 'Call the club', '致电俱乐部')}
+>
+  <PhoneIcon />
+  <span class="mbar-call-t" aria-hidden="true">
+    {say(lang, 'Звонок', 'Call', '致电')}
+  </span>
+</a>

@@ -8,18 +8,28 @@ import { galleryNights, galleryText, openingNight } from '../data/gallery';
 import { nightDate } from '../data/format';
 import '../styles/gallery.css';
 
-interface Props { lang: Lang; place: 'top' | 'walk' }
+interface Props {
+  lang: Lang;
+  place: 'top' | 'walk';
+}
 const { lang, place } = Astro.props;
 const list = [
   { slug: '', name: tr(galleryText.allNights, lang), sub: '' }, // how many there are is said beside the page's name
   ...galleryNights.map((e) => ({ slug: e.slug, name: tr(e.name, lang), sub: nightDate(e.date, lang, e.year) })),
 ];
 ---
+
 {galleryNights.length > 1 && (
   <div class:list={['gxn', `gxn-${place}`]} data-gxn={place} role="group" aria-label={tr(galleryText.byNight, lang)}>
     {list.map((e) => (
       <button class="gxn-b" type="button" data-night={e.slug} aria-pressed={e.slug === openingNight ? 'true' : 'false'}>
-        <span class="gxn-name">{e.name}</span>{e.sub && <>{' '}<span class="gxn-sub">{e.sub}</span></>}
+        <span class="gxn-name">{e.name}</span>
+        {e.sub && (
+          <>
+            {' '}
+            <span class="gxn-sub">{e.sub}</span>
+          </>
+        )}
       </button>
     ))}
   </div>

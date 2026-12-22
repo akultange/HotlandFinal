@@ -4,7 +4,9 @@
 /** Whether a frame is due at `now` (the frame's own time, as requestAnimationFrame gives it) for about `fps`
  *  frames a second. */
 export function pacer() {
-  let last = -1e9, prev = 0, refresh = 1000 / 60;
+  let last = -1e9,
+    prev = 0,
+    refresh = 1000 / 60;
   return (now: number, fps: number): boolean => {
     const d = now - prev;
     // the screen's refresh, from the time between frames, smoothed; a long gap is a pause, not the screen

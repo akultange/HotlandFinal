@@ -8,11 +8,15 @@ import Chains from './Chains.astro';
 import { headClass, keepShort } from '../data/format';
 import '../styles/backstage.css';
 
-interface Props { lang: Lang; id?: string }
+interface Props {
+  lang: Lang;
+  id?: string;
+}
 const { lang, id = 'backstage' } = Astro.props;
 const b = careers.backstage;
 const title = tr(b.title, lang);
 ---
+
 <section class="sec bs" id={id} aria-labelledby={`${id}-h`}>
   <div class="wrap bs-in">
     {/* the stage, hung with the club's chains */}
@@ -21,7 +25,9 @@ const title = tr(b.title, lang);
       <div class="bighead">
         <p class="ovl">{tr(ovl.backstage, lang)}</p>
         <h2 class={headClass(title)} id={`${id}-h`} set:html={title} />
-        <div class="bighead-side"><p class="body" set:html={keepShort(tr(b.lead, lang), lang)} /></div>
+        <div class="bighead-side">
+          <p class="body" set:html={keepShort(tr(b.lead, lang), lang)} />
+        </div>
       </div>
       <ul class="bs-list">
         {b.points.map((p) => (

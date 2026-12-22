@@ -4,31 +4,46 @@
 // cookie policy, and two answers side by side, as easy to refuse as to agree (152-ФЗ).
 import { type Lang } from '../data/i18n';
 import { site } from '../data/site';
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = {
   ru: {
     label: 'Файлы cookie',
     text: 'Сайт использует cookie. С вашего согласия — ещё и Яндекс Метрику, чтобы мы понимали, что интересно гостям.',
-    more: 'Подробнее', yes: 'Принять', no: 'Только необходимые',
+    more: 'Подробнее',
+    yes: 'Принять',
+    no: 'Только необходимые',
   },
   en: {
     label: 'Cookies',
     text: 'This site uses cookies. With your consent, Yandex Metrica too, so we can see what guests look for.',
-    more: 'Details', yes: 'Accept', no: 'Necessary only',
+    more: 'Details',
+    yes: 'Accept',
+    no: 'Necessary only',
   },
   zh: {
     label: 'Cookie',
     text: '本网站使用Cookie。经您同意，还会使用Yandex Metrica，以便我们了解宾客的兴趣。',
-    more: '详情', yes: '接受', no: '仅必要Cookie',
+    more: '详情',
+    yes: '接受',
+    no: '仅必要Cookie',
   },
 }[lang];
 ---
+
 <section class="ck" id="cookie-settings" aria-label={t.label} data-metrika={site.metrika || undefined} hidden>
-  <p class="ck-text">{t.text} <a href={`/${lang}/cookies/`}>{t.more}</a></p>
+  <p class="ck-text">
+    {t.text} <a href={`/${lang}/cookies/`}>{t.more}</a>
+  </p>
   <div class="ck-acts">
-    <button class="btn btn-sm" type="button" data-ck="yes">{t.yes}</button>
-    <button class="btn btn-sm" type="button" data-ck="no">{t.no}</button>
+    <button class="btn btn-sm" type="button" data-ck="yes">
+      {t.yes}
+    </button>
+    <button class="btn btn-sm" type="button" data-ck="no">
+      {t.no}
+    </button>
   </div>
 </section>
 
@@ -37,27 +52,73 @@ const t = {
      eye doesn't need to be, and clear of every red button on the page. It comes up a little as it appears. Its two
      answers are the same steel button: equal weight is also the fair way to ask. */
   .ck {
-    position: fixed; z-index: 60; left: 24px; bottom: 24px; width: min(392px, calc(100vw - 48px));
+    position: fixed;
+    z-index: 60;
+    left: 24px;
+    bottom: 24px;
+    width: min(392px, calc(100vw - 48px));
     padding: 18px 18px 18px 20px;
     background: var(--chrome);
-    box-shadow: inset 0 0 0 1px rgb(167 174 179 / .26), 0 18px 50px rgb(0 0 0 / .6);
-    opacity: 0; translate: 0 14px;
-    transition: opacity .45s ease, translate .6s cubic-bezier(.16, 1, .3, 1);
+    box-shadow:
+      inset 0 0 0 1px rgb(167 174 179 / 0.26),
+      0 18px 50px rgb(0 0 0 / 0.6);
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 0.45s ease,
+      translate 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .ck.on { opacity: 1; translate: 0 0; }
-  .ck-text { margin: 0 0 14px; font: 400 13px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
-  .ck-text a { color: var(--fg); }
-  .ck-acts { display: flex; gap: 12px; }
-  .ck-acts .btn { flex: 1 1 auto; padding: 0 16px; }
+  .ck.on {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .ck-text {
+    margin: 0 0 14px;
+    font: 400 13px/1.55 var(--f-text);
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
+  .ck-text a {
+    color: var(--fg);
+  }
+  .ck-acts {
+    display: flex;
+    gap: 12px;
+  }
+  .ck-acts .btn {
+    flex: 1 1 auto;
+    padding: 0 16px;
+  }
   /* on a phone: the screen's width less a margin, just over the phone's bar */
   @media (max-width: 899px) {
-    .ck { left: 10px; right: 10px; width: auto; bottom: calc(var(--dock) + 10px); padding: 16px; }
-    .ck-text { font-size: 13.5px; }
+    .ck {
+      left: 10px;
+      right: 10px;
+      width: auto;
+      bottom: calc(var(--dock) + 10px);
+      padding: 16px;
+    }
+    .ck-text {
+      font-size: 13.5px;
+    }
   }
   /* out of the way while the phone's menu is open; and not printed */
-  :global(html.mnav-open) .ck { display: none; }
-  @media print { .ck { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .ck { translate: none; transition: opacity .3s ease; } }
+  :global(html.mnav-open) .ck {
+    display: none;
+  }
+  @media print {
+    .ck {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ck {
+      translate: none;
+      transition: opacity 0.3s ease;
+    }
+  }
 </style>
 
-<script>import '../scripts/consent';</script>
+<script>
+  import '../scripts/consent';
+</script>

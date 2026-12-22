@@ -1,243 +1,751 @@
 /* Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; SpaceHero, SpacePrint, SpaceNext, SpaceLive;
    scripts/spaces.ts). */
 .sp {
-  overflow-x: clip;                         /* the lamps' light may reach past the screen's edge; nothing scrolls sideways */
-  --rgap: clamp(26px, 3.4vw, 64px);        /* from the line of light to a room's pictures and words */
-  --ease-o: cubic-bezier(.2, .7, .2, 1);
+  overflow-x: clip; /* the lamps' light may reach past the screen's edge; nothing scrolls sideways */
+  --rgap: clamp(26px, 3.4vw, 64px); /* from the line of light to a room's pictures and words */
+  --ease-o: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* ---------- The names ----------
    As large as their box holds: --fit, a name's width in em (data/tenor.ts); --share, how much of the row is its own;
    --nmax, the most a part allows. */
-:is(.sp-hero-h, .spi-head, .spi-pair-one, .spk-one, .spk-dawn-in, .spk-song-in, .sp-next-words) { container-type: inline-size; }
-.sp-name, .sp-title, .spk-dawn-name { display: block; white-space: nowrap; }
-.sp-title, .spk-dawn-name { font-size: min(var(--fs-display), calc(100cqw / var(--fit, 6))); }
-.sp-title { line-height: .92; }
-.sp-name { font-size: min(var(--nmax, var(--fs-h2)), var(--fs-h2), calc(var(--share, 100) * 1cqw / var(--fit, 6))); line-height: 1.02; color: var(--shirt); }
-.sp-name--huge { font-size: min(var(--fs-display), calc(var(--share, 100) * 1cqw / var(--fit, 6))); }
+:is(.sp-hero-h, .spi-head, .spi-pair-one, .spk-one, .spk-dawn-in, .spk-song-in, .sp-next-words) {
+  container-type: inline-size;
+}
+.sp-name,
+.sp-title,
+.spk-dawn-name {
+  display: block;
+  white-space: nowrap;
+}
+.sp-title,
+.spk-dawn-name {
+  font-size: min(var(--fs-display), calc(100cqw / var(--fit, 6)));
+}
+.sp-title {
+  line-height: 0.92;
+}
+.sp-name {
+  font-size: min(var(--nmax, var(--fs-h2)), var(--fs-h2), calc(var(--share, 100) * 1cqw / var(--fit, 6)));
+  line-height: 1.02;
+  color: var(--shirt);
+}
+.sp-name--huge {
+  font-size: min(var(--fs-display), calc(var(--share, 100) * 1cqw / var(--fit, 6)));
+}
 @media (max-width: 599px) {
   /* a room's name may take a line a word, its longest word fitted to the screen beside the line of light (--fit-ph) */
-  .sp-name { white-space: normal; font-size: min(var(--nmax, 34px), 34px, calc((100vw - 2 * var(--pad) - 30px) / var(--fit-ph, 8))); }
-  .sp-title { font-size: min(var(--fs-display), calc((100vw - 2 * var(--pad)) / var(--fit-ph, 6))); }
+  .sp-name {
+    white-space: normal;
+    font-size: min(var(--nmax, 34px), 34px, calc((100vw - 2 * var(--pad) - 30px) / var(--fit-ph, 8)));
+  }
+  .sp-title {
+    font-size: min(var(--fs-display), calc((100vw - 2 * var(--pad)) / var(--fit-ph, 6)));
+  }
 }
 /* a room's words: a size up from the text */
-.sp-words { display: block; max-width: 32ch; font: 400 clamp(15px, 1.15vw, 19px)/1.55 var(--f-text); color: var(--shirt); text-wrap: pretty; }
+.sp-words {
+  display: block;
+  max-width: 32ch;
+  font: 400 clamp(15px, 1.15vw, 19px)/1.55 var(--f-text);
+  color: var(--shirt);
+  text-wrap: pretty;
+}
 
 /* ---------- A print on the wall ---------- */
-.sp-hang { position: relative; isolation: isolate; }
-.sp-print {
-  position: relative; aspect-ratio: var(--r, 4 / 5); overflow: hidden; background: var(--lacquer);
-  outline: var(--edge); outline-offset: -1px;
+.sp-hang {
+  position: relative;
+  isolation: isolate;
 }
-.sp-print > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter 1.6s var(--ease-o), scale 2.6s var(--ease-o); }
-@media (prefers-reduced-motion: reduce) { .sp-print > :is(img, video) { transition: none; } }
+.sp-print {
+  position: relative;
+  aspect-ratio: var(--r, 4 / 5);
+  overflow: hidden;
+  background: var(--lacquer);
+  outline: var(--edge);
+  outline-offset: -1px;
+}
+.sp-print > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    filter 1.6s var(--ease-o),
+    scale 2.6s var(--ease-o);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-print > :is(img, video) {
+    transition: none;
+  }
+}
 
 /* ---------- The night as it is now ---------- */
-.sp-live { display: flex; align-items: baseline; gap: 10px; font: 400 13px/1.5 var(--f-text); color: var(--ash); }
-.sp-live-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; translate: 0 -1px; background: var(--light-core); box-shadow: 0 0 3px 1px var(--light), 0 0 10px 2px rgb(232 32 20 / .4); }
-@media (prefers-reduced-motion: no-preference) { .sp-live.is-now .sp-live-dot { animation: sp-breathe 2.8s ease-in-out infinite; } }
-@keyframes sp-breathe { 50% { opacity: .45; } }
+.sp-live {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 400 13px/1.5 var(--f-text);
+  color: var(--ash);
+}
+.sp-live-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  translate: 0 -1px;
+  background: var(--light-core);
+  box-shadow:
+    0 0 3px 1px var(--light),
+    0 0 10px 2px rgb(232 32 20 / 0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sp-live.is-now .sp-live-dot {
+    animation: sp-breathe 2.8s ease-in-out infinite;
+  }
+}
+@keyframes sp-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
 
 /* ---------- The first screen ---------- */
-.sp-hero { position: relative; isolation: isolate; }
-.sp-hero-media { position: relative; overflow: hidden; background: var(--lacquer); }
-.sp-hero-media > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sp-hero-in { position: relative; display: grid; gap: clamp(14px, 2.2svh, 26px); }
-.sp-hero-in:has(> .is-short) { row-gap: clamp(8px, 1.4svh, 16px); }
-.sp-hero-h { display: grid; gap: clamp(8px, 1.4svh, 16px); }
-.sp-hero-sub { display: block; margin: 0; font: 400 clamp(18px, 1.7vw, 28px)/1.3 var(--f-text); color: var(--shirt); text-wrap: balance; }
-.sp-hero-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 40px; align-items: end; }
-.sp-hero-words { display: grid; gap: 14px; }
-.sp-hero-words .lead { max-width: 52ch; color: var(--shirt); }
-.sp-hero-act { display: flex; flex-wrap: wrap; gap: 12px; }
-@media (max-width: 899px) { .sp-hero-foot.is-short { row-gap: 26px; } }
+.sp-hero {
+  position: relative;
+  isolation: isolate;
+}
+.sp-hero-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--lacquer);
+}
+.sp-hero-media > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sp-hero-in {
+  position: relative;
+  display: grid;
+  gap: clamp(14px, 2.2svh, 26px);
+}
+.sp-hero-in:has(> .is-short) {
+  row-gap: clamp(8px, 1.4svh, 16px);
+}
+.sp-hero-h {
+  display: grid;
+  gap: clamp(8px, 1.4svh, 16px);
+}
+.sp-hero-sub {
+  display: block;
+  margin: 0;
+  font: 400 clamp(18px, 1.7vw, 28px)/1.3 var(--f-text);
+  color: var(--shirt);
+  text-wrap: balance;
+}
+.sp-hero-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 40px;
+  align-items: end;
+}
+.sp-hero-words {
+  display: grid;
+  gap: 14px;
+}
+.sp-hero-words .lead {
+  max-width: 52ch;
+  color: var(--shirt);
+}
+.sp-hero-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 899px) {
+  .sp-hero-foot.is-short {
+    row-gap: 26px;
+  }
+}
 
 /* full (Интерьер): the film across the screen, going into the stone at its foot; the name, the words and the button on the
    stone under it, the button still on the first screen */
-.sp-hero--full .sp-hero-media { height: max(300px, calc(100svh - 420px)); -webkit-mask: var(--fade-foot); mask: var(--fade-foot); }
+.sp-hero--full .sp-hero-media {
+  height: max(300px, calc(100svh - 420px));
+  -webkit-mask: var(--fade-foot);
+  mask: var(--fade-foot);
+}
 /* shorter than the screen, so its crop is high: the hostess's face stands in the clear part of the film, a breath under the
    header and well above the fade */
-.sp-hero--full .sp-hero-media > :is(img, video) { object-position: 50% 0%; }
-.sp-hero--full .sp-hero-in { padding-top: clamp(8px, 1.2vw, 18px); padding-bottom: var(--sec-y); }
-@media (min-width: 900px) {
-  .sp-hero--full .sp-hero-media { height: max(400px, calc(100svh - 360px)); }
-  .sp-hero--full .sp-hero-media > :is(img, video) { object-position: 50% 8%; }
-  /* the name in the middle by its ink, what is under it as wide as the name (--ink-…, SpaceHero.astro) */
-  .sp-hero--full .sp-hero-in { container-type: inline-size; --ink-px: calc(min(var(--fs-display), 100cqw / var(--fit-t, 6)) * var(--ink-w, 6)); }
-  .sp-hero--full .sp-title { width: max-content; margin-left: calc((100cqw - var(--ink-w, 6) * 1em) / 2 - var(--ink-l, 0) * 1em); }
-  .sp-hero--full .sp-hero-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; width: min(100%, var(--ink-px)); margin-inline: auto; }
+.sp-hero--full .sp-hero-media > :is(img, video) {
+  object-position: 50% 0%;
 }
-@media (orientation: landscape) and (max-height: 500px) { .sp-hero--full .sp-hero-media { height: max(200px, calc(100svh - 170px)); } }
+.sp-hero--full .sp-hero-in {
+  padding-top: clamp(8px, 1.2vw, 18px);
+  padding-bottom: var(--sec-y);
+}
+@media (min-width: 900px) {
+  .sp-hero--full .sp-hero-media {
+    height: max(400px, calc(100svh - 360px));
+  }
+  .sp-hero--full .sp-hero-media > :is(img, video) {
+    object-position: 50% 8%;
+  }
+  /* the name in the middle by its ink, what is under it as wide as the name (--ink-…, SpaceHero.astro) */
+  .sp-hero--full .sp-hero-in {
+    container-type: inline-size;
+    --ink-px: calc(min(var(--fs-display), 100cqw / var(--fit-t, 6)) * var(--ink-w, 6));
+  }
+  .sp-hero--full .sp-title {
+    width: max-content;
+    margin-left: calc((100cqw - var(--ink-w, 6) * 1em) / 2 - var(--ink-l, 0) * 1em);
+  }
+  .sp-hero--full .sp-hero-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    width: min(100%, var(--ink-px));
+    margin-inline: auto;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .sp-hero--full .sp-hero-media {
+    height: max(200px, calc(100svh - 170px));
+  }
+}
 
 /* split (Караоке): the name and the words on the wall, the film beside them a tall print; on a phone the film over them */
-.sp-hero--split .sp-hero-foot { justify-items: start; }
-.sp-hero--split .sp-hero-media { outline: var(--edge); outline-offset: -1px; }
+.sp-hero--split .sp-hero-foot {
+  justify-items: start;
+}
+.sp-hero--split .sp-hero-media {
+  outline: var(--edge);
+  outline-offset: -1px;
+}
 @media (max-width: 899px) {
-  .sp-hero--split .sp-hero-media { aspect-ratio: 4 / 5; margin: calc(var(--hdr) + 8px) var(--pad) 0; }
-  .sp-hero--split .sp-hero-in { padding-top: 26px; padding-bottom: 8px; }
+  .sp-hero--split .sp-hero-media {
+    aspect-ratio: 4 / 5;
+    margin: calc(var(--hdr) + 8px) var(--pad) 0;
+  }
+  .sp-hero--split .sp-hero-in {
+    padding-top: 26px;
+    padding-bottom: 8px;
+  }
 }
 @media (min-width: 900px) {
-  .sp-hero--split { display: grid; align-items: center; min-height: max(600px, 100svh); }
-  .sp-hero--split .sp-hero-in { padding-top: calc(var(--hdr) + 24px); padding-bottom: clamp(40px, 8svh, 96px); }
-  .sp-hero--split .sp-hero-in > * { max-width: 52%; }
+  .sp-hero--split {
+    display: grid;
+    align-items: center;
+    min-height: max(600px, 100svh);
+  }
+  .sp-hero--split .sp-hero-in {
+    padding-top: calc(var(--hdr) + 24px);
+    padding-bottom: clamp(40px, 8svh, 96px);
+  }
+  .sp-hero--split .sp-hero-in > * {
+    max-width: 52%;
+  }
   .sp-hero--split .sp-hero-media {
-    position: absolute; z-index: 0; top: calc(var(--hdr) + 18px); bottom: clamp(28px, 6svh, 72px);
-    right: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad))); width: min(40%, 600px);
+    position: absolute;
+    z-index: 0;
+    top: calc(var(--hdr) + 18px);
+    bottom: clamp(28px, 6svh, 72px);
+    right: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad)));
+    width: min(40%, 600px);
   }
 }
 
 /* ---------- Интерьер: the walk ----------
    One line of light from the door to the way on, on the page's left edge, running as a crack in the stone (scripts/spaces.ts
    draws it), and off it the rooms. */
-.spi-route { position: relative; padding-bottom: clamp(24px, 4vw, 64px); }
-.spi-line-wrap { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.spi-line { position: absolute; left: var(--pad); top: calc(-1 * clamp(20px, 4svh, 48px)); bottom: 0; width: 2px; margin-left: -1px; background: rgb(232 32 20 / .16); --share-lit: 1; }
-.spi-line-lit { position: absolute; inset: 0; transform-origin: 50% 0; transform: scaleY(var(--share-lit)); background: var(--light); box-shadow: var(--seam-glow); }
-.spi-line-head {
-  position: absolute; left: 50%; top: calc(var(--share-lit) * 100%); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
-  background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 5px rgb(232 32 20 / .5); opacity: 0; transition: opacity .4s;
+.spi-route {
+  position: relative;
+  padding-bottom: clamp(24px, 4vw, 64px);
 }
-html.motion .sp.is-live .spi-line-head { opacity: 1; }
+.spi-line-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.spi-line {
+  position: absolute;
+  left: var(--pad);
+  top: calc(-1 * clamp(20px, 4svh, 48px));
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: rgb(232 32 20 / 0.16);
+  --share-lit: 1;
+}
+.spi-line-lit {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  transform: scaleY(var(--share-lit));
+  background: var(--light);
+  box-shadow: var(--seam-glow);
+}
+.spi-line-head {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--share-lit) * 100%);
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--light-core);
+  box-shadow:
+    0 0 4px 1px var(--light),
+    0 0 18px 5px rgb(232 32 20 / 0.5);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+html.motion .sp.is-live .spi-line-head {
+  opacity: 1;
+}
 /* What stays of the line is its light on the stone; its head is the heat at the crack's running point, no bead */
-.spi-crack { display: none; position: absolute; left: 50%; top: 0; width: 80px; max-width: none; height: 100%; margin-left: -40px; overflow: visible; pointer-events: none; }
-.spi-line.has-crack { background: none; }
-.spi-line.has-crack .spi-crack { display: block; }
-.spi-crack-o, .spi-crack-tw { fill: var(--light); }
-.spi-crack-tw { opacity: .8; }
-.spi-crack-i { fill: var(--light-core); }
-.spi-crack-d { fill: rgb(0 0 0 / .62); } /* the broken stone's edges either side of the light */
-.spi-line.has-crack .spi-line-lit { background: transparent; box-shadow: 0 0 8px 1px rgb(227 22 11 / .32), 0 0 22px 5px rgb(227 22 11 / .12); }
+.spi-crack {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 80px;
+  max-width: none;
+  height: 100%;
+  margin-left: -40px;
+  overflow: visible;
+  pointer-events: none;
+}
+.spi-line.has-crack {
+  background: none;
+}
+.spi-line.has-crack .spi-crack {
+  display: block;
+}
+.spi-crack-o,
+.spi-crack-tw {
+  fill: var(--light);
+}
+.spi-crack-tw {
+  opacity: 0.8;
+}
+.spi-crack-i {
+  fill: var(--light-core);
+}
+.spi-crack-d {
+  fill: rgb(0 0 0 / 0.62);
+} /* the broken stone's edges either side of the light */
+.spi-line.has-crack .spi-line-lit {
+  background: transparent;
+  box-shadow:
+    0 0 8px 1px rgb(227 22 11 / 0.32),
+    0 0 22px 5px rgb(227 22 11 / 0.12);
+}
 .spi-line.has-crack .spi-line-head {
-  width: 12px; height: 60px; margin: -54px 0 0 -6px; translate: var(--tip-x, 0px) 0;
-  background: radial-gradient(50% 50% at 50% 72%, rgb(255 226 212 / .6), rgb(227 22 11 / .38) 46%, transparent 100%); box-shadow: none;
+  width: 12px;
+  height: 60px;
+  margin: -54px 0 0 -6px;
+  translate: var(--tip-x, 0px) 0;
+  background: radial-gradient(50% 50% at 50% 72%, rgb(255 226 212 / 0.6), rgb(227 22 11 / 0.38) 46%, transparent 100%);
+  box-shadow: none;
 }
 
 /* A room: a mark where the crack reaches it, a split of light sharp at its end, leaving the crack by the hollow curve the
    logo's L makes with its slit (as the form's marks on Вакансии); then its name, its words and its pictures. */
-.spi-st { position: relative; padding-top: var(--sec-y); }
+.spi-st {
+  position: relative;
+  padding-top: var(--sec-y);
+}
 .spi-mark {
-  position: absolute; left: var(--pad); top: .5em; width: calc(var(--rgap) - 10px); height: 10px; margin-top: -5px;
+  position: absolute;
+  left: var(--pad);
+  top: 0.5em;
+  width: calc(var(--rgap) - 10px);
+  height: 10px;
+  margin-top: -5px;
   font-size: clamp(34px, 4.6vw, 84px); /* the names' size: the mark stands at their first line's middle */
   background: url('../assets/light/mark.svg?inline') 0 0 / 100% 100% no-repeat;
-  filter: drop-shadow(0 0 2px rgb(227 22 11 / .85)) drop-shadow(0 0 7px rgb(227 22 11 / .35));
-  transform-origin: 0 50%; transition: transform .8s var(--ease-o), opacity .6s;
+  filter: drop-shadow(0 0 2px rgb(227 22 11 / 0.85)) drop-shadow(0 0 7px rgb(227 22 11 / 0.35));
+  transform-origin: 0 50%;
+  transition:
+    transform 0.8s var(--ease-o),
+    opacity 0.6s;
 }
-.spi-st-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(18px, 5vw, 28px); padding-left: calc(var(--pad) + var(--rgap)); }
-.spi-head { display: grid; gap: clamp(10px, 1.2vw, 16px); align-content: start; }
+.spi-st-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(18px, 5vw, 28px);
+  padding-left: calc(var(--pad) + var(--rgap));
+}
+.spi-head {
+  display: grid;
+  gap: clamp(10px, 1.2vw, 16px);
+  align-content: start;
+}
 /* a name beside its words (the hall, the bar, the private room) keeps some of the row for them */
-.spi-head--row .sp-name { --share: 70; }
-.spi-head--row .sp-words { padding-bottom: .3em; }
-.spi-head--bar .sp-words { padding-bottom: .5em; }
-.spi-hall-print .sp-print { max-height: 82svh; width: 100%; }
-.spi-pair-one { display: grid; gap: clamp(14px, 1.6vw, 22px); align-content: start; }
-.spi-pair-one .sp-name { --nmax: clamp(28px, 3.2vw, 56px); }
+.spi-head--row .sp-name {
+  --share: 70;
+}
+.spi-head--row .sp-words {
+  padding-bottom: 0.3em;
+}
+.spi-head--bar .sp-words {
+  padding-bottom: 0.5em;
+}
+.spi-hall-print .sp-print {
+  max-height: 82svh;
+  width: 100%;
+}
+.spi-pair-one {
+  display: grid;
+  gap: clamp(14px, 1.6vw, 22px);
+  align-content: start;
+}
+.spi-pair-one .sp-name {
+  --nmax: clamp(28px, 3.2vw, 56px);
+}
 
 @media (max-width: 899px) {
-  .sp { --rgap: 18px; }
+  .sp {
+    --rgap: 18px;
+  }
   /* the line down the screen's left edge, every room one column */
-  .spi-line { left: calc(var(--pad) * .55); }
-  .spi-mark { left: calc(var(--pad) * .55); width: calc(var(--pad) * .45 + var(--rgap) - 8px); font-size: clamp(34px, 10vw, 52px); }
+  .spi-line {
+    left: calc(var(--pad) * 0.55);
+  }
+  .spi-mark {
+    left: calc(var(--pad) * 0.55);
+    width: calc(var(--pad) * 0.45 + var(--rgap) - 8px);
+    font-size: clamp(34px, 10vw, 52px);
+  }
   /* a booth by the stage: its name first, then the stage, then the table */
-  .spi-stage-side { display: contents; }
-  .spi-stage-film { order: 1; }
-  .spi-stage-photo { order: 2; }
-  .spi-bar-photo { width: 62%; }
-  .spi-private-print { width: 84%; justify-self: center; }
-  .spi-pair-one--1 { width: 84%; justify-self: end; }
+  .spi-stage-side {
+    display: contents;
+  }
+  .spi-stage-film {
+    order: 1;
+  }
+  .spi-stage-photo {
+    order: 2;
+  }
+  .spi-bar-photo {
+    width: 62%;
+  }
+  .spi-private-print {
+    width: 84%;
+    justify-self: center;
+  }
+  .spi-pair-one--1 {
+    width: 84%;
+    justify-self: end;
+  }
 }
 @media (min-width: 900px) {
-  .spi-st-in { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gap); }
-  .spi-head--row { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: clamp(20px, 3vw, 56px); margin-bottom: clamp(22px, 2.6vw, 40px); }
-  .spi-hall-print, .spi-st--next .sp-next { grid-column: 1 / -1; }
+  .spi-st-in {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 var(--gap);
+  }
+  .spi-head--row {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: clamp(20px, 3vw, 56px);
+    margin-bottom: clamp(22px, 2.6vw, 40px);
+  }
+  .spi-hall-print,
+  .spi-st--next .sp-next {
+    grid-column: 1 / -1;
+  }
   /* a booth by the stage: the stage's film; beside it the name and words, the table lower */
-  .spi-stage-film { grid-column: 1 / span 5; }
-  .spi-stage-side { grid-column: 7 / span 6; display: grid; gap: clamp(28px, 4vw, 64px); align-content: start; }
-  .spi-stage-photo { margin-top: clamp(16px, 5svh, 72px); }
+  .spi-stage-film {
+    grid-column: 1 / span 5;
+  }
+  .spi-stage-side {
+    grid-column: 7 / span 6;
+    display: grid;
+    gap: clamp(28px, 4vw, 64px);
+    align-content: start;
+  }
+  .spi-stage-photo {
+    margin-top: clamp(16px, 5svh, 72px);
+  }
   /* the bar: its name across the wall; the barman's flame small and low, the bar's film large */
-  .spi-head--bar { margin-bottom: 0; }
-  .spi-bar-photo { grid-column: 1 / span 4; margin-top: clamp(80px, 22svh, 260px); }
-  .spi-bar-film { grid-column: 6 / span 6; margin-top: clamp(20px, 3vw, 48px); }
+  .spi-head--bar {
+    margin-bottom: 0;
+  }
+  .spi-bar-photo {
+    grid-column: 1 / span 4;
+    margin-top: clamp(80px, 22svh, 260px);
+  }
+  .spi-bar-film {
+    grid-column: 6 / span 6;
+    margin-top: clamp(20px, 3vw, 48px);
+  }
   /* the private room: its print in the middle of the wall */
-  .spi-private-print { grid-column: 5 / span 4; }
+  .spi-private-print {
+    grid-column: 5 / span 4;
+  }
   /* the hookah lounge: its words, its film beside them */
-  .spi-hookah-head { grid-column: 1 / span 5; align-self: center; }
-  .spi-hookah-film { grid-column: 7 / span 5; }
+  .spi-hookah-head {
+    grid-column: 1 / span 5;
+    align-self: center;
+  }
+  .spi-hookah-film {
+    grid-column: 7 / span 5;
+  }
   /* the staircase and the red arches: two prints, the second lower */
-  .spi-pair-one--0 { grid-column: 1 / span 5; }
-  .spi-pair-one--1 { grid-column: 7 / span 5; margin-top: clamp(80px, 24svh, 260px); }
+  .spi-pair-one--0 {
+    grid-column: 1 / span 5;
+  }
+  .spi-pair-one--1 {
+    grid-column: 7 / span 5;
+    margin-top: clamp(80px, 24svh, 260px);
+  }
 }
 @media (min-width: 900px) and (max-width: 1099px) {
-  .spi-bar-photo { grid-column: 1 / span 5; }
-  .spi-bar-film { grid-column: 7 / span 6; }
+  .spi-bar-photo {
+    grid-column: 1 / span 5;
+  }
+  .spi-bar-film {
+    grid-column: 7 / span 6;
+  }
 }
 
 /* ---------- The way on (both pages): one link, its words beside its picture ---------- */
-.sp-next { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
-.sp-next-words { display: grid; gap: clamp(14px, 1.6vw, 22px); justify-items: start; }
-.sp-next-name { --nmax: clamp(40px, 5.4vw, 96px); }
-.sp-next-go { margin-top: 8px; }
-.sp-next:focus-visible { outline-offset: 8px; }
-@media (min-width: 900px) { .sp-next { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
-@media (max-width: 899px) { .sp-next-print { order: -1; } }
+.sp-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+}
+.sp-next-words {
+  display: grid;
+  gap: clamp(14px, 1.6vw, 22px);
+  justify-items: start;
+}
+.sp-next-name {
+  --nmax: clamp(40px, 5.4vw, 96px);
+}
+.sp-next-go {
+  margin-top: 8px;
+}
+.sp-next:focus-visible {
+  outline-offset: 8px;
+}
+@media (min-width: 900px) {
+  .sp-next {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+@media (max-width: 899px) {
+  .sp-next-print {
+    order: -1;
+  }
+}
 @media (hover: hover) {
-  .sp-next:hover .sp-print > :is(img, video) { scale: 1.035; }
-  .sp-next:hover .sp-next-go { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); background-image: var(--arrow-shirt); background-position: calc(100% - 13px) 50%; }
+  .sp-next:hover .sp-print > :is(img, video) {
+    scale: 1.035;
+  }
+  .sp-next:hover .sp-next-go {
+    color: var(--shirt);
+    background-color: var(--lacquer);
+    box-shadow: inset 0 0 0 1px rgb(236 236 232 / 0.2);
+    background-image: var(--arrow-shirt);
+    background-position: calc(100% - 13px) 50%;
+  }
 }
 
 /* ---------- Караоке ---------- */
-.spk-song, .spk-trio, .spk-dawn, .spk-on { padding: var(--sec-y) 0; }
+.spk-song,
+.spk-trio,
+.spk-dawn,
+.spk-on {
+  padding: var(--sec-y) 0;
+}
 /* The song: a statement, its capitals at the face's own spacing, not a heading's; its words light one by one (--f), a ball
    of light over them. */
-.spk-song-in { position: relative; }
-.spk-song-text { font-size: min(28px, calc(100cqw / var(--fitw, 6))); line-height: 1.2; letter-spacing: 0; color: var(--shirt); text-wrap: balance; }
-.spk-song-text .w { position: relative; display: inline-block; white-space: nowrap; }
-.spk-ball { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 6px rgb(232 32 20 / .5); opacity: 0; transform: translate(var(--bx, 0), var(--by, 0)); transition: opacity .3s, transform .12s linear; }
-html.motion .sp.is-live .spk-song-text .w { color: rgb(236 236 237 / .15); text-shadow: none; }
-html.motion .sp.is-live .spk-song-text .w::after {
-  content: attr(data-w); position: absolute; left: 0; top: 0; color: var(--shirt);
-  clip-path: inset(-20% calc(100% - var(--f, 0%)) -20% 0); text-shadow: 0 0 3px rgb(0 0 0 / .6), 0 0 22px rgb(232 32 20 / .22);
+.spk-song-in {
+  position: relative;
 }
-html.motion .sp.is-live .spk-ball.is-on { opacity: 1; }
+.spk-song-text {
+  font-size: min(28px, calc(100cqw / var(--fitw, 6)));
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--shirt);
+  text-wrap: balance;
+}
+.spk-song-text .w {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.spk-ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--light-core);
+  box-shadow:
+    0 0 4px 1px var(--light),
+    0 0 18px 6px rgb(232 32 20 / 0.5);
+  opacity: 0;
+  transform: translate(var(--bx, 0), var(--by, 0));
+  transition:
+    opacity 0.3s,
+    transform 0.12s linear;
+}
+html.motion .sp.is-live .spk-song-text .w {
+  color: rgb(236 236 237 / 0.15);
+  text-shadow: none;
+}
+html.motion .sp.is-live .spk-song-text .w::after {
+  content: attr(data-w);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--shirt);
+  clip-path: inset(-20% calc(100% - var(--f, 0%)) -20% 0);
+  text-shadow:
+    0 0 3px rgb(0 0 0 / 0.6),
+    0 0 22px rgb(232 32 20 / 0.22);
+}
+html.motion .sp.is-live .spk-ball.is-on {
+  opacity: 1;
+}
 /* a computer holds the screen while they light; a phone doesn't: they light as they pass up it (scripts/spaces.ts) */
-@media (max-width: 899px) { html.motion .sp.is-live .spk-song { padding-bottom: 0; } }
+@media (max-width: 899px) {
+  html.motion .sp.is-live .spk-song {
+    padding-bottom: 0;
+  }
+}
 @media (min-width: 900px) {
-  .spk-song-text { font-size: min(clamp(34px, 6vw, 108px), calc(100cqw / var(--fitw, 6))); line-height: 1.12; }
-  html.motion .sp.is-live .spk-song { height: calc(100svh + 55vh); padding: 0; }
-  html.motion .sp.is-live .spk-song-stage { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
+  .spk-song-text {
+    font-size: min(clamp(34px, 6vw, 108px), calc(100cqw / var(--fitw, 6)));
+    line-height: 1.12;
+  }
+  html.motion .sp.is-live .spk-song {
+    height: calc(100svh + 55vh);
+    padding: 0;
+  }
+  html.motion .sp.is-live .spk-song-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: grid;
+    align-items: center;
+  }
 }
 /* the stage, the voice and the bar: three prints at three heights */
-.spk-trio-in { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(36px, 10vw, 56px); align-items: start; }
-.spk-one { display: grid; gap: clamp(12px, 1.4vw, 20px); align-content: start; }
-.spk-one .sp-name { --nmax: clamp(30px, 3.6vw, 64px); }
+.spk-trio-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(36px, 10vw, 56px);
+  align-items: start;
+}
+.spk-one {
+  display: grid;
+  gap: clamp(12px, 1.4vw, 20px);
+  align-content: start;
+}
+.spk-one .sp-name {
+  --nmax: clamp(30px, 3.6vw, 64px);
+}
 /* until morning: its name over the film, its words under it */
-.spk-dawn-in { display: grid; grid-template-columns: minmax(0, 1fr); }
-.spk-dawn-name { margin-bottom: clamp(22px, 2.6vw, 40px); line-height: .94; }
-.spk-dawn-words { display: grid; gap: 14px; margin-top: clamp(22px, 2.6vw, 36px); }
-.spk-dawn-words .lead { color: var(--shirt); }
+.spk-dawn-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.spk-dawn-name {
+  margin-bottom: clamp(22px, 2.6vw, 40px);
+  line-height: 0.94;
+}
+.spk-dawn-words {
+  display: grid;
+  gap: 14px;
+  margin-top: clamp(22px, 2.6vw, 36px);
+}
+.spk-dawn-words .lead {
+  color: var(--shirt);
+}
 @media (max-width: 899px) {
-  .spk-one--0 { width: 88%; }
-  .spk-one--1 { width: 76%; justify-self: end; }
-  .spk-one--2 { width: 80%; }
-  .spk-dawn-print { margin-right: calc(-1 * var(--pad)); }
+  .spk-one--0 {
+    width: 88%;
+  }
+  .spk-one--1 {
+    width: 76%;
+    justify-self: end;
+  }
+  .spk-one--2 {
+    width: 80%;
+  }
+  .spk-dawn-print {
+    margin-right: calc(-1 * var(--pad));
+  }
 }
 @media (min-width: 900px) {
-  .spk-trio-in, .spk-dawn-in { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gap); }
-  .spk-one--0 { grid-column: 1 / span 5; }
-  .spk-one--1 { grid-column: 7 / span 3; margin-top: clamp(110px, 30svh, 320px); }
-  .spk-one--2 { grid-column: 10 / span 3; margin-top: clamp(36px, 9svh, 110px); }
-  .spk-dawn-name { grid-column: 1 / -1; }
-  .spk-dawn-print { grid-column: 2 / -1; }
-  .spk-dawn-words { grid-column: 2 / span 6; }
+  .spk-trio-in,
+  .spk-dawn-in {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 var(--gap);
+  }
+  .spk-one--0 {
+    grid-column: 1 / span 5;
+  }
+  .spk-one--1 {
+    grid-column: 7 / span 3;
+    margin-top: clamp(110px, 30svh, 320px);
+  }
+  .spk-one--2 {
+    grid-column: 10 / span 3;
+    margin-top: clamp(36px, 9svh, 110px);
+  }
+  .spk-dawn-name {
+    grid-column: 1 / -1;
+  }
+  .spk-dawn-print {
+    grid-column: 2 / -1;
+  }
+  .spk-dawn-words {
+    grid-column: 2 / span 6;
+  }
 }
 
 /* ---------- What the script plays ----------
    Entrances: up into place, a part's heading first; a room's picture comes up out of the dark, its name after it, its mark
    out from the crack. */
-html.motion .sp.is-live [data-rise]:not(.is-up) { opacity: 0; translate: 0 26px; }
-html.motion .sp.is-live [data-rise] { transition: opacity .9s var(--ease-o) calc(var(--i, 0) * 85ms), translate 1.2s var(--ease-o) calc(var(--i, 0) * 85ms); }
-html.motion .sp.is-live .sp-hero-media[data-rise]:not(.is-up) { translate: none; }
-html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print > :is(img, video) { filter: brightness(.2) saturate(.35); }
-html.motion .sp.is-live .spi-st--hall:not(.is-lit) .sp-print > img { scale: 1.07; }
-html.motion .sp.is-live [data-st] .sp-name { transition: color 1.2s var(--ease-o); }
-html.motion .sp.is-live [data-st]:not(.is-lit) .sp-name { color: rgb(236 236 237 / .26); }
-html.motion .sp.is-live .spi-st:not(.is-lit) .spi-mark { transform: scaleX(0); }
+html.motion .sp.is-live [data-rise]:not(.is-up) {
+  opacity: 0;
+  translate: 0 26px;
+}
+html.motion .sp.is-live [data-rise] {
+  transition:
+    opacity 0.9s var(--ease-o) calc(var(--i, 0) * 85ms),
+    translate 1.2s var(--ease-o) calc(var(--i, 0) * 85ms);
+}
+html.motion .sp.is-live .sp-hero-media[data-rise]:not(.is-up) {
+  translate: none;
+}
+html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print > :is(img, video) {
+  filter: brightness(0.2) saturate(0.35);
+}
+html.motion .sp.is-live .spi-st--hall:not(.is-lit) .sp-print > img {
+  scale: 1.07;
+}
+html.motion .sp.is-live [data-st] .sp-name {
+  transition: color 1.2s var(--ease-o);
+}
+html.motion .sp.is-live [data-st]:not(.is-lit) .sp-name {
+  color: rgb(236 236 237 / 0.26);
+}
+html.motion .sp.is-live .spi-st:not(.is-lit) .spi-mark {
+  transform: scaleX(0);
+}

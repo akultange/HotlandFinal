@@ -18,11 +18,22 @@ export function silent(src: string, name = '') {
  *  one, `again` is called at the next touch, to start whatever should be playing by then. */
 export function player(again: () => void) {
   let refused = false;
-  addEventListener('touchend', () => { if (refused) again(); }, { passive: true });
+  addEventListener(
+    'touchend',
+    () => {
+      if (refused) again();
+    },
+    { passive: true },
+  );
   return (film: HTMLVideoElement, playing?: () => void) => {
     film.play().then(
-      () => { refused = false; playing?.(); },
-      (err: DOMException) => { if (err.name === 'NotAllowedError') refused = true; },
+      () => {
+        refused = false;
+        playing?.();
+      },
+      (err: DOMException) => {
+        if (err.name === 'NotAllowedError') refused = true;
+      },
     );
   };
 }

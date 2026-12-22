@@ -1,22 +1,68 @@
 /* The club's rooms as drawings on the wall (RoomArt.astro). The drawings stand one over another in one square
    place, each kept whole inside it at its own proportions, all on one floor (the place's foot; a tall one as
    tall as the place, a wide one as wide). On the wall itself: no plate, no frame. */
-.ra { position: relative; aspect-ratio: 1; }
-.ra-one { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
-.ra-one.on { opacity: 1; visibility: visible; transition: opacity .45s ease; }
-:is(.ra-one, .ra-pic) > .la { max-height: 100%; }
+.ra {
+  position: relative;
+  aspect-ratio: 1;
+}
+.ra-one {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s linear 0.45s;
+}
+.ra-one.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s ease;
+}
+:is(.ra-one, .ra-pic) > .la {
+  max-height: 100%;
+}
 /* with `items`, a computer shows the drawing alone: the words are the list's beside it */
-.ra-pic { display: contents; }
-.ra-cap { display: none; }
-@media (prefers-reduced-motion: reduce) { .ra-one, .ra-one.on { transition: none; } }
+.ra-pic {
+  display: contents;
+}
+.ra-cap {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ra-one,
+  .ra-one.on {
+    transition: none;
+  }
+}
 
 /* A phone with `items`: the drawings as a row of cards to swipe (styles/rail.css), each room's drawing square on
    the wall over its name, its line and its way to book. */
 @media (max-width: 899px) {
-  .ra.ra-cards { aspect-ratio: auto; }
+  .ra.ra-cards {
+    aspect-ratio: auto;
+  }
   /* and its parts at the card's full width: the computer's place-items would centre them, shrunk, even in a
      block */
-  .ra-cards .ra-one { position: relative; inset: auto; display: block; place-items: normal; opacity: 1; visibility: visible; transition: none; }
-  .ra-cards .ra-pic { display: grid; align-items: end; justify-items: center; aspect-ratio: 1; }
-  .ra-cards .ra-cap { display: grid; }
+  .ra-cards .ra-one {
+    position: relative;
+    inset: auto;
+    display: block;
+    place-items: normal;
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+  .ra-cards .ra-pic {
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    aspect-ratio: 1;
+  }
+  .ra-cards .ra-cap {
+    display: grid;
+  }
 }

@@ -52,8 +52,15 @@ function unasked() {
     if (!has('door-unasked')) return;
     if (around(e, '[data-door-back]')) {
       let ours = false;
-      try { ours = new URL(document.referrer).origin === location.origin; } catch { /* opened directly */ }
-      if (pressed(e) && ours && history.length > 1) { e.preventDefault(); history.back(); }
+      try {
+        ours = new URL(document.referrer).origin === location.origin;
+      } catch {
+        /* opened directly */
+      }
+      if (pressed(e) && ours && history.length > 1) {
+        e.preventDefault();
+        history.back();
+      }
       return;
     }
     const el = around(e, '[data-contact], [data-open], a[href]');
@@ -71,7 +78,9 @@ function unasked() {
   addEventListener('click', onClick, true);
   addEventListener('auxclick', onClick, true);
   // returned to with Back after the question was answered: as open as any other page
-  addEventListener('pageshow', (e) => { if (e.persisted && answered()) root.classList.remove('door-unasked'); });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted && answered()) root.classList.remove('door-unasked');
+  });
 }
 
 /** The home page's entrance plays in full once per visit (styles/hero.css). */
@@ -85,13 +94,17 @@ function entrance() {
  *  (styles/motion.css, html.vt): Safari pictures the blur as a square past their round edges. */
 function pageChange() {
   const done = () => root.classList.remove('vt');
-  addEventListener('pageswap', (e) => { if (e.viewTransition) add('vt'); });
+  addEventListener('pageswap', (e) => {
+    if (e.viewTransition) add('vt');
+  });
   addEventListener('pagereveal', (e) => {
     if (!e.viewTransition) return;
     add('vt');
     e.viewTransition.finished.then(done, done);
   });
-  addEventListener('pageshow', (e) => { if (e.persisted) done(); });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) done();
+  });
 }
 
 /** Motion, for those who have not asked for less of it, and only if its script starts in time (scripts/motion.ts):
@@ -100,10 +113,19 @@ function motion() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   add('motion');
   if (!has('age-ok') && window.WebGL2RenderingContext && !saving() && !/[?&]door=2d\b/.test(location.search)) add('d3');
-  const arm = () => setTimeout(() => { if (!has('motion-ready')) root.classList.remove('motion'); }, 3000);
+  const arm = () =>
+    setTimeout(() => {
+      if (!has('motion-ready')) root.classList.remove('motion');
+    }, 3000);
   if (has('age-ok')) return void arm();
   addEventListener('hotland:gate', arm, { once: true });
-  addEventListener('DOMContentLoaded', () => { if (!document.getElementById('gate')) arm(); }, { once: true });
+  addEventListener(
+    'DOMContentLoaded',
+    () => {
+      if (!document.getElementById('gate')) arm();
+    },
+    { once: true },
+  );
 }
 
 /** From the same page in another language (scripts/site.ts notes where the visitor was): it opens at the same place,
@@ -124,8 +146,16 @@ function language() {
       hold.setAttribute('blocking', 'render');
       document.head.append(hold);
     }
-    addEventListener('pagereveal', (e) => { e.viewTransition?.types?.add('lang'); }, { once: true });
-  } catch { /* not ours */ }
+    addEventListener(
+      'pagereveal',
+      (e) => {
+        e.viewTransition?.types?.add('lang');
+      },
+      { once: true },
+    );
+  } catch {
+    /* not ours */
+  }
 }
 
 /** What to fetch early (layouts/Base.astro). */

@@ -50,14 +50,15 @@ function safely(part: () => void) {
 }
 
 /** The web fonts, without waiting long: headlines are split into lines, which needs the real font. */
-const fontsReady = () =>
-  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]);
+const fontsReady = () => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]);
 
 /* ---------- Scroll reveals ----------
    .is-in starts an element's entrance (motion.css). Finding what to watch is done while the 18+ door still
    stands; the returned function starts the watching, once it opens. */
 function reveals(): () => void {
-  const targets = Array.from(document.querySelectorAll<HTMLElement>(`${RISE}, ${FRAMES}`)).filter((el) => !el.closest(OWN));
+  const targets = Array.from(document.querySelectorAll<HTMLElement>(`${RISE}, ${FRAMES}`)).filter(
+    (el) => !el.closest(OWN),
+  );
   // Whatever arrives together enters one after another: top to bottom, then left to right.
   const order = (a: HTMLElement, b: HTMLElement) => {
     const ra = a.getBoundingClientRect();
@@ -74,27 +75,29 @@ function reveals(): () => void {
   });
   let first = true; // the first screen waits a moment for its headline
   const seen: IntersectionObserverCallback = (entries, by) => {
-      const now = entries.filter((e) => e.isIntersecting).flatMap((e) => {
+    const now = entries
+      .filter((e) => e.isIntersecting)
+      .flatMap((e) => {
         by.unobserve(e.target);
         return watched.get(e.target) || [];
       });
-      if (!now.length) return;
-      const base = first && scrollY < 4 ? 0.25 : 0;
-      if (first && arriving) {
-        first = false;
-        now.forEach((el) => el.classList.add('is-in', 'is-now'));
-        return;
-      }
+    if (!now.length) return;
+    const base = first && scrollY < 4 ? 0.25 : 0;
+    if (first && arriving) {
       first = false;
-      // every position is read before anything is changed, so the page's style is worked out once
-      const sorted = now.sort(order);
-      const lit = sorted.map((el) => el.matches(SHADED) && getComputedStyle(el).position !== 'static');
-      sorted.forEach((el, i) => {
-        const d = base + Math.min(i, 8) * 0.08;
-        el.style.setProperty('--d', `${d}s`);
-        el.classList.add('is-in');
-        if (lit[i]) shade(el, d * 0.6);
-      });
+      now.forEach((el) => el.classList.add('is-in', 'is-now'));
+      return;
+    }
+    first = false;
+    // every position is read before anything is changed, so the page's style is worked out once
+    const sorted = now.sort(order);
+    const lit = sorted.map((el) => el.matches(SHADED) && getComputedStyle(el).position !== 'static');
+    sorted.forEach((el, i) => {
+      const d = base + Math.min(i, 8) * 0.08;
+      el.style.setProperty('--d', `${d}s`);
+      el.classList.add('is-in');
+      if (lit[i]) shade(el, d * 0.6);
+    });
   };
   const io = new IntersectionObserver(seen, { threshold: 0.12 });
   // In a row swiped sideways the next item only peeks in, by less than that 12%: there, any part of it counts.
@@ -103,14 +106,21 @@ function reveals(): () => void {
   const inRow = (el: Element) => {
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
       let row = sideways.get(p);
-      if (row === undefined) { row = p.scrollWidth > p.clientWidth + 40 && /auto|scroll/.test(getComputedStyle(p).overflowX); sideways.set(p, row); }
+      if (row === undefined) {
+        row = p.scrollWidth > p.clientWidth + 40 && /auto|scroll/.test(getComputedStyle(p).overflowX);
+        sideways.set(p, row);
+      }
       if (row) return true;
     }
     return false;
   };
   // Whatever takes the keyboard's focus is simply there, at once.
   document.addEventListener('focusin', (e) => {
-    for (let el = e.target instanceof Element ? e.target.closest<HTMLElement>(RISE) : null; el; el = el.parentElement?.closest<HTMLElement>(RISE) ?? null) {
+    for (
+      let el = e.target instanceof Element ? e.target.closest<HTMLElement>(RISE) : null;
+      el;
+      el = el.parentElement?.closest<HTMLElement>(RISE) ?? null
+    ) {
       if (!el.classList.contains('is-in') && !el.closest(OWN)) el.classList.add('is-in', 'is-now');
     }
   });
@@ -137,12 +147,20 @@ function headlines(ahead: boolean) {
     near.unobserve(h);
     whenShown(h, () => safely(() => headline(h)));
   };
-  const near = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && now(e.target as HTMLElement)), { rootMargin: '100% 0px' });
+  const near = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && now(e.target as HTMLElement)), {
+    rootMargin: '100% 0px',
+  });
   later.forEach((h) => near.observe(h));
   const most = ahead ? 1200 : 4000;
   const step = (moment?: IdleDeadline) => {
     let n = 0;
-    while (later.length && (moment ? moment.timeRemaining() > (ahead ? 6 : 12) || (moment.didTimeout && n < 1) : n < 1)) { now(later.shift()!); n++; }
+    while (
+      later.length &&
+      (moment ? moment.timeRemaining() > (ahead ? 6 : 12) || (moment.didTimeout && n < 1) : n < 1)
+    ) {
+      now(later.shift()!);
+      n++;
+    }
     if (later.length) idle(step, most);
   };
   if (ahead) idle(step, most);
@@ -161,7 +179,10 @@ function whenShown(el: HTMLElement, run: () => void) {
 /** A split heading keeps its words as one label for screen readers; other elements may not carry a label. */
 const ariaOf = (el: HTMLElement) => (/^H[1-6]$/.test(el.tagName) ? 'auto' : 'none') as 'auto' | 'none';
 function headline(h: HTMLElement) {
-  if (arriving && h.getBoundingClientRect().top < innerHeight) { h.classList.add('split'); return; }
+  if (arriving && h.getBoundingClientRect().top < innerHeight) {
+    h.classList.add('split');
+    return;
+  }
   SplitText.create(h, {
     ...KEEP_NBSP,
     aria: ariaOf(h),
@@ -193,7 +214,11 @@ function depth() {
       gsap.fromTo(
         img,
         { '--py': '-7%' },
-        { '--py': '7%', ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } },
+        {
+          '--py': '7%',
+          ease: 'none',
+          scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
+        },
       );
     });
     return () => frames.forEach((f) => f.classList.remove('px'));
@@ -204,9 +229,21 @@ function depth() {
 function wallMarks() {
   // The needle grows from its middle (--n), the two hairlines draw out from it (--k), a highlight rides along (--g).
   document.querySelectorAll<HTMLElement>('[data-wmark]').forEach((el) => {
-    gsap.fromTo(el, { '--n': 0 }, { '--n': 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 80%', scrub: 0.4 } });
-    gsap.fromTo(el, { '--k': 0 }, { '--k': 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 50%', scrub: 0.5 } });
-    gsap.fromTo(el, { '--g': 0.04 }, { '--g': 0.96, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true } });
+    gsap.fromTo(
+      el,
+      { '--n': 0 },
+      { '--n': 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 80%', scrub: 0.4 } },
+    );
+    gsap.fromTo(
+      el,
+      { '--k': 0 },
+      { '--k': 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 50%', scrub: 0.5 } },
+    );
+    gsap.fromTo(
+      el,
+      { '--g': 0.04 },
+      { '--g': 0.96, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true } },
+    );
   });
 }
 
@@ -216,17 +253,27 @@ function wallMarks() {
    screen. */
 function smooth(L: typeof Lenis, touch = false) {
   const EXP = 1.6;
-  const lenis = new L({ lerp: 0.12, anchors: true, allowNestedScroll: true, stopInertiaOnNavigate: true,
-    ...(touch ? { syncTouch: true, syncTouchLerp: 0.055, touchInertiaExponent: EXP } : {}) });
+  const lenis = new L({
+    lerp: 0.12,
+    anchors: true,
+    allowNestedScroll: true,
+    stopInertiaOnNavigate: true,
+    ...(touch ? { syncTouch: true, syncTouchLerp: 0.055, touchInertiaExponent: EXP } : {}),
+  });
   if (touch) {
     // The throw is the finger's speed in pixels a frame to a power: on a screen faster than 60 frames a second those
     // pixels are fewer, so the power is raised to throw as far.
-    let n = 0, t0 = 0;
+    let n = 0,
+      t0 = 0;
     const count = (t: number) => {
       if (!n) t0 = t;
-      if (++n < 32) { requestAnimationFrame(count); return; }
+      if (++n < 32) {
+        requestAnimationFrame(count);
+        return;
+      }
       const dt = (t - t0) / 31;
-      if (dt > 4 && dt < 13) lenis.options.touchInertiaExponent = (EXP * Math.log(33)) / Math.log(33 * (dt / (1000 / 60)));
+      if (dt > 4 && dt < 13)
+        lenis.options.touchInertiaExponent = (EXP * Math.log(33)) / Math.log(33 * (dt / (1000 / 60)));
     };
     requestAnimationFrame(count);
   }
@@ -251,7 +298,9 @@ function header() {
   let menuOpen = false;
   const hero = document.querySelector<HTMLElement>('.hero');
   let from = 160;
-  const measure = () => { from = hero ? Math.max(160, hero.offsetTop + hero.offsetHeight - hdr.offsetHeight) : 160; };
+  const measure = () => {
+    from = hero ? Math.max(160, hero.offsetTop + hero.offsetHeight - hdr.offsetHeight) : 160;
+  };
   measure();
   addEventListener('resize', measure);
   addEventListener('load', measure);
@@ -276,11 +325,18 @@ if (motion) {
   // Arriving from another language: whatever is on screen plays its entrance in the blink of an eye.
   if (arriving) {
     gsap.globalTimeline.timeScale(40);
-    setTimeout(() => { gsap.globalTimeline.timeScale(1); root.classList.remove('lang-in'); }, 1600);
+    setTimeout(() => {
+      gsap.globalTimeline.timeScale(1);
+      root.classList.remove('lang-in');
+    }, 1600);
   }
   const heavy = !mouse && document.body.dataset.scroll === 'heavy';
   setUp(() => {
-    if (mouse || heavy) import('lenis').then(({ default: L }) => safely(() => smooth(L, heavy)), (err) => console.error(err));
+    if (mouse || heavy)
+      import('lenis').then(
+        ({ default: L }) => safely(() => smooth(L, heavy)),
+        (err) => console.error(err),
+      );
     safely(header);
   });
   // While the 18+ door stands, everything is set up behind it with GSAP's clock held: opening it is one cheap step.
@@ -292,7 +348,11 @@ if (motion) {
   fontsReady().then(async () => {
     setUp(() => safely(() => headlines(shut)));
     await pause();
-    setUp(() => safely(() => { watch = reveals(); }));
+    setUp(() =>
+      safely(() => {
+        watch = reveals();
+      }),
+    );
     await pause();
     setUp(() => {
       safely(depth);

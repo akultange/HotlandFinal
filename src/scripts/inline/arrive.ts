@@ -13,8 +13,17 @@ if (from && from.i >= 0) {
   place(from);
   // again once the fonts and pictures have settled the heights, unless the visitor has moved on
   let moved = false;
-  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => { moved = true; }, { once: true, passive: true });
-  const again = () => { if (!moved) place(from); };
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'])
+    addEventListener(
+      type,
+      () => {
+        moved = true;
+      },
+      { once: true, passive: true },
+    );
+  const again = () => {
+    if (!moved) place(from);
+  };
   document.fonts.ready.then(again);
   addEventListener('load', again, { once: true });
 }

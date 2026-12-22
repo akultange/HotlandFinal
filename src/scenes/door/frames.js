@@ -3,10 +3,10 @@
 // serves. Each limit lies halfway between two posters' shapes (geometrically), so no window is cut by more than about
 // a quarter either way.
 export const FRAMES = [
-  { id: 'p', w: 720, h: 1560, upTo: 0.588 },   // phones, upright
-  { id: 't', w: 960, h: 1280, upTo: 1 },       // tablets, upright
-  { id: 's', w: 1440, h: 1080, upTo: 1.54 },   // tablets turned, small windows
-  { id: 'w', w: 1920, h: 1080, upTo: 1.98 },   // screens
+  { id: 'p', w: 720, h: 1560, upTo: 0.588 }, // phones, upright
+  { id: 't', w: 960, h: 1280, upTo: 1 }, // tablets, upright
+  { id: 's', w: 1440, h: 1080, upTo: 1.54 }, // tablets turned, small windows
+  { id: 'w', w: 1920, h: 1080, upTo: 1.98 }, // screens
   { id: 'u', w: 2200, h: 1000, upTo: Infinity }, // a browser full width on a screen, wider screens
 ];
 

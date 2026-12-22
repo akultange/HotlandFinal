@@ -3,9 +3,12 @@
 // visitor here. Hidden from everyone who came another way.
 import { type Lang } from '../data/i18n';
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 ---
+
 <nav class="gnext" data-gnext hidden aria-labelledby="gnext-kick">
   <div class="wrap gnext-in">
     <p class="gnext-kick" id="gnext-kick"></p>
@@ -28,13 +31,16 @@ const { lang } = Astro.props;
         const note = JSON.parse(sessionStorage.getItem('hl-from') || 'null');
         sessionStorage.removeItem('hl-from');
         if (note && Date.now() - note.t < 15000) from = note;
-      } catch { from = null; }
+      } catch {
+        from = null;
+      }
       if (from) history.replaceState({ ...(history.state || {}), hlFrom: from }, '');
     }
     // The button's own address is this language's home page: only a page under it counts
     const link = sec.querySelector<HTMLAnchorElement>('[data-gnext-go]')!;
     const home = new URL(link.getAttribute('href')!, location.href).pathname;
-    if (!from || typeof from.path !== 'string' || !from.path.startsWith(home) || !/^[a-z0-9-]*$/.test(from.next || '')) return;
+    if (!from || typeof from.path !== 'string' || !from.path.startsWith(home) || !/^[a-z0-9-]*$/.test(from.next || ''))
+      return;
 
     link.href = from.path + (from.next ? `#${from.next}` : '');
     sec.querySelector('.gnext-kick')!.textContent = from.kick;

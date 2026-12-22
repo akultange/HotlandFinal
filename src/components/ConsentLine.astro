@@ -3,9 +3,25 @@
 // sentence is a link, so a tap on the rest ticks the box. Before it, a field that nobody sees and robots fill in
 // (public/api/index.php).
 import { type Lang, ui } from '../data/i18n';
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const [before, name, after] = ui[lang].form.consent.split(/[[\]]/);
 ---
-<div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-<label class="consent"><input type="checkbox" name="consent" required /><span>{before.replace(/\s$/, '\u00a0')}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{name}</a>{after}</span></label>
+
+<div class="hp" aria-hidden="true">
+  <label>
+    Website <input name="website" tabindex="-1" autocomplete="off" />
+  </label>
+</div>
+<label class="consent">
+  <input type="checkbox" name="consent" required />
+  <span>
+    {before.replace(/\s$/, '\u00a0')}
+    <a href={`/${lang}/consent/`} target="_blank" rel="noopener">
+      {name}
+    </a>
+    {after}
+  </span>
+</label>

@@ -4,46 +4,129 @@
    top and its foot. */
 
 :root {
-  --edge: 1px solid rgb(167 174 179 / .16);
-  --on-wall: 0 30px 56px -30px rgb(0 0 0 / .88), 0 8px 18px -8px rgb(0 0 0 / .5); /* the shadow of a print that gives the stone no light */
+  --edge: 1px solid rgb(167 174 179 / 0.16);
+  --on-wall:
+    0 30px 56px -30px rgb(0 0 0 / 0.88), 0 8px 18px -8px rgb(0 0 0 / 0.5); /* the shadow of a print that gives the stone no light */
   --grade: none; /* the photographs are graded in their files (tools/grade); a frame that wants more sets this */
   /* a room's edge: one curve over one distance, set in the screen's measure rather than the room's */
   --fade-d: min(clamp(150px, 34svh, 320px), 34%);
-  --fade-foot: linear-gradient(180deg,
-    #000 calc(100% - var(--fade-d)), rgb(0 0 0 / .78) calc(100% - var(--fade-d) * .706),
-    rgb(0 0 0 / .42) calc(100% - var(--fade-d) * .412), rgb(0 0 0 / .12) calc(100% - var(--fade-d) * .147), transparent);
-  --fade-room: linear-gradient(180deg,
-    transparent, rgb(0 0 0 / .12) calc(var(--fade-d) * .147), rgb(0 0 0 / .42) calc(var(--fade-d) * .412),
-    rgb(0 0 0 / .78) calc(var(--fade-d) * .706), #000 var(--fade-d),
-    #000 calc(100% - var(--fade-d)), rgb(0 0 0 / .78) calc(100% - var(--fade-d) * .706),
-    rgb(0 0 0 / .42) calc(100% - var(--fade-d) * .412), rgb(0 0 0 / .12) calc(100% - var(--fade-d) * .147), transparent);
+  --fade-foot: linear-gradient(
+    180deg,
+    #000 calc(100% - var(--fade-d)),
+    rgb(0 0 0 / 0.78) calc(100% - var(--fade-d) * 0.706),
+    rgb(0 0 0 / 0.42) calc(100% - var(--fade-d) * 0.412),
+    rgb(0 0 0 / 0.12) calc(100% - var(--fade-d) * 0.147),
+    transparent
+  );
+  --fade-room: linear-gradient(
+    180deg,
+    transparent,
+    rgb(0 0 0 / 0.12) calc(var(--fade-d) * 0.147),
+    rgb(0 0 0 / 0.42) calc(var(--fade-d) * 0.412),
+    rgb(0 0 0 / 0.78) calc(var(--fade-d) * 0.706),
+    #000 var(--fade-d),
+    #000 calc(100% - var(--fade-d)),
+    rgb(0 0 0 / 0.78) calc(100% - var(--fade-d) * 0.706),
+    rgb(0 0 0 / 0.42) calc(100% - var(--fade-d) * 0.412),
+    rgb(0 0 0 / 0.12) calc(100% - var(--fade-d) * 0.147),
+    transparent
+  );
 }
 
 /* ---------- A photograph in its frame (Photo.astro) ---------- */
-.photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; outline: var(--edge); outline-offset: -1px; }
-.photo img, .photo > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-:is(.photo, .ptitle-media, .poster-shot) { isolation: isolate; filter: var(--grade); }
-:is(.photo, .ptitle-media, .poster-shot) :is(img, video) { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1), scale 1.2s cubic-bezier(.2, .7, .2, 1), opacity .6s ease, filter .9s ease; }
+.photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  outline: var(--edge);
+  outline-offset: -1px;
+}
+.photo img,
+.photo > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:is(.photo, .ptitle-media, .poster-shot) {
+  isolation: isolate;
+  filter: var(--grade);
+}
+:is(.photo, .ptitle-media, .poster-shot) :is(img, video) {
+  transition:
+    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1),
+    scale 1.2s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.6s ease,
+    filter 0.9s ease;
+}
 /* a short film over it, played while the pointer is on it (scripts/films.ts) */
-.loop { z-index: 1; opacity: 0; pointer-events: none; }
-.looping .loop { opacity: 1; }
+.loop {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.looping .loop {
+  opacity: 1;
+}
 
 /* its flat black is brought to the wall's, so that no rectangle shows */
-.photo::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--room-black); mix-blend-mode: lighten; }
+.photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--room-black);
+  mix-blend-mode: lighten;
+}
 /* so is the dark that slides off it as it arrives (motion.css) */
-:is(.photo, .ab-entry-ph) > .rv-shade::before { background: linear-gradient(180deg, transparent 0 38%, rgb(14 13 13 / .55) 47%, rgb(14 13 13 / .93) 56%, var(--room-black) 62%); }
+:is(.photo, .ab-entry-ph) > .rv-shade::before {
+  background: linear-gradient(
+    180deg,
+    transparent 0 38%,
+    rgb(14 13 13 / 0.55) 47%,
+    rgb(14 13 13 / 0.93) 56%,
+    var(--room-black) 62%
+  );
+}
 
 /* ---------- The two stages: the parties' film, the night's four acts ----------
    Their light comes on from above as they arrive. */
-:is(.pty-stage, .nta-stage) { outline: var(--edge); outline-offset: -1px; }
+:is(.pty-stage, .nta-stage) {
+  outline: var(--edge);
+  outline-offset: -1px;
+}
 html.motion :is(.pty-stage, .nta-stage) {
   --sweep: linear-gradient(180deg, #000 0 42%, transparent 58%);
-  -webkit-mask: var(--sweep) 0 0 / 100% 300% no-repeat; mask: var(--sweep) 0 0 / 100% 300% no-repeat;
+  -webkit-mask: var(--sweep) 0 0 / 100% 300% no-repeat;
+  mask: var(--sweep) 0 0 / 100% 300% no-repeat;
 }
-html.motion .nta-stage:not(.is-lit) { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
-html.motion .pty-stage.is-in, html.motion .nta-stage.is-lit { animation: print-on 2.3s linear calc(var(--d, 0s) * .6) both; }
+html.motion .nta-stage:not(.is-lit) {
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+}
+html.motion .pty-stage.is-in,
+html.motion .nta-stage.is-lit {
+  animation: print-on 2.3s linear calc(var(--d, 0s) * 0.6) both;
+}
 @keyframes print-on {
-  from { -webkit-mask-position: 0 100%; mask-position: 0 100%; animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
-  74% { -webkit-mask-position: 0 0; mask-position: 0 0; -webkit-mask-image: var(--sweep); mask-image: var(--sweep); }
-  75%, to { -webkit-mask-position: 0 0; mask-position: 0 0; -webkit-mask-image: none; mask-image: none; }
+  from {
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+  }
+  74% {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+    -webkit-mask-image: var(--sweep);
+    mask-image: var(--sweep);
+  }
+  75%,
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }

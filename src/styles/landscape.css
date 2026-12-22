@@ -1,31 +1,69 @@
 /* A phone held sideways (or any screen as short): at most 500px tall and wider than it is tall. */
 
-:root { --pad: max(clamp(16px, 3.2vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+:root {
+  --pad: max(clamp(16px, 3.2vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
 
 @media (orientation: landscape) and (max-height: 500px) {
-  :root { --hdr-row: 54px; }
+  :root {
+    --hdr-row: 54px;
+  }
 
   /* ---------- Sections breathe less ---------- */
-  :root { --sec-y: clamp(36px, 9svh, 56px); }
+  :root {
+    --sec-y: clamp(36px, 9svh, 56px);
+  }
   /* a section's heading at the size it has on an upright phone */
-  .t-l { font-size: clamp(24px, 7svh, 32px); }
-  .btn { height: 46px; padding: 0 22px; }
+  .t-l {
+    font-size: clamp(24px, 7svh, 32px);
+  }
+  .btn {
+    height: 46px;
+    padding: 0 22px;
+  }
 
   /* ---------- A picture beside its words (the 12 columns stay side by side): never taller than the screen ---------- */
-  .g12 .photo { max-height: calc(100svh - var(--hdr) - 40px); }
+  .g12 .photo {
+    max-height: calc(100svh - var(--hdr) - 40px);
+  }
 
   /* ---------- The menu sheet: the sections on the left, booking and contacts on the right ---------- */
-  .mnav-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 20px clamp(24px, 5vw, 56px); padding-top: 4px; }
-  .mnav-info { margin-top: 0; gap: 18px; }
-  .mnav-links a { column-gap: 12px; padding: 4px 10px; font-size: clamp(26px, 8.4svh, 34px); }
+  .mnav-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px clamp(24px, 5vw, 56px);
+    padding-top: 4px;
+  }
+  .mnav-info {
+    margin-top: 0;
+    gap: 18px;
+  }
+  .mnav-links a {
+    column-gap: 12px;
+    padding: 4px 10px;
+    font-size: clamp(26px, 8.4svh, 34px);
+  }
 }
 
 /* ---------- Sideways and narrower than a laptop: the header carries the club's number, and there is no dock ---------- */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
-  :root { --dock: 0px; }
-  .mbar { display: none; }
-  body { padding-bottom: env(safe-area-inset-bottom, 0px); }
-  html { scroll-padding-bottom: 16px; }
-  .hdr-tel { display: inline-flex; }
-  .hdr-r { gap: 8px; }
+  :root {
+    --dock: 0px;
+  }
+  .mbar {
+    display: none;
+  }
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html {
+    scroll-padding-bottom: 16px;
+  }
+  .hdr-tel {
+    display: inline-flex;
+  }
+  .hdr-r {
+    gap: 8px;
+  }
 }

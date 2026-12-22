@@ -16,13 +16,13 @@ npm install
 npm run dev        # http://localhost:4321/ru/, and the editor of the nights at /cms/
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run check` | types: the pages, the scripts, the workers |
-| `npm run build` | the site, into `dist/` |
-| `npm run preview` | serves `dist/` at http://localhost:4321 |
-| `npm run lint` | ESLint and Prettier; `npm run format` puts the code in Prettier's form |
-| `npm test` | tests of the built site: its pages, the forms (needs PHP), the site in a browser (needs PHP and Chrome) |
+| Command           | What it does                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `npm run check`   | types: the pages, the scripts, the workers                                                              |
+| `npm run build`   | the site, into `dist/`                                                                                  |
+| `npm run preview` | serves `dist/` at http://localhost:4321                                                                 |
+| `npm run lint`    | ESLint and Prettier; `npm run format` puts the code in Prettier's form                                  |
+| `npm test`        | tests of the built site: its pages, the forms (needs PHP), the site in a browser (needs PHP and Chrome) |
 
 ## Where things are
 
@@ -49,16 +49,16 @@ tests/
 
 ## What to change where
 
-| To change | Go to |
-|---|---|
-| address, phone, messengers, hours, show times, the Metrica counter, the legal entity | `src/data/site.ts` |
-| the nights on the Афиша | `src/data/events.json`, or `/cms/` while `npm run dev` runs |
-| texts, menu, prices, house rules, roles | `src/data/content.ts` |
-| Караоке and Интерьер | `src/data/spaces.ts` |
-| the residents · the gallery | `src/data/artists.ts` · `src/data/gallery.ts` |
-| buttons, form fields, messages, menu names | `src/data/i18n.ts` |
-| the legal pages | `src/data/legal.ts` (and their date in `site.ts`) |
-| colours, sizes, spacing | the variables at the top of `src/styles/global.css` and `src/styles/type.css` |
+| To change                                                                            | Go to                                                                         |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| address, phone, messengers, hours, show times, the Metrica counter, the legal entity | `src/data/site.ts`                                                            |
+| the nights on the Афиша                                                              | `src/data/events.json`, or `/cms/` while `npm run dev` runs                   |
+| texts, menu, prices, house rules, roles                                              | `src/data/content.ts`                                                         |
+| Караоке and Интерьер                                                                 | `src/data/spaces.ts`                                                          |
+| the residents · the gallery                                                          | `src/data/artists.ts` · `src/data/gallery.ts`                                 |
+| buttons, form fields, messages, menu names                                           | `src/data/i18n.ts`                                                            |
+| the legal pages                                                                      | `src/data/legal.ts` (and their date in `site.ts`)                             |
+| colours, sizes, spacing                                                              | the variables at the top of `src/styles/global.css` and `src/styles/type.css` |
 
 Photographs and films: [docs/content.md](docs/content.md).
 

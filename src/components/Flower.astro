@@ -2,10 +2,14 @@
 // The club's flower, a lily of three blades: glowing in the sign's own light, or in the brandbook's steel (`steel`: the
 // shared gradient, Base.astro).
 import { flowerGlow } from '../data/art';
-interface Props { steel?: boolean; class?: string }
+interface Props {
+  steel?: boolean;
+  class?: string;
+}
 const { steel = false, class: cls } = Astro.props;
 const lily = flowerGlow.lily.match(/ d="([^"]+)"/)![1];
 ---
+
 {/* the lily's own part of the club's file, whose box is the glow's */}
 <svg class:list={['flower', cls]} viewBox="59.21 40.23 48.03 141.04" aria-hidden="true" focusable="false">
   {steel ? <path d={lily} fill="url(#g-steel-d)" /> : <Fragment set:html={flowerGlow.aura + flowerGlow.lily} />}

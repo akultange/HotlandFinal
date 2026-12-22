@@ -4,8 +4,32 @@
 import { say, type Lang } from '../data/i18n';
 import { site } from '../data/site';
 import BrandIcon from './BrandIcon.astro';
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 ---
-{site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={say(lang, 'Telegram-канал клуба', 'The club’s Telegram channel', '俱乐部Telegram频道')}><BrandIcon name="telegram" /></a>}
-{site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={say(lang, 'Клуб во ВКонтакте', 'The club on VK', '俱乐部VK主页')}><BrandIcon name="vk" /></a>}
+
+{site.telegramChannel && (
+  <a
+    class="ic-btn ic-brand"
+    href={site.telegramChannel}
+    target="_blank"
+    rel="noopener"
+    data-event="channel"
+    aria-label={say(lang, 'Telegram-канал клуба', 'The club’s Telegram channel', '俱乐部Telegram频道')}
+  >
+    <BrandIcon name="telegram" />
+  </a>
+)}
+{site.vk && (
+  <a
+    class="ic-btn ic-brand"
+    href={site.vk}
+    target="_blank"
+    rel="noopener"
+    aria-label={say(lang, 'Клуб во ВКонтакте', 'The club on VK', '俱乐部VK主页')}
+  >
+    <BrandIcon name="vk" />
+  </a>
+)}

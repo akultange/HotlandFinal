@@ -8,7 +8,7 @@
   --stone: url('/img/wall/stone.webp');
   --cast: url('/img/wall/lilies.svg');
   /* the lattice's tile: .36 of the stone's width by a third of its length, so it closes where the strip does */
-  --cast-size: calc(var(--stone-w) * .36) calc(var(--stone-len) / 3);
+  --cast-size: calc(var(--stone-w) * 0.36) calc(var(--stone-len) / 3);
   /* the lamp hangs above the screen's top edge by this much; its cone is this long and this wide at its end */
   --lamp-rise: 36lvh;
   --lamp-len: 176lvh;
@@ -17,125 +17,309 @@
      the ground itself is never seen). */
   --stone-ground: #2e2e2e;
 }
-@media (max-width: 899px) { :root { --stone: url('/img/wall/stone-m.webp'); } }
+@media (max-width: 899px) {
+  :root {
+    --stone: url('/img/wall/stone-m.webp');
+  }
+}
 /* the glow from above, over one screen of the stone (.wall-stone): a phone's a little shorter */
-:root { --glow: radial-gradient(120% 80% at 50% -8%, rgb(255 255 255 / .3), transparent 58%); }
-@media (max-width: 899px) { :root { --glow: radial-gradient(120% 60% at 50% -6%, rgb(255 255 255 / .28), transparent 58%); } }
+:root {
+  --glow: radial-gradient(120% 80% at 50% -8%, rgb(255 255 255 / 0.3), transparent 58%);
+}
+@media (max-width: 899px) {
+  :root {
+    --glow: radial-gradient(120% 60% at 50% -6%, rgb(255 255 255 / 0.28), transparent 58%);
+  }
+}
 /* The stone at the screen's own pixel: a screen of two pixels or more to the page's one (every phone, a Retina
    screen) gets the strip drawn 2880 wide, any other the 1920 one. */
 @supports (background-image: image-set(url('/img/wall/stone.avif') type('image/avif') 1x)) {
-  :root { --stone: image-set(url('/img/wall/stone@2x.avif') type('image/avif') 2x, url('/img/wall/stone.avif') type('image/avif') 1x, url('/img/wall/stone.webp') type('image/webp') 1x); }
+  :root {
+    --stone: image-set(
+      url('/img/wall/stone@2x.avif') type('image/avif') 2x,
+      url('/img/wall/stone.avif') type('image/avif') 1x,
+      url('/img/wall/stone.webp') type('image/webp') 1x
+    );
+  }
 }
 /* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.wall-go,
    scripts/gate.ts) or the door opens, so the door's own pictures and words have the line to themselves */
-html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
+html.has-gate:not(.gate-past, .wall-go) .wall-stone {
+  background-image: none;
+}
 /* A phone (480px across or less) sees only the middle of the strip, so it gets only that: the same pixels as the
    2x strip, two fifths of its width. */
 @media (max-width: 480px) {
   @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
-    :root { --stone: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x); --stone-size: 720px auto; } /* over nav.css's 1200px, whichever comes first */
+    :root {
+      --stone: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x);
+      --stone-size: 720px auto;
+    } /* over nav.css's 1200px, whichever comes first */
   }
 }
 /* A phone sees only the strip's middle, where a lily of the lattice would stand behind every card: its lattice
    is moved. */
 @media (max-width: 899px) {
   :root {
-    --cast-edge: url('/img/wall/lily.svg') calc(50% - 50vw) 0 / 44px calc(var(--stone-len) / 2) repeat-y,
-                 url('/img/wall/lily.svg') calc(50% + 50vw) calc(var(--stone-len) / 4) / 44px calc(var(--stone-len) / 2) repeat-y;
+    --cast-edge:
+      url('/img/wall/lily.svg') calc(50% - 50vw) 0 / 44px calc(var(--stone-len) / 2) repeat-y,
+      url('/img/wall/lily.svg') calc(50% + 50vw) calc(var(--stone-len) / 4) / 44px calc(var(--stone-len) / 2) repeat-y;
   }
 }
 
 .wall {
-  position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100lvh; overflow: hidden; pointer-events: none;
-  background: var(--leather); contain: strict;
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--leather);
+  contain: strict;
 }
 /* The wall as one picture: once its first frame is up it stands for the layers below, which go; they come back
    if it is lost */
-.wall-gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease-on); }
-.wall.gl-on .wall-gl { opacity: 1; }
-.wall.is-gl > :not(.wall-gl) { display: none; }
+.wall-gl {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-on);
+}
+.wall.gl-on .wall-gl {
+  opacity: 1;
+}
+.wall.is-gl > :not(.wall-gl) {
+  display: none;
+}
 /* the stone, and what is cast in it */
-.wall-stone, .wall-cast { position: absolute; top: 0; left: 50%; width: var(--stone-w); height: 100lvh; margin-left: calc(var(--stone-w) / -2); }
+.wall-stone,
+.wall-cast {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--stone-w);
+  height: 100lvh;
+  margin-left: calc(var(--stone-w) / -2);
+}
 /* Over it, the glow from above, as light falls: one screen of it at the top, laid on in overlay so it brightens
    what the grain has caught and leaves its black black. */
-.wall-stone { background: var(--glow) 50% 0 / 100vw 100lvh no-repeat, var(--stone) 0 0 / 100% auto repeat-y; background-blend-mode: overlay, normal; }
+.wall-stone {
+  background:
+    var(--glow) 50% 0 / 100vw 100lvh no-repeat,
+    var(--stone) 0 0 / 100% auto repeat-y;
+  background-blend-mode: overlay, normal;
+}
 /* a phone's middle strip, stone-p.avif above: laid in the middle of the strip at two fifths of its width */
 @media (max-width: 480px) {
   @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
     /* And the strip itself no wider than that picture, 480px. */
-    .wall-stone { width: 480px; margin-left: -240px; background-position: 50% 0, 50% 0; background-size: 100vw 100lvh, 100% auto; }
+    .wall-stone {
+      width: 480px;
+      margin-left: -240px;
+      background-position:
+        50% 0,
+        50% 0;
+      background-size:
+        100vw 100lvh,
+        100% auto;
+    }
   }
 }
 /* In the dark the lily is only just there: a stamp you find when you look. */
-.wall-stone::after { content: ''; position: absolute; inset: 0; background: var(--cast) 50% 0 / var(--cast-size) repeat; opacity: .1; }
+.wall-stone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cast) 50% 0 / var(--cast-size) repeat;
+  opacity: 0.1;
+}
 
 /* The lamp: a cone from a point above the screen, turned about that point by --lamp degrees. The cone is the
    mask (soft at its sides, dying away with distance); inside it, light, and the lattice lit. */
 .wall-lamp {
-  position: absolute; left: 50%; top: calc(var(--lamp-rise) * -1); width: var(--lamp-w); height: var(--lamp-len); margin-left: calc(var(--lamp-w) / -2);
-  transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * 1deg)); will-change: transform;
+  position: absolute;
+  left: 50%;
+  top: calc(var(--lamp-rise) * -1);
+  width: var(--lamp-w);
+  height: var(--lamp-len);
+  margin-left: calc(var(--lamp-w) / -2);
+  transform-origin: 50% 0;
+  transform: rotate(calc(var(--lamp, 11.5) * 1deg));
+  will-change: transform;
   mix-blend-mode: overlay;
-  --cone: conic-gradient(from 160deg at 50% 0, rgb(0 0 0 / 0) 0deg, rgb(0 0 0 / .06) 3deg, rgb(0 0 0 / .22) 6.5deg, rgb(0 0 0 / .5) 10deg, rgb(0 0 0 / .8) 13.5deg, rgb(0 0 0 / .96) 17deg, #000 20deg, rgb(0 0 0 / .96) 23deg, rgb(0 0 0 / .8) 26.5deg, rgb(0 0 0 / .5) 30deg, rgb(0 0 0 / .22) 33.5deg, rgb(0 0 0 / .06) 37deg, rgb(0 0 0 / 0) 40deg, rgb(0 0 0 / 0) 360deg);
-  --reach: radial-gradient(circle at 50% 0, #000 0, #000 34%, rgb(0 0 0 / .62) 58%, rgb(0 0 0 / .2) 80%, rgb(0 0 0 / 0) 97%);
-  -webkit-mask-image: var(--cone), var(--reach); mask-image: var(--cone), var(--reach);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
+  --cone: conic-gradient(
+    from 160deg at 50% 0,
+    rgb(0 0 0 / 0) 0deg,
+    rgb(0 0 0 / 0.06) 3deg,
+    rgb(0 0 0 / 0.22) 6.5deg,
+    rgb(0 0 0 / 0.5) 10deg,
+    rgb(0 0 0 / 0.8) 13.5deg,
+    rgb(0 0 0 / 0.96) 17deg,
+    #000 20deg,
+    rgb(0 0 0 / 0.96) 23deg,
+    rgb(0 0 0 / 0.8) 26.5deg,
+    rgb(0 0 0 / 0.5) 30deg,
+    rgb(0 0 0 / 0.22) 33.5deg,
+    rgb(0 0 0 / 0.06) 37deg,
+    rgb(0 0 0 / 0) 40deg,
+    rgb(0 0 0 / 0) 360deg
+  );
+  --reach: radial-gradient(
+    circle at 50% 0,
+    #000 0,
+    #000 34%,
+    rgb(0 0 0 / 0.62) 58%,
+    rgb(0 0 0 / 0.2) 80%,
+    rgb(0 0 0 / 0) 97%
+  );
+  -webkit-mask-image: var(--cone), var(--reach);
+  mask-image: var(--cone), var(--reach);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
-.wall-lamp-light { position: absolute; inset: 0; background: rgb(255 255 255 / .38); }
-.wall-lamp-hold { position: absolute; inset: 0; transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * -1deg)); will-change: transform; }
-.wall-lamp .wall-cast { top: var(--lamp-rise); background: var(--cast) 50% 0 / var(--cast-size) repeat; }
+.wall-lamp-light {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.38);
+}
+.wall-lamp-hold {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  transform: rotate(calc(var(--lamp, 11.5) * -1deg));
+  will-change: transform;
+}
+.wall-lamp .wall-cast {
+  top: var(--lamp-rise);
+  background: var(--cast) 50% 0 / var(--cast-size) repeat;
+}
 @media (max-width: 899px) {
-  .wall-stone::after, .wall-lamp .wall-cast { background: var(--cast-edge); }
+  .wall-stone::after,
+  .wall-lamp .wall-cast {
+    background: var(--cast-edge);
+  }
 }
 
 /* The room's own light, held still: the brandbook's concrete as its slides show it (bright up and to the left of
    the middle, the right side and the foot going dark. */
 .wall-shade {
-  position: absolute; inset: 0;
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(150% 120% at 50% 42%, transparent 46%, rgb(0 0 0 / .6) 100%),
-    linear-gradient(180deg, transparent 52%, rgb(0 0 0 / .3) 100%),
-    radial-gradient(92% 96% at 34% 30%, transparent 30%, rgb(0 0 0 / .2) 58%, rgb(0 0 0 / .52) 100%);
+    radial-gradient(150% 120% at 50% 42%, transparent 46%, rgb(0 0 0 / 0.6) 100%),
+    linear-gradient(180deg, transparent 52%, rgb(0 0 0 / 0.3) 100%),
+    radial-gradient(92% 96% at 34% 30%, transparent 30%, rgb(0 0 0 / 0.2) 58%, rgb(0 0 0 / 0.52) 100%);
 }
 /* the glow from above is painted into the stone itself: .wall-stone and --glow, above */
 @media (max-width: 899px) {
   .wall-shade {
     background:
-      radial-gradient(160% 110% at 50% 40%, transparent 44%, rgb(0 0 0 / .6) 100%),
-      linear-gradient(180deg, transparent 56%, rgb(0 0 0 / .28) 100%),
-      radial-gradient(120% 90% at 42% 30%, transparent 34%, rgb(0 0 0 / .4) 100%);
+      radial-gradient(160% 110% at 50% 40%, transparent 44%, rgb(0 0 0 / 0.6) 100%),
+      linear-gradient(180deg, transparent 56%, rgb(0 0 0 / 0.28) 100%),
+      radial-gradient(120% 90% at 42% 30%, transparent 34%, rgb(0 0 0 / 0.4) 100%);
   }
 }
 /* The lamp goes where the drawn wall takes its place, and for the length of a page change: in Safari a light laid on in
    overlay flickers while anything near it fades. */
-html.gl-wall .wall-lamp { display: none; }
-html.vt .wall-lamp { opacity: 0; }
+html.gl-wall .wall-lamp {
+  display: none;
+}
+html.vt .wall-lamp {
+  opacity: 0;
+}
 
 /* printed, the page is black on white: no wall */
-@media print { .wall, .wmark { display: none; } }
+@media print {
+  .wall,
+  .wmark {
+    display: none;
+  }
+}
 
 /* ---------- The mark between two sections (WallMark.astro) ----------
    The needle, and a line of steel drawn out from it either side. It takes no room of its own: it stands on the line where
    one section's air meets the next one's, on the wall, behind the page's own things. */
-.wmark { --k: 1; --n: 1; --h: clamp(54px, 5.6vw, 88px); position: relative; z-index: -1; height: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.wmark {
+  --k: 1;
+  --n: 1;
+  --h: clamp(54px, 5.6vw, 88px);
+  position: relative;
+  z-index: -1;
+  height: 0;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .wmark-in {
-  position: absolute; left: 50%; top: 0; translate: -50% -50%; width: min(var(--max), 100vw); padding: 0 var(--pad);
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -50%;
+  width: min(var(--max), 100vw);
+  padding: 0 var(--pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
 }
 /* the needle: the logo's own light at the size of a finger, a sliver pointed at both ends, white-hot in its
    middle, its glow the logo's red. It grows from its middle by --n (0 to 1) */
 .wmark-needle {
-  display: block; width: 3px; height: var(--h); transform: scaleY(var(--n)); will-change: transform;
+  display: block;
+  width: 3px;
+  height: var(--h);
+  transform: scaleY(var(--n));
+  will-change: transform;
   filter: drop-shadow(0 0 3px var(--light)) drop-shadow(0 0 11px color-mix(in srgb, var(--light) 62%, transparent));
 }
-.wmark-needle > b { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, var(--light), var(--light-core) 38%, #fff 50%, var(--light-core) 62%, var(--light)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.wmark-needle > b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    var(--light),
+    var(--light-core) 38%,
+    #fff 50%,
+    var(--light-core) 62%,
+    var(--light)
+  );
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
 /* the steel: a hairline let into the wall, bright at the needle and dying away towards the page's edge, its
    shadow under it; drawn out from the needle by --k (0 to 1). A highlight rides along it as the page passes
    (--g) */
-.wmark-line { position: relative; display: block; height: 1px; transform: scaleX(var(--k)); will-change: transform; box-shadow: 0 1px 0 rgb(0 0 0 / .5); }
-.wmark-line.l { transform-origin: 100% 50%; background: linear-gradient(90deg, rgb(167 174 179 / 0), rgb(167 174 179 / .2) 22%, rgb(210 214 216 / .62)); }
-.wmark-line.r { transform-origin: 0 50%; background: linear-gradient(270deg, rgb(167 174 179 / 0), rgb(167 174 179 / .2) 22%, rgb(210 214 216 / .62)); }
-.wmark-line::after {
-  content: ''; position: absolute; top: -1px; bottom: -1px; width: 20%; left: calc(var(--g, .5) * 100% - 10%); opacity: var(--k);
-  background: linear-gradient(90deg, transparent, rgb(236 236 237 / .75), transparent);
+.wmark-line {
+  position: relative;
+  display: block;
+  height: 1px;
+  transform: scaleX(var(--k));
+  will-change: transform;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.5);
 }
-.wmark-line.l::after { left: auto; right: calc(var(--g, .5) * 100% - 10%); }
+.wmark-line.l {
+  transform-origin: 100% 50%;
+  background: linear-gradient(90deg, rgb(167 174 179 / 0), rgb(167 174 179 / 0.2) 22%, rgb(210 214 216 / 0.62));
+}
+.wmark-line.r {
+  transform-origin: 0 50%;
+  background: linear-gradient(270deg, rgb(167 174 179 / 0), rgb(167 174 179 / 0.2) 22%, rgb(210 214 216 / 0.62));
+}
+.wmark-line::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 20%;
+  left: calc(var(--g, 0.5) * 100% - 10%);
+  opacity: var(--k);
+  background: linear-gradient(90deg, transparent, rgb(236 236 237 / 0.75), transparent);
+}
+.wmark-line.l::after {
+  left: auto;
+  right: calc(var(--g, 0.5) * 100% - 10%);
+}

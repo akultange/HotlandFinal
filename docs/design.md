@@ -18,11 +18,11 @@ The question is asked on every visit, once in half an hour, by a key: pressing i
 the camera goes through the cracks, the wall and the door are drawn line by line as in a game, turn real from the edges to
 the red joint, and the door opens on the page. One shot, without a cut. Its pieces:
 
-| | With a graphics card | Without | Less motion |
-|---|---|---|---|
-| the key | film | film | picture |
-| the way in | `src/scenes/door`: one 3D scene | a film of it, where the browser has no WebGL 2 at all | |
-| the door | opens in the scene | its picture parts in two | the concrete door slides open |
+|            | With a graphics card            | Without                                               | Less motion                   |
+| ---------- | ------------------------------- | ----------------------------------------------------- | ----------------------------- |
+| the key    | film                            | film                                                  | picture                       |
+| the way in | `src/scenes/door`: one 3D scene | a film of it, where the browser has no WebGL 2 at all |                               |
+| the door   | opens in the scene              | its picture parts in two                              | the concrete door slides open |
 
 ## The ground
 
@@ -37,14 +37,14 @@ comes from size, spacing and colour: an overline, the heading, one line, the act
 `src/data/tenor.ts` knows how wide each letter is, and the build sizes a name to its place. Chinese is set in the reader's
 own system face.
 
-| | |
-|---|---|
-| Words | `#ececed`; long reading `#d3d6d8`; quieter `#9aa1a6` |
-| Steel | a gradient, in the logo and the large figures; flat, `#a7aeb3` |
-| Red | `#9f0d14`, the main action only |
-| Light | `#e3160b`, its core `#ffe2d4` |
-| Bordeaux | `#3e0005`, velvet: membership |
-| Ground | `#141414` under the stone; a dark room, `#0e0d0d` |
+|          |                                                                |
+| -------- | -------------------------------------------------------------- |
+| Words    | `#ececed`; long reading `#d3d6d8`; quieter `#9aa1a6`           |
+| Steel    | a gradient, in the logo and the large figures; flat, `#a7aeb3` |
+| Red      | `#9f0d14`, the main action only                                |
+| Light    | `#e3160b`, its core `#ffe2d4`                                  |
+| Bordeaux | `#3e0005`, velvet: membership                                  |
+| Ground   | `#141414` under the stone; a dark room, `#0e0d0d`              |
 
 ## Pictures
 

@@ -1,48 +1,137 @@
 /* The club's rooms (Zones.astro, membership page): a plain list beside the rooms drawn on the wall. One room to
    a row, between hairlines: its name with one line under it, and the way to book it at the row's end. */
 
-.zones-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 5vw, 96px); align-items: start; }
+.zones-in {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(32px, 5vw, 96px);
+  align-items: start;
+}
 /* the rooms' drawings on the wall beside the list (RoomArt.astro), held while the list scrolls past them */
-.zones-pic { position: sticky; top: calc(var(--hdr) + 24px); }
-.zones-art { width: min(100%, 520px); margin-inline: auto; }
+.zones-pic {
+  position: sticky;
+  top: calc(var(--hdr) + 24px);
+}
+.zones-art {
+  width: min(100%, 520px);
+  margin-inline: auto;
+}
 .zone.row {
   position: relative;
-  grid-template-areas: "name go" "text go"; gap: 6px clamp(16px, 2.2vw, 36px);
+  grid-template-areas: 'name go' 'text go';
+  gap: 6px clamp(16px, 2.2vw, 36px);
   padding: var(--row-y) 0;
 }
-.zone-name { grid-area: name; font: 400 var(--item)/1.15 var(--f-text); color: var(--fg); transition: color .3s ease; }
-.zone-text { grid-area: text; font: 400 16px/1.6 var(--f-text); color: var(--fg-2); max-width: 40ch; text-wrap: pretty; }
-.zone-go { grid-area: go; justify-self: end; align-self: center; }
+.zone-name {
+  grid-area: name;
+  font: 400 var(--item)/1.15 var(--f-text);
+  color: var(--fg);
+  transition: color 0.3s ease;
+}
+.zone-text {
+  grid-area: text;
+  font: 400 16px/1.6 var(--f-text);
+  color: var(--fg-2);
+  max-width: 40ch;
+  text-wrap: pretty;
+}
+.zone-go {
+  grid-area: go;
+  justify-self: end;
+  align-self: center;
+}
 /* The whole row answers the pointer (Zones.astro forwards a click on the row to its link); the link keeps its
    own box, so its light stays on it */
-@media (hover: hover) { .zone { cursor: pointer; } }
+@media (hover: hover) {
+  .zone {
+    cursor: pointer;
+  }
+}
 /* the line of light along the row's rule, struck from its middle (--needle-line) */
 .zone::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h); pointer-events: none;
-  background: var(--needle-line); opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on);
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--needle-line-h) / -2 - 0.5px);
+  height: var(--needle-line-h);
+  pointer-events: none;
+  background: var(--needle-line);
+  opacity: 0;
+  scale: 0.04 1;
+  transition:
+    opacity 0.35s var(--ease-on),
+    scale 0.5s var(--ease-on);
 }
 @media (hover: hover) {
-  .zone:hover::after { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
-  .zone:hover .zone-name { color: #fff; }
+  .zone:hover::after {
+    opacity: 1;
+    scale: 1 1;
+    transition:
+      opacity 0.3s var(--ease-on),
+      scale 0.9s var(--ease-grow) 0.04s;
+  }
+  .zone:hover .zone-name {
+    color: #fff;
+  }
   /* the row's button lit as if pointed at: the same black, the same line on its foot */
-  .zone:hover .zone-go { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
-  .zone:hover .zone-go::before { opacity: 1; }
-  .zone:hover .zone-go::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
+  .zone:hover .zone-go {
+    color: var(--shirt);
+    background-color: var(--lacquer);
+    box-shadow: inset 0 0 0 1px rgb(236 236 232 / 0.2);
+  }
+  .zone:hover .zone-go::before {
+    opacity: 1;
+  }
+  .zone:hover .zone-go::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s var(--ease-on),
+      transform 0.9s var(--ease-grow) 0.04s;
+  }
 }
-.zone:focus-within::after { opacity: 1; scale: 1 1; }
-@media (prefers-reduced-motion: reduce) { .zone::after { transition: none; } }
+.zone:focus-within::after {
+  opacity: 1;
+  scale: 1 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zone::after {
+    transition: none;
+  }
+}
 
 /* Narrower than a laptop: the rooms as a row of cards to swipe (RoomArt.astro, styles/rail.css), each its
    drawing over its name, its line and the way to book it; the list stands down */
 @media (max-width: 899px) {
-  .zones-in { grid-template-columns: minmax(0, 1fr); }
-  .zones-list { display: none; }
-  .zones-pic { position: static; min-width: 0; }
-  .zones-art.rail { width: auto; margin-inline: calc(-1 * var(--pad)); }
+  .zones-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zones-list {
+    display: none;
+  }
+  .zones-pic {
+    position: static;
+    min-width: 0;
+  }
+  .zones-art.rail {
+    width: auto;
+    margin-inline: calc(-1 * var(--pad));
+  }
 }
 /* a phone: the name, its line and the link under one another */
 @media (max-width: 599px) {
-  .zone.row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "text" "go"; align-items: start; }
-  .zone-name { padding-top: 2px; }
-  .zone-go { justify-self: start; align-self: start; margin-top: 8px; }
+  .zone.row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'name' 'text' 'go';
+    align-items: start;
+  }
+  .zone-name {
+    padding-top: 2px;
+  }
+  .zone-go {
+    justify-self: start;
+    align-self: start;
+    margin-top: 8px;
+  }
 }

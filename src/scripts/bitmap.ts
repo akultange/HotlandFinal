@@ -26,7 +26,11 @@ export async function bitmap(url: string, { data = false, width = 0 } = {}): Pro
     const res = await fetch(url, { priority: 'low' });
     if (!res.ok) return null;
     const blob = await res.blob();
-    const opts: ImageBitmapOptions = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: data ? 'none' : 'default' };
+    const opts: ImageBitmapOptions = {
+      imageOrientation: 'flipY',
+      premultiplyAlpha: 'none',
+      colorSpaceConversion: data ? 'none' : 'default',
+    };
     const bm = await createImageBitmap(blob, opts);
     if (!width || bm.width <= width) return bm;
     // wider than it is ever seen: decoded again at the size it is drawn, still off the page's thread

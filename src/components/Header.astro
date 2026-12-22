@@ -10,19 +10,26 @@ import CallButton from './CallButton.astro';
 import Channels from './Channels.astro';
 import LangFlag from './LangFlag.astro';
 import Flower from './Flower.astro';
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = ui[lang];
 const path = Astro.url.pathname;
 const links = sections(lang).map((l) => ({ ...l, on: path.startsWith(l.href) }));
 // four left of HOTLAND, four right of it
-const left = links.slice(0, 4), right = links.slice(4);
+const left = links.slice(0, 4),
+  right = links.slice(4);
 // The menu's words letter by letter, each with its place from the word's middle, where the slit runs: under the
 // pointer the word gives one pulse, its letters pushed out from the slit and settling back.
-const letters = (w: string): [string, string][] => { const a = [...w]; return a.map((ch, i) => [ch === ' ' ? '\u00a0' : ch, (i - (a.length - 1) / 2).toFixed(1)]); };
+const letters = (w: string): [string, string][] => {
+  const a = [...w];
+  return a.map((ch, i) => [ch === ' ' ? '\u00a0' : ch, (i - (a.length - 1) / 2).toFixed(1)]);
+};
 const hours = hoursLine(lang); // «21:00–06:00, пт–сб до 07:00»
 const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')}`;
 ---
+
 <header class="hdr" id="hdr">
   <span class="hdr-bar" aria-hidden="true"></span>
   <div class="hdr-in">
@@ -32,15 +39,31 @@ const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')
       <div class="hdr-links hdr-links-l">
         {left.map((l) => (
           <a href={l.href} class:list={{ on: l.on }} aria-current={l.on ? 'page' : undefined} aria-label={l.label}>
-            {l.on && <span class="hdr-light" aria-hidden="true"></span>}<span class="hdr-tx">{letters(l.label).map(([ch, d]) => <span class="hdr-ch" style={`--d:${d}`}>{ch}</span>)}</span>
+            {l.on && <span class="hdr-light" aria-hidden="true"></span>}
+            <span class="hdr-tx">
+              {letters(l.label).map(([ch, d]) => (
+                <span class="hdr-ch" style={`--d:${d}`}>
+                  {ch}
+                </span>
+              ))}
+            </span>
           </a>
         ))}
       </div>
-      <a class="hdr-name" href={`/${lang}/`} aria-label={homeLabel}><Logo sign="tight" /></a>
+      <a class="hdr-name" href={`/${lang}/`} aria-label={homeLabel}>
+        <Logo sign="tight" />
+      </a>
       <div class="hdr-links hdr-links-r">
         {right.map((l) => (
           <a href={l.href} class:list={{ on: l.on }} aria-current={l.on ? 'page' : undefined} aria-label={l.label}>
-            {l.on && <span class="hdr-light" aria-hidden="true"></span>}<span class="hdr-tx">{letters(l.label).map(([ch, d]) => <span class="hdr-ch" style={`--d:${d}`}>{ch}</span>)}</span>
+            {l.on && <span class="hdr-light" aria-hidden="true"></span>}
+            <span class="hdr-tx">
+              {letters(l.label).map(([ch, d]) => (
+                <span class="hdr-ch" style={`--d:${d}`}>
+                  {ch}
+                </span>
+              ))}
+            </span>
           </a>
         ))}
       </div>
@@ -49,10 +72,16 @@ const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')
       {/* On a computer, the club's number to read and copy; a phone has its bar's «Звонок». The digits are put here by
            scripts/call.ts: the page's code carries no number */}
       <a class="hdr-tel" href="#" data-tel={phoneCode} data-tel-text hidden aria-label={t.call}></a>
-      <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="mnav" data-open><span class="sr-only">{t.menuOpen}</span><i aria-hidden="true"></i></button>
+      <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="mnav" data-open>
+        <span class="sr-only">{t.menuOpen}</span>
+        <i aria-hidden="true"></i>
+      </button>
       {/* a document opened from the 18+ door before its question is answered (html.door-unasked, Base.astro):
            the bar's one way on is back to the door (nav.css) */}
-      <a class="hdr-back" href={`/${lang}/`} data-door-back><i aria-hidden="true"></i><span>{say(lang, 'Назад', 'Back', '返回')}</span></a>
+      <a class="hdr-back" href={`/${lang}/`} data-door-back>
+        <i aria-hidden="true"></i>
+        <span>{say(lang, 'Назад', 'Back', '返回')}</span>
+      </a>
     </div>
   </div>
 </header>
@@ -60,14 +89,20 @@ const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')
 <div class="mnav" id="mnav" hidden data-lenis-prevent role="dialog" aria-modal="true" aria-label={t.menuOpen}>
   <div class="mnav-top">
     <LangFlag lang={lang} path={path} class="mnav-lang" />
-    <a class="hdr-name" href={`/${lang}/`} aria-label={homeLabel}><Logo sign="tight" /></a>
-    <button class="hdr-menu is-close" type="button" data-close><span class="sr-only">{t.close}</span><i aria-hidden="true"></i></button>
+    <a class="hdr-name" href={`/${lang}/`} aria-label={homeLabel}>
+      <Logo sign="tight" />
+    </a>
+    <button class="hdr-menu is-close" type="button" data-close>
+      <span class="sr-only">{t.close}</span>
+      <i aria-hidden="true"></i>
+    </button>
   </div>
   <div class="mnav-body">
     <nav class="mnav-links" style={`--mn-n:${links.length}`} aria-label={t.sections}>
       {links.map((i, n) => (
         <a href={i.href} class:list={{ on: i.on }} aria-current={i.on ? 'page' : undefined} style={`--i:${n}`}>
-          <span>{i.label}</span>{i.on && <Flower class="mnav-lily" />}
+          <span>{i.label}</span>
+          {i.on && <Flower class="mnav-lily" />}
         </a>
       ))}
     </nav>
@@ -75,13 +110,18 @@ const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')
          line; the sheet fits the screen */}
     <div class="mnav-info">
       <div class="mnav-act" style="--i:8">
-        <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
+        <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>
+          {t.bookTable}
+        </a>
         <CallButton lang={lang} />
       </div>
       {/* The menu's foot, under a hairline: where and when on the left, the club's channel and its VK group as
            their marks on the right, so both edges hold. */}
       <div class="mnav-foot" style="--i:9">
-        <p class="mnav-visit"><span>{site.address[lang]}</span><span>{hours}</span></p>
+        <p class="mnav-visit">
+          <span>{site.address[lang]}</span>
+          <span>{hours}</span>
+        </p>
         <div class="mnav-reach">
           <Channels lang={lang} />
         </div>
@@ -105,7 +145,13 @@ const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')
   if (hdr) {
     // The frame's own scroll, and the class touched only when it changes.
     let was: boolean | null = null;
-    const tint = (y: number) => { const now = y > 2; if (now !== was) { was = now; hdr.classList.toggle('is-scrolled', now); } };
+    const tint = (y: number) => {
+      const now = y > 2;
+      if (now !== was) {
+        was = now;
+        hdr.classList.toggle('is-scrolled', now);
+      }
+    };
     follow(tint);
     tint(pageY());
   }
@@ -123,7 +169,10 @@ const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')
     } else if (!instant && root.classList.contains('motion')) {
       // the sheet lifts away like a curtain before it goes
       mnav.classList.add('closing');
-      closing = window.setTimeout(() => { mnav.hidden = true; mnav.classList.remove('closing'); }, 340);
+      closing = window.setTimeout(() => {
+        mnav.hidden = true;
+        mnav.classList.remove('closing');
+      }, 340);
     } else {
       mnav.hidden = true;
       mnav.classList.remove('closing');
@@ -139,18 +188,31 @@ const homeLabel = `${site.name}, ${say(lang, 'главная', 'home', '首页')
   };
   opener?.addEventListener('click', () => setOpen(true));
   mnav?.querySelector('[data-close]')?.addEventListener('click', () => setOpen(false));
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mnav && !mnav.hidden) setOpen(false); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mnav && !mnav.hidden) setOpen(false);
+  });
   // Keep the keyboard inside the open sheet.
   mnav?.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
-    const stops = Array.from(mnav.querySelectorAll<HTMLElement>('a[href], button')).filter((el) => el.getClientRects().length);
+    const stops = Array.from(mnav.querySelectorAll<HTMLElement>('a[href], button')).filter(
+      (el) => el.getClientRects().length,
+    );
     const first = stops[0];
     const last = stops[stops.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   });
   // Close the menu if the window grows past the phone layout.
-  matchMedia('(min-width: 1150px)').addEventListener('change', (e) => { if (e.matches && mnav && !mnav.hidden) setOpen(false); });
+  matchMedia('(min-width: 1150px)').addEventListener('change', (e) => {
+    if (e.matches && mnav && !mnav.hidden) setOpen(false);
+  });
   // Coming back with the browser's Back button.
-  addEventListener('pageshow', (e) => { if (e.persisted && mnav && !mnav.hidden) setOpen(false, true); });
+  addEventListener('pageshow', (e) => {
+    if (e.persisted && mnav && !mnav.hidden) setOpen(false, true);
+  });
 </script>

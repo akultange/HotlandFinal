@@ -4,15 +4,26 @@
 // relief is lit by it (scripts/wallgl.ts). Without the script, or where less motion is asked for, it stands as it is
 // drawn here.
 ---
+
 {/* The pictures the WebGL wall draws, named here because the build stamps each picture's address in the page and
      the stylesheet with its fingerprint, not in scripts: the stone's relief and the broad swells under it. */}
-<div class="wall" aria-hidden="true" data-wall
-  data-relief="/img/wall/relief.avif" data-relief-p="/img/wall/relief-p.avif" data-relief-lo="/img/wall/relief-lo.avif" data-relief-lo-p="/img/wall/relief-lo-p.avif"
-  data-lily="/img/wall/lily.svg" data-lilies="/img/wall/lilies.svg">
+<div
+  class="wall"
+  aria-hidden="true"
+  data-wall
+  data-relief="/img/wall/relief.avif"
+  data-relief-p="/img/wall/relief-p.avif"
+  data-relief-lo="/img/wall/relief-lo.avif"
+  data-relief-lo-p="/img/wall/relief-lo-p.avif"
+  data-lily="/img/wall/lily.svg"
+  data-lilies="/img/wall/lilies.svg"
+>
   <div class="wall-stone"></div>
   <div class="wall-lamp">
     <div class="wall-lamp-light"></div>
-    <div class="wall-lamp-hold"><div class="wall-cast"></div></div>
+    <div class="wall-lamp-hold">
+      <div class="wall-cast"></div>
+    </div>
   </div>
   <div class="wall-shade"></div>
 </div>
@@ -29,7 +40,9 @@
   if (wall && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let vh = 1;
     let gw: GlWall | null = null;
-    const measure = () => { vh = wall.offsetHeight || innerHeight; };
+    const measure = () => {
+      vh = wall.offsetHeight || innerHeight;
+    };
     const draw = (at: number) => {
       const lamp = SWING * Math.sin(START + (Math.max(0, at) / vh) * ((2 * Math.PI) / TURN));
       if (gw) gw.draw(lamp, at);
@@ -50,7 +63,10 @@
     let tries = 0;
     let upT = 0;
     // Made again a moment after the window settles.
-    const later = () => { clearTimeout(again); if (++tries <= 3) again = window.setTimeout(make, 400); };
+    const later = () => {
+      clearTimeout(again);
+      if (++tries <= 3) again = window.setTimeout(make, 400);
+    };
     // the CSS wall again: the picture's context lost, or the window changed under it
     const back = () => {
       gen++;
@@ -80,9 +96,16 @@
       }
       making = false;
       // it can't be drawn here after all: the CSS wall is the wall, its own lamp on again
-      if (!made) { document.documentElement.classList.remove('gl-wall'); return; }
+      if (!made) {
+        document.documentElement.classList.remove('gl-wall');
+        return;
+      }
       // the window changed while it was being made: made again, for the window as it is now
-      if (my !== gen) { made.dispose(); later(); return; }
+      if (my !== gen) {
+        made.dispose();
+        later();
+        return;
+      }
       gw = made;
       tries = 0;
       draw(pageY());
@@ -93,11 +116,16 @@
         draw(pageY());
         document.documentElement.classList.add('gl-wall');
         wall.classList.add('gl-on');
-        upT = window.setTimeout(() => { if (gw === made) wall.classList.add('is-gl'); }, 900);
+        upT = window.setTimeout(() => {
+          if (gw === made) wall.classList.add('is-gl');
+        }, 900);
       });
     };
     addEventListener('resize', () => {
-      if ((gw && !gw.resize()) || (making && fit() !== madeFor)) { back(); later(); }
+      if ((gw && !gw.resize()) || (making && fit() !== madeFor)) {
+        back();
+        later();
+      }
       measure();
       ask();
     });
@@ -107,9 +135,15 @@
     const soon = () => idle(make, 2000, 300);
     const start = () => {
       if (seen()) return soon();
-      const mo = new MutationObserver(() => { if (seen()) { mo.disconnect(); soon(); } });
+      const mo = new MutationObserver(() => {
+        if (seen()) {
+          mo.disconnect();
+          soon();
+        }
+      });
       mo.observe(root, { attributes: true, attributeFilter: ['class'] });
     };
-    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, { once: true });
   }
 </script>

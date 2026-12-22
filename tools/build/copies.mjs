@@ -44,7 +44,10 @@ for (const { branch, folder } of COPIES) {
     if (lock('.') === lock(source)) fs.symlinkSync(path.resolve('node_modules'), modules, 'dir');
     else run('npm ci --no-audit --no-fund', { cwd: source });
     // SKHILA_INNER: what COPY_INNER is called in the branches made before it
-    run('npm run build:github', { cwd: source, env: { ...process.env, PAGES_BASE: `${base}/${folder}`, COPY_INNER: '1', SKHILA_INNER: '1' } });
+    run('npm run build:github', {
+      cwd: source,
+      env: { ...process.env, PAGES_BASE: `${base}/${folder}`, COPY_INNER: '1', SKHILA_INNER: '1' },
+    });
     const out = path.resolve('dist', folder);
     fs.rmSync(out, { recursive: true, force: true });
     fs.cpSync(path.join(source, 'dist'), out, { recursive: true });

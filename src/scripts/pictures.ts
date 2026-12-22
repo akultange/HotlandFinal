@@ -62,8 +62,10 @@ type Lit = Glow & {
 /** A picture the graphics card draws, where it is the one on show: the residents' room in 3D, the parties' ink
  *  film. */
 function card(el: HTMLElement): HTMLCanvasElement | null {
-  if (el.classList.contains('mco-stage')) return el.closest('.mco.is-3d') ? el.querySelector<HTMLCanvasElement>('canvas.mco-canvas') : null;
-  if (el.classList.contains('pty-stage')) return el.classList.contains('has-film') ? el.querySelector<HTMLCanvasElement>('canvas.pty-film') : null;
+  if (el.classList.contains('mco-stage'))
+    return el.closest('.mco.is-3d') ? el.querySelector<HTMLCanvasElement>('canvas.mco-canvas') : null;
+  if (el.classList.contains('pty-stage'))
+    return el.classList.contains('has-film') ? el.querySelector<HTMLCanvasElement>('canvas.pty-film') : null;
   return null;
 }
 
@@ -71,7 +73,8 @@ function card(el: HTMLElement): HTMLCanvasElement | null {
  *  stages: the scene that is on). */
 function source(el: HTMLElement): Src | null {
   const scope = el.querySelector<HTMLElement>('.nta-shot.on') || el;
-  for (const v of scope.querySelectorAll<HTMLVideoElement>('video')) if (!v.paused && v.readyState >= 2 && v.videoWidth) return v;
+  for (const v of scope.querySelectorAll<HTMLVideoElement>('video'))
+    if (!v.paused && v.readyState >= 2 && v.videoWidth) return v;
   const img = el.querySelector<HTMLImageElement>('img.pty-shot.on') || scope.querySelector<HTMLImageElement>('img');
   return img && img.complete && img.naturalWidth ? img : null;
 }
@@ -95,7 +98,13 @@ function layers(el: HTMLElement): Layer[] {
   return m ? [{ m, r: m.getBoundingClientRect() }] : [];
 }
 const keyOf = (ls: Layer[]) =>
-  ls.map((l) => (l.m instanceof HTMLCanvasElement ? 'c:' + l.m.className : (l.m instanceof HTMLVideoElement ? 'v:' : '') + (l.m.currentSrc || l.m.getAttribute('src') || ''))).join('|');
+  ls
+    .map((l) =>
+      l.m instanceof HTMLCanvasElement
+        ? 'c:' + l.m.className
+        : (l.m instanceof HTMLVideoElement ? 'v:' : '') + (l.m.currentSrc || l.m.getAttribute('src') || ''),
+    )
+    .join('|');
 /** It changes by itself: a film, a picture the card draws. */
 const moves = (ls: Layer[]) => ls.some((l) => !(l.m instanceof HTMLImageElement));
 
@@ -103,17 +112,24 @@ const moves = (ls: Layer[]) => ls.some((l) => !(l.m instanceof HTMLImageElement)
  *  height. */
 function drawn(m: Src, r: DOMRect): [number, number, number, number] {
   const iw = m instanceof HTMLVideoElement ? m.videoWidth : m instanceof HTMLCanvasElement ? m.width : m.naturalWidth;
-  const ih = m instanceof HTMLVideoElement ? m.videoHeight : m instanceof HTMLCanvasElement ? m.height : m.naturalHeight;
+  const ih =
+    m instanceof HTMLVideoElement ? m.videoHeight : m instanceof HTMLCanvasElement ? m.height : m.naturalHeight;
   const cs = getComputedStyle(m);
-  let w = r.width, h = r.height;
+  let w = r.width,
+    h = r.height;
   const fit = cs.objectFit;
   if (fit === 'cover' || fit === 'contain' || fit === 'scale-down') {
     let k = fit === 'cover' ? Math.max(r.width / iw, r.height / ih) : Math.min(r.width / iw, r.height / ih);
     if (fit === 'scale-down') k = Math.min(1, k);
-    w = iw * k; h = ih * k;
-  } else if (fit === 'none') { w = iw; h = ih; }
+    w = iw * k;
+    h = ih * k;
+  } else if (fit === 'none') {
+    w = iw;
+    h = ih;
+  }
   const [px, py] = cs.objectPosition.split(' ');
-  const off = (v: string | undefined, free: number) => (!v ? free / 2 : v.endsWith('%') ? (parseFloat(v) / 100) * free : parseFloat(v) || 0);
+  const off = (v: string | undefined, free: number) =>
+    !v ? free / 2 : v.endsWith('%') ? (parseFloat(v) / 100) * free : parseFloat(v) || 0;
   return [r.left + off(px, r.width - w), r.top + off(py, r.height - h), w, h];
 }
 
@@ -134,7 +150,8 @@ function compose(g: Lit, ls: Layer[]): [number, number, number] | null {
   const eb = g.el.getBoundingClientRect();
   if (eb.width < 2 || eb.height < 2 || !ls.length) return null;
   const S = BIG / Math.max(eb.width, eb.height);
-  const gw = Math.max(4, Math.round(eb.width * S)), gh = Math.max(4, Math.round(eb.height * S));
+  const gw = Math.max(4, Math.round(eb.width * S)),
+    gh = Math.max(4, Math.round(eb.height * S));
   if (gcv.width < gw) gcv.width = BIG;
   if (gcv.height < gh) gcv.height = BIG;
   gcx.globalAlpha = 1;
@@ -155,7 +172,8 @@ function compose(g: Lit, ls: Layer[]): [number, number, number] | null {
     gcx.restore();
   }
   const s = LONG / Math.max(eb.width, eb.height);
-  const cw = Math.max(4, Math.round(eb.width * s)), ch = Math.max(4, Math.round(eb.height * s));
+  const cw = Math.max(4, Math.round(eb.width * s)),
+    ch = Math.max(4, Math.round(eb.height * s));
   if (cv.width !== cw) cv.width = cw;
   if (cv.height !== ch) cv.height = ch;
   cx.drawImage(gcv, 0, 0, gw, gh, 0, 0, cw, ch);
@@ -171,25 +189,47 @@ const sums = new Float64Array((ZW + 1) * P);
 const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 /** A pixel's light, added to part a's sums with weight w. */
 function add(a: number, w: number, r: number, g: number, b: number) {
-  const y = lum(r, g, b), hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+  const y = lum(r, g, b),
+    hi = Math.max(r, g, b),
+    lo = Math.min(r, g, b);
   const c = hi > 1e-5 ? (hi - lo) / hi : 0;
   // a vivid light counts for its hue many times over a grey one; a dark one hardly at all
   const v = w * (c * c + 0.03) * Math.sqrt(y);
   const o = a * P;
-  sums[o] += w * r; sums[o + 1] += w * g; sums[o + 2] += w * b; sums[o + 3] += w; sums[o + 4] += w * y;
-  sums[o + 5] += v * r; sums[o + 6] += v * g; sums[o + 7] += v * b; sums[o + 8] += v;
+  sums[o] += w * r;
+  sums[o + 1] += w * g;
+  sums[o + 2] += w * b;
+  sums[o + 3] += w;
+  sums[o + 4] += w * y;
+  sums[o + 5] += v * r;
+  sums[o + 6] += v * g;
+  sums[o + 7] += v * b;
+  sums[o + 8] += v;
 }
 /** Part a's colour, as light, into out at o: its light, its hue taken mostly from its most vivid light (VIVID). */
 function part(a: number, out: Float32Array, o: number) {
-  const s0 = a * P, w = sums[s0 + 3] || 1;
-  const r = sums[s0] / w, g = sums[s0 + 1] / w, b = sums[s0 + 2] / w, y = sums[s0 + 4] / w;
-  let vr = r, vg = g, vb = b;
+  const s0 = a * P,
+    w = sums[s0 + 3] || 1;
+  const r = sums[s0] / w,
+    g = sums[s0 + 1] / w,
+    b = sums[s0 + 2] / w,
+    y = sums[s0 + 4] / w;
+  let vr = r,
+    vg = g,
+    vb = b;
   if (sums[s0 + 8] > 1e-9) {
-    const v = sums[s0 + 8], hr = sums[s0 + 5] / v, hg = sums[s0 + 6] / v, hb = sums[s0 + 7] / v;
+    const v = sums[s0 + 8],
+      hr = sums[s0 + 5] / v,
+      hg = sums[s0 + 6] / v,
+      hb = sums[s0 + 7] / v;
     const k = y / Math.max(1e-6, lum(hr, hg, hb));
-    vr = hr * k; vg = hg * k; vb = hb * k;
+    vr = hr * k;
+    vg = hg * k;
+    vb = hb * k;
   }
-  out[o] = r + (vr - r) * VIVID; out[o + 1] = g + (vg - g) * VIVID; out[o + 2] = b + (vb - b) * VIVID;
+  out[o] = r + (vr - r) * VIVID;
+  out[o + 1] = g + (vg - g) * VIVID;
+  out[o + 2] = b + (vb - b) * VIVID;
 }
 
 /** Its colours as light, read off the small canvas: ZONES along each side, each the light of the picture near
@@ -197,22 +237,34 @@ function part(a: number, out: Float32Array, o: number) {
  *  whole of it. */
 function colours(d: Uint8ClampedArray, cw: number, ch: number, t0: number, b0: number, out: Float32Array) {
   sums.fill(0);
-  const y0 = Math.min(ch - 2, Math.max(0, Math.round(t0))), y1 = Math.max(y0 + 2, Math.min(ch, Math.round(ch - b0)));
+  const y0 = Math.min(ch - 2, Math.max(0, Math.round(t0))),
+    y1 = Math.max(y0 + 2, Math.min(ch, Math.round(ch - b0)));
   const hh = y1 - y0;
   const m = Math.min(cw, hh);
-  const tau = Math.max(0.75, 0.16 * m), deep = Math.max(1, Math.min(Math.ceil(3 * tau), Math.floor(m / 2)));
+  const tau = Math.max(0.75, 0.16 * m),
+    deep = Math.max(1, Math.min(Math.ceil(3 * tau), Math.floor(m / 2)));
   const put = (side: number, u: number, w: number, i: number) => {
     const z = u * ZONES - 0.5;
-    let j = Math.floor(z), f = z - j;
-    if (j < 0) { j = 0; f = 0; } else if (j >= ZONES - 1) { j = ZONES - 1; f = 0; }
+    let j = Math.floor(z),
+      f = z - j;
+    if (j < 0) {
+      j = 0;
+      f = 0;
+    } else if (j >= ZONES - 1) {
+      j = ZONES - 1;
+      f = 0;
+    }
     const a = side * ZONES + j;
-    const r = LIN[d[i]], gg = LIN[d[i + 1]], b = LIN[d[i + 2]];
+    const r = LIN[d[i]],
+      gg = LIN[d[i + 1]],
+      b = LIN[d[i + 2]];
     add(a, w * (1 - f), r, gg, b);
     if (f > 0) add(a + 1, w * f, r, gg, b);
   };
   for (let k = 0; k < deep; k++) {
     const w = Math.exp(-k / tau);
-    const top = (y0 + k) * cw, foot = (y1 - 1 - k) * cw;
+    const top = (y0 + k) * cw,
+      foot = (y1 - 1 - k) * cw;
     for (let x = 0; x < cw; x++) {
       put(0, (x + 0.5) / cw, w, (top + x) * 4);
       put(2, 1 - (x + 0.5) / cw, w, (foot + x) * 4);
@@ -224,7 +276,8 @@ function colours(d: Uint8ClampedArray, cw: number, ch: number, t0: number, b0: n
     }
   }
   // and the light of the whole of it
-  for (let y = y0; y < y1; y++) for (let x = 0, i = y * cw * 4; x < cw; x++, i += 4) add(ZW, 1, LIN[d[i]], LIN[d[i + 1]], LIN[d[i + 2]]);
+  for (let y = y0; y < y1; y++)
+    for (let x = 0, i = y * cw * 4; x < cw; x++, i += 4) add(ZW, 1, LIN[d[i]], LIN[d[i + 1]], LIN[d[i + 2]]);
   for (let a = 0; a <= ZW; a++) part(a, out, a * 3);
 }
 
@@ -236,7 +289,11 @@ function sample(g: Lit, ls: Layer[]) {
     const [cw, ch, s] = size;
     const d = cx.getImageData(0, 0, cw, ch).data;
     colours(d, cw, ch, g.inset[0] * s, g.inset[1] * s, g.aim);
-    if (!g.read) { g.cur.set(g.aim); g.read = true; show(g); } else g.moving = true;
+    if (!g.read) {
+      g.cur.set(g.aim);
+      g.read = true;
+      show(g);
+    } else g.moving = true;
   } catch {
     /* not drawable yet */
   }
@@ -286,7 +343,9 @@ function seen(el: HTMLElement, o: number): number {
 }
 
 let raf = 0;
-const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+const wake = () => {
+  if (!raf) raf = requestAnimationFrame(tick);
+};
 const askWall = () => dispatchEvent(new Event('hl:wall'));
 
 const toward = (a: number, to: number, by = 0.14) => (Math.abs(to - a) < 0.004 ? to : a + (to - a) * by);
@@ -301,27 +360,43 @@ let hueAt = 0;
 function tick(now: number) {
   raf = 0;
   if (!glows.list.length || doorShut()) return; // nothing to light behind the shut door
-  const y = pageY(), { h, w } = screen();
-  let busy = false, changed = false, hue = false, read = false;
+  const y = pageY(),
+    { h, w } = screen();
+  let busy = false,
+    changed = false,
+    hue = false,
+    read = false;
   for (const g of glows.list as Lit[]) {
     let top: number, bottom: number;
     if (g.live) {
       const hb = box(g.host, y);
-      if (hb.bottom < -h || hb.top > 2 * h) { top = 1e9; bottom = 1e9; }
-      else {
+      if (hb.bottom < -h || hb.top > 2 * h) {
+        top = 1e9;
+        bottom = 1e9;
+      } else {
         const r = g.el.getBoundingClientRect();
-        top = r.top; bottom = r.bottom;
+        top = r.top;
+        bottom = r.bottom;
         if (r.right < -w * 0.6 || r.left > w * 1.6) top = bottom = 1e9;
       }
     } else ({ top, bottom } = box(g.el, y));
     if (bottom < -h * 0.6 || top > h * 1.6) {
-      if (g.k) { g.k = 0; changed = true; }
+      if (g.k) {
+        g.k = 0;
+        changed = true;
+      }
       continue;
     }
-    const o = there(g.el), want = seen(g.el, o);
-    const k = toward(g.k, want), oo = toward(g.o, o), lift = toward(g.lift, g.liftTo, 0.12);
+    const o = there(g.el),
+      want = seen(g.el, o);
+    const k = toward(g.k, want),
+      oo = toward(g.o, o),
+      lift = toward(g.lift, g.liftTo, 0.12);
     if (k !== g.k || oo !== g.o || lift !== g.lift) {
-      g.k = k; g.o = oo; g.lift = lift; changed = true;
+      g.k = k;
+      g.o = oo;
+      g.lift = lift;
+      changed = true;
       if (k !== want || oo !== o || lift !== g.liftTo) busy = true;
     }
     const ls = layers(g.el);
@@ -330,18 +405,29 @@ function tick(now: number) {
       // a film read every EVERY ms; a picture the card draws asked for, and read as it is next drawn: setLight
       if (now - g.t > EVERY) {
         if (ls[0].m instanceof HTMLCanvasElement) g.want = true;
-        else { sample(g, ls); g.t = now; }
+        else {
+          sample(g, ls);
+          g.t = now;
+        }
       }
     } else if (ls.length && keyOf(ls) !== g.key) {
       // one picture a frame: reading a large one back takes a phone a while
       if (read) busy = true;
-      else { sample(g, ls); read = true; }
+      else {
+        sample(g, ls);
+        read = true;
+      }
     }
-    if (g.moving) { g.moving = ease(g); hue = true; if (g.moving) busy = true; }
-    else if (g.dirty) hue = true;
+    if (g.moving) {
+      g.moving = ease(g);
+      hue = true;
+      if (g.moving) busy = true;
+    } else if (g.dirty) hue = true;
   }
-  if (changed || (hue && now - hueAt >= HUE_MS)) { askWall(); hueAt = now; }
-  else if (hue) busy = true;
+  if (changed || (hue && now - hueAt >= HUE_MS)) {
+    askWall();
+    hueAt = now;
+  } else if (hue) busy = true;
   if (busy) wake();
 }
 
@@ -350,7 +436,8 @@ function measure() {
   glows.live = false;
   for (const g of glows.list as Lit[]) {
     const r = g.el.getBoundingClientRect();
-    g.x = r.left; g.w = r.width;
+    g.x = r.left;
+    g.w = r.width;
     g.live = !!g.el.closest('.gxd.is-3d, .gxf.is-strip') || pinned(g.el);
     if (g.live) glows.live = true;
     if (g.live && g.kind === 1 && !g.corners) g.corners = corners(g.el) ?? undefined;
@@ -367,7 +454,12 @@ function corners(el: HTMLElement): HTMLElement[] | null {
   const had = Array.from(el.querySelectorAll<HTMLElement>(':scope > .lt-corner'));
   if (had.length === 4) return had;
   had.forEach((n) => n.remove());
-  return [['0', '0'], ['100%', '0'], ['100%', '100%'], ['0', '100%']].map(([x, y]) => {
+  return [
+    ['0', '0'],
+    ['100%', '0'],
+    ['100%', '100%'],
+    ['0', '100%'],
+  ].map(([x, y]) => {
     const i = document.createElement('i');
     i.className = 'lt-corner';
     i.setAttribute('aria-hidden', 'true');
@@ -396,14 +488,36 @@ function fades(el: HTMLElement): [number, number] {
 function setLight() {
   glows.reset();
   glows.on = true;
-  const all = Array.from(document.querySelectorAll<HTMLElement>(PICS.join(', '))).filter(shown).map((el) => ({ el, kind: 1 }));
-  for (const r of ROOMS) for (const el of document.querySelectorAll<HTMLElement>(r.sel)) if (shown(el)) all.push({ el, kind: 2 });
+  const all = Array.from(document.querySelectorAll<HTMLElement>(PICS.join(', ')))
+    .filter(shown)
+    .map((el) => ({ el, kind: 1 }));
+  for (const r of ROOMS)
+    for (const el of document.querySelectorAll<HTMLElement>(r.sel)) if (shown(el)) all.push({ el, kind: 2 });
   const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   for (const { el, kind } of all) {
     const g: Lit = {
-      el, kind, slot: -1, used: 0, inset: [0, 0], live: false, host: (el.closest('section') as HTMLElement) || document.body,
-      x: 0, w: 0, k: 0, o: 0, lift: 0, liftTo: 0, zones: new Uint8ClampedArray(ZW * 4),
-      whole: [0, 0, 0], dirty: true, key: '', t: -1e9, aim: new Float32Array(ZW * 3 + 3), cur: new Float32Array(ZW * 3 + 3), read: false, moving: false,
+      el,
+      kind,
+      slot: -1,
+      used: 0,
+      inset: [0, 0],
+      live: false,
+      host: (el.closest('section') as HTMLElement) || document.body,
+      x: 0,
+      w: 0,
+      k: 0,
+      o: 0,
+      lift: 0,
+      liftTo: 0,
+      zones: new Uint8ClampedArray(ZW * 4),
+      whole: [0, 0, 0],
+      dirty: true,
+      key: '',
+      t: -1e9,
+      aim: new Float32Array(ZW * 3 + 3),
+      cur: new Float32Array(ZW * 3 + 3),
+      read: false,
+      moving: false,
       want: false,
     };
     glows.list.push(g);
@@ -419,8 +533,14 @@ function setLight() {
     }
     // a computer's pointer over a picture lifts its light a little: lights.ts LIFT
     if (hover && kind === 1) {
-      el.addEventListener('pointerenter', () => { g.liftTo = 1; wake(); });
-      el.addEventListener('pointerleave', () => { g.liftTo = 0; wake(); });
+      el.addEventListener('pointerenter', () => {
+        g.liftTo = 1;
+        wake();
+      });
+      el.addEventListener('pointerleave', () => {
+        g.liftTo = 0;
+        wake();
+      });
     }
   }
   measure();
@@ -431,11 +551,18 @@ function setLight() {
 const start = () => {
   setLight();
   onceOpen(wake);
-  addEventListener('resize', () => { measure(); wake(); });
+  addEventListener('resize', () => {
+    measure();
+    wake();
+  });
   // What can change a picture's light: the page moving (it comes up towards the screen's middle), its entrance, its room
   // lit, a film starting.
-  follow(() => { wake(); askWall(); });
+  follow(() => {
+    wake();
+    askWall();
+  });
   new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   for (const t of ['playing', 'pause', 'seeked', 'load']) document.addEventListener(t, wake, { capture: true });
 };
-if (document.readyState === 'complete') setUp(start); else addEventListener('load', () => setUp(start), { once: true });
+if (document.readyState === 'complete') setUp(start);
+else addEventListener('load', () => setUp(start), { once: true });

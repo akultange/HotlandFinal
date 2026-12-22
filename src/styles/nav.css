@@ -6,10 +6,10 @@
      screen */
   --dock: 0px;
   /* the header's motion: quick to start, soft to land */
-  --ease-nav: cubic-bezier(.3, .7, .1, 1);
+  --ease-nav: cubic-bezier(0.3, 0.7, 0.1, 1);
   /* the header's line: one hairline the full width of the window along the bar's lower edge (and along the phone
      menu's top row); a little brighter than a rule between things, so it still reads over a photograph */
-  --nav-rule: rgba(236, 236, 232, .16);
+  --nav-rule: rgba(236, 236, 232, 0.16);
   /* one black for what floats over the page: the list of languages, the menu page's tabs, the cookie card */
   --chrome: #050506;
 }
@@ -17,299 +17,745 @@
 /* ---------- The club's marks ----------
    The logo (Logo.astro) and the lily (Flower.astro) are drawn as the club drew them; these rules only size them,
    wherever they stand. */
-.logo { width: auto; height: 12px; aspect-ratio: 544.8 / 34.1; overflow: visible; }
+.logo {
+  width: auto;
+  height: 12px;
+  aspect-ratio: 544.8 / 34.1;
+  overflow: visible;
+}
 /* the steel logo (the brandbook's): its letters are polished steel and take no ink; under the pointer they catch
    more light */
-.logo-steel .logo-letters, .logo-steel .logo-under { transition: filter .3s ease; }
-.flower { aspect-ratio: 48.03 / 141.04; overflow: visible; }
+.logo-steel .logo-letters,
+.logo-steel .logo-under {
+  transition: filter 0.3s ease;
+}
+.flower {
+  aspect-ratio: 48.03 / 141.04;
+  overflow: visible;
+}
 
 /* ---------- Header ---------- */
 .hdr {
-  position: fixed; inset: 0 0 auto; z-index: 50;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
   color: var(--fg);
   pointer-events: none; /* only the bar and what stands on it take clicks (.hdr-bar, .hdr-in > *) */
-  transition: translate .4s var(--ease-out);
+  transition: translate 0.4s var(--ease-out);
 }
 /* Tucked away on the way down the page, back on the way up (scripts/motion.ts, header): far enough up that the glow of
    the current page's slit, which reaches a little below the line, goes with it. No view-transition-name here: it would
    make the header a backdrop of its own and switch off the bar's smoke. */
-html.hdr-hide .hdr { translate: 0 calc(-100% - 24px); opacity: 0; transition: translate .4s var(--ease-out), opacity .2s linear .2s; }
+html.hdr-hide .hdr {
+  translate: 0 calc(-100% - 24px);
+  opacity: 0;
+  transition:
+    translate 0.4s var(--ease-out),
+    opacity 0.2s linear 0.2s;
+}
 
 /* The bar: the full width of the window, whatever the page's column. */
 .hdr-bar {
-  position: absolute; inset: 0; pointer-events: auto;
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
   background-color: rgba(5, 5, 6, 0);
-  transition: background-color .45s ease; view-transition-name: hdr-bar;
+  transition: background-color 0.45s ease;
+  view-transition-name: hdr-bar;
 }
-.hdr.is-scrolled .hdr-bar { background-color: rgba(5, 5, 6, .985); }
+.hdr.is-scrolled .hdr-bar {
+  background-color: rgba(5, 5, 6, 0.985);
+}
 /* without scripts nothing tells the bar the page has moved: it is smoked from the start, so the words never
    cross the page's own */
-html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
+html:not(.js) .hdr-bar {
+  background-color: rgba(5, 5, 6, 0.985);
+}
 /* the line: one hairline, edge to edge of the window */
-.hdr-bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--nav-rule); }
+.hdr-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--nav-rule);
+}
 
 /* The row on the bar: three columns, the outer two always equal, so the logo stands at the very centre of the
    window whatever the words either side of it. */
 .hdr-in {
   position: relative; /* over the bar */
-  max-width: var(--max); margin-inline: auto;
-  height: var(--hdr-row); padding: 0 var(--pad);
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  max-width: var(--max);
+  margin-inline: auto;
+  height: var(--hdr-row);
+  padding: 0 var(--pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   /* English has the longest words of the three */
-  column-gap: clamp(20px, 2.5vw, 42px); view-transition-name: hdr-in;
+  column-gap: clamp(20px, 2.5vw, 42px);
+  view-transition-name: hdr-in;
 }
-.hdr-in > * { pointer-events: auto; }
-.hdr-lang { grid-area: 1 / 1; justify-self: start; align-self: center; }
-.hdr-nav { grid-area: 1 / 1 / auto / -1; position: relative; display: grid; grid-template-columns: subgrid; --lk-pad: 9px; }
+.hdr-in > * {
+  pointer-events: auto;
+}
+.hdr-lang {
+  grid-area: 1 / 1;
+  justify-self: start;
+  align-self: center;
+}
+.hdr-nav {
+  grid-area: 1 / 1 / auto / -1;
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  --lk-pad: 9px;
+}
 /* the <nav> spans the whole row, over the language and "Book": only its words and the logo take clicks */
-.hdr-in > .hdr-nav { pointer-events: none; }
-.hdr-nav > :is(.hdr-links, .hdr-name) { pointer-events: auto; }
+.hdr-in > .hdr-nav {
+  pointer-events: none;
+}
+.hdr-nav > :is(.hdr-links, .hdr-name) {
+  pointer-events: auto;
+}
 
 /* The club's logo: the way home, at the centre of the bar (and of the phone menu's top row). */
-.hdr-name { position: relative; justify-self: center; align-self: center; flex: none; display: grid; place-items: center; height: 44px; padding: 0 8px; -webkit-tap-highlight-color: transparent; }
+.hdr-name {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 8px;
+  -webkit-tap-highlight-color: transparent;
+}
 /* --logo-h: the logo's capitals, a size smaller on narrower screens; the phone's seam keeps clear of it by it */
-.hdr, .mnav { --logo-h: 11px; }
-.hdr-name .logo { height: var(--logo-h); }
-@media (hover: hover) { .hdr-name:hover .logo-letters { filter: brightness(1.22); } }
-.hdr-name:active .logo { scale: .97; }
+.hdr,
+.mnav {
+  --logo-h: 11px;
+}
+.hdr-name .logo {
+  height: var(--logo-h);
+}
+@media (hover: hover) {
+  .hdr-name:hover .logo-letters {
+    filter: brightness(1.22);
+  }
+}
+.hdr-name:active .logo {
+  scale: 0.97;
+}
 
 /* The sections: the words stand straight on the bar, each the bar's full height, so that the current one's seam
    lands on the line. */
-.hdr-links { display: flex; }
-.hdr-links-l { grid-column: 1; justify-self: end; }
-.hdr-nav > .hdr-name { grid-column: 2; }
-.hdr-links-r { grid-column: 3; justify-self: start; }
-.hdr-links a {
-  position: relative; z-index: 1;
-  display: inline-flex; align-items: center; padding: 0 var(--lk-pad);
-  font: 400 12.5px/1 var(--f-text); letter-spacing: var(--track-nav); white-space: nowrap;
-  color: #a7acb0; /* quieter than the logo, the bar's centre */
-  text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55);
-  transition: color .2s ease;
+.hdr-links {
+  display: flex;
 }
-html[lang="en"] .hdr-nav { --lk-pad: 7px; }
-.hdr-links a:focus-visible { color: var(--shirt); }
-@media (hover: hover) { .hdr-links a:hover { color: var(--shirt); } }
+.hdr-links-l {
+  grid-column: 1;
+  justify-self: end;
+}
+.hdr-nav > .hdr-name {
+  grid-column: 2;
+}
+.hdr-links-r {
+  grid-column: 3;
+  justify-self: start;
+}
+.hdr-links a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--lk-pad);
+  font: 400 12.5px/1 var(--f-text);
+  letter-spacing: var(--track-nav);
+  white-space: nowrap;
+  color: #a7acb0; /* quieter than the logo, the bar's centre */
+  text-shadow:
+    0 0 1px rgb(0 0 0 / 0.55),
+    0 1px 10px rgb(0 0 0 / 0.55);
+  transition: color 0.2s ease;
+}
+html[lang='en'] .hdr-nav {
+  --lk-pad: 7px;
+}
+.hdr-links a:focus-visible {
+  color: var(--shirt);
+}
+@media (hover: hover) {
+  .hdr-links a:hover {
+    color: var(--shirt);
+  }
+}
 /* The word's letters, each its own box for the pulse. The spacing after the last one is given back, so the word stands
    in the middle of its room and the slit runs through its middle. */
-.hdr-tx { display: block; margin-right: calc(-1 * var(--track-nav)); }
-.hdr-ch { display: inline-block; }
+.hdr-tx {
+  display: block;
+  margin-right: calc(-1 * var(--track-nav));
+}
+.hdr-ch {
+  display: inline-block;
+}
 
 /* Under the pointer, and lit for good on the current section (.hdr-light): the slit of the logo's L, through the word's
    middle, well above and below its letters, and its glow behind them. Both drawn in gradients, so they are as crisp in
    motion as at rest. */
-.hdr-links a:not(.on)::before, .hdr-light::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(46% 62% at 50% 50%, color-mix(in srgb, var(--needle-red) 30%, transparent), transparent 74%);
+.hdr-links a:not(.on)::before,
+.hdr-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    46% 62% at 50% 50%,
+    color-mix(in srgb, var(--needle-red) 30%, transparent),
+    transparent 74%
+  );
 }
-.hdr-links a:not(.on)::after, .hdr-light::after {
-  content: ''; position: absolute; left: 50%; top: 50%; z-index: -1; width: 12px; height: 64px; translate: -50% -50%; pointer-events: none;
+.hdr-links a:not(.on)::after,
+.hdr-light::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 12px;
+  height: 64px;
+  translate: -50% -50%;
+  pointer-events: none;
   background: var(--slit) 50% 50% / 100% 100% no-repeat;
 }
-.hdr-links a:not(.on)::before { opacity: 0; transition: opacity .45s var(--ease-on); }
-.hdr-links a:not(.on)::after { opacity: 0; clip-path: inset(50% 0); transition: opacity .3s var(--ease-on), clip-path .45s var(--ease-on); }
-.hdr-links a:not(.on):focus-visible::before { opacity: 1; }
-.hdr-links a:not(.on):focus-visible::after { opacity: 1; clip-path: inset(0); }
+.hdr-links a:not(.on)::before {
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-on);
+}
+.hdr-links a:not(.on)::after {
+  opacity: 0;
+  clip-path: inset(50% 0);
+  transition:
+    opacity 0.3s var(--ease-on),
+    clip-path 0.45s var(--ease-on);
+}
+.hdr-links a:not(.on):focus-visible::before {
+  opacity: 1;
+}
+.hdr-links a:not(.on):focus-visible::after {
+  opacity: 1;
+  clip-path: inset(0);
+}
 @media (hover: hover) {
-  .hdr-links a:not(.on):hover::before { opacity: 1; transition: opacity .6s var(--ease-on); }
-  .hdr-links a:not(.on):hover::after { opacity: 1; clip-path: inset(0); transition: opacity .25s var(--ease-on), clip-path .7s var(--ease-grow) .02s; }
+  .hdr-links a:not(.on):hover::before {
+    opacity: 1;
+    transition: opacity 0.6s var(--ease-on);
+  }
+  .hdr-links a:not(.on):hover::after {
+    opacity: 1;
+    clip-path: inset(0);
+    transition:
+      opacity 0.25s var(--ease-on),
+      clip-path 0.7s var(--ease-grow) 0.02s;
+  }
 }
 /* One pulse as the pointer comes (scripts/pulse.ts runs --hp from 0 to 1 and back, once): the letters pushed out from
    the slit, each by its place from the word's middle; the slit flaring white, its glow blooming. */
-.hdr-links a:not(.on) .hdr-ch { translate: calc(var(--d, 0) * var(--hp) * 1.15px) 0; }
-.hdr-links a:not(.on) .hdr-tx { text-shadow: 0 0 calc(var(--hp) * 8px) rgb(255 226 214 / calc(var(--hp) * .55)), 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
-.hdr-links a:not(.on)::before { scale: calc(1 + var(--hp) * .4); }
-.hdr-links a:not(.on)::after { filter: brightness(calc(1 + var(--hp) * .9)); }
+.hdr-links a:not(.on) .hdr-ch {
+  translate: calc(var(--d, 0) * var(--hp) * 1.15px) 0;
+}
+.hdr-links a:not(.on) .hdr-tx {
+  text-shadow:
+    0 0 calc(var(--hp) * 8px) rgb(255 226 214 / calc(var(--hp) * 0.55)),
+    0 0 1px rgb(0 0 0 / 0.55),
+    0 1px 10px rgb(0 0 0 / 0.55);
+}
+.hdr-links a:not(.on)::before {
+  scale: calc(1 + var(--hp) * 0.4);
+}
+.hdr-links a:not(.on)::after {
+  filter: brightness(calc(1 + var(--hp) * 0.9));
+}
 
 /* the keyboard's line goes round the word, not round the bar's whole height */
-.hdr-links a:focus-visible { outline: none; }
-.hdr-links a:focus-visible .hdr-tx { outline: var(--seam) solid var(--light); outline-offset: 8px; }
+.hdr-links a:focus-visible {
+  outline: none;
+}
+.hdr-links a:focus-visible .hdr-tx {
+  outline: var(--seam) solid var(--light);
+  outline-offset: 8px;
+}
 
 /* The current section, lit: the hover held, the needle lying on the line under the word and its red risen over
    the word. */
-.hdr-links a.on { color: var(--shirt); }
-.hdr-light { position: absolute; z-index: -1; inset: 0; pointer-events: none; view-transition-name: hdr-light; }
+.hdr-links a.on {
+  color: var(--shirt);
+}
+.hdr-light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  view-transition-name: hdr-light;
+}
 
-.hdr-r { grid-area: 1 / 3; justify-self: end; align-self: center; display: flex; align-items: center; gap: 10px; }
+.hdr-r {
+  grid-area: 1 / 3;
+  justify-self: end;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
 /* The club's number. On a computer it is there to read and to copy, not a link (scripts/call.ts): a text cursor, digits
    that can be selected, ending on the page's edge as the flag on the left begins on it, and no light under the pointer,
    which would promise a press. In whole pixels, 16 and 15: between them Windows at 125% draws the thin foot of the 9 and
    the top of the 3 faint, as if cut; a screen scaled further has the digits without the font's hints (fonts.css). */
 .hdr-tel {
-  display: inline-flex; align-items: center; height: 44px; padding: 0 18px;
-  font: 400 calc(var(--logo-h) + 5px)/1 var(--f-text); letter-spacing: .04em; white-space: nowrap;
-  color: var(--shirt); text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55);
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  font: 400 calc(var(--logo-h) + 5px)/1 var(--f-text);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--shirt);
+  text-shadow:
+    0 0 1px rgb(0 0 0 / 0.55),
+    0 1px 10px rgb(0 0 0 / 0.55);
 }
-.hdr-tel:not([href]) { padding-right: 0; cursor: text; user-select: text; -webkit-user-select: text; }
-@media (min-resolution: 1.3dppx) { .hdr-tel { font-family: 'Tenor Figures', var(--f-text); } }
+.hdr-tel:not([href]) {
+  padding-right: 0;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+@media (min-resolution: 1.3dppx) {
+  .hdr-tel {
+    font-family: 'Tenor Figures', var(--f-text);
+  }
+}
 
 /* Phones: three lines at the bar's right, no word; in the open sheet the lines fold into a cross. 1px lines,
    like every line. */
 .hdr-menu {
-  display: none; align-items: center; justify-content: flex-end; width: 44px; height: 44px;
-  color: var(--shirt); -webkit-tap-highlight-color: transparent; transition: scale .2s ease;
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  width: 44px;
+  height: 44px;
+  color: var(--shirt);
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.2s ease;
 }
-.hdr-menu i { position: relative; flex: none; width: 22px; height: 1px; background: currentColor; transition: background-color .2s ease; }
-.hdr-menu i::before, .hdr-menu i::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 1px; background: currentColor;
-  transition: translate .3s var(--ease-out), rotate .3s var(--ease-out);
+.hdr-menu i {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  transition: background-color 0.2s ease;
 }
-.hdr-menu i::before { top: -7px; }
-.hdr-menu i::after { top: 7px; }
-.hdr-menu.is-close i { background-color: transparent; }
-.hdr-menu.is-close i::before { translate: 0 7px; rotate: 45deg; }
-.hdr-menu.is-close i::after { translate: 0 -7px; rotate: -45deg; }
-.hdr-menu:active { scale: .96; }
+.hdr-menu i::before,
+.hdr-menu i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+  transition:
+    translate 0.3s var(--ease-out),
+    rotate 0.3s var(--ease-out);
+}
+.hdr-menu i::before {
+  top: -7px;
+}
+.hdr-menu i::after {
+  top: 7px;
+}
+.hdr-menu.is-close i {
+  background-color: transparent;
+}
+.hdr-menu.is-close i::before {
+  translate: 0 7px;
+  rotate: 45deg;
+}
+.hdr-menu.is-close i::after {
+  translate: 0 -7px;
+  rotate: -45deg;
+}
+.hdr-menu:active {
+  scale: 0.96;
+}
 
 /* Narrower screens: from 1440px down the words, their spacing and the number tighten, and below 1280px the words go a
    size down. */
 @media (max-width: 1439px) {
-  html[lang="en"] .hdr-nav { --lk-pad: 5px; }
-  .hdr-tel { padding: 0 10px; }
-  .hdr, .mnav { --logo-h: 10px; }
+  html[lang='en'] .hdr-nav {
+    --lk-pad: 5px;
+  }
+  .hdr-tel {
+    padding: 0 10px;
+  }
+  .hdr,
+  .mnav {
+    --logo-h: 10px;
+  }
 }
 @media (max-width: 1279px) {
-  .hdr-in { column-gap: 16px; }
-  .hdr-nav { --lk-pad: 5px; }
-  .hdr-links a { font-size: 11px; }
-  .hdr-name { padding: 0 4px; }
+  .hdr-in {
+    column-gap: 16px;
+  }
+  .hdr-nav {
+    --lk-pad: 5px;
+  }
+  .hdr-links a {
+    font-size: 11px;
+  }
+  .hdr-name {
+    padding: 0 4px;
+  }
 }
 @media (min-width: 900px) and (max-width: 1149px) {
-  .hdr-links { display: none; }
-  .hdr-menu { display: inline-flex; }
-  .hdr-tel { padding: 0 16px; }
+  .hdr-links {
+    display: none;
+  }
+  .hdr-menu {
+    display: inline-flex;
+  }
+  .hdr-tel {
+    padding: 0 16px;
+  }
 }
 /* the English words, longer, fold a little sooner: beside the number at its size they have no room below 1200px */
 @media (min-width: 1150px) and (max-width: 1199px) {
-  html[lang="en"] .hdr-links { display: none; }
-  html[lang="en"] .hdr-menu { display: inline-flex; }
+  html[lang='en'] .hdr-links {
+    display: none;
+  }
+  html[lang='en'] .hdr-menu {
+    display: inline-flex;
+  }
 }
 
 /* phones: the logo at the centre and the menu at the right, over the same line */
 @media (max-width: 899px) {
-  .hdr-links, .hdr-tel { display: none; }
-  .hdr-menu { display: inline-flex; }
-  .hdr-in { column-gap: 12px; }
-  .hdr-name { padding: 0 4px; }
-  .hdr, .mnav { --logo-h: 10px; }
+  .hdr-links,
+  .hdr-tel {
+    display: none;
+  }
+  .hdr-menu {
+    display: inline-flex;
+  }
+  .hdr-in {
+    column-gap: 12px;
+  }
+  .hdr-name {
+    padding: 0 4px;
+  }
+  .hdr,
+  .mnav {
+    --logo-h: 10px;
+  }
 }
 /* smaller phones: the logo a size down, and another, so that it never meets the menu's lines */
-@media (max-width: 389px) { .hdr, .mnav { --logo-h: 9px; } }
-@media (max-width: 349px) { .hdr, .mnav { --logo-h: 8px; } }
+@media (max-width: 389px) {
+  .hdr,
+  .mnav {
+    --logo-h: 9px;
+  }
+}
+@media (max-width: 349px) {
+  .hdr,
+  .mnav {
+    --logo-h: 8px;
+  }
+}
 
 /* ---------- Phone menu: a full-screen sheet ---------- */
 .mnav {
-  position: fixed; inset: 0; z-index: 70; overflow-y: auto; overscroll-behavior: contain;
-  background-color: var(--stone-ground, var(--leather)); background-image: var(--stone); background-size: var(--stone-size); background-blend-mode: overlay, overlay;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--stone-ground, var(--leather));
+  background-image: var(--stone);
+  background-size: var(--stone-size);
+  background-blend-mode: overlay, overlay;
   color: var(--fg);
 }
 /* its top row stands where the header's row was: the language at the left, the logo at the centre (where the
    header's is) and the cross at the right, over the same full-width line */
 .mnav-top {
-  height: var(--hdr-row); padding: 0 var(--pad);
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 12px;
-  border-bottom: 1px solid var(--nav-rule); flex: none;
+  height: var(--hdr-row);
+  padding: 0 var(--pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  border-bottom: 1px solid var(--nav-rule);
+  flex: none;
 }
-.mnav-top .mnav-lang { justify-self: start; }
-.mnav-top .hdr-menu { display: inline-flex; justify-self: end; }
+.mnav-top .mnav-lang {
+  justify-self: start;
+}
+.mnav-top .hdr-menu {
+  display: inline-flex;
+  justify-self: end;
+}
 
 /* The sheet fits the screen: a column the screen's height, the sections at the top, sized by the screen's height
    as well as its width so the six always fit; the button and what is under it at the foot. */
-.mnav:not([hidden]) { display: flex; flex-direction: column; }
+.mnav:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
 .mnav-body {
-  flex: 1 0 auto; display: flex; flex-direction: column; gap: clamp(18px, 3.4svh, 32px);
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3.4svh, 32px);
   padding: clamp(2px, 1svh, 10px) var(--pad) calc(clamp(14px, 2.6svh, 28px) + env(safe-area-inset-bottom));
 }
 /* The sections in the text face, large, each over a hairline. */
 .mnav-links {
-  --mn-y: clamp(5px, 1.3svh, 13px); display: grid;
+  --mn-y: clamp(5px, 1.3svh, 13px);
+  display: grid;
   --mn-fit: calc(((93svh - 188px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8) - 2 * var(--mn-y) - 1px) / 1.08);
 }
 .mnav-links a {
-  display: flex; align-items: center; padding: var(--mn-y) 0; border-bottom: 1px solid var(--rule);
-  font: 400 min(clamp(24px, min(8.2vw, 4.6svh), 38px), max(22px, var(--mn-fit)))/1.08 var(--f-text); color: var(--fg);
-  -webkit-tap-highlight-color: transparent; transition: color .25s ease;
+  display: flex;
+  align-items: center;
+  padding: var(--mn-y) 0;
+  border-bottom: 1px solid var(--rule);
+  font: 400 min(clamp(24px, min(8.2vw, 4.6svh), 38px), max(22px, var(--mn-fit)))/1.08 var(--f-text);
+  color: var(--fg);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease;
 }
-.mnav-links a span { position: relative; min-width: 0; }
+.mnav-links a span {
+  position: relative;
+  min-width: 0;
+}
 /* the page you are on: the club's lily at the right of its name */
-.mnav-lily { flex: none; height: .82em; width: auto; margin-left: .42em; }
-.mnav-links a:active { color: var(--shirt); }
+.mnav-lily {
+  flex: none;
+  height: 0.82em;
+  width: auto;
+  margin-left: 0.42em;
+}
+.mnav-links a:active {
+  color: var(--shirt);
+}
 /* a phone held sideways: landscape.css sets the rows' air to 4px; the seam follows it */
-@media (orientation: landscape) and (max-height: 500px) { .mnav-links { --mn-y: 4px; --mn-fit: 999px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .mnav-links {
+    --mn-y: 4px;
+    --mn-fit: 999px;
+  }
+}
 
 /* At the foot: the booking and the call side by side, as on the phone's bar. */
-.mnav-info { margin-top: auto; display: grid; gap: 16px; justify-items: start; }
-.mnav-act { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 460px; }
-.mnav-book { flex: 1; min-width: 0; padding-inline: 16px; }
+.mnav-info {
+  margin-top: auto;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.mnav-act {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 460px;
+}
+.mnav-book {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 16px;
+}
 /* the foot of the sheet, under a hairline: where and when on the left (two quiet lines), the channel and the VK
    group as their marks on the right */
 .mnav-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 460px;
-  padding-top: 16px; border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 460px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
 }
-.mnav-foot .mnav-visit { display: grid; gap: 2px; min-width: 0; }
-.mnav-reach { display: flex; flex: none; align-items: center; gap: 10px; }
-.mnav-visit { font: 400 14px/1.45 var(--f-text); color: var(--fg-2); }
+.mnav-foot .mnav-visit {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mnav-reach {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.mnav-visit {
+  font: 400 14px/1.45 var(--f-text);
+  color: var(--fg-2);
+}
 /* tablets held upright: the same sheet, a size up */
 @media (min-width: 600px) and (min-height: 700px) {
-  .mnav-links { --mn-y: clamp(10px, 1.6svh, 16px); --mn-fit: calc(((97.4svh - 252px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8) - 2 * var(--mn-y) - 1px) / 1.08); }
-  .mnav-links a { font-size: min(clamp(40px, min(6.4vw, 4.6svh), 56px), max(36px, var(--mn-fit))); }
-  .mnav-body { gap: 40px; padding-top: 24px; }
+  .mnav-links {
+    --mn-y: clamp(10px, 1.6svh, 16px);
+    --mn-fit: calc(
+      ((97.4svh - 252px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8) - 2 * var(--mn-y) - 1px) / 1.08
+    );
+  }
+  .mnav-links a {
+    font-size: min(clamp(40px, min(6.4vw, 4.6svh), 56px), max(36px, var(--mn-fit)));
+  }
+  .mnav-body {
+    gap: 40px;
+    padding-top: 24px;
+  }
 }
 
 /* the sheet drops like a curtain, the links follow one by one, and the two lines of the button turn into a
    cross; closing lifts it away again (Header.astro waits 340ms) */
-@keyframes nav-curtain-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes nav-curtain-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
-@keyframes nav-x { from { translate: 0 0; rotate: 0deg; } }
-html.motion .mnav:not([hidden]) { animation: nav-curtain-in .6s cubic-bezier(.22, 1, .36, 1) both; }
-html.motion .mnav:not([hidden]) :is(.mnav-links a, .mnav-info > *) { animation: rv-up .7s var(--ease-out) calc(.12s + var(--i, 0) * .035s) backwards; }
+@keyframes nav-curtain-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes nav-curtain-out {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes nav-x {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+html.motion .mnav:not([hidden]) {
+  animation: nav-curtain-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.motion .mnav:not([hidden]) :is(.mnav-links a, .mnav-info > *) {
+  animation: rv-up 0.7s var(--ease-out) calc(0.12s + var(--i, 0) * 0.035s) backwards;
+}
 html.motion .mnav:not([hidden]) .is-close i::before,
-html.motion .mnav:not([hidden]) .is-close i::after { animation: nav-x .5s var(--ease-out) .12s backwards; }
-html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, .2, 1) both; }
+html.motion .mnav:not([hidden]) .is-close i::after {
+  animation: nav-x 0.5s var(--ease-out) 0.12s backwards;
+}
+html.motion .mnav.closing {
+  animation: nav-curtain-out 0.32s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
 
 /* ---------- Phone dock ----------
    The bar is the header's twin at the foot, its black with a hairline along its top, and on it two buttons:
    «Забронировать», the site's main button (controls.css), its letters set out across it, and the call. */
 .mbar {
-  position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
-  display: flex; align-items: center; gap: 10px;
+  position: fixed;
+  z-index: 45;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 12px;
   /* the header's black, quite solid: the page's words passing under it never show through */
   background: #050506;
   box-shadow: inset 0 1px 0 var(--nav-rule);
   /* its fade as long as its slide, so that it never blinks */
-  transition: translate .5s var(--ease-out), opacity .5s var(--ease-out);
+  transition:
+    translate 0.5s var(--ease-out),
+    opacity 0.5s var(--ease-out);
 }
-.mbar a.mbar-book { flex: 1; min-width: 0; height: 50px; padding: 0 16px; }
+.mbar a.mbar-book {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 16px;
+}
 /* «Забронировать» set out letter by letter across the block, as the header's name sets out its own letters (the
    spacing is the type's own, so it is the same on every phone) */
-.mbar-word { display: flex; align-items: center; justify-content: center; gap: var(--label-track); width: 100%; font-size: 12px; }
-.mbar-word > span { display: block; }
+.mbar-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--label-track);
+  width: 100%;
+  font-size: 12px;
+}
+.mbar-word > span {
+  display: block;
+}
 /* a space: the gaps on its two sides and a little more, as a word space is in spaced capitals */
-.mbar-word > i { width: .25em; }
+.mbar-word > i {
+  width: 0.25em;
+}
 /* The call, a plate of silver (controls.css) */
 .mbar-call {
-  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 50px; padding: 0 15px; border: 0; border-radius: 0;
-  -webkit-tap-highlight-color: transparent; transition: box-shadow .2s var(--ease-on), background-color .2s var(--ease-on), scale .2s var(--ease-on);
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow 0.2s var(--ease-on),
+    background-color 0.2s var(--ease-on),
+    scale 0.2s var(--ease-on);
 }
-.mbar-call .fic { width: 18px; height: 18px; stroke-width: 1.45; }
-.mbar-call-t { font: 400 11px/1 var(--f-text); }
-.mbar-call:active { scale: .97; }
+.mbar-call .fic {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.45;
+}
+.mbar-call-t {
+  font: 400 11px/1 var(--f-text);
+}
+.mbar-call:active {
+  scale: 0.97;
+}
 
-@media (min-width: 900px) { .mbar { display: none; } }
+@media (min-width: 900px) {
+  .mbar {
+    display: none;
+  }
+}
 @media (max-width: 899px) {
-  :root { --dock: calc(66px + env(safe-area-inset-bottom)); }
+  :root {
+    --dock: calc(66px + env(safe-area-inset-bottom));
+  }
   /* room at the end of every page so the bar never covers the last lines; none while the bar has stepped away
      for the page's own button (MobileBar.astro, html.dock-away), or it is an empty band under the footer */
-  body { padding-bottom: var(--dock); }
-  html.dock-away body { padding-bottom: 0; }
+  body {
+    padding-bottom: var(--dock);
+  }
+  html.dock-away body {
+    padding-bottom: 0;
+  }
   /* it steps out of the way while you type in a form, and while the page's own button is on the screen
      (MobileBar.astro) */
   .mbar:is(.is-typing, .is-away) {
-    translate: 0 calc(100% + 40px); opacity: 0; pointer-events: none;
+    translate: 0 calc(100% + 40px);
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
@@ -317,65 +763,182 @@ html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, 
    (Cross-document view transitions) The bar and its row are parts of their own in the change, so they don't dip
    through black with the page: whatever is the same on both pages stays put, and only the current section's seam
    moves. */
-::view-transition-group(hdr-light) { animation-duration: .45s; animation-timing-function: var(--ease-nav); }
-::view-transition-old(hdr-light), ::view-transition-new(hdr-light) { height: 100%; }
+::view-transition-group(hdr-light) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-nav);
+}
+::view-transition-old(hdr-light),
+::view-transition-new(hdr-light) {
+  height: 100%;
+}
 /* While the phone menu is open the header lies under it: pictured on its own, it would stand over the sheet for
    the length of the change. The sheet's top row is where the header's row is, so the new page's header simply
    comes in in its place. */
-html.mnav-open :is(.hdr-bar, .hdr-in, .hdr-light) { view-transition-name: none; }
+html.mnav-open :is(.hdr-bar, .hdr-in, .hdr-light) {
+  view-transition-name: none;
+}
 
 /* the line draws itself out from the logo as the 18+ door opens (motion.css brings the row's pieces down) */
-@keyframes hdr-line { from { scale: 0 1; } }
-html.motion.gate-out .hdr-bar::after { animation: hdr-line 1.2s var(--ease-out) .9s backwards; }
+@keyframes hdr-line {
+  from {
+    scale: 0 1;
+  }
+}
+html.motion.gate-out .hdr-bar::after {
+  animation: hdr-line 1.2s var(--ease-out) 0.9s backwards;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .hdr-bar, .mbar, .hdr-menu { transition: none; }
+  .hdr-bar,
+  .mbar,
+  .hdr-menu {
+    transition: none;
+  }
 }
 
 /* phones: anything scrolled into view (a focused button, an #anchor) stops above the dock */
-@media (max-width: 899px) { html { scroll-padding-bottom: calc(var(--dock) + 16px); } }
+@media (max-width: 899px) {
+  html {
+    scroll-padding-bottom: calc(var(--dock) + 16px);
+  }
+}
 
 /* ---------- Before the 18+ question (html.door-unasked; Base.astro sets it before the first paint) ----------
    A document the door links to (the privacy policy and the three beside it) is open to read before the question is
    answered, and nothing else is: the sections, the menu, the booking bar and the ways to write or call are put
    away. */
 .hdr-back {
-  display: none; align-items: center; gap: 12px; height: 44px; padding: 0 0 0 14px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 0 0 14px;
   font: 400 12px/1 var(--f-text);
-  color: var(--shirt); white-space: nowrap;
-  transition: scale .2s ease;
+  color: var(--shirt);
+  white-space: nowrap;
+  transition: scale 0.2s ease;
 }
-.hdr-back i { position: relative; flex: none; width: 18px; height: 1px; background: currentColor; }
-.hdr-back i::before { content: ''; position: absolute; left: 0; top: -3px; width: 7px; height: 7px; border-left: 1px solid currentColor; border-bottom: 1px solid currentColor; rotate: 45deg; }
-.hdr-back:active { scale: .96; }
-html.door-unasked .hdr-back { display: inline-flex; }
-html.door-unasked :is(.hdr-links, .hdr-tel, .hdr-menu, .mnav, .mbar, .ftg-bill) { display: none !important; }
-html.door-unasked { --dock: 0px; }
+.hdr-back i {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+}
+.hdr-back i::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  rotate: 45deg;
+}
+.hdr-back:active {
+  scale: 0.96;
+}
+html.door-unasked .hdr-back {
+  display: inline-flex;
+}
+html.door-unasked :is(.hdr-links, .hdr-tel, .hdr-menu, .mnav, .mbar, .ftg-bill) {
+  display: none !important;
+}
+html.door-unasked {
+  --dock: 0px;
+}
 /* And the footer only as tall as what it keeps. */
-html.door-unasked .ftg { height: auto; min-height: 0; }
+html.door-unasked .ftg {
+  height: auto;
+  min-height: 0;
+}
 
 /* ---------- The language: a small flag ----------
    The page's flag with a small chevron, at the top left of the bar and of the phone menu's top row; a tap opens the
    three under it, each with its flag and its own name, the one you are on lit. */
-.lgf { position: relative; }
+.lgf {
+  position: relative;
+}
 .lgf > summary {
-  list-style: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding-right: 6px;
-  color: var(--ash); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .2s ease;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-right: 6px;
+  color: var(--ash);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease;
 }
-.lgf > summary::-webkit-details-marker { display: none; }
-.lgf-flag { flex: none; width: 21px; height: 14px; box-shadow: 0 0 0 1px rgb(255 255 255 / .16); }
-.lgf-v { width: 9px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.3; transition: rotate .3s var(--ease-on); }
-.lgf[open] > summary { color: var(--shirt); }
-.lgf[open] .lgf-v { rotate: 180deg; }
-@media (hover: hover) { .lgf > summary:hover { color: var(--shirt); } }
-.lgf > summary:focus-visible { outline: 1px solid var(--light); outline-offset: 2px; }
+.lgf > summary::-webkit-details-marker {
+  display: none;
+}
+.lgf-flag {
+  flex: none;
+  width: 21px;
+  height: 14px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+.lgf-v {
+  width: 9px;
+  height: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  transition: rotate 0.3s var(--ease-on);
+}
+.lgf[open] > summary {
+  color: var(--shirt);
+}
+.lgf[open] .lgf-v {
+  rotate: 180deg;
+}
+@media (hover: hover) {
+  .lgf > summary:hover {
+    color: var(--shirt);
+  }
+}
+.lgf > summary:focus-visible {
+  outline: 1px solid var(--light);
+  outline-offset: 2px;
+}
 .lgf-list {
-  position: absolute; z-index: 80; top: calc(100% + 4px); left: -10px; min-width: 176px;
-  padding: 6px; display: grid; gap: 2px;
-  background: var(--chrome); box-shadow: inset 0 0 0 1px var(--rule-2), 0 18px 40px -14px rgb(0 0 0 / .9);
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 4px);
+  left: -10px;
+  min-width: 176px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  background: var(--chrome);
+  box-shadow:
+    inset 0 0 0 1px var(--rule-2),
+    0 18px 40px -14px rgb(0 0 0 / 0.9);
 }
-.lgf-a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; font: 400 15px/1 var(--f-text); color: var(--fg-2); transition: background-color .2s ease, color .2s ease; }
-.lgf-a[aria-current] { color: var(--shirt); background: rgb(255 255 255 / .05); }
-@media (hover: hover) { a.lgf-a:hover { color: var(--shirt); background: rgb(255 255 255 / .07); } }
-html.motion .lgf[open] .lgf-list { animation: rv-fade .2s var(--ease-out); }
-
+.lgf-a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  font: 400 15px/1 var(--f-text);
+  color: var(--fg-2);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.lgf-a[aria-current] {
+  color: var(--shirt);
+  background: rgb(255 255 255 / 0.05);
+}
+@media (hover: hover) {
+  a.lgf-a:hover {
+    color: var(--shirt);
+    background: rgb(255 255 255 / 0.07);
+  }
+}
+html.motion .lgf[open] .lgf-list {
+  animation: rv-fade 0.2s var(--ease-out);
+}

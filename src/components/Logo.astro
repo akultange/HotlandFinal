@@ -16,7 +16,14 @@ interface Props {
 const { height, sign = 'full', tone = 'steel', class: cls } = Astro.props;
 const L = tone === 'dark' ? logoDark : logoSteel;
 ---
-<svg class:list={['logo', `logo-${tone}`, cls]} viewBox={`0 ${L.top} ${L.box[2]} ${L.foot - L.top}`} style={height ? `height:${height}px` : undefined} aria-hidden="true" focusable="false">
+
+<svg
+  class:list={['logo', `logo-${tone}`, cls]}
+  viewBox={`0 ${L.top} ${L.box[2]} ${L.foot - L.top}`}
+  style={height ? `height:${height}px` : undefined}
+  aria-hidden="true"
+  focusable="false"
+>
   {'under' in L && <g class="logo-under" set:html={L.under} />}
   <g class="logo-sign" mask={sign === 'tight' ? 'url(#hx-tight)' : undefined}>
     <Fragment set:html={L.aura + L.sign} />

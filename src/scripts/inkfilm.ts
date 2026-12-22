@@ -28,9 +28,9 @@ export type Film = {
 };
 
 const RATE = 0.85;
-const CROSS = 1.25;     // the line's crossing, in seconds
-const REAL = 3.5;       // when the second line sets out (a clip's own `real` may say otherwise)
-const DRAWN = 3;        // age that is surely drawn
+const CROSS = 1.25; // the line's crossing, in seconds
+const REAL = 3.5; // when the second line sets out (a clip's own `real` may say otherwise)
+const DRAWN = 3; // age that is surely drawn
 // At most this many pictures a second: while a line crossed or the pen was at work it drew one for every frame of the
 // screen, 60 to 165 a second, each pixel 49 reads of the clip.
 const FPS = 30;
@@ -39,7 +39,10 @@ const WAIT = 1.6;
 // Where that asks for more of the clip than the frame shows, the picture starts a little grown, and lets it go slowly
 // over the chapter.
 const JOIN = 0.8;
-const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const sstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 const joinLeft = (t: number) => (t >= 2.6 ? 0 : Math.exp(-Math.max(0, t) / JOIN) * (1 - sstep(1.6, 2.6, t)));
 const marginLeft = (t: number) => 1 - sstep(0, 5.5, t);
 const NONE = [0, 0, 0, 0];
@@ -183,7 +186,15 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-type Above = { tex: WebGLTexture; mode: 0 | 1; lv: [number, number]; video: HTMLVideoElement | null; same?: boolean; j?: number[]; fg?: [number, number] };
+type Above = {
+  tex: WebGLTexture;
+  mode: 0 | 1;
+  lv: [number, number];
+  video: HTMLVideoElement | null;
+  same?: boolean;
+  j?: number[];
+  fg?: [number, number];
+};
 
 // drawn: its picture can be read straight after, before the page shows it; its drawing isn't kept
 const SAID = new Event('hl:drawn');
@@ -206,9 +217,18 @@ export function inkFilm(
 ): Film | null {
   let gl: WebGLRenderingContext | null;
   try {
-    gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' })
-      || (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
-  } catch { gl = null; }
+    gl =
+      canvas.getContext('webgl', {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        premultipliedAlpha: false,
+        powerPreference: 'low-power',
+      }) || (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
+  } catch {
+    gl = null;
+  }
   if (!gl) return null;
   const g = gl;
   const hp = g.getShaderPrecisionFormat(g.FRAGMENT_SHADER, g.HIGH_FLOAT);
@@ -216,16 +236,23 @@ export function inkFilm(
     const s = g.createShader(type)!;
     g.shaderSource(s, src);
     g.compileShader(s);
-    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) { console.warn('[inkfilm]', g.getShaderInfoLog(s)); return null; }
+    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) {
+      console.warn('[inkfilm]', g.getShaderInfoLog(s));
+      return null;
+    }
     return s;
   };
-  const vs = shader(g.VERTEX_SHADER, VS), fs = shader(g.FRAGMENT_SHADER, FS(!!hp && hp.precision > 0));
+  const vs = shader(g.VERTEX_SHADER, VS),
+    fs = shader(g.FRAGMENT_SHADER, FS(!!hp && hp.precision > 0));
   if (!vs || !fs) return null;
   const prog = g.createProgram()!;
   g.attachShader(prog, vs);
   g.attachShader(prog, fs);
   g.linkProgram(prog);
-  if (!g.getProgramParameter(prog, g.LINK_STATUS)) { console.warn('[inkfilm]', g.getProgramInfoLog(prog)); return null; }
+  if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
+    console.warn('[inkfilm]', g.getProgramInfoLog(prog));
+    return null;
+  }
   g.useProgram(prog);
   g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
   g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
@@ -233,7 +260,23 @@ export function inkFilm(
   g.enableVertexAttribArray(ap);
   g.vertexAttribPointer(ap, 2, g.FLOAT, false, 0, 0);
   const U = (n: string) => g.getUniformLocation(prog, n);
-  const u = { t0: U('u_t0'), t1: U('u_t1'), px: U('u_px'), map: U('u_map'), lv0: U('u_lv0'), lv1: U('u_lv1'), below: U('u_below'), above: U('u_above'), ft: U('u_ft'), res: U('u_res'), boil: U('u_boil'), j0: U('u_j0'), j1: U('u_j1'), fg0: U('u_fg0'), fg1: U('u_fg1') };
+  const u = {
+    t0: U('u_t0'),
+    t1: U('u_t1'),
+    px: U('u_px'),
+    map: U('u_map'),
+    lv0: U('u_lv0'),
+    lv1: U('u_lv1'),
+    below: U('u_below'),
+    above: U('u_above'),
+    ft: U('u_ft'),
+    res: U('u_res'),
+    boil: U('u_boil'),
+    j0: U('u_j0'),
+    j1: U('u_j1'),
+    fg0: U('u_fg0'),
+    fg1: U('u_fg1'),
+  };
   g.uniform1i(u.t0, 0);
   g.uniform1i(u.t1, 1);
   g.uniform2f(u.px, 1 / 1280, 1 / 720);
@@ -250,7 +293,11 @@ export function inkFilm(
   };
   const upload = (t: WebGLTexture, src: TexImageSource) => {
     g.bindTexture(g.TEXTURE_2D, t);
-    try { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, src); } catch { /* not ready */ }
+    try {
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, src);
+    } catch {
+      /* not ready */
+    }
   };
 
   const vids = clips.map((c) => {
@@ -271,7 +318,11 @@ export function inkFilm(
   });
   const want = (n: number) => {
     const v = vids[n];
-    if (v && !v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src!; v.load(); }
+    if (v && !v.getAttribute('src')) {
+      v.preload = 'auto';
+      v.src = v.dataset.src!;
+      v.load();
+    }
   };
   const texs = clips.map(() => texture());
   let spare = texture();
@@ -279,37 +330,51 @@ export function inkFilm(
   // Each clip's picture kept ready while it waits its turn: its first frame, put in its texture as soon as it is
   // there (loaded, or wound back to its start after it has played).
   vids.forEach((v, i) => {
-    const prime = () => { if (i !== k && above?.video !== v && v.readyState >= 2) upload(texs[i], v); };
+    const prime = () => {
+      if (i !== k && above?.video !== v && v.readyState >= 2) upload(texs[i], v);
+    };
     v.addEventListener('loadeddata', prime);
     v.addEventListener('seeked', prime);
   });
-  const rewind = (v: HTMLVideoElement) => { if (v.currentTime > 0.05) try { v.currentTime = 0; } catch { /* not loaded */ } };
+  const rewind = (v: HTMLVideoElement) => {
+    if (v.currentTime > 0.05)
+      try {
+        v.currentTime = 0;
+      } catch {
+        /* not loaded */
+      }
+  };
 
   // each chapter's join to the move before it: the slide (in the clip's uv) and growth (ln) it starts with, and its
   // margin
   const jj: number[][] = clips.map(() => NONE.slice());
-  let win: [number, number] = [1, 1];  // how much of a clip the canvas shows, across and up (size())
+  let win: [number, number] = [1, 1]; // how much of a clip the canvas shows, across and up (size())
   const vel = (n: number, t: number) => {
     const mv = clips[n].mv;
     if (!mv || !mv.length) return [0, 0, 0];
-    const x = Math.min(mv.length - 1, Math.max(0, t / 0.25)), i = Math.floor(x), j = Math.min(mv.length - 1, i + 1), f = x - i;
+    const x = Math.min(mv.length - 1, Math.max(0, t / 0.25)),
+      i = Math.floor(x),
+      j = Math.min(mv.length - 1, i + 1),
+      f = x - i;
     return [0, 1, 2].map((c) => mv[i][c] + (mv[j][c] - mv[i][c]) * f);
   };
   // chapter n begins over chapter k as it is now: n's picture starts with what k's move has and n's lacks, dying away
   const join = (n: number) => {
-    const vo = vel(k, vids[k].currentTime), vi = vel(n, 0);
+    const vo = vel(k, vids[k].currentTime),
+      vi = vel(n, 0);
     const cap = (v: number, m: number) => Math.max(-m, Math.min(m, v));
     // per second of the screen; the slide right and down in the picture is, in the clip's uv, right and up
-    const ex = cap(-(vo[0] - vi[0]) * RATE * JOIN, 0.06), ey = cap((vo[1] - vi[1]) * RATE * JOIN, 0.06);
+    const ex = cap(-(vo[0] - vi[0]) * RATE * JOIN, 0.06),
+      ey = cap((vo[1] - vi[1]) * RATE * JOIN, 0.06);
     const lz = cap(-(vo[2] - vi[2]) * RATE * JOIN, 0.12);
     const need = Math.max(win[0] / (1 - 2 * Math.abs(ex)), win[1] / (1 - 2 * Math.abs(ey)));
     const m = need > Math.exp(lz) ? need / Math.exp(lz) - 1 + 0.006 : 0;
     jj[n] = [ex, ey, lz, m];
   };
 
-  let k = -1;                       // the chapter under the line
+  let k = -1; // the chapter under the line
   let phase: 'draw' | 'real' = 'draw';
-  let above: Above | null = null;   // what the line rises over, while it crosses
+  let above: Above | null = null; // what the line rises over, while it crosses
   let queued = -1;
   let held = false;
   let paused = true;
@@ -317,17 +382,23 @@ export function inkFilm(
   let first = false;
   let dead = false;
   let raf = 0;
-  let ahead = 0;                    // the first chapter: drawn already, its line long gone
+  let ahead = 0; // the first chapter: drawn already, its line long gone
   let waiting = -1;
   let waitSince = 0;
   let waitAuto = false;
-  let got = false;                  // The first chapter's clip has given the canvas a picture
-  let drewAt = -1e9;                // the wall clock, ms, of the last picture: FPS
+  let got = false; // The first chapter's clip has given the canvas a picture
+  let drewAt = -1e9; // the wall clock, ms, of the last picture: FPS
   // The chapter's clock: the clip's own time (so nothing runs ahead of a clip that waits for the network).
-  let T = 0, wall = 0, lastV = -1, drawnAt = -1;
+  let T = 0,
+    wall = 0,
+    lastV = -1,
+    drawnAt = -1;
   const tick = () => {
     const now = performance.now() / 1000;
-    if (k < 0) { wall = now; return; }
+    if (k < 0) {
+      wall = now;
+      return;
+    }
     const v = vids[k];
     const vt = v.currentTime / RATE;
     const moving = !v.paused && !v.seeking && !v.ended && v.readyState >= 3;
@@ -346,7 +417,10 @@ export function inkFilm(
   const play = (v: HTMLVideoElement) => {
     v.playbackRate = RATE;
     const p = v.play();
-    if (p) p.catch((e: DOMException) => { if (e && e.name === 'NotAllowedError') fail(); });
+    if (p)
+      p.catch((e: DOMException) => {
+        if (e && e.name === 'NotAllowedError') fail();
+      });
   };
 
   // a chapter begins: the new line rises over the chapter as it is now (the room, or its drawing). The first begins
@@ -357,7 +431,11 @@ export function inkFilm(
     want((n + 1) % clips.length);
     // a clip with no frame yet: the chapter waits for it, the one on the stage holding, WAIT at most: loop
     if (k >= 0 && n !== k && vids[n].readyState < 2) {
-      if (waiting !== n) { waiting = n; waitSince = performance.now(); waitAuto = auto; }
+      if (waiting !== n) {
+        waiting = n;
+        waitSince = performance.now();
+        waitAuto = auto;
+      }
       if (performance.now() - waitSince < WAIT * 1000) return;
     }
     waiting = -1;
@@ -367,7 +445,10 @@ export function inkFilm(
       ahead = 99;
       // on a computer the other clips are fetched once the first has begun, so a guest's choice never waits for one;
       // a phone fetches the next only
-      if (matchMedia('(min-width: 900px)').matches) setTimeout(() => { if (!dead) clips.forEach((_, i) => want(i)); }, 2500);
+      if (matchMedia('(min-width: 900px)').matches)
+        setTimeout(() => {
+          if (!dead) clips.forEach((_, i) => want(i));
+        }, 2500);
     } else {
       const lv: [number, number] = [clips[k].lo, clips[k].hi];
       const mode = phase === 'real' ? 0 : 1;
@@ -379,7 +460,8 @@ export function inkFilm(
         above = { tex: t, mode, lv, video: null, j: jj[k].slice(), fg: [joinLeft(T), marginLeft(T)] };
       } else above = { tex: texs[k], mode, lv, video: vids[k] };
     }
-    if (k >= 0) join(n); else jj[n] = NONE.slice();
+    if (k >= 0) join(n);
+    else jj[n] = NONE.slice();
     k = n;
     phase = 'draw';
     T = 0;
@@ -402,7 +484,10 @@ export function inkFilm(
     }
     if (above && ft() > CROSS + 0.1) {
       // the chapter that has gone, wound back to its start at once: its first frame is ready for its next turn
-      if (above.video && above.video !== vids[k]) { above.video.pause(); rewind(above.video); }
+      if (above.video && above.video !== vids[k]) {
+        above.video.pause();
+        rewind(above.video);
+      }
       above = null;
     }
     // a chapter waiting for its clip: its line sets out as soon as the clip has a frame, or WAIT has passed
@@ -410,18 +495,31 @@ export function inkFilm(
       if (vids[waiting].readyState >= 2 || performance.now() - waitSince >= WAIT * 1000) begin(waiting, waitAuto);
       return;
     }
-    if (queued >= 0 && !crossing()) { const n = queued; queued = -1; begin(n, false); return; }
+    if (queued >= 0 && !crossing()) {
+      const n = queued;
+      queued = -1;
+      begin(n, false);
+      return;
+    }
     if (phase === 'real' && !above && (T >= length(k) || vids[k].ended)) begin(held ? k : k + 1, !held);
   };
 
   const size = () => {
     const r = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    let w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
-    if (w > 1600) { h = Math.round((h * 1600) / w); w = 1600; }
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    let w = Math.max(2, Math.round(r.width * dpr)),
+      h = Math.max(2, Math.round(r.height * dpr));
+    if (w > 1600) {
+      h = Math.round((h * 1600) / w);
+      w = 1600;
+    }
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
     // the clip covers the canvas (its sides cut, or its top and foot)
-    const A = 16 / 9, C = w / h;
+    const A = 16 / 9,
+      C = w / h;
     g.viewport(0, 0, w, h);
     win = [C > A ? 1 : C / A, C > A ? A / C : 1];
     g.uniform4f(u.map, win[0], win[1], 0, 0);
@@ -431,7 +529,10 @@ export function inkFilm(
   const render = () => {
     if (k < 0 || dead) return;
     const v = vids[k];
-    if (v.readyState >= 2) { upload(texs[k], v); got = true; }
+    if (v.readyState >= 2) {
+      upload(texs[k], v);
+      got = true;
+    }
     g.activeTexture(g.TEXTURE0);
     g.bindTexture(g.TEXTURE_2D, texs[k]);
     g.uniform2f(u.lv0, clips[k].lo, clips[k].hi);
@@ -442,10 +543,22 @@ export function inkFilm(
     const j0 = jj[k];
     g.uniform4f(u.j0, j0[0], j0[1], j0[2], j0[3]);
     g.uniform2f(u.fg0, joinLeft(T), marginLeft(T));
-    let j1 = NONE, fg1: [number, number] = [0, 0];
-    if (above?.same) { j1 = j0; fg1 = [joinLeft(T), marginLeft(T)]; }
-    else if (above?.video) { const ka = vids.indexOf(above.video), ta = above.video.currentTime / RATE; if (ka >= 0) { j1 = jj[ka]; fg1 = [joinLeft(ta), marginLeft(ta)]; } }
-    else if (above?.j && above.fg) { j1 = above.j; fg1 = above.fg; }
+    let j1 = NONE,
+      fg1: [number, number] = [0, 0];
+    if (above?.same) {
+      j1 = j0;
+      fg1 = [joinLeft(T), marginLeft(T)];
+    } else if (above?.video) {
+      const ka = vids.indexOf(above.video),
+        ta = above.video.currentTime / RATE;
+      if (ka >= 0) {
+        j1 = jj[ka];
+        fg1 = [joinLeft(ta), marginLeft(ta)];
+      }
+    } else if (above?.j && above.fg) {
+      j1 = above.j;
+      fg1 = above.fg;
+    }
     g.uniform4f(u.j1, j1[0], j1[1], j1[2], j1[3]);
     g.uniform2f(u.fg1, fg1[0], fg1[1]);
     if (above?.video && above.video.readyState >= 2 && above.tex !== texs[k]) upload(above.tex, above.video);
@@ -458,7 +571,10 @@ export function inkFilm(
     canvas.dispatchEvent(SAID);
     drawnAt = T;
     // Shown only once the clip has given it a picture.
-    if (!first && got) { first = true; o.onFirst?.(); }
+    if (!first && got) {
+      first = true;
+      o.onFirst?.();
+    }
   };
 
   const loop = () => {
@@ -470,13 +586,24 @@ export function inkFilm(
     const vt = vids[k].currentTime;
     const busy = !!above || ft() < CROSS + 2;
     const now = performance.now();
-    if (now - drewAt >= 1000 / FPS - 4 && T !== drawnAt && (busy || vt !== lastV || Math.floor(T * 8) !== Math.floor(drawnAt * 8))) { lastV = vt; drewAt = now; render(); }
+    if (
+      now - drewAt >= 1000 / FPS - 4 &&
+      T !== drawnAt &&
+      (busy || vt !== lastV || Math.floor(T * 8) !== Math.floor(drawnAt * 8))
+    ) {
+      lastV = vt;
+      drewAt = now;
+      render();
+    }
     o.onTick?.(k, Math.min(1, Math.max(0, T / length(k))));
     raf = requestAnimationFrame(loop);
   };
 
   // A new size clears the canvas, so it is drawn again at once, in the same frame, playing or not.
-  const ro = new ResizeObserver(() => { size(); if (first) render(); });
+  const ro = new ResizeObserver(() => {
+    size();
+    if (first) render();
+  });
   ro.observe(canvas);
   size();
 
@@ -485,12 +612,20 @@ export function inkFilm(
     destroy();
     o.onFail?.();
   };
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail(); });
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    fail();
+  });
   const destroy = () => {
     dead = true;
     cancelAnimationFrame(raf);
     ro.disconnect();
-    vids.forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); });
+    vids.forEach((v) => {
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+      v.remove();
+    });
   };
 
   const film: Film = {
@@ -502,20 +637,28 @@ export function inkFilm(
     },
     go: (n) => {
       if (!started || dead) return;
-      if (n === k) return;          // it is playing: it will play again after itself
+      if (n === k) return; // it is playing: it will play again after itself
       want(n);
-      if (crossing()) queued = n; else begin(n, false);
+      if (crossing()) queued = n;
+      else begin(n, false);
     },
     pause: (v) => {
       if (dead || !started || k < 0 || v === paused) return;
       paused = v;
-      if (v) { vids.forEach((x) => x.pause()); cancelAnimationFrame(raf); raf = 0; return; }
+      if (v) {
+        vids.forEach((x) => x.pause());
+        cancelAnimationFrame(raf);
+        raf = 0;
+        return;
+      }
       play(vids[k]);
       if (above?.video) play(above.video);
       wall = performance.now() / 1000;
       if (!raf) raf = requestAnimationFrame(loop);
     },
-    hold: (v) => { held = v; },
+    hold: (v) => {
+      held = v;
+    },
     chapter: () => k,
   };
   return film;

@@ -24,7 +24,13 @@ for (const e of byDate) {
   let m = months.find((x) => x.key === key);
   if (!m) {
     const [y, mo] = key.split('-').map(Number);
-    m = { key, name: new Date(y, mo - 1, 1).toLocaleDateString(intlLocale(lang), { month: 'long' }), year: String(y), last: e.date, nights: [] };
+    m = {
+      key,
+      name: new Date(y, mo - 1, 1).toLocaleDateString(intlLocale(lang), { month: 'long' }),
+      year: String(y),
+      last: e.date,
+      nights: [],
+    };
     months.push(m);
   }
   m.nights.push(e);
@@ -43,12 +49,15 @@ const description = say(
   `HOTLAND活动。特别之夜：${nightsList}。演出每晚${shows[0]}和${shows[1]}开始。`,
 );
 ---
+
 <Base lang={lang} title={t.nav.program} description={description}>
   <PageTitle
     title={t.nav.program}
     sub={say(lang, 'Один вечер, <em>одна тема</em>', 'One night, <em>one theme</em>', '一个夜晚，<em>一个主题</em>')}
   >
-    <a class="btn btn-crimson" href={`/${lang}/booking/`}>{t.bookTable}</a>
+    <a class="btn btn-crimson" href={`/${lang}/booking/`}>
+      {t.bookTable}
+    </a>
   </PageTitle>
 
   {/* 01 Event nights: month by month, the month's name over its row of posters */}
@@ -56,9 +65,16 @@ const description = say(
     <div data-events>
       {months.map((m) => (
         <div class="afisha-month" data-event-date={m.last}>
-          <div class="wrap"><h2 class="afisha-mname">{m.name}<span>{m.year}</span></h2></div>
+          <div class="wrap">
+            <h2 class="afisha-mname">
+              {m.name}
+              <span>{m.year}</span>
+            </h2>
+          </div>
           <div class="posters" data-lenis-prevent-horizontal>
-            {m.nights.map((e) => <PosterCard e={e} lang={lang} row={months.flatMap((x) => x.nights).map((n) => tr(n.title, lang))} />)}
+            {m.nights.map((e) => (
+              <PosterCard e={e} lang={lang} row={months.flatMap((x) => x.nights).map((n) => tr(n.title, lang))} />
+            ))}
           </div>
         </div>
       ))}

@@ -18,15 +18,58 @@ export type GlWall = {
 
 /** How the relief is stored (public/img/wall/relief*.avif): 128 + ENC × height, one byte a point; the swells
  *  under it, at a quarter of its size, 128 + ENC_LO × height. */
-const ENC = 9, ENC_LO = 3;
+const ENC = 9,
+  ENC_LO = 3;
 
 // How the stone is lit: as in the pictures of it (public/img/wall/stone*), so that one takes the other's place
 // unseen.
-const LIT = { level: 0.3, strength: 0.72, gamma: 2.8, sand: 0.4, body: 8, tone: 0.3, knee: 30, slope: 0.28, cast: 0.05, cord: 1, rise: 0.1, fall: 0.4, swell: 1 };
+const LIT = {
+  level: 0.3,
+  strength: 0.72,
+  gamma: 2.8,
+  sand: 0.4,
+  body: 8,
+  tone: 0.3,
+  knee: 30,
+  slope: 0.28,
+  cast: 0.05,
+  cord: 1,
+  rise: 0.1,
+  fall: 0.4,
+  swell: 1,
+};
 // The pictures' light on the stone, lit through the same relief as the lamp's (a face of the grain turned to the light
 // catches it, the stone's high points paler). Two parts: a rim close round the edge (rim, over rimR of the picture's
 // smaller side, never under rimMin px) and a wide soft wash (wash, over washR).
-const GLOW = { lgain: 4, lcap: 4.5, gain: 1.5, cap: 2, strength: 1, gamma: 2, grain: 0.7, flat: 0, rim: 1.8, rimR: 0.03, rimMin: 6, wash: 0.5, washR: 0.2, fall: 2.2, far: 0.3, stand: 0.03, sat: 1.35, roomR: 0.4, grey: 0.22, washMax: 180, knee: 0.05, crisp: 1.8, glint: 1.2, ember: 1, emberL: 0.15, emberW: 0.45, swell: 0.3 };
+const GLOW = {
+  lgain: 4,
+  lcap: 4.5,
+  gain: 1.5,
+  cap: 2,
+  strength: 1,
+  gamma: 2,
+  grain: 0.7,
+  flat: 0,
+  rim: 1.8,
+  rimR: 0.03,
+  rimMin: 6,
+  wash: 0.5,
+  washR: 0.2,
+  fall: 2.2,
+  far: 0.3,
+  stand: 0.03,
+  sat: 1.35,
+  roomR: 0.4,
+  grey: 0.22,
+  washMax: 180,
+  knee: 0.05,
+  crisp: 1.8,
+  glint: 1.2,
+  ember: 1,
+  emberL: 0.15,
+  emberW: 0.45,
+  swell: 0.3,
+};
 /** A number as GLSL writes a float. */
 const f = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 /** The light pass gathers one point for every CELL × CELL CSS px of the screen: the light changes slowly over the stone. */
@@ -249,13 +292,22 @@ void main() {
 }`;
 
 type Look = {
-  W: number; H: number; vw: number; dpr: number; phone: boolean; url: string; urlLo: string; boxW: number;
+  W: number;
+  H: number;
+  vw: number;
+  dpr: number;
+  phone: boolean;
+  url: string;
+  urlLo: string;
+  boxW: number;
   cast: { url: string; w: number; h: number; a: [number, number]; b: [number, number] | null; across: boolean };
 };
 
 /** What this screen's wall is: its relief, the strip it lies in, the lattice's tiles and where they lie. */
 function look(wall: HTMLElement): Look {
-  const W = wall.clientWidth, H = wall.clientHeight, vw = innerWidth / 100;
+  const W = wall.clientWidth,
+    H = wall.clientHeight,
+    vw = innerWidth / 100;
   const phone = matchMedia('(max-width: 899px)').matches;
   // Drawn at most twice the screen's points on a phone: a 3x phone's canvas added nothing to the stone but memory.
   const dpr = Math.min(devicePixelRatio || 1, phone ? 2 : Infinity);
@@ -265,20 +317,36 @@ function look(wall: HTMLElement): Look {
   const src = (k: string, d: string) => wall.dataset[k] || d;
   const url = strip ? src('reliefP', '/img/wall/relief-p.avif') : src('relief', '/img/wall/relief.avif');
   const urlLo = strip ? src('reliefLoP', '/img/wall/relief-lo-p.avif') : src('reliefLo', '/img/wall/relief-lo.avif');
-  const stoneW = Math.max(innerWidth, 1200), stoneLen = stoneW * 1.1245;
+  const stoneW = Math.max(innerWidth, 1200),
+    stoneLen = stoneW * 1.1245;
   const boxW = strip ? stoneW * 0.4 : stoneW;
   // the lattice: on a phone a lily at each edge, half on the screen (--cast-edge); elsewhere the lattice, its tile
   // centred (--cast, 50% 0 / --cast-size), as wall.css lays them
   const cast = phone
-    ? { url: src('lily', '/img/wall/lily.svg'), w: 44, h: stoneLen / 2, a: [W / 2 - 22 - 50 * vw, 0] as [number, number], b: [W / 2 - 22 + 50 * vw, stoneLen / 4] as [number, number], across: false }
-    : { url: src('lilies', '/img/wall/lilies.svg'), w: stoneW * 0.36, h: stoneLen / 3, a: [W / 2 - (stoneW * 0.36) / 2, 0] as [number, number], b: null, across: true };
+    ? {
+        url: src('lily', '/img/wall/lily.svg'),
+        w: 44,
+        h: stoneLen / 2,
+        a: [W / 2 - 22 - 50 * vw, 0] as [number, number],
+        b: [W / 2 - 22 + 50 * vw, stoneLen / 4] as [number, number],
+        across: false,
+      }
+    : {
+        url: src('lilies', '/img/wall/lilies.svg'),
+        w: stoneW * 0.36,
+        h: stoneLen / 3,
+        a: [W / 2 - (stoneW * 0.36) / 2, 0] as [number, number],
+        b: null,
+        across: true,
+      };
   return { W, H, vw, dpr, phone, url, urlLo, boxW, cast };
 }
 
 /** An SVG drawn at a tile's size in the screen's own pixels, as the browser draws it for a background of that
  *  size (its viewBox fitted and centred: the default preserveAspectRatio). */
 async function tile(url: string, w: number, h: number): Promise<HTMLCanvasElement> {
-  const pw = Math.max(1, Math.round(w)), ph = Math.max(1, Math.round(h));
+  const pw = Math.max(1, Math.round(w)),
+    ph = Math.max(1, Math.round(h));
   const doc = new DOMParser().parseFromString(await (await fetch(url)).text(), 'image/svg+xml');
   const svg = doc.documentElement;
   svg.setAttribute('width', String(pw));
@@ -289,7 +357,8 @@ async function tile(url: string, w: number, h: number): Promise<HTMLCanvasElemen
     img.src = src;
     await img.decode();
     const c = document.createElement('canvas');
-    c.width = pw; c.height = ph;
+    c.width = pw;
+    c.height = ph;
     c.getContext('2d')!.drawImage(img, 0, 0, pw, ph);
     return c;
   } finally {
@@ -315,27 +384,56 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   const canvas = document.createElement('canvas');
   canvas.className = 'wall-gl';
   canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+  const gl = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: false,
+  });
   if (!gl) return null;
   let lost = false;
-  canvas.addEventListener('webglcontextlost', () => { if (!lost) { lost = true; onLost(); } });
+  canvas.addEventListener('webglcontextlost', () => {
+    if (!lost) {
+      lost = true;
+      onLost();
+    }
+  });
 
   // the programs (the stone's, and the light pass), compiled while the page goes on, where the browser can
   // (KHR_parallel_shader_compile)
-  const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const sh = (type: number, src: string) => {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
   const vs = sh(gl.VERTEX_SHADER, VS);
   const program = (src: string) => {
     const p = gl.createProgram()!;
     const f = sh(gl.FRAGMENT_SHADER, src);
-    gl.attachShader(p, vs); gl.attachShader(p, f);
+    gl.attachShader(p, vs);
+    gl.attachShader(p, f);
     gl.bindAttribLocation(p, 0, 'aP');
     gl.linkProgram(p);
     return { p, f };
   };
-  const main = program(FS), pass = program(LFS);
-  const prog = main.p, lprog = pass.p;
+  const main = program(FS),
+    pass = program(LFS);
+  const prog = main.p,
+    lprog = pass.p;
   const par = gl.getExtension('KHR_parallel_shader_compile');
-  if (par) for (let i = 0; i < 300 && !(gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR) && gl.getProgramParameter(lprog, par.COMPLETION_STATUS_KHR)); i++) await new Promise((r) => setTimeout(r, 16));
+  if (par)
+    for (
+      let i = 0;
+      i < 300 &&
+      !(
+        gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR) &&
+        gl.getProgramParameter(lprog, par.COMPLETION_STATUS_KHR)
+      );
+      i++
+    )
+      await new Promise((r) => setTimeout(r, 16));
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
     console.warn('wall gl', gl.getShaderInfoLog(main.f) || gl.getProgramInfoLog(prog));
     return null;
@@ -348,13 +446,18 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   // own pixels
   let reliefBm: ImageBitmap, loBm: ImageBitmap, castC: HTMLCanvasElement;
   try {
-    [reliefBm, loBm, castC] = await Promise.all([relief(L.url), relief(L.urlLo), tile(L.cast.url, L.cast.w * L.dpr, L.cast.h * L.dpr)]);
+    [reliefBm, loBm, castC] = await Promise.all([
+      relief(L.url),
+      relief(L.urlLo),
+      tile(L.cast.url, L.cast.w * L.dpr, L.cast.h * L.dpr),
+    ]);
   } catch (err) {
     console.warn('wall gl', err);
     return null;
   }
   if (lost) return null;
-  const px = [reliefBm.width, reliefBm.height], pxLo = [loBm.width, loBm.height];
+  const px = [reliefBm.width, reliefBm.height],
+    pxLo = [loBm.width, loBm.height];
   await breathe();
   // one byte a point on the card too: a quarter of the memory a colour picture of it would take
   const heights = (bm: ImageBitmap) => {
@@ -408,16 +511,29 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   });
   const lfb = gl.createFramebuffer()!;
   let halfOk = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
-  let gw = 0, gh = 0;
+  let gw = 0,
+    gh = 0;
   const sizeLight = () => {
-    const w = Math.max(1, Math.ceil(L.W / CELL)), h = Math.max(1, Math.ceil(L.H / CELL));
+    const w = Math.max(1, Math.ceil(L.W / CELL)),
+      h = Math.max(1, Math.ceil(L.H / CELL));
     if (w === gw && h === gh) return;
-    gw = w; gh = h;
+    gw = w;
+    gh = h;
     for (;;) {
       lightT.forEach((T, i) => {
         gl.activeTexture(gl.TEXTURE5 + i);
         gl.bindTexture(gl.TEXTURE_2D, T);
-        gl.texImage2D(gl.TEXTURE_2D, 0, halfOk ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, halfOk ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          halfOk ? gl.RGBA16F : gl.RGBA8,
+          w,
+          h,
+          0,
+          gl.RGBA,
+          halfOk ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
+          null,
+        );
       });
       gl.bindFramebuffer(gl.FRAMEBUFFER, lfb);
       lightT.forEach((T, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, T, 0));
@@ -425,7 +541,10 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
       const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       if (ok) break;
-      if (halfOk) { halfOk = false; continue; }
+      if (halfOk) {
+        halfOk = false;
+        continue;
+      }
       console.warn('wall gl light: no target');
       passOk = false;
       break;
@@ -439,7 +558,11 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const lu = (n: string) => gl.getUniformLocation(lprog, n);
-  const lGN = lu('uGN'), lQA = lu('uQA'), lQB = lu('uQB'), lGK = lu('uGK'), lGT = lu('uGT');
+  const lGN = lu('uGN'),
+    lQA = lu('uQA'),
+    lQB = lu('uQB'),
+    lGK = lu('uGK'),
+    lGT = lu('uGT');
   if (passOk) {
     gl.useProgram(lprog);
     gl.uniform1i(lu('uZ'), 4);
@@ -453,13 +576,16 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   gl.uniform1i(u('uLB'), 6);
   const uLampP = u('uLampP');
   const uLon = u('uLon');
-  const gK = new Float32Array(NEAR * 4), gT = new Float32Array(NEAR * 3);
-  const qA = new Float32Array(NEAR * 4), qB = new Float32Array(NEAR * 4);
+  const gK = new Float32Array(NEAR * 4),
+    gT = new Float32Array(NEAR * 3);
+  const qA = new Float32Array(NEAR * 4),
+    qB = new Float32Array(NEAR * 4);
   let litWas = false;
 
   // The lamp: it hangs on a cord as long as the screen is wide, from a point above the screen's middle, a tenth of a
   // screen above the top edge when it hangs straight.
-  let cord = 1, pivotY = 0;
+  let cord = 1,
+    pivotY = 0;
   const lampAt = (deg: number): [number, number] => {
     const a = (deg * Math.PI) / 180;
     return [L.W / 2 - cord * Math.sin(a), pivotY + cord * Math.cos(a)];
@@ -468,7 +594,8 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
   const place = () => {
     const { W, H, dpr, boxW, cast } = L;
     // a canvas given its size again is wiped, even the same size: only when it changes
-    const cw = Math.max(1, Math.round(W * dpr)), ch = Math.max(1, Math.round(H * dpr));
+    const cw = Math.max(1, Math.round(W * dpr)),
+      ch = Math.max(1, Math.round(H * dpr));
     if (canvas.width !== cw) canvas.width = cw;
     if (canvas.height !== ch) canvas.height = ch;
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -490,7 +617,8 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
     // The light's fall with distance (a lamp's: as the square of it, softened within FALL), of a strength of one at
     // the screen's middle when the lamp hangs as it does on a page's first screen (Wall.astro's START).
     const [lx, ly] = lampAt(23 * Math.sin(0.52));
-    const r = LIT.fall * H, d0 = (lx - W / 2) ** 2 + (ly - H / 2) ** 2;
+    const r = LIT.fall * H,
+      d0 = (lx - W / 2) ** 2 + (ly - H / 2) ** 2;
     gl.uniform2f(u('uFall'), r * r, r * r + d0);
     sizeLight();
     if (passOk) {
@@ -503,21 +631,32 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
     // the shade (each an ellipse: its two radii and its centre, then its stops), as wall.css has it
     const phone = L.phone;
     const e = (rx: number, ry: number, cx: number, cy: number) => [rx * W, ry * H, cx * W, cy * H] as const;
-    const two = (t0: number, a0: number, t1: number, a1: number) => [[t0, t1, t1 + 1], [a0, a1, a1]] as const;
+    const two = (t0: number, a0: number, t1: number, a1: number) =>
+      [
+        [t0, t1, t1 + 1],
+        [a0, a1, a1],
+      ] as const;
     const S1 = phone ? e(1.6, 1.1, 0.5, 0.4) : e(1.5, 1.2, 0.5, 0.42);
     const S1s = phone ? two(0.44, 0, 1, 0.6) : two(0.46, 0, 1, 0.6);
     const S2s = phone ? two(0.56, 0, 1, 0.28) : two(0.52, 0, 1, 0.3);
-    gl.uniform4f(u('uS1'), ...S1); gl.uniform3f(u('uS1t'), ...S1s[0]); gl.uniform3f(u('uS1a'), ...S1s[1]);
-    gl.uniform3f(u('uS2t'), ...S2s[0]); gl.uniform3f(u('uS2a'), ...S2s[1]);
+    gl.uniform4f(u('uS1'), ...S1);
+    gl.uniform3f(u('uS1t'), ...S1s[0]);
+    gl.uniform3f(u('uS1a'), ...S1s[1]);
+    gl.uniform3f(u('uS2t'), ...S2s[0]);
+    gl.uniform3f(u('uS2a'), ...S2s[1]);
   };
   place();
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, reliefT);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, castT);
-  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, loT);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, reliefT);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, castT);
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_2D, loT);
   // last in the wall: over its CSS layers, which it comes up over, Wall.astro and wall.css .gl-on
   wall.append(canvas);
 
-  let lamp = 0, at = 0;
+  let lamp = 0,
+    at = 0;
   let pending = false;
   const render = () => {
     pending = false;
@@ -533,10 +672,15 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, g.slot, ZW, 1, gl.RGBA, gl.UNSIGNED_BYTE, g.zones);
         g.dirty = false;
       }
-      gK.fill(0); gT.fill(0); qA.fill(0); qB.fill(0);
+      gK.fill(0);
+      gT.fill(0);
+      qA.fill(0);
+      qB.fill(0);
       near.forEach((n, i) => {
-        gK.set([n.k, n.slot, n.kind, 0], i * 4); gT.set(n.whole, i * 3);
-        qA.set(n.q.slice(0, 4), i * 4); qB.set(n.q.slice(4, 8), i * 4);
+        gK.set([n.k, n.slot, n.kind, 0], i * 4);
+        gT.set(n.whole, i * 3);
+        qA.set(n.q.slice(0, 4), i * 4);
+        qB.set(n.q.slice(4, 8), i * 4);
       });
       gl.useProgram(lprog);
       gl.uniform1i(lGN, near.length);
@@ -551,7 +695,10 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(prog);
     }
-    if (lit !== litWas) { gl.uniform1i(uLon, lit ? 1 : 0); litWas = lit; }
+    if (lit !== litWas) {
+      gl.uniform1i(uLon, lit ? 1 : 0);
+      litWas = lit;
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -561,13 +708,18 @@ export async function glWall(wall: HTMLElement, onLost: () => void): Promise<GlW
       at = scrolled;
       // with pictures that move by themselves on the page (the gallery's walk, its films' strip), once the rest of
       // the page has moved this frame: their boxes as they will be seen
-      if (glows.live && glows.on) { if (!pending) { pending = true; queueMicrotask(render); } }
-      else render();
+      if (glows.live && glows.on) {
+        if (!pending) {
+          pending = true;
+          queueMicrotask(render);
+        }
+      } else render();
     },
     resize() {
       const next = look(wall);
       // a new width, density or relief: its pictures are made again, by the caller
-      if (next.W !== L.W || next.dpr !== L.dpr || next.url !== L.url || next.vw !== L.vw || next.phone !== L.phone) return false;
+      if (next.W !== L.W || next.dpr !== L.dpr || next.url !== L.url || next.vw !== L.vw || next.phone !== L.phone)
+        return false;
       L.H = next.H;
       place();
       return true;

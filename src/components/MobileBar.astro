@@ -8,9 +8,14 @@ import CallButton from './CallButton.astro';
 const { lang } = Astro.props as { lang: Lang };
 const label = say(lang, 'Забронировать', 'Book now', '预订');
 ---
+
 <nav class="mbar" aria-label={say(lang, 'Быстрые действия', 'Quick actions', '快捷操作')}>
   {/* its letters set out across the red block, as the header's name spreads its own: nav.css */}
-  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}><span class="mbar-word" aria-hidden="true">{[...label].map((c) => (c === ' ' ? <i></i> : <span>{c}</span>))}</span></a>
+  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}>
+    <span class="mbar-word" aria-hidden="true">
+      {[...label].map((c) => (c === ' ' ? <i></i> : <span>{c}</span>))}
+    </span>
+  </a>
   <CallButton lang={lang} />
 </nav>
 
@@ -18,22 +23,34 @@ const label = say(lang, 'Забронировать', 'Book now', '预订');
   // While a field that brings up the keyboard has the focus, the bar steps out of the way (nav.css, .is-typing).
   const bar = document.querySelector<HTMLElement>('.mbar');
   const typing = (el: EventTarget | null) =>
-    el instanceof HTMLElement && (el.matches('textarea, select, [contenteditable="true"]') || (el instanceof HTMLInputElement && !/^(radio|checkbox|range|submit|button|reset|file|color|image)$/.test(el.type)));
+    el instanceof HTMLElement &&
+    (el.matches('textarea, select, [contenteditable="true"]') ||
+      (el instanceof HTMLInputElement &&
+        !/^(radio|checkbox|range|submit|button|reset|file|color|image)$/.test(el.type)));
   if (bar) {
     document.addEventListener('focusin', (e) => bar.classList.toggle('is-typing', typing(e.target)));
-    document.addEventListener('focusout', () => setTimeout(() => bar.classList.toggle('is-typing', typing(document.activeElement)), 0));
+    document.addEventListener('focusout', () =>
+      setTimeout(() => bar.classList.toggle('is-typing', typing(document.activeElement)), 0),
+    );
   }
   // While the page's own way to book is on screen (a red «Забронировать», a room's «Забронировать» on its card), or
   // its own main action in red (Вакансии's «Заполнить анкету»), the bar steps down (nav.css, .is-away).
-  const own = Array.from(document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk), .btn-crimson'))
-    .filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
+  const own = Array.from(
+    document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk), .btn-crimson'),
+  ).filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
   // The bar steps down or comes back only once the page goes slowly, a beat after the button has come or gone (a
   // little longer to come back), so a button swept past by a flick leaves the bar where it is.
   if (bar && own.length && matchMedia('(max-width: 899px)').matches) {
     const seen = new Set<Element>();
     const html = document.documentElement;
     const FAST = 1.1; // px a millisecond: quicker than reading, a flick's sweep
-    let want = false, away = false, timer = 0, idle = 0, speed = 0, lastY = scrollY, lastT = performance.now();
+    let want = false,
+      away = false,
+      timer = 0,
+      idle = 0,
+      speed = 0,
+      lastY = scrollY,
+      lastT = performance.now();
     const apply = () => {
       timer = 0;
       if (speed > FAST) return decide();
@@ -43,17 +60,29 @@ const label = say(lang, 'Забронировать', 'Book now', '预订');
       html.classList.toggle('dock-away', away);
     };
     const decide = () => {
-      if (want === away || speed > FAST) { clearTimeout(timer); timer = 0; return; }
+      if (want === away || speed > FAST) {
+        clearTimeout(timer);
+        timer = 0;
+        return;
+      }
       if (!timer) timer = window.setTimeout(apply, want ? 120 : 300);
     };
-    addEventListener('scroll', () => {
-      const now = performance.now();
-      speed = speed * 0.55 + (0.45 * Math.abs(scrollY - lastY)) / Math.max(1, now - lastT);
-      lastY = scrollY; lastT = now;
-      decide();
-      clearTimeout(idle);
-      idle = window.setTimeout(() => { speed = 0; decide(); }, 140);
-    }, { passive: true });
+    addEventListener(
+      'scroll',
+      () => {
+        const now = performance.now();
+        speed = speed * 0.55 + (0.45 * Math.abs(scrollY - lastY)) / Math.max(1, now - lastT);
+        lastY = scrollY;
+        lastT = now;
+        decide();
+        clearTimeout(idle);
+        idle = window.setTimeout(() => {
+          speed = 0;
+          decide();
+        }, 140);
+      },
+      { passive: true },
+    );
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
       want = seen.size > 0;

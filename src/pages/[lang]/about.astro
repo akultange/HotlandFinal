@@ -58,19 +58,52 @@ const ruleNames = houseRuleNames.map((x) => tr(x, lang));
 // The ways to reach the club, as plates. The club's number is never shown: "Request a call" and "Ask a question" open
 // the window where a visitor leaves theirs (Ask.astro).
 const icons = {
-  phone: '<path d="M8.4 3.6 9.9 7c.3.7.1 1.5-.5 2l-1.3 1.1a11.6 11.6 0 0 0 5.8 5.8l1.1-1.3c.5-.6 1.3-.8 2-.5l3.4 1.5c.7.3 1.1 1.1.9 1.9l-.5 2.1c-.2.8-.9 1.4-1.8 1.4C10.6 21 3 13.4 3 4.9c0-.9.6-1.6 1.4-1.8l2.1-.5c.8-.2 1.6.2 1.9 1z" />',
+  phone:
+    '<path d="M8.4 3.6 9.9 7c.3.7.1 1.5-.5 2l-1.3 1.1a11.6 11.6 0 0 0 5.8 5.8l1.1-1.3c.5-.6 1.3-.8 2-.5l3.4 1.5c.7.3 1.1 1.1.9 1.9l-.5 2.1c-.2.8-.9 1.4-1.8 1.4C10.6 21 3 13.4 3 4.9c0-.9.6-1.6 1.4-1.8l2.1-.5c.8-.2 1.6.2 1.9 1z" />',
   wa: '<path d="M3.5 20.5 4.8 16A8.6 8.6 0 1 1 8 19.3z" /><path d="M9.3 8.3c.3-.4.9-.4 1.2 0l.8 1.5c.2.3.1.7-.1 1l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.3-.2.7-.3 1-.1l1.5.8c.4.3.4.9 0 1.2-.6.6-1.5.9-2.4.7-2.4-.6-4.3-2.5-4.9-4.9-.2-.9.1-1.8.7-2.4z" />',
   tg: '<path d="M20.6 3.6 2.9 10.4c-.8.3-.8 1.4 0 1.7l4.4 1.6 1.7 5.4c.2.7 1.1.9 1.6.4l2.5-2.4 4.4 3.2c.6.4 1.4.1 1.6-.6l3-14.6c.2-.9-.7-1.6-1.5-1.5z" /><path d="m7.3 13.7 9.4-6.2-6.6 7.4" />',
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.6" /><path d="m4.2 7.6 7.8 5.9 7.8-5.9" />',
   ask: '<path d="M5.2 4.5h13.6c.9 0 1.7.8 1.7 1.7v8.9c0 .9-.8 1.7-1.7 1.7H10l-4.6 3.6v-3.6h-.2c-.9 0-1.7-.8-1.7-1.7V6.2c0-.9.8-1.7 1.7-1.7z" /><path d="M10.1 8.7a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.6-.8 1.1v.3" /><path d="M12 13.9h.01" />',
 };
-type Way = { k: string; v: string; html?: string; ic: string; href?: string; contact?: 'callback' | 'question'; ext?: boolean };
-const ways: Way[] = ([
-  { k: t.callback, v: say(lang, 'Менеджер перезвонит', 'A manager calls you back', '经理会给您回电'), contact: 'callback', ic: icons.phone },
-  { k: t.ask, v: say(lang, 'Ответим, где удобно', 'Answered where you like', '在您方便的渠道回复'), contact: 'question', ic: icons.ask },
-  { k: t.whatsapp, v: say(lang, 'Написать менеджеру', 'Message a manager', '联系经理'), href: site.whatsapp, ic: icons.wa, ext: true },
-  { k: t.telegram, v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'), href: site.telegram, ic: icons.tg, ext: true },
-] satisfies Way[]).filter((w) => w.contact || w.href); // a messenger the club doesn't have yet is left out: site.ts
+type Way = {
+  k: string;
+  v: string;
+  html?: string;
+  ic: string;
+  href?: string;
+  contact?: 'callback' | 'question';
+  ext?: boolean;
+};
+const ways: Way[] = (
+  [
+    {
+      k: t.callback,
+      v: say(lang, 'Менеджер перезвонит', 'A manager calls you back', '经理会给您回电'),
+      contact: 'callback',
+      ic: icons.phone,
+    },
+    {
+      k: t.ask,
+      v: say(lang, 'Ответим, где удобно', 'Answered where you like', '在您方便的渠道回复'),
+      contact: 'question',
+      ic: icons.ask,
+    },
+    {
+      k: t.whatsapp,
+      v: say(lang, 'Написать менеджеру', 'Message a manager', '联系经理'),
+      href: site.whatsapp,
+      ic: icons.wa,
+      ext: true,
+    },
+    {
+      k: t.telegram,
+      v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'),
+      href: site.telegram,
+      ic: icons.tg,
+      ext: true,
+    },
+  ] satisfies Way[]
+).filter((w) => w.contact || w.href); // a messenger the club doesn't have yet is left out: site.ts
 
 const schema = {
   '@context': 'https://schema.org',
@@ -86,6 +119,7 @@ const entrySets = await Promise.all([
   photo('/media/brand-reception.webp', '(max-width: 699px) 92vw, 38vw'),
 ]);
 ---
+
 <Base
   lang={lang}
   title={t.nav.about}
@@ -99,23 +133,79 @@ const entrySets = await Promise.all([
 >
   <PageTitle
     title={say(lang, 'О&nbsp;нас', 'About&nbsp;us', '关于我们')}
-    sub={say(lang, 'Город остаётся <em>за&nbsp;дверью</em>', 'The city <em>stays outside</em>', '城市<em>留在门外</em>')}
-    lead={say(lang, 'Кто мы, как здесь принято и где дверь. Остальное расскажем при встрече.', 'Who we are, how things are done here and where the door is. The rest we’ll tell you in person.', '我们是谁，这里的规矩，门在哪里。其余的，见面时再告诉您。')}
+    sub={say(
+      lang,
+      'Город остаётся <em>за&nbsp;дверью</em>',
+      'The city <em>stays outside</em>',
+      '城市<em>留在门外</em>',
+    )}
+    lead={say(
+      lang,
+      'Кто мы, как здесь принято и где дверь. Остальное расскажем при встрече.',
+      'Who we are, how things are done here and where the door is. The rest we’ll tell you in person.',
+      '我们是谁，这里的规矩，门在哪里。其余的，见面时再告诉您。',
+    )}
   >
-    <a class="btn btn-crimson" href={p('booking')}>{t.bookTable}</a>
-    <a class="btn" href="#contacts">{say(lang, 'Как нас найти', 'Find us', '如何找到我们')}</a>
+    <a class="btn btn-crimson" href={p('booking')}>
+      {t.bookTable}
+    </a>
+    <a class="btn" href="#contacts">
+      {say(lang, 'Как нас найти', 'Find us', '如何找到我们')}
+    </a>
   </PageTitle>
 
   {/* THE DOOR: where the club's entrance is, as the page's lead promised */}
   <section class="sec ab-entry" aria-label={say(lang, 'Вход и ресепшн', 'The entrance and reception', '入口与前台')}>
     <div class="wrap ab-entry-in">
       <figure>
-        <div class="ab-entry-ph"><img src="/media/brand-entrance.webp" {...entrySets[0]} alt={say(lang, 'Вход в HOTLAND: чёрный фасад с вывеской, красная линия света по двери и по полу', 'The way into HOTLAND: a black front with the sign, a red line of light down the door and across the floor', 'HOTLAND入口：带招牌的黑色门面，一道红光沿着门和地面延伸')} loading="lazy" decoding="async" /></div>
-        <figcaption><span class="ab-entry-k">{say(lang, 'Вход', 'The entrance', '入口')}</span>{say(lang, 'Красная линия света ведёт к двери.', 'A red line of light leads to the door.', '一道红光引您走向大门。')}</figcaption>
+        <div class="ab-entry-ph">
+          <img
+            src="/media/brand-entrance.webp"
+            {...entrySets[0]}
+            alt={say(
+              lang,
+              'Вход в HOTLAND: чёрный фасад с вывеской, красная линия света по двери и по полу',
+              'The way into HOTLAND: a black front with the sign, a red line of light down the door and across the floor',
+              'HOTLAND入口：带招牌的黑色门面，一道红光沿着门和地面延伸',
+            )}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption>
+          <span class="ab-entry-k">{say(lang, 'Вход', 'The entrance', '入口')}</span>
+          {say(
+            lang,
+            'Красная линия света ведёт к двери.',
+            'A red line of light leads to the door.',
+            '一道红光引您走向大门。',
+          )}
+        </figcaption>
       </figure>
       <figure class="ab-entry-b">
-        <div class="ab-entry-ph"><img src="/media/brand-reception.webp" {...entrySets[1]} alt={say(lang, 'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа', 'Reception: a marble desk with the lily, lattice screens, a lamp', '前台：刻有百合的大理石台、格栅屏风、台灯')} loading="lazy" decoding="async" /></div>
-        <figcaption><span class="ab-entry-k">{say(lang, 'Ресепшн', 'Reception', '前台')}</span>{say(lang, 'Лилия на стойке: знак клуба.', 'The lily on the desk: the club’s sign.', '台上的百合：俱乐部的标志。')}</figcaption>
+        <div class="ab-entry-ph">
+          <img
+            src="/media/brand-reception.webp"
+            {...entrySets[1]}
+            alt={say(
+              lang,
+              'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа',
+              'Reception: a marble desk with the lily, lattice screens, a lamp',
+              '前台：刻有百合的大理石台、格栅屏风、台灯',
+            )}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption>
+          <span class="ab-entry-k">{say(lang, 'Ресепшн', 'Reception', '前台')}</span>
+          {say(
+            lang,
+            'Лилия на стойке: знак клуба.',
+            'The lily on the desk: the club’s sign.',
+            '台上的百合：俱乐部的标志。',
+          )}
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -125,19 +215,34 @@ const entrySets = await Promise.all([
     <div class="wrap">
       <div class="bighead">
         <p class="ovl">{tr(ovl.club, lang)}</p>
-        <h2 class="t-l" id="club-h" set:html={say(lang, 'Частная <em>территория</em>', 'Strictly <em>private</em>', '私人<em>领地</em>')} />
+        <h2
+          class="t-l"
+          id="club-h"
+          set:html={say(lang, 'Частная <em>территория</em>', 'Strictly <em>private</em>', '私人<em>领地</em>')}
+        />
         <div class="bighead-side">
-          <p class="body">{keep(say(
-            lang,
-            'Мужской клуб в Москве. Сцена, бар и кухня до утра, у каждого гостя свой менеджер.',
-            'A gentlemen’s club in Moscow. The stage, the bar and the kitchen until morning, and a manager of your own.',
-            '莫斯科的绅士俱乐部。舞台、酒吧和厨房营业至清晨，每位宾客都有专属经理。',
-          ))}</p>
-          <a class="lnk" href={p('membership')}>{say(lang, 'О членстве', 'About membership', '关于会员')}</a>
+          <p class="body">
+            {keep(
+              say(
+                lang,
+                'Мужской клуб в Москве. Сцена, бар и кухня до утра, у каждого гостя свой менеджер.',
+                'A gentlemen’s club in Moscow. The stage, the bar and the kitchen until morning, and a manager of your own.',
+                '莫斯科的绅士俱乐部。舞台、酒吧和厨房营业至清晨，每位宾客都有专属经理。',
+              ),
+            )}
+          </p>
+          <a class="lnk" href={p('membership')}>
+            {say(lang, 'О членстве', 'About membership', '关于会员')}
+          </a>
         </div>
       </div>
       <div class="ab-club-in">
-        <RoomArt class="ab-shot" names={['lamp', 'guest', 'door', 'glass', 'hookah']} items={rooms.map(([k, v]) => ({ name: k, text: keep(v) }))} label={say(lang, 'Залы клуба', 'The club’s rooms', '俱乐部空间')} />
+        <RoomArt
+          class="ab-shot"
+          names={['lamp', 'guest', 'door', 'glass', 'hookah']}
+          items={rooms.map(([k, v]) => ({ name: k, text: keep(v) }))}
+          label={say(lang, 'Залы клуба', 'The club’s rooms', '俱乐部空间')}
+        />
         <dl class="ab-rooms">
           {rooms.map(([k, v], i) => (
             <div class="ab-room" data-rise data-ra-i={i}>
@@ -155,8 +260,21 @@ const entrySets = await Promise.all([
     <div class="wrap">
       <div class="bighead">
         <p class="ovl">{tr(ovl.rules, lang)}</p>
-        <h2 class="t-l" id="rules-h">{tr(houseRulesTitle, lang)}</h2>
-        <div class="bighead-side"><p class="body">{keep(say(lang, 'Их четыре, и каждое бережёт ваш вечер.', 'There are four, and each one protects your evening.', '共四条，每一条都守护着您的夜晚。'))}</p></div>
+        <h2 class="t-l" id="rules-h">
+          {tr(houseRulesTitle, lang)}
+        </h2>
+        <div class="bighead-side">
+          <p class="body">
+            {keep(
+              say(
+                lang,
+                'Их четыре, и каждое бережёт ваш вечер.',
+                'There are four, and each one protects your evening.',
+                '共四条，每一条都守护着您的夜晚。',
+              ),
+            )}
+          </p>
+        </div>
       </div>
       <div class="ab-rules-in">
         <ol class="ab-rules-list">
@@ -176,7 +294,11 @@ const entrySets = await Promise.all([
   </section>
 
   <Visit lang={lang} id="contacts">
-    <ul class="ab-ways" style={`--n:${ways.length};--r:${Math.ceil(ways.length / 2)}`} aria-label={say(lang, 'Связаться с клубом', 'Reach the club', '联系俱乐部')}>
+    <ul
+      class="ab-ways"
+      style={`--n:${ways.length};--r:${Math.ceil(ways.length / 2)}`}
+      aria-label={say(lang, 'Связаться с клубом', 'Reach the club', '联系俱乐部')}
+    >
       {ways.map((w) => (
         <li data-rise>
           {w.contact ? (
@@ -214,21 +336,24 @@ const entrySets = await Promise.all([
     const start = () => {
       try {
         if (!root.classList.contains('motion')) return;
-        const io = new IntersectionObserver((entries) => {
-          entries
-            .filter((e) => e.isIntersecting)
-            .map((e) => e.target as HTMLElement)
-            .sort((a, b) => {
-              const ra = a.getBoundingClientRect();
-              const rb = b.getBoundingClientRect();
-              return Math.abs(ra.top - rb.top) > 8 ? ra.top - rb.top : ra.left - rb.left;
-            })
-            .forEach((el, i) => {
-              io.unobserve(el);
-              el.style.setProperty('--d', `${Math.min(i, 8) * 0.08}s`);
-              el.classList.add('is-in');
-            });
-        }, { threshold: 0.12 });
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries
+              .filter((e) => e.isIntersecting)
+              .map((e) => e.target as HTMLElement)
+              .sort((a, b) => {
+                const ra = a.getBoundingClientRect();
+                const rb = b.getBoundingClientRect();
+                return Math.abs(ra.top - rb.top) > 8 ? ra.top - rb.top : ra.left - rb.left;
+              })
+              .forEach((el, i) => {
+                io.unobserve(el);
+                el.style.setProperty('--d', `${Math.min(i, 8) * 0.08}s`);
+                el.classList.add('is-in');
+              });
+          },
+          { threshold: 0.12 },
+        );
         items.forEach((el) => io.observe(el));
       } catch (err) {
         showAll();

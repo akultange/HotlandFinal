@@ -7,7 +7,8 @@ import { gsap } from 'gsap';
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** An element's own corner, in px, as the style sheet gives it (`or` if there is no element or no corner). */
-const corner = (el: Element | null | undefined, or: number) => (el && parseFloat(getComputedStyle(el).borderTopLeftRadius)) || or;
+const corner = (el: Element | null | undefined, or: number) =>
+  (el && parseFloat(getComputedStyle(el).borderTopLeftRadius)) || or;
 
 type Shot = { z: number; x: number; y: number };
 type Frame = { ox: number; oy: number; a: Shot; b?: Shot };
@@ -157,29 +158,49 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     nameEl.textContent = it.name;
     textEl.replaceChildren(it.lines[0], document.createElement('br'), it.lines[1]);
     big.textContent = it.name;
-    if (isOpen) { fitBig(); fitName(); }
+    if (isOpen) {
+      fitBig();
+      fitName();
+    }
     bars.forEach((b, k) => b.classList.toggle('on', k <= i));
     dlg.setAttribute('aria-label', it.name);
   }
   // the neighbours load while she is on screen (on a phone, their second photographs too)
-  const warm = () => [1, -1].forEach((d) => {
-    const it = items[(at + d + N) % N];
-    const im = new Image();
-    im.src = it.src;
-    if (phoneQ.matches && it.hot) { const h = new Image(); h.src = it.hot; }
-  });
+  const warm = () =>
+    [1, -1].forEach((d) => {
+      const it = items[(at + d + N) % N];
+      const im = new Image();
+      im.src = it.src;
+      if (phoneQ.matches && it.hot) {
+        const h = new Image();
+        h.src = it.hot;
+      }
+    });
   // the portrait breathes: a slow zoom in and out (both photographs, in step)
   function alive(el: HTMLElement) {
     breathe?.kill();
     breathe = null;
     const imgs = el.querySelectorAll('img');
-    if (anim && imgs.length) breathe = gsap.fromTo(imgs, { scale: 1 }, { scale: 1.06, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    if (anim && imgs.length)
+      breathe = gsap.fromTo(
+        imgs,
+        { scale: 1 },
+        { scale: 1.06, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 },
+      );
   }
   // her name, number and lines rise; the big name slides in behind
   function rise(delay = 0) {
     if (!anim) return;
-    gsap.fromTo(info.children, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay, overwrite: true });
-    gsap.fromTo(big, { xPercent: 3, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 1.2, ease: 'expo.out', delay, overwrite: true });
+    gsap.fromTo(
+      info.children,
+      { y: 26, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay, overwrite: true },
+    );
+    gsap.fromTo(
+      big,
+      { xPercent: 3, opacity: 0 },
+      { xPercent: 0, opacity: 1, duration: 1.2, ease: 'expo.out', delay, overwrite: true },
+    );
   }
 
   function open(i: number, from?: HTMLElement | null) {
@@ -200,8 +221,19 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       const b = box();
       if (r && r.width > 8) {
         // the corners travel from the card's own to the viewer's own, as the style sheet has them: artist-story.css
-        gsap.fromTo(media, { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: corner(from, 20) },
-          { left: b.left, top: b.top, width: b.width, height: b.height, borderRadius: phoneQ.matches ? 0 : corner(media, 24), duration: 0.95, ease: 'expo.out' });
+        gsap.fromTo(
+          media,
+          { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: corner(from, 20) },
+          {
+            left: b.left,
+            top: b.top,
+            width: b.width,
+            height: b.height,
+            borderRadius: phoneQ.matches ? 0 : corner(media, 24),
+            duration: 0.95,
+            ease: 'expo.out',
+          },
+        );
         reframe(media, true, 0.95, 'expo.out');
       } else gsap.fromTo(media, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' });
       gsap.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.55, ease: 'power2.out' });
@@ -225,7 +257,19 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     reveal(media, anim ? 0.8 : 0);
     if (anim && old) {
       busy = true;
-      gsap.fromTo(media, { x: d * 70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.75, ease: 'expo.out', onComplete: () => { busy = false; } });
+      gsap.fromTo(
+        media,
+        { x: d * 70, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.75,
+          ease: 'expo.out',
+          onComplete: () => {
+            busy = false;
+          },
+        },
+      );
       gsap.to(old, { x: `-=${d * 70}`, opacity: 0, duration: 0.45, ease: 'power2.in', onComplete: () => old.remove() });
       rise(0.05);
     } else old?.remove();
@@ -246,7 +290,10 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       root.classList.remove('mdv-lock');
       hooks.back(at).focus({ preventScroll: true });
     };
-    if (!anim || !el) { done(); return; }
+    if (!anim || !el) {
+      done();
+      return;
+    }
     gsap.to(ui, { opacity: 0, duration: 0.25 });
     gsap.to(big, { opacity: 0, duration: 0.3 });
     gsap.to(veil, { opacity: 0, duration: 0.6, ease: 'power2.inOut', delay: 0.1 });
@@ -256,11 +303,27 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     if (imgs.length) gsap.to(imgs, { scale: 1, duration: 0.5 });
     // on a phone the second photograph goes as she flies home, so she lands on her card's own photograph
     const hot = el.querySelector('img.mdv-hot');
-    if (hot) { gsap.killTweensOf(hot, 'opacity'); gsap.to(hot, { opacity: 0, duration: 0.35, ease: 'power1.out' }); }
+    if (hot) {
+      gsap.killTweensOf(hot, 'opacity');
+      gsap.to(hot, { opacity: 0, duration: 0.35, ease: 'power1.out' });
+    }
     requestAnimationFrame(() => {
       const r = hooks.photo(at)?.getBoundingClientRect();
       if (r && r.width > 8 && r.bottom > 0 && r.top < innerHeight) {
-        gsap.to(el, { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: corner(hooks.photo(at), 20), x: 0, y: 0, scale: 1, opacity: 1, duration: 0.75, ease: 'expo.inOut', onComplete: done });
+        gsap.to(el, {
+          left: r.left,
+          top: r.top,
+          width: r.width,
+          height: r.height,
+          borderRadius: corner(hooks.photo(at), 20),
+          x: 0,
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.75,
+          ease: 'expo.inOut',
+          onComplete: done,
+        });
         reframe(el, false, 0.75, 'expo.inOut');
       } else gsap.to(el, { opacity: 0, scale: 0.94, duration: 0.45, ease: 'power2.in', onComplete: done });
     });
@@ -269,19 +332,30 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
   closeB.addEventListener('click', close);
   prevB.addEventListener('click', () => step(-1));
   nextB.addEventListener('click', () => step(1));
-  document.addEventListener('keydown', (e) => {
-    if (!isOpen) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
-    else if (e.key === 'Tab') {
-      // focus stays inside the profile
-      const f = [closeB, prevB, nextB, book].filter((b) => b.offsetParent !== null);
-      const k = f.indexOf(document.activeElement as HTMLButtonElement);
-      e.preventDefault();
-      f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-    }
-  }, true);
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!isOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        close();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        step(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        step(-1);
+      } else if (e.key === 'Tab') {
+        // focus stays inside the profile
+        const f = [closeB, prevB, nextB, book].filter((b) => b.offsetParent !== null);
+        const k = f.indexOf(document.activeElement as HTMLButtonElement);
+        e.preventDefault();
+        f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    },
+    true,
+  );
 
   // swipe sideways for the next one, pull down to close; a tap: on a phone the left third goes back and the rest goes
   // on (a story), on a desktop a tap on the dark around her closes
@@ -289,7 +363,11 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
   stage.addEventListener('pointerdown', (e) => {
     if (!media || e.button) return;
     drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, axis: '', t: performance.now() };
-    try { stage.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+    try {
+      stage.setPointerCapture(e.pointerId);
+    } catch {
+      /* the pointer is already gone */
+    }
   });
   stage.addEventListener('pointermove', (e) => {
     if (!drag || !media) return;
@@ -305,7 +383,10 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     }
   });
   stage.addEventListener('pointerup', (e) => {
-    if (!drag || !media) { drag = null; return; }
+    if (!drag || !media) {
+      drag = null;
+      return;
+    }
     const d = drag;
     drag = null;
     const v = Math.abs(d.axis === 'x' ? d.dx : d.dy) / Math.max(1, performance.now() - d.t);
@@ -314,13 +395,19 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       step(d.dx < 0 ? 1 : -1);
       return;
     }
-    if (d.axis === 'y' && (d.dy > 120 || (d.dy > 40 && v > 0.6))) { close(); return; }
+    if (d.axis === 'y' && (d.dy > 120 || (d.dy > 40 && v > 0.6))) {
+      close();
+      return;
+    }
     if (anim) {
       gsap.to(media, { x: 0, y: 0, scale: 1, duration: 0.5, ease: 'expo.out' });
       gsap.to(veil, { opacity: 1, duration: 0.4 });
     }
     if (d.axis) return;
-    if (phoneQ.matches) { step(e.clientX < innerWidth * 0.33 ? -1 : 1); return; }
+    if (phoneQ.matches) {
+      step(e.clientX < innerWidth * 0.33 ? -1 : 1);
+      return;
+    }
     const r = media.getBoundingClientRect();
     const on = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     if (!on) close();

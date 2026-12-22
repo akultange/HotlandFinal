@@ -16,16 +16,33 @@ const { title, sub, lead, band } = Astro.props;
 const hasActions = Astro.slots.has('default');
 // Size the name so it always fits its column: Tenor's capitals, spaced as the page's name is spaced (.t-xl: the
 // heading's spacing, data/tenor.ts TRACK; on a phone a step closer).
-const plain = title.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, '\u00a0').replace(/&[a-z#0-9]+;/gi, ' ');
+const plain = title
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;|&#160;/gi, '\u00a0')
+  .replace(/&[a-z#0-9]+;/gi, ' ');
 const T = TRACK.h;
-const words = plain.split(/[ \t\n\r\f\v–-]+/).filter(Boolean).map((w) => w.replace(/\u00a0/g, ' '));
+const words = plain
+  .split(/[ \t\n\r\f\v–-]+/)
+  .filter(Boolean)
+  .map((w) => w.replace(/\u00a0/g, ' '));
 const longest = Math.max(...words.map((w) => tenorWidth(w, T)));
-const whole = plain.trim().split(/\s+/).length <= 3 ? tenorWidth(plain.trim().replace(/\s+/g, ' ').replace(/\u00a0/g, ' '), T) : 0;
+const whole =
+  plain.trim().split(/\s+/).length <= 3
+    ? tenorWidth(
+        plain
+          .trim()
+          .replace(/\s+/g, ' ')
+          .replace(/\u00a0/g, ' '),
+        T,
+      )
+    : 0;
 const fit = Math.max(2.4, longest, whole).toFixed(2);
 const fitM = Math.max(2.4, ...words.map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2);
 // The lead is plain text. In Russian a short word stays on the line of the word after it ("не обязательно").
-const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), /[а-яё]/i.test(lead) ? 'ru' : 'en');
+const leadHtml =
+  lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), /[а-яё]/i.test(lead) ? 'ru' : 'en');
 ---
+
 <section class:list={['ptitle', { 'has-band': band }]}>
   <div class:list={['wrap ptitle-in', { 'is-short': hasActions && !lead }]}>
     <h1 class="ptitle-h">
@@ -35,9 +52,17 @@ const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&l
     {(lead || hasActions) && (
       <div class="ptitle-foot">
         {leadHtml && <p class="lead" set:html={leadHtml} />}
-        {hasActions && <div class="ptitle-act"><slot /></div>}
+        {hasActions && (
+          <div class="ptitle-act">
+            <slot />
+          </div>
+        )}
       </div>
     )}
   </div>
-  {band && <figure class="ptitle-media ptitle-band"><img src={band.src} alt={band.alt} decoding="async" /></figure>}
+  {band && (
+    <figure class="ptitle-media ptitle-band">
+      <img src={band.src} alt={band.alt} decoding="async" />
+    </figure>
+  )}
 </section>

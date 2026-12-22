@@ -11,7 +11,11 @@ export function hardwareGL(): boolean {
   const force = forced();
   // the answer is kept for the tab: a context made only to be asked costs a moment each time
   let kept: string | null = null;
-  try { kept = sessionStorage.getItem('hl-gl'); } catch { /* no storage */ }
+  try {
+    kept = sessionStorage.getItem('hl-gl');
+  } catch {
+    /* no storage */
+  }
   if (kept !== null && !force) return (window.__hlGL = kept === '1');
   let ok = false;
   try {
@@ -26,6 +30,11 @@ export function hardwareGL(): boolean {
   } catch {
     ok = false;
   }
-  if (!force) try { sessionStorage.setItem('hl-gl', ok ? '1' : '0'); } catch { /* no storage */ }
+  if (!force)
+    try {
+      sessionStorage.setItem('hl-gl', ok ? '1' : '0');
+    } catch {
+      /* no storage */
+    }
   return (window.__hlGL = ok);
 }

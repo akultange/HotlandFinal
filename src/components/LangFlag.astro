@@ -5,7 +5,11 @@
 // one.
 import { type Lang, altPath, langTag, say } from '../data/i18n';
 import { FLAGS } from '../data/flags';
-interface Props { lang: Lang; path: string; class?: string }
+interface Props {
+  lang: Lang;
+  path: string;
+  class?: string;
+}
 const { lang, path, class: cls = '' } = Astro.props;
 const opts = [
   { code: 'ru', name: 'Русский', href: altPath(path, 'ru') },
@@ -14,15 +18,27 @@ const opts = [
 ];
 const here = opts.find((o) => o.code === lang)!;
 ---
+
 <details class:list={['lgf', cls]} data-lgf>
   <summary aria-label={`${say(lang, 'Язык', 'Language', '语言')}: ${here.name}`}>
     <Fragment set:html={FLAGS[lang]} />
-    <svg class="lgf-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" /></svg>
+    <svg class="lgf-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
+      <path d="M1 1l4 4 4-4" />
+    </svg>
   </summary>
   <ul class="lgf-list">
     {opts.map((o) => (
       <li>
-        <a class="lgf-a" href={o.href} hreflang={langTag(o.code as Lang)} lang={langTag(o.code as Lang)} aria-current={o.code === lang ? 'true' : undefined}><Fragment set:html={FLAGS[o.code]} /><span>{o.name}</span></a>
+        <a
+          class="lgf-a"
+          href={o.href}
+          hreflang={langTag(o.code as Lang)}
+          lang={langTag(o.code as Lang)}
+          aria-current={o.code === lang ? 'true' : undefined}
+        >
+          <Fragment set:html={FLAGS[o.code]} />
+          <span>{o.name}</span>
+        </a>
       </li>
     ))}
   </ul>

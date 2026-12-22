@@ -26,7 +26,9 @@ const read = (): Choice | null => {
 const metrika = () => {
   if (!counter || window.__hlYm) return;
   // the tag's own queue: calls made before it arrives wait in ym.a, as its snippet keeps them
-  const ym: NonNullable<Window['ym']> = window.ym ??= Object.assign((...call: unknown[]) => { (ym.a ??= []).push(call); }, {});
+  const ym: NonNullable<Window['ym']> = (window.ym ??= Object.assign((...call: unknown[]) => {
+    (ym.a ??= []).push(call);
+  }, {}));
   ym.l = Date.now();
   const s = document.createElement('script');
   s.async = true;
@@ -38,16 +40,22 @@ const metrika = () => {
 
 // Taking consent back: Metrica's cookies go (on this host and the domains above it, wherever the tag set them).
 const forget = () => {
-  const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n.startsWith('_ym'));
+  const names = document.cookie
+    .split(';')
+    .map((c) => c.split('=')[0].trim())
+    .filter((n) => n.startsWith('_ym'));
   const host = location.hostname.split('.');
   const scopes = [''];
   for (let i = 0; i < host.length - 1; i++) scopes.push(`; domain=.${host.slice(i).join('.')}`);
-  for (const n of names) for (const d of scopes) document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
+  for (const n of names)
+    for (const d of scopes) document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
   for (const store of [() => localStorage, () => sessionStorage]) {
     try {
       const s = store();
       for (const k of Object.keys(s)) if (k.startsWith('_ym')) s.removeItem(k);
-    } catch { /* storage blocked: the tag could keep nothing there either */ }
+    } catch {
+      /* storage blocked: the tag could keep nothing there either */
+    }
   }
 };
 
@@ -62,16 +70,25 @@ const show = (asked = false) => {
 const hide = () => {
   if (!card) return;
   card.classList.remove('on');
-  hideTimer = window.setTimeout(() => { card.hidden = true; }, 600);
+  hideTimer = window.setTimeout(() => {
+    card.hidden = true;
+  }, 600);
 };
 
 const choose = (yes: boolean) => {
   const before = read();
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, a: yes, t: Date.now() } satisfies Choice)); } catch { /* private mode: asked again next time */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: 1, a: yes, t: Date.now() } satisfies Choice));
+  } catch {
+    /* private mode: asked again next time */
+  }
   track(yes ? 'consent_yes' : 'consent_no');
   hide();
   if (yes) metrika();
-  else if (before?.a || window.__hlYm) { forget(); setTimeout(() => location.reload(), 250); }
+  else if (before?.a || window.__hlYm) {
+    forget();
+    setTimeout(() => location.reload(), 250);
+  }
 };
 
 if (card) {
@@ -91,7 +108,13 @@ if (card) {
   const choice = read();
   if (choice?.a) metrika();
   if (!choice && (counter > 0 || import.meta.env.DEV)) {
-    const ask = () => setTimeout(() => { if (!read()) show(); }, 1200);
-    onceOpen(() => { if (document.readyState === 'complete') ask(); else addEventListener('load', ask, { once: true }); });
+    const ask = () =>
+      setTimeout(() => {
+        if (!read()) show();
+      }, 1200);
+    onceOpen(() => {
+      if (document.readyState === 'complete') ask();
+      else addEventListener('load', ask, { once: true });
+    });
   }
 }

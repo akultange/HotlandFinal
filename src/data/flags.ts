@@ -8,8 +8,12 @@ const star = (cx: number, cy: number, r: number, rot = 0) =>
     return `${(cx + d * Math.cos(a)).toFixed(2)},${(cy + d * Math.sin(a)).toFixed(2)}`;
   }).join(' ');
 const usStars = Array.from({ length: 9 }, (_, row) => {
-  const n = row % 2 ? 5 : 6, x0 = row % 2 ? 12.67 : 6.33;
-  return Array.from({ length: n }, (_, k) => `<circle cx="${(x0 + k * 12.67).toFixed(2)}" cy="${(5.38 * (row + 1)).toFixed(2)}" r="1.9"/>`).join('');
+  const n = row % 2 ? 5 : 6,
+    x0 = row % 2 ? 12.67 : 6.33;
+  return Array.from(
+    { length: n },
+    (_, k) => `<circle cx="${(x0 + k * 12.67).toFixed(2)}" cy="${(5.38 * (row + 1)).toFixed(2)}" r="1.9"/>`,
+  ).join('');
 }).join('');
 export const FLAGS: Record<string, string> = {
   ru: '<svg class="lgf-flag" viewBox="0 0 9 6" aria-hidden="true" focusable="false"><rect width="9" height="6" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039A6"/><rect y="4" width="9" height="2" fill="#D52B1E"/></svg>',

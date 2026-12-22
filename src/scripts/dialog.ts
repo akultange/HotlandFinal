@@ -33,12 +33,19 @@ export function modal(dlg: HTMLDialogElement, { lock, out, dark = false }: Look)
     setTimeout(end, 400); // for a browser that never says the fade has ended
   }
   dlg.addEventListener('close', () => root.classList.remove(lock));
-  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
   if (dark) {
     // a tap that began there: not a drag that began on the card's words
     let pressed: EventTarget | null = null;
-    dlg.addEventListener('pointerdown', (e) => { pressed = e.target; });
-    dlg.addEventListener('click', (e) => { if (e.target === dlg && pressed === dlg) close(); });
+    dlg.addEventListener('pointerdown', (e) => {
+      pressed = e.target;
+    });
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg && pressed === dlg) close();
+    });
   }
   return { open, close };
 }
@@ -52,7 +59,10 @@ export const agreed = (box: HTMLInputElement): Check => [box, () => box.checked]
 
 /** What is still missing in a form, said in its line at the window's foot. */
 export function checker(form: HTMLFormElement, foot: HTMLElement, checks: Check[]) {
-  const say = (words = '') => { foot.textContent = words; foot.hidden = !words; };
+  const say = (words = '') => {
+    foot.textContent = words;
+    foot.hidden = !words;
+  };
   function mark(field: Field, bad: boolean) {
     field.closest('.field, .consent')?.classList.toggle('is-bad', bad);
     if (bad) {

@@ -7,10 +7,15 @@ import { fileURLToPath } from 'node:url';
 import { openBrowser } from './browser.mjs';
 
 const root = new URL('../../', import.meta.url);
-const L = JSON.parse(fs.readFileSync(new URL('src/data/art-steel.ts', root), 'utf8').match(/export const logoSteel = (\{.*?\}) as const;/s)[1]);
+const L = JSON.parse(
+  fs
+    .readFileSync(new URL('src/data/art-steel.ts', root), 'utf8')
+    .match(/export const logoSteel = (\{.*?\}) as const;/s)[1],
+);
 const stone = `data:image/webp;base64,${fs.readFileSync(new URL('public/img/concrete/concrete.webp', root)).toString('base64')}`;
-const W = 584, k = W / L.box[2];
-const mid = (L.top + L.foot) / 2;                       // the capitals' middle stands a little above the picture's
+const W = 584,
+  k = W / L.box[2];
+const mid = (L.top + L.foot) / 2; // the capitals' middle stands a little above the picture's
 
 const browser = await openBrowser();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });

@@ -5,7 +5,8 @@ import { chromium } from 'playwright-core';
 /** Draws in 3D without a graphics card, slowly. */
 export const SOFTWARE = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
-export const openBrowser = (args = []) => chromium.launch({
-  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-  args: ['--hide-scrollbars', ...args],
-});
+export const openBrowser = (args = []) =>
+  chromium.launch({
+    ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+    args: ['--hide-scrollbars', ...args],
+  });

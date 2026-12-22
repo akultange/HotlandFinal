@@ -8,10 +8,13 @@ file by hand works as well:
 
 ```json
 {
-  "slug": "courchevel", "date": "2027-01-29", "entry": 3000,
+  "slug": "courchevel",
+  "date": "2027-01-29",
+  "entry": 3000,
   "title": { "ru": "Courchevel", "en": "Courchevel" },
   "text": { "ru": "…", "en": "…" },
-  "img": "poster-2-courchevel.webp", "loop": "poster-2-courchevel-loop.mp4",
+  "img": "poster-2-courchevel.webp",
+  "loop": "poster-2-courchevel-loop.mp4",
   "alt": { "ru": "what is in the picture", "en": "…" }
 }
 ```

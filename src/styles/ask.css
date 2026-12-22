@@ -3,104 +3,309 @@
    speaks the booking window's language (apply.css: the plates, what is chosen framed in shirt white over its lit
    seam, the fields, the consent, the message at the foot, the sign that it is sent). */
 
-html.ask-lock { overflow: hidden; }
-.ask {
-  width: min(520px, calc(100vw - 24px)); max-width: none; max-height: none; padding: 0; margin: auto;
-  border: 0; background: transparent; color: var(--fg); overflow: visible;
+html.ask-lock {
+  overflow: hidden;
 }
-.ask::backdrop { background: var(--smoke); }
+.ask {
+  width: min(520px, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  overflow: visible;
+}
+.ask::backdrop {
+  background: var(--smoke);
+}
 .ask-box {
   --ask-pad: clamp(20px, 3vw, 32px);
-  position: relative; display: flex; flex-direction: column; gap: 22px; padding: 18px var(--ask-pad) var(--ask-pad);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 18px var(--ask-pad) var(--ask-pad);
   background: var(--lacquer);
   box-shadow: inset 0 0 0 1px var(--rule-2);
 }
 /* the screen's height as it is now, so the card ends above a phone's keyboard */
-@supports (height: 100dvh) { .ask-box { max-height: calc(100dvh - 32px); } }
+@supports (height: 100dvh) {
+  .ask-box {
+    max-height: calc(100dvh - 32px);
+  }
+}
 /* The card and the dark behind it come together and go together: the card rises a little as it arrives and sinks
    as it leaves (Ask.astro adds .ask-out, then closes the window when the dark has gone). */
-.ask[open] .ask-box { animation: ask-in .3s var(--ease-out); }
-.ask[open]::backdrop { animation: ask-veil .3s ease-out; }
-.ask.ask-out .ask-box { animation: ask-out .2s ease-in forwards; }
-.ask.ask-out::backdrop { animation: ask-unveil .2s ease-in forwards; }
-@keyframes ask-in { from { opacity: 0; translate: 0 14px; } }
-@keyframes ask-out { to { opacity: 0; translate: 0 8px; } }
-@keyframes ask-veil { from { opacity: 0; } }
-@keyframes ask-unveil { to { opacity: 0; } }
+.ask[open] .ask-box {
+  animation: ask-in 0.3s var(--ease-out);
+}
+.ask[open]::backdrop {
+  animation: ask-veil 0.3s ease-out;
+}
+.ask.ask-out .ask-box {
+  animation: ask-out 0.2s ease-in forwards;
+}
+.ask.ask-out::backdrop {
+  animation: ask-unveil 0.2s ease-in forwards;
+}
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes ask-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes ask-veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ask-unveil {
+  to {
+    opacity: 0;
+  }
+}
 
 /* the top: the two ways in and the cross on one row; where a narrow phone has no room for both, the cross takes
    a row of its own above */
-.ask-top { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 8px; }
-.ask-switch { display: flex; flex: 0 1 auto; gap: 8px; min-width: 0; }
+.ask-top {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  gap: 8px;
+}
+.ask-switch {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 8px;
+  min-width: 0;
+}
 .ask-switch button {
-  flex: 1 1 auto; height: 48px; padding: 0 20px; font: 400 16px/1 var(--f-text); color: var(--fg-2); white-space: nowrap; box-shadow: var(--plate-edge); transition: box-shadow .25s ease, color .25s ease;
+  flex: 1 1 auto;
+  height: 48px;
+  padding: 0 20px;
+  font: 400 16px/1 var(--f-text);
+  color: var(--fg-2);
+  white-space: nowrap;
+  box-shadow: var(--plate-edge);
+  transition:
+    box-shadow 0.25s ease,
+    color 0.25s ease;
 }
-@media (hover: hover) { .ask-switch button[aria-pressed="false"]:hover { color: var(--fg); box-shadow: var(--plate-edge-lit); } }
+@media (hover: hover) {
+  .ask-switch button[aria-pressed='false']:hover {
+    color: var(--fg);
+    box-shadow: var(--plate-edge-lit);
+  }
+}
 /* the one you are in: framed in shirt white over its lit seam, as every chosen thing on the site */
-.ask-switch button[aria-pressed="true"] { color: var(--fg); box-shadow: var(--chosen); }
-.ask-x {
-  display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin-left: auto; color: var(--fg-2); box-shadow: var(--ctl-line); transition: box-shadow .2s ease, color .2s ease;
+.ask-switch button[aria-pressed='true'] {
+  color: var(--fg);
+  box-shadow: var(--chosen);
 }
-@media (hover: hover) { .ask-x:hover { color: var(--fg); } }
-.ask-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
+.ask-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  color: var(--fg-2);
+  box-shadow: var(--ctl-line);
+  transition:
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+}
+@media (hover: hover) {
+  .ask-x:hover {
+    color: var(--fg);
+  }
+}
+.ask-x svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
 
 .ask-body {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  margin: -12px calc(-1 * var(--ask-pad)) -22px; padding: 12px var(--ask-pad) 22px;
-  scrollbar-width: thin; scrollbar-color: rgba(230, 231, 233, .2) transparent;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: -12px calc(-1 * var(--ask-pad)) -22px;
+  padding: 12px var(--ask-pad) 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 231, 233, 0.2) transparent;
 }
 /* Its one column is never wider than the card: on its own it grew to the three ways to answer side by side, so
    on a 390px phone «Звонок» and the consent ran off the card's right edge. */
-.ask-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
-.ask-head { display: grid; gap: 8px; }
-.ask-h { font: 400 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); text-wrap: balance; }
-.ask .field label { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
-.ask-h:focus { outline: none; }
-.ask-lead { font: 400 16px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
+.ask-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.ask-head {
+  display: grid;
+  gap: 8px;
+}
+.ask-h {
+  font: 400 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text);
+  text-wrap: balance;
+}
+.ask .field label {
+  font: 400 16px/1.4 var(--f-text);
+  color: var(--ash);
+}
+.ask-h:focus {
+  outline: none;
+}
+.ask-lead {
+  font: 400 16px/1.55 var(--f-text);
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
 /* The name over the phone, on every screen */
-.ask-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.ask .field textarea { min-height: 84px; }
-.ask .apl-via { margin-top: 0; }
+.ask-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.ask .field textarea {
+  min-height: 84px;
+}
+.ask .apl-via {
+  margin-top: 0;
+}
 
 /* the foot: what is wrong, in a row of its own, then the button */
-.ask-foot { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--rule); }
-.ask-send { width: 100%; }
+.ask-foot {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.ask-send {
+  width: 100%;
+}
 
 /* sent, or not sent: the words and the ways on, in place of the form. The two ways in and the foot go, and the
    cross keeps its corner without a row of its own: the sign that it is sent (or the heading) stands level with
    it. */
-.ask-done, .ask-fail { display: grid; gap: 12px; padding-bottom: 4px; }
-.ask-box:not([data-state="form"]) .ask-top { position: absolute; z-index: 1; top: 18px; right: var(--ask-pad); }
-.ask-fail .ask-h { min-height: 48px; padding-right: 60px; align-content: center; }
+.ask-done,
+.ask-fail {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+.ask-box:not([data-state='form']) .ask-top {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  right: var(--ask-pad);
+}
+.ask-fail .ask-h {
+  min-height: 48px;
+  padding-right: 60px;
+  align-content: center;
+}
 /* on the card the three ways on are one plate across and two side by side: in a row the third fell to a line of
    its own */
 @media (min-width: 600px) {
-  .ask-fail .btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .ask-fail .btns > :first-child { grid-column: 1 / -1; }
-  .ask-fail .btns .btn { padding-inline: 14px; }
+  .ask-fail .btns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .ask-fail .btns > :first-child {
+    grid-column: 1 / -1;
+  }
+  .ask-fail .btns .btn {
+    padding-inline: 14px;
+  }
 }
-:is(.ask-done, .ask-fail) .ask-lead { max-width: 40ch; }
-:is(.ask-done, .ask-fail) .btns { margin-top: 10px; }
+:is(.ask-done, .ask-fail) .ask-lead {
+  max-width: 40ch;
+}
+:is(.ask-done, .ask-fail) .btns {
+  margin-top: 10px;
+}
 
 /* phones: a sheet from the bottom, under the thumb */
 @media (max-width: 599px) {
-  .ask { width: 100%; margin: auto 0 0; }
-  .ask-box { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-  @supports (height: 100dvh) { .ask-box { max-height: calc(100dvh - 12px); } }
-  .ask[open] .ask-box { animation-name: ask-up; animation-duration: .34s; }
-  .ask.ask-out .ask-box { animation-name: ask-down; }
-  .ask-switch { flex: 1 1 auto; }
-  .ask-switch button { height: 44px; padding: 0 14px; font-size: 14px; }
-  .ask-x { width: 44px; height: 44px; }
-  .ask-h { font-size: var(--fs-head); }
-  .ask-fail .ask-h { min-height: 44px; padding-right: 56px; }
-  .ask-fields { gap: 16px; }
+  .ask {
+    width: 100%;
+    margin: auto 0 0;
+  }
+  .ask-box {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  @supports (height: 100dvh) {
+    .ask-box {
+      max-height: calc(100dvh - 12px);
+    }
+  }
+  .ask[open] .ask-box {
+    animation-name: ask-up;
+    animation-duration: 0.34s;
+  }
+  .ask.ask-out .ask-box {
+    animation-name: ask-down;
+  }
+  .ask-switch {
+    flex: 1 1 auto;
+  }
+  .ask-switch button {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .ask-x {
+    width: 44px;
+    height: 44px;
+  }
+  .ask-h {
+    font-size: var(--fs-head);
+  }
+  .ask-fail .ask-h {
+    min-height: 44px;
+    padding-right: 56px;
+  }
+  .ask-fields {
+    gap: 16px;
+  }
 }
-@media (max-width: 374px) { .ask-switch button { padding: 0 10px; } }
-@keyframes ask-up { from { translate: 0 100%; } }
-@keyframes ask-down { to { translate: 0 100%; } }
+@media (max-width: 374px) {
+  .ask-switch button {
+    padding: 0 10px;
+  }
+}
+@keyframes ask-up {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes ask-down {
+  to {
+    translate: 0 100%;
+  }
+}
 /* less motion: the card and the dark still come and go in a short fade, but nothing moves */
 @media (prefers-reduced-motion: reduce) {
-  .ask[open] .ask-box, .ask[open]::backdrop { animation: ask-veil .15s ease-out; }
-  .ask.ask-out .ask-box, .ask.ask-out::backdrop { animation: ask-unveil .15s ease-in forwards; }
+  .ask[open] .ask-box,
+  .ask[open]::backdrop {
+    animation: ask-veil 0.15s ease-out;
+  }
+  .ask.ask-out .ask-box,
+  .ask.ask-out::backdrop {
+    animation: ask-unveil 0.15s ease-in forwards;
+  }
 }

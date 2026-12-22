@@ -63,7 +63,10 @@ for (const f of await files(dist)) {
 
 // 3. Nothing may still point at the root: an attribute, a stylesheet address or a script string.
 const left = [];
-const stray = new RegExp(`(?:\\s(?:href|src|srcset|poster|action|content|data-[\\w-]+)="|url\\(["']?|&quot;|&#34;|&#x22;|&#39;|&#x27;)/(?:${roots})(?:[/"'?#)&])`, 'g');
+const stray = new RegExp(
+  `(?:\\s(?:href|src|srcset|poster|action|content|data-[\\w-]+)="|url\\(["']?|&quot;|&#34;|&#x22;|&#39;|&#x27;)/(?:${roots})(?:[/"'?#)&])`,
+  'g',
+);
 for (const f of await files(dist)) {
   if (!/\.(html?|css)$/.test(f)) continue;
   for (const m of (await fs.readFile(f, 'utf8')).matchAll(stray)) left.push(`${path.relative(dist, f)}: ${m[0]}`);

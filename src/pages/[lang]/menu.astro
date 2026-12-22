@@ -35,6 +35,7 @@ const tabs = [
 ] as const;
 const menu = await inlineScript('menu');
 ---
+
 <Base lang={lang} title={tr(barMenu.title, lang)} description={tr(barMenu.lead, lang)}>
   {/* the page's header, as every page's: its name, its second line and a short lead */}
   <PageTitle title={tr(barMenu.title, lang)} sub={tr(barMenu.sub, lang)} lead={tr(barMenu.intro, lang)} />
@@ -46,7 +47,9 @@ const menu = await inlineScript('menu');
            (decoration: the tabs say everything) */}
       <div class="bm-media" aria-hidden="true">
         <div class="bm-draw">
-          {tabs.map((x, i) => <LineArt name={x.art} class={i === 0 ? 'bm-art on' : 'bm-art'} />)}
+          {tabs.map((x, i) => (
+            <LineArt name={x.art} class={i === 0 ? 'bm-art on' : 'bm-art'} />
+          ))}
         </div>
       </div>
 
@@ -55,7 +58,16 @@ const menu = await inlineScript('menu');
         <div class="tabs" role="tablist" aria-label={say(lang, 'Разделы меню', 'Menu sections', '菜单分类')}>
           <span class="tabs-ink" aria-hidden="true"></span>
           {tabs.map((x, i) => (
-            <button type="button" role="tab" id={`tab-${x.id}`} aria-controls={x.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{x.label}</button>
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${x.id}`}
+              aria-controls={x.id}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              {x.label}
+            </button>
           ))}
         </div>
       </div>
@@ -72,7 +84,12 @@ const menu = await inlineScript('menu');
                     <span class="nm">{tr(it.name, lang)}</span>
                     {it.vol && <span class="vol">{tr(it.vol, lang)}</span>}
                     <span class:list={['pr', { req: it.price === null }]} set:html={cost(it)} />
-                    {(it.desc || it.own) && <small class="ds">{it.desc && <span class="desc">{tr(it.desc, lang)}</span>}{it.own && <span class="own">{own}</span>}</small>}
+                    {(it.desc || it.own) && (
+                      <small class="ds">
+                        {it.desc && <span class="desc">{tr(it.desc, lang)}</span>}
+                        {it.own && <span class="own">{own}</span>}
+                      </small>
+                    )}
                   </div>
                 ))}
               </div>
@@ -84,7 +101,11 @@ const menu = await inlineScript('menu');
           <h2 class="bm-panel-h">{tabs[1].label}</h2>
           <div class="bm-cols">
             {kitchen.map((it) => (
-              <div class="mrow"><span class="nm">{tr(it.name, lang)}</span><span class:list={['pr', { req: it.price === null }]} set:html={cost(it)} />{it.desc && <small class="ds">{tr(it.desc, lang)}</small>}</div>
+              <div class="mrow">
+                <span class="nm">{tr(it.name, lang)}</span>
+                <span class:list={['pr', { req: it.price === null }]} set:html={cost(it)} />
+                {it.desc && <small class="ds">{tr(it.desc, lang)}</small>}
+              </div>
             ))}
           </div>
         </div>
@@ -93,7 +114,11 @@ const menu = await inlineScript('menu');
           <h2 class="bm-panel-h">{tabs[2].label}</h2>
           <div class="mrows">
             {entryShows.map((it) => (
-              <div class="mrow"><span class="nm">{tr(it.name, lang)}</span><span class:list={['pr', { req: it.price === null }]} set:html={cost(it)} />{it.desc && <small class="ds">{tr(it.desc, lang)}</small>}</div>
+              <div class="mrow">
+                <span class="nm">{tr(it.name, lang)}</span>
+                <span class:list={['pr', { req: it.price === null }]} set:html={cost(it)} />
+                {it.desc && <small class="ds">{tr(it.desc, lang)}</small>}
+              </div>
             ))}
           </div>
         </div>
@@ -103,12 +128,16 @@ const menu = await inlineScript('menu');
     </div>
   </section>
   <script is:inline set:html={menu} />
-
   {/* Hookah lounge */}
   <section class="sec" id="hookah">
     <div class="wrap g12 hk">
       <div class="hk-pic">
-        <Photo src={media(hookah.shot.img)} loop={hookah.shot.loop && media(hookah.shot.loop)} alt={tr(hookah.shot.alt, lang)} ratio="4/5" />
+        <Photo
+          src={media(hookah.shot.img)}
+          loop={hookah.shot.loop && media(hookah.shot.loop)}
+          alt={tr(hookah.shot.alt, lang)}
+          ratio="4/5"
+        />
       </div>
       <div class="stack hk-words">
         <p class="ovl">{tr(ovl.hookah, lang)}</p>
@@ -116,15 +145,25 @@ const menu = await inlineScript('menu');
         <p class="body" set:html={keepShort(tr(hookah.lead, lang), lang)} />
         <div class="hk-list">
           <h3 class="mgroup-h">{tr(hookah.flavorsTitle, lang)}</h3>
-          <ul class="lily-list two">{hookah.flavors.map((f) => <li>{tr(f, lang)}</li>)}</ul>
+          <ul class="lily-list two">
+            {hookah.flavors.map((f) => (
+              <li>{tr(f, lang)}</li>
+            ))}
+          </ul>
         </div>
         <div class="mrows hk-offers">
           {hookah.offers.map((it) => (
-            <div class="mrow"><span class="nm">{tr(it.name, lang)}</span><span class="pr" set:html={cost(it)} />{it.desc && <small class="ds">{tr(it.desc, lang)}</small>}</div>
+            <div class="mrow">
+              <span class="nm">{tr(it.name, lang)}</span>
+              <span class="pr" set:html={cost(it)} />
+              {it.desc && <small class="ds">{tr(it.desc, lang)}</small>}
+            </div>
           ))}
         </div>
         {/* A plain booking, «Забронировать». */}
-        <a class="btn btn-crimson" href={`/${lang}/booking/`}>{tr(hookah.cta, lang)}</a>
+        <a class="btn btn-crimson" href={`/${lang}/booking/`}>
+          {tr(hookah.cta, lang)}
+        </a>
       </div>
     </div>
   </section>

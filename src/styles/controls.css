@@ -3,8 +3,8 @@
 
 :root {
   /* a control's hairline, at rest and lit */
-  --ctl-line: inset 0 0 0 1px rgb(167 174 179 / .46);
-  --ctl-line-lit: inset 0 0 0 1px rgb(236 236 232 / .55);
+  --ctl-line: inset 0 0 0 1px rgb(167 174 179 / 0.46);
+  --ctl-line-lit: inset 0 0 0 1px rgb(236 236 232 / 0.55);
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E"); /* a mask, for an arrow in any colour */
   --arrow-steel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%239ba0a7' stroke-width='1.5'/%3E%3C/svg%3E");
   --arrow-shirt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%23ecece8' stroke-width='1.5'/%3E%3C/svg%3E");
@@ -15,63 +15,153 @@
   --slit: url('../assets/light/slit.svg?inline');
   --needle-red: rgb(214 18 11); /* the logo's own red, for the light the needle throws */
   /* The needle along a rule: white-hot at its middle and red toward its ends, struck from its middle outwards. */
-  --needle-line: radial-gradient(50% 50% at 50% 50%, #fff 0, var(--light-core) 5%, color-mix(in srgb, var(--light) 88%, transparent) 20%, color-mix(in srgb, var(--light) 34%, transparent) 52%, transparent 100%);
+  --needle-line: radial-gradient(
+    50% 50% at 50% 50%,
+    #fff 0,
+    var(--light-core) 5%,
+    color-mix(in srgb, var(--light) 88%, transparent) 20%,
+    color-mix(in srgb, var(--light) 34%, transparent) 52%,
+    transparent 100%
+  );
   --needle-line-h: 5px;
   /* a lamp's pace: on over about half a second; the needle's growth, slowing as it reaches its length */
-  --ease-on: cubic-bezier(.22, .61, .36, 1);
-  --ease-grow: cubic-bezier(.16, 1, .3, 1);
+  --ease-on: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-grow: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ---------- Buttons ----------
    Square, flat, in small capitals. Lit (the pointer, the keyboard's focus, a tap while pressed): the block black, its
    hairline faint, the words white, a light on its face, and the needle grown along its foot. */
-.btn, .lnk {
-  position: relative; isolation: isolate;
-  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-  border: 0; border-radius: 0;
-  font: 400 12px/1 var(--f-text); white-space: nowrap;
-  color: var(--fg); -webkit-tap-highlight-color: transparent;
-  background-color: rgb(7 7 7 / .38);
+.btn,
+.lnk {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  font: 400 12px/1 var(--f-text);
+  white-space: nowrap;
+  color: var(--fg);
+  -webkit-tap-highlight-color: transparent;
+  background-color: rgb(7 7 7 / 0.38);
   box-shadow: var(--ctl-line);
-  transition: color .4s var(--ease-on), background-color .45s var(--ease-on), box-shadow .45s var(--ease-on), scale .3s var(--ease-on);
+  transition:
+    color 0.4s var(--ease-on),
+    background-color 0.45s var(--ease-on),
+    box-shadow 0.45s var(--ease-on),
+    scale 0.3s var(--ease-on);
 }
 :is(.btn, .lnk):is(:hover, :focus-visible) {
-  transition: color .5s var(--ease-on), background-color .6s var(--ease-on), box-shadow .6s var(--ease-on), scale .3s var(--ease-on);
+  transition:
+    color 0.5s var(--ease-on),
+    background-color 0.6s var(--ease-on),
+    box-shadow 0.6s var(--ease-on),
+    scale 0.3s var(--ease-on);
 }
 /* the pulse of its words under the pointer (scripts/pulse.ts runs --hp, 0 to 1 and back) */
-.btn { height: 52px; padding: 0 28px; text-shadow: 0 0 calc(var(--hp, 0) * 8px) rgb(255 226 214 / calc(var(--hp, 0) * .5)); }
-.btn .pl-ch { position: relative; left: calc(var(--d, 0) * var(--hp, 0) * 1.1px); }
-.btn-sm { height: 44px; padding: 0 18px; font-size: 11px; }
-:is(.btn, .lnk):active { scale: .985; transition-duration: .12s; }
+.btn {
+  height: 52px;
+  padding: 0 28px;
+  text-shadow: 0 0 calc(var(--hp, 0) * 8px) rgb(255 226 214 / calc(var(--hp, 0) * 0.5));
+}
+.btn .pl-ch {
+  position: relative;
+  left: calc(var(--d, 0) * var(--hp, 0) * 1.1px);
+}
+.btn-sm {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 11px;
+}
+:is(.btn, .lnk):active {
+  scale: 0.985;
+  transition-duration: 0.12s;
+}
 
 /* The light on the face: a layer of its own over the block's ground and under its words, which only fades (a gradient
    can't be faded into another, a layer can). */
 :is(.btn, .lnk)::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(72% 125% at 50% 100%, color-mix(in srgb, var(--needle-red) 32%, transparent), color-mix(in srgb, var(--needle-red) 9%, transparent) 55%, transparent 82%);
-  opacity: 0; transition: opacity .45s var(--ease-on);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    72% 125% at 50% 100%,
+    color-mix(in srgb, var(--needle-red) 32%, transparent),
+    color-mix(in srgb, var(--needle-red) 9%, transparent) 55%,
+    transparent 82%
+  );
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-on);
 }
 /* The needle lies along the block's foot, under the words: its line on the foot (54% down the turned drawing), its spur
    at the middle; at rest drawn in to its spur, out of sight. */
 :is(.btn, .lnk)::after {
-  content: ''; position: absolute; z-index: -1; left: 50%; bottom: 0; width: min(120%, 380px); aspect-ratio: 596.58 / 127.8;
-  translate: -50% 46%; pointer-events: none;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 0;
+  width: min(120%, 380px);
+  aspect-ratio: 596.58 / 127.8;
+  translate: -50% 46%;
+  pointer-events: none;
   background: var(--needle-h) 0 0 / 100% 100% no-repeat;
-  filter: brightness(1.35) drop-shadow(0 0 2px rgb(240 46 30 / .9)) drop-shadow(0 0 7px rgb(214 18 11 / .55));
-  opacity: 0; transform: scaleX(.04); transform-origin: 50.6% 54%;
-  transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
+  filter: brightness(1.35) drop-shadow(0 0 2px rgb(240 46 30 / 0.9)) drop-shadow(0 0 7px rgb(214 18 11 / 0.55));
+  opacity: 0;
+  transform: scaleX(0.04);
+  transform-origin: 50.6% 54%;
+  transition:
+    opacity 0.35s var(--ease-on),
+    transform 0.5s var(--ease-on);
 }
-:is(.btn, .lnk):is(:focus-visible, :active) { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
-:is(.btn, .lnk):is(:focus-visible, :active)::before { opacity: 1; transition: opacity .6s var(--ease-on); }
-:is(.btn, .lnk):is(:focus-visible, :active)::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
-:is(.btn, .lnk):focus-visible { outline: none; }
+:is(.btn, .lnk):is(:focus-visible, :active) {
+  color: var(--shirt);
+  background-color: var(--lacquer);
+  box-shadow: inset 0 0 0 1px rgb(236 236 232 / 0.2);
+}
+:is(.btn, .lnk):is(:focus-visible, :active)::before {
+  opacity: 1;
+  transition: opacity 0.6s var(--ease-on);
+}
+:is(.btn, .lnk):is(:focus-visible, :active)::after {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s var(--ease-on),
+    transform 0.9s var(--ease-grow) 0.04s;
+}
+:is(.btn, .lnk):focus-visible {
+  outline: none;
+}
 @media (hover: hover) {
-  :is(.btn, .lnk):hover { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
-  :is(.btn, .lnk):hover::before { opacity: 1; transition: opacity .6s var(--ease-on); }
-  :is(.btn, .lnk):hover::after { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
+  :is(.btn, .lnk):hover {
+    color: var(--shirt);
+    background-color: var(--lacquer);
+    box-shadow: inset 0 0 0 1px rgb(236 236 232 / 0.2);
+  }
+  :is(.btn, .lnk):hover::before {
+    opacity: 1;
+    transition: opacity 0.6s var(--ease-on);
+  }
+  :is(.btn, .lnk):hover::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s var(--ease-on),
+      transform 0.9s var(--ease-grow) 0.04s;
+  }
 }
 /* less motion: the light comes and goes without the needle growing */
-@media (prefers-reduced-motion: reduce) { :is(.btn, .lnk)::after { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .lnk)::after {
+    transform: none;
+  }
+}
 
 /* ---------- The main action: bordeaux lacquer, as the club's burgundy card ----------
    A gloss from its top corner into its foot and a steel rim; lit, the lacquer a shade warmer, the rim brighter. */
@@ -79,77 +169,161 @@
   --lac: #520509;
   color: var(--shirt);
   background:
-    linear-gradient(158deg, rgb(255 255 255 / .22) 0%, rgb(255 255 255 / 0) 36%, rgb(0 0 0 / .34) 100%),
-    radial-gradient(80% 140% at 82% 125%, rgb(168 15 15 / .6), rgb(168 15 15 / 0) 72%),
-    var(--lac);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .19), inset 0 0 0 1px rgb(214 220 224 / .32), 0 1px 0 rgb(0 0 0 / .5);
-  text-shadow: 0 1px 0 rgb(0 0 0 / .45);
+    linear-gradient(158deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0) 36%, rgb(0 0 0 / 0.34) 100%),
+    radial-gradient(80% 140% at 82% 125%, rgb(168 15 15 / 0.6), rgb(168 15 15 / 0) 72%), var(--lac);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.19),
+    inset 0 0 0 1px rgb(214 220 224 / 0.32),
+    0 1px 0 rgb(0 0 0 / 0.5);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
 }
-.btn-crimson::before { background: radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .24), rgb(255 150 140 / .09) 50%, transparent 80%); }
+.btn-crimson::before {
+  background: radial-gradient(
+    74% 130% at 50% 100%,
+    rgb(255 241 213 / 0.24),
+    rgb(255 150 140 / 0.09) 50%,
+    transparent 80%
+  );
+}
 /* its needle in the logo's white-hot core: the hot middle white, the red aura a faint warm haze */
-.btn-crimson::after { filter: grayscale(1) sepia(.18) brightness(2.5) drop-shadow(0 0 1.5px rgb(255 241 213 / .9)) drop-shadow(0 0 6px rgb(255 190 170 / .32)); }
+.btn-crimson::after {
+  filter: grayscale(1) sepia(0.18) brightness(2.5) drop-shadow(0 0 1.5px rgb(255 241 213 / 0.9))
+    drop-shadow(0 0 6px rgb(255 190 170 / 0.32));
+}
 .btn-crimson:is(:focus-visible, :active) {
   --lac: #640910;
   background-color: var(--lac);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(226 230 233 / .42), 0 1px 0 rgb(0 0 0 / .5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 0 0 1px rgb(226 230 233 / 0.42),
+    0 1px 0 rgb(0 0 0 / 0.5);
 }
 @media (hover: hover) {
   .btn-crimson:hover {
     --lac: #640910;
     background-color: var(--lac);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(226 230 233 / .42), 0 1px 0 rgb(0 0 0 / .5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      inset 0 0 0 1px rgb(226 230 233 / 0.42),
+      0 1px 0 rgb(0 0 0 / 0.5);
   }
 }
 
 /* ---------- A way on («Вся афиша»): small, its arrow stepping on and turning white under the pointer ---------- */
 .lnk {
-  height: 44px; padding: 0 52px 0 18px; font-size: 11px;
-  background-image: var(--arrow-steel); background-position: calc(100% - 18px) 50%; background-size: 22px 11px; background-repeat: no-repeat;
-  transition: color .4s var(--ease-on), background-color .45s var(--ease-on), box-shadow .45s var(--ease-on), scale .3s var(--ease-on), background-position .5s var(--ease-on);
+  height: 44px;
+  padding: 0 52px 0 18px;
+  font-size: 11px;
+  background-image: var(--arrow-steel);
+  background-position: calc(100% - 18px) 50%;
+  background-size: 22px 11px;
+  background-repeat: no-repeat;
+  transition:
+    color 0.4s var(--ease-on),
+    background-color 0.45s var(--ease-on),
+    box-shadow 0.45s var(--ease-on),
+    scale 0.3s var(--ease-on),
+    background-position 0.5s var(--ease-on);
 }
-.lnk:is(:hover, :focus-visible) { transition: color .5s var(--ease-on), background-color .6s var(--ease-on), box-shadow .6s var(--ease-on), scale .3s var(--ease-on), background-position .8s var(--ease-grow); }
-.lnk:is(:focus-visible, :active) { background-image: var(--arrow-shirt); background-position: calc(100% - 13px) 50%; }
-@media (hover: hover) { .lnk:hover { background-image: var(--arrow-shirt); background-position: calc(100% - 13px) 50%; } }
+.lnk:is(:hover, :focus-visible) {
+  transition:
+    color 0.5s var(--ease-on),
+    background-color 0.6s var(--ease-on),
+    box-shadow 0.6s var(--ease-on),
+    scale 0.3s var(--ease-on),
+    background-position 0.8s var(--ease-grow);
+}
+.lnk:is(:focus-visible, :active) {
+  background-image: var(--arrow-shirt);
+  background-position: calc(100% - 13px) 50%;
+}
+@media (hover: hover) {
+  .lnk:hover {
+    background-image: var(--arrow-shirt);
+    background-position: calc(100% - 13px) 50%;
+  }
+}
 
 /* ---------- «Звонок», on the phone's bar and in its menu: a plate of brushed silver with dark words ---------- */
 .mbar-call {
   color: #18191b;
   background:
-    linear-gradient(180deg, rgb(255 255 255 / .42) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / .16) 100%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.42) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / 0.16) 100%),
     var(--brushed) 50% 50% / 420px auto,
     #c3c6cb;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), inset 0 -1px 0 rgb(0 0 0 / .28), inset 0 0 0 1px rgb(139 143 149 / .55);
-  text-shadow: 0 1px 0 rgb(255 255 255 / .5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -1px 0 rgb(0 0 0 / 0.28),
+    inset 0 0 0 1px rgb(139 143 149 / 0.55);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
 }
-.mbar-call .fic { filter: drop-shadow(0 1px 0 rgb(255 255 255 / .5)); }
+.mbar-call .fic {
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.5));
+}
 .mbar-call:active {
   background:
-    linear-gradient(180deg, rgb(255 255 255 / .2) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / .24) 100%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / 0.24) 100%),
     var(--brushed) 50% 50% / 420px auto,
     #b4b8bd;
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(139 143 149 / .6);
-  filter: brightness(.9);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.35),
+    inset 0 0 0 1px rgb(139 143 149 / 0.6);
+  filter: brightness(0.9);
 }
 
 /* ---------- The ways to reach the club as icons in a square of hairline steel ----------
    The telephone (PhoneIcon.astro: it asks for a call back), the club's Telegram and VK (BrandIcon.astro). */
 .ic-btn {
-  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0;
-  color: var(--fg-2); background: none; box-shadow: var(--ctl-line); cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--fg-2);
+  background: none;
+  box-shadow: var(--ctl-line);
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color .3s var(--ease-on), box-shadow .3s var(--ease-on), scale .2s var(--ease-on);
+  transition:
+    color 0.3s var(--ease-on),
+    box-shadow 0.3s var(--ease-on),
+    scale 0.2s var(--ease-on);
 }
-.ic-btn .fic { width: 19px; height: 19px; stroke-width: 1.3; }
-.ic-brand .bic { width: 34px; height: 34px; fill: currentColor; }
+.ic-btn .fic {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.3;
+}
+.ic-brand .bic {
+  width: 34px;
+  height: 34px;
+  fill: currentColor;
+}
 @media (hover: hover) {
-  .ic-btn:hover { color: var(--shirt); }
-  .ic-brand:hover { box-shadow: var(--ctl-line-lit); }
+  .ic-btn:hover {
+    color: var(--shirt);
+  }
+  .ic-brand:hover {
+    box-shadow: var(--ctl-line-lit);
+  }
 }
-.ic-btn:active { scale: .94; color: var(--shirt); }
+.ic-btn:active {
+  scale: 0.94;
+  color: var(--shirt);
+}
 
 /* ---------- A link in a line of text: a hairline under it that catches the light ---------- */
 :is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr, .gx-count a) {
-  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2);
-  transition: text-decoration-color .2s, color .2s;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: var(--rule-2);
+  transition:
+    text-decoration-color 0.2s,
+    color 0.2s;
 }
-:is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr, .gx-count a):is(:hover, :focus-visible) { text-decoration-color: var(--light); }
+:is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr, .gx-count a):is(:hover, :focus-visible) {
+  text-decoration-color: var(--light);
+}

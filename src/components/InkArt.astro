@@ -2,10 +2,26 @@
 // A drawing in the parties film's ink, in place of a line drawing. The first time it is in view a line of light rises
 // through it and leaves the drawing behind it, as the film's line does.
 import { media } from '../data/content';
-interface Props { src: string; alt: string; w: number; h: number; class?: string; boil?: string; fx?: 'snow' | 'dust'; draw?: string }
+interface Props {
+  src: string;
+  alt: string;
+  w: number;
+  h: number;
+  class?: string;
+  boil?: string;
+  fx?: 'snow' | 'dust';
+  draw?: string;
+}
 const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
 ---
-<figure class:list={['ink-art', cls, fx && `ink-fx-${fx}`]} data-ink-art data-boil={boil ? media(boil) : undefined} data-draw={draw ? media(draw) : undefined} style={`--ar:${(w / h).toFixed(4)}`}>
+
+<figure
+  class:list={['ink-art', cls, fx && `ink-fx-${fx}`]}
+  data-ink-art
+  data-boil={boil ? media(boil) : undefined}
+  data-draw={draw ? media(draw) : undefined}
+  style={`--ar:${(w / h).toFixed(4)}`}
+>
   <span class="ink-pic">
     <img src={media(src)} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
     {draw && <canvas class="ink-draw" aria-hidden="true"></canvas>}
@@ -16,82 +32,314 @@ const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
 </figure>
 
 <style is:global>
-  @property --ink-rise { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
-  .ink-art { position: relative; width: 100%; height: 100%; display: grid; place-items: center; --ink-rise: 100%; }
+  @property --ink-rise {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 100%;
+  }
+  .ink-art {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    --ink-rise: 100%;
+  }
   /* Интерьер's: at the card's right, clear of its long name */
-  .ink-art.ink-end { justify-items: end; }
+  .ink-art.ink-end {
+    justify-items: end;
+  }
   /* the drawing as tall as the card lets it be, its own shape kept; the line of light as wide as the drawing */
-  .ink-pic { position: relative; display: block; height: min(600px, 78vh, calc((100vw - 2 * var(--pad, 16px)) / var(--ar))); aspect-ratio: var(--ar); max-width: 100%; }
+  .ink-pic {
+    position: relative;
+    display: block;
+    height: min(600px, 78vh, calc((100vw - 2 * var(--pad, 16px)) / var(--ar)));
+    aspect-ratio: var(--ar);
+    max-width: 100%;
+  }
   .ink-art img {
-    display: block; width: 100%; height: 100%; object-fit: contain;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     -webkit-mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%));
     mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%));
   }
   /* the line of light: the logo's, a white-hot core in the club's red, crossing once */
   .ink-pic::after {
-    content: ''; position: absolute; left: 6%; right: 6%; bottom: var(--ink-rise); height: 2px; pointer-events: none; opacity: 0;
+    content: '';
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: var(--ink-rise);
+    height: 2px;
+    pointer-events: none;
+    opacity: 0;
     background: linear-gradient(90deg, transparent, #ff2d2d 18%, #fff1d5 50%, #ff2d2d 82%, transparent);
-    box-shadow: 0 0 10px 1px rgb(227 22 11 / .65), 0 0 28px 4px rgb(227 22 11 / .3);
+    box-shadow:
+      0 0 10px 1px rgb(227 22 11 / 0.65),
+      0 0 28px 4px rgb(227 22 11 / 0.3);
   }
-  html.motion .ink-art:not(.is-in) { --ink-rise: 0%; }
-  html.motion .ink-art.is-in { animation: ink-rise 1.9s cubic-bezier(.45, .05, .25, 1) both; }
-  html.motion .ink-art.is-in .ink-pic::after { animation: ink-line 1.9s cubic-bezier(.45, .05, .25, 1) both; }
-  @keyframes ink-rise { from { --ink-rise: 0%; } to { --ink-rise: 104%; } }
-  @keyframes ink-line { 0% { opacity: 0; } 8% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+  html.motion .ink-art:not(.is-in) {
+    --ink-rise: 0%;
+  }
+  html.motion .ink-art.is-in {
+    animation: ink-rise 1.9s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+  }
+  html.motion .ink-art.is-in .ink-pic::after {
+    animation: ink-line 1.9s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+  }
+  @keyframes ink-rise {
+    from {
+      --ink-rise: 0%;
+    }
+    to {
+      --ink-rise: 104%;
+    }
+  }
+  @keyframes ink-line {
+    0% {
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    86% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
   /* ---------- alive: the lines boiling, the snow, the dust, the light breathing (only while it is on the screen) ---------- */
   .ink-pic > :is(.ink-boil, .ink-fx, .ink-glow) {
-    position: absolute; inset: 0; pointer-events: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     -webkit-mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%));
     mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%));
   }
-  .ink-boil { background: var(--boil) 0 0 / 100% 300% no-repeat; opacity: 0; }
-  .ink-art.is-boil .ink-boil { opacity: 1; }
-  .ink-art.is-boil img { opacity: 0; }
-  .ink-art.is-boil.is-on .ink-boil { animation: ink-boil .375s steps(1, end) infinite; }
-  @keyframes ink-boil { 0% { background-position: 0 0; } 33.333% { background-position: 0 50%; } 66.667% { background-position: 0 100%; } 100% { background-position: 0 100%; } }
-  /* the snow before the door: two depths of strokes falling along the panel's own slant, gone at its edges */
-  .ink-fx { overflow: hidden; }
-  .ink-fx-snow .ink-fx {
-    -webkit-mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%)), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 12%, #000 84%, transparent);
-    -webkit-mask-composite: source-in, source-in;
-    mask: linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%)) intersect, linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 12%, #000 84%, transparent);
+  .ink-boil {
+    background: var(--boil) 0 0 / 100% 300% no-repeat;
+    opacity: 0;
   }
-  .ink-fx-snow .ink-fx::before, .ink-fx-snow .ink-fx::after { content: ''; position: absolute; left: -240px; right: -240px; top: -720px; bottom: -240px; background-image: url('../assets/ink/snow.svg?inline'); will-change: transform; }
-  .ink-fx-snow .ink-fx::before { background-size: 160px 480px; opacity: .8; }
-  .ink-fx-snow .ink-fx::after { background-size: 228px 684px; opacity: .45; }
-  .ink-art.is-on.ink-fx-snow .ink-fx::before { animation: ink-snow-a 1.7s linear infinite; }
-  .ink-art.is-on.ink-fx-snow .ink-fx::after { animation: ink-snow-b 2.9s linear infinite; }
-  @keyframes ink-snow-a { to { transform: translate(-160px, 480px); } }
-  @keyframes ink-snow-b { to { transform: translate(-228px, 684px); } }
+  .ink-art.is-boil .ink-boil {
+    opacity: 1;
+  }
+  .ink-art.is-boil img {
+    opacity: 0;
+  }
+  .ink-art.is-boil.is-on .ink-boil {
+    animation: ink-boil 0.375s steps(1, end) infinite;
+  }
+  @keyframes ink-boil {
+    0% {
+      background-position: 0 0;
+    }
+    33.333% {
+      background-position: 0 50%;
+    }
+    66.667% {
+      background-position: 0 100%;
+    }
+    100% {
+      background-position: 0 100%;
+    }
+  }
+  /* the snow before the door: two depths of strokes falling along the panel's own slant, gone at its edges */
+  .ink-fx {
+    overflow: hidden;
+  }
+  .ink-fx-snow .ink-fx {
+    -webkit-mask:
+      linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%)),
+      linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent),
+      linear-gradient(transparent, #000 12%, #000 84%, transparent);
+    -webkit-mask-composite: source-in, source-in;
+    mask:
+      linear-gradient(to top, #000 calc(var(--ink-rise) - 2%), transparent calc(var(--ink-rise) + 6%)) intersect,
+      linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect,
+      linear-gradient(transparent, #000 12%, #000 84%, transparent);
+  }
+  .ink-fx-snow .ink-fx::before,
+  .ink-fx-snow .ink-fx::after {
+    content: '';
+    position: absolute;
+    left: -240px;
+    right: -240px;
+    top: -720px;
+    bottom: -240px;
+    background-image: url('../assets/ink/snow.svg?inline');
+    will-change: transform;
+  }
+  .ink-fx-snow .ink-fx::before {
+    background-size: 160px 480px;
+    opacity: 0.8;
+  }
+  .ink-fx-snow .ink-fx::after {
+    background-size: 228px 684px;
+    opacity: 0.45;
+  }
+  .ink-art.is-on.ink-fx-snow .ink-fx::before {
+    animation: ink-snow-a 1.7s linear infinite;
+  }
+  .ink-art.is-on.ink-fx-snow .ink-fx::after {
+    animation: ink-snow-b 2.9s linear infinite;
+  }
+  @keyframes ink-snow-a {
+    to {
+      transform: translate(-160px, 480px);
+    }
+  }
+  @keyframes ink-snow-b {
+    to {
+      transform: translate(-228px, 684px);
+    }
+  }
   /* the dust turning in the lamp's cone (the cone as the panel draws it): specks of ink in its white, as the
      panel would draw them */
-  .ink-fx-dust .ink-fx { clip-path: polygon(36% 33%, 72% 33%, 86% 67%, 22% 67%); }
-  .ink-fx-dust .ink-fx::before, .ink-fx-dust .ink-fx::after { content: ''; position: absolute; left: -240px; right: -240px; top: -240px; bottom: -240px; background-image: url('../assets/ink/dust.svg?inline'); will-change: transform; }
-  .ink-fx-dust .ink-fx::before { background-size: 120px 120px; opacity: .85; }
-  .ink-fx-dust .ink-fx::after { background-size: 170px 170px; opacity: .5; }
-  .ink-art.is-on.ink-fx-dust .ink-fx::before { animation: ink-dust-a 9s linear infinite; }
-  .ink-art.is-on.ink-fx-dust .ink-fx::after { animation: ink-dust-b 14s linear infinite; }
-  @keyframes ink-dust-a { to { transform: translate(120px, -120px); } }
-  @keyframes ink-dust-b { to { transform: translate(-170px, -170px); } }
+  .ink-fx-dust .ink-fx {
+    clip-path: polygon(36% 33%, 72% 33%, 86% 67%, 22% 67%);
+  }
+  .ink-fx-dust .ink-fx::before,
+  .ink-fx-dust .ink-fx::after {
+    content: '';
+    position: absolute;
+    left: -240px;
+    right: -240px;
+    top: -240px;
+    bottom: -240px;
+    background-image: url('../assets/ink/dust.svg?inline');
+    will-change: transform;
+  }
+  .ink-fx-dust .ink-fx::before {
+    background-size: 120px 120px;
+    opacity: 0.85;
+  }
+  .ink-fx-dust .ink-fx::after {
+    background-size: 170px 170px;
+    opacity: 0.5;
+  }
+  .ink-art.is-on.ink-fx-dust .ink-fx::before {
+    animation: ink-dust-a 9s linear infinite;
+  }
+  .ink-art.is-on.ink-fx-dust .ink-fx::after {
+    animation: ink-dust-b 14s linear infinite;
+  }
+  @keyframes ink-dust-a {
+    to {
+      transform: translate(120px, -120px);
+    }
+  }
+  @keyframes ink-dust-b {
+    to {
+      transform: translate(-170px, -170px);
+    }
+  }
   /* the light breathing: the slit and its pool flickering as a light behind a door does; the lamp's cone
      swelling */
-  .ink-glow { mix-blend-mode: screen; opacity: .45; }
+  .ink-glow {
+    mix-blend-mode: screen;
+    opacity: 0.45;
+  }
   /* in burgundy, as the slit and the pool in the drawing are */
-  .ink-fx-snow .ink-glow { background: radial-gradient(7% 44% at 39.5% 44%, rgb(132 14 30 / .45), transparent 72%), radial-gradient(24% 12% at 45% 88%, rgb(100 6 15 / .4), transparent 72%); }
-  .ink-fx-dust .ink-glow { background: radial-gradient(46% 34% at 54% 46%, rgb(255 236 214 / .3), transparent 74%); }
-  .ink-art.is-on.ink-fx-snow .ink-glow { animation: ink-flicker 5.2s steps(1, end) infinite; }
-  .ink-art.is-on.ink-fx-dust .ink-glow { animation: ink-breathe 4.8s ease-in-out infinite; }
-  @keyframes ink-flicker { 0% { opacity: .45; } 9% { opacity: .9; } 11% { opacity: .5; } 13% { opacity: 1; } 30% { opacity: .7; } 52% { opacity: .4; } 54% { opacity: .85; } 78% { opacity: .6; } }
-  @keyframes ink-breathe { 0%, 100% { opacity: .4; } 50% { opacity: .95; } }
-  .ink-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
-  html.motion .ink-art.is-draw.is-in { animation: none; --ink-rise: 104%; }
-  .ink-art.is-draw .ink-pic::after { display: none; }
-  .ink-art.is-drawing .ink-draw { opacity: 1; }
-  .ink-art.is-drawing .ink-pic > :is(img, .ink-boil, .ink-fx, .ink-glow) { opacity: 0 !important; }
-  .ink-art.is-drawn .ink-draw { opacity: 0; transition: opacity .8s ease; }
-  .ink-art.is-drawn .ink-pic > :is(img, .ink-boil, .ink-fx) { transition: opacity .8s ease; }
-  @media (prefers-reduced-motion: reduce) { .ink-fx, .ink-glow, .ink-boil { display: none; } .ink-art.is-boil img { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { html.motion .ink-art:not(.is-in), html.motion .ink-art.is-in { --ink-rise: 100%; animation: none; } .ink-pic::after { display: none; } }
+  .ink-fx-snow .ink-glow {
+    background:
+      radial-gradient(7% 44% at 39.5% 44%, rgb(132 14 30 / 0.45), transparent 72%),
+      radial-gradient(24% 12% at 45% 88%, rgb(100 6 15 / 0.4), transparent 72%);
+  }
+  .ink-fx-dust .ink-glow {
+    background: radial-gradient(46% 34% at 54% 46%, rgb(255 236 214 / 0.3), transparent 74%);
+  }
+  .ink-art.is-on.ink-fx-snow .ink-glow {
+    animation: ink-flicker 5.2s steps(1, end) infinite;
+  }
+  .ink-art.is-on.ink-fx-dust .ink-glow {
+    animation: ink-breathe 4.8s ease-in-out infinite;
+  }
+  @keyframes ink-flicker {
+    0% {
+      opacity: 0.45;
+    }
+    9% {
+      opacity: 0.9;
+    }
+    11% {
+      opacity: 0.5;
+    }
+    13% {
+      opacity: 1;
+    }
+    30% {
+      opacity: 0.7;
+    }
+    52% {
+      opacity: 0.4;
+    }
+    54% {
+      opacity: 0.85;
+    }
+    78% {
+      opacity: 0.6;
+    }
+  }
+  @keyframes ink-breathe {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 0.95;
+    }
+  }
+  .ink-draw {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+  html.motion .ink-art.is-draw.is-in {
+    animation: none;
+    --ink-rise: 104%;
+  }
+  .ink-art.is-draw .ink-pic::after {
+    display: none;
+  }
+  .ink-art.is-drawing .ink-draw {
+    opacity: 1;
+  }
+  .ink-art.is-drawing .ink-pic > :is(img, .ink-boil, .ink-fx, .ink-glow) {
+    opacity: 0 !important;
+  }
+  .ink-art.is-drawn .ink-draw {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .ink-art.is-drawn .ink-pic > :is(img, .ink-boil, .ink-fx) {
+    transition: opacity 0.8s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ink-fx,
+    .ink-glow,
+    .ink-boil {
+      display: none;
+    }
+    .ink-art.is-boil img {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html.motion .ink-art:not(.is-in),
+    html.motion .ink-art.is-in {
+      --ink-rise: 100%;
+      animation: none;
+    }
+    .ink-pic::after {
+      display: none;
+    }
+  }
 </style>
 
 <script>
@@ -107,42 +355,80 @@ const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
     if (!src || still || a.dataset.boiled) return;
     a.dataset.boiled = '1';
     const im = new Image();
-    im.onload = () => { a.style.setProperty('--boil', `url("${src}")`); requestAnimationFrame(() => a.classList.add('is-boil')); };
+    im.onload = () => {
+      a.style.setProperty('--boil', `url("${src}")`);
+      requestAnimationFrame(() => a.classList.add('is-boil'));
+    };
     im.src = src;
   };
   // the live drawing (scripts/inkdraw.ts), its panel and map fetched while it is still on its way into view, so the
   // pen starts as soon as it is seen
   const preps = new WeakMap<HTMLElement, Promise<HTMLImageElement[]>>();
   const prep = (a: HTMLElement) => {
-    const map = a.dataset.draw, pic = a.querySelector<HTMLImageElement>('.ink-pic img');
+    const map = a.dataset.draw,
+      pic = a.querySelector<HTMLImageElement>('.ink-pic img');
     if (!map || !pic) return null;
     if (!preps.has(a)) preps.set(a, Promise.all([loadImage(pic.currentSrc || pic.src), loadImage(map)]));
     return preps.get(a)!;
   };
   const drawIt = async (a: HTMLElement): Promise<boolean> => {
-    const cv = a.querySelector<HTMLCanvasElement>('.ink-draw'), ready = prep(a);
+    const cv = a.querySelector<HTMLCanvasElement>('.ink-draw'),
+      ready = prep(a);
     if (!cv || !ready) return false;
     const [im, tm] = await ready;
-    if (!(await drawLive(cv, im, tm, { onStart: () => a.classList.add('is-draw', 'is-drawing', 'is-in') }))) return false;
-    a.classList.add('is-drawn'); a.classList.remove('is-drawing');
+    if (!(await drawLive(cv, im, tm, { onStart: () => a.classList.add('is-draw', 'is-drawing', 'is-in') })))
+      return false;
+    a.classList.add('is-drawn');
+    a.classList.remove('is-drawing');
     setTimeout(() => release(cv), 1000);
     return true;
   };
   const reveal = (a: HTMLElement) => {
     const map = a.dataset.draw;
-    if (!map || still) { a.classList.add('is-in'); return; }
-    const back = () => { a.classList.remove('is-draw', 'is-drawing'); a.classList.add('is-in'); };
-    drawIt(a).then((ok) => { if (!ok) back(); }, back);
+    if (!map || still) {
+      a.classList.add('is-in');
+      return;
+    }
+    const back = () => {
+      a.classList.remove('is-draw', 'is-drawing');
+      a.classList.add('is-in');
+    };
+    drawIt(a).then((ok) => {
+      if (!ok) back();
+    }, back);
   };
-  const on = new IntersectionObserver((es) => es.forEach((e) => {
-    e.target.classList.toggle('is-on', e.isIntersecting);
-    if (e.isIntersecting) wake(e.target as HTMLElement);
-  }), { rootMargin: '120px 0px' });
+  const on = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        e.target.classList.toggle('is-on', e.isIntersecting);
+        if (e.isIntersecting) wake(e.target as HTMLElement);
+      }),
+    { rootMargin: '120px 0px' },
+  );
   arts.forEach((a) => on.observe(a));
-  const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !still) { prep(e.target as HTMLElement); near.unobserve(e.target); } }), { rootMargin: '900px 0px' });
-  arts.forEach((a) => { if (a.dataset.draw) near.observe(a); });
-  const io = new IntersectionObserver((es) => {
-    es.forEach((e) => { if (e.isIntersecting) { reveal(e.target as HTMLElement); io.unobserve(e.target); } });
-  }, { threshold: 0.35 });
+  const near = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        if (e.isIntersecting && !still) {
+          prep(e.target as HTMLElement);
+          near.unobserve(e.target);
+        }
+      }),
+    { rootMargin: '900px 0px' },
+  );
+  arts.forEach((a) => {
+    if (a.dataset.draw) near.observe(a);
+  });
+  const io = new IntersectionObserver(
+    (es) => {
+      es.forEach((e) => {
+        if (e.isIntersecting) {
+          reveal(e.target as HTMLElement);
+          io.unobserve(e.target);
+        }
+      });
+    },
+    { threshold: 0.35 },
+  );
   onceOpen(() => arts.forEach((a) => io.observe(a)));
 </script>

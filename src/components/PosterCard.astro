@@ -25,15 +25,41 @@ const len = Math.max(...[title, ...row].map((s) => tenorWidth(s, TRACK.n) - TRAC
 const src = media(e.img);
 const own = (await dims(src)) ?? { width: 1100, height: 1956 };
 const shot = await photo(src, '(max-width: 699px) 78vw, 31vw');
-const shotStyle = [e.zoom || e.drop ? `--pz:${e.zoom ?? 1};--pdy:${e.drop ?? 0}%` : '', e.pos ? `--ppos:${e.pos}` : ''].filter(Boolean).join(';') || undefined;
+const shotStyle =
+  [e.zoom || e.drop ? `--pz:${e.zoom ?? 1};--pdy:${e.drop ?? 0}%` : '', e.pos ? `--ppos:${e.pos}` : '']
+    .filter(Boolean)
+    .join(';') || undefined;
 const loop = e.loop ? media(e.loop) : undefined;
 ---
+
 <div class="poster" data-event-date={e.date}>
-  <a class="poster-link" href={`/${lang}/booking/`} data-cue={say(lang, 'Бронь', 'Book', '预订')} aria-label={`${say(lang, 'Забронировать', 'Book', '预订')}: ${title}`}>
+  <a
+    class="poster-link"
+    href={`/${lang}/booking/`}
+    data-cue={say(lang, 'Бронь', 'Book', '预订')}
+    aria-label={`${say(lang, 'Забронировать', 'Book', '预订')}: ${title}`}
+  >
     <span class="poster-frame" style={`--len:${len}`}>
-      <span class="poster-shot" data-loop={loop} style={shotStyle}><img src={src} {...shot} alt={`${title}: ${tr(e.alt, lang)}`} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
-      <span class="poster-top" aria-hidden="true"><span class="poster-name">{title}</span></span>
-      <span class="poster-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="poster-shot" data-loop={loop} style={shotStyle}>
+        <img
+          src={src}
+          {...shot}
+          alt={`${title}: ${tr(e.alt, lang)}`}
+          width={own.width}
+          height={own.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </span>
+      <span class="poster-top" aria-hidden="true">
+        <span class="poster-name">{title}</span>
+      </span>
+      <span class="poster-pins" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
     </span>
   </a>
 </div>
@@ -55,7 +81,9 @@ const loop = e.loop ? media(e.loop) : undefined;
     const xTo = gsap.quickTo(disc, 'x', { duration: still ? 0 : 0.42, ease: 'power3' });
     const yTo = gsap.quickTo(disc, 'y', { duration: still ? 0 : 0.42, ease: 'power3' });
     const show = (on: boolean) => disc.classList.toggle('on', on);
-    let px = -1, py = -1, rq = 0;
+    let px = -1,
+      py = -1,
+      rq = 0;
     const appear = (e: PointerEvent) => {
       px = e.clientX;
       py = e.clientY;
@@ -65,10 +93,15 @@ const loop = e.loop ? media(e.loop) : undefined;
       show(true);
     };
     document.querySelectorAll<HTMLElement>('.poster .poster-frame').forEach((frame) => {
-      frame.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') appear(e); });
+      frame.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') appear(e);
+      });
       frame.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
-        if (!disc.classList.contains('on')) { appear(e); return; } // back after a scroll
+        if (!disc.classList.contains('on')) {
+          appear(e);
+          return;
+        } // back after a scroll
         px = e.clientX;
         py = e.clientY;
         xTo(e.clientX);
@@ -78,21 +111,31 @@ const loop = e.loop ? media(e.loop) : undefined;
     });
     // the page moved under a still pointer (smooth scrolling): the plate stays while a poster is still under the
     // pointer and goes the moment none is, rather than float over the wrong thing
-    addEventListener('scroll', () => {
-      if (rq || !disc.classList.contains('on')) return;
-      rq = requestAnimationFrame(() => {
-        rq = 0;
-        if (!document.elementFromPoint(px, py)?.closest('.poster .poster-frame')) show(false);
-      });
-    }, { passive: true });
+    addEventListener(
+      'scroll',
+      () => {
+        if (rq || !disc.classList.contains('on')) return;
+        rq = requestAnimationFrame(() => {
+          rq = 0;
+          if (!document.elementFromPoint(px, py)?.closest('.poster .poster-frame')) show(false);
+        });
+      },
+      { passive: true },
+    );
   }
 
   // A poster's film takes over from its photograph on its first frame, where the two match (Courchevel's film then
   // moves in close on her and back out).
   document.querySelectorAll<HTMLElement>('.poster-shot[data-loop]').forEach((shot) => {
-    shot.addEventListener('pause', (e) => {
-      const film = e.target as HTMLVideoElement;
-      setTimeout(() => { if (film.paused && !shot.classList.contains('looping')) film.currentTime = 0; }, 700);
-    }, true);
+    shot.addEventListener(
+      'pause',
+      (e) => {
+        const film = e.target as HTMLVideoElement;
+        setTimeout(() => {
+          if (film.paused && !shot.classList.contains('looping')) film.currentTime = 0;
+        }, 700);
+      },
+      true,
+    );
   });
 </script>

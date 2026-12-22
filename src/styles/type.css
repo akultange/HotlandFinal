@@ -4,110 +4,274 @@
 
 :root {
   /* the scale, from a phone to a computer */
-  --fs-display: clamp(56px, 9.6vw, 152px);   /* a page's name */
-  --fs-h2: clamp(38px, 4.5vw, 74px);         /* a room's name (Интерьер, Караоке) */
-  --fs-head: clamp(28px, 3.1vw, 50px);       /* a section's heading */
-  --fs-ovl: clamp(11px, .84vw, 12.5px);      /* an overline */
+  --fs-display: clamp(56px, 9.6vw, 152px); /* a page's name */
+  --fs-h2: clamp(38px, 4.5vw, 74px); /* a room's name (Интерьер, Караоке) */
+  --fs-head: clamp(28px, 3.1vw, 50px); /* a section's heading */
+  --fs-ovl: clamp(11px, 0.84vw, 12.5px); /* an overline */
   --statement: clamp(24px, 2.2vw, 34px);
-  --item: clamp(20px, 1.6vw, 26px);          /* a name in a list */
+  --item: clamp(20px, 1.6vw, 26px); /* a name in a list */
   --item-s: 17px;
   --lead: clamp(17px, 1.2vw, 18px);
   /* the spacing of capitals (data/tenor.ts TRACK: the parts that size a name to fit read the same values) */
-  --track-h: .36em;   /* headings */
-  --track-n: .26em;   /* names */
-  --track-s: .14em;   /* labels */
-  --track-nav: .16em; /* the header's words, as tight as the bar's width needs */
+  --track-h: 0.36em; /* headings */
+  --track-n: 0.26em; /* names */
+  --track-s: 0.14em; /* labels */
+  --track-nav: 0.16em; /* the header's words, as tight as the bar's width needs */
   /* the colours of the quieter words */
   --c-quiet: #b9bfc3; /* a heading's quiet half */
-  --c-ovl: #bcc2c6;   /* the overline: steel, a step up from ash, for small words */
+  --c-ovl: #bcc2c6; /* the overline: steel, a step up from ash, for small words */
   /* the space */
-  --ovl-gap: clamp(14px, 1.25vw, 20px);      /* overline → heading */
-  --h-gap: clamp(16px, 1.6vw, 26px);         /* heading → its line */
-  --act-gap: clamp(24px, 2.3vw, 36px);       /* the line → its buttons or link */
-  --head-gap: clamp(40px, 4.2vw, 68px);      /* a heading row → what it heads */
+  --ovl-gap: clamp(14px, 1.25vw, 20px); /* overline → heading */
+  --h-gap: clamp(16px, 1.6vw, 26px); /* heading → its line */
+  --act-gap: clamp(24px, 2.3vw, 36px); /* the line → its buttons or link */
+  --head-gap: clamp(40px, 4.2vw, 68px); /* a heading row → what it heads */
   font-synthesis: none;
 }
 @media (max-width: 599px) {
   :root {
-    --track-h: .24em; --track-n: .2em; --track-s: .12em;
+    --track-h: 0.24em;
+    --track-n: 0.2em;
+    --track-s: 0.12em;
     /* a heading's longest word always fits the screen: thirteen capitals, «ЗАБРОНИРОВАТЬ», are about 12.6em */
     --fs-head: min(28px, calc((100vw - 2 * var(--pad)) / 12.6));
   }
 }
-:root[lang="en"] { --track-nav: .085em; }
-@media (max-width: 1439px) { :root { --track-nav: .11em; } :root[lang="en"] { --track-nav: .04em; } }
-@media (max-width: 1279px) { :root[lang="ru"] { --track-nav: .07em; } }
+:root[lang='en'] {
+  --track-nav: 0.085em;
+}
+@media (max-width: 1439px) {
+  :root {
+    --track-nav: 0.11em;
+  }
+  :root[lang='en'] {
+    --track-nav: 0.04em;
+  }
+}
+@media (max-width: 1279px) {
+  :root[lang='ru'] {
+    --track-nav: 0.07em;
+  }
+}
 /* short screens keep the room under a heading as small as their sections' padding asks: a laptop under 820 px tall, a
    phone on its side */
-@media (min-width: 900px) and (max-height: 820px) { :root { --head-gap: clamp(16px, 1.8vw, 24px); } }
-@media (orientation: landscape) and (max-height: 500px) { :root { --head-gap: 16px; } }
+@media (min-width: 900px) and (max-height: 820px) {
+  :root {
+    --head-gap: clamp(16px, 1.8vw, 24px);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --head-gap: 16px;
+  }
+}
 /* Tenor draws no Chinese: its signs come from the reader's system, a Hei sans as Tenor is a sans; the Latin and the
    figures stay in Tenor */
-:root[lang="zh-Hans"] {
-  --f-text: 'Tenor Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+:root[lang='zh-Hans'] {
+  --f-text:
+    'Tenor Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
+    'Source Han Sans SC', sans-serif;
 }
 
 /* ---------- The roles ---------- */
 /* a page's name */
-.t-xl { font-family: var(--f-text); color: var(--fg); }
+.t-xl {
+  font-family: var(--f-text);
+  color: var(--fg);
+}
 /* a section's heading */
-.t-l { font: 400 var(--fs-head)/1.12 var(--f-text); color: var(--fg); text-wrap: balance; }
+.t-l {
+  font: 400 var(--fs-head)/1.12 var(--f-text);
+  color: var(--fg);
+  text-wrap: balance;
+}
 /* an item: a step above the words */
-.t-m { font: 400 var(--item)/1.3 var(--f-text); text-wrap: balance; }
-.t-s { font: 400 var(--lead)/1.7 var(--f-text); }
-.lead { font: 400 var(--lead)/1.7 var(--f-text); color: var(--fg-2); max-width: 46ch; }
-.body { font: 400 16px/1.7 var(--f-text); color: var(--fg-2); max-width: 60ch; }
-.t-l + .body { font-size: var(--lead); }
-.label { font: 400 14px/1.5 var(--f-text); }
-.t-label { font: 400 12px/1.3 var(--f-text); font-variant-numeric: tabular-nums lining-nums; }
+.t-m {
+  font: 400 var(--item)/1.3 var(--f-text);
+  text-wrap: balance;
+}
+.t-s {
+  font: 400 var(--lead)/1.7 var(--f-text);
+}
+.lead {
+  font: 400 var(--lead)/1.7 var(--f-text);
+  color: var(--fg-2);
+  max-width: 46ch;
+}
+.body {
+  font: 400 16px/1.7 var(--f-text);
+  color: var(--fg-2);
+  max-width: 60ch;
+}
+.t-l + .body {
+  font-size: var(--lead);
+}
+.label {
+  font: 400 14px/1.5 var(--f-text);
+}
+.t-label {
+  font: 400 12px/1.3 var(--f-text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
 /* Chinese reads best a touch taller between its lines */
-html[lang="zh-Hans"] :is(.lead, .body, .t-s, .bs-x) { line-height: 1.8; }
-:is(.t-xl, .t-l, .mrow .pr) { font-variant-numeric: lining-nums; }
+html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
+  line-height: 1.8;
+}
+:is(.t-xl, .t-l, .mrow .pr) {
+  font-variant-numeric: lining-nums;
+}
 
 /* The spacing of capitals: headings as «ИНТЕРЬЕР», the names in a list, the small labels. */
-:is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name) { letter-spacing: var(--track-h); }
-:is(.pty-name, .rail-name, .card-title, .zone-name, .mgroup-h, .bm-panel-h, .hob-name, .nta-name, .ab-rule-t, .gxv-t, .gxf-t, .cr-k, .cc-role, .mnav-links a, .ftg-a, .tabs button, .poster-name) { letter-spacing: var(--track-n); }
-:is(.ovl, .t-label, .btn, .lnk, .skip, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) { letter-spacing: var(--track-s); }
+:is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name) {
+  letter-spacing: var(--track-h);
+}
+:is(
+  .pty-name,
+  .rail-name,
+  .card-title,
+  .zone-name,
+  .mgroup-h,
+  .bm-panel-h,
+  .hob-name,
+  .nta-name,
+  .ab-rule-t,
+  .gxv-t,
+  .gxf-t,
+  .cr-k,
+  .cc-role,
+  .mnav-links a,
+  .ftg-a,
+  .tabs button,
+  .poster-name
+) {
+  letter-spacing: var(--track-n);
+}
+:is(.ovl, .t-label, .btn, .lnk, .skip, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) {
+  letter-spacing: var(--track-s);
+}
 /* spaced capitals carry their spacing past the last letter: a centred line gives some of it back */
-.center :is(.t-xl, .t-l) { margin-right: -.12em; }
+.center :is(.t-xl, .t-l) {
+  margin-right: -0.12em;
+}
 
 /* Two-part titles («Частная территория», «Ваш стол уже ждёт») say their second half more quietly, in ash. */
-:is(.t-xl, .t-l, .apl-h, .ask-h, .ptitle-sub) em { color: var(--c-quiet); -webkit-text-fill-color: currentColor; }
+:is(.t-xl, .t-l, .apl-h, .ask-h, .ptitle-sub) em {
+  color: var(--c-quiet);
+  -webkit-text-fill-color: currentColor;
+}
 
 /* ---------- The overline: one per section heading, the word that says what the section is ---------- */
 .ovl {
-  display: flex; align-items: center; gap: 14px; margin: 0 0 var(--ovl-gap);
-  font: 400 var(--fs-ovl)/1.2 var(--f-text); color: var(--c-ovl); font-variant-numeric: lining-nums;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 var(--ovl-gap);
+  font: 400 var(--fs-ovl)/1.2 var(--f-text);
+  color: var(--c-ovl);
+  font-variant-numeric: lining-nums;
 }
-.ovl::before { content: ''; flex: none; width: 28px; height: 1px; background: currentColor; opacity: .6; }
+.ovl::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
 /* centred: a hairline either side, and the spacing after the last letter given back */
-:is(.center, .bs) .ovl { justify-content: center; }
-:is(.center, .bs) .ovl::after { content: ''; flex: none; width: 28px; height: 1px; background: currentColor; opacity: .6; margin-left: -.22em; }
-@media (max-width: 599px) { .ovl { gap: 12px; } .ovl::before { width: 22px; } }
+:is(.center, .bs) .ovl {
+  justify-content: center;
+}
+:is(.center, .bs) .ovl::after {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+  margin-left: -0.22em;
+}
+@media (max-width: 599px) {
+  .ovl {
+    gap: 12px;
+  }
+  .ovl::before {
+    width: 22px;
+  }
+}
 /* In a part that spaces its children with a grid's gap, the gap would stand between the overline and its heading on top
    of the overline's own step: it is taken back (--ovl-pull, the part's gap). */
-.stack { --ovl-pull: 24px; }
-.cc-txt { --ovl-pull: clamp(18px, 1.8vw, 26px); }
-.gxf-head { --ovl-pull: clamp(14px, 1.3vw, 20px); }
-.occ-words { --ovl-pull: var(--head-gap); }
-.cr-apply-head { --ovl-pull: clamp(12px, 1.6cqw, 20px); }
-.bs .bighead { --ovl-pull: clamp(14px, 1.4vw, 20px); }
-.vs-head { --ovl-pull: clamp(10px, 1vw, 14px); }
-.cta-words { --ovl-pull: clamp(18px, 2cqw, 26px); }
-@media (max-width: 899px) { .cta-words { --ovl-pull: 22px; } }
-:is(.stack, .cc-txt, .gxf-head, .occ-words, .cr-apply-head, .bs .bighead, .vs-head, .cta-words) > .ovl + :is(h2, h3, .t-l) { margin-top: calc(-1 * var(--ovl-pull)); }
+.stack {
+  --ovl-pull: 24px;
+}
+.cc-txt {
+  --ovl-pull: clamp(18px, 1.8vw, 26px);
+}
+.gxf-head {
+  --ovl-pull: clamp(14px, 1.3vw, 20px);
+}
+.occ-words {
+  --ovl-pull: var(--head-gap);
+}
+.cr-apply-head {
+  --ovl-pull: clamp(12px, 1.6cqw, 20px);
+}
+.bs .bighead {
+  --ovl-pull: clamp(14px, 1.4vw, 20px);
+}
+.vs-head {
+  --ovl-pull: clamp(10px, 1vw, 14px);
+}
+.cta-words {
+  --ovl-pull: clamp(18px, 2cqw, 26px);
+}
+@media (max-width: 899px) {
+  .cta-words {
+    --ovl-pull: 22px;
+  }
+}
+:is(.stack, .cc-txt, .gxf-head, .occ-words, .cr-apply-head, .bs .bighead, .vs-head, .cta-words)
+  > .ovl
+  + :is(h2, h3, .t-l) {
+  margin-top: calc(-1 * var(--ovl-pull));
+}
 
 /* ---------- A section's heading row (.bighead) ----------
    One column on one left edge: the overline, the heading, a step to its line, a larger step to its link, then a wide step
    to what the row heads. */
-.bighead { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; margin-bottom: var(--head-gap); }
-.bighead > :is(h2, h3, .t-l) + * { margin-top: var(--h-gap); }
-.bighead-side { display: grid; justify-items: start; gap: var(--act-gap); }
-.bighead-side .body { max-width: 46ch; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; text-wrap: pretty; }
+.bighead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  margin-bottom: var(--head-gap);
+}
+.bighead > :is(h2, h3, .t-l) + * {
+  margin-top: var(--h-gap);
+}
+.bighead-side {
+  display: grid;
+  justify-items: start;
+  gap: var(--act-gap);
+}
+.bighead-side .body {
+  max-width: 46ch;
+  font-size: clamp(17px, 1.25vw, 18px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
 @media (min-width: 900px) {
-  .bighead:has(> .bighead-side > .lnk) { position: relative; }
-  .bighead > .bighead-side > .lnk { position: absolute; right: 0; bottom: 0; }
-  .bighead:has(> .bighead-side > .lnk) > .bighead-side .body { max-width: min(46ch, calc(100vw - 2 * var(--pad) - 280px)); }
+  .bighead:has(> .bighead-side > .lnk) {
+    position: relative;
+  }
+  .bighead > .bighead-side > .lnk {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+  .bighead:has(> .bighead-side > .lnk) > .bighead-side .body {
+    max-width: min(46ch, calc(100vw - 2 * var(--pad) - 280px));
+  }
 }
 /* the backstage's row centres its lines on a gap of its own: its line keeps the heading's one step, not two */
-.bs .bighead > :is(h2, .t-l) + * { margin-top: calc(var(--h-gap) - var(--ovl-pull)); }
+.bs .bighead > :is(h2, .t-l) + * {
+  margin-top: calc(var(--h-gap) - var(--ovl-pull));
+}

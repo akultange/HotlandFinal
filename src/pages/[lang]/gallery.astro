@@ -23,16 +23,26 @@ const name = tr(galleryText.title, lang);
 // page name's spacing (data/tenor.ts)
 const fit = Math.max(2.4, tenorWidth(name, 0.16)).toFixed(2);
 ---
+
 <Base lang={lang} title={tr(galleryText.title, lang)} description={tr(galleryText.description, lang)}>
   {/* data-wall-still: the wall behind this page holds still while the page scrolls over it;
        components/Wall.astro */}
   <section class="gx-top wrap" data-wall-still>
     {/* the page's name and its line under it, as on every page (PageTitle.astro) */}
     <h1 class="ptitle-h gx-title">
-      <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fit}`}>{name}</span>
-      <span class="ptitle-sub" set:html={say(lang, 'Клуб <em>изнутри</em>', 'Inside <em>the club</em>', '俱乐部<em>内部</em>')} />
+      <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fit}`}>
+        {name}
+      </span>
+      <span
+        class="ptitle-sub"
+        set:html={say(lang, 'Клуб <em>изнутри</em>', 'Inside <em>the club</em>', '俱乐部<em>内部</em>')}
+      />
     </h1>
-    <p class="gx-count"><a href="#photos" data-gx-photos set:html={bold(count.photos)} />{count.and}<a href="#films" set:html={bold(count.films)} /></p>
+    <p class="gx-count">
+      <a href="#photos" data-gx-photos set:html={bold(count.photos)} />
+      {count.and}
+      <a href="#films" set:html={bold(count.films)} />
+    </p>
     {/* the photographs by night: a row of names under the page's own */}
     <GalleryNights lang={lang} place="top" />
   </section>

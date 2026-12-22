@@ -5,28 +5,66 @@
 import { ui, say, type Lang } from '../data/i18n';
 import { artists, artistFrames } from '../data/artists';
 import '../styles/artist-story.css';
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 /** What the story needs, in the page's language (scripts/story.ts reads it). */
-const items = artists.map((m, i) => ({ src: `/media/${m.photo}.webp`, hot: m.hot ? `/media/${m.hot}.webp` : undefined, name: m.name[lang], alt: m.alt[lang], lines: m[lang], frame: artistFrames[i] }));
+const items = artists.map((m, i) => ({
+  src: `/media/${m.photo}.webp`,
+  hot: m.hot ? `/media/${m.hot}.webp` : undefined,
+  name: m.name[lang],
+  alt: m.alt[lang],
+  lines: m[lang],
+  frame: artistFrames[i],
+}));
 ---
-<div class="mdv" role="dialog" aria-modal="true" aria-label={say(lang, 'Артистка', 'Artist', '艺人')} hidden data-lenis-prevent data-mdv>
+
+<div
+  class="mdv"
+  role="dialog"
+  aria-modal="true"
+  aria-label={say(lang, 'Артистка', 'Artist', '艺人')}
+  hidden
+  data-lenis-prevent
+  data-mdv
+>
   <div class="mdv-veil"></div>
   <p class="mdv-big" aria-hidden="true"></p>
   <div class="mdv-stage"></div>
   <div class="mdv-ui">
-    <div class="mdv-bars" aria-hidden="true">{artists.map(() => <i></i>)}</div>
-    <button type="button" class="mdv-btn mdv-close" aria-label={ui[lang].close}><i aria-hidden="true"></i></button>
-    <button type="button" class="mdv-btn mdv-nav mdv-prev" aria-label={say(lang, 'Предыдущая артистка', 'Previous artist', '上一位艺人')}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>
+    <div class="mdv-bars" aria-hidden="true">
+      {artists.map(() => (
+        <i></i>
+      ))}
+    </div>
+    <button type="button" class="mdv-btn mdv-close" aria-label={ui[lang].close}>
+      <i aria-hidden="true"></i>
     </button>
-    <button type="button" class="mdv-btn mdv-nav mdv-next" aria-label={say(lang, 'Следующая артистка', 'Next artist', '下一位艺人')}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+    <button
+      type="button"
+      class="mdv-btn mdv-nav mdv-prev"
+      aria-label={say(lang, 'Предыдущая артистка', 'Previous artist', '上一位艺人')}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 12H5M11 6l-6 6 6 6" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="mdv-btn mdv-nav mdv-next"
+      aria-label={say(lang, 'Следующая артистка', 'Next artist', '下一位艺人')}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 12h15M13 6l6 6-6 6" />
+      </svg>
     </button>
     <div class="mdv-info" aria-live="polite">
       <h3 class="mdv-name">{artists[0].name[lang]}</h3>
       <p class="mdv-text"></p>
-      <a class="btn btn-crimson mdv-book" href={`/${lang}/booking/`}>{ui[lang].bookTable}</a>
+      <a class="btn btn-crimson mdv-book" href={`/${lang}/booking/`}>
+        {ui[lang].bookTable}
+      </a>
     </div>
   </div>
 </div>

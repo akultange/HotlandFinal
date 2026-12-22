@@ -29,12 +29,20 @@ const description = say(
   `HOTLAND会员：${cardsList}会员卡。大厅桌位、舞台边包厢、私人包间。俱乐部空间，以及由您编排的庆典。`,
 );
 ---
+
 <Base lang={lang} title={t.nav.membership} description={description}>
   <PageTitle
     title={t.nav.membership}
-    sub={say(lang, 'Карта клуба <em>и ваш праздник</em>', 'A club card <em>and your party</em>', '会员卡<em>与您的庆典</em>')}
+    sub={say(
+      lang,
+      'Карта клуба <em>и ваш праздник</em>',
+      'A club card <em>and your party</em>',
+      '会员卡<em>与您的庆典</em>',
+    )}
   >
-    <a class="btn btn-crimson" href={request}>{tr(membership.request, lang)}</a>
+    <a class="btn btn-crimson" href={request}>
+      {tr(membership.request, lang)}
+    </a>
   </PageTitle>
 
   {/* 01 The cards on the velvet; at its foot the two things a member carries in. A room in the house lights, as

@@ -11,22 +11,22 @@
   /* ---------- Colour: the brandbook's ----------
      The concrete's own greys (sampled from the slides: #0d at the corners to #2d under the glow), the brandbook's
      white for words (#ececed: 14:1 on the ground), flat steel for the quieter ones (#9aa1a6: 6.4:1). */
-  --leather: #141414;  /* the ground: the concrete's mean, under its texture */
-  --lacquer: #070707;  /* depth: behind the door, inside a frame */
-  --steel: #2a2c2f;    /* blackened steel: controls, the dock, a plate */
+  --leather: #141414; /* the ground: the concrete's mean, under its texture */
+  --lacquer: #070707; /* depth: behind the door, inside a frame */
+  --steel: #2a2c2f; /* blackened steel: controls, the dock, a plate */
   --steel-hi: #a7aeb3; /* flat steel (the gradient's middle): small marks, arrows, counters */
-  --shirt: #ececed;    /* the brandbook's white: the words */
-  --ash: #9aa1a6;      /* the quieter words: steel, a step down */
+  --shirt: #ececed; /* the brandbook's white: the words */
+  --ash: #9aa1a6; /* the quieter words: steel, a step down */
   /* the brand's two colours (the slide «Фирменные цвета»): bordeaux and red */
-  --wine: #3e0005;     /* bordeaux: velvet, the ground of membership and of the club's objects */
-  --wine-2: #2a0004;   /* bordeaux in shadow */
-  --crimson: #9f0d14;  /* red: the one colour of action (the main button), the enamel of the brooch */
+  --wine: #3e0005; /* bordeaux: velvet, the ground of membership and of the club's objects */
+  --wine-2: #2a0004; /* bordeaux in shadow */
+  --crimson: #9f0d14; /* red: the one colour of action (the main button), the enamel of the brooch */
 
   /* ---------- Light: the rupture's glow ----------
      The logo's own red, a light and never a fill behind words. A line of light is drawn in its core colour with its
      own colour as a bloom (--seam-glow). The logo's gradient, from the core out: #fff1d5, #ff6c62, #d46165,
      #250409. */
-  --light: #e3160b;      /* the slit in the logo, the current page's line, keyboard focus */
+  --light: #e3160b; /* the slit in the logo, the current page's line, keyboard focus */
   --light-core: #ffe2d4; /* the white-hot middle of a line of light */
   --seam: 2px;
   --seam-glow: 0 0 3px 0 var(--light), 0 0 10px 1px color-mix(in srgb, var(--light) 55%, transparent);
@@ -41,29 +41,33 @@
   /* the brandbook's own concrete */
   --slab: url('/img/brand/concrete.webp');
   --stone-size: 1800px auto, 640px auto;
-  --smoke: rgba(7, 7, 7, .88);
+  --smoke: rgba(7, 7, 7, 0.88);
 
   /* ---------- Type: one face, Tenor Sans ----------
      The brandbook («Фирменные шрифты»): headings in Tenor, in capitals; the text in Tenor. */
   --f-text: 'Tenor Sans', 'Helvetica Neue', Arial, sans-serif;
-  --label-track: .18em;
+  --label-track: 0.18em;
 
   --max: 1440px;
   --gap: clamp(14px, 1.8vw, 28px);
   --hdr-row: 76px;
   --hdr: var(--hdr-row);
   --fg: var(--shirt);
-  --fg-2: #d3d6d8;                    /* long reading and leads, a step under the white */
+  --fg-2: #d3d6d8; /* long reading and leads, a step under the white */
   --muted: var(--ash);
-  --rule: rgba(236, 236, 237, .12);
-  --rule-2: rgba(167, 174, 179, .38); /* a hairline that frames or heads something: steel */
-  --row-y: clamp(18px, 1.8vw, 26px);  /* the air in a row between two hairlines */
-  --room-black: #0e0d0d;              /* the black the pictures and the rooms go down to */
+  --rule: rgba(236, 236, 237, 0.12);
+  --rule-2: rgba(167, 174, 179, 0.38); /* a hairline that frames or heads something: steel */
+  --row-y: clamp(18px, 1.8vw, 26px); /* the air in a row between two hairlines */
+  --room-black: #0e0d0d; /* the black the pictures and the rooms go down to */
   /* motion: slow and heavy, as the door moves */
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
-@media (max-width: 899px) { :root { --hdr-row: 58px; } }
+@media (max-width: 899px) {
+  :root {
+    --hdr-row: 58px;
+  }
+}
 
 /* The wall's bullet holes, on a section set apart (.soot): scattered over a computer's, a strip down each side
    of a phone's. */
@@ -84,93 +88,284 @@
 @media (max-width: 899px) {
   .soot {
     background-image: var(--holes-l), var(--holes-r);
-    background-size: 34px 1900px, 38px 1900px;
-    background-position: 0 0, 100% 620px;
+    background-size:
+      34px 1900px,
+      38px 1900px;
+    background-position:
+      0 0,
+      100% 620px;
     background-repeat: repeat-y, repeat-y;
   }
 }
 
 /* ---------- Base ---------- */
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 html {
-  -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  overflow-x: clip;
   /* The page's own colour shows only past the window's edges, where the wall doesn't reach: the strips Safari 26 on an
      iPhone paints under the clock and round its floating address bar, a page's bounce at either end. */
   background: var(--lacquer);
   /* the scrollbar's room is always kept, so nothing shifts sideways when the 18+ door goes or a window locks the page */
-  scrollbar-gutter: stable; scrollbar-color: var(--steel) var(--leather);
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--steel) var(--leather);
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 body {
-  margin: 0; color: var(--fg); font: 400 16px/1.7 var(--f-text); text-transform: uppercase;
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  margin: 0;
+  color: var(--fg);
+  font: 400 16px/1.7 var(--f-text);
+  text-transform: uppercase;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 /* the face has one weight and no italic */
-h1, h2, h3, b, strong { font-weight: inherit; }
-em, i { font-style: inherit; }
-img, svg, video { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
-button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+h1,
+h2,
+h3,
+b,
+strong {
+  font-weight: inherit;
+}
+em,
+i {
+  font-style: inherit;
+}
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
 /* what a guest writes, and an address one copies, stand as they are written */
-:is(input, textarea)::placeholder { text-transform: uppercase; }
-:is([href^="mailto:"], [data-mail]) { text-transform: none; }
-p, h1, h2, h3, figure, dl, dd, ol, ul { margin: 0; }
+:is(input, textarea)::placeholder {
+  text-transform: uppercase;
+}
+:is([href^='mailto:'], [data-mail]) {
+  text-transform: none;
+}
+p,
+h1,
+h2,
+h3,
+figure,
+dl,
+dd,
+ol,
+ul {
+  margin: 0;
+}
 /* no markers; "" and not none, for which Safari would stop telling a screen reader that it is a list */
-ol, ul { padding: 0; list-style-type: ""; }
-::selection { background: var(--crimson); color: var(--shirt); }
+ol,
+ul {
+  padding: 0;
+  list-style-type: '';
+}
+::selection {
+  background: var(--crimson);
+  color: var(--shirt);
+}
 /* keyboard focus is the red line: a line of the light round what holds it */
-:focus-visible { outline: var(--seam) solid var(--light); outline-offset: 3px; }
-main:focus { outline: none; }
-[hidden] { display: none !important; }
-[id] { scroll-margin-top: calc(var(--hdr) + 32px); }
+:focus-visible {
+  outline: var(--seam) solid var(--light);
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+[hidden] {
+  display: none !important;
+}
+[id] {
+  scroll-margin-top: calc(var(--hdr) + 32px);
+}
 /* Words carry a soft dark halo of their own, so a line reads wherever the wall's lamp lights the stone; not those on a ground
    of their own. */
-main { text-shadow: 0 0 3px rgb(0 0 0 / .72), 0 0 14px rgb(0 0 0 / .62); }
-main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-time):not(.btn-crimson) { text-shadow: none; }
+main {
+  text-shadow:
+    0 0 3px rgb(0 0 0 / 0.72),
+    0 0 14px rgb(0 0 0 / 0.62);
+}
+main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-time):not(.btn-crimson) {
+  text-shadow: none;
+}
 /* the brandbook's steel in the large figures */
 :is(.cr-steps span, .gxv-n b) {
-  color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  color: var(--steel-hi);
+  background: var(--steel-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 /* The keyboard's first stop: straight to the page's content, past the header's links. */
-.skip { position: fixed; left: var(--pad); top: 10px; z-index: 90; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; font: 400 13px/1 var(--f-text); color: var(--lacquer); background: var(--shirt); translate: 0 -80px; opacity: 0; }
-.skip:focus-visible { translate: 0 0; opacity: 1; }
-.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.skip {
+  position: fixed;
+  left: var(--pad);
+  top: 10px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  font: 400 13px/1 var(--f-text);
+  color: var(--lacquer);
+  background: var(--shirt);
+  translate: 0 -80px;
+  opacity: 0;
+}
+.skip:focus-visible {
+  translate: 0 0;
+  opacity: 1;
+}
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
 
 /* ---------- Layout ---------- */
-.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
 /* a section; .sec-t, one without a heading of its own: the same air as every other */
-.sec, .sec-t { padding: var(--sec-y) 0; }
+.sec,
+.sec-t {
+  padding: var(--sec-y) 0;
+}
 /* a short laptop screen (1366x768, 1280x720): less air above and below each section, so a section still fits one screen
    without its pictures getting smaller */
-@media (min-width: 900px) and (max-height: 820px) { :root { --sec-y: clamp(64px, 10vh, 88px); } }
-.g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
-.g12 > *, .stack { min-width: 0; }
-.stack { display: grid; gap: 24px; align-content: start; justify-items: start; }
-.center { text-align: center; justify-items: center; }
-.btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+@media (min-width: 900px) and (max-height: 820px) {
+  :root {
+    --sec-y: clamp(64px, 10vh, 88px);
+  }
+}
+.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+.g12 > *,
+.stack {
+  min-width: 0;
+}
+.stack {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  justify-items: start;
+}
+.center {
+  text-align: center;
+  justify-items: center;
+}
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
 /* narrower than a laptop: one column, over the columns the parts name for themselves. A phone held sideways (from 640px wide,
    and short) keeps the columns side by side, a picture beside its words, as on a laptop. */
 @media (max-width: 639px), (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
-  .g12 { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
-  .g12 > * { grid-column: 1 / -1 !important; }
+  .g12 {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+  .g12 > * {
+    grid-column: 1 / -1 !important;
+  }
 }
 
 /* ---------- Lists ---------- */
-.rows { width: 100%; border-top: 1px solid var(--rule-2); }
-.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule); }
-.row .k { font: 400 var(--lead)/1.45 var(--f-text); color: var(--fg); }
+.rows {
+  width: 100%;
+  border-top: 1px solid var(--rule-2);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.row .k {
+  font: 400 var(--lead)/1.45 var(--f-text);
+  color: var(--fg);
+}
 
 /* a list marked with the brandbook's lily, in steel */
-.lily-list { display: grid; margin-top: 14px; color: var(--fg-2); }
-.lily-list li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; }
-.lily-list li::before {
-  content: ''; width: 7px; height: 19px; margin-top: .08em; justify-self: start;
-  background: var(--steel-grad);
-  -webkit-mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat; mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
+.lily-list {
+  display: grid;
+  margin-top: 14px;
+  color: var(--fg-2);
 }
-.lily-list.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; width: 100%; }
-@media (max-width: 399px) { .lily-list.two { grid-template-columns: 1fr; } }
+.lily-list li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 4px;
+}
+.lily-list li::before {
+  content: '';
+  width: 7px;
+  height: 19px;
+  margin-top: 0.08em;
+  justify-self: start;
+  background: var(--steel-grad);
+  -webkit-mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
+  mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
+}
+.lily-list.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  width: 100%;
+}
+@media (max-width: 399px) {
+  .lily-list.two {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* spam trap: invisible to people, filled only by bots */
-.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

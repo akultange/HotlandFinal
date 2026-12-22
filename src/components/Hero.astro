@@ -8,38 +8,70 @@ import { inlineScript } from '../data/inline';
 import { line, nameHalves } from '../data/wordmark';
 import '../styles/first-screen.css';
 import '../styles/hero.css';
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = ui[lang];
 
 // the name's proportions, from which the first screen's skeleton places everything
 const skeleton = `--wl:${nameHalves().land.width};--wr:${(735 / line('HOTLAND').width).toFixed(5)}`;
 const film = {
-  label: say(lang, 'Видео: вечер в HOTLAND, артистка у пилона на круглой сцене, лучи света', 'Video: an evening at HOTLAND, an artist at the pole on the round stage, beams of light', '视频：HOTLAND的夜晚，圆形舞台上钢管旁的艺人，光束交错'),
+  label: say(
+    lang,
+    'Видео: вечер в HOTLAND, артистка у пилона на круглой сцене, лучи света',
+    'Video: an evening at HOTLAND, an artist at the pole on the round stage, beams of light',
+    '视频：HOTLAND的夜晚，圆形舞台上钢管旁的艺人，光束交错',
+  ),
   pause: say(lang, 'Пауза', 'Pause', '暂停'),
   play: say(lang, 'Смотреть', 'Play', '播放'),
 };
 // the poster this screen needs; the film itself is fetched by the script below
 const poster = await inlineScript('poster');
 ---
+
 <section class="hero" style={skeleton}>
-  <h1 class="sr-only">{say(lang, 'HOTLAND, мужской клуб в Москве', 'HOTLAND, a gentlemen’s club in Moscow', 'HOTLAND，莫斯科绅士俱乐部')}</h1>
+  <h1 class="sr-only">
+    {say(lang, 'HOTLAND, мужской клуб в Москве', 'HOTLAND, a gentlemen’s club in Moscow', 'HOTLAND，莫斯科绅士俱乐部')}
+  </h1>
   <div class="hv">
     <div class="hv-film">
-      <video muted loop playsinline preload="none" data-poster="/video/hero-d.webp" data-poster-phone="/video/hero-m.webp" data-src="/video/hero-d.mp4" data-src-phone="/video/hero-m.mp4" aria-label={film.label}></video>
+      <video
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-poster="/video/hero-d.webp"
+        data-poster-phone="/video/hero-m.webp"
+        data-src="/video/hero-d.mp4"
+        data-src-phone="/video/hero-m.mp4"
+        aria-label={film.label}
+      ></video>
       <script is:inline set:html={poster} />
     </div>
     <div class="hv-shade" aria-hidden="true"></div>
-    <div class="hv-rail" aria-hidden="true"><div class="hv-logo"><Logo /></div><p class="hv-sub">Men’s Club &amp; Karaoke</p></div>
-    <svg class="hv-lily" viewBox="0 0 48.01 140.99" aria-hidden="true" focusable="false"><use href="#hl-lily-mark" /></svg>
+    <div class="hv-rail" aria-hidden="true">
+      <div class="hv-logo">
+        <Logo />
+      </div>
+      <p class="hv-sub">Men’s Club &amp; Karaoke</p>
+    </div>
+    <svg class="hv-lily" viewBox="0 0 48.01 140.99" aria-hidden="true" focusable="false">
+      <use href="#hl-lily-mark" />
+    </svg>
     <div class="hv-stage">
       <div class="hv-copy">
         <div class="hv-act">
-          <a class="btn btn-crimson" href={`/${lang}/booking/`}>{t.bookTable}</a>
+          <a class="btn btn-crimson" href={`/${lang}/booking/`}>
+            {t.bookTable}
+          </a>
         </div>
       </div>
     </div>
-    <button class="vid-toggle" type="button" data-video-toggle data-pause={film.pause} data-play={film.play}><i aria-hidden="true"></i><span>{film.pause}</span></button>
+    <button class="vid-toggle" type="button" data-video-toggle data-pause={film.pause} data-play={film.play}>
+      <i aria-hidden="true"></i>
+      <span>{film.pause}</span>
+    </button>
   </div>
 </section>
 
@@ -67,10 +99,14 @@ const poster = await inlineScript('poster');
   const play = player(() => run());
   const gateEl = document.getElementById('gate');
   // the page is made ready at the key's press but begins later (.gate-hold, scripts/gate.ts)
-  const answered = () => !gateEl || root.classList.contains('age-ok') || (gateEl.classList.contains('out') && !root.classList.contains('gate-hold'));
+  const answered = () =>
+    !gateEl ||
+    root.classList.contains('age-ok') ||
+    (gateEl.classList.contains('out') && !root.classList.contains('gate-hold'));
   /** Whether the door stood on this page when it opened. */
   const doorHere = !!gateEl && !root.classList.contains('age-ok');
-  const wants = (v: HTMLVideoElement) => answered() && inView && (v.dataset.user === 'play' || (!reduce && v.dataset.user !== 'pause'));
+  const wants = (v: HTMLVideoElement) =>
+    answered() && inView && (v.dataset.user === 'play' || (!reduce && v.dataset.user !== 'pause'));
   document.querySelector('[data-gate-yes]')?.addEventListener('click', () => setTimeout(run, 0));
   addEventListener('hotland:gate', () => setTimeout(run, 0));
 
@@ -80,17 +116,36 @@ const poster = await inlineScript('poster');
   const cutFor = (v: HTMLVideoElement) => (phoneCut.matches && v.dataset.srcPhone) || v.dataset.src || '';
   let loaded = document.readyState === 'complete';
   const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
-  const someone = () => { presence.forEach((t) => removeEventListener(t, someone)); setTimeout(warm, 300); };
+  const someone = () => {
+    presence.forEach((t) => removeEventListener(t, someone));
+    setTimeout(warm, 300);
+  };
   const awaitSomeone = () => presence.forEach((t) => addEventListener(t, someone, { passive: true }));
-  if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); awaitSomeone(); idle(prefetch, 600); }, { once: true });
-  else { awaitSomeone(); idle(prefetch, 600); }
+  if (!loaded)
+    addEventListener(
+      'load',
+      () => {
+        loaded = true;
+        setTimeout(run, 0);
+        awaitSomeone();
+        idle(prefetch, 600);
+      },
+      { once: true },
+    );
+  else {
+    awaitSomeone();
+    idle(prefetch, 600);
+  }
 
   /** Makes the film ready behind the shut door, unless the line is slow or metered. */
   function warm() {
     if (reduce || answered()) return;
     if (pre && !pre.failed) return;
     if (frugal()) return;
-    if (video && ready(video)) { video.preload = 'auto'; video.load(); }
+    if (video && ready(video)) {
+      video.preload = 'auto';
+      video.load();
+    }
   }
   function ready(v: HTMLVideoElement) {
     if (v.getAttribute('src')) return true;
@@ -99,13 +154,24 @@ const poster = await inlineScript('poster');
     // If the rest is due within a second and a bit, the poster waits for it (two seconds at most); otherwise the film
     // is fetched the usual way.
     if (pre && pre.url === url && !pre.failed) {
-      if (pre.blob) { v.src = pre.blob; return true; }
+      if (pre.blob) {
+        v.src = pre.blob;
+        return true;
+      }
       if (!answered()) return false;
       if (eta(pre) < 1.3) {
-        if (!pre.wait) pre.wait = window.setTimeout(() => { if (pre && !pre.blob) { pre.ctl.abort(); pre.failed = true; run(); } }, 2000);
+        if (!pre.wait)
+          pre.wait = window.setTimeout(() => {
+            if (pre && !pre.blob) {
+              pre.ctl.abort();
+              pre.failed = true;
+              run();
+            }
+          }, 2000);
         return false;
       }
-      pre.ctl.abort(); pre.failed = true;
+      pre.ctl.abort();
+      pre.failed = true;
     }
     v.src = url;
     return true;
@@ -114,7 +180,16 @@ const poster = await inlineScript('poster');
   /* ---------- The door's seconds (scripts/warm.ts) ----------
      While a first visitor stands at the 18+ question, the film is fetched whole and played from memory at the
      answer; then the 3D rooms' code and first pictures follow it into the cache. */
-  type Pre = { url: string; got: number; total: number; t0: number; ctl: AbortController; blob: string; failed: boolean; wait: number };
+  type Pre = {
+    url: string;
+    got: number;
+    total: number;
+    t0: number;
+    ctl: AbortController;
+    blob: string;
+    failed: boolean;
+    wait: number;
+  };
   let pre: Pre | null = null;
   /** Seconds until the rest is here, at the pace it has come so far. */
   const eta = (p: Pre) => {
@@ -125,8 +200,20 @@ const poster = await inlineScript('poster');
   function prefetch() {
     if (!doorHere || answered() || reduce || frugal()) return;
     const url = video && !video.getAttribute('src') ? cutFor(video) : '';
-    if (!url) { warmRooms(); return; }
-    const p: Pre = pre = { url, got: 0, total: 0, t0: performance.now(), ctl: new AbortController(), blob: '', failed: false, wait: 0 };
+    if (!url) {
+      warmRooms();
+      return;
+    }
+    const p: Pre = (pre = {
+      url,
+      got: 0,
+      total: 0,
+      t0: performance.now(),
+      ctl: new AbortController(),
+      blob: '',
+      failed: false,
+      wait: 0,
+    });
     fetch(url, { signal: p.ctl.signal })
       .then(async (res) => {
         if (!res.ok || !res.body) throw new Error(`film ${res.status}`);
@@ -144,7 +231,11 @@ const poster = await inlineScript('poster');
         if (answered()) run();
         else warmRooms();
       })
-      .catch(() => { p.failed = true; if (answered()) run(); else warmRooms(); });
+      .catch(() => {
+        p.failed = true;
+        if (answered()) run();
+        else warmRooms();
+      });
   }
   function run() {
     if (!video) return;
@@ -170,7 +261,11 @@ const poster = await inlineScript('poster');
     });
     sync();
   }
-  if (hero) new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }).observe(hero);
+  if (hero)
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      run();
+    }).observe(hero);
   run();
 
   const motion = root.classList.contains('motion');
@@ -187,7 +282,8 @@ const poster = await inlineScript('poster');
     // where the hero's logo (the box of its capitals) stands with the page at its top, and where the header's stands
     // when the bar is down: measured at the start and whenever the screen changes
     let dock: { y0: number; cx0: number; w0: number; yh: number; cxh: number; wh: number } | null = null;
-    const HOLD = 64, WAIT = 56;
+    const HOLD = 64,
+      WAIT = 56;
     const SUB = 48;
     const measure = () => {
       dock = null;
@@ -207,7 +303,14 @@ const poster = await inlineScript('poster');
       logo.style.transform = kept;
       if (!a.width || !b.width || a.width < b.width) return;
       // the header's place as if it were down: it may be tucked away just now
-      dock = { y0: a.top + a.height / 2 - top, cx0: a.left + a.width / 2, w0: a.width, yh: hdr.offsetTop + b.top - h.top + b.height / 2, cxh: b.left + b.width / 2, wh: b.width };
+      dock = {
+        y0: a.top + a.height / 2 - top,
+        cx0: a.left + a.width / 2,
+        w0: a.width,
+        yh: hdr.offsetTop + b.top - h.top + b.height / 2,
+        cxh: b.left + b.width / 2,
+        wh: b.width,
+      };
       const oy = a.top + a.height / 2 - box.top;
       logo.style.transformOrigin = `${(a.left + a.width / 2 - box.left).toFixed(1)}px ${oy.toFixed(1)}px`;
       // Where the browser holds the logo once it has climbed level with the header's (position: sticky): the middle
@@ -224,16 +327,22 @@ const poster = await inlineScript('poster');
     const put = (node: Element | null | undefined, name: string, value: string) => {
       if (!node) return;
       let seen = was.get(node);
-      if (!seen) { seen = new Map(); was.set(node, seen); }
+      if (!seen) {
+        seen = new Map();
+        was.set(node, seen);
+      }
       if (seen.get(name) === value) return;
       seen.set(name, value);
       const st = (node as HTMLElement).style;
       if (value === '' && !name.startsWith('--')) st.removeProperty(name);
       else st.setProperty(name, value);
     };
-    const flip = (node: Element, cls: string, on: boolean) => { if (node.classList.contains(cls) !== on) node.classList.toggle(cls, on); };
+    const flip = (node: Element, cls: string, on: boolean) => {
+      if (node.classList.contains(cls) !== on) node.classList.toggle(cls, on);
+    };
     // where the hero stands on the page (read when the screen changes, not on every frame)
-    let top0 = 0, height0 = 1;
+    let top0 = 0,
+      height0 = 1;
     const place = () => {
       const r = el.getBoundingClientRect();
       top0 = r.top + pageY();
@@ -269,7 +378,11 @@ const poster = await inlineScript('poster');
       if (e > 0 && !logo.style.animation) logo.style.animation = 'none';
       const sc = 1 + (dock.wh / dock.w0 - 1) * f;
       const held = Math.min(HOLD, Math.max(0, s - S - WAIT));
-      put(logo, 'transform', e > 0 ? `translateX(${((dock.cxh - dock.cx0) * f).toFixed(1)}px) scale(${sc.toFixed(4)})` : '');
+      put(
+        logo,
+        'transform',
+        e > 0 ? `translateX(${((dock.cxh - dock.cx0) * f).toFixed(1)}px) scale(${sc.toFixed(4)})` : '',
+      );
       put(sign, '--fly', f.toFixed(3));
       // the hand-over, while the two lie one on the other: the header's comes up over it (the bar is in front), and
       // only then does the hero's go (faded against each other, the two let the dark through at the middle)
@@ -280,7 +393,11 @@ const poster = await inlineScript('poster');
       flip(root, 'cover-on', hand < 1);
     };
     const { ask } = follow(set);
-    const again = () => { place(); measure(); ask(); };
+    const again = () => {
+      place();
+      measure();
+      ask();
+    };
     if (motion) root.classList.add('docking');
     addEventListener('resize', again, { passive: true });
     addEventListener('load', again);
@@ -305,18 +422,36 @@ const poster = await inlineScript('poster');
     const strike = () => {
       if (!sign) return;
       const run = sign.animate(
-        [{ opacity: 0 }, { opacity: 0.85, offset: 0.12 }, { opacity: 0.08, offset: 0.18 }, { opacity: 1, offset: 0.36 }, { opacity: 0.45, offset: 0.42 }, { opacity: 1, offset: 0.58 }, { opacity: 1 }],
+        [
+          { opacity: 0 },
+          { opacity: 0.85, offset: 0.12 },
+          { opacity: 0.08, offset: 0.18 },
+          { opacity: 1, offset: 0.36 },
+          { opacity: 0.45, offset: 0.42 },
+          { opacity: 1, offset: 0.58 },
+          { opacity: 1 },
+        ],
         { duration: 900, easing: 'linear', fill: 'both' },
       );
       sign.style.removeProperty('opacity');
-      run.finished.then(() => run.cancel(), () => {});
+      run.finished.then(
+        () => run.cancel(),
+        () => {},
+      );
     };
     const go = () => setTimeout(() => glitchIn(logo, svg, { strike }), 850);
     // the page made ready at the key's press but not yet begun (.gate-hold, scripts/gate.ts)
-    const answered = () => root.classList.contains('age-ok') || (root.classList.contains('gate-out') && !root.classList.contains('gate-hold'));
+    const answered = () =>
+      root.classList.contains('age-ok') ||
+      (root.classList.contains('gate-out') && !root.classList.contains('gate-hold'));
     if (answered()) go();
     else {
-      const ob = new MutationObserver(() => { if (answered()) { ob.disconnect(); go(); } });
+      const ob = new MutationObserver(() => {
+        if (answered()) {
+          ob.disconnect();
+          go();
+        }
+      });
       ob.observe(root, { attributes: true, attributeFilter: ['class'] });
     }
   }

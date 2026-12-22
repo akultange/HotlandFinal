@@ -1,8 +1,10 @@
 /* The first screen's measures, shared by the 18+ door (AgeGate.astro, on every page) and the home hero (Hero.astro). The
    door's name and the hero's logo stand in one place: when the door opens nothing has to travel, the concrete leaves and
    the club's name is where it was. */
-.hv, .gate-in {
-  height: 100svh; min-height: 600px;
+.hv,
+.gate-in {
+  height: 100svh;
+  min-height: 600px;
   container-type: size;
   /* the side margins (the page's own column on very wide screens), the space under the last line, the gap above the words,
      and how tall the words are (a close guess) */
@@ -14,13 +16,19 @@
      under it and the words split two to one) */
   --mw: calc(100cqw - 2 * var(--inl));
   --mh: calc(var(--mw) * var(--wr));
-  --cy: calc(var(--hdr) + max(0px, 100cqh - var(--hdr) - var(--mh) - var(--hv-gap) - var(--copy-h)) * 2 / 3 + var(--mh) / 2);
+  --cy: calc(
+    var(--hdr) + max(0px, 100cqh - var(--hdr) - var(--mh) - var(--hv-gap) - var(--copy-h)) * 2 / 3 + var(--mh) / 2
+  );
   --nh0: min(clamp(34px, 4.3cqw, 64px), calc((50cqw - var(--inl)) * 735 / var(--wl)));
   /* the logo's room, from --lt to --lb, and the height of its name in it (--nh, the name's box; the sign through the L is
      ten times as tall) */
   --lt: max(12px, 2.4cqh);
   --lb: calc(var(--cy) + var(--mh) / 2 + var(--hv-gap) - max(10px, 1.6cqh));
-  --nh: min(clamp(20px, 4.3cqw, 96px), calc((50cqw - var(--inl)) * 735 / var(--wl)), calc((var(--lb) - var(--lt)) / 10.06));
+  --nh: min(
+    clamp(20px, 4.3cqw, 96px),
+    calc((50cqw - var(--inl)) * 735 / var(--wl)),
+    calc((var(--lb) - var(--lt)) / 10.06)
+  );
 }
 
 /* ---------- Phones ---------- */
@@ -28,14 +36,21 @@
   /* The screen ends where the phone's action dock begins: what lies under the dock is already the next section, so once the
      page moves there is no empty band between the name and Афиша. Never shorter than 480px: on a 320 x 568 phone the
      screen's 496px above the dock then hold it all. */
-  .hv, .gate-in { height: calc(100svh - var(--dock)); min-height: 480px; --hv-pb: 24px; --hv-gap: 22px; }
+  .hv,
+  .gate-in {
+    height: calc(100svh - var(--dock));
+    min-height: 480px;
+    --hv-pb: 24px;
+    --hv-gap: 22px;
+  }
 }
 
 /* ---------- A phone held upright ----------
    The line of light is the picture. On the door it is the joint; in the header it has grown into a gap, --mw wide
    and --mh tall from the top of the screen, the film sharp inside it. */
 @media (max-width: 899px) and (orientation: portrait) {
-  .hv, .gate-in {
+  .hv,
+  .gate-in {
     /* the words' height: the door's question and the one line under it (their sizes here, each on one line), the
        buttons' row, and the gaps between them */
     --copy-h: calc(clamp(27px, 8.6vw, 42px) * 1.05 + min(17px, 4.6vw) * 1.6 + 78px);
@@ -52,8 +67,10 @@
 
 /* ---------- A phone held sideways (or any screen as short) ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
-  .hv, .gate-in {
-    height: 100svh; min-height: 300px;
+  .hv,
+  .gate-in {
+    height: 100svh;
+    min-height: 300px;
     --hv-pb: max(14px, env(safe-area-inset-bottom, 0px));
     --hv-gap: 12px;
     --copy-h: 116px;

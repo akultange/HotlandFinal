@@ -19,7 +19,7 @@ async function post(url: string, words: Record<string, unknown>, within: number)
       body: JSON.stringify(words),
       signal: AbortSignal.timeout(within),
     });
-    return await answer.json() as Answer;
+    return (await answer.json()) as Answer;
   } catch {
     return {}; // no line, no server, or no answer in time
   }

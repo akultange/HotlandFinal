@@ -27,7 +27,8 @@ const L = {
   },
   en: {
     title: 'Booking',
-    description: 'Book a table, a booth by the stage or a private room at HOTLAND: your name and phone, then a call from your manager.',
+    description:
+      'Book a table, a booth by the stage or a private room at HOTLAND: your name and phone, then a call from your manager.',
     sub: 'A table in the main room, a booth by the stage <em>or a private room</em>',
     lead: 'Leave your name and phone. Your manager calls back to confirm.',
     alt: 'At the table: hands in dark suits raise glasses of whisky over the ice bucket',
@@ -43,10 +44,13 @@ const L = {
   },
 }[lang];
 ---
+
 <Base lang={lang} title={L.title} description={L.description}>
   {/* Closed, the button under the page's name opens it again. */}
   <PageTitle title={L.title} sub={L.sub} lead={L.lead}>
-    <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">{t.book}</button>
+    <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">
+      {t.book}
+    </button>
   </PageTitle>
 
   <section class="sec">
@@ -62,20 +66,38 @@ const L = {
           <p class="t-s" set:html={keepShort(L.ask, lang)} />
           <div class="btns">
             {/* a dark button: «Забронировать» stays the page's one main action */}
-            <button class="btn btn-sm" type="button" data-contact="callback">{t.callback}</button>
+            <button class="btn btn-sm" type="button" data-contact="callback">
+              {t.callback}
+            </button>
           </div>
           {(site.whatsapp || site.telegram) && <p class="t-s">{f.faster}</p>}
           {(site.whatsapp || site.telegram) && (
             <div class="btns invite-msg">
-              {site.whatsapp && <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
-              {site.telegram && <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+              {site.whatsapp && (
+                <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">
+                  WhatsApp
+                </a>
+              )}
+              {site.telegram && (
+                <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">
+                  Telegram
+                </a>
+              )}
             </div>
           )}
         </div>
         <div class="stack fine">
           <h2 class="t-m">{f.termsTitle}</h2>
-          <div class="rows">{f.terms.map((x) => <div class="row"><span class="k" set:html={keepShort(x, lang)} /></div>)}</div>
-          <a class="lnk" href={`/${lang}/terms/`}>{f.allTerms}</a>
+          <div class="rows">
+            {f.terms.map((x) => (
+              <div class="row">
+                <span class="k" set:html={keepShort(x, lang)} />
+              </div>
+            ))}
+          </div>
+          <a class="lnk" href={`/${lang}/terms/`}>
+            {f.allTerms}
+          </a>
         </div>
       </aside>
     </div>
@@ -84,27 +106,68 @@ const L = {
 
 <style>
   /* The page's picture and the card beside it, right under the page's name. */
-  .bkp-shot { grid-column: 1 / span 7; }
-  .bkp-side { grid-column: 9 / span 4; gap: 56px; }
+  .bkp-shot {
+    grid-column: 1 / span 7;
+  }
+  .bkp-side {
+    grid-column: 9 / span 4;
+    gap: 56px;
+  }
   /* an upright photograph in a frame a little wider than tall: the frame keeps its middle band, the raised
      glasses with the ice bucket under them and the lamp behind */
-  .bkp-shot :global(.photo) { aspect-ratio: 5 / 4; }
-  .bkp-shot :global(.photo img) { object-position: 50% 42%; }
-  @media (min-width: 900px) and (min-height: 600px) { .bkp-shot { position: sticky; top: calc(var(--hdr) + 24px); align-self: start; } }
+  .bkp-shot :global(.photo) {
+    aspect-ratio: 5 / 4;
+  }
+  .bkp-shot :global(.photo img) {
+    object-position: 50% 42%;
+  }
+  @media (min-width: 900px) and (min-height: 600px) {
+    .bkp-shot {
+      position: sticky;
+      top: calc(var(--hdr) + 24px);
+      align-self: start;
+    }
+  }
   /* The card beside the picture, square-cut, as wide as its column: the club's logo and the ways to ask. Its buttons stand
      in one column of one width: the two requests one under the other, the two messengers side by side under them, each
      half that width. */
   .invite {
-    position: relative; display: grid; gap: 20px; justify-items: center; justify-self: stretch; text-align: center;
-    padding: clamp(36px, 4vw, 52px) clamp(24px, 3vw, 40px); background: var(--lacquer); border: 1px solid var(--rule-2);
+    position: relative;
+    display: grid;
+    gap: 20px;
+    justify-items: center;
+    justify-self: stretch;
+    text-align: center;
+    padding: clamp(36px, 4vw, 52px) clamp(24px, 3vw, 40px);
+    background: var(--lacquer);
+    border: 1px solid var(--rule-2);
   }
-  .invite > :global(.logo) { margin: 8px 0 12px; }
-  .invite .t-s { text-wrap: balance; }
-  .invite .btns { display: grid; gap: 10px; width: min(100%, 264px); }
-  .invite .invite-msg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .invite .btn { padding-inline: 10px; }
+  .invite > :global(.logo) {
+    margin: 8px 0 12px;
+  }
+  .invite .t-s {
+    text-wrap: balance;
+  }
+  .invite .btns {
+    display: grid;
+    gap: 10px;
+    width: min(100%, 264px);
+  }
+  .invite .invite-msg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .invite .btn {
+    padding-inline: 10px;
+  }
   /* the terms in short, at the reading size */
-  .fine { gap: 20px; }
-  .fine .row { padding: 13px 0; }
-  .fine .row .k { font-size: 16px; color: var(--fg-2); }
+  .fine {
+    gap: 20px;
+  }
+  .fine .row {
+    padding: 13px 0;
+  }
+  .fine .row .k {
+    font-size: 16px;
+    color: var(--fg-2);
+  }
 </style>

@@ -8,14 +8,19 @@ import { galleryPhotos, galleryText, type GalleryPhoto } from '../data/gallery';
 import GalleryNights from './GalleryNights.astro';
 import '../styles/gallery.css';
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const n = galleryPhotos.length;
 const of = say(lang, 'из', 'of', '/'); // «3 из 16»
 // How much scroll the walk takes while the stage stays on screen, in steps (the script uses the same rule): one step
 // per picture, more around the big moments, and a pause on the last one.
 const weight = 0.6 + galleryPhotos.slice(1).reduce((s, p, i) => s + (p.wide || galleryPhotos[i].wide ? 1.45 : 1), 0);
-const ratioOf = (r: string) => { const [a, b] = r.split('/').map(Number); return a / b; };
+const ratioOf = (r: string) => {
+  const [a, b] = r.split('/').map(Number);
+  return a / b;
+};
 // How wide a picture is drawn when the walk stops in front of it (the script's layout), so the browser picks the
 // right file.
 const sizesOf = (p: GalleryPhoto) =>
@@ -23,12 +28,22 @@ const sizesOf = (p: GalleryPhoto) =>
     ? '(max-width: 899px) 96vw, 84vw'
     : `(max-width: 430px) 320px, (max-width: 899px) 80vw, ${Math.min(60, Math.round(60 * ratioOf(p.ratio)))}vw`;
 ---
+
 <section class="gxd" id="photos" aria-labelledby="gxd-h" data-gxd style={`--gxw:${weight.toFixed(2)}`}>
-  <h2 class="sr-only" id="gxd-h">{tr(galleryText.photos, lang)}</h2>
+  <h2 class="sr-only" id="gxd-h">
+    {tr(galleryText.photos, lang)}
+  </h2>
   <div class="gxd-stage">
     <ul class="gxd-world">
       {galleryPhotos.map((p, i) => (
-        <li class:list={['gxd-item', { wide: p.wide }]} style={`--r:${p.ratio};--rn:${ratioOf(p.ratio).toFixed(4)}`} data-ratio={p.ratio} data-wide={p.wide ? '' : undefined} data-film={p.film} data-night={p.night}>
+        <li
+          class:list={['gxd-item', { wide: p.wide }]}
+          style={`--r:${p.ratio};--rn:${ratioOf(p.ratio).toFixed(4)}`}
+          data-ratio={p.ratio}
+          data-wide={p.wide ? '' : undefined}
+          data-film={p.film}
+          data-night={p.night}
+        >
           <button class="gxd-open" type="button">
             <span class="gxd-ph">
               <img
@@ -51,7 +66,21 @@ const sizesOf = (p: GalleryPhoto) =>
       <GalleryNights lang={lang} place="walk" />
       <div class="gxd-meter">
         {/* the ticks are a control too: tap one, or press and slide along them, to walk to that picture */}
-        <span class="gxd-ticks" role="slider" tabindex="0" aria-label={say(lang, 'Фотографии', 'Photographs', '照片')} aria-valuemin="1" aria-valuemax={n} aria-valuenow="1" aria-valuetext={`1 ${of} ${n}`} data-of={of}>{galleryPhotos.map(() => <i />)}</span>
+        <span
+          class="gxd-ticks"
+          role="slider"
+          tabindex="0"
+          aria-label={say(lang, 'Фотографии', 'Photographs', '照片')}
+          aria-valuemin="1"
+          aria-valuemax={n}
+          aria-valuenow="1"
+          aria-valuetext={`1 ${of} ${n}`}
+          data-of={of}
+        >
+          {galleryPhotos.map(() => (
+            <i />
+          ))}
+        </span>
       </div>
     </div>
   </div>
@@ -68,83 +97,113 @@ const sizesOf = (p: GalleryPhoto) =>
   const root = document.documentElement;
   const sec = document.querySelector<HTMLElement>('[data-gxd]');
 
-  type Depth = { click: (i: number) => boolean; focus: (i: number) => void; show: (set: number[], from: 'top' | 'walk') => void };
+  type Depth = {
+    click: (i: number) => boolean;
+    focus: (i: number) => void;
+    show: (set: number[], from: 'top' | 'walk') => void;
+  };
   /** The page's scroll, moved at once: through the smooth scroller where it runs, so a glide under way does not
    *  carry the page back. */
   const jumpTo = (top: number) => {
     const l = window.__lenis;
-    if (l) { l.resize(); l.scrollTo(top, { immediate: true, force: true }); }
+    if (l) {
+      l.resize();
+      l.scrollTo(top, { immediate: true, force: true });
+    }
     window.scrollTo({ top, behavior: 'instant' });
   };
 
-  if (sec) setUp(() => {
-    const items = Array.from(sec.querySelectorAll<HTMLElement>('.gxd-item'));
+  if (sec)
+    setUp(() => {
+      const items = Array.from(sec.querySelectorAll<HTMLElement>('.gxd-item'));
 
-    /* ---------- the nights: which pictures are shown (GalleryNights.astro) ---------- */
-    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gxn] .gxn-b'));
-    const known = new Set(buttons.map((b) => b.dataset.night || ''));
-    const setOf = (night: string) => items.map((_, i) => i).filter((i) => !night || items[i].dataset.night === night);
-    // the address first, /gallery/?event=silver, then what the page opens on
-    const asked = new URLSearchParams(location.search).get('event');
-    let night = asked && known.has(asked) ? asked : buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.night || '';
-    let shown = setOf(night);
-    /** Both rows and the page's count say which night it is; in a row longer than its place, its name comes into
-     *  view. */
-    const say = (smooth: boolean) => {
-      buttons.forEach((b) => {
-        const on = (b.dataset.night || '') === night;
-        b.setAttribute('aria-pressed', String(on));
-        const row = b.parentElement!;
-        if (on && row.scrollWidth > row.clientWidth + 1) row.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - row.clientWidth / 2, behavior: smooth ? 'smooth' : 'auto' });
-      });
-      const b = document.querySelector('[data-gx-photos] b');
-      if (b) b.textContent = String(shown.length);
-    };
-    const view = (i: number, from: Element) =>
-      document.dispatchEvent(new CustomEvent('gx:view', { detail: { list: 'photos', i, from, only: night ? shown : null } }));
+      /* ---------- the nights: which pictures are shown (GalleryNights.astro) ---------- */
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gxn] .gxn-b'));
+      const known = new Set(buttons.map((b) => b.dataset.night || ''));
+      const setOf = (night: string) => items.map((_, i) => i).filter((i) => !night || items[i].dataset.night === night);
+      // the address first, /gallery/?event=silver, then what the page opens on
+      const asked = new URLSearchParams(location.search).get('event');
+      let night =
+        asked && known.has(asked)
+          ? asked
+          : buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.night || '';
+      let shown = setOf(night);
+      /** Both rows and the page's count say which night it is; in a row longer than its place, its name comes into
+       *  view. */
+      const say = (smooth: boolean) => {
+        buttons.forEach((b) => {
+          const on = (b.dataset.night || '') === night;
+          b.setAttribute('aria-pressed', String(on));
+          const row = b.parentElement!;
+          if (on && row.scrollWidth > row.clientWidth + 1)
+            row.scrollTo({
+              left: b.offsetLeft + b.offsetWidth / 2 - row.clientWidth / 2,
+              behavior: smooth ? 'smooth' : 'auto',
+            });
+        });
+        const b = document.querySelector('[data-gx-photos] b');
+        if (b) b.textContent = String(shown.length);
+      };
+      const view = (i: number, from: Element) =>
+        document.dispatchEvent(
+          new CustomEvent('gx:view', { detail: { list: 'photos', i, from, only: night ? shown : null } }),
+        );
 
-    let depth: Depth | null = null;
-    if (root.classList.contains('motion')) {
-      try {
-        depth = walk(sec, items, shown);
-      } catch (err) {
-        console.error(err);
-        sec.classList.remove('is-3d');
-        items.forEach((it) => ['width', 'height', 'transform', 'opacity', 'filter'].forEach((p) => it.style.removeProperty(p)));
-        depth = null;
+      let depth: Depth | null = null;
+      if (root.classList.contains('motion')) {
+        try {
+          depth = walk(sec, items, shown);
+        } catch (err) {
+          console.error(err);
+          sec.classList.remove('is-3d');
+          items.forEach((it) =>
+            ['width', 'height', 'transform', 'opacity', 'filter'].forEach((p) => it.style.removeProperty(p)),
+          );
+          depth = null;
+        }
       }
-    }
-    let refit: (() => void) | null = null;
-    const only = () => items.forEach((it, i) => { it.hidden = !shown.includes(i); });
-    if (!depth) {
-      sec.classList.add('gx-still');
-      only();
-      refit = rows(sec, items);
-    }
-    say(false);
-    buttons.forEach((b) => b.addEventListener('click', () => {
-      const to = b.dataset.night || '';
-      const from = b.closest<HTMLElement>('[data-gxn]')!.dataset.gxn as 'top' | 'walk';
-      if (to === night) return;
-      night = to;
-      shown = setOf(night);
-      say(true);
-      const url = new URL(location.href);
-      if (night) url.searchParams.set('event', night); else url.searchParams.delete('event');
-      history.replaceState(history.state, '', url);
-      if (depth) depth.show(shown, from);
-      else { only(); refit?.(); }
-    }));
-    items.forEach((it, i) => {
-      const b = it.querySelector<HTMLButtonElement>('.gxd-open')!;
-      b.addEventListener('click', () => {
-        if (depth && depth.click(i)) return;
-        view(i, b);
+      let refit: (() => void) | null = null;
+      const only = () =>
+        items.forEach((it, i) => {
+          it.hidden = !shown.includes(i);
+        });
+      if (!depth) {
+        sec.classList.add('gx-still');
+        only();
+        refit = rows(sec, items);
+      }
+      say(false);
+      buttons.forEach((b) =>
+        b.addEventListener('click', () => {
+          const to = b.dataset.night || '';
+          const from = b.closest<HTMLElement>('[data-gxn]')!.dataset.gxn as 'top' | 'walk';
+          if (to === night) return;
+          night = to;
+          shown = setOf(night);
+          say(true);
+          const url = new URL(location.href);
+          if (night) url.searchParams.set('event', night);
+          else url.searchParams.delete('event');
+          history.replaceState(history.state, '', url);
+          if (depth) depth.show(shown, from);
+          else {
+            only();
+            refit?.();
+          }
+        }),
+      );
+      items.forEach((it, i) => {
+        const b = it.querySelector<HTMLButtonElement>('.gxd-open')!;
+        b.addEventListener('click', () => {
+          if (depth && depth.click(i)) return;
+          view(i, b);
+        });
+        // keyboard: tabbing to a picture walks up to it
+        b.addEventListener('focus', () => {
+          if (depth && b.matches(':focus-visible')) depth.focus(i);
+        });
       });
-      // keyboard: tabbing to a picture walks up to it
-      b.addEventListener('focus', () => { if (depth && b.matches(':focus-visible')) depth.focus(i); });
     });
-  });
 
   /** Without the walk: the pictures in rows that fill the width, every picture in a row the same height (so there
    *  are no holes), each run of pictures closed by its wide one across the page. */
@@ -177,7 +236,10 @@ const sizesOf = (p: GalleryPhoto) =>
           best[i] = Infinity;
           for (let j = i - 1; j >= 0 && i - j <= 5; j--) {
             const c = best[j] + (height(j, i) / aim - 1) ** 2;
-            if (c < best[i]) { best[i] = c; from[i] = j; }
+            if (c < best[i]) {
+              best[i] = c;
+              from[i] = j;
+            }
           }
         }
         // a hair under the full width, so the browser never wraps a row early; it grows back to fill it
@@ -187,13 +249,21 @@ const sizesOf = (p: GalleryPhoto) =>
         }
         run = [];
       };
-      els.forEach((el, i) => { if (el.classList.contains('wide')) place(); else run.push(i); });
+      els.forEach((el, i) => {
+        if (el.classList.contains('wide')) place();
+        else run.push(i);
+      });
       place();
     };
     fit();
     new ResizeObserver(fit).observe(list);
     // another night: the rows made again of its pictures
-    return () => { els = all.filter((el) => !el.hidden); rn = shape(); was = 0; fit(); };
+    return () => {
+      els = all.filter((el) => !el.hidden);
+      rn = shape();
+      was = 0;
+      fit();
+    };
   }
 
   /** The walk through the room. Returns null-safe handlers for clicks and focus. */
@@ -206,12 +276,28 @@ const sizesOf = (p: GalleryPhoto) =>
     const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const saveData = saving();
     const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-    const smooth = (t: number) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
+    const smooth = (t: number) => {
+      const x = clamp(t, 0, 1);
+      return x * x * (3 - 2 * x);
+    };
 
     type It = {
-      el: HTMLElement; ph: HTMLElement; img: HTMLImageElement | null; ratio: number; wide: boolean; film?: string;
-      x: number; y: number; z: number; w: number; h: number; stop: number;
-      on: boolean; op: number; bl: number; pe: boolean;
+      el: HTMLElement;
+      ph: HTMLElement;
+      img: HTMLImageElement | null;
+      ratio: number;
+      wide: boolean;
+      film?: string;
+      x: number;
+      y: number;
+      z: number;
+      w: number;
+      h: number;
+      stop: number;
+      on: boolean;
+      op: number;
+      bl: number;
+      pe: boolean;
     };
     const all: It[] = els.map((el, i) => {
       const [a, b] = (el.dataset.ratio || '3/4').split('/').map(Number);
@@ -231,8 +317,22 @@ const sizesOf = (p: GalleryPhoto) =>
         }
       }
       return {
-        el, ph: el.querySelector<HTMLElement>('.gxd-ph')!, img, ratio: a / b, wide, film: el.dataset.film,
-        x: 0, y: 0, z: 0, w: 0, h: 0, stop: 0, on: false, op: -1, bl: -1, pe: false,
+        el,
+        ph: el.querySelector<HTMLElement>('.gxd-ph')!,
+        img,
+        ratio: a / b,
+        wide,
+        film: el.dataset.film,
+        x: 0,
+        y: 0,
+        z: 0,
+        w: 0,
+        h: 0,
+        stop: 0,
+        on: false,
+        op: -1,
+        bl: -1,
+        pe: false,
       };
     });
     /** Where the page's picture i stands in the walk now (-1: not in it). */
@@ -286,8 +386,16 @@ const sizesOf = (p: GalleryPhoto) =>
       { x: -0.05, y: 0.035, s: 1.05, ry: 4, rz: 0, dz: 1.05 },
       { x: -0.17, y: -0.03, s: 0.9, ry: 9, rz: 1.2, dz: 0.95 },
     ];
-    let W = 0, H = 0, P = 1000, D = 900, phone = false, ox = 0, oy = 0;
-    let wts: number[] = [], cum: number[] = [], total = 1;
+    let W = 0,
+      H = 0,
+      P = 1000,
+      D = 900,
+      phone = false,
+      ox = 0,
+      oy = 0;
+    let wts: number[] = [],
+      cum: number[] = [],
+      total = 1;
 
     function layout() {
       W = stage.clientWidth;
@@ -306,7 +414,10 @@ const sizesOf = (p: GalleryPhoto) =>
         if (i > 0) z -= D * (it.wide || its[i - 1].wide ? 1.25 : slot.dz);
         it.z = z;
         it.stop = -z;
-        let w: number, h: number, ry = 0, rz = 0;
+        let w: number,
+          h: number,
+          ry = 0,
+          rz = 0;
         if (it.wide) {
           w = phone ? W * 0.96 : Math.min(W * 0.84, H * 0.84 * it.ratio);
           h = w / it.ratio;
@@ -319,7 +430,10 @@ const sizesOf = (p: GalleryPhoto) =>
           w = h * it.ratio;
           const room = (1 - 2 * Math.abs(slot.x) + (phone ? 0.1 : 0.06)) * W;
           const maxW = Math.min((phone ? W * 0.8 : W * 0.56) * slot.s, room);
-          if (w > maxW) { w = maxW; h = w / it.ratio; }
+          if (w > maxW) {
+            w = maxW;
+            h = w / it.ratio;
+          }
           it.x = slot.x * W;
           it.y = slot.y * H;
           ry = slot.ry;
@@ -340,7 +454,10 @@ const sizesOf = (p: GalleryPhoto) =>
       wts.forEach((w, k) => cum.push(cum[k] + w));
       total = cum[cum.length - 1];
       sec.style.setProperty('--gxw', total.toFixed(2)); // the section as tall as this walk: gallery.css
-      its.forEach((it) => { it.op = -1; it.bl = -1; });
+      its.forEach((it) => {
+        it.op = -1;
+        it.bl = -1;
+      });
       force = true;
     }
 
@@ -349,7 +466,9 @@ const sizesOf = (p: GalleryPhoto) =>
     const ease = (t: number) => t - (0.55 * Math.sin(2 * Math.PI * t)) / (2 * Math.PI);
     // Before the stage reaches the top (the first `lead` pixels of scroll) the camera walks up to the first picture,
     // so the walk starts with the first scroll; it stands in front of it exactly when the stage stays.
-    let secTop = 0, lead = 0, run = 1;
+    let secTop = 0,
+      lead = 0,
+      run = 1;
     function measure() {
       const r = sec.getBoundingClientRect();
       secTop = r.top + scrollY;
@@ -392,12 +511,23 @@ const sizesOf = (p: GalleryPhoto) =>
     }
 
     /* ---------- drawing ---------- */
-    let c = 0, cT = 0, fi = 0, active = -1, lo = 0, hi = -1, force = true, lastCam = NaN, running = true;
+    let c = 0,
+      cT = 0,
+      fi = 0,
+      active = -1,
+      lo = 0,
+      hi = -1,
+      force = true,
+      lastCam = NaN,
+      running = true;
     // intro: how far back in the dark the camera still is; fade, push: the pictures going as another night is chosen
     const st = { intro: 0, fade: 1, push: 0 };
     function setActive(a: number) {
       const m = markOf(a);
-      ticks.forEach((t, i) => { t.classList.toggle('past', i < m); t.classList.toggle('now', i === m); });
+      ticks.forEach((t, i) => {
+        t.classList.toggle('past', i < m);
+        t.classList.toggle('now', i === m);
+      });
       if (bar) {
         bar.setAttribute('aria-valuenow', String(a + 1));
         bar.setAttribute('aria-valuetext', `${a + 1} ${bar.dataset.of} ${N}`);
@@ -418,7 +548,10 @@ const sizesOf = (p: GalleryPhoto) =>
         it.el.style.opacity = '0';
         it.op = 0;
         it.bl = -1;
-        if (it.pe) { it.el.classList.remove('live'); it.pe = false; }
+        if (it.pe) {
+          it.el.classList.remove('live');
+          it.pe = false;
+        }
       }
     }
     function render(cam: number) {
@@ -444,25 +577,38 @@ const sizesOf = (p: GalleryPhoto) =>
           it.op = op;
         }
         const pe = op > 0.3;
-        if (pe !== it.pe) { it.el.classList.toggle('live', pe); it.pe = pe; }
+        if (pe !== it.pe) {
+          it.el.classList.toggle('live', pe);
+          it.pe = pe;
+        }
         if (!phone) {
           // a trace of blur is none at all, so the picture in front of you is always sharp
           const b0 = op > 0 ? blurAt(zr, s) : 0;
           const bl = b0 < 0.15 ? 0 : b0;
-          if (Math.abs(bl - it.bl) > 0.15 || (bl === 0 && it.bl !== 0)) { it.el.style.filter = `blur(${bl.toFixed(2)}px)`; it.bl = bl; }
+          if (Math.abs(bl - it.bl) > 0.15 || (bl === 0 && it.bl !== 0)) {
+            it.el.style.filter = `blur(${bl.toFixed(2)}px)`;
+            it.bl = bl;
+          }
         }
       }
     }
 
     /* ---------- a picture with a film comes to life when you stop in front of it ---------- */
-    let still = 0, filmOf: It | null = null, film: HTMLVideoElement | null = null;
+    let still = 0,
+      filmOf: It | null = null,
+      film: HTMLVideoElement | null = null;
     function stopFilm() {
       const v = film;
       film = null;
       filmOf = null;
       if (!v) return;
       v.classList.remove('on');
-      setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }, 700);
+      setTimeout(() => {
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+        v.remove();
+      }, 700);
     }
     function settle(dt: number) {
       const it = its[active];
@@ -479,10 +625,14 @@ const sizesOf = (p: GalleryPhoto) =>
     const play = player(() => showFilm());
     function showFilm() {
       const v = film;
-      if (v?.paused) play(v, () => { if (film === v) v.classList.add('on'); });
+      if (v?.paused)
+        play(v, () => {
+          if (film === v) v.classList.add('on');
+        });
     }
 
-    let last = performance.now(), rowIn = false;
+    let last = performance.now(),
+      rowIn = false;
     function tick() {
       const now = performance.now();
       const dt = Math.min(64, now - last);
@@ -491,8 +641,12 @@ const sizesOf = (p: GalleryPhoto) =>
       measure();
       // the names at the walk's foot, while the stage holds the screen (under the title they have their own row)
       const held = scrollY > secTop - H * 0.3 && scrollY < secTop + run + H * 0.25;
-      if (held !== rowIn) { rowIn = held; nightsRow?.classList.toggle('is-in', held); }
-      if (scrollY + innerHeight < secTop - 40 || scrollY > secTop + run + H + 40) { // off screen
+      if (held !== rowIn) {
+        rowIn = held;
+        nightsRow?.classList.toggle('is-in', held);
+      }
+      if (scrollY + innerHeight < secTop - 40 || scrollY > secTop + run + H + 40) {
+        // off screen
         if (film) stopFilm();
         return;
       }
@@ -517,7 +671,16 @@ const sizesOf = (p: GalleryPhoto) =>
     gsap.ticker.add(tick);
 
     // the entrance: the pictures come out of the dark towards you
-    const start = () => gsap.to(st, { intro: 0, duration: 2.2, ease: 'expo.out', delay: 0.15, onUpdate: () => { force = true; } });
+    const start = () =>
+      gsap.to(st, {
+        intro: 0,
+        duration: 2.2,
+        ease: 'expo.out',
+        delay: 0.15,
+        onUpdate: () => {
+          force = true;
+        },
+      });
 
     /* ---------- another night ----------
        The camera steps on through the pictures it stands among as they go dark, the walk is hung with the other
@@ -531,7 +694,16 @@ const sizesOf = (p: GalleryPhoto) =>
       if (busy) return;
       stopFilm();
       gsap.killTweensOf(st);
-      gsap.to(st, { fade: 0, push: 0.32 * D, duration: 0.42, ease: 'power2.in', onUpdate: () => { force = true; }, onComplete: hang });
+      gsap.to(st, {
+        fade: 0,
+        push: 0.32 * D,
+        duration: 0.42,
+        ease: 'power2.in',
+        onUpdate: () => {
+          force = true;
+        },
+        onComplete: hang,
+      });
     }
     function hang() {
       const set = next!;
@@ -541,7 +713,8 @@ const sizesOf = (p: GalleryPhoto) =>
       N = its.length;
       marks();
       active = -1;
-      lo = 0; hi = -1;
+      lo = 0;
+      hi = -1;
       measure();
       const inWalk = scrollY >= secTop - 2;
       layout();
@@ -554,7 +727,14 @@ const sizesOf = (p: GalleryPhoto) =>
       force = true;
       render(c + st.intro);
       last = performance.now();
-      gsap.to(st, { intro: 0, duration: 1.7, ease: 'expo.out', onUpdate: () => { force = true; } });
+      gsap.to(st, {
+        intro: 0,
+        duration: 1.7,
+        ease: 'expo.out',
+        onUpdate: () => {
+          force = true;
+        },
+      });
       if (phone) quiet();
     }
     onceOpen(start);
@@ -564,7 +744,8 @@ const sizesOf = (p: GalleryPhoto) =>
     function quiet() {
       if (saveData) return;
       const soon = () => idle(more, 1500, 250);
-      const of = its, end = Math.min(40, of.length);
+      const of = its,
+        end = Math.min(40, of.length);
       let q = 0;
       const more = () => {
         if (of !== its) return; // another night since
@@ -574,7 +755,11 @@ const sizesOf = (p: GalleryPhoto) =>
         load(of[q]);
         if (img.complete) soon();
         else {
-          const on = () => { img.removeEventListener('load', on); img.removeEventListener('error', on); soon(); };
+          const on = () => {
+            img.removeEventListener('load', on);
+            img.removeEventListener('error', on);
+            soon();
+          };
           img.addEventListener('load', on);
           img.addEventListener('error', on);
         }
@@ -589,13 +774,19 @@ const sizesOf = (p: GalleryPhoto) =>
     let rz = 0;
     addEventListener('resize', () => {
       clearTimeout(rz);
-      rz = window.setTimeout(() => { layout(); measure(); }, 120);
+      rz = window.setTimeout(() => {
+        layout();
+        measure();
+      }, 120);
     });
     // The viewer covers the stage.
     document.addEventListener('gx:viewer', (e) => {
       running = !(e as CustomEvent<{ open: boolean }>).detail.open;
       if (!running) stopFilm();
-      else { force = true; last = performance.now(); }
+      else {
+        force = true;
+        last = performance.now();
+      }
     });
     // the viewer was left on another photo: the walk is there already when it closes
     document.addEventListener('gx:goto', (e) => {
@@ -637,10 +828,16 @@ const sizesOf = (p: GalleryPhoto) =>
         e.preventDefault();
         held = e.pointerId;
         bar.classList.add('held');
-        try { bar.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+        try {
+          bar.setPointerCapture(e.pointerId);
+        } catch {
+          /* the pointer is already gone */
+        }
         jump(placeAt(e.clientX));
       });
-      bar.addEventListener('pointermove', (e) => { if (e.pointerId === held) jump(placeAt(e.clientX)); });
+      bar.addEventListener('pointermove', (e) => {
+        if (e.pointerId === held) jump(placeAt(e.clientX));
+      });
       const letGo = (e: PointerEvent) => {
         if (e.pointerId !== held) return;
         held = -1;
@@ -666,7 +863,10 @@ const sizesOf = (p: GalleryPhoto) =>
         go(i); // further off: walk up to it
         return true;
       },
-      focus(at) { const i = placeOf(at); if (i >= 0 && Math.abs(fi - i) > 0.3) go(i); },
+      focus(at) {
+        const i = placeOf(at);
+        if (i >= 0 && Math.abs(fi - i) > 0.3) go(i);
+      },
       show,
     };
   }

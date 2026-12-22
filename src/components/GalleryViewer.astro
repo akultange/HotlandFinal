@@ -8,40 +8,84 @@ import { galleryPhotos, galleryFilms } from '../data/gallery';
 import { holdShort } from '../data/format';
 import '../styles/gallery.css';
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 // the films have a name and a line under it; the photographs carry no words (they are described for screen readers)
 const data = {
   photos: galleryPhotos.map((p) => ({ src: p.src, thumb: p.thumb, ratio: p.ratio, alt: tr(p.alt, lang) })),
   films: galleryFilms.map((f) => ({
-    src: f.src, srcPhone: f.srcPhone, poster: f.poster, posterPhone: f.posterPhone, ratio: f.ratio, ratioPhone: f.ratioPhone,
-    cap: f.time ? `${f.time} · ${tr(f.cap, lang)}` : tr(f.cap, lang), alt: holdShort(tr(f.alt, lang), lang),
+    src: f.src,
+    srcPhone: f.srcPhone,
+    poster: f.poster,
+    posterPhone: f.posterPhone,
+    ratio: f.ratio,
+    ratioPhone: f.ratioPhone,
+    cap: f.time ? `${f.time} · ${tr(f.cap, lang)}` : tr(f.cap, lang),
+    alt: holdShort(tr(f.alt, lang), lang),
   })),
 };
-const label = { photos: say(lang, 'Фото на весь экран', 'Photo, full screen', '全屏照片'), films: say(lang, 'Фильм на весь экран', 'Film, full screen', '全屏影片') };
+const label = {
+  photos: say(lang, 'Фото на весь экран', 'Photo, full screen', '全屏照片'),
+  films: say(lang, 'Фильм на весь экран', 'Film, full screen', '全屏影片'),
+};
 ---
-<div class="gxv" id="gxv" role="dialog" aria-modal="true" aria-label={label.photos} data-label-photos={label.photos} data-label-films={label.films} hidden data-lenis-prevent>
+
+<div
+  class="gxv"
+  id="gxv"
+  role="dialog"
+  aria-modal="true"
+  aria-label={label.photos}
+  data-label-photos={label.photos}
+  data-label-films={label.films}
+  hidden
+  data-lenis-prevent
+>
   <div class="gxv-veil"></div>
   <div class="gxv-stage"></div>
   <div class="gxv-ui">
-    <p class="gxv-n" aria-hidden="true"><b></b><span></span></p>
-    <button class="gxv-close" type="button"><span>{ui[lang].close}</span><i aria-hidden="true"></i></button>
+    <p class="gxv-n" aria-hidden="true">
+      <b></b>
+      <span></span>
+    </p>
+    <button class="gxv-close" type="button">
+      <span>{ui[lang].close}</span>
+      <i aria-hidden="true"></i>
+    </button>
     <button class="gxv-nav gxv-prev" type="button" aria-label={say(lang, 'Предыдущее', 'Previous', '上一个')}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 12H5M11 6l-6 6 6 6" />
+      </svg>
     </button>
     <button class="gxv-nav gxv-next" type="button" aria-label={say(lang, 'Следующее', 'Next', '下一个')}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 12h15M13 6l6 6-6 6" />
+      </svg>
     </button>
-    <div class="gxv-cap" aria-live="polite"><p class="gxv-t"></p><p class="gxv-d"></p></div>
+    <div class="gxv-cap" aria-live="polite">
+      <p class="gxv-t"></p>
+      <p class="gxv-d"></p>
+    </div>
   </div>
 </div>
 <script type="application/json" id="gxv-data" is:inline set:html={JSON.stringify(data)} />
-
 <script>
   import { PHONE } from '../data/screens';
   import { gsap } from 'gsap';
 
-  type Entry = { src: string; thumb?: string; srcPhone?: string; poster?: string; posterPhone?: string; ratio: string; ratioPhone?: string; cap?: string; alt: string };
+  type Entry = {
+    src: string;
+    thumb?: string;
+    srcPhone?: string;
+    poster?: string;
+    posterPhone?: string;
+    ratio: string;
+    ratioPhone?: string;
+    cap?: string;
+    alt: string;
+  };
   type Kind = 'photos' | 'films';
 
   const root = document.documentElement;
@@ -72,7 +116,8 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
     let kind: Kind = 'photos';
     let list: Entry[] = [];
     let ids: number[] = []; // each entry's place on the page
-    let at = 0, opened = 0;
+    let at = 0,
+      opened = 0;
     let media: HTMLElement | null = null;
     let isOpen = false;
     let lastFocus: HTMLElement | null = null;
@@ -85,8 +130,15 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
      *  stand: «Закрыть» above; on a phone the arrows and the count below, on a computer the arrows at the sides). */
     function fit(e: Entry) {
       const r = ratioOf(e);
-      const vw = lb.clientWidth || innerWidth, vh = lb.clientHeight || innerHeight, ph = phoneQ.matches, sh = shortQ.matches;
-      let top = 10, bottom = 10, side = Math.max(84, vw * 0.11), gap = 0, words = 0;
+      const vw = lb.clientWidth || innerWidth,
+        vh = lb.clientHeight || innerHeight,
+        ph = phoneQ.matches,
+        sh = shortQ.matches;
+      let top = 10,
+        bottom = 10,
+        side = Math.max(84, vw * 0.11),
+        gap = 0,
+        words = 0;
       if (!sh) {
         const closeEnd = closeB.offsetTop + closeB.offsetHeight;
         const row = ph ? vh - (prevB.hidden ? vh - 68 : prevB.offsetTop) : 0; // the bottom row, with the margin under it
@@ -100,15 +152,24 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
         }
       }
       const room = vh - top - bottom - (words ? words + gap : 0);
-      let w = vw - side * 2, h = w / r;
-      if (h > room) { h = Math.max(120, room); w = h * r; }
+      let w = vw - side * 2,
+        h = w / r;
+      if (h > room) {
+        h = Math.max(120, room);
+        w = h * r;
+      }
       const y = top + Math.max(0, (room - h) / 2);
       return { left: (vw - w) / 2, top: y, width: w, height: h, cap: sh || !words ? null : y + h + gap };
     }
     /** Put a picture, and the words that go with it, where the entry stands. */
     function seat(el: HTMLElement, e: Entry) {
       const b = fit(e);
-      Object.assign(el.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+      Object.assign(el.style, {
+        left: `${b.left}px`,
+        top: `${b.top}px`,
+        width: `${b.width}px`,
+        height: `${b.height}px`,
+      });
       if (b.cap === null) capEl.style.removeProperty('--cap-top');
       else capEl.style.setProperty('--cap-top', `${b.cap.toFixed(1)}px`);
     }
@@ -143,7 +204,14 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
         v.playsInline = true;
         v.poster = (uprightQ.matches && e.posterPhone) || e.poster || '';
         v.setAttribute('aria-label', e.alt);
-        if (reduce) { v.controls = true; v.tabIndex = 0; v.preload = 'metadata'; } else { v.autoplay = true; v.preload = 'auto'; }
+        if (reduce) {
+          v.controls = true;
+          v.tabIndex = 0;
+          v.preload = 'metadata';
+        } else {
+          v.autoplay = true;
+          v.preload = 'auto';
+        }
         v.src = (uprightQ.matches && e.srcPhone) || e.src;
         d.append(v);
         if (!reduce) v.play().catch(() => {});
@@ -165,13 +233,17 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
     // the neighbours load while you look
     function warm() {
       if (kind !== 'photos') return;
-      [1, -1].forEach((d) => { const im = new Image(); im.src = list[(at + d + list.length) % list.length].src; });
+      [1, -1].forEach((d) => {
+        const im = new Image();
+        im.src = list[(at + d + list.length) % list.length].src;
+      });
     }
     /** The picture on the page that belongs to entry i, if it can be seen right now. */
     function sourceOf(i: number): DOMRect | null {
-      const el = kind === 'photos'
-        ? document.querySelectorAll<HTMLElement>('.gxd-item')[i]?.querySelector<HTMLElement>('.gxd-ph')
-        : document.querySelectorAll<HTMLElement>('.gxf-card')[i]?.querySelector<HTMLElement>('.gxf-media');
+      const el =
+        kind === 'photos'
+          ? document.querySelectorAll<HTMLElement>('.gxd-item')[i]?.querySelector<HTMLElement>('.gxd-ph')
+          : document.querySelectorAll<HTMLElement>('.gxf-card')[i]?.querySelector<HTMLElement>('.gxf-media');
       if (!el) return null;
       const item = el.closest<HTMLElement>('.gxd-item, .gxf-card')!;
       const cs = getComputedStyle(item);
@@ -187,11 +259,28 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
       if (back) {
         const cur = el.getBoundingClientRect();
         // keep where it is right now while the origin moves to the corner, then fly home
-        gsap.set(el, { transformOrigin: '0 0', x: cur.left - b.left, y: cur.top - b.top, scaleX: cur.width / b.width, scaleY: cur.height / b.height });
+        gsap.set(el, {
+          transformOrigin: '0 0',
+          x: cur.left - b.left,
+          y: cur.top - b.top,
+          scaleX: cur.width / b.width,
+          scaleY: cur.height / b.height,
+        });
         gsap.to(el, { ...at, duration: 0.7, ease: 'expo.inOut', onComplete: done });
       } else {
         gsap.set(el, { transformOrigin: '0 0' });
-        gsap.fromTo(el, at, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.85, ease: 'expo.out', onComplete: () => { gsap.set(el, { transformOrigin: '50% 50%' }); done?.(); } });
+        gsap.fromTo(el, at, {
+          x: 0,
+          y: 0,
+          scaleX: 1,
+          scaleY: 1,
+          duration: 0.85,
+          ease: 'expo.out',
+          onComplete: () => {
+            gsap.set(el, { transformOrigin: '50% 50%' });
+            done?.();
+          },
+        });
       }
     }
 
@@ -248,7 +337,10 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
         if (walk) document.dispatchEvent(new CustomEvent('gx:goto', { detail: { i: ids[at] } }));
         else hanging()?.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
-      if (!anim || !media) { done(); return; }
+      if (!anim || !media) {
+        done();
+        return;
+      }
       const el = media;
       el.querySelector('video')?.pause();
       gsap.to(ui, { opacity: 0, duration: 0.25 });
@@ -271,51 +363,94 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
       warm();
       if (anim && old) {
         gsap.fromTo(media, { x: d * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
-        gsap.to(old, { x: `-=${d * 80}`, opacity: 0, duration: 0.4, ease: 'power2.in', onComplete: () => old.remove() });
+        gsap.to(old, {
+          x: `-=${d * 80}`,
+          opacity: 0,
+          duration: 0.4,
+          ease: 'power2.in',
+          onComplete: () => old.remove(),
+        });
       } else old?.remove();
       // The focus was on the film that just left.
       if (hadFocus) (player() ?? closeB).focus({ preventScroll: true });
     }
 
     document.addEventListener('gx:view', (e) => {
-      const { list: k, i, from, only } = (e as CustomEvent<{ list: Kind; i: number; from?: Element; only?: number[] | null }>).detail;
+      const {
+        list: k,
+        i,
+        from,
+        only,
+      } = (e as CustomEvent<{ list: Kind; i: number; from?: Element; only?: number[] | null }>).detail;
       openAt(k, i, from, only);
     });
     closeB.addEventListener('click', close);
     prevB.addEventListener('click', () => step(-1));
     nextB.addEventListener('click', () => step(1));
 
-    document.addEventListener('keydown', (e) => {
-      if (!isOpen) return;
-      // a film with its own controls has the focus: space plays it and the arrows seek, as they should
-      const film = player();
-      if (film && document.activeElement === film && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ')) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
-      else if (e.key === 'Tab') {
-        // focus stays inside the viewer (the film first, when it has controls)
-        const f = [film, closeB, prevB, nextB].filter((b): b is HTMLVideoElement | HTMLButtonElement => !!b && !b.hidden);
-        const k = f.indexOf(document.activeElement as HTMLButtonElement);
-        e.preventDefault();
-        f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-      }
-    }, true);
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (!isOpen) return;
+        // a film with its own controls has the focus: space plays it and the arrows seek, as they should
+        const film = player();
+        if (
+          film &&
+          document.activeElement === film &&
+          (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ')
+        )
+          return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          close();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          step(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          step(-1);
+        } else if (e.key === 'Tab') {
+          // focus stays inside the viewer (the film first, when it has controls)
+          const f = [film, closeB, prevB, nextB].filter(
+            (b): b is HTMLVideoElement | HTMLButtonElement => !!b && !b.hidden,
+          );
+          const k = f.indexOf(document.activeElement as HTMLButtonElement);
+          e.preventDefault();
+          f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+        }
+      },
+      true,
+    );
 
     // swipe sideways to browse, pull down to close, tap the dark around the picture to close
-    let drag: { x: number; y: number; dx: number; dy: number; axis: '' | 'x' | 'y'; t: number; on: boolean } | null = null;
+    let drag: { x: number; y: number; dx: number; dy: number; axis: '' | 'x' | 'y'; t: number; on: boolean } | null =
+      null;
     stage.addEventListener('pointerdown', (e) => {
       if (!media || e.button) return;
       const t = e.target as Element;
       if (t.closest('video[controls]')) return;
-      drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, axis: '', t: performance.now(), on: !!t.closest('.gxv-media') };
-      try { stage.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+      drag = {
+        x: e.clientX,
+        y: e.clientY,
+        dx: 0,
+        dy: 0,
+        axis: '',
+        t: performance.now(),
+        on: !!t.closest('.gxv-media'),
+      };
+      try {
+        stage.setPointerCapture(e.pointerId);
+      } catch {
+        /* pointer already gone */
+      }
     });
     stage.addEventListener('pointermove', (e) => {
       if (!drag || !media) return;
       drag.dx = e.clientX - drag.x;
       drag.dy = e.clientY - drag.y;
-      if (!drag.axis && Math.hypot(drag.dx, drag.dy) > 10) drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y';
+      if (!drag.axis && Math.hypot(drag.dx, drag.dy) > 10)
+        drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y';
       if (!anim) return;
       if (drag.axis === 'x') gsap.set(media, { x: drag.dx });
       if (drag.axis === 'y' && drag.dy > 0) {
@@ -330,8 +465,14 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
       drag = null;
       if (!media) return;
       const v = Math.abs(d.axis === 'x' ? d.dx : d.dy) / Math.max(1, performance.now() - d.t);
-      if (d.axis === 'x' && (Math.abs(d.dx) > 70 || (Math.abs(d.dx) > 24 && v > 0.5))) { step(d.dx < 0 ? 1 : -1); return; }
-      if (d.axis === 'y' && (d.dy > 130 || (d.dy > 40 && v > 0.6))) { close(); return; }
+      if (d.axis === 'x' && (Math.abs(d.dx) > 70 || (Math.abs(d.dx) > 24 && v > 0.5))) {
+        step(d.dx < 0 ? 1 : -1);
+        return;
+      }
+      if (d.axis === 'y' && (d.dy > 130 || (d.dy > 40 && v > 0.6))) {
+        close();
+        return;
+      }
       if (anim) {
         gsap.to(media, { x: 0, y: 0, scale: 1, duration: 0.5, ease: 'expo.out' });
         gsap.to(veil, { opacity: 1, duration: 0.4 });
@@ -340,6 +481,11 @@ const label = { photos: say(lang, 'Фото на весь экран', 'Photo, f
     };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
-    addEventListener('resize', () => { if (isOpen && media) { gsap.set(media, { clearProps: 'transform' }); seat(media, list[at]); } });
+    addEventListener('resize', () => {
+      if (isOpen && media) {
+        gsap.set(media, { clearProps: 'transform' });
+        seat(media, list[at]);
+      }
+    });
   }
 </script>

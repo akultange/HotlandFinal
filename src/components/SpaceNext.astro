@@ -6,16 +6,30 @@ import { tenorWidth } from '../data/tenor';
 import { keepShort } from '../data/format';
 import SpacePrint from './SpacePrint.astro';
 import type { SpaceNext } from '../data/spaces';
-interface Props { lang: Lang; next: SpaceNext }
+interface Props {
+  lang: Lang;
+  next: SpaceNext;
+}
 const { lang, next } = Astro.props;
 const name = tr(next.name, lang);
 const fit = [`--fit:${Math.max(2, tenorWidth(name, 0.12)).toFixed(2)}`].join(';');
 ---
+
 <a class="sp-next" href={`/${lang}/${next.page}/`}>
   <span class="sp-next-words">
-    <span class="t-l sp-name sp-next-name" style={fit} data-rise>{name}</span>
+    <span class="t-l sp-name sp-next-name" style={fit} data-rise>
+      {name}
+    </span>
     <span class="sp-words" data-rise set:html={keepShort(tr(next.line, lang), lang)} />
-    <span class="lnk sp-next-go" data-rise>{ui[lang].more}</span>
+    <span class="lnk sp-next-go" data-rise>
+      {ui[lang].more}
+    </span>
   </span>
-  <SpacePrint lang={lang} shot={next.shot} ratio="16 / 10" sizes="(max-width: 899px) 92vw, 52vw" class="sp-next-print" />
+  <SpacePrint
+    lang={lang}
+    shot={next.shot}
+    ratio="16 / 10"
+    sizes="(max-width: 899px) 92vw, 52vw"
+    class="sp-next-print"
+  />
 </a>

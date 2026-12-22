@@ -10,7 +10,9 @@ import { bookingTypes, events } from '../data/content';
 import { keepShort } from '../data/format';
 import { tenorWidth, TRACK } from '../data/tenor';
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = ui[lang];
 // the heading's longest word in em, in spaced capitals: it comes down to the room beside the cross (book.css)
@@ -25,71 +27,133 @@ const namesIn = (lang: Lang) => ({
 });
 const L = {
   ru: {
-    doneH: 'Заявка принята', doneText: 'Менеджер перезвонит и подтвердит бронь.', doneWa: ' Если вопрос срочный, напишите в WhatsApp.',
+    doneH: 'Заявка принята',
+    doneText: 'Менеджер перезвонит и подтвердит бронь.',
+    doneWa: ' Если вопрос срочный, напишите в WhatsApp.',
     hello: 'Здравствуйте. Хочу забронировать в HOTLAND.',
   },
   en: {
-    doneH: 'Request received', doneText: 'Your manager will call back to confirm.', doneWa: ' If it’s urgent, message us on WhatsApp.',
+    doneH: 'Request received',
+    doneText: 'Your manager will call back to confirm.',
+    doneWa: ' If it’s urgent, message us on WhatsApp.',
     hello: 'Hello, I’d like to book at HOTLAND.',
   },
   zh: {
-    doneH: '申请已收到', doneText: '经理会给您回电并确认预订。', doneWa: '如有急事，请通过WhatsApp联系我们。',
+    doneH: '申请已收到',
+    doneText: '经理会给您回电并确认预订。',
+    doneWa: '如有急事，请通过WhatsApp联系我们。',
     hello: '您好，我想在HOTLAND预订。',
   },
 }[lang];
 const script = {
-  hello: L.hello, sending: f.sending, needContact: f.needContact, needConsent: f.needConsent,
-  locale: intlLocale(lang), path: `/${lang}/booking/`,
+  hello: L.hello,
+  sending: f.sending,
+  needContact: f.needContact,
+  needConsent: f.needConsent,
+  locale: intlLocale(lang),
+  path: `/${lang}/booking/`,
 };
 ---
-<dialog class="ask bk" id="book-dlg" aria-labelledby="bk-h" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)} data-names={JSON.stringify(namesIn(lang))} data-ru={JSON.stringify(namesIn('ru'))}>
+
+<dialog
+  class="ask bk"
+  id="book-dlg"
+  aria-labelledby="bk-h"
+  data-lenis-prevent
+  data-wa={site.whatsapp}
+  data-l={JSON.stringify(script)}
+  data-names={JSON.stringify(namesIn(lang))}
+  data-ru={JSON.stringify(namesIn('ru'))}
+>
   <form class="ask-box" method="dialog" novalidate data-state="form">
     <header class="ask-top">
       <button class="ask-x" type="button" data-bk-close aria-label={t.close}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
       </button>
     </header>
 
     <div class="ask-body">
       <div class="ask-form">
         <div class="ask-head">
-          <h2 class="ask-h" id="bk-h" tabindex="-1" style={`--fit:${headFit}`}>{t.book}</h2>
+          <h2 class="ask-h" id="bk-h" tabindex="-1" style={`--fit:${headFit}`}>
+            {t.book}
+          </h2>
           {/* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января», «Праздник · День рождения» */}
           <p class="bk-for" data-bk-for hidden></p>
         </div>
         <div class="ask-fields">
-          <div class="field"><label for="bk-name">{f.name}</label><input id="bk-name" name="name" autocomplete="name" enterkeyhint="next" required /></div>
-          <div class="field"><label for="bk-phone">{f.phone}</label><input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="send" required /></div>
+          <div class="field">
+            <label for="bk-name">{f.name}</label>
+            <input id="bk-name" name="name" autocomplete="name" enterkeyhint="next" required />
+          </div>
+          <div class="field">
+            <label for="bk-phone">{f.phone}</label>
+            <input
+              id="bk-phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              enterkeyhint="send"
+              required
+            />
+          </div>
         </div>
         <ConsentLine lang={lang} />
       </div>
 
       {/* sent: the club's cloakroom tag (the brandbook's «Номерок»), swinging to rest */}
       <div class="ask-done apl-end" role="status" hidden>
-        <div class="bk-done-tag" aria-hidden="true"><CloakTag id="bk-tg" /></div>
-        <p class="ask-h" tabindex="-1">{L.doneH}</p>
+        <div class="bk-done-tag" aria-hidden="true">
+          <CloakTag id="bk-tg" />
+        </div>
+        <p class="ask-h" tabindex="-1">
+          {L.doneH}
+        </p>
         <p class="ask-lead" set:html={keepShort(L.doneText + (site.whatsapp ? L.doneWa : ''), lang)} />
         <div class="btns">
-          <button class="btn btn-crimson" type="button" data-bk-close>{t.close}</button>
-          {site.whatsapp && <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
+          <button class="btn btn-crimson" type="button" data-bk-close>
+            {t.close}
+          </button>
+          {site.whatsapp && (
+            <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">
+              WhatsApp
+            </a>
+          )}
         </div>
       </div>
 
       {/* not sent: the same request again, or WhatsApp with the request in the message */}
       <div class="ask-fail apl-end" role="alert" hidden>
-        <p class="ask-h" tabindex="-1">{f.failTitle}</p>
+        <p class="ask-h" tabindex="-1">
+          {f.failTitle}
+        </p>
         <p class="ask-lead">{site.whatsapp ? f.failText : f.failAgain}</p>
         <div class="btns">
-          <button class="btn btn-crimson" type="button" data-bk-retry>{f.retry}</button>
-          {site.whatsapp && <a class="btn" data-bk-wa href={site.whatsapp} target="_blank" rel="noopener">{f.sendWa}</a>}
-          {site.telegram && <a class="btn" href={site.telegram} target="_blank" rel="noopener">Telegram</a>}
+          <button class="btn btn-crimson" type="button" data-bk-retry>
+            {f.retry}
+          </button>
+          {site.whatsapp && (
+            <a class="btn" data-bk-wa href={site.whatsapp} target="_blank" rel="noopener">
+              {f.sendWa}
+            </a>
+          )}
+          {site.telegram && (
+            <a class="btn" href={site.telegram} target="_blank" rel="noopener">
+              Telegram
+            </a>
+          )}
         </div>
       </div>
     </div>
 
     <footer class="ask-foot">
       <p class="apl-err" id="bk-err" role="alert" hidden></p>
-      <button class="btn btn-crimson ask-send" type="submit">{f.submit}</button>
+      <button class="btn btn-crimson ask-send" type="submit">
+        {f.submit}
+      </button>
     </footer>
   </form>
 </dialog>
@@ -109,7 +173,14 @@ const script = {
     type Preset = { type?: string; day?: string; occasion?: string };
     type Names = { nights: Record<string, string>; kinds: Record<string, string>; occasions: Record<string, string> };
     const form = dlg.querySelector<HTMLFormElement>('form')!;
-    const L = JSON.parse(dlg.dataset.l!) as { needContact: string; needConsent: string; hello: string; sending: string; locale: string; path: string };
+    const L = JSON.parse(dlg.dataset.l!) as {
+      needContact: string;
+      needConsent: string;
+      hello: string;
+      sending: string;
+      locale: string;
+      path: string;
+    };
     // what can be booked, in the guest's language and in the managers'
     const inTheirs = JSON.parse(dlg.dataset.names!) as Names;
     const inRussian = JSON.parse(dlg.dataset.ru!) as Names;
@@ -123,7 +194,11 @@ const script = {
     let state: State = 'form';
     let preset: Preset = {};
 
-    const { clear, wrong } = checker(form, form.querySelector<HTMLElement>('.apl-err')!, [written(name), dialled(phone), agreed(consent)]);
+    const { clear, wrong } = checker(form, form.querySelector<HTMLElement>('.apl-err')!, [
+      written(name),
+      dialled(phone),
+      agreed(consent),
+    ]);
 
     /** The form, or what took its place: sent, or not sent (then the foot goes too). */
     function show(s: State) {
@@ -139,7 +214,8 @@ const script = {
     function dayOf(v?: string | null) {
       if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return undefined;
       const [y, m, d] = v.split('-').map(Number);
-      const day = new Date(y, m - 1, d), now = new Date();
+      const day = new Date(y, m - 1, d),
+        now = new Date();
       if (day.getMonth() !== m - 1 || day.getDate() !== d) return undefined;
       return day >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) ? v : undefined;
     }
@@ -155,7 +231,9 @@ const script = {
     /** What is asked for, in words. The night as a poster names it: «Courchevel, пятница, 29 января», or only the
      *  date, for a night without a poster. */
     function said({ type, day, occasion }: Preset, names: Names, locale: string) {
-      const on = day ? new Date(`${day}T00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+      const on = day
+        ? new Date(`${day}T00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+        : '';
       return {
         kind: type ? names.kinds[type] : '',
         night: day ? [names.nights[day], on].filter(Boolean).join(', ') : '',
@@ -184,7 +262,10 @@ const script = {
       show('form');
       ready();
       card.open();
-      (matchMedia('(hover: hover) and (pointer: fine)').matches ? name : form.querySelector<HTMLElement>('#bk-h'))?.focus({ preventScroll: true });
+      (matchMedia('(hover: hover) and (pointer: fine)').matches
+        ? name
+        : form.querySelector<HTMLElement>('#bk-h')
+      )?.focus({ preventScroll: true });
       track('booking_open');
     }
     dlg.querySelectorAll('[data-bk-close]').forEach((b) => b.addEventListener('click', card.close));
@@ -192,7 +273,13 @@ const script = {
     // Any link to this language's booking page, or anything with data-book, opens it where you are (a new tab or
     // window, or a link another script has already taken, still goes its own way).
     let over = false; // opened over another of the page's full-screen layers, an artist's story: its keys are not that layer's
-    addEventListener('keydown', (e) => { if (dlg.open && over) e.stopPropagation(); }, true);
+    addEventListener(
+      'keydown',
+      (e) => {
+        if (dlg.open && over) e.stopPropagation();
+      },
+      true,
+    );
     document.addEventListener('click', (e) => {
       if (!plain(e)) return;
       let p: Preset | null = null;
@@ -220,10 +307,18 @@ const script = {
       const fields = new FormData(form);
       const guest = `${name.value.trim()}, ${phone.value.trim()}`;
       const { kind, night, occasion } = said(preset, inRussian, 'ru-RU');
-      const booked = await sending(button, L.sending, () => send('/api/booking', {
-        type: preset.type, typeLabel: kind, night, occasionLabel: occasion,
-        name: fields.get('name'), phone: fields.get('phone'), website: fields.get('website'), consent: consent.checked,
-      }));
+      const booked = await sending(button, L.sending, () =>
+        send('/api/booking', {
+          type: preset.type,
+          typeLabel: kind,
+          night,
+          occasionLabel: occasion,
+          name: fields.get('name'),
+          phone: fields.get('phone'),
+          website: fields.get('website'),
+          consent: consent.checked,
+        }),
+      );
       if (booked) {
         track('booking_sent');
         show('done');
@@ -237,7 +332,10 @@ const script = {
     });
     wa?.addEventListener('click', () => track('booking_whatsapp'));
     // the same request again: back on the form, everything still filled in, and sent
-    form.querySelector('[data-bk-retry]')?.addEventListener('click', () => { show('form'); form.requestSubmit(); });
+    form.querySelector('[data-bk-retry]')?.addEventListener('click', () => {
+      show('form');
+      form.requestSubmit();
+    });
 
     // arriving at the booking page itself (a shared link, a new tab): it opens straight away, with that page's query
     if (location.pathname === L.path) onceOpen(() => open(fromAddress(location.search)));

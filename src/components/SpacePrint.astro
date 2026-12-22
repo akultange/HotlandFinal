@@ -19,9 +19,14 @@ const set = await photo(plain, sizes);
 const pos = shot.pos ? `object-position:${shot.pos}` : undefined;
 const alt = tr(shot.alt, lang);
 ---
+
 <div class:list={['sp-hang', cls]} style={`--r:${ratio}`} data-rise>
   <figure class="sp-print">
     <img src={plain} {...set} alt={alt} loading="lazy" decoding="async" style={pos} />
-    {shot.film && <video muted loop playsinline preload="none" data-autoplay aria-hidden="true" style={pos}><source src={media(shot.film)} type="video/mp4" /></video>}
+    {shot.film && (
+      <video muted loop playsinline preload="none" data-autoplay aria-hidden="true" style={pos}>
+        <source src={media(shot.film)} type="video/mp4" />
+      </video>
+    )}
   </figure>
 </div>

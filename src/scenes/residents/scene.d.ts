@@ -18,7 +18,10 @@ export type Room = {
 export function start(
   canvas: HTMLCanvasElement,
   opts: {
-    artists: { src: string }[]; lit?: string; small?: boolean; still?: boolean;
+    artists: { src: string }[];
+    lit?: string;
+    small?: boolean;
+    still?: boolean;
     /** Resolves at a calm moment for the next step, a longer one before a heavy step (scripts/place.ts, calm). */
     calm?: (heavy?: boolean) => Promise<void>;
   },
