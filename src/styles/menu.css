@@ -1,37 +1,21 @@
-/* =====================================================================
-   The menu page (menu.astro). Loaded after global.css (Base.astro). The page's header is the shared one
-   (PageTitle); under it, the bar card: three tabs, the chosen list, and that tab's photograph.
-   The client (2026-11-13): "everything is too tight, no hierarchy". So the card no longer squeezes itself into
-   one screen: the list is set large and with air, and the tabs stay pinned under the header while you read, so
-   you can switch at any point. Each tab is as long as its own list.
-   «Между» (2026-11-21): a price list on black, the way a good bar prints one. The names in the text face, the
-   prices and volumes in the Label's small capitals (the prices in shirt white, the volumes in ash), one hairline
-   under each row. The tabs are plain words on one hairline, the chosen one lit.
-   2026-11-22 (the client's call): beside the list stands the tab's line drawing, large, with no frame (the glass,
-   the cigar, the bottle; LineArt.astro), the chosen one shown and drawn again when its tab is chosen. No photograph.
-   Desktop: the tabs and the list on the left (the bar's groups and the kitchen's dishes in two columns), the
-   drawing on the right (4:5), staying in view while the list scrolls. Phones: the drawing (6:5), the tabs,
-   pinned under the header once the page reaches them, the list in one column.
-   The order the eye reads in: the page's name; the tabs; each group's name over a fine rule; the dishes and drinks,
-   one to a row between fine rules, their prices on the right (the rouble sign and «от» quieter); the volumes, in a
-   column of their own before the prices, and the few words under a name in ash. The house's own cocktails are
-   marked in steel. The price note closes the list. The hookah lounge's prices under the card are set in the same
-   rows: one price list on the page.
-   ===================================================================== */
+/* The menu page (menu.astro). Loaded after global.css (Base.astro). The page's header is the shared one
+   (PageTitle); under it, the bar card: three tabs, the chosen list, and that tab's photograph. Each tab is as
+   long as its own list. The names in the text face, the prices and volumes in the Label's small capitals (the
+   prices in shirt white, the volumes in ash), one hairline under each row. */
 
 /* ---------- The card ---------- */
-/* (right under the page's header, as any content without a heading of its own: the lists' headings are hidden when
-   the tabs work, so the global rule for a section with headings, two sections' air, isn't for this one) */
+/* right under the page's header, as any content without a heading of its own: the lists' headings are hidden
+   when the tabs work, so the global rule for a section with headings, two sections' air, isn't for this one */
 section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
 .bm-in { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "tabs" "panels" "note"; }
 .bm-media { grid-area: media; }
 .bm-tabs { grid-area: tabs; }
-/* (a mark with no size standing where the tabs start: menu.astro watches it to know when the tabs are stuck) */
+/* a mark with no size standing where the tabs start: menu.astro watches it to know when the tabs are stuck */
 .bm-pin { grid-area: tabs; align-self: start; height: 0; pointer-events: none; }
 .bm-panels { grid-area: panels; min-width: 0; }
 .bm-note { grid-area: note; }
 
-/* ---------- The drawing: one for each tab (2026-11-22, the client's call: drawings, not photographs) ----------
+/* ---------- The drawing: one for each tab ----------
    The three stand in one 4:5 place, each fitted whole into it (the glass is square, the cigar 4:5, the bottle 1:2),
    standing on its foot; the chosen one shows and draws itself again (menu.astro), the others wait unseen. */
 .bm-draw { display: grid; aspect-ratio: 4 / 5; }
@@ -45,25 +29,24 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
   position: relative; z-index: 5; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
   background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat;
 }
-/* the tabs themselves: plain words in the Label's capitals, the chosen one in shirt white over a line of the light
-   (.tabs-ink, global.css: the needle), as the current page is lit on the header's line. No panel round them. Each word is a
-   finger's height, and a little wider than itself to the touch (::before). */
+/* The tabs themselves: plain words in the Label's capitals, the chosen one in shirt white over a line of the
+   light (.tabs-ink, global.css: the needle), as the current page is lit on the header's line. No panel round
+   them. */
 .bm-tabs .tabs { display: flex; gap: clamp(28px, 3vw, 44px); padding: 0; overflow: visible; background: none; box-shadow: none; }
 .bm-tabs .tabs button { height: 52px; padding: 0; font-size: 13px; }
 .bm-tabs .tabs button::before { content: ''; position: absolute; inset: 0 -14px; z-index: -1; }
 /* the chosen word lit from below by its needle's red, as the header's current page is (nav.css) */
 .bm-tabs .tabs button::before { background: radial-gradient(60% 80% at 50% 100%, color-mix(in srgb, var(--needle-red) 34%, transparent), color-mix(in srgb, var(--needle-red) 9%, transparent) 52%, transparent 84%); opacity: 0; transition: opacity .45s var(--ease-on); }
 .bm-tabs .tabs button[aria-selected="true"]::before { opacity: 1; }
-/* (the focus line round the word itself, clear of its letters: the word has no padding to hold it inside) */
+/* the focus line round the word itself, clear of its letters: the word has no padding to hold it inside */
 .bm-tabs .tabs button:focus-visible { outline-offset: 6px; }
 @media (max-width: 599px) {
   .bm-tabs .tabs { gap: 28px; }
   .bm-tabs .tabs button { height: 48px; font-size: 12px; }
 }
 
-
 /* without scripts: no tabs, the three lists one after another, each under its own heading */
-.bm-panel-h { margin: 0 0 18px; font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em; }
+.bm-panel-h { margin: 0 0 18px; font: 500 var(--item)/1.15 var(--f-text); }
 /* with the tabs, each panel's own heading is for screen readers only (the tab says it on screen) */
 .bm.tabbed .bm-panel-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .bm:not(.tabbed) .bm-tabs { display: none; }
@@ -77,21 +60,21 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
 /* ---------- The lists ---------- */
 .bm-panels { margin-top: 18px; }
 .bm-cols { columns: 1; }
-/* (a dish never splits between the two columns: the kitchen list has no groups to hold it together) */
+/* a dish never splits between the two columns: the kitchen list has no groups to hold it together */
 .bm-cols > .mrow { break-inside: avoid; }
 .mgroup { break-inside: avoid; padding-bottom: clamp(36px, 4vw, 60px); }
 .bm .mgroup-h {
   margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--rule-2);
-  font: 500 var(--item)/1.15 var(--f-text); letter-spacing: .01em;
+  font: 500 var(--item)/1.15 var(--f-text);
 }
-/* the kitchen's and the door's lists have no group names: a fine rule opens them all the same (with the tabs, their
-   hairline is that rule) */
+/* the kitchen's and the door's lists have no group names: a fine rule opens them all the same (with the tabs,
+   their hairline is that rule) */
 .bm :is(#kitchen .bm-cols, #entry .mrows) { margin-top: 0; border-top: 1px solid var(--rule-2); }
 .bm.tabbed :is(#kitchen .bm-cols, #entry .mrows) { border-top: 0; }
 
-/* a row: the name on the left, the price on the right, and for a drink its volume in a column of its own before
-   the price; the few words under a name run the whole width of the row; a fine rule under each row carries the eye
-   across to its price (no dotted leaders). The hookah lounge's rows are the same rows. */
+/* A row: the name on the left, the price on the right, and for a drink its volume in a column of its own before
+   the price; the few words under a name run the whole width of the row. The hookah lounge's rows are the same
+   rows. */
 :is(.bm, .hk-offers) .mrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; padding: 14px 0 15px; border-bottom: 1px solid var(--rule); }
 :is(.bm, .hk-offers) .mrow .ds { grid-column: 1 / -1; margin-top: 4px; font: 400 16px/1.45 var(--f-text); color: var(--ash); }
 .bm .mrow .ds .own { color: var(--steel-hi); }
@@ -112,7 +95,7 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
   font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; color: var(--ash);
 }
 .bm .mgroup > .mrow .pr { grid-column: 3; }
-/* (a browser without shared columns: a fixed column for the volume in every row) */
+/* a browser without shared columns: a fixed column for the volume in every row */
 @supports not (grid-template-columns: subgrid) { .bm .mgroup > .mrow { grid-template-columns: minmax(0, 1fr) 64px auto; } }
 /* every price on the page (the card's and the hookah's): «от» before the figure in ash, the rouble sign a little
    smaller and dimmer after it */
@@ -143,21 +126,15 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
 }
 
 /* ---------- Phones: the photograph, then the tabs across the screen, then the list ----------
-   The tabs stay under the header while the list scrolls. Only while they are stuck there (.is-stuck, set by
-   menu.astro) do they stand on a band of matte black, the same black reaching up under the header's row, so the
-   header and the band read as one surface; its hairline is the band's edge, and the list slides under it. (Matte,
-   not smoked: through a smoked band the rows passing under showed as a ghost behind the tabs' words.) Before that
-   the band is clear. When the header tucks away the band rides up with it, as one piece: a transform with the
-   header's own time and easing, not a change of where it sticks. */
+   The tabs stay under the header while the list scrolls. */
 @media (max-width: 899px) {
-  /* (a little wider than tall, so the photograph leaves the tabs on the first screen) */
+  /* a little wider than tall, so the photograph leaves the tabs on the first screen */
   .bm-draw { aspect-ratio: 6 / 5; max-height: 42svh; margin-inline: auto; }
   .bm-media { margin-bottom: 22px; }
   .bm-tabs { position: sticky; top: var(--hdr); margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); transition: translate .4s var(--ease-out); }
-  /* (stuck under the header, the tabs take the header bar’s own black, so the two read as one bar) */
-  .bm-tabs.is-stuck { background-color: rgba(5, 5, 6, .985); }
-  /* (the black under the header's row: exactly its height, whatever the band's own) */
-  .bm-tabs.is-stuck::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--hdr); background: rgba(5, 5, 6, .985); pointer-events: none; }
+  /* stuck under the header, the tabs take the header bar’s own black, so the two read as one bar */
+  /* the black under the header's row: exactly its height, whatever the band's own */
+  .bm-tabs.is-stuck::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--hdr); pointer-events: none; }
   html.hdr-hide .bm-tabs.is-stuck { translate: 0 calc(-1 * var(--hdr)); }
   .bm .mgroup-h { padding-bottom: 12px; }
   :is(.bm, .hk-offers) .mrow { gap: 0 10px; padding: 13px 0 14px; }
@@ -181,3 +158,4 @@ section.bm, .ptitle + section.bm { padding-top: var(--head-gap); }
 /* ---------- The hookah lounge: its picture (4:5) is the section's last thing on a computer, so the section ends
    at the middle of the picture's fall into the charcoal (global.css, Photos) ---------- */
 @media (min-width: 900px) { #hookah .g12 > :first-child { margin-bottom: -12.5%; } }
+:root .bm-tabs.is-stuck, :root .bm-tabs.is-stuck::before { background: var(--chrome); }

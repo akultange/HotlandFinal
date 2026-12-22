@@ -1,14 +1,6 @@
-// What is cast into the wall: the club's lily, pressed into the concrete in a wide lattice.
-//   node tools/wall/cast.mjs
-// The brandbook's second graphic element, the secret symbol ("embossed in the ice, pressed into the wax, inlaid in
-// the concrete table"): on the page's wall it is a stamp left by the formwork, one every few hand-widths, set
-// diamond-wise so the rows never line up into a grid. Drawn as a recess seen under a light from above: its floor in
-// shadow, the upper lip's shadow just inside the top edge, the lower lip catching the light.
-// The tile is 0.36 of the stone's width by a third of the stone's length (tools/wall/stone.mjs: 1.1245 of its
-// width), so the lattice closes exactly where the stone's strip meets itself (styles/wall.css sizes it so).
-// Writes public/img/wall/lilies.svg, and lily.svg: the same stamp alone, for a phone, where the lilies keep to the
-// screen's edges (styles/wall.css, --cast-edge; 2026-12-01, Luka of the lattice's middle column behind every card:
-// "move it somewhere else").
+// What is cast into the wall: the club's lily, pressed into the concrete in a wide lattice. node tools/wall/cast.mjs
+// The brandbook's second graphic element, the secret symbol: on the page's wall it is a stamp left by the formwork,
+// one every few hand-widths, set diamond-wise so the rows never line up into a grid.
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -23,9 +15,6 @@ const TW = +(1440 * ACROSS).toFixed(2), TH = +(1440 * STONE / DOWN).toFixed(2); 
 const H = 124, k = H / LH, W = LW * k; // the stamp: a hand high there (smaller, its fine strokes read as a scratch)
 const at = [[TW / 2, TH / 2], [0, 0], [TW, 0], [0, TH], [TW, TH]];
 const box = `x="-6" y="-6" width="${(LW + 12).toFixed(2)}" height="${(LH + 12).toFixed(2)}"`;
-// (the lips' shadow and light are the stamp's own shape less the same shape moved: what is left inside its top
-// edges, and inside its bottom ones; the distances are in the lily's own units, before it is scaled)
-// (the lily's strokes are fine: as a stamp it is cut a little fuller, by a line round its shape)
 const defs = `<defs><path id="l" d="${LILY}" stroke-width="1.5" stroke-linejoin="round"/>` +
   `<mask id="t" maskUnits="userSpaceOnUse" ${box}><use href="#l" fill="#fff" stroke="#fff"/><use href="#l" y="2.4" fill="#000" stroke="#000"/></mask>` +
   `<mask id="b" maskUnits="userSpaceOnUse" ${box}><use href="#l" fill="#fff" stroke="#fff"/><use href="#l" y="-1.6" fill="#000" stroke="#000"/></mask>` +

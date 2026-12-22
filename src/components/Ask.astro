@@ -1,12 +1,8 @@
 ---
 // "Request a call" and "Ask a question" (styles in styles/ask.css; its controls are the booking window's,
-// styles/apply.css). The club's own number is never shown on the site: a visitor leaves theirs, and a manager
-// calls back or answers the question. One dialog for the whole site (Base.astro), opened by any button with
-// data-contact="callback" or data-contact="question", each opening its own form alone (the two plates at the top
-// that went from one to the other are hidden since 2026-12-15, the club's notes 1.5, F08). It sends to
-// /api/booking like the booking (the managers' Telegram); if that fails, everything typed stays to send again, and
-// the same words are ready to send in WhatsApp. While it is open the page behind is held still, as under the
-// booking. Personal data is never put in the URL.
+// styles/apply.css). The club's own number is never shown on the site: a visitor leaves theirs, and a manager calls
+// back or answers the question. It sends to /api/booking like the booking (the managers' Telegram); if that fails,
+// everything typed stays to send again, and the same words are ready to send in WhatsApp.
 import { type Lang, ui } from '../data/i18n';
 import { site } from '../data/site';
 import { keepShort } from '../data/format';
@@ -16,8 +12,8 @@ const { lang } = Astro.props;
 const ru = lang === 'ru';
 const zh = lang === 'zh';
 const f = ui[lang].form;
-// The consent's sentence is i18n's; only the policy's own name in it is the link, so a tap on the rest ticks the box
-// (were the sentence ever reworded without that name, its last two words would be the link). «18 лет» stays together.
+// The consent's sentence is i18n's; only the policy's own name in it is the link, so a tap on the rest ticks the box.
+// «18 лет» stays together.
 const [, consentA, consentLink, consentB] =
   f.consent.match(/^(.*?)(согласие на обработку персональных данных|the processing of my personal data|处理我的个人数据)(.*)$/) ?? f.consent.match(/^(.*\s)(\S+\s+\S+)()$/) ?? ['', '', f.consent, ''];
 const unit = (t: string) => t.replace(/(\d) (?=\p{L})/gu, '$1 ');
@@ -33,7 +29,7 @@ const L = ru
       doneText: 'Номер видят только менеджеры клуба. Всё остальное между нами.', ok: 'Хорошо',
       failTitle: 'Не получилось отправить', failText: 'Всё, что вы ввели, сохранено: попробуйте ещё раз.', failWa: ' Или напишите нам в WhatsApp, текст уже в сообщении.', retry: 'Отправить ещё раз',
       close: 'Закрыть',
-      // (the booking's own two messages, and one for a question left empty)
+      // the booking's own two messages, and one for a question left empty
       needContact: 'Укажите имя и телефон.', needQuestion: 'Напишите ваш вопрос.', needConsent: 'Отметьте согласие на обработку данных.',
     }
   : zh
@@ -70,8 +66,6 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
 <dialog class="ask" id="ask" aria-labelledby="ask-h" data-lenis-prevent data-wa={site.whatsapp} data-l={JSON.stringify(script)}>
   <form class="ask-box" method="dialog" novalidate data-mode="callback" data-state="form">
     <header class="ask-top">
-      {/* (no longer shown, 2026-12-15, the club's notes 1.5, F08: «Задать вопрос» came out of the ways to call, so a
-           call button opens the call back alone and a question button the question alone) */}
       <div class="ask-switch" role="group" aria-label={ru ? 'Что вы хотите' : zh ? '您需要什么' : 'What you’d like'} hidden>
         <button type="button" data-mode="callback" aria-pressed="true">{L.callback}</button>
         <button type="button" data-mode="question" aria-pressed="false">{L.question}</button>
@@ -104,7 +98,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
         <label class="consent"><input type="checkbox" name="consent" required /><span>{unit(consentA).replace(/\s+$/, '\u00a0')}<a href={`/${lang}/consent/`} target="_blank" rel="noopener">{consentLink}</a>{consentB}</span></label>
       </div>
 
-      <!-- sent -->
+      {/* sent */}
       <div class="ask-done apl-end" role="status" hidden>
         <span class="apl-mark" aria-hidden="true"></span>
         <p class="ask-h" tabindex="-1"><span data-only="callback">{L.doneCallback}</span><span data-only="question" hidden>{L.doneQuestion}</span></p>
@@ -112,7 +106,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
         <div class="btns"><button class="btn btn-crimson" type="button" data-ask-close>{L.ok}</button></div>
       </div>
 
-      <!-- not sent: the same words again, or WhatsApp with them in the message -->
+      {/* not sent: the same words again, or WhatsApp with them in the message */}
       <div class="ask-fail apl-end" role="alert" hidden>
         <p class="ask-h" tabindex="-1">{L.failTitle}</p>
         <p class="ask-lead" set:html={keepShort(L.failText + (site.whatsapp ? L.failWa : ''), lang)} />
@@ -163,8 +157,7 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
 
     const say = (msg = '') => { err.textContent = msg; err.hidden = !msg; };
     // What can be wrong, and how each is right: the booking's own check (a name, and a phone of six digits or more),
-    // a question on the question's side, the consent. A field that is wrong shows it itself (apply.css: .is-bad, its
-    // line in light) and says so to a screen reader; put right, its mark goes, and the message with the last of them.
+    // a question on the question's side, the consent.
     const checks: [Field, () => boolean][] = [
       [name, () => Boolean(name.value.trim())],
       [phone, () => phone.value.replace(/\D/g, '').length >= 6],
@@ -208,9 +201,9 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       form.querySelectorAll<HTMLButtonElement>('.ask-switch [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
       clean();
     };
-    /** Open it: on the side the button asked for, with what was typed still there (afresh after a request went out,
-     *  or failed to). With a mouse the cursor stands in the name at once; under a finger nothing is focused that
-     *  would bring the keyboard up over a window not yet seen. */
+    /** Open it: on the side the button asked for, with what was typed still there. With a mouse the cursor stands
+     *  in the name at once; under a finger nothing is focused that would bring the keyboard up over a window not
+     *  yet seen. */
     const open = (m: Mode) => {
       if (dlg.open) return;
       if (state !== 'form') form.reset();
@@ -224,13 +217,13 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       (matchMedia('(hover: hover) and (pointer: fine)').matches ? name : form.querySelector<HTMLElement>('#ask-h'))?.focus({ preventScroll: true });
       track(m === 'callback' ? 'callback_open' : 'question_open');
     };
-    /** Close it: the card and the dark leave together (ask.css: .ask-out), and only then the window closes, so the
-     *  page is never cut to. (The timer is for a browser that never says the dark has gone.) */
+    /** Close it: the card and the dark leave together (ask.css: .ask-out), and only then the window closes, so
+     *  the page is never cut to. (The timer is for a browser that never says the dark has gone.) */
     function close() {
       if (!dlg.open || dlg.classList.contains('ask-out')) return;
       let closed = false;
       const end = (e?: Event) => {
-        if (closed || (e && e.target !== dlg)) return; // (the dark is the window's own; the card's end is not waited for)
+        if (closed || (e && e.target !== dlg)) return; // the dark is the window's own; the card's end is not waited for
         closed = true;
         dlg.removeEventListener('animationend', end);
         dlg.classList.remove('ask-out');
@@ -289,12 +282,11 @@ const script = { callback: L.callback, question: L.question, call: L.call, sendi
       send.disabled = true;
       send.textContent = L.sending || '…';
       try {
-        // (a name and a number filled in by the browser's autofill can be sent sooner than the spam check's 2.5
-        // seconds: such a visitor waits that out here, under «Отправляем…», instead of being turned away; a script that
-        // posts at once is still turned away at the server. 2026-12-13, with the booking cut to the same two fields)
+        // A name and a number filled in by the browser's autofill can be sent sooner than the spam check's 2.5
+        // seconds: such a visitor waits that out here, under «Отправляем…», instead of being turned away.
         const wait = 2700 - (Date.now() - opened);
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-        // (a call back reads «Звонок» for the managers, whatever the guest's language)
+        // a call back reads «Звонок» for the managers, whatever the guest's language
         await post('/api/booking', { ...data, messenger: data.messenger && !['WhatsApp', 'Telegram'].includes(data.messenger) ? 'Звонок' : data.messenger, consent: consent.checked, elapsed: Date.now() - opened, lang: root.lang.slice(0, 2), page: location.pathname });
         track(mode === 'callback' ? 'callback_sent' : 'question_sent');
         show('done');

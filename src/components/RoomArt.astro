@@ -1,73 +1,49 @@
 ---
-// The club's rooms as drawings on the wall (styles in styles/roomart.css), for the lists that name them: the
-// membership page's rooms (Zones.astro), О нас's club, the booking window's first step (Book.astro).
-// (2026-12-01, Luka of the photograph beside such a list: "this media feels off; maybe we need the same linear
-// illustration as we have in a few places".) One drawing from the line-art set for each item of the list, standing
-// in one place, the first one shown (and drawn in the first time it is well in view, as every drawing is:
-// LineArt.astro). When the pointer or the keyboard comes to an item, or a choice is made, its drawing takes the place
-// and the pen draws it in (lineart.css's draw-in, run again). The list says which item is which: data-ra-i on each,
-// inside the element marked data-ra-host.
-// Where there is no pointer to hover with (a phone, a tablet), the drawings take turns on their own while they are
-// in sight, one room after another, until an item is touched; with less motion asked for, the first simply stands.
-//   <RoomArt names={['lamp', 'guest', 'door', 'mic', 'hookah']} />
-// `lazy` (the booking window, which is on every page): the drawings wait in a <template>, out of the page, and are
-// put in place the first time the window opens (2026-12-01, speed: five drawings are some three hundred elements
-// the browser would otherwise style on every page, each time anything on it changed).
-// `items` (the membership page's rooms, О нас's club): on a phone the drawings are a row of cards to swipe instead
-// (scripts/rail.ts, styles/rail.css), each room's drawing over its name, its line and its way to book, and the list
-// beside them stands down (2026-12-01, Luka of the drawing taking turns over the list: "feels like it's not
-// adaptive, no one will get that you need to hover titles to see the illustration change"). The pen draws a room in
-// as its card comes to the front. A computer keeps the drawings in their one place beside the list.
+// A list's rooms as line drawings (the membership page's rooms, О нас's club): beside the list on a computer, one at
+// a time, each drawn in as the pointer or the keyboard comes to its item; on a phone a row of cards to swipe, each
+// drawing over its room's name, words and way to book (scripts/rail.ts). On a tablet they take turns until an item is
+// touched. The list marks its items data-ra-i, inside an element marked data-ra-host.
 import LineArt from './LineArt.astro';
 import type { LineArtName } from '../data/lineart';
 import '../styles/roomart.css';
 import '../styles/rail.css';
 type Item = { name: string; text: string; href?: string; cta?: string; label?: string };
-interface Props { names: LineArtName[]; class?: string; lazy?: boolean; items?: Item[]; /** what the cards are, for a screen reader */ label?: string }
-const { names, class: cls, lazy = false, items, label } = Astro.props;
-const cards = !lazy && !!items?.length;
+interface Props {
+  names: LineArtName[];
+  /** each drawing's room, in the same order */
+  items: Item[];
+  class?: string;
+  /** what the cards are, for a screen reader */
+  label?: string;
+}
+const { names, items, class: cls, label } = Astro.props;
 ---
-<div class:list={['ra', cls, { 'ra-cards rail': cards }]} data-ra data-rail={cards ? '' : undefined} aria-hidden={cards ? undefined : 'true'}>
-  {lazy ? (
-    <template>
-      {names.map((n, i) => (
-        <div class:list={['ra-one', { on: i === 0 }]} data-ra-one>
-          <LineArt name={n} draw={i === 0} later />
-        </div>
-      ))}
-    </template>
-  ) : cards ? names.map((n, i) => (
+<div class:list={['ra', cls, 'ra-cards rail']} data-ra data-rail>
+  {names.map((n, i) => (
     <div class:list={['ra-one rail-card', { on: i === 0 }]} data-ra-one data-rail-card>
       <div class="ra-pic rail-pic" aria-hidden="true"><LineArt name={n} draw={i === 0} /></div>
-      {items![i] && (
+      {items[i] && (
         <div class="ra-cap rail-cap">
-          <h3 class="rail-name" set:html={items![i].name} />
-          <p class="body" set:html={items![i].text} />
-          {items![i].href && <a class="btn btn-sm" href={items![i].href}>{items![i].cta}{items![i].label && <span class="sr-only">: {items![i].label}</span>}</a>}
+          <h3 class="rail-name" set:html={items[i].name} />
+          <p class="body" set:html={items[i].text} />
+          {items[i].href && <a class="btn btn-sm" href={items[i].href}>{items[i].cta}{items[i].label && <span class="sr-only">: {items[i].label}</span>}</a>}
         </div>
       )}
     </div>
-  )) : names.map((n, i) => (
-    <div class:list={['ra-one', { on: i === 0 }]} data-ra-one>
-      <LineArt name={n} draw={i === 0} />
-    </div>
   ))}
 </div>
-{cards && <div class="rail-dots ra-dots" data-rail-dots role="group" aria-label={label}></div>}
+<div class="rail-dots ra-dots" data-rail-dots role="group" aria-label={label}></div>
 
 <script>
   import { rail } from '../scripts/rail';
-  import { fill, ahead } from '../scripts/later';
-  import { afterDoor } from '../scripts/place';
   const root = document.documentElement;
   const motion = () => root.classList.contains('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // A drawing drawn in again (lineart.css: .la-in, then .la-done once the pen and the light are through; a drawing
-  // with the club's needle in it lights in turn after the pen, so it is done later), as LineArt.astro draws one.
+
+  // Draws a drawing in again (lineart.css): .la-in, then .la-done once the pen and the light are through; one with
+  // the club's needle in it lights the needle after the pen, so it is done later.
   const timers = new WeakMap<SVGSVGElement, number>();
   const draw = (svg: SVGSVGElement | null) => {
     if (!svg) return;
-    // (a window's drawing whose lines are still on their way is drawn once they are in: scripts/later.ts)
-    if (svg.dataset.later) return void fill(svg).then(() => svg.dataset.later || draw(svg));
     clearTimeout(timers.get(svg));
     const box = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
     const px = box && box.width && r.width ? Math.min(r.width / box.width, r.height / box.height) : 0;
@@ -78,59 +54,38 @@ const cards = !lazy && !!items?.length;
     svg.classList.add('la-in');
     timers.set(svg, window.setTimeout(() => svg.classList.add('la-done'), svg.querySelector('.la-needle') ? 4700 : 2300));
   };
-  const needle = (one: HTMLElement) => !!one.querySelector('.la-needle');
 
   const setup = (ra: HTMLElement) => {
     const ones = Array.from(ra.querySelectorAll<HTMLElement>('[data-ra-one]'));
     const host = ra.closest<HTMLElement>('[data-ra-host]') || ra.parentElement!;
-    const items = Array.from(host.querySelectorAll<HTMLElement>('[data-ra-i]'));
-    let on = 0, inSight = false;
-    // (a drawing that is not shown, or not in sight, rests: its needle stops breathing, lineart.css's .la-off)
+    let on = 0, inSight = false, touched = false;
+    // a drawing that is not shown, or not in sight, rests: its needle stops breathing
     const rest = () => ones.forEach((o, k) => o.querySelector('svg')?.classList.toggle('la-off', k !== on || !inSight));
-    // (the one already shown is drawn again only when asked: when a window opens on it)
-    const show = (i: number, again = false) => {
-      if (!ones[i] || (i === on && !again && ones[i].querySelector('svg')?.classList.contains('la-in'))) return;
+    const show = (i: number) => {
+      if (!ones[i] || (i === on && ones[i].querySelector('svg')?.classList.contains('la-in'))) return;
       on = i;
       ones.forEach((o, k) => o.classList.toggle('on', k === i));
       rest();
       draw(ones[i].querySelector('svg'));
     };
-
-    // the pointer, the keyboard, a choice
-    let touched = false;
-    items.forEach((item) => {
+    host.querySelectorAll<HTMLElement>('[data-ra-i]').forEach((item) => {
       const i = Number(item.dataset.raI);
       item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
       item.addEventListener('focusin', () => show(i));
-      item.addEventListener('change', () => { touched = true; show(i); });
       item.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { touched = true; show(i); } });
     });
-    // where the items are choices (the booking's kinds), the pointer leaving them brings back the one chosen
-    const group = items[0]?.parentElement;
-    const chosen = () => items.findIndex((it) => it.querySelector('input:checked'));
-    group?.addEventListener('pointerleave', () => { const c = chosen(); if (c >= 0) show(c); });
-    // a window (the booking's) opens on its choice if one was made for it before it opened, or else on the first,
-    // and the pen draws it as the window comes
-    if (host instanceof HTMLDialogElement) {
-      const opened = () => { const c = chosen(); requestAnimationFrame(() => show(c >= 0 ? c : 0, true)); };
-      new MutationObserver(() => { if (host.open) opened(); }).observe(host, { attributes: true, attributeFilter: ['open'] });
-      // (put in place as the window opened: it opens on it now)
-      if (host.open) opened();
-    }
 
-    // a phone with the drawings as cards (`items`): the card that comes to the front is drawn in; nothing takes turns
+    // a phone: cards to swipe, the one that comes to the front is drawn in
     const phone = matchMedia('(max-width: 899px)');
-    const asCards = ra.hasAttribute('data-rail');
     let cards = false;
     const toCards = () => {
-      if (cards || !asCards || !phone.matches) return;
-      cards = true;
-      touched = true;
+      if (cards || !phone.matches) return;
+      cards = touched = true;
       const dots = ra.nextElementSibling?.classList.contains('ra-dots') ? ra.nextElementSibling as HTMLElement : null;
       rail(ra, { dots, settle: (i) => show(i) });
     };
 
-    // in sight or not (for the needle's rest), and with no pointer, the drawings taking turns while they are in sight
+    // no pointer to hover with: the drawings take turns while they are in sight
     let turn = 0;
     const next = () => {
       clearTimeout(turn);
@@ -139,37 +94,21 @@ const cards = !lazy && !!items?.length;
         if (touched || !inSight) return;
         show((on + 1) % ones.length);
         next();
-      }, needle(ones[on]) ? 6500 : 4600);
+      }, ones[on].querySelector('.la-needle') ? 6500 : 4600);
     };
-    const turns = !matchMedia('(hover: hover)').matches && ones.length > 1 && !(asCards && phone.matches);
+    const turns = !matchMedia('(hover: hover)').matches && ones.length > 1 && !phone.matches;
     const watch = () => {
       toCards();
-      if (asCards) phone.addEventListener('change', toCards);
+      phone.addEventListener('change', toCards);
       new IntersectionObserver(([e]) => {
         inSight = e.isIntersecting;
         rest();
         if (turns && motion()) inSight ? next() : clearTimeout(turn);
       }, { threshold: 0.5 }).observe(ra);
     };
-    // (behind the 18+ door nothing starts until the door opens, as LineArt.astro waits)
     const gate = document.getElementById('gate');
     if (gate && !root.classList.contains('age-ok') && !gate.classList.contains('out')) addEventListener('hotland:gate', watch, { once: true });
     else watch();
   };
-
-  document.querySelectorAll<HTMLElement>('[data-ra]').forEach((ra) => {
-    const tpl = ra.querySelector<HTMLTemplateElement>(':scope > template');
-    if (!tpl) return setup(ra);
-    // (a window's drawings: put in place the first time the window opens; their lines, kept out of the page, fetched
-    // at an idle moment once the 18+ door has gone, so they are there when it opens: scripts/later.ts. Only where the
-    // window shows them: the booking window's picture is there from 900 px wide, styles/book.css)
-    const urls = Array.from(tpl.content.querySelectorAll<SVGSVGElement>('svg[data-later]'), (s) => s.dataset.later!);
-    if (urls.length && matchMedia('(min-width: 900px)').matches) afterDoor(() => ahead(urls));
-    const host = ra.closest<HTMLElement>('[data-ra-host]');
-    const mount = () => { ra.append(tpl.content.cloneNode(true)); tpl.remove(); setup(ra); };
-    if (host instanceof HTMLDialogElement && !host.open) {
-      const mo = new MutationObserver(() => { if (host.open) { mo.disconnect(); mount(); } });
-      mo.observe(host, { attributes: true, attributeFilter: ['open'] });
-    } else mount();
-  });
+  document.querySelectorAll<HTMLElement>('[data-ra]').forEach(setup);
 </script>

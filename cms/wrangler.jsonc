@@ -1,0 +1,19 @@
+{
+  // Once, before the first deploy (npm run deploy:cms): two secrets, each with
+  //   npx wrangler secret put <NAME> -c cms/wrangler.jsonc
+  // GITHUB_TOKEN  a token that may write this repository's contents
+  // CMS_PIN       the PIN, 8 signs or more; without it nobody is let in
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "hotland-cms",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-03",
+  "observability": { "enabled": true },
+  "vars": {
+    "CMS_REPO": "akultange/HotlandFinal",
+    "CMS_BRANCH": "main",
+    // the sites whose /cms page may call it
+    "CMS_ORIGINS": "https://hotland.su,http://localhost:4321"
+  },
+  // tries at the PIN from one address: 5 a minute
+  "ratelimits": [{ "name": "LOGIN", "namespace_id": "1703", "simple": { "limit": 5, "period": 60 } }]
+}

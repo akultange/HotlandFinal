@@ -1,0 +1,86 @@
+/* Models. Loaded after global.css (Base.astro). A row of tall portraits to slide through, each with a name and
+   two lines. The row runs from the page margin out to the edge of the screen (desktop: three portraits and a
+   fifth of the next; tablets about two and a quarter; phones about one and a quarter). */
+
+/* ---------- The portrait steps into the light under the pointer ----------
+   It lifts and grows a little and leans toward the pointer, and the photograph zooms; the name comes up to white.
+   The model in the light breathes: a slow zoom in and out. */
+
+/* ---------- Her profile: full screen ----------
+   Desktop: the portrait stands tall on the left, her name huge behind it as a hairline in the Dial, and beside it
+   the name, her two lines and the booking button. On lacquer, the deepest black, with a faint white light where she
+   stands. */
+html.mdv-lock { overflow: hidden; }
+.mdv { position: fixed; inset: 0; z-index: 96; color: var(--fg); overscroll-behavior: contain; }
+.mdv-veil {
+  position: absolute; inset: 0;
+  background: radial-gradient(50% 64% at var(--vx, 36%) 54%, rgba(236, 236, 232, .045) 0%, rgba(236, 236, 232, 0) 70%), var(--lacquer);
+}
+.mdv-big {
+  /* Her name in the Dial, light in capitals, as big as the space above the words allows (the script fits it:
+     --bs), faint: the page's own name for her, behind her */
+  position: absolute; left: var(--ix, 60%); top: var(--bt, 80px); z-index: 0; margin: 0; white-space: nowrap; pointer-events: none;
+  font: 400 var(--bs, 120px)/.9 var(--f-text); text-transform: uppercase; letter-spacing: .12em;
+  color: rgba(236, 236, 237, .12);
+}
+.mdv-stage { position: absolute; inset: 0; z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mdv-media { position: absolute; overflow: hidden; background: var(--lacquer); will-change: transform; }
+.mdv-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a phone's story: her second photograph over the first, brought in by the script a moment after she arrives */
+.mdv-media img.mdv-hot { opacity: 0; }
+/* Her portrait's own frame: on a desktop framed as on her card, so the portrait flies out of the row without a
+   jump; a phone shows her whole photo, full screen (the script eases the card's framing away). */
+.mdv-frame { position: absolute; inset: 0; }
+.mdv-frame img { transform-origin: calc(var(--ex, .5) * 100%) calc(var(--ey, .5) * 100%); }
+@media (min-width: 900px) {
+  .mdv-frame {
+    transform-origin: calc(var(--ox, .5) * 100%) calc(var(--oy, .5) * 100%);
+    transform: scale(var(--z, 1)) translate(calc((var(--ox, .5) - var(--ex, .5)) * 100%), calc((var(--oy, .5) - var(--ey, .5)) * 100%));
+  }
+}
+.mdv-ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.mdv-ui > * { pointer-events: auto; }
+/* the buttons: square plates, smoked and solid, inside one hairline; under the pointer the hairline comes up to
+   shirt white */
+.mdv-btn {
+  position: absolute; display: grid; place-items: center; padding: 0; color: #fff; cursor: pointer;
+  background: var(--smoke);
+  transition: box-shadow .3s ease, scale .3s var(--ease-out);
+}
+.mdv-btn:active { scale: .94; }
+@media (hover: hover) { .mdv-btn:hover { box-shadow: inset 0 0 0 1px var(--shirt); } }
+.mdv-close { right: var(--pad); top: calc(18px + env(safe-area-inset-top)); }
+.mdv-close i { position: relative; }
+.mdv-close i::before, .mdv-close i::after { content: ''; position: absolute; top: 50%; background: currentColor; rotate: 45deg; }
+.mdv-close i::after { rotate: -45deg; }
+.mdv-nav { top: 50%; }
+.mdv-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; }
+.mdv-prev { left: var(--pad); }
+.mdv-next { right: var(--pad); }
+.mdv-bars { display: none; }
+.mdv-info { position: absolute; left: var(--ix, 60%); bottom: var(--ib, 80px); width: min(440px, calc(100vw - var(--ix, 60%) - 120px)); }
+/* her name: the text face at its heavier weight, large, in shirt white (the box as wide as the name;
+   scripts/story.ts sets a long name smaller when the room is short) */
+.mdv-name {
+  width: max-content;
+  margin: 0; font: 400 clamp(36px, 3.6vw, 60px)/1.05 var(--f-text); text-transform: uppercase; color: var(--fg);
+  padding-bottom: .06em;
+}
+.mdv-text { margin: 14px 0 28px; font: 400 clamp(17px, 1.3vw, 20px)/1.55 var(--f-text); color: var(--fg-2); }
+
+@media (max-width: 899px) {
+  .mdv-big, .mdv-nav { display: none; }
+  .mdv-media { box-shadow: none; }
+  .mdv-media::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(0deg, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .6) 28%, rgba(0, 0, 0, 0) 55%), linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, 0) 18%);
+  }
+  .mdv-bars { position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 4px; pointer-events: none; }
+  .mdv-bars i { flex: 1; height: 2px; background: rgba(236, 236, 232, .3); transition: background-color .4s ease; }
+  .mdv-bars i.on { background: var(--shirt); }
+  .mdv-close { right: 12px; top: calc(24px + env(safe-area-inset-top)); }
+  .mdv-info { left: 20px; right: 20px; bottom: calc(22px + env(safe-area-inset-bottom)); width: auto; }
+  .mdv-name { font-size: clamp(32px, 9.6vw, 46px); }
+  .mdv-text { margin: 10px 0 20px; font-size: 16px; }
+  .mdv-book { width: 100%; }
+}

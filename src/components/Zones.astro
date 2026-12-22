@@ -1,16 +1,8 @@
 ---
 // The club's rooms (membership page; styles in styles/zones.css): a plain list, the way a good hotel lists its rooms,
-// beside one photograph of the hall during the show. «Между», 2026-11-21: the doorway with its photographs, the room's
-// colour washing the wall and the stage held on screen while the page scrolled through it are gone; the rooms are
-// named, numbered and booked. Each row: the room's number in the Dial, large and hairline; its name and its one line
-// in the text face; and the link that opens the booking form with its own choice made (`book`), whose words name what
-// you book. The whole row answers to the pointer, and a line of light runs along its rule. (2026-11-22: the hall's
-// photograph beside the list, torn like every picture on the site, so the rooms are seen as well as named.)
-// (2026-12-01: no photograph any more. Luka: "this media feels off as well, maybe we need the same linear
-// illustration as we have in a few places". Each room is a drawing on the wall beside the list, the one for the room
-// under the pointer or the keyboard, drawn in as it comes: RoomArt.astro. On a phone each room is a card of its own
-// to swipe, its drawing over its name, its line and the way to book it, and the list stands down: Luka, the same
-// day, "no one will get that you need to hover titles to see the illustration change".)
+// beside one photograph of the hall during the show. Each row: the room's number in the Dial, large and hairline; its
+// name and its one line in the text face; and the link that opens the booking form with its own choice made (`book`),
+// whose words name what you book.
 import RoomArt from './RoomArt.astro';
 import { ovl } from '../data/overlines';
 import { type Lang, tr } from '../data/i18n';
@@ -27,7 +19,7 @@ const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
 // each room's drawing, in the list's order: a table and its lamp; a guest in his armchair by the stage's light; the
 // door, closed; the singer's microphone in its spotlight; the hookah
 const arts = ['lamp', 'guest', 'door', 'mic', 'hookah'] as const;
-// (a phone's cards: each room's words under its drawing)
+// a phone's cards: each room's words under its drawing
 const items = zones.map((z) => ({
   name: nb(tr(z.title, lang)), text: keepShort(nb(tr(z.text, lang)), lang),
   href: `/${lang}/booking/?type=${z.book}`, cta: tr(z.cta, lang), label: tr(z.title, lang),
@@ -56,8 +48,8 @@ const items = zones.map((z) => ({
 </section>
 
 <script>
-  // The whole row answers: a click anywhere on a room's row follows its link (the link itself stays the one thing
-  // the keyboard and a screen reader meet). A selection of the words is left alone.
+  // The whole row answers: a click anywhere on a room's row follows its link (the link itself stays the one thing the
+  // keyboard and a screen reader meet). A selection of the words is left alone.
   document.querySelectorAll<HTMLElement>('.zone').forEach((row) => {
     const go = row.querySelector<HTMLAnchorElement>('.zone-go');
     if (!go) return;

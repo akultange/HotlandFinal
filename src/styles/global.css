@@ -1,39 +1,24 @@
-/* =====================================================================
-   HOTLAND
-   Design system v9: the brandbook (HotLand.pdf, 2026-11-30: the club's own; DESIGN.md at the repository's root
-   says what each of its parts became here).
-   Concrete first. The slides' own stone is the ground of every page, with their fall of light: a glow from above,
-   the corners going dark. Words are the brandbook's white; the quieter ones flat steel. The wordmark and the large
-   figures are steel: the brandbook's gradient in the letter. Two colours of the brand's own and only these:
-   bordeaux, the velvet (the ground of membership, the backdrop of the club's objects), and red, the one colour of
-   action (the main button). Besides them only light: the rupture's glow, the logo's own red, which is light and
-   never the colour of words.
-   One face, Tenor Sans, as the brandbook sets it: headings in capitals, text as written (Type, below).
-   The two graphic elements: the rupture, light from within (the door, reveals, the line under the current page,
-   the buttons' needle) and the lily, the club's secret symbol (the favicon, the seal, the marks, the foot of the
-   page).
-   Surfaces: concrete (default) · graphite concrete (.soot) · bordeaux velvet (.cloth) · blackened steel (.velvet / .plate)
-   ===================================================================== */
+/* Concrete first. The slides' own stone is the ground of every page, with their fall of light: a glow from
+   above, the corners going dark. Words are the brandbook's white; the quieter ones flat steel. The wordmark and
+   the large figures are steel: the brandbook's gradient in the letter. */
 
 :root {
   /* the air above and below every section: the same everywhere, and enough that where one section ends and the
      next begins is never in doubt */
   --sec-y: clamp(88px, 9.6vw, 160px);
   /* the air between a section's heading row and what it heads */
-  --head-gap: clamp(24px, 2.4vw, 40px);
   /* a swipe row on a phone: the next card peeking in at the right fades into the dark */
   --peek-fade: linear-gradient(90deg, #000 calc(100% - 60px), rgba(0, 0, 0, 0));
 
   /* ---------- Colour: the brandbook's ----------
      The concrete's own greys (sampled from the slides: #0d at the corners to #2d under the glow), the brandbook's
      white for words (#ececed: 14:1 on the ground), flat steel for the quieter ones (#9aa1a6: 6.4:1). */
-  --leather: #141414;  /* the ground: the concrete's mean, under its texture (the name is the old system's) */
+  --leather: #141414;  /* The ground: the concrete's mean, under its texture */
   --lacquer: #070707;  /* depth: behind the door, inside a frame */
   --graphite: #1c1c1c; /* a section set apart: the stone a step lighter */
   --steel: #2a2c2f;    /* blackened steel: controls, the dock, a plate */
-  --steel-hi: #a7aeb3; /* flat steel (the gradient's middle): small marks, arrows, counters */
-  --concrete: #4a4b4e; /* the door and the wall */
-  --shirt: #ececed;    /* the brandbook's white: the words (the name is the old system's) */
+  --steel-hi: #a7aeb3; /* flat steel (the gradient's middle): small marks, arrows, counters */ /* the door and the wall */
+  --shirt: #ececed;    /* The brandbook's white: the words */
   --ash: #9aa1a6;      /* the quieter words: steel, a step down */
   /* the brand's two colours (the slide «Фирменные цвета»): bordeaux and red */
   --wine: #3e0005;     /* bordeaux: velvet, the ground of membership and of the club's objects */
@@ -43,82 +28,50 @@
 
   /* ---------- Light: the rupture's glow ----------
      The logo's own red, a light and never a fill behind words. A line of light is drawn in its core colour with its
-     own colour as a bloom (--seam-glow). The logo's gradient, from the core out: #fff1d5, #ff6c62, #d46165, #250409. */
-  --light: #e3160b;      /* the rupture, the current page's line, keyboard focus, the logo's needle (the club's deeper
-                            glow, 2026-12-15: Levonika's «Glow»; it was #ff2d2d, a pinker red) */
+     own colour as a bloom (--seam-glow). The logo's gradient, from the core out: #fff1d5, #ff6c62, #d46165,
+     #250409. */
+  --light: #e3160b;      /* The rupture, the current page's line, keyboard focus, the logo's needle */
   --light-core: #ffe2d4; /* the white-hot middle of a line of light */
-  --amber: var(--light); /* (the old system's second light, the late hours': the brandbook has one light, red) */
-  --amber-core: var(--light-core);
   --seam: 2px;
-  /* (the hour's light, html[data-hour], is the same red at every hour now: the brandbook has one light. The
-     tokens stay, as every part reads them) */
+  /* the hour's light, html[data-hour], is the same red at every hour now: the brandbook has one light. The
+     tokens stay, as every part reads them */
   --lit: var(--light);
   --lit-core: var(--light-core);
   --lasers: 1;
-  --room: 0;
   --seam-glow: 0 0 3px 0 var(--lit), 0 0 10px 1px color-mix(in srgb, var(--lit) 55%, transparent);
 
   /* ---------- Steel: the brandbook's gradient (the slide «Фирменные цвета»; the logo's letters) ----------
-     In a letter (the wordmark's, a large figure's: .metal, .steel, .t-num) it runs top to bottom as the logo's letters
-     have it: a bright band above the middle, the dark under it, a light edge, dark at the foot (lifted a step at
-     both ends, so a figure's top and foot never sink into the ground). Flat steel (--steel-hi)
-     wherever a letter is too small to carry it. */
+     In a letter (the wordmark's, a large figure's:.metal,.steel,.t-num) it runs top to bottom as the logo's letters
+     have it: a bright band above the middle, the dark under it, a light edge. */
   --steel-grad: linear-gradient(180deg, #8a9399 0%, #b3babd 20%, #e2e5e6 40%, #8e979d 60%, #bcc3c7 80%, #7a8389 100%);
-  --steel-grad-x: linear-gradient(90deg, #dcdfe0, #c4c9cc 14%, #acb3b7 28%, #949ca2 42%, #98a1a6 56%, #a7aeb3 70%, #b5bcc1 82%, #8d979d);
 
   /* ---------- Older names, kept where their meaning holds ---------- */
   --black: var(--leather);
-  --white: var(--shirt);
   --ink: var(--lacquer);
   --char: var(--graphite);
-  --char-2: var(--steel);
-  --silver: var(--steel-hi);
   --red: var(--light);          /* the light's older name, kept for the rules that draw lines with it */
   --red-text: var(--steel-hi);
   --quiet: var(--ash);
   --error: var(--shirt);
-  --bordeaux: var(--wine);
-  --bordeaux-lit: #5a0a10;
-  --bordeaux-deep: var(--wine-2);
-  --red-deep: var(--wine-2);
   --metal: var(--steel-grad);
-  --metal-read: var(--steel-grad);
-  --steel-type: var(--steel-grad);
-  --steel-dim: linear-gradient(var(--ash), var(--ash));
   --sheen: linear-gradient(transparent, transparent);
-  --sheen-soft: var(--sheen);
 
   /* ---------- Surfaces ---------- */
   --brushed: url('/img/metal/brushed.webp');
-  /* concrete: the brandbook's own stone (tools/brand/prepare.py); the ground of the whole page is cut from it
-     (styles/wall.css, tools/wall/stone.mjs), the picture itself is the club's black card and the first screen's wall, and
-     two finer maps laid over a surface of its own (background-blend-mode: overlay), so a panel shows the same stone */
+  /* Concrete: the brandbook's own stone (tools/brand/prepare.py). */
   --slab: url('/img/brand/concrete.webp');
-  --stone: url('/img/concrete/mottle.webp'), url('/img/concrete/concrete.webp');
   --stone-size: 1800px auto, 640px auto;
   --smoke: rgba(7, 7, 7, .88);
 
   /* ---------- Type: one face, Tenor Sans ----------
-     The brandbook («Фирменные шрифты»): headings in Tenor, in capitals; the text in Tenor. One weight: the order of a
-     page comes from size, case and spacing, never from weight (no bold anywhere, and none made up: font-synthesis).
-       display   a page's name (.t-xl): capitals, spaced --track-display, the largest size on the page
-       head      a section's heading (.t-l): capitals, spaced --track-head
-       item      an item's name (.t-m): as written, a step above the text
-       text      everything a guest reads: as written, generous leading
-       label     dates, prices, buttons, small facts: capitals, small, spaced --label-track
-       numbers   large figures (dates, prices, a card's or a tag's number): steel (.t-num, the Dial's numbers)
-     The old system's three voices (Dial, Label, Text) keep their names, and all three are Tenor now: a part's rules
-     that name them follow without being rewritten. */
+     The brandbook («Фирменные шрифты»): headings in Tenor, in capitals; the text in Tenor. */
   --f-text: 'Tenor Sans', 'Helvetica Neue', Arial, sans-serif;
   --f-flex: var(--f-text);
   --f-label: var(--f-text);
-  --track-display: .16em;
   --track-head: .12em;
   --dial-wdth: 100%;
   --dial-head: clamp(28px, 3.1vw, 50px); --dial-head-wght: 400;
-  --dial-num: clamp(40px, 3.8vw, 64px); --dial-wght: 400;
   --dial-num-s: clamp(28px, 2.2vw, 36px); --dial-num-s-wght: 400;
-  --quiet-dial: var(--ash);
   --label-wght: 400; --label-wdth: 100%; --label-track: .18em;
   --statement: clamp(24px, 2.2vw, 34px);
   --item: clamp(20px, 1.6vw, 26px);
@@ -126,18 +79,11 @@
   --lead: clamp(17px, 1.2vw, 18px);
   --sans: var(--f-text);
   --display: var(--f-text);
-  --title: var(--f-text);
 
-  /* ---------- Shape ---------- */
-  --pill: 0;
-  --r-1: 0; --r-2: 0; --r-3: 0; --r-4: 0; --r-5: 0;
-  --hair: 1px;
-  --cut: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 16px);
-  --cut-2: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 9px) 100%, 0 100%);
+  /* ---------- Shape ---------- */ --r-4: 0;
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
 
   --max: 1440px;
-  --pad: clamp(18px, 3.4vw, 56px);
   --gap: clamp(14px, 1.8vw, 28px);
   --hdr-row: 76px;
   --tabs: 0px;
@@ -145,40 +91,28 @@
   --bg: var(--leather);
   --card: var(--graphite);
   --fg: var(--shirt);
-  --fg-2: #d3d6d8;                    /* long reading and leads, a step under the white (a step whiter since 2026-12-01: readability on the lit concrete) */
+  --fg-2: #d3d6d8;                    /* Long reading and leads, a step under the white */
   --muted: var(--ash);
   --rule: rgba(236, 236, 237, .12);
   --rule-2: rgba(167, 174, 179, .38); /* a hairline that frames or heads something: steel */
-  --emblem: var(--steel-hi);
-  /* the photo grade: the house grade is in each file; the page adds nothing (none: no filter at all, 2026-12-01,
-     speed). The brandbook's own pictures are never graded (.ungraded) */
+  /* The photo grade: the house grade is in each file; the page adds nothing. The brandbook's own pictures are
+     never graded (.ungraded) */
   --grade: none;
-  --chalk: rgba(236, 236, 237, .88);
-  --chalk-2: rgba(236, 236, 237, .38);
   /* motion: slow and heavy, as the door moves */
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-io: cubic-bezier(.77, 0, .18, 1);
-  --ease-back: cubic-bezier(.34, 1.56, .64, 1);
-  --ease-heavy: cubic-bezier(.7, 0, .2, 1);
   color-scheme: dark;
 }
 @media (max-width: 899px) { :root { --hdr-row: 58px; } }
 
-/* Graphite: a section set apart. Cast concrete, as the formwork left it: the panels' joints over the same stone,
-   and a few bullet holes in it, scattered where they fell (a pair close together, a single, a group of three, over a
-   tile of 1460 x 1340, so they never fall into a grid and a screen shows one or two). Each is a ragged spall a shade
-   paler than the weathered face, its crater dark above and catching the light below, the hole, and two to four
-   hairline cracks fading out of it (tools/concrete/holes.py draws them). Until 2026-11-23 the formwork's tie holes
-   stood here in their rows; the client asked for the holes a gun leaves instead: the club is for men who would know
-   the difference. */
+/* Graphite: a section set apart. */
 :root {
   --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1460' height='1340' viewBox='0 0 1460 1340'%3E%3Cdefs%3E%3CradialGradient id='b'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.24'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='.07'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s' cx='.5' cy='.44' r='.62'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.45'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='.12'/%3E%3Cstop offset='.78' stop-color='%23fff' stop-opacity='.045'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.08'/%3E%3C/radialGradient%3E%3ClinearGradient id='c0' gradientUnits='objectBoundingBox'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='c1' gradientUnits='objectBoundingBox' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(312.0 236.0) scale(1.22)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M6.6 -0.2L5.2 1.6L5.9 3.6L4.8 4.5L3.4 5.8L1.2 5.0L-1.0 7.2L-2.1 5.2L-5.3 5.5L-5.5 3.2L-6.3 1.2L-6.1 -0.4L-6.4 -1.4L-6.7 -3.8L-5.1 -5.0L-2.5 -5.5L-0.9 -6.1L0.4 -5.5L3.1 -6.0L4.5 -5.2L5.8 -3.5L7.2 -1.6Z' fill='url(%23s)'/%3E%3Cpath d='M6.6 -0.2L5.2 1.6L5.9 3.6L4.8 4.5L3.4 5.8L1.2 5.0L-1.0 7.2L-2.1 5.2L-5.3 5.5L-5.5 3.2L-6.3 1.2L-6.1 -0.4L-6.4 -1.4L-6.7 -3.8L-5.1 -5.0L-2.5 -5.5L-0.9 -6.1L0.4 -5.5L3.1 -6.0L4.5 -5.2L5.8 -3.5L7.2 -1.6Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(44)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-2.0 6.4L-4.0 8.1L-5.1 10.5L-5.9 13.0L-7.4 15.2L-8.0 17.7' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-6.0 -1.9L-7.9 -2.6L-9.3 -4.1L-11.1 -5.3L-12.5 -6.8L-13.8 -8.4' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M2.7 -6.3L3.8 -9.0L5.4 -11.5L5.6 -14.4L6.5 -17.2' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M6.7 3.6L8.8 5.5L10.0 8.2L11.6 10.6L11.9 13.5' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(345.0 266.0) scale(1.04)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M7.4 -0.2L5.7 1.6L6.5 3.6L5.4 5.7L2.8 5.7L1.0 5.7L-0.6 6.6L-3.2 6.4L-5.4 4.9L-4.9 3.1L-6.2 2.2L-5.2 -0.1L-6.3 -2.1L-4.9 -2.7L-4.8 -5.3L-2.5 -4.7L-0.6 -7.4L1.3 -7.0L3.2 -6.7L5.2 -4.9L6.0 -3.5L6.4 -1.9Z' fill='url(%23s)'/%3E%3Cpath d='M7.4 -0.2L5.7 1.6L6.5 3.6L5.4 5.7L2.8 5.7L1.0 5.7L-0.6 6.6L-3.2 6.4L-5.4 4.9L-4.9 3.1L-6.2 2.2L-5.2 -0.1L-6.3 -2.1L-4.9 -2.7L-4.8 -5.3L-2.5 -4.7L-0.6 -7.4L1.3 -7.0L3.2 -6.7L5.2 -4.9L6.0 -3.5L6.4 -1.9Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(72)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M6.4 0.5L10.3 -1.0L14.2 -2.2L18.2 -3.2' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-4.0 -5.8L-4.9 -7.4L-6.3 -8.6L-8.0 -9.4' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(1122.0 418.0) scale(1.30)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M7.0 -0.2L7.7 1.6L5.7 4.1L3.6 3.9L3.3 5.7L1.4 7.3L-0.5 6.0L-3.3 5.7L-4.4 5.4L-5.5 3.9L-7.6 1.5L-6.0 -0.2L-6.4 -1.6L-5.6 -3.8L-4.3 -5.1L-3.6 -6.5L-0.5 -7.3L1.5 -7.2L3.1 -5.7L4.2 -4.5L5.1 -3.7L5.7 -1.8Z' fill='url(%23s)'/%3E%3Cpath d='M7.0 -0.2L7.7 1.6L5.7 4.1L3.6 3.9L3.3 5.7L1.4 7.3L-0.5 6.0L-3.3 5.7L-4.4 5.4L-5.5 3.9L-7.6 1.5L-6.0 -0.2L-6.4 -1.6L-5.6 -3.8L-4.3 -5.1L-3.6 -6.5L-0.5 -7.3L1.5 -7.2L3.1 -5.7L4.2 -4.5L5.1 -3.7L5.7 -1.8Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(125)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-7.4 -1.5L-11.5 -0.3L-14.6 2.4L-17.7 5.2L-20.3 8.5' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M1.3 -7.5L1.8 -10.7L2.8 -13.9L4.8 -16.5' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M7.0 1.5L9.1 2.7L11.3 3.8L13.8 4.1L16.0 5.1L18.4 5.7' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(760.0 1018.0) scale(1.14)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M7.9 0.4L6.3 1.6L6.0 4.3L3.9 3.8L3.7 6.5L0.5 5.3L-1.6 7.3L-2.8 5.3L-4.4 4.7L-6.6 4.8L-7.0 1.7L-6.6 -0.5L-7.3 -2.5L-5.2 -2.8L-4.6 -4.7L-2.4 -5.2L-1.0 -6.1L1.3 -5.8L3.0 -6.3L4.6 -4.4L6.3 -3.2L6.6 -1.8Z' fill='url(%23s)'/%3E%3Cpath d='M7.9 0.4L6.3 1.6L6.0 4.3L3.9 3.8L3.7 6.5L0.5 5.3L-1.6 7.3L-2.8 5.3L-4.4 4.7L-6.6 4.8L-7.0 1.7L-6.6 -0.5L-7.3 -2.5L-5.2 -2.8L-4.6 -4.7L-2.4 -5.2L-1.0 -6.1L1.3 -5.8L3.0 -6.3L4.6 -4.4L6.3 -3.2L6.6 -1.8Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(3)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M2.1 -7.0L3.1 -10.5L4.9 -13.7L6.9 -16.8' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M6.1 3.2L8.1 5.7L11.0 6.9L14.1 7.2' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-3.9 5.0L-6.2 6.7L-9.1 7.1L-11.9 7.8' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(818.0 1046.0) scale(1.00)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M7.2 0.1L7.1 2.0L6.1 3.6L5.4 5.8L3.0 6.8L0.4 5.7L-1.2 7.3L-2.6 4.7L-4.3 5.3L-4.8 3.4L-7.0 2.5L-8.1 -0.4L-7.4 -1.6L-4.7 -3.0L-4.8 -6.0L-3.8 -6.9L-1.1 -6.7L1.8 -7.2L2.6 -6.2L4.1 -4.5L5.6 -3.8L5.1 -1.2Z' fill='url(%23s)'/%3E%3Cpath d='M7.2 0.1L7.1 2.0L6.1 3.6L5.4 5.8L3.0 6.8L0.4 5.7L-1.2 7.3L-2.6 4.7L-4.3 5.3L-4.8 3.4L-7.0 2.5L-8.1 -0.4L-7.4 -1.6L-4.7 -3.0L-4.8 -6.0L-3.8 -6.9L-1.1 -6.7L1.8 -7.2L2.6 -6.2L4.1 -4.5L5.6 -3.8L5.1 -1.2Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(100)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-2.9 -6.3L-6.0 -8.9L-7.5 -12.6L-10.1 -15.7' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M4.9 4.0L7.1 5.0L9.5 5.0L11.9 4.9' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-7.0 2.3L-9.2 3.0L-11.5 3.6L-13.8 4.3' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(786.0 1106.0) scale(1.10)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M6.8 -0.2L5.5 1.8L5.5 3.8L3.9 3.6L3.3 6.2L1.1 5.6L-0.5 6.0L-3.2 5.4L-5.2 4.9L-5.9 4.2L-7.8 1.6L-5.8 0.2L-6.9 -2.5L-4.9 -3.0L-4.9 -5.3L-3.5 -6.5L-0.4 -6.1L0.4 -6.4L3.5 -5.9L4.1 -4.9L6.4 -3.6L6.7 -1.7Z' fill='url(%23s)'/%3E%3Cpath d='M6.8 -0.2L5.5 1.8L5.5 3.8L3.9 3.6L3.3 6.2L1.1 5.6L-0.5 6.0L-3.2 5.4L-5.2 4.9L-5.9 4.2L-7.8 1.6L-5.8 0.2L-6.9 -2.5L-4.9 -3.0L-4.9 -5.3L-3.5 -6.5L-0.4 -6.1L0.4 -6.4L3.5 -5.9L4.1 -4.9L6.4 -3.6L6.7 -1.7Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(160)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-0.1 6.5L-0.8 8.7L-0.5 11.0L-1.4 13.1L-3.2 14.4L-5.4 15.0' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-6.9 1.5L-9.4 3.2L-10.9 5.8L-13.3 7.7L-16.2 8.5' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M3.5 -5.6L3.7 -7.3L3.2 -9.0L2.3 -10.5L0.8 -11.3' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M6.5 1.3L9.7 1.1L12.7 2.4L15.8 3.1L19.0 3.3' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(140.0 1210.0) scale(0.98)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M7.0 -0.6L6.5 1.8L6.3 3.4L4.3 4.0L3.4 5.8L1.2 4.8L-0.7 6.3L-3.0 5.9L-5.1 5.1L-6.9 3.8L-6.6 2.0L-5.7 -0.4L-7.0 -2.2L-6.9 -3.5L-4.5 -5.6L-3.0 -6.8L-1.5 -6.7L1.1 -7.3L3.6 -6.4L5.4 -5.7L6.4 -3.6L5.0 -1.6Z' fill='url(%23s)'/%3E%3Cpath d='M7.0 -0.6L6.5 1.8L6.3 3.4L4.3 4.0L3.4 5.8L1.2 4.8L-0.7 6.3L-3.0 5.9L-5.1 5.1L-6.9 3.8L-6.6 2.0L-5.7 -0.4L-7.0 -2.2L-6.9 -3.5L-4.5 -5.6L-3.0 -6.8L-1.5 -6.7L1.1 -7.3L3.6 -6.4L5.4 -5.7L6.4 -3.6L5.0 -1.6Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(24)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M6.3 -2.7L9.6 -3.6L13.1 -3.8L16.5 -4.1' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M2.3 6.9L2.1 9.1L2.8 11.2L3.5 13.3L3.6 15.5L3.7 17.7' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-2.9 -6.8L-4.4 -8.5L-5.6 -10.5L-6.8 -12.4' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
   --holes-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='1900' viewBox='0 0 34 1900'%3E%3Cdefs%3E%3CradialGradient id='b'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.24'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='.07'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s' cx='.5' cy='.44' r='.62'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.45'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='.12'/%3E%3Cstop offset='.78' stop-color='%23fff' stop-opacity='.045'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.08'/%3E%3C/radialGradient%3E%3ClinearGradient id='c0' gradientUnits='objectBoundingBox'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='c1' gradientUnits='objectBoundingBox' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(15.0 300.0) scale(0.90)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M6.5 0.4L5.7 2.0L6.5 3.3L4.9 4.8L3.3 6.3L0.8 6.7L-0.6 6.7L-3.4 7.1L-4.1 5.1L-6.3 3.8L-6.8 2.1L-8.4 -0.4L-6.6 -1.9L-5.9 -3.0L-4.4 -4.5L-3.5 -7.2L-0.4 -6.6L1.7 -7.5L2.3 -5.8L4.1 -4.1L6.1 -3.9L5.9 -1.5Z' fill='url(%23s)'/%3E%3Cpath d='M6.5 0.4L5.7 2.0L6.5 3.3L4.9 4.8L3.3 6.3L0.8 6.7L-0.6 6.7L-3.4 7.1L-4.1 5.1L-6.3 3.8L-6.8 2.1L-8.4 -0.4L-6.6 -1.9L-5.9 -3.0L-4.4 -4.5L-3.5 -7.2L-0.4 -6.6L1.7 -7.5L2.3 -5.8L4.1 -4.1L6.1 -3.9L5.9 -1.5Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(20)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-2.4 6.4L-5.0 8.7L-7.9 10.3L-10.7 12.3' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-5.3 -4.3L-6.6 -6.6L-8.9 -7.9L-10.8 -9.8' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M6.2 -1.5L8.0 -3.2L10.1 -4.4L11.9 -6.2L12.7 -8.5L13.2 -10.9' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(20.0 328.0) scale(0.78)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M6.5 0.4L7.1 2.5L5.5 3.8L5.2 4.8L2.6 5.7L0.4 6.2L-0.8 7.1L-3.0 5.5L-4.5 5.8L-6.7 4.2L-6.5 1.7L-8.2 0.6L-7.1 -1.9L-7.0 -3.7L-5.2 -5.6L-2.3 -4.9L-1.1 -6.4L0.8 -7.1L3.1 -6.0L4.2 -5.0L5.6 -3.2L5.3 -1.3Z' fill='url(%23s)'/%3E%3Cpath d='M6.5 0.4L7.1 2.5L5.5 3.8L5.2 4.8L2.6 5.7L0.4 6.2L-0.8 7.1L-3.0 5.5L-4.5 5.8L-6.7 4.2L-6.5 1.7L-8.2 0.6L-7.1 -1.9L-7.0 -3.7L-5.2 -5.6L-2.3 -4.9L-1.1 -6.4L0.8 -7.1L3.1 -6.0L4.2 -5.0L5.6 -3.2L5.3 -1.3Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(90)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-6.4 -1.7L-10.2 -1.2L-13.6 0.6L-15.9 3.6L-17.7 7.0' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M2.2 -6.1L2.3 -7.6L1.6 -8.8L1.4 -10.2L1.1 -11.6L1.2 -13.0' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M3.5 5.6L5.4 7.5L6.2 10.2L8.0 12.3L9.7 14.4' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(13.0 1180.0) scale(0.86)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M7.8 0.2L5.9 1.3L6.1 3.3L5.5 5.8L2.8 6.8L1.2 4.9L-1.4 7.2L-2.9 6.1L-4.1 5.3L-6.9 3.5L-7.8 1.7L-5.5 0.2L-7.1 -1.5L-6.8 -4.4L-4.7 -5.5L-2.5 -5.8L-0.9 -6.0L1.1 -5.5L3.6 -6.1L3.5 -4.1L6.1 -4.0L5.4 -1.3Z' fill='url(%23s)'/%3E%3Cpath d='M7.8 0.2L5.9 1.3L6.1 3.3L5.5 5.8L2.8 6.8L1.2 4.9L-1.4 7.2L-2.9 6.1L-4.1 5.3L-6.9 3.5L-7.8 1.7L-5.5 0.2L-7.1 -1.5L-6.8 -4.4L-4.7 -5.5L-2.5 -5.8L-0.9 -6.0L1.1 -5.5L3.6 -6.1L3.5 -4.1L6.1 -4.0L5.4 -1.3Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(13)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M4.9 -4.4L6.5 -9.3L6.9 -14.4L7.2 -19.6' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-1.4 7.0L-2.1 9.9L-2.9 12.8L-2.2 15.7L-1.2 18.6' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-6.2 1.1L-7.5 1.1L-8.7 1.7L-9.6 2.6L-10.5 3.6L-11.2 4.7' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M-2.5 -6.7L-3.0 -9.4L-4.3 -11.7L-4.7 -14.4L-4.5 -17.0' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
   --holes-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='1900' viewBox='0 0 38 1900'%3E%3Cdefs%3E%3CradialGradient id='b'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.24'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='.07'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s' cx='.5' cy='.44' r='.62'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.45'/%3E%3Cstop offset='.5' stop-color='%23000' stop-opacity='.12'/%3E%3Cstop offset='.78' stop-color='%23fff' stop-opacity='.045'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.08'/%3E%3C/radialGradient%3E%3ClinearGradient id='c0' gradientUnits='objectBoundingBox'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='c1' gradientUnits='objectBoundingBox' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(22.0 760.0) scale(0.92)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M6.7 0.0L5.8 2.1L5.5 3.7L5.3 5.2L3.5 6.7L0.8 5.4L-0.7 6.6L-3.6 6.9L-4.3 5.2L-6.8 4.5L-6.1 2.1L-6.4 0.5L-7.3 -2.5L-6.9 -4.5L-4.1 -5.2L-3.8 -6.8L-0.6 -6.0L1.1 -5.9L2.7 -6.0L3.2 -3.9L5.7 -3.7L5.5 -1.1Z' fill='url(%23s)'/%3E%3Cpath d='M6.7 0.0L5.8 2.1L5.5 3.7L5.3 5.2L3.5 6.7L0.8 5.4L-0.7 6.6L-3.6 6.9L-4.3 5.2L-6.8 4.5L-6.1 2.1L-6.4 0.5L-7.3 -2.5L-6.9 -4.5L-4.1 -5.2L-3.8 -6.8L-0.6 -6.0L1.1 -5.9L2.7 -6.0L3.2 -3.9L5.7 -3.7L5.5 -1.1Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(174)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-6.0 2.8L-9.2 6.9L-12.2 11.2L-14.5 15.8' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M6.3 -1.6L7.7 -3.0L9.0 -4.5L10.7 -5.5L12.6 -5.9' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(15.0 1620.0) scale(0.82)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M6.4 -0.5L8.0 1.6L6.6 3.6L3.8 4.7L3.6 6.7L0.7 5.6L-1.2 6.4L-2.0 4.5L-5.4 5.4L-7.0 4.0L-6.3 2.3L-8.3 0.0L-6.6 -2.3L-5.7 -3.1L-5.2 -5.6L-3.6 -6.5L-0.8 -7.2L1.3 -6.6L2.7 -6.0L4.9 -5.6L5.4 -3.8L5.8 -1.4Z' fill='url(%23s)'/%3E%3Cpath d='M6.4 -0.5L8.0 1.6L6.6 3.6L3.8 4.7L3.6 6.7L0.7 5.6L-1.2 6.4L-2.0 4.5L-5.4 5.4L-7.0 4.0L-6.3 2.3L-8.3 0.0L-6.6 -2.3L-5.7 -3.1L-5.2 -5.6L-3.6 -6.5L-0.8 -7.2L1.3 -6.6L2.7 -6.0L4.9 -5.6L5.4 -3.8L5.8 -1.4Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(12)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-6.4 0.4L-10.3 -1.6L-14.5 -2.5L-18.7 -1.5' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M5.7 -3.9L7.2 -6.1L7.8 -8.7L8.2 -11.3L9.7 -13.5' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(23.0 1648.0) scale(0.74)'%3E%3Ccircle r='13' fill='url(%23b)'/%3E%3Cpath d='M7.3 -0.3L7.2 2.3L5.6 3.7L4.1 4.2L3.1 5.7L0.9 5.4L-0.7 6.4L-2.8 4.8L-4.1 5.1L-5.6 3.7L-6.3 1.6L-5.3 0.0L-7.7 -1.5L-5.7 -3.1L-5.2 -5.4L-2.4 -4.5L-1.0 -7.2L0.5 -5.1L2.8 -5.7L5.1 -5.4L5.5 -3.1L7.2 -1.8Z' fill='url(%23s)'/%3E%3Cpath d='M7.3 -0.3L7.2 2.3L5.6 3.7L4.1 4.2L3.1 5.7L0.9 5.4L-0.7 6.4L-2.8 4.8L-4.1 5.1L-5.6 3.7L-6.3 1.6L-5.3 0.0L-7.7 -1.5L-5.7 -3.1L-5.2 -5.4L-2.4 -4.5L-1.0 -7.2L0.5 -5.1L2.8 -5.7L5.1 -5.4L5.5 -3.1L7.2 -1.8Z' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='.5'/%3E%3Cellipse cx='.2' cy='-.9' rx='4.4' ry='3.9' fill='%23000' fill-opacity='.38'/%3E%3Cpath d='M-3.6 1.4Q0 4.4 3.6 1.4' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1'/%3E%3Cellipse rx='2.3' ry='2.1' transform='rotate(63)' fill='%23000' fill-opacity='.9'/%3E%3Ccircle cy='.4' r='1.2' fill='%23000'/%3E%3Cpath d='M-2.0 6.2L-3.3 8.1L-5.3 9.4L-7.6 9.8L-9.9 9.5L-12.3 9.4' fill='none' stroke='url(%23c0)' stroke-width='.6' stroke-linecap='round'/%3E%3Cpath d='M3.9 -5.9L5.4 -7.0L7.0 -8.1L7.9 -9.7' fill='none' stroke='url(%23c1)' stroke-width='.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
 }
 .soot {
-  /* (HotlandFinal, one ground: the wall's own concrete runs on under these sections; what sets them apart is the
-     client's bullet holes in it, as before, and nothing else: no second concrete, no formwork joints) */
+  /* HotlandFinal, one ground: the wall's own concrete runs on under these sections. */
   --card: #242527;
   background-color: transparent;
   background-image: var(--holes);
@@ -195,13 +129,11 @@
     background-repeat: repeat-y, repeat-y;
   }
 }
-/* Bordeaux velvet: the ground of membership (the club's cards lie on it: vip.css), as the brandbook lays the
-   cloakroom tag and the business card on velvet. The pile catches the light in long soft folds, the cloth falls
-   dark at its edges, and a fine grain is drawn over it (nothing to fetch). Words on it: the white 13:1, the
-   quieter rose-steel 6:1. (The class keeps its old name, the cloth's.) */
+/* Bordeaux velvet: the ground of membership (the club's cards lie on it: member-cards.css), as the brandbook lays the
+   cloakroom tag and the business card on velvet. */
 :root {
-  /* bordeaux velvet (the brandbook lays the cloakroom tag and the business card on it): the pile catches the light
-     in long soft folds, the cloth falls dark at its edges, a fine grain over it */
+  /* bordeaux velvet (the brandbook lays the cloakroom tag and the business card on it): the pile catches the
+     light in long soft folds, the cloth falls dark at its edges, a fine grain over it */
   --velvet:
     radial-gradient(90% 60% at 28% 0%, rgba(150, 18, 30, .42), transparent 62%),
     linear-gradient(112deg, transparent 18%, rgba(255, 70, 80, .07) 30%, transparent 42%, rgba(0, 0, 0, .28) 57%, transparent 70%, rgba(255, 70, 80, .055) 83%, transparent 95%),
@@ -210,52 +142,28 @@
   --velvet-size: auto, auto, auto, 180px 180px;
 }
 .cloth {
-  --bg: var(--wine-2);
-  --muted: #b9a3a5; --fg-2: #d7cccd;
-  --rule: rgba(255, 220, 220, .12); --rule-2: rgba(255, 200, 200, .3);
-  background-color: var(--wine-2); background-image: var(--velvet); background-size: var(--velvet-size);
-  color: var(--fg);
-}
-/* Blackened steel: a plate set apart, matte, with its one bright edge along the top. (.velvet and .plate were the
-   light brushed plate until 2026-11-21; the site has no light surface now but the cuff.) On steel the quiet words
-   are a lighter grey: ash would stand under 4.5:1 there. */
-.velvet, .plate {
-  --bg: var(--steel); --card: rgba(236, 236, 232, .04);
-  --fg: var(--shirt); --fg-2: #c4c6c9; --muted: #b0b3b8;
-  --rule: rgba(236, 236, 232, .14); --rule-2: rgba(236, 236, 232, .32);
-  --emblem: var(--shirt);
-  background: linear-gradient(180deg, rgba(236, 236, 232, .16) 0 1px, transparent 1px) var(--steel);
+  --bg: var(--wine-2); background-size: var(--velvet-size);
   color: var(--fg);
 }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 /* pictures that stand as cards (not edge to edge) take the cards' corners; a hairline rim drawn over one follows */
-.pa-shot, .fig > .photo, .gxd-ph, .gxf-media { border-radius: var(--r-4); overflow: hidden; }
+.fig > .photo, .gxd-ph, .gxf-media { border-radius: var(--r-4); overflow: hidden; }
 .photo::after { border-radius: inherit; }
-/* (the page's own colour shows only past the window's edges, where the wall doesn't reach: the strips Safari 26 on
-   an iPhone paints under the clock and around its floating address bar, a page's bounce at either end. The stone is
-   almost black, and at the concrete's old mean, #141414, those strips stood as grey bands above and below it, so they
-   take the black behind the door: 2026-12-15. The tint of the browser's own bars, theme-color, is the same: Base.astro) */
+/* The page's own colour shows only past the window's edges, where the wall doesn't reach: the strips Safari 26
+   on an iPhone paints under the clock and around its floating address bar, a page's bounce at either end. */
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; background: var(--lacquer); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 /* the scrollbar's room is always kept (so nothing shifts sideways when the 18+ door goes or a window locks the
    page), and the bar itself is a strip of steel on the concrete */
 html { scrollbar-gutter: stable; scrollbar-color: var(--steel) var(--black); }
-/* resting places on a touchscreen (SWITCHED OFF 2026-11-13: the client didn't like the snap; scripts/motion.ts no
-   longer marks anything, so these rules wait unused): a section whose content fits the screen (.snap-rest, its
-   padding taken off its snap area) settled in the middle of the screen, above the dock, when a scroll ended near it */
-html.snap-y:not(.lenis) { scroll-snap-type: y proximity; scroll-padding-bottom: var(--dock, 0px); }
-.snap-rest { scroll-snap-align: center; }
-/* (no slanted or thickened stand-ins: the face has no italic, and a weight it lacks is its nearest) */
 html { font-synthesis: none; }
 body {
-  margin: 0; color: var(--fg); font: 400 16px/1.7 var(--sans); letter-spacing: .005em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  margin: 0; color: var(--fg); font: 400 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   background: transparent;
 }
-/* the ground: the brandbook's own concrete. Until 2026-12-01 it was one picture held still behind the page, here
-   (body::before); now it is the wall, which travels as the page scrolls, with a lamp that swings over it: its own
-   element, first in the body (components/Wall.astro, styles/wall.css) */
+/* The ground: the brandbook's own concrete. */
 img, svg, video { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -267,11 +175,8 @@ h1, h2, h3, h4 { font-weight: 400; }
 [hidden] { display: none !important; }
 [id] { scroll-margin-top: calc(var(--hdr) + 32px); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* the keyboard's first stop: straight to the page's content, past the header's ten links. Out of sight until it
-   holds the focus, then a band of shirt white at the top left, in the buttons' words. (Above the window is not out
-   of sight everywhere: Safari 26 on an iPhone paints the strip above the window's top edge under the clock, where it
-   stood as a grey tab behind the time; so it is clear as well until it holds the focus, 2026-12-15) */
-.skip { position: fixed; left: var(--pad); top: 10px; z-index: 90; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--lacquer); background: var(--shirt); translate: 0 -80px; opacity: 0; }
+/* The keyboard's first stop: straight to the page's content, past the header's ten links. */
+.skip { position: fixed; left: var(--pad); top: 10px; z-index: 90; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); text-transform: uppercase; color: var(--lacquer); background: var(--shirt); translate: 0 -80px; opacity: 0; }
 .skip:focus-visible { translate: 0 0; opacity: 1; outline-offset: 3px; }
 main:focus { outline: none; }
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -279,11 +184,11 @@ main:focus { outline: none; }
 /* ---------- Steel in the letter ----------
    The brandbook's steel (--steel-grad) in the wordmark and the large figures (.metal, .steel, .t-num). A letter too
    small to carry the gradient is flat steel (.metal-sm). */
-.metal, .steel, .t-num { color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.steel { color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
 /* the large figures: a night's date, a time, a price, a step's or a rule's number, a frame's count. The brand's
    steel in the letter, as in the logo (HotlandFinal: the brandbook's gradient for figures) */
-:is(.fact b, .ev-day, .sched-time, .set-price, .act4-time, .ab-rule-n, .ts-price, .gxd-num, .fv5-t, .cr-steps span, .mdl-now b, .mdv-n b, .gxv-n b, .zn-n, .invite .phone, .nightly-time) {
+:is( .cr-steps span, .gxv-n b, .invite .phone) {
   color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 
@@ -291,106 +196,61 @@ main:focus { outline: none; }
    Two-part titles («Частная территория», «Ваш стол уже ждёт») say their second half more quietly: the same face and
    weight, in ash; in the Dial a step lighter than ash (--quiet-dial), so its strokes still read. No colour, no
    slant, no glow. */
-.accent, .t-xxl em, .t-xl em, .t-l em, .t-m em, .hero-tag em, .fact b i {
+.t-xl em, .t-l em, .t-m em {
   font-style: normal; color: var(--quiet); -webkit-text-fill-color: currentColor;
 }
-.t-xxl em, .t-xl em, .t-l:not(.long) em { color: var(--quiet-dial); }
-/* a point of light (a recording, a night that's on): a lamp, its core and its own small bloom */
-.rec::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 10px; border-radius: 50%; background: var(--light-core); vertical-align: 1px; box-shadow: 0 0 3px 1px var(--light), 0 0 10px 2px color-mix(in srgb, var(--light) 40%, transparent); }
+.t-xl em, .t-l:not(.long) em { color: var(--quiet-dial); }
 
-/* ---------- Voices ----------
-   The old system's three voices, all Tenor now (:root, Type): the Dial is the capitals of headings and large
-   figures, the Label the small spaced capitals, the Text as written. */
-.t-dial { font-family: var(--f-flex); font-weight: 400; line-height: 1.05; letter-spacing: var(--track-head); text-transform: uppercase; font-variant-numeric: lining-nums; }
-.t-label { font: 400 12px/1.3 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; font-variant-numeric: tabular-nums lining-nums; }
-.t-text { font: 400 16px/1.7 var(--f-text); letter-spacing: .005em; text-transform: none; }
+/* ---------- Voices ---------- */
+.t-label { font: 400 12px/1.3 var(--f-label); text-transform: uppercase; font-variant-numeric: tabular-nums lining-nums; }
 
 /* ---------- Type ----------
    From the top: a page's name (.t-xl), a section's heading (.t-l), an item (.t-m), the words (.lead, .body), the
    label. Capitals by style, so the words stay as written for a screen reader and for search. */
 .label { font: 400 14px/1.5 var(--sans); color: var(--muted); }
-.label-bone { color: var(--fg); }
-.label-red { color: var(--red-text); }
 /* A page's name: Tenor in capitals, spaced wide, as the wordmark is (a step under its own spacing) */
-.t-xxl, .t-xl { font-family: var(--f-flex); font-weight: 400; text-transform: uppercase; letter-spacing: var(--track-display); color: var(--fg); }
-.t-xxl { font-size: clamp(44px, 7.4vw, 124px); line-height: 1.04; overflow-wrap: normal; }
+.t-xl { font-family: var(--f-flex); font-weight: 400; text-transform: uppercase; color: var(--fg); }
 .t-xl { font-size: clamp(38px, 6vw, 100px); line-height: 1.04; }
 /* A section's heading: capitals, spaced, a clear step under the page's name. A long one (.t-l.long) is said as
    written, a size above an item. */
-.t-l { font: 400 var(--dial-head)/1.12 var(--f-flex); letter-spacing: var(--track-head); text-transform: uppercase; color: var(--fg); text-wrap: balance; }
-.t-l.long { font: 400 clamp(26px, 2.6vw, 40px)/1.22 var(--f-text); letter-spacing: .03em; text-transform: none; }
+.t-l { font: 400 var(--dial-head)/1.12 var(--f-flex); text-transform: uppercase; color: var(--fg); text-wrap: balance; }
+.t-l.long { font: 400 clamp(26px, 2.6vw, 40px)/1.22 var(--f-text); text-transform: none; }
 /* An item: as written, a step above the words */
 .t-m { font: 400 var(--item)/1.3 var(--f-text); letter-spacing: .01em; text-wrap: balance; }
 .t-s { font: 400 var(--lead)/1.7 var(--sans); }
-.t-statement { font: 400 var(--statement)/1.4 var(--sans); letter-spacing: .01em; color: var(--fg); max-width: 34em; }
-.t-statement em { font-style: normal; color: var(--quiet); }
-.lead { font: 400 var(--lead)/1.7 var(--sans); color: var(--fg-2); max-width: 46ch; } /* (46ch and the body's 60ch: the type pass, typeset.css, 2026-12-14) */
+.lead { font: 400 var(--lead)/1.7 var(--sans); color: var(--fg-2); max-width: 46ch; } /* 46Ch and the body's 60ch. */
 .body { font: 400 16px/1.7 var(--sans); color: var(--fg-2); max-width: 60ch; }
-/* Reading on the concrete (2026-12-01, Luka of the house rules on О нас: "text is not that visible, either we need
-   to darken the background or find some new direction"; he chose this one). The page's words carry a soft dark halo
-   of their own, the concrete darkened just round the letters and never a box behind them, so a line reads wherever
-   the wall's lamp happens to light the stone (whose bright heart is gentler now too, wall.css). It is inherited, so
-   it reaches every word of the page; not the buttons (their own enamel and light), and never the steel figures,
-   whose letters are see-through to their gradient and would show the halo through them. In a room it is dark on
-   dark: nothing. */
-/* (darker since 2026-12-08, Gio: "bad contrast fonts": close round each stroke a near black, and a wider dark under it) */
+/* Reading on the concrete. The page's words carry a soft dark halo of their own, the concrete darkened just
+   round the letters and never a box behind them, so a line reads wherever the wall's lamp happens to light the
+   stone. */
 main { text-shadow: 0 0 3px rgb(0 0 0 / .72), 0 0 14px rgb(0 0 0 / .62); }
-/* (in a room it would be dark on dark, so it is not drawn there at all: a blurred shadow round every letter costs
-   each time the words are painted, 2026-12-01, speed) */
-main [data-room] { text-shadow: none; }
-main :is(.btn, .lnk, button, input, textarea, select, .metal, .steel, .t-num, .fact b, .ev-day, .sched-time, .set-price, .act4-time, .ab-rule-n, .ts-price, .gxd-num, .fv5-t, .cr-steps span, .mdl-now b, .mdv-n b, .gxv-n b, .zn-n, .invite .phone, .poster-day, .shw-hour, .nta-time, .mco-count b, .ftg-hours time, .ftg-18) { text-shadow: none; }
+/* In a room it would be dark on dark, so it is not drawn there at all. */
+main :is(.btn, .lnk, button, input, textarea, select, .steel, .cr-steps span, .gxv-n b, .invite .phone, .nta-time, .ftg-hours time) { text-shadow: none; }
 .t-l + .body { font-size: var(--lead); line-height: 1.7; }
 .small { font-size: 14px; line-height: 1.6; }
 .muted { color: var(--muted); }
 /* small numbers (a step's, a card's) are serial numbers: the label */
-.n { font: 400 12px/1 var(--f-label); letter-spacing: var(--label-track); font-variant-numeric: tabular-nums lining-nums; color: var(--fg); }
-.t-xxl, .t-xl, .t-l, .ev-day, .sched-time, .mrow .pr, .dinner .price, .fact b, .invite .phone, .dl dd, .week td { font-variant-numeric: lining-nums; }
-h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
-/* (spaced capitals carry their spacing past the last letter: a centred line gives it back, so it stands centred) */
-.center :is(.t-xxl, .t-xl, .t-l) { margin-right: calc(-1 * var(--track-head)); }
+.n { font: 400 12px/1 var(--f-label); font-variant-numeric: tabular-nums lining-nums; color: var(--fg); }
+.t-xl, .t-l, .mrow .pr, .invite .phone { font-variant-numeric: lining-nums; }
+h1, h2, .t-xl, .t-l { overflow-wrap: break-word; }
+/* spaced capitals carry their spacing past the last letter: a centred line gives it back, so it stands centred */
+.center :is( .t-xl, .t-l) { margin-right: calc(-1 * var(--track-head)); }
 
 /* ---------- Layout ---------- */
 .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 .sec { padding: var(--sec-y) 0; }
-.sec-t { padding: var(--sec-y) 0; } /* (a section without a heading of its own: the same air as every other) */
+.sec-t { padding: var(--sec-y) 0; } /* a section without a heading of its own: the same air as every other */
 
 /* ---------- The house lights (scripts/house.ts) ----------
-   The page's dark rooms (data-room) never meet the concrete in a line. Behind the page, in front of the wall, each
-   room's own black is laid where it stands and reaches out over the wall above and below it, dying away (--sp, from
-   the script: a third of a screen, 160 to 320px), so the light on the concrete falls off toward a room as it does
-   toward a doorway; and as the rooms take the screen the whole wall goes down to that black (--down), the house
-   lights dimmed for the show, coming up as they leave. The black is the rooms' own (the 3D rooms' ground), so a
-   room's edge is black on black. Each room, in its own stylesheet, paints no ground of its own under html.house-on.
-   (The club's velvet on the home page is a room too, since 2026-12-01: its cloth comes up out of the dark, vip.css.) */
+   The page's dark rooms (data-room) never meet the concrete in a line. */
 :root { --room-black: #0e0d0d; }
-.house { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
-.house::before { content: ''; position: absolute; inset: 0; background: var(--room-black); opacity: var(--down, 0); will-change: opacity; }
-/* (the rooms' darks lie on the page itself and go with it: one strip the page's own length, behind the page and in
-   front of the wall and the dimming; house.ts places them. Until 2026-12-10 each was a layer of its own inside
-   .house, moved by script on every scrolled frame: eleven on the home page, some 200 MB of layers on a phone by
-   their size. Luka's, 2026-12-09, from his iPhone 17 Pro, where Safari 26 killed the page on a hard flick.) */
-.house-rooms { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: -1; overflow: hidden; overflow: clip; pointer-events: none; contain: layout style paint; }
-.house-room {
-  position: absolute; left: 0; width: 100%;
-  background: linear-gradient(180deg,
-    rgb(14 13 13 / 0) 0, rgb(14 13 13 / .04) calc(var(--sp) * .12), rgb(14 13 13 / .16) calc(var(--sp) * .25),
-    rgb(14 13 13 / .32) calc(var(--sp) * .38), rgb(14 13 13 / .5) calc(var(--sp) * .5), rgb(14 13 13 / .68) calc(var(--sp) * .62),
-    rgb(14 13 13 / .84) calc(var(--sp) * .75), rgb(14 13 13 / .96) calc(var(--sp) * .88), var(--room-black) var(--sp),
-    var(--room-black) calc(100% - var(--sp)),
-    rgb(14 13 13 / .96) calc(100% - var(--sp) * .88), rgb(14 13 13 / .84) calc(100% - var(--sp) * .75),
-    rgb(14 13 13 / .68) calc(100% - var(--sp) * .62), rgb(14 13 13 / .5) calc(100% - var(--sp) * .5),
-    rgb(14 13 13 / .32) calc(100% - var(--sp) * .38), rgb(14 13 13 / .16) calc(100% - var(--sp) * .25),
-    rgb(14 13 13 / .04) calc(100% - var(--sp) * .12), rgb(14 13 13 / 0) 100%);
-}
-.house-room[hidden] { display: none; }
-@media print { .house, .house-rooms { display: none; } }
+/* The rooms' darks lie on the page itself and go with it: one strip the page's own length, behind the page and
+   in front of the wall and the dimming; house.ts places them. */
 .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
 .g12 > *, .stack { min-width: 0; }
 .stack { display: grid; gap: 24px; align-content: start; justify-items: start; }
 .center { text-align: center; justify-items: center; }
-.btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
-.head-row { margin-bottom: var(--head-gap); align-items: end; row-gap: 16px; }
-.head-gap { margin-bottom: var(--head-gap); } /* (any other heading row: the same gap as every section's) */
+.btns { display: flex; flex-wrap: wrap; align-items: center; } /* any other heading row: the same gap as every section's */
 /* narrower than a laptop: one column. A phone held sideways (from 640px wide, and short) keeps the columns side
    by side, a picture beside its words, as on a laptop (landscape.css keeps the picture within the screen). */
 @media (max-width: 639px), (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
@@ -399,65 +259,39 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
 }
 
 /* ---------- Buttons & links ----------
-   (LUKA LATEST, 2026-11-23.) Square, flat, in the Label's capitals: the main action a block of the shirt's white,
-   its words black; the second the dark, a hairline of the shirt round it; a section's way on (.lnk) the dark one,
-   small, with an arrow. No texture, no cut corner, no glass.
-   The hover is the logo: the button is written as HOTLAND's L is. Along its foot the club's own needle of light
-   comes on, the very artwork of the logo's L (data/art.ts signGlow: the tapered blade, the spur at its middle
-   pointing in, its aura), lying on its side a little wider than the block, and its light rises over the block's
-   face from below (2026-12-01, the client: "from below"; the header's words have the same, nav.css). The dark one goes black and its needle is the logo's red; the main action
-   stays red, its enamel deepening to the bordeaux of velvet, and its needle is the logo's white-hot core, so the two
-   are one gesture in two lights. It comes on as a heavy lamp does, never as a switch: the face darkens and the light
-   gathers over half a second, and the needle grows from its spur out to both sides, slowing as it reaches its length; it
-   goes as slowly as it came, a little quicker. (Until 2026-12-01 it was struck: the block went black at once, the
-   main one too, and the needle caught, faltered and ran; the client: "looks like a bug… gaming… we'd like more
-   premium", and the red one going black was what they disliked most.)
-   The keyboard's focus lights it too and holds it; a tap lights it while pressed. (Before it, the same day: concrete
-   blocks with a seam of light under them, a grid of red joints, Gio's strike through the words, a flat blind; Gio:
-   no line, and the concrete doesn't come off.) The classes stay as every page writes them: .btn-crimson is the white
-   block (or .btn-cuff), .btn-line and .btn-silver the dark one (or .btn-frame), .btn-sm the smaller size. */
+   Square, flat, in the Label's capitals: the main action a block of the shirt's white, its words black; the second
+   the dark, a hairline of the shirt round it; a section's way on (.lnk) the dark one, small, with an arrow. */
 :root {
   --needle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 127.8 596.58'%3E%3Cdefs%3E%3CradialGradient cx='-144.98' cy='1112.8' fx='-144.98' fy='1112.8' r='.29' gradientTransform='translate(32177.6421 1150932.1147) scale(221.5026 -1034)' gradientUnits='userSpaceOnUse' id='hs1'%3E%3Cstop offset='0' stop-color='%23790903' stop-opacity='.62'/%3E%3Cstop offset='.2' stop-color='%23580703' stop-opacity='.46'/%3E%3Cstop offset='.42' stop-color='%23410502' stop-opacity='.27'/%3E%3Cstop offset='.67' stop-color='%232d0402' stop-opacity='.12'/%3E%3Cstop offset='1' stop-color='%231f0201' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.56' cy='1113.07' fx='-145.56' fy='1113.07' r='.29' gradientTransform='translate(13137.1692 864046.8783) scale(89.7984 -776)' gradientUnits='userSpaceOnUse' id='hs2'%3E%3Cstop offset='0' stop-color='%23de1106' stop-opacity='.82'/%3E%3Cstop offset='.13' stop-color='%23c71006' stop-opacity='.71'/%3E%3Cstop offset='.31' stop-color='%23aa0c04' stop-opacity='.53'/%3E%3Cstop offset='.54' stop-color='%238c0a03' stop-opacity='.28'/%3E%3Cstop offset='.77' stop-color='%236a0702' stop-opacity='.11'/%3E%3Cstop offset='1' stop-color='%23470401' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-146.66' cy='1113.22' fx='-146.66' fy='1113.22' r='.29' gradientTransform='translate(5914.1777 761746.5769) scale(39.9104 -684)' gradientUnits='userSpaceOnUse' id='hs3'%3E%3Cstop offset='0' stop-color='%23eb2116' stop-opacity='.96'/%3E%3Cstop offset='.2' stop-color='%23e01d12' stop-opacity='.88'/%3E%3Cstop offset='.43' stop-color='%23cf180f' stop-opacity='.61'/%3E%3Cstop offset='.65' stop-color='%23af1108' stop-opacity='.31'/%3E%3Cstop offset='.85' stop-color='%238f0d06' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23660a05' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.38' cy='1120.63' fx='-145.38' fy='1120.63' r='.29' gradientTransform='translate(17775.9597 110124.3965) scale(121.7267 -98)' gradientUnits='userSpaceOnUse' id='hs4'%3E%3Cstop offset='0' stop-color='%23d2150b' stop-opacity='.48'/%3E%3Cstop offset='.26' stop-color='%23bc1007' stop-opacity='.36'/%3E%3Cstop offset='.5' stop-color='%239f0c05' stop-opacity='.21'/%3E%3Cstop offset='.76' stop-color='%23820b05' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23550703' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.65' cy='1133.18' fx='-145.65' fy='1133.18' r='.29' gradientTransform='translate(13450.6657 45629.4674) scale(91.7939 -40)' gradientUnits='userSpaceOnUse' id='hs5'%3E%3Cstop offset='0' stop-color='%23e81c11' stop-opacity='.72'/%3E%3Cstop offset='.27' stop-color='%23d51a10' stop-opacity='.53'/%3E%3Cstop offset='.52' stop-color='%23be1209' stop-opacity='.3'/%3E%3Cstop offset='.76' stop-color='%23940e07' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23630803' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient x1='80.45' y1='1575.8' x2='80.45' y2='1078.71' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs6'%3E%3Cstop offset='0' stop-color='%231f0302' stop-opacity='.1'/%3E%3Cstop offset='.12' stop-color='%23300503' stop-opacity='.72'/%3E%3Cstop offset='.24' stop-color='%23630b06' stop-opacity='.95'/%3E%3Cstop offset='.37' stop-color='%23ba251d'/%3E%3Cstop offset='.46' stop-color='%23c3342d'/%3E%3Cstop offset='.51' stop-color='%23c3342d'/%3E%3Cstop offset='.55' stop-color='%23c93830'/%3E%3Cstop offset='.63' stop-color='%23c0251d'/%3E%3Cstop offset='.73' stop-color='%23840e07'/%3E%3Cstop offset='.85' stop-color='%23490905' stop-opacity='.88'/%3E%3Cstop offset='1' stop-color='%231f0302' stop-opacity='.1'/%3E%3C/linearGradient%3E%3ClinearGradient x1='63.9' y1='1332.15' x2='105.35' y2='1332.15' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs7'%3E%3Cstop offset='0' stop-color='%23220200' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23300200' stop-opacity='.22'/%3E%3Cstop offset='.65' stop-color='%23300200' stop-opacity='.59'/%3E%3Cstop offset='1' stop-color='%23200200' stop-opacity='.68'/%3E%3C/linearGradient%3E%3ClinearGradient x1='59.69' y1='1500.45' x2='59.69' y2='1156' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs8'%3E%3Cstop offset='0' stop-color='%23eb2015' stop-opacity='0'/%3E%3Cstop offset='.19' stop-color='%23eb1d12' stop-opacity='.34'/%3E%3Cstop offset='.35' stop-color='%23eb291f' stop-opacity='.78'/%3E%3Cstop offset='.48' stop-color='%23eb3a31' stop-opacity='.99'/%3E%3Cstop offset='.54' stop-color='%23eb3a31'/%3E%3Cstop offset='.61' stop-color='%23eb2c22' stop-opacity='.93'/%3E%3Cstop offset='.75' stop-color='%23eb2015' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23eb170c' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='60.45' y1='1329.78' x2='99.02' y2='1329.78' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs9'%3E%3Cstop offset='0' stop-color='%23eb2f25' stop-opacity='.56'/%3E%3Cstop offset='.24' stop-color='%23eb2319' stop-opacity='.65'/%3E%3Cstop offset='.61' stop-color='%23eb1e13' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23eb1d12' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='58.42' y1='1435.25' x2='58.42' y2='1222.35' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs10'%3E%3Cstop offset='0' stop-color='%23eb372d' stop-opacity='0'/%3E%3Cstop offset='.37' stop-color='%23ff9e94' stop-opacity='.6'/%3E%3Cstop offset='.49' stop-color='%23ffa297' stop-opacity='.8'/%3E%3Cstop offset='.55' stop-color='%23eb473f' stop-opacity='.75'/%3E%3Cstop offset='.69' stop-color='%23eb342a' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23eb271d' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='63.9' cy='298.29' rx='63.9' ry='298.29' fill='url(%23hs1)'/%3E%3Cellipse cx='66.2' cy='301.75' rx='25.91' ry='223.86' fill='url(%23hs2)' opacity='.58'/%3E%3Cellipse cx='60.91' cy='302.91' rx='11.51' ry='197.32' fill='url(%23hs3)' opacity='.76'/%3E%3Cellipse cx='78.87' cy='302.33' rx='35.12' ry='28.27' fill='url(%23hs4)'/%3E%3Cellipse cx='80.59' cy='302.33' rx='26.48' ry='11.54' fill='url(%23hs5)'/%3E%3Cpath d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z' fill='url(%23hs6)'/%3E%3Cpath d='M64.22,243.08c.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57L64.22,243.08Z' fill='url(%23hs7)'/%3E%3Cpath d='M58.95,129.24c-.19,51.18-1.57,101.6-1.75,136.68-.27,33.81-.09,79.51.09,107.29.21,35.46.91,75.58,1.81,100.48.18-32.37,1.33-72.35,1.67-102.33.49-28.06,1.05-49.18,1.47-61.64.33-10.71-.57-35.89-.92-53.63C60.96,215.81,60.04,163.69,58.95,129.24Z' fill='url(%23hs8)'/%3E%3Cpath d='M60.26,285.25c5.11,9.7,15.04,15.07,37.95,16.91-19.86.6-29.24,2.94-37.76,12.4C61.22,307,61.23,295.38,60.26,285.25Z' fill='url(%23hs9)'/%3E%3Cpath d='M58.34,194.44c-.39,30.31-.44,63.25-.56,91.97-.07,34.67.13,80.23.56,120.93.21-41.83.74-83.68.74-121.05C59.06,257.95,58.78,225.48,58.34,194.44Z' fill='url(%23hs10)'/%3E%3C/svg%3E");
   /* the same needle lying on its side along a foot, its spur pointing up (the hover, the header's current page) */
   --needle-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 596.58 127.8'%3E%3Cdefs%3E%3CradialGradient cx='-144.98' cy='1112.8' fx='-144.98' fy='1112.8' r='.29' gradientTransform='translate(32177.6421 1150932.1147) scale(221.5026 -1034)' gradientUnits='userSpaceOnUse' id='hs1'%3E%3Cstop offset='0' stop-color='%23790903' stop-opacity='.62'/%3E%3Cstop offset='.2' stop-color='%23580703' stop-opacity='.46'/%3E%3Cstop offset='.42' stop-color='%23410502' stop-opacity='.27'/%3E%3Cstop offset='.67' stop-color='%232d0402' stop-opacity='.12'/%3E%3Cstop offset='1' stop-color='%231f0201' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.56' cy='1113.07' fx='-145.56' fy='1113.07' r='.29' gradientTransform='translate(13137.1692 864046.8783) scale(89.7984 -776)' gradientUnits='userSpaceOnUse' id='hs2'%3E%3Cstop offset='0' stop-color='%23de1106' stop-opacity='.82'/%3E%3Cstop offset='.13' stop-color='%23c71006' stop-opacity='.71'/%3E%3Cstop offset='.31' stop-color='%23aa0c04' stop-opacity='.53'/%3E%3Cstop offset='.54' stop-color='%238c0a03' stop-opacity='.28'/%3E%3Cstop offset='.77' stop-color='%236a0702' stop-opacity='.11'/%3E%3Cstop offset='1' stop-color='%23470401' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-146.66' cy='1113.22' fx='-146.66' fy='1113.22' r='.29' gradientTransform='translate(5914.1777 761746.5769) scale(39.9104 -684)' gradientUnits='userSpaceOnUse' id='hs3'%3E%3Cstop offset='0' stop-color='%23eb2116' stop-opacity='.96'/%3E%3Cstop offset='.2' stop-color='%23e01d12' stop-opacity='.88'/%3E%3Cstop offset='.43' stop-color='%23cf180f' stop-opacity='.61'/%3E%3Cstop offset='.65' stop-color='%23af1108' stop-opacity='.31'/%3E%3Cstop offset='.85' stop-color='%238f0d06' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23660a05' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.38' cy='1120.63' fx='-145.38' fy='1120.63' r='.29' gradientTransform='translate(17775.9597 110124.3965) scale(121.7267 -98)' gradientUnits='userSpaceOnUse' id='hs4'%3E%3Cstop offset='0' stop-color='%23d2150b' stop-opacity='.48'/%3E%3Cstop offset='.26' stop-color='%23bc1007' stop-opacity='.36'/%3E%3Cstop offset='.5' stop-color='%239f0c05' stop-opacity='.21'/%3E%3Cstop offset='.76' stop-color='%23820b05' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23550703' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient cx='-145.65' cy='1133.18' fx='-145.65' fy='1133.18' r='.29' gradientTransform='translate(13450.6657 45629.4674) scale(91.7939 -40)' gradientUnits='userSpaceOnUse' id='hs5'%3E%3Cstop offset='0' stop-color='%23e81c11' stop-opacity='.72'/%3E%3Cstop offset='.27' stop-color='%23d51a10' stop-opacity='.53'/%3E%3Cstop offset='.52' stop-color='%23be1209' stop-opacity='.3'/%3E%3Cstop offset='.76' stop-color='%23940e07' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23630803' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient x1='80.45' y1='1575.8' x2='80.45' y2='1078.71' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs6'%3E%3Cstop offset='0' stop-color='%231f0302' stop-opacity='.1'/%3E%3Cstop offset='.12' stop-color='%23300503' stop-opacity='.72'/%3E%3Cstop offset='.24' stop-color='%23630b06' stop-opacity='.95'/%3E%3Cstop offset='.37' stop-color='%23ba251d'/%3E%3Cstop offset='.46' stop-color='%23c3342d'/%3E%3Cstop offset='.51' stop-color='%23c3342d'/%3E%3Cstop offset='.55' stop-color='%23c93830'/%3E%3Cstop offset='.63' stop-color='%23c0251d'/%3E%3Cstop offset='.73' stop-color='%23840e07'/%3E%3Cstop offset='.85' stop-color='%23490905' stop-opacity='.88'/%3E%3Cstop offset='1' stop-color='%231f0302' stop-opacity='.1'/%3E%3C/linearGradient%3E%3ClinearGradient x1='63.9' y1='1332.15' x2='105.35' y2='1332.15' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs7'%3E%3Cstop offset='0' stop-color='%23220200' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23300200' stop-opacity='.22'/%3E%3Cstop offset='.65' stop-color='%23300200' stop-opacity='.59'/%3E%3Cstop offset='1' stop-color='%23200200' stop-opacity='.68'/%3E%3C/linearGradient%3E%3ClinearGradient x1='59.69' y1='1500.45' x2='59.69' y2='1156' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs8'%3E%3Cstop offset='0' stop-color='%23eb2015' stop-opacity='0'/%3E%3Cstop offset='.19' stop-color='%23eb1d12' stop-opacity='.34'/%3E%3Cstop offset='.35' stop-color='%23eb291f' stop-opacity='.78'/%3E%3Cstop offset='.48' stop-color='%23eb3a31' stop-opacity='.99'/%3E%3Cstop offset='.54' stop-color='%23eb3a31'/%3E%3Cstop offset='.61' stop-color='%23eb2c22' stop-opacity='.93'/%3E%3Cstop offset='.75' stop-color='%23eb2015' stop-opacity='.62'/%3E%3Cstop offset='1' stop-color='%23eb170c' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='60.45' y1='1329.78' x2='99.02' y2='1329.78' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs9'%3E%3Cstop offset='0' stop-color='%23eb2f25' stop-opacity='.56'/%3E%3Cstop offset='.24' stop-color='%23eb2319' stop-opacity='.65'/%3E%3Cstop offset='.61' stop-color='%23eb1e13' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23eb1d12' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient x1='58.42' y1='1435.25' x2='58.42' y2='1222.35' gradientTransform='translate(0 1629.6875) scale(1 -1)' gradientUnits='userSpaceOnUse' id='hs10'%3E%3Cstop offset='0' stop-color='%23eb372d' stop-opacity='0'/%3E%3Cstop offset='.37' stop-color='%23ff9e94' stop-opacity='.6'/%3E%3Cstop offset='.49' stop-color='%23ffa297' stop-opacity='.8'/%3E%3Cstop offset='.55' stop-color='%23eb473f' stop-opacity='.75'/%3E%3Cstop offset='.69' stop-color='%23eb342a' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23eb271d' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(0 127.8) rotate(-90)'%3E%3Cellipse cx='63.9' cy='298.29' rx='63.9' ry='298.29' fill='url(%23hs1)'/%3E%3Cellipse cx='66.2' cy='301.75' rx='25.91' ry='223.86' fill='url(%23hs2)' opacity='.58'/%3E%3Cellipse cx='60.91' cy='302.91' rx='11.51' ry='197.32' fill='url(%23hs3)' opacity='.76'/%3E%3Cellipse cx='78.87' cy='302.33' rx='35.12' ry='28.27' fill='url(%23hs4)'/%3E%3Cellipse cx='80.59' cy='302.33' rx='26.48' ry='11.54' fill='url(%23hs5)'/%3E%3Cpath d='M59.24,53.89c2.13,59.48,3.85,139.39,4.98,189.19.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57-1.62,54.23-3.34,131.14-5.94,198.96-1.75-61.7-2.72-130.07-3.07-191.26-.22-32.57-.22-84.32.05-116.17C56.56,179.26,57.51,112.22,59.24,53.89Z' fill='url(%23hs6)'/%3E%3Cpath d='M64.22,243.08c.46,21.11.43,36.23,3.71,44.54,4.2,10.56,16.35,12.75,36.96,14.55-20.27,1.86-30.51,3.88-35.15,11.27-3.51,5.56-4.03,21.66-4.57,38.57L64.22,243.08Z' fill='url(%23hs7)'/%3E%3Cpath d='M58.95,129.24c-.19,51.18-1.57,101.6-1.75,136.68-.27,33.81-.09,79.51.09,107.29.21,35.46.91,75.58,1.81,100.48.18-32.37,1.33-72.35,1.67-102.33.49-28.06,1.05-49.18,1.47-61.64.33-10.71-.57-35.89-.92-53.63C60.96,215.81,60.04,163.69,58.95,129.24Z' fill='url(%23hs8)'/%3E%3Cpath d='M60.26,285.25c5.11,9.7,15.04,15.07,37.95,16.91-19.86.6-29.24,2.94-37.76,12.4C61.22,307,61.23,295.38,60.26,285.25Z' fill='url(%23hs9)'/%3E%3Cpath d='M58.34,194.44c-.39,30.31-.44,63.25-.56,91.97-.07,34.67.13,80.23.56,120.93.21-41.83.74-83.68.74-121.05C59.06,257.95,58.78,225.48,58.34,194.44Z' fill='url(%23hs10)'/%3E%3C/g%3E%3C/svg%3E");
-  /* the cut of the logo alone, without the L's foot: a spindle of the club's red, sharp at both ends, white-hot in its
-     middle, in a soft haze (the header's slit through a word, nav.css). It stretches to any height: between the house
-     rules' drawings, through the chosen night's name on Медиа (2026-12-22) */
+  /* The cut of the logo alone, without the L's foot: a spindle of the club's red, sharp at both ends, white-hot
+     in its middle, in a soft haze (the header's slit through a word, nav.css). */
   --slit: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2012%20120'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient%20id='h'%20cx='.5'%20cy='.5'%20r='.5'%3E%3Cstop%20offset='0'%20stop-color='%23e3160b'%20stop-opacity='.42'/%3E%3Cstop%20offset='.55'%20stop-color='%23cc130c'%20stop-opacity='.14'/%3E%3Cstop%20offset='1'%20stop-color='%23cc130c'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient%20id='c'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b5100a'/%3E%3Cstop%20offset='.3'%20stop-color='%23ee2416'/%3E%3Cstop%20offset='.5'%20stop-color='%23ff6a52'/%3E%3Cstop%20offset='.7'%20stop-color='%23ee2416'/%3E%3Cstop%20offset='1'%20stop-color='%23b5100a'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='w'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23fff1ea'%20stop-opacity='0'/%3E%3Cstop%20offset='.5'%20stop-color='%23fff4ee'/%3E%3Cstop%20offset='1'%20stop-color='%23fff1ea'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx='6'%20cy='60'%20rx='6'%20ry='52'%20fill='url(%23h)'/%3E%3Cpath%20d='M6%200C6.35%2034%207.7%2050%207.7%2060S6.35%2086%206%20120C5.65%2086%204.3%2070%204.3%2060S5.65%2034%206%200Z'%20fill='url(%23c)'/%3E%3Cpath%20d='M6%2018C6.2%2042%206.75%2054%206.75%2060S6.2%2078%206%20102C5.8%2078%205.25%2066%205.25%2060S5.8%2042%206%2018Z'%20fill='url(%23w)'/%3E%3C/svg%3E");
   --needle-red: rgb(214 18 11); /* the logo's own red, for the light the needle throws on the block (the deeper glow) */
-  /* the needle laid along a rule (a row's hover, a chosen row, a list's current name: 2026-12-01, every line of light
-     lit as the buttons and the header are): the logo's light on its side, white-hot at its middle and red toward its
-     ends, its glow round it; struck from its middle outwards, never drawn from the left */
-  /* (2026-12-01, Luka on the rooms' rows: "tf is this hover effect?". It was a 9 px blade, white for a quarter of its
-     length: a sabre. Now a hairline: red, a short white-hot middle, its glow held within a pixel or two, tapering
-     to nothing at its ends) */
+  /* The needle laid along a rule: the logo's light on its side, white-hot at its middle and red toward its ends,
+     its glow round it; struck from its middle outwards, never drawn from the left */
   --needle-line: radial-gradient(50% 50% at 50% 50%, #fff 0, var(--lit-core) 5%, color-mix(in srgb, var(--lit) 88%, transparent) 20%, color-mix(in srgb, var(--lit) 34%, transparent) 52%, transparent 100%);
   --needle-line-h: 5px;
   --ease-on: cubic-bezier(.22, .61, .36, 1);
   --ease-grow: cubic-bezier(.16, 1, .3, 1);
 }
-/* The night taking its turns (the show's numbers, the parties' scenes, the night's four acts, on a computer): while
-   nobody has chosen, the chosen one's rule is the time left before the next. A point of light runs along it from
-   left to right, white-hot, the needle's red round it, and the rule is lit behind it, coming up out of the dark from
-   where it set out: a fuse burning toward the next. When it reaches the end, the next one comes. (2026-12-01, Luka
-   of the line of light that grew from the middle of the rule and began as a red dot: "this loader feels off,
-   complete redesign!" A line struck from its middle is a thing lit; time runs one way, so the timer reads left to
-   right.) Each part draws it on its own element, where --run runs (the gradients must read --run there: a custom
-   property holding them would be worked out once, at the root): the point white-hot at --run, the red round it, and
-   the rule lit up to it; animation: run-light <its time> linear both. */
+/* The night taking its turns (the show's numbers, the parties' scenes, the night's four acts, on a computer):
+   while nobody has chosen, the chosen one's rule is the time left before the next. */
 @property --run { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-/* (the one pulse of a word under the pointer, run by scripts/pulse.ts: the menu's words, nav.css; the buttons', buttons.css) */
+/* the one pulse of a word under the pointer, run by scripts/pulse.ts: the menu's words, nav.css; the buttons',
+   controls.css */
 @property --hp { syntax: '<number>'; inherits: true; initial-value: 0; }
 @keyframes run-light { from { --run: 0%; } to { --run: 100%; } }
 .btn, .lnk {
-  /* the lamp's own pace: on over about half a second, the needle's growth slowing as it reaches its length; off a
-     little quicker (the same curves, run back) */
+  /* the lamp's own pace: on over about half a second, the needle's growth slowing as it reaches its length; off
+     a little quicker (the same curves, run back) */
   --on: cubic-bezier(.22, .61, .36, 1);
   --grow: cubic-bezier(.16, 1, .3, 1);
   position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   border: 0; border-radius: 0;
-  font: 400 12px/1 var(--f-label); letter-spacing: var(--label-track); text-transform: uppercase; white-space: nowrap;
+  font: 400 12px/1 var(--f-label); text-transform: uppercase; white-space: nowrap;
   color: var(--fg); -webkit-tap-highlight-color: transparent;
   background-color: rgb(7 7 7 / .38);
   box-shadow: inset 0 0 0 1px rgb(167 174 179 / .46);
@@ -469,28 +303,29 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
 .btn { height: 52px; padding: 0 28px; }
 .btn:active, .lnk:active { scale: .985; transition-duration: .12s; }
 /* the main action: red enamel, as the brooch's band, its top edge catching the light */
-:is(.btn-crimson, .btn-cuff, .hdr-book) {
+:is(.btn-crimson, .hdr-book) {
   color: var(--shirt); background: linear-gradient(180deg, var(--crimson-hi), var(--crimson) 48%, #850a11) var(--crimson);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 1px rgb(255 140 140 / .16);
 }
 /* the light on the face: a layer of its own over the block's ground and under its words, which only fades (a
-   gradient can't be faded from one to another, a layer can). The dark one: the needle's red, rising from its foot. */
+   gradient can't be faded from one to another, a layer can). The dark one: the needle's red, rising from its
+   foot. */
 .btn::before, .lnk::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(72% 125% at 50% 100%, color-mix(in srgb, var(--needle-red) 32%, transparent), color-mix(in srgb, var(--needle-red) 9%, transparent) 55%, transparent 82%);
   opacity: 0; transition: opacity .45s var(--on);
 }
 /* the main one: its enamel deepens to velvet's bordeaux, and the needle's white light lies warm on it */
-:is(.btn-crimson, .btn-cuff, .hdr-book)::before {
+:is(.btn-crimson, .hdr-book)::before {
   background:
     radial-gradient(74% 130% at 50% 100%, rgb(255 241 213 / .3), rgb(255 150 140 / .1) 50%, transparent 80%),
     linear-gradient(180deg, #960c14, #680810 52%, #4c0309);
 }
-/* the needle: the logo's L lying along the block's foot (2026-12-01, the client: "from below"), its line on the
-   foot (54% down the turned artwork), its spur at the middle pointing up into the block, a fifth wider than the block;
-   at rest drawn in to its spur, out of sight */
+/* The needle: the logo's L lying along the block's foot, its line on the foot (54% down the turned artwork), its
+   spur at the middle pointing up into the block, a fifth wider than the block; at rest drawn in to its spur, out
+   of sight */
 .btn::after, .lnk::after {
-  content: ''; position: absolute; z-index: 2; left: 50%; bottom: 0; width: 120%; aspect-ratio: 596.58 / 127.8;
+  content: ''; position: absolute; left: 50%; bottom: 0; aspect-ratio: 596.58 / 127.8;
   translate: -50% 46%; pointer-events: none;
   background: var(--needle-h) 0 0 / 100% 100% no-repeat;
   filter: brightness(1.35) drop-shadow(0 0 2px rgb(240 46 30 / .9)) drop-shadow(0 0 7px rgb(214 18 11 / .55));
@@ -498,21 +333,21 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   transition: opacity .35s var(--on), transform .5s var(--on);
 }
 /* the main one's needle: the same blade in the logo's white-hot core, a warm white round it */
-:is(.btn-crimson, .btn-cuff, .hdr-book)::after {
-  /* (its colours turned to light by their own brightness: the hot middle of the blade white, its dim red aura a faint
-     warm haze, not a white one) */
+:is(.btn-crimson, .hdr-book)::after {
+  /* its colours turned to light by their own brightness: the hot middle of the blade white, its dim red aura a
+     faint warm haze, not a white one */
   filter: grayscale(1) sepia(.18) brightness(2.5) drop-shadow(0 0 1.5px rgb(255 241 213 / .9)) drop-shadow(0 0 6px rgb(255 190 170 / .32));
 }
-/* lit (the pointer, the keyboard's focus, a tap while pressed): the dark one black, its hairline faint, the words
-   white; the main one deepened; the light on the face; the needle grown to its length */
+/* lit (the pointer, the keyboard's focus, a tap while pressed): the dark one black, its hairline faint, the
+   words white; the main one deepened; the light on the face; the needle grown to its length */
 :is(.btn, .lnk):is(:focus-visible, :active) { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
-:is(.btn-crimson, .btn-cuff, .hdr-book):is(:focus-visible, :active) { background-color: var(--crimson); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px rgb(255 190 180 / .22); }
+:is(.btn-crimson, .hdr-book):is(:focus-visible, :active) { background-color: var(--crimson); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px rgb(255 190 180 / .22); }
 :is(.btn, .lnk):is(:focus-visible, :active)::before { opacity: 1; transition: opacity .6s var(--on); }
 :is(.btn, .lnk):is(:focus-visible, :active)::after { opacity: 1; transform: none; transition: opacity .3s var(--on), transform .9s var(--grow) .04s; }
 :is(.btn, .lnk):focus-visible { outline: none; }
 @media (hover: hover) {
   :is(.btn, .lnk):hover { color: var(--shirt); background-color: var(--lacquer); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .2); }
-  :is(.btn-crimson, .btn-cuff, .hdr-book):hover { background-color: var(--crimson); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px rgb(255 190 180 / .22); }
+  :is(.btn-crimson, .hdr-book):hover { background-color: var(--crimson); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px rgb(255 190 180 / .22); }
   :is(.btn, .lnk):hover::before { opacity: 1; transition: opacity .6s var(--on); }
   :is(.btn, .lnk):hover::after { opacity: 1; transform: none; transition: opacity .3s var(--on), transform .9s var(--grow) .04s; }
 }
@@ -521,8 +356,8 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   .btn::after, .lnk::after { transform: none; }
 }
 .btn-sm { height: 44px; padding: 0 18px; font-size: 11px; }
-/* A section's way on («Вся афиша», «Вся галерея»): the dark one, small, with an arrow drawn on it, which steps on and
-   turns white under the pointer */
+/* A section's way on («Вся афиша», «Вся галерея»): the dark one, small, with an arrow drawn on it, which steps
+   on and turns white under the pointer */
 .lnk {
   height: 44px; padding: 0 52px 0 18px; font-size: 11px;
   --arrow-steel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 6h24.6M19 .8 24.6 6 19 11.2' fill='none' stroke='%239ba0a7' stroke-width='1.5'/%3E%3C/svg%3E");
@@ -536,24 +371,15 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   .lnk:hover { background-image: var(--arrow-shirt); background-position: calc(100% - 13px) 50%; }
 }
 /* A link in running text (.tl, and every link in a document's text): a 1px underline that catches the red */
-.tl, .prose a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2); transition: text-decoration-color .2s; }
-:is(.tl, .prose a):is(:hover, :focus-visible) { text-decoration-color: var(--lit); }
+.prose a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: var(--rule-2); transition: text-decoration-color .2s; }
+:is( .prose a):is(:hover, :focus-visible) { text-decoration-color: var(--lit); }
 
 /* ---------- Section headings ----------
-   Every section's heading row is .bighead (.bh-line): one column on one left edge, at every size. The title; under
-   it its line (two lines at most, at a reading width); under that, at most one link (.lnk, to the section's own
-   page) or the section's own controls. One thing after another, read top to bottom, nothing left floating at the
-   far side of the screen. (2026-11-13: the client found the old row, the title on the left with the line and the
-   link spread across to the right, a bad layout, and asked for one new layout for every section.) Buttons that
-   book or request something belong to the section's content, not to its heading row. (Since 2026-12-14 an overline,
-   .ovl, may stand over the title: one small line of capitals saying what the section is; styles/typeset.css.)
-   (2026-11-22: the client asked for the section's way on as a framed button at the right side; from 900px wide the
-   .lnk of a heading row stands at the row's right edge, level with the foot of its line. On a phone it stays under
-   the line.) */
-.bighead { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; row-gap: clamp(16px, 1.5vw, 22px); margin-bottom: var(--head-gap); } /* (one gap down the row: title, line, link; .shead the same) */
-.bighead-side { display: grid; justify-items: start; gap: clamp(16px, 1.5vw, 22px); }
-/* (one measure for every section's line, 56 characters: lines wrap, never balanced to a narrower box; no word alone
-   on the last line) */
+   Every section's heading row is.bighead (.bh-line): one column on one left edge, at every size. */
+.bighead { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; } /* one gap down the row: title, line, link; .shead the same */
+.bighead-side { display: grid; justify-items: start; }
+/* one measure for every section's line, 56 characters: lines wrap, never balanced to a narrower box; no word
+   alone on the last line */
 .bighead-side .body { max-width: 46ch; font-size: clamp(17px, 1.25vw, 18px); line-height: 1.6; text-wrap: pretty; }
 .bighead-side .n { font-size: 15px; }
 @media (min-width: 900px) {
@@ -561,210 +387,74 @@ h1, h2, .t-xxl, .t-xl, .t-l { overflow-wrap: break-word; }
   .bighead > .bighead-side > .lnk { position: absolute; right: 0; bottom: 0; }
   .bighead:has(> .bighead-side > .lnk) > .bighead-side .body { max-width: min(46ch, calc(100vw - 2 * var(--pad) - 280px)); }
 }
-/* (the plain heading with a link, SecIndex: the same order, the link under the title) */
-.shead { display: grid; justify-items: start; row-gap: clamp(16px, 1.5vw, 22px); margin-bottom: var(--head-gap); }
 
-/* ---------- Logo ----------
-   The club's logo is Logo.astro (its rules: nav.css, .logo). What stood here dressed the earlier lily-and-wordmark
-   lockup, which no page sets any more; only the two marks' own fills are kept, for the hidden footer that still
-   draws them (FooterNight.astro). */
-.emblem { fill: var(--emblem); }
-.emblem .es { stroke: var(--emblem); }
-.wordmark { display: block; width: auto; height: 20px; fill: var(--emblem); }
-
-/* ---------- One language (HotlandFinal; Gio's note, 2026-11-30: "nine styles mixed: make them click") ----------
-   Everything the site shows is an object on the concrete wall, lit from above. A picture (a photograph, a poster, an
-   object, a film) is cut clean, a hairline of steel round it, its shadow on the wall. A drawing is drawn on the wall
-   itself, in pale steel, with no plate (2026-12-01). Velvet lies only under what is precious (the club's
-   cards, its business card, the cloakroom tag). One gesture opens them all, the brandbook's rupture (Motion: the
-   picture opens from a line of light down its middle). */
+/* ---------- One language ----------
+   Everything the site shows is an object on the concrete wall, lit from above. A picture (a photograph, a poster,
+   an object, a film) is cut clean, a hairline of steel round it, its shadow on the wall. */
 :root {
   --edge: 1px solid rgb(167 174 179 / .16);
   --on-wall: 0 30px 56px -30px rgb(0 0 0 / .88), 0 8px 18px -8px rgb(0 0 0 / .5);
-  --plate-steel: linear-gradient(180deg, rgb(255 255 255 / .04), rgb(255 255 255 / 0) 28%, rgb(0 0 0 / .26)), #0d0e0f;
 }
-/* (not the Афиша's posters, the show's stage, the parties' scenes or the inner pages' rooms (.pic-room), since
-   2026-12-01: they stand in rooms, below) */
-:is(.photo:not(.ph, .film-band *, .mdl-card *, .pic-room *, :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) *), .hob-pic, .ab-entry-ph:not(.pic-room *), .gxd:not(.is-3d) .gxd-ph, .gxf-media) {
+:is(.photo:not(.ph, .pic-room *, :is( #hookah .g12 > :first-child) *), .ab-entry-ph:not(.pic-room *), .gxd:not(.is-3d) .gxd-ph, .gxf-media) {
   outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
 }
-/* A picture in a room (2026-12-01, Luka: "black cards on top of concrete/grey background … feel off from our
-   branding"). The night's photographs and films are lit figures on black, so the sections that show them (the
-   Афиша, the show, the parties) are rooms (data-room, scripts/house.ts): the wall goes down to the rooms' black
-   round them, and the picture hangs in the dark with no frame. Their black was a shade deeper than the room's (the
-   photographs' 7, the films' 0 to 4, the room's 14), which drew every picture's edge in the dark, so the files
-   themselves carry the room's black as their floor (tools/grade/floor.sh: anything darker is lifted to it, nothing
-   else changes): their edges are nowhere. (A grade that deepens the black, contrast(), would draw them again.)
-   (First tries the same morning: keying the pictures by their own light onto the concrete, where a black glove or
-   dark hair can't be told from a black ground and went through; then lifting the black live with a blend, which
-   cost every frame.) */
-/* The inner pages' sections with the night's photographs are rooms as well (data-room and .pic-room: the entrance
-   and reception on О нас, the hookah lounge on Меню, the roles on Вакансии, a party's own pages, the booking page;
-   the same morning, Luka: "these media cards feel off as well"). Their pictures hang in the dark with no frame, no
-   shadow and no lacquer behind them, every edge going softly into the room's dark, and the dark that slides off a
-   picture as it arrives (.rv-shade) is the room's own black. */
+/* A picture in a room. */
+/* The inner pages' sections with the night's photographs are rooms as well. */
 .pic-room :is(.photo, .ab-entry-ph) {
   --into-dark: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 90%, transparent 100%);
   outline: 0; box-shadow: none; background: transparent;
   -webkit-mask: var(--into-dark); mask: var(--into-dark);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
-/* (the bullet holes a graphite section carries at its sides are the wall's, and the wall is down in a room) */
-html.house-on .soot.pic-room { background-image: none; }
+/* the bullet holes a graphite section carries at its sides are the wall's, and the wall is down in a room */
+:root .soot.pic-room { background-image: none; }
 .pic-room :is(.photo, .ab-entry-ph) > .rv-shade::before { background: linear-gradient(180deg, transparent 0 38%, rgb(14 13 13 / .55) 47%, rgb(14 13 13 / .93) 56%, var(--room-black) 62%); }
-/* (a tile one presses, a way to reach the club: the wall's concrete a shade deeper in the same hairline) */
+/* a tile one presses, a way to reach the club: the wall's concrete a shade deeper in the same hairline */
 .ab-way { background: rgb(0 0 0 / .26) !important; box-shadow: inset 0 0 0 1px rgb(167 174 179 / .14) !important; }
 @media (hover: hover) { .ab-way:hover { box-shadow: inset 0 0 0 1px rgb(167 174 179 / .34) !important; } }
-/* a drawing is drawn on the wall itself, in pale steel lines, its light its own: no plate, no frame (2026-12-01, Luka
-   on the About page's drawings: "remove black background here, it doesn't fit our branding") */
+/* A drawing is drawn on the wall itself, in pale steel lines, its light its own: no plate, no frame */
 :is(.ab-plate, .cta-art) { position: relative; background: none; }
 
 /* ---------- Frames: hard edges, big ---------- */
-.arch, .photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; }
-.arch > video, .arch > img, .photo img, .photo > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.photo img { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; }
+.photo img, .photo > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 a:hover .photo img { transform: scale(1.03); }
 /* a picture we don't have yet: a matte black block in a hairline frame that says what belongs here */
 .photo.ph { display: grid; place-items: center; padding: 24px; text-align: center; background: var(--lacquer); box-shadow: inset 0 0 0 1px var(--rule); -webkit-mask-image: none; mask-image: none; }
 .ph-label { max-width: 30ch; font: 400 14px/1.5 var(--sans); color: var(--ash); }
 .cap { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; }
-.mosaic { columns: 3 260px; column-gap: var(--gap); }
-.mosaic .fig { break-inside: avoid; margin-bottom: var(--gap); }
-.mosaic .cap { margin: 8px 0 14px; }
 /* three pictures at 4:3, 1:1 and 3:4: columns in that proportion (16:12:9) so all three stand the same height;
    on phones the wide one goes on top and the other two share a row */
 .trio { display: grid; grid-template-columns: 16fr 12fr 9fr; gap: var(--gap); align-items: start; }
 @media (max-width: 899px) { .trio { grid-template-columns: 12fr 9fr; } .trio > :first-child { grid-column: 1 / -1; } }
 
-/* ---------- Photos: black and white until the new shoot ----------
-   Every photograph and film on the site is shown in black and white (2026-11-21): the pictures we have were lit in
-   pink and purple, and none of that light may reach the page. One grade (--grade, :root), put on the frame a picture
-   or a film stands in: the shared frames, and whatever element holds an <img> or a <video> directly. On the frame,
-   not on the picture, so the film playing over a photo takes it too, and so a part's own filter on its picture
-   (a hover's brightness) still ends in black and white. So: a line of light (a laser, a seam) never stands inside a
-   picture's frame, or it goes grey with it; give the picture a frame of its own. .graded puts the grade on anything
-   else that shows a photograph (a picture in a background, a canvas); .ungraded takes it off (a drawing, a mark, a
-   picture from the new shoot); an SVG picture is never graded. It holds until the new shoot: then --grade is set
-   to saturate(1), and this stays as it is.
-   The frames have no rim: their edges are hard, or fade into the black page (the big pictures that meet the
-   edge of the page: the header film, page titles, the film band). */
-.photo, .pt-frame, .cw, .ptitle-media, .film-media, .poster-shot { isolation: isolate; background: var(--lacquer); }
-:where(.photo, .pt-frame, .cw, .ptitle-media, .film-media, .poster-shot, .arch, .graded):not(.ungraded, .ungraded *) { filter: var(--grade); }
-/* (2026-12-01, speed: the house grade is in the files and the page's grade is none, so the rules that found every
-   other element holding a picture, whichever it was, are gone: they were matched against every element of the page
-   each time anything changed, and put a filter on hundreds of frames that changed nothing. A part that wants a
-   grade sets --grade on its own frame: colour.css.) */
-/* Photographs are cut hard, as the posters are. (They used to dissolve into the page on every side, and beside the
-   square plates they read as soft blobs.) Two exceptions:
-   - a picture that is its section's last thing (the home's bar, the hookah lounge, About's right wing): its foot
-     falls into the page over its last fifth, so the section ends at the middle of that fall, a tenth of the
-     picture's height sooner; then the air under what can be seen is the section's own --sec-y. Its column takes a
-     margin-bottom of -10% of the picture's height: -12.5% of the column's width for a 4:5 picture, -13.33% for
-     3:4 (a margin's percentage is of the column's width);
-   - pictures side by side whose own dark runs to their edges (an occasion's three): a hairline says where each
-     ends, as on a poster (the line is drawn on ::after, below: Pictures with no box). */
-:is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) .photo:not(.ph) {
+/* ---------- Photos ----------
+   Every photograph and film on the site is shown in black and white: the pictures we have were lit in pink and
+   purple, and none of that light may reach the page. */
+.photo, .ptitle-media, .poster-shot { isolation: isolate; background: var(--lacquer); }
+:where(.photo, .ptitle-media, .poster-shot):not(.ungraded, .ungraded *) { filter: var(--grade); }
+/* A part that wants a grade sets --grade on its own frame: prints.css. */
+/* Photographs are cut hard, as the posters are. */
+:is( #hookah .g12 > :first-child) .photo:not(.ph) {
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
 }
-/* in a room (the hookah lounge) that fall comes with the room's soft sides and top, as every picture in a room has
-   them (.pic-room, above): the fall alone cut its sides hard, and where an iPhone showed its film's black a shade
-   lighter than the room's, the picture stood in the dark as a grey box (2026-12-01, Luka: "these paddings are
-   visible on mobile only"; the films are tagged so the phone shows their black as the room's now, tools/grade/floor.sh) */
-.pic-room :is(.ab-wing-r, .menu-peek-side, #hookah .g12 > :first-child) .photo:not(.ph) {
+/* In a room (the hookah lounge) that fall comes with the room's soft sides and top, as every picture in a room
+   has them (.pic-room, above): the fall alone cut its sides hard. */
+.pic-room :is( #hookah .g12 > :first-child) .photo:not(.ph) {
   -webkit-mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 80%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(180deg, transparent 0, #000 8%, #000 80%, transparent 100%);
   mask-composite: intersect;
 }
-:is(.photo, .pt-frame, .cw, .ptitle-media, .film-media, .poster-shot) :is(img, video) { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1), scale 1.2s cubic-bezier(.2, .7, .2, 1), opacity .6s ease, filter .9s ease; }
-/* masks: pictures dissolve into the page instead of ending in hard edges */
-.cw { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%); }
-.strip { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%); }
+:is(.photo, .ptitle-media, .poster-shot) :is(img, video) { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1), scale 1.2s cubic-bezier(.2, .7, .2, 1), opacity .6s ease, filter .9s ease; }
 /* the band under a detail page's header fades in from the black above and out below */
 .ptitle-media { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 76%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 76%, transparent 100%); }
-
-/* ---------- 3D icons (chrome and crimson, rendered offline) ----------
-   On their way out (2026-11-21): the line art (LineArt.astro) takes their places. Until it does, the grade shows
-   them in grey like every picture. */
-.inside { padding-top: clamp(24px, 3vw, 48px); }
-/* beside section headings */
-.shead h2 { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 22px); }
 /* above the club formats on the About page */
 
-/* ---------- Facts ---------- */
-.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--gap); margin-top: clamp(28px, 3.6vw, 56px); border-top: 1px solid var(--rule-2); }
-.fact { display: grid; gap: 14px; align-content: start; padding-top: 24px; }
-.fact b { font: var(--dial-wght) var(--dial-num)/.82 var(--f-flex); font-stretch: var(--dial-wdth); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; padding-right: .05em; }
-.fact b i { font-style: normal; }
-@media (max-width: 899px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; } }
-/* the smaller set on an event page: doors, shows, entry, dress code */
-.facts-sm { margin-top: 0; }
-.facts-sm .fact b { font-size: var(--dial-num-s); font-weight: var(--dial-num-s-wght); line-height: .9; white-space: normal; }
-
-/* ---------- Program ---------- */
-.ev {
-  display: grid; grid-template-columns: clamp(96px, 11vw, 168px) minmax(0, 1fr) minmax(0, 36%);
-  gap: clamp(20px, 3vw, 48px); align-items: start; padding: clamp(18px, 2vw, 28px) 0; border-top: 1px solid var(--rule-2);
-}
-.ev .photo { aspect-ratio: 16 / 10; }
-@media (max-width: 699px) {
-  .ev, .evs.narrow .ev { grid-template-columns: 76px minmax(0, 1fr); }
-  .ev .photo { grid-column: 1 / -1; order: -1; }
-}
-
 /* ---------- Girls: big black-and-white portraits ---------- */
-.artists { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(36px, 4vw, 56px) var(--gap); }
-.artists.three, .lookbook { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.lookbook { display: grid; gap: clamp(40px, 5vw, 72px) var(--gap); }
-@media (max-width: 1023px) {
-  .artists, .artists.three, .lookbook { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 .pt { display: grid; gap: 14px; align-content: start; min-width: 0; color: var(--fg); }
-.pt-frame { position: relative; aspect-ratio: 3 / 4; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%); mask-image: linear-gradient(180deg, #000 68%, transparent 100%); }
-.pt-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: opacity .45s, transform 1.2s cubic-bezier(.2, .7, .2, 1); }
-.pt:hover .pt-frame img { transform: scale(1.03); }
-.pt-frame .alt { opacity: 0; }
-.pt:hover .pt-frame .alt { opacity: 1; }
-.pt:hover .pt-frame img:not(.alt):has(+ .alt) { opacity: 0; }
-.pt-name { font: 500 clamp(24px, 2.1vw, 32px)/1.08 var(--display); }
-.pt:hover .pt-name { color: #fff; }
-.pt-no { font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); color: var(--red-text); font-variant-numeric: tabular-nums; }
-.tonight-dot { color: var(--fg); }
-.tonight-dot::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--light-core); margin-right: 9px; vertical-align: 1px; box-shadow: 0 0 3px 1px var(--light), 0 0 10px 2px color-mix(in srgb, var(--light) 40%, transparent); }
-@media (max-width: 599px) { .pt-name { font-size: 30px; } }
 .filter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 0 0 20px; border-bottom: 1px solid var(--rule); }
-
-/* ---------- Girls lineup on the home page: one row that scrolls sideways ---------- */
-.reel {
-  --reel-pad: max(var(--pad), calc((100vw - var(--max)) / 2 + var(--pad)));
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--reel-pad);
-  scrollbar-width: none;
-}
-.reel::-webkit-scrollbar { display: none; }
-.reel:not(.at-end) { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, #000 86%, transparent 100%); }
-@media (max-width: 899px) {
-  .reel:not(.at-end) { -webkit-mask-image: none; mask-image: none; }
-}
-
-/* ---------- Offers (kept for inner pages) ---------- */
-.offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 4vw, 56px) var(--gap); }
-.offer { display: grid; gap: 16px; align-content: start; }
-@media (max-width: 899px) { .offers { grid-template-columns: 1fr; } }
-
-/* ---------- Plate lists ---------- */
-.occ-list { list-style: none; padding: 0; width: 100%; }
-.occ-list a {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0;
-  border-bottom: 1px solid var(--rule); transition: padding .25s, color .25s;
-  font: 500 clamp(28px, 2.6vw, 42px)/1.1 var(--display);
-}
-.occ-list a::after { content: ''; display: inline-block; vertical-align: middle; flex: none; width: 26px; height: 13px; background: currentColor; -webkit-mask: var(--arrow) center / 100% 100% no-repeat; mask: var(--arrow) center / 100% 100% no-repeat; }
-.occ-list a:hover { color: #fff; }
-.occ-list a::after { color: var(--red-text); }
-.occ { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.occ a { padding: 12px 18px; border: 1px solid var(--rule-2); font: 500 14px/1 var(--sans); }
-.promise-q { font: 450 clamp(28px, 3.2vw, 48px)/1.25 var(--display); max-width: 26ch; text-align: center; }
 
 /* ---------- Price lists: name, dotted leader, price ---------- */
 .mrows { display: grid; margin-top: 26px; }
@@ -772,17 +462,18 @@ a:hover .photo img { transform: scale(1.03); }
 .mrow .nm { font: 400 var(--lead)/1.4 var(--sans); color: var(--fg); }
 .mrow .nm small { display: block; margin-top: 3px; font: 400 14px/1.5 var(--sans); color: var(--muted); }
 .mrow .dots { flex: 1; min-width: 24px; border-bottom: 1px dotted var(--rule-2); transform: translateY(-6px); }
-/* (a price in a list is the Label: small capitals, tabular, so the prices stand in one column) */
+/* a price in a list is the Label: small capitals, tabular, so the prices stand in one column */
 .mrow .pr { font: var(--label-wght) 13px/1.05 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; color: var(--fg); }
 .mrow .pr.req { font: 400 14px/1 var(--sans); color: var(--muted); }
 @media (max-width: 599px) { .mrow { gap: 10px; } .mrow .dots { min-width: 12px; } }
 
-/* ---------- A list's group heading (the menu page's lists and the hookah's flavours; the card itself is styled in
-   menu.css, loaded by the menu page) ---------- */
-.mgroup-h { margin-bottom: 6px; font: 500 var(--item)/1.15 var(--display); letter-spacing: .01em; }
+/* ---------- A list's group heading (the menu page's lists and the hookah's flavours; the card itself is styled
+   in menu.css, loaded by the menu page) ---------- */
+.mgroup-h { margin-bottom: 6px; font: 500 var(--item)/1.15 var(--display); }
 
-/* tabs: a smoked panel with one hairline (solid, never blurred); the one you are on stands over the needle, as the
-   current page does in the header (nav.css: the logo's light on its side under the word), and it slides to it */
+/* tabs: a smoked panel with one hairline (solid, never blurred); the one you are on stands over the needle, as
+   the current page does in the header (nav.css: the logo's light on its side under the word), and it slides to
+   it */
 .tabs {
   position: relative; display: inline-flex; gap: 0; max-width: 100%; padding: 0 4px; overflow-x: auto; scrollbar-width: none;
   background-color: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2);
@@ -795,15 +486,15 @@ a:hover .photo img { transform: scale(1.03); }
   filter: brightness(1.35) drop-shadow(0 0 2px rgb(240 46 30 / .9)) drop-shadow(0 0 7px rgb(214 18 11 / .55));
   transition: translate .6s var(--ease-on), width .6s var(--ease-on);
 }
-.tabs button { position: relative; z-index: 1; flex: none; height: 48px; padding: 0 20px; font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--ash); white-space: nowrap; transition: color .3s var(--ease-out), scale .2s ease; }
+.tabs button { position: relative; z-index: 1; flex: none; height: 48px; padding: 0 20px; font: var(--label-wght) 13px/1 var(--f-label); font-stretch: var(--label-wdth); text-transform: uppercase; color: var(--ash); white-space: nowrap; transition: color .3s var(--ease-out), scale .2s ease; }
 .tabs button:active { scale: .98; }
 .tabs button:focus-visible { outline-offset: -4px; }
 .tabs button:hover { color: var(--fg); }
 .tabs button[aria-selected="true"] { color: #fff; }
 
 /* lists with the blade as the bullet (the class keeps its old name) */
-.lily-list { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 14px; color: var(--fg-2); }
-/* (the mark is a short steel dash: red is kept for light, never for ornament) */
+.lily-list { list-style-type: ""; padding: 0; display: grid; gap: 10px; margin-top: 14px; color: var(--fg-2); }
+/* the mark is a short steel dash: red is kept for light, never for ornament */
 .lily-list li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; }
 .lily-list li::before {
   /* the brandbook's lily (its second graphic element) as the mark, in steel */
@@ -815,55 +506,16 @@ a:hover .photo img { transform: scale(1.03); }
 @media (max-width: 399px) { .lily-list.two { grid-template-columns: 1fr; } }
 
 /* titles of the open cards: VIP cards, sets, the acts */
-/* (the item's size, the text face's steps in :root: a name under a picture or over a list, wherever it is) */
-.card-title { font: 500 var(--item)/1.15 var(--display); letter-spacing: .01em; }
-
-/* ---------- Visit ---------- */
-.dl { display: grid; width: 100%; border-top: 1px solid var(--rule-2); }
-.dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--rule); }
-.dl dt.label { font: 400 15px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
-.dl dd { font: 400 var(--lead)/1.4 var(--sans); text-align: right; color: var(--fg); }
-@media (max-width: 599px) { .dl { grid-template-columns: 1fr; } }
+/* the item's size, the text face's steps in :root: a name under a picture or over a list, wherever it is */
+.card-title { font: 500 var(--item)/1.15 var(--display); }
 
 /* ---------- Rows, schedules, tables ---------- */
 .rows { width: 100%; border-top: 1px solid var(--rule-2); }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule); }
-.row.num { grid-template-columns: 44px minmax(0, 1fr) auto; }
-@media (max-width: 599px) { .row.num { grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 12px; } }
 .row .k { font: 400 var(--lead)/1.45 var(--sans); color: var(--fg); }
 .row .k small { display: block; margin-top: 4px; font: 400 14px/1.5 var(--sans); color: var(--muted); }
 .row .v { color: var(--fg-2); text-align: right; }
 a.row:hover .k { color: #fff; }
-.week { width: 100%; border-collapse: collapse; }
-.week th { padding: 0 16px 14px 0; text-align: left; font-weight: 500; border-bottom: 1px solid var(--rule-2); }
-.week td { padding: 20px 16px 20px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; color: var(--fg-2); }
-.week td:first-child { width: 26%; font: 500 clamp(21px, 1.97vw, 30px)/1.05 var(--display); color: var(--fg); }
-.week .theme { font: 500 clamp(19px, 1.6vw, 23px)/1.3 var(--display); color: var(--fg); }
-@media (max-width: 699px) {
-  .week thead { display: none; }
-  .week tr { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
-  .week td { padding: 0; border: 0; width: auto !important; }
-  .week td:nth-child(2) { text-align: right; }
-  .week td:nth-child(3), .week td:nth-child(4) { grid-column: 1 / -1; }
-}
-.ngrid { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); border-top: 1px solid var(--rule-2); }
-.ngrid > div { display: grid; gap: 14px; align-content: start; padding: 26px clamp(16px, 2vw, 32px) 4px; border-left: 1px solid var(--rule); }
-.ngrid > div:first-child { border-left: 0; padding-left: 0; }
-@media (max-width: 899px) {
-  .ngrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ngrid > div { padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
-  .ngrid > div:nth-child(odd) { border-left: 0; padding-left: 0; }
-}
-@media (max-width: 599px) { .ngrid { grid-template-columns: 1fr; } .ngrid > div { border-left: 0; padding-left: 0; } }
-.zz { display: grid; gap: clamp(56px, 6.4vw, 104px); }
-.zz-txt .t-m { font-size: clamp(32px, 3.2vw, 54px); font-weight: 500; line-height: 1.02; letter-spacing: .01em; }
-.steps-inline { display: flex; flex-wrap: wrap; gap: 10px 0; font: 500 22px/1.25 var(--display); }
-.steps-inline span + span::before { content: ''; display: inline-block; vertical-align: middle; flex: none; width: 20px; height: 10px; background: var(--steel-hi); -webkit-mask: var(--arrow) center / 100% 100% no-repeat; mask: var(--arrow) center / 100% 100% no-repeat; margin: 0 14px; }
-
-.extras { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 0; margin-top: clamp(32px, 4vw, 56px); padding-top: 20px; border-top: 1px solid var(--rule-2); }
-.extras .label { margin-right: 28px; color: var(--fg); }
-.extras .x { font: 500 22px/1.25 var(--display); }
-.extras .x + .x::before { content: '·'; margin: 0 14px; color: var(--red-text); font-style: normal; }
 
 /* ---------- FAQ ---------- */
 .faq { width: 100%; }
@@ -894,95 +546,47 @@ a.row:hover .k { color: #fff; }
 .field textarea { min-height: 96px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--lit); }
 .field input::-webkit-calendar-picker-indicator { filter: invert(.8); }
-/* Chosen, said one way everywhere (2026-11-21): the frame turns shirt white and its seam is lit along the lower
-   edge, as a button's is under the pointer. Never a fill. */
-.choice { display: flex; flex-wrap: wrap; gap: 8px; }
-.choice label { position: relative; }
-.choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.choice span { display: inline-block; padding: 12px 18px; border: 1px solid var(--rule-2); font: 400 15px/1 var(--sans); color: var(--fg-2); transition: color .2s, border-color .2s, box-shadow .2s; }
-/* (the chosen one: framed in shirt white, the needle at its foot and its red rising into it, as every chosen thing is
-   lit from below: global.css --needle-line) */
-.choice input:checked + span, .choice-tiles input:checked + span {
-  --lit-foot: var(--needle-line) 50% calc(100% + var(--needle-line-h) / 2) / 100% var(--needle-line-h) no-repeat,
-    radial-gradient(70% 80% at 50% 100%, color-mix(in srgb, var(--needle-red) 22%, transparent), transparent 80%);
-  border-color: var(--shirt); color: var(--fg); box-shadow: none; background: var(--lit-foot);
-}
-.choice input:focus-visible + span { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
-/* the booking choices as tiles: the chosen one is framed in shirt white over its lit seam */
-.choice-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.choice-tiles label { display: grid; } /* the tile fills its row, so a two-line name doesn't make one tile taller */
-.choice-tiles span {
-  display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 76px; padding: 14px 10px;
-  border: 1px solid var(--rule-2); background: var(--lacquer);
-  font: 500 15px/1.25 var(--sans); color: var(--fg-2); text-align: center;
-}
-.choice-tiles input:checked + span { background: var(--lit-foot), var(--lacquer); }
-@media (hover: hover) { .choice-tiles label:hover input:not(:checked) + span { color: var(--fg); border-color: color-mix(in srgb, var(--shirt) 55%, transparent); }  }
-/* a wide screen: the six choices in one row, and the wishes beside "how to reach you" as one short line that
-   grows as you type, so the whole form fits one screen */
 @media (min-width: 1200px) {
-  .choice-tiles:has(> :nth-child(6)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .choice-tiles:has(> :nth-child(6)) span { min-height: 120px; padding-inline: 6px; font-size: 14px; }
   .fields > .field.full:last-child { grid-column: auto; }
   .fields > .field.full:last-child textarea { min-height: 56px; field-sizing: content; max-height: 220px; }
 }
-@media (max-width: 599px) { .choice-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .choice-tiles span { min-height: 64px; } }
 .consent { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .consent input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--shirt); }
 .consent a { color: var(--fg-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--rule-2); transition: text-decoration-color .2s; }
 .consent a:is(:hover, :focus-visible) { text-decoration-color: var(--lit); }
-/* what a form says when something is wrong: white words beside a line of the red light (never pink words) */
-.form-error { color: var(--error); font-size: 15px; padding-left: 12px; border-left: var(--seam) solid var(--light); }
-/* the night a poster brought you here for (BookingForm.astro): named, not asked. A matte panel, one hairline. */
-.form-night { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: -12px 0 -8px; padding: 14px 18px; background: var(--lacquer); border: 1px solid var(--rule-2); font-size: 15px; line-height: 1.4; }
-.form-night span { color: var(--muted); }
-.form-night b { font-weight: 500; color: var(--fg); }
-.form-night b::first-letter { text-transform: uppercase; }
-.form-fallback { display: grid; gap: 14px; padding: 28px; border: 1px solid var(--rule-2); background: rgba(230, 231, 233, .03); }
-.form-fallback[hidden] { display: none; }
 /* spam trap: invisible to people, filled only by bots */
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.past-note a:is(:hover, :focus-visible) { text-decoration-color: var(--lit); }
 @media (max-width: 599px) { .fields { grid-template-columns: 1fr; } }
 
 /* Booking aside */
 .invite { position: relative; display: grid; gap: 20px; justify-items: center; text-align: center; padding: clamp(36px, 4vw, 52px) clamp(24px, 3vw, 40px); background: var(--lacquer); border: 1px solid var(--rule-2); }
-/* (the club's logo at its head, Logo.astro, sign="tight": room for the sign above the letters and under them) */
+/* the club's logo at its head, Logo.astro, sign="tight": room for the sign above the letters and under them */
 .invite > .logo { margin: 8px 0 12px; }
-/* (the number is the point here: the Dial) */
+/* the number is the point here: the Dial */
 .invite .phone { font: var(--dial-num-s-wght) var(--dial-num-s)/1 var(--f-flex); font-stretch: var(--dial-wdth); font-variant-numeric: tabular-nums lining-nums; }
 .fine { gap: 20px; }
 .fine .row { padding: 13px 0; }
 .fine .row .k { font-size: 15px; color: var(--fg-2); }
 
 /* ---------- Inner page header: the page's name, big; a second line; the lead and actions ----------
-   Short and to the point, so every page says at once where you are. Detail pages may add a wide band of
-   their photo or film under it (.ptitle-band). */
+   Short and to the point, so every page says at once where you are. Detail pages may add a wide band of their photo
+   or film under it (.ptitle-band). */
 .ptitle { padding-top: calc(var(--hdr) + clamp(28px, 4vw, 64px)); }
-/* The page's name is a section of its own, with no air under it: the first section takes it all. Before a section
-   with a heading of its own, both halves of the air between two sections (twice --sec-y). Where the first section
-   has no heading of its own (the Афиша's posters, the VIP cards, the booking form, a document's text), the page's
-   name is its heading, and the content starts the heading gap under it. A detail page's band (its photo or film) is
-   the name's own picture, close under it; the air comes after the band, less the half of its fall into black that
-   already reads as air. */
-.ptitle-in { display: grid; gap: clamp(16px, 2vw, 28px); }
-.ptitle + :is(.sec, .sec-t) { padding-top: calc(2 * var(--sec-y)); }
-.ptitle + :is(.sec, .sec-t):not(:has(h2:not(.prose h2, .card-title))) { padding-top: var(--head-gap); } /* (a card's name is no section heading) */
-.ptitle.has-band .ptitle-in { padding-bottom: 0; } /* (the band comes out of the black over its first sixth, and that already reads as the heading gap) */
-.ptitle.has-band + .sec { padding-top: calc(2 * var(--sec-y) - 48px); }
-@media (max-width: 899px) { .ptitle.has-band + .sec { padding-top: var(--sec-y); } } /* (the band's own foot fades over its last 70px: with a full double gap after it the page showed a hole) */
-.ptitle-h { display: grid; gap: clamp(10px, 1.2vw, 18px); margin: 0; }
-/* The name is the brandbook's heading (.t-xl): Tenor in capitals, spaced wide. --fit (PageTitle.astro: the name's
-   width in em, measured in Tenor at this spacing) keeps it within the column; on a phone --fit-m, its longest word. */
-.ptitle-name { display: block; font-size: min(clamp(44px, 7.4vw, 120px), var(--fit-size)); line-height: 1.04; overflow-wrap: normal; --fit-size: calc((min(100vw, var(--max)) - 2 * var(--pad)) / var(--fit, 6)); }
+/* The page's name is a section of its own, with no air under it: the first section takes it all. Before a
+   section with a heading of its own, both halves of the air between two sections (twice --sec-y). */
+.ptitle-in { display: grid; } /* a card's name is no section heading */
+.ptitle.has-band .ptitle-in { padding-bottom: 0; } /* the band comes out of the black over its first sixth, and that already reads as the heading gap */ /* the band's own foot fades over its last 70px: with a full double gap after it the page showed a hole */
+.ptitle-h { display: grid; margin: 0; }
+/* The name is the brandbook's heading (.t-xl): Tenor in capitals, spaced wide. --fit (PageTitle.astro: the
+   name's width in em, measured in Tenor at this spacing) keeps it within the column; on a phone --fit-m, its
+   longest word. */
+.ptitle-name { display: block; font-size: min(clamp(44px, 7.4vw, 120px), var(--fit-size)); line-height: 1.04; --fit-size: calc((min(100vw, var(--max)) - 2 * var(--pad)) / var(--fit, 6)); }
 /* the line under the name: the text face, as a sentence (sentence case), its second half in ash */
 .ptitle-sub { display: block; max-width: 34ch; font: 400 clamp(20px, 2vw, 30px)/1.3 var(--sans); letter-spacing: .01em; color: var(--fg); text-transform: none; text-wrap: balance; }
-.ptitle-sub em { font-style: normal; color: var(--quiet); }
-.ptitle-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: end; }
-.ptitle-foot .lead { max-width: 54ch; text-wrap: pretty; } /* (pretty: no word left alone on the lead's last line) */
+.ptitle-sub em { font-style: normal; }
+.ptitle-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.ptitle-foot .lead { max-width: 54ch; text-wrap: pretty; } /* pretty: no word left alone on the lead's last line */
 .ptitle-act { display: flex; flex-wrap: wrap; gap: 12px; }
-/* (a title with no lead, the Афиша's since 2026-12-16: on a phone its button under the line; on a computer it stands at
-   the line's right, in the line's row under the name, not alone at the far side of an empty row over the month's) */
 .ptitle-foot:not(:has(> .lead)) { grid-template-columns: auto; justify-content: start; }
 @media (min-width: 900px) {
   .ptitle-in:has(> .ptitle-foot):not(:has(> .ptitle-foot > .lead)) { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1002,145 +606,53 @@ a.row:hover .k { color: #fff; }
 
 /* ---------- Footer ---------- */
 /* The closing invitation is a section like any other: the section's air (--sec-y) above it, and again under its
-   buttons before the footer's own surface begins (footers.css), as a band of charcoal has it */
-.ft { padding-top: var(--sec-y); overflow-x: clip; } /* (the sign's light reaches past its column; it must never widen the page. No surface of its own: the page's concrete runs on under the invitation to the footer's own black; until 2026-11-23 it was flat black there, and the concrete stopped short above the card) */
+   buttons before the footer's own surface begins (footer.css), as a band of charcoal has it */
+.ft { overflow-x: clip; } /* The sign's light reaches past its column; it must never widen the page. */
 /* ---------- The closing invitation (Footer.astro) ----------
    One card on the page's column, like the site's other cards: a matte graphite panel, square, inside one hairline,
-   and inside it, a little in from its edge, two halves. On the left the words in one stack: the title, the line and
-   the two buttons together, as every section's are, the group centred on the drawing beside it (2026-12-11, Gio:
-   "keep text and desc and cta together, like the rest of the sections, align in the middle of the visual"; until
-   then the title stood at the half's head and the line and buttons at its foot). On the right, drawn in chalk on
-   lacquer, the guest at his table and the club's light between them (LineArt "guest", footers.css; on the careers
-   page the club's door ajar).
-   Everything is sized by the card's own width (cqw), so the title always fits its half, in Russian and in English,
-   from a tablet to the widest screen. A phone: the drawing on top, the words under it, the two buttons the card's
-   width. */
-.ft-cta { padding-bottom: var(--sec-y); }
+   and inside it, a little in from its edge, two halves. */
 .cta-card {
   --cta-in: clamp(8px, .9vw, 12px);
   container-type: inline-size;
   display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   padding: var(--cta-in);
-  /* (open, as every section now is: no panel of its own, no hairline round it. The words stand on the wall, or in the
-     footer's dark as it comes up under them, and the drawing on its own sheet beside them. Until 2026-12-01 the card
-     was the wall a shade deeper inside a hairline of steel: framed, it read as a box set on the page) */
+  /* Open, as every section now is: no panel of its own, no hairline round it. The words stand on the wall, or in
+     the footer's dark as it comes up under them, and the drawing on its own sheet beside them. */
 }
 .cta-words { display: grid; align-content: center; justify-items: start; gap: clamp(18px, 2cqw, 26px); padding: clamp(18px, 3.4cqw, 46px) clamp(12px, 3.2cqw, 44px) clamp(18px, 3.2cqw, 44px); }
-/* (the title is the brandbook's heading, .t-xl: two lines of spaced capitals, each held to the half's width: the
-   longest, "is waiting", runs 8.2em at this spacing, the half is 38% of the card) */
-.cta-card .cta-h { font-size: clamp(28px, 4.5cqw, 64px); letter-spacing: .14em; line-height: 1.16; }
+/* the title is the brandbook's heading, .t-xl: two lines of spaced capitals, each held to the half's width: the
+   longest, "is waiting", runs 8.2em at this spacing, the half is 38% of the card */
+.cta-card .cta-h { font-size: clamp(28px, 4.5cqw, 64px); line-height: 1.16; }
 .cta-h em { display: block; }
 .cta-act { display: grid; justify-items: start; gap: clamp(16px, 1.9cqw, 26px); }
 .cta-act .lead { max-width: 30ch; text-wrap: pretty; }
 @media (max-width: 899px) {
-  .ft-cta { padding-bottom: calc(2 * var(--sec-y)); }
   .cta-card { grid-template-columns: minmax(0, 1fr); }
   .cta-words { gap: 22px; padding: 22px 12px 12px; }
   .cta-card .cta-h { font-size: clamp(26px, 10.6cqw, 46px); }
   .cta-act { justify-items: stretch; width: 100%; gap: 18px; }
   /* the two buttons one under the other, the card's width */
-  .cta-act .btns { display: grid; gap: 10px; }
+  .cta-act .btns { display: grid; }
 }
-.ft-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px var(--gap); padding: 32px 0 clamp(40px, 4.5vw, 64px); border-top: 1px solid var(--rule); }
-.ft.no-cta { padding-top: 0; } /* (the page's last section has its air under it; then the footer's surface) */
-.ft.no-cta .ft-cols { padding-top: 0; border-top: 0; }
-.ft-cols h4 { margin-bottom: 16px; font: 500 21px/1.05 var(--display); color: var(--fg); }
-.ft-cols ul { list-style: none; padding: 0; display: grid; gap: 10px; color: var(--fg-2); font-size: 15px; line-height: 1.6; }
-.ft-cols a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
-.ft-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: clamp(18px, 2vw, 32px); padding: 22px 0 30px; border-top: 1px solid var(--rule); }
-.b18 { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: 12px; border: 1px solid var(--rule-2); font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: .02em; vertical-align: middle; }
-.mast { display: block; width: 100%; height: auto; overflow: visible; }
-@media (max-width: 899px) { .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* The last screen of every page: the links, the sign and the small print. Scrolled to the very bottom, all three
-   are in view: together they are never taller than the screen (above the dock on phones). The sign's row starts
-   at the sign's own height and gives way first: when the screen is short the sign gets smaller, not cut. */
-.ft-end { container-type: inline-size; display: flex; flex-direction: column; max-height: calc(100vh - var(--dock)); max-height: calc(100svh - var(--dock)); }
-.ft-end .ft-cols { padding-bottom: clamp(8px, 1.2vw, 20px); }
-.ft-mast { --gap-y: clamp(14px, 2.2vw, 40px); flex: 0 1 calc(100cqw / 5 + 2 * var(--gap-y)); min-height: 84px; container-type: size; display: grid; place-items: center; }
-.ft-mast .sign { width: min(100cqw, (100cqh - 2 * var(--gap-y)) * 5); padding: 0; }
-.ft-end .ft-bottom { margin-top: 0; padding: clamp(16px, 1.6vw, 22px) 0 clamp(18px, 2vw, 28px); }
-@media (max-width: 899px) {
-  /* phones: the links set closer, so the whole last screen fits above the dock (on the smallest phones it may
-     still run taller; then it simply scrolls, rather than slide under the dock) */
-  .ft-end { max-height: none; }
-  .ft-end .ft-cols { gap: 22px 18px; padding-top: 24px; }
-  .ft-end .ft-cols h4 { margin-bottom: 10px; font-size: 22px; }
-  .ft-end .ft-cols ul { gap: 4px; font-size: 14px; line-height: 1.5; }
-  .ft-end .ft-cols li { min-height: 24px; }
-  .ft-mast { --gap-y: 12px; min-height: 64px; }
-  .ft-end .ft-bottom { gap: 6px 16px; padding: 12px 0 4px; }
-}
-/* The HOTLAND sign (Mast.astro): halo-lit channel letters. The letters are two 3D renders of one frame (unlit, and
-   lit by the light behind them); the light on the wall is drawn behind them. .lit starts the light: each letter's
-   band of the masks (--l1 H … --l7 D) on the light and on the lit render comes on with its own stutter, the T
-   taking its time like a tube warming up; then the light breathes. With a mouse (--px --py, 0 to 1 across the
-   sign; --on while the pointer is near) the letters shift against their light. (2026-11-21: the burgundy wash on
-   the wall, the sheen and the band of light that crossed the letters are gone: nothing glossy, no wash of colour.) */
-@property --l1 { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --l2 { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --l3 { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --l4 { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --l5 { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --l6 { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --l7 { syntax: '<number>'; inherits: true; initial-value: 0; }
-.sign { --px: .5; --py: .5; --on: 0; --l1: 0; --l2: 0; --l3: 0; --l4: 0; --l5: 0; --l6: 0; --l7: 0; position: relative; padding: clamp(30px, 4vw, 68px) 0; }
-.sign.lit { --l1: 1; --l2: 1; --l3: 1; --l4: 1; --l5: 1; --l6: 1; --l7: 1; }
-.sign-in { position: relative; }
-.sign-light {
-  position: absolute; display: block; max-width: none; overflow: visible; pointer-events: none;
-  translate: calc((.5 - var(--px)) * 14px) calc((.5 - var(--py)) * 8px);
-}
-.sign-body { position: relative; translate: calc((var(--px) - .5) * 4px) calc((var(--py) - .5) * 3px); }
-.sign-body img { display: block; width: 100%; height: auto; }
-.sign-on { position: absolute; inset: 0; }
-/* (the sheen and the band of light that crossed the letters: gone, see above) */
-.sign-sheen, .sign-glint { display: none; }
+.ft { padding-top: 0; }
+/* The HOTLAND sign (Mast.astro): halo-lit channel letters. */
 /* the start-up: each letter stutters on in its own way */
-@keyframes sign-l1 { 0% { --l1: 0; } 12% { --l1: .85; } 18% { --l1: 0; } 36% { --l1: 1; } 42% { --l1: .45; } 58%, 100% { --l1: 1; } }
-@keyframes sign-l2 { 0% { --l2: 0; } 8% { --l2: .6; } 12% { --l2: .05; } 24% { --l2: .9; } 29% { --l2: .3; } 46%, 100% { --l2: 1; } }
-@keyframes sign-l3 { 0% { --l3: 0; } 5% { --l3: .9; } 8% { --l3: 0; } 17% { --l3: .7; } 20% { --l3: .08; } 31% { --l3: .95; } 34% { --l3: .2; } 52% { --l3: 1; } 58% { --l3: .55; } 68%, 100% { --l3: 1; } }
-@keyframes sign-l4 { 0% { --l4: 0; } 10% { --l4: 1; } 16% { --l4: .1; } 30% { --l4: .85; } 36% { --l4: .2; } 52%, 100% { --l4: 1; } }
-@keyframes sign-l5 { 0% { --l5: 0; } 9% { --l5: .7; } 14% { --l5: .1; } 26% { --l5: 1; } 31% { --l5: .4; } 48%, 100% { --l5: 1; } }
-@keyframes sign-l6 { 0% { --l6: 0; } 14% { --l6: .8; } 20% { --l6: 0; } 38% { --l6: 1; } 44% { --l6: .5; } 60%, 100% { --l6: 1; } }
-@keyframes sign-l7 { 0% { --l7: 0; } 10% { --l7: .9; } 15% { --l7: .15; } 28% { --l7: .8; } 34% { --l7: .25; } 50%, 100% { --l7: 1; } }
-@keyframes sign-breathe { from { opacity: 1; } to { opacity: .84; } }
-html.motion .sign.lit :is(.sign-light, .sign-on) {
-  animation:
-    sign-l4 1s linear .1s backwards, sign-l1 1s linear .28s backwards, sign-l7 1s linear .4s backwards,
-    sign-l2 1s linear .52s backwards, sign-l6 1s linear .64s backwards, sign-l3 1.6s linear .76s backwards,
-    sign-l5 1s linear .95s backwards;
-}
-html.motion .sign.lit .sign-light {
-  animation:
-    sign-l4 1s linear .1s backwards, sign-l1 1s linear .28s backwards, sign-l7 1s linear .4s backwards,
-    sign-l2 1s linear .52s backwards, sign-l6 1s linear .64s backwards, sign-l3 1.6s linear .76s backwards,
-    sign-l5 1s linear .95s backwards, sign-breathe 3.8s ease-in-out 2.8s infinite alternate;
-}
 
 
 /* ---------- Thank-you page ---------- */
 .thanks { min-height: 92vh; display: grid; place-items: center; padding: calc(var(--hdr) + 64px) 0 96px; text-align: center; }
-/* the seal (once crimson wax): a square of matte black in one hairline, the emblem in steel */
-.seal {
-  width: 116px; height: 116px; display: grid; place-items: center; --emblem: var(--steel-hi);
-  background: var(--lacquer); border: 1px solid var(--rule-2);
-}
-.seal .emblem { width: 60px; height: 60px; }
 
 /* ---------- Text pages ---------- */
 .prose { max-width: 720px; display: grid; gap: 18px; }
-/* (long reading: 18px on a desktop) */
+/* long reading: 18px on a desktop */
 @media (min-width: 900px) { .prose { font-size: 18px; line-height: 1.6; } }
 .prose h2 { margin-top: 24px; font: 500 var(--item)/1.15 var(--display); letter-spacing: .01em; }
-.prose > :first-child { margin-top: 0; } /* (the text starts the heading gap under the page's name, as every page's content does) */
+.prose > :first-child { margin-top: 0; } /* the text starts the heading gap under the page's name, as every page's content does */
 .prose p { color: var(--fg-2); }
-/* (an aside's rule is a hairline: red is only light) */
-.note { padding: 6px 16px; border-left: 1px solid var(--rule-2); color: var(--muted); font-size: 14px; line-height: 1.6; }
 
 /* ---------- Films from the content pack ---------- */
 /* a short film over a photo, played while the mouse is on it (scripts/site.ts) */
 .loop { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease, filter .9s ease; pointer-events: none; }
-.pt-frame .loop { object-position: 50% 0; }
 .looping .loop { opacity: 1; }
 /* a film that plays while on screen */
 .film .photo { aspect-ratio: var(--r, 16 / 9); }
@@ -1161,61 +673,36 @@ html.motion .sign.lit .sign-light {
 
 /* a film playing over its photo shows the real colour */
 
-
-/* ---------- The 3D icons, one beside each heading, drifting a little as the page scrolls ---------- */
-.hd-wrap { display: flex; align-items: flex-start; gap: clamp(6px, 1vw, 18px); min-width: 0; }
-.hd-wrap > :first-child { min-width: 0; }
-/* the 3D icons no longer sit beside headlines (they mark choices and places instead) */
-.hd-ic { display: none !important; }
-
 /* ---------- One night in four acts: four portrait films ---------- */
 
 /* ---------- The bar, at a glance (home): the list beside its picture ---------- */
 /* phones: the bar's picture is set into the list, top right, and the first dishes run down beside it, each name
-   over its price; the rest of the list runs full width under it (the copy in its own column is for computers) */ /* (4:5, the section's last thing: see Photos) */
+   over its price; the rest of the list runs full width under it (the copy in its own column is for computers) */ /* 4:5, the section's last thing: see Photos */
 
-/* ---------- Act cards: one line under the name ---------- */
-.pt-text { margin-top: -4px; }
-
-/* =====================================================================
-   Motion
-   Entrances happen only under html.motion: the head script adds it unless the visitor prefers
-   reduced motion, and takes it away again if scripts/motion.ts doesn't start. Until motion.ts marks
-   an element .is-in it waits out of sight. Each entrance is a one-off animation (fill: backwards),
-   so afterwards the element is back to its own styles and hover effects. --d is the stagger delay.
-   ===================================================================== */
+/* Motion Entrances happen only under html.motion: the head script adds it unless the visitor prefers reduced
+   motion, and takes it away again if scripts/motion.ts doesn't start. Until motion.ts marks an element .is-in it
+   waits out of sight. Each entrance is a one-off animation (fill: backwards), so afterwards the element is back
+   to its own styles and hover effects. --d is the stagger delay. */
 @keyframes rv-up { from { opacity: 0; translate: 0 34px; } }
 @keyframes rv-fade { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
-@keyframes rv-pop { from { opacity: 0; scale: .3; rotate: -32deg; } }
 @keyframes rv-draw { from { scale: 0 1; } }
-@keyframes rv-open { from { clip-path: polygon(-5% -40%, -5% -40%, -5% 140%, -5% 140%); } to { clip-path: polygon(-5% -40%, 110% -40%, 110% 140%, -5% 140%); } }
-@keyframes sweep { from { translate: -100% 0; } to { translate: 100% 0; } }
-@keyframes spin { to { rotate: 360deg; } }
 
 /* Text, rows and cards rise into view. This list is the only one: scripts/motion.ts gets it from here
    (astro.config.mjs), so keep it on one line, in this form. */
-html.motion :where(.ovl, .ptitle-sub, .lead, .body, .lnk, .btns, .t-m, .t-s, .note, .promise-q, .steps-inline, .extras, .filter, .prose > *, .mcard-head, .mcard-foot, .ptitle-act, .has-ic h2, .poster, .hd-ic, .set, .mem, .dl > div, .rows > .row, .ngrid > div, .tile, .artists > *, .lookbook > *, .offer, .occ-list > li, .fact, .ft-cols > div, .ft-bottom, .faq details, .week tbody tr, .field, .consent, .choice, .invite, .msec-head, .zz-txt, .cc-label, .cc-roles, .bs-pt):not(.is-in, .hero *, .gate *, .mnav *, dialog *, .zn *, .pty-words *) { opacity: 0; }
+html.motion :where(.ovl, .ptitle-sub, .lead, .body, .lnk, .btns, .t-m, .t-s, .filter, .prose > *, .ptitle-act, .poster, .set, .rows > .row, .tile, .faq details, .field, .consent, .invite, .cc-label, .cc-roles, .bs-pt):not(.is-in, .hero *, .gate *, .mnav *, dialog *, .pty-words *) { opacity: 0; }
 html.motion .is-in { animation: rv-up 1.1s var(--ease-out) var(--d, 0s) backwards; }
-/* (arriving from the other language, what is on screen is simply there: scripts/motion.ts marks it .is-now) */
-html.motion .is-now, html.motion .is-now > img, html.motion .is-now .ic3d, html.motion .is-now .dots, html.motion .is-now .mem-card::before { animation: none !important; }
-/* icons pop, menu leaders draw (the band of light that crossed the metal cards is gone: nothing glossy) */
-html.motion .hd-ic.is-in { animation: rv-pop 1.2s var(--ease-back) calc(var(--d, 0s) + .2s) backwards; }
+/* arriving from the other language, what is on screen is simply there: scripts/motion.ts marks it .is-now */
+html.motion .is-now, html.motion .is-now > img, html.motion .is-now .dots { animation: none !important; }
+/* Icons pop, menu leaders draw */
 html.motion .mrow.is-in .dots { transform-origin: 0 50%; animation: rv-draw 1.2s var(--ease-out) calc(var(--d, 0s) + .2s) backwards; }
 
-/* The one gesture: the light comes on (2026-12-01, Luka on the rupture that stood here: "that two red lines reveal
-   is bad af… swap it, everywhere"). Every picture hangs on the wall in the dark until it comes into view; then its
-   lamp above is switched on: the dark slides down off it from its top edge, softly, as the pool of a spotlight
-   spreads down a wall, and the picture settles from a slight lean in. No line, no red: the light is white and
-   comes from above, as it does on every object on the wall (and as the house lights do between two rooms, and
-   between the parties' scenes). Each as it comes, pictures side by side a beat apart. The dark is an element of its
-   own (.rv-shade, scripts/motion.ts adds it as the picture arrives and takes it away after); the list is
-   scripts/motion.ts's FRAMES. A drawing has its own entrance, the pen (lineart.css), and is not on the list. */
-html.motion :where(.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .pty-stage):not(.is-in, .reel *, .hero *, .gate *, .mnav *, dialog *) { opacity: 0; }
-html.motion :where(.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph, .pty-stage).is-in { animation: rv-fade .45s var(--ease-out) calc(var(--d, 0s) * .6) backwards; }
-html.motion :where(.photo, .pt-frame, .ptitle-media, .poster-frame, .hob-pic, .ab-entry-ph).is-in > img,
-html.motion .poster-frame.is-in .poster-shot > img,
-html.motion .reel-item.is-in .pt-frame > img { animation: rv-settle 1.9s var(--ease-out) calc(var(--d, 0s) * .6) backwards; }
+/* The one gesture: the light comes on. No line, no red: the light is white and comes from above, as it does on
+   every object on the wall (and as the house lights do between two rooms, and between the parties' scenes). */
+html.motion :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage):not(.is-in, .hero *, .gate *, .mnav *, dialog *) { opacity: 0; }
+html.motion :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage).is-in { animation: rv-fade .45s var(--ease-out) calc(var(--d, 0s) * .6) backwards; }
+html.motion :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph).is-in > img,
+html.motion .poster-frame.is-in .poster-shot > img { animation: rv-settle 1.9s var(--ease-out) calc(var(--d, 0s) * .6) backwards; }
 @keyframes rv-settle { from { scale: 1.07; } }
 .rv-shade { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
 .rv-shade::before {
@@ -1225,51 +712,24 @@ html.motion .reel-item.is-in .pt-frame > img { animation: rv-settle 1.9s var(--e
   animation: rv-light 1.45s cubic-bezier(.45, 0, .15, 1) var(--rd, 0s) both;
 }
 @keyframes rv-light { to { translate: 0 0; } }
-/* the footer masthead opens left to right */
-html.motion .ft .mast:not(.is-in) { clip-path: inset(0 100% 0 0); }
-html.motion .ft .mast.is-in { animation: rv-open 1.8s var(--ease-io) backwards; }
 
-/* Headlines rise out of a mask (split by motion.ts, hidden until then) */
-/* (not inside the parts motion.ts leaves alone: the header, the door, the phone's menu, the windows, the rooms) */
-html.motion :where(.t-xxl, .t-xl, .t-l):not(.split, .has-ic *, .hero *, .gate *, .mnav *, dialog *, .zn *) { opacity: 0; }
-/* (the split lines stand one under another, their masks' margins summed, never collapsed. Only while the lines are
-   there: when the split is taken back and made again (a window resized, a font arriving late: autoSplit), the words
-   are measured in the heading's own flow; measured inside the column, every word stood on a line of its own) */
-:is(h1, h2, h3, p).split-l:has(> .sl-mask) { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-/* the masks reach past the line box so tall letters, descenders and italics aren't cut (SplitText makes them at run
-   time: linesClass 'sl' + '-mask', wordsClass 'xw' + '-mask', so they appear nowhere in the source) */
-.sl-mask { padding: .18em .2em .3em .06em; margin: -.18em -.2em -.3em -.06em; }
-.xw-mask { padding: .18em .12em .3em .04em; margin: -.18em -.12em -.3em -.04em; }
-/* (the Dial's letters stand upright and narrow, and a page's name is set very large in it: a mask reaching .2em past
-   the line ran past the screen's edge; a twentieth of an em is room enough for them) */
-:is(.t-xxl, .t-xl, .t-l) :is(.sl-mask, .xw-mask) { padding-right: .05em; margin-right: -.05em; }
+/* Headlines rise out of a mask */
+/* not inside the parts motion.ts leaves alone: the header, the door, the phone's menu, the windows, the rooms */
+html.motion :where( .t-xl, .t-l):not(.split, .hero *, .gate *, .mnav *, dialog *) { opacity: 0; }
 
-/* The club statement lights up word by word as you read */
-html.motion .t-statement:not(.sw-on, .hero *) { opacity: .32; }
-.sw-on em { background-image: none; }
-
-/* (The home hero's entrance lives in styles/hero.css.) */
-
-/* ---------- The bands of light that crossed the masthead (Mast.astro) and the metal plate (motion.ts moves
-   .plate-glint with the scroll): gone, 2026-11-21: nothing glossy ---------- */
-.mast-glint, .plate-glint { display: none; }
-.velvet, .plate { position: relative; overflow: hidden; isolation: isolate; }
-.velvet > :not(.plate-glint), .plate > :not(.plate-glint) { position: relative; z-index: 1; }
+/* The home hero's entrance lives in styles/hero.css. */
 
 /* ---------- Pictures drift inside their frames (desktop; motion.ts sets --py) ---------- */
 .px img { top: -9%; height: 118%; translate: 0 var(--py, 0); }
 
 /* ---------- Header: tucks away on the way down (html.hdr-hide), a reading line along its edge ---------- */
-/* (no view-transition-name on .hdr: it would make the header a backdrop root and switch off its glass; nav.css names its parts) */
+/* no view-transition-name on .hdr: it would make the header a backdrop root and switch off its glass; nav.css
+   names its parts */
 .hdr { transition: translate .4s var(--ease-out); }
-html.hdr-hide .hdr { translate: 0 -101%; }
-/* (The line is a scroll-driven animation, except in Apple's browser, where the header's script draws the same line
-   (motion.ts, --read). 2026-12-09, Luka: Safari 26 is the first Safari with scroll-driven animations, and with this
-   one on the page an iPhone 17 Pro killed the home page five or six seconds into a hard flick; leaving this one rule
-   out was enough to stop it. Taken back 2026-12-10.) */
+/* The line is a scroll-driven animation, except in Apple's browser, where the header's script draws the same
+   line (motion.ts, --read). */
 @supports (animation-timeline: scroll()) {
-  .hdr::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--lit);
+  .hdr::after { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--lit);
     transform-origin: 0 50%; pointer-events: none; scale: var(--read, 0) 1;
   }
   @supports not (font: -apple-system-body) {
@@ -1279,14 +739,10 @@ html.hdr-hide .hdr { translate: 0 -101%; }
 }
 
 /* ---------- Phone menu: drops in, the links follow one by one ---------- */
-@keyframes mnav-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-html.motion .mnav:not([hidden]) { animation: mnav-in .75s var(--ease-io) both; }
-html.motion .mnav:not([hidden]) :is(.mnav-links a, .mnav-info > *) { animation: rv-up .9s var(--ease-out) calc(.25s + var(--i, 0) * .05s) backwards; }
-html.motion .mnav.closing { animation: fade-out .34s ease both; }
 
 /* ---------- The door opens (AgeGate.astro): the page's own fixed pieces follow it in ----------
-   Only when the door has just been answered (not on every page after it): the header's plates come down into
-   place as the slabs clear them, and the phone's dock comes up. */
+   Only when the door has just been answered (not on every page after it): the header's plates come down into place
+   as the slabs clear them, and the phone's dock comes up. */
 @keyframes hdr-drop { from { opacity: 0; translate: 0 -12px; } }
 @keyframes dock-rise { from { opacity: 0; translate: 0 calc(100% + 24px); } }
 html.motion.gate-out .hdr-in > * { animation: hdr-drop .9s var(--ease-out) .92s backwards; }
@@ -1296,16 +752,14 @@ html.motion.gate-out .mbar { animation: dock-rise 1s var(--ease-out) 1s backward
 
 /* ---------- Rows and portraits: the needle is struck along the rule on hover (from its middle, as every line of
    light on the site now is: --needle-line) ---------- */
-.ev, a.row, .pt-meta { position: relative; }
-.ev::before, a.row::before, .pt-meta::before {
-  content: ''; position: absolute; left: 0; right: 0; top: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h); background: var(--needle-line);
+a.row { position: relative; }
+a.row::before {
+  content: ''; position: absolute; left: 0; right: 0; height: var(--needle-line-h); background: var(--needle-line);
   opacity: 0; scale: .04 1; transition: opacity .35s var(--ease-on), scale .5s var(--ease-on); pointer-events: none;
 }
 a.row::before { top: auto; bottom: calc(var(--needle-line-h) / -2 - .5px); }
-.occ-list a::after { transition: translate .45s var(--ease-out); }
 @media (hover: hover) {
-  .ev:hover::before, a.row:hover::before, .pt:hover .pt-meta::before { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
-  .occ-list a:hover::after { translate: 6px 0; }
+  a.row:hover::before { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
 }
 
 /* ---------- FAQ: the answer slides open, the sign turns ---------- */
@@ -1320,22 +774,13 @@ a.row::before { top: auto; bottom: calc(var(--needle-line-h) / -2 - .5px); }
 /* ---------- Fields: a line of the light runs along the field you are in ---------- */
 .field input, .field textarea { background: linear-gradient(var(--lit), var(--lit)) 0 100% / 0 2px no-repeat; transition: background-size .5s var(--ease-out), border-color .3s; }
 .field input:focus, .field textarea:focus { background-size: 100% 2px; border-color: var(--rule-2); }
-/* A field the browser has filled in (a saved name, a phone number) keeps the page's look. Chrome paints such a
-   field pale blue with dark text and does not let a page set those colours; but the change of colour can be held
-   off for good, and the text can be told its colour. (Not testable without a browser profile that has saved data:
-   the standard remedy, harmless where it does nothing.) */
+/* A field the browser has filled in (a saved name, a phone number) keeps the page's look. */
 input:is(:-webkit-autofill, :autofill) { -webkit-text-fill-color: var(--fg); caret-color: var(--fg); transition: background-color 99999s ease-out 99999s, color 99999s ease-out 99999s !important; }
-.choice span { transition: color .2s, border-color .2s, box-shadow .2s, scale .2s ease; }
-.choice label:active span { scale: .95; }
 
 /* ---------- Taps: designed press states instead of the grey flash ---------- */
-:is(.btn, .mbar a, .reel-btn, .choice label, .hdr-name, .hdr-menu, .pt, .ev, .tile, .inside-item, .occ-list a, .mnav-links a) { -webkit-tap-highlight-color: transparent; }
+:is(.btn, .mbar a, .hdr-name, .hdr-menu, .pt, .tile, .mnav-links a) { -webkit-tap-highlight-color: transparent; }
 .mbar a { transition: background-color .25s, filter .25s; }
 .mbar a:active { background-color: rgba(230, 231, 233, .1); }
-
-/* ---------- Girls lineup: drag it with the mouse; a square of shirt white is the cursor (motion.ts) ---------- */
-.reel.dragging { scroll-snap-type: none; }
-.reel.dragging .pt { pointer-events: none; }
 
 /* ---------- Smooth scrolling (Lenis, desktop) ---------- */
 html.lenis, html.lenis body { height: auto; }
@@ -1344,31 +789,22 @@ html.lenis { scroll-behavior: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 
 /* ---------- Between pages: the door's seam opens on the new page; the header and phone bar stay put ---------- */
-/* (the opt-in itself, @view-transition { navigation: auto }, is the first thing in the page's head, Base.astro: read
-   this late, in a stylesheet, the browser sometimes had not seen it when the next page was already asked for, and
-   the change cut hard) */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 .mbar { view-transition-name: mbar; }
-/* (the parts kept still are pictured on their own while the page changes, and Safari paints such a picture's glass
-   blur as a square, out past its round edge: a dark square behind the lily, a band behind the dock. For that third
-   of a second they trade the blur for a solid tint of the same dark; Base.astro sets html.vt while it lasts. The
-   header's bar does the same: nav.css) */
+/* The parts kept still are pictured on their own while the page changes, and Safari paints such a picture's
+   glass blur as a square, out past its round edge: a dark square behind the lily, a band behind the dock. */
 html.vt .mbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* (the plain change, for a browser that can't tell one kind of change from another: the old page goes in a blink,
-   the new one is there a third of a second later) */
+/* The plain change, for a browser that can't tell one kind of change from another. */
 ::view-transition-old(root) { animation: fade-out .18s ease-in both; }
 ::view-transition-new(root) { animation: rv-fade .34s var(--ease-out) both; }
-/* The change of page (2026-12-01; it was the door's seam, a slit opening from a red-edged line of light, and went
-   with the rupture): the house lights. The old page goes dark in a blink, and the new one comes up out of the dark
-   as a room does when its lights are brought up, a third of a second later fully lit. The header's parts and the
-   phone's dock are pictured on their own (nav.css, above) and hold still over it. Switching language keeps its soft
-   cross-fade (below) and the gallery's lens its own opening (tune.css). (Only with motion allowed: for anyone else
-   there is no change to animate, Base.astro.) */
+/* The change of page: the house lights. The header's parts and the phone's dock are pictured on their own
+   (nav.css, above) and hold still over it. */
 @keyframes vt-dark { to { opacity: 0; } }
 @keyframes vt-up { from { opacity: 0; filter: brightness(.35); } 55% { opacity: 1; } }
 html:not(:active-view-transition-type(lang, lens))::view-transition-old(root) { mix-blend-mode: normal; animation: vt-dark .14s ease-in both; }
 html:not(:active-view-transition-type(lang, lens))::view-transition-new(root) { mix-blend-mode: normal; animation: vt-up .62s cubic-bezier(.22, .61, .36, 1) .06s both; }
-/* switching language (Base.astro): the page stays where it was and only its words change, a soft cross-fade with no
-   dip through black */
+/* switching language (Base.astro): the page stays where it was and only its words change, a soft cross-fade with
+   no dip through black */
 html:active-view-transition-type(lang)::view-transition-old(root) { animation: fade-out .3s ease both; }
 html:active-view-transition-type(lang)::view-transition-new(root) { animation: rv-fade .3s ease both; }
 
@@ -1378,112 +814,44 @@ html:active-view-transition-type(lang)::view-transition-new(root) { animation: r
 
 
 /* The hero has no air of its own under it: on a computer its film runs to the foot of the screen and falls into
-   black over the last stretch; on a phone its buttons stand some 30 to 50px above its foot (the English lead runs a
-   line longer). So the section after it takes both halves of the air between two sections, less what the hero's
-   foot already gives, and the Афиша heading is as far from the hero as any heading is from the section before it.
-   (On a computer the hero is held in GSAP's .pin-spacer; the hero's own script may sit between it and the section.) */
-:is(.hero, .pin-spacer:has(> .hero)) + .sec, :is(.hero, .pin-spacer:has(> .hero)) + script + .sec { padding-top: calc(2 * var(--sec-y) - 48px); }
-@media (max-width: 899px) {
-  :is(.hero, .pin-spacer:has(> .hero)) + .sec, :is(.hero, .pin-spacer:has(> .hero)) + script + .sec { padding-top: calc(2 * var(--sec-y) - 40px); }
-}
-/* a short laptop screen (1366x768, 1280x720): less air above and below each section, so a section still fits
-   one screen without its pictures getting smaller */
+   black over the last stretch; on a phone its buttons stand some 30 to 50px above its foot (the English lead
+   runs a line longer). */
+/* a short laptop screen (1366x768, 1280x720): less air above and below each section, so a section still fits one
+   screen without its pictures getting smaller */
 @media (min-width: 900px) and (max-height: 820px) {
-  :root { --sec-y: clamp(64px, 10vh, 88px); --head-gap: clamp(16px, 1.8vw, 24px); }
+  :root { --sec-y: clamp(64px, 10vh, 88px); }
 }
 
 
 /* ---------- Pictures with no box: their own black becomes the page's black ----------
-   The renders sit on a flat black a shade lighter than the page, which showed as a faint rectangle even
-   with the soft mask. The grade's touch of contrast (--grade, on the frame) takes it to black on black pages; on
-   the graphite sections the page colour is laid over in 'lighten', which lifts the darkest pixels to exactly the
-   section's colour. */
+   The renders sit on a flat black a shade lighter than the page, which showed as a faint rectangle even with the
+   soft mask. */
 .photo:not(.ph)::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--bg, #000); mix-blend-mode: lighten; }
-/* (in a room the floor is the room's black, not the page's: the page's lifted the hookah lounge's dark to a grey a shade
-   over the room's, and its picture stood in the dark as a grey box; 2026-12-01, Luka: "these paddings are visible") */
+/* In a room the floor is the room's black, not the page's: the page's lifted the hookah lounge's dark to a grey
+   a shade over the room's, and its picture stood in the dark as a grey box. */
 .pic-room .photo:not(.ph)::after { background: var(--room-black); }
-/* (the hairline round pictures that stand side by side, and round a party's picture: Photographs, above) */
-:is(.trio, .pa) .photo:not(.ph)::after { box-shadow: inset 0 0 0 1px var(--rule); }
+/* the hairline round pictures that stand side by side, and round a party's picture: Photographs, above */
 
 /* ---------- Page titles: room under the big name for its descenders (ф, р, у) ---------- */
 .ptitle-name { padding-bottom: .04em; }
-@media (max-width: 899px) { .ptitle-h { gap: 14px; } }
 
+/* from hero.css: used on any page, so here with the shared rules */
 
-/* ---------- Footer: the columns never push past the screen on the smallest phones ---------- */
-.ft-cols > div { min-width: 0; }
-.ft-cols a { overflow-wrap: anywhere; }
-@media (max-width: 359px) { .ft-cols { grid-template-columns: minmax(0, 1fr); } }
-
-/* ---------- Artists page: four pictures from the gallery, the whole row leads to it ---------- */
-.gal-peek { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
-.gal-peek .photo { transition: translate .5s var(--ease-out); }
-@media (hover: hover) { .gal-peek:hover .photo { translate: 0 -6px; } }
-@media (max-width: 699px) { .gal-peek { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-/* (from hero.css: used on any page, so here with the shared rules) */
-/* ---------- Full-bleed film band and photo strip ---------- */
-.strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.strip .photo { aspect-ratio: 3 / 4.4; }
-@media (max-width: 899px) {
-  .strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 68vw; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .strip::-webkit-scrollbar { display: none; }
-  .strip .fig { scroll-snap-align: start; }
-}
-
-/* ---------- The variant switches (VariantSwitch.astro): Luka's or Gio's version of a part, preview only ----------
-   A smoked panel in one hairline at the top left of the part it changes (its parent carries .vx-host); the version
-   shown is a band of shirt white. */
-.vx-host { position: relative; }
-.vx-switch {
-  position: absolute; z-index: 6; left: var(--vx-left, max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad)))); top: var(--vx-top, 8px);
-  display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 12px;
-  font: 400 12px/1 var(--sans); color: var(--fg-2); white-space: nowrap;
-  background: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2);
-}
-.vx-switch span { margin-right: 6px; }
-.vx-switch button { height: 26px; padding: 0 12px; font: inherit; color: var(--fg-2); transition: background-color .2s, color .2s; }
-.vx-switch button:hover { color: var(--fg); }
-.vx-switch button[aria-pressed="true"] { background: var(--shirt); color: var(--lacquer); }
-.vx-part { display: contents; }
-/* the footer's switch sits in the room above the sign, clear of its letters */
-
-@media (max-width: 599px) { .vx-switch { top: var(--vx-top, 4px); font-size: 11px; } .vx-switch button { padding: 0 9px; } }
-
-/* ---------- Round icon buttons (2026-12-13, the club's notes 1.5: F03/F08, N05/N06) ----------
+/* ---------- Round icon buttons ----------
    The ways to reach the club drawn as their icons in a ring of hairline steel: the phone (which asks for a call
-   back, Ask.astro), the club's Telegram channel, its VK group, WhatsApp where it is shown. The ring comes up in shirt
-   white under the pointer, the icon with it; pressed, it gives a little. The footer, the phone menu and Вакансии use
-   them; the phone's bar has its own, larger, in steel (nav.css). */
+   back, Ask.astro), the club's Telegram channel, its VK group, WhatsApp where it is shown. */
 .ic-btn {
-  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-  color: var(--fg-2); background: none; box-shadow: inset 0 0 0 1px var(--rule-2); cursor: pointer;
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0;
+  color: var(--fg-2); background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color .3s var(--ease-on), box-shadow .3s var(--ease-on), scale .2s var(--ease-on);
 }
 .ic-btn .fic { width: 19px; height: 19px; stroke-width: 1.3; }
-@media (hover: hover) { .ic-btn:hover { color: var(--shirt); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .55); } }
+@media (hover: hover) { .ic-btn:hover { color: var(--shirt); } }
 .ic-btn:active { scale: .94; color: var(--shirt); }
-.ic-btn:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
-/* (Telegram, VK and WhatsApp as their own marks, each white on its brand's round: BrandIcon.astro. No ring of their
-   own: the round is the mark's) */
+/* Telegram, VK and WhatsApp as their own marks, each white on its brand's round: BrandIcon.astro. No ring of
+   their own: the round is the mark's */
 .ic-brand { box-shadow: none; }
-.ic-brand .bic { display: block; width: 100%; height: 100%; }
+.ic-brand .bic { display: block; }
 @media (hover: hover) { .ic-brand:hover { box-shadow: none; filter: brightness(1.1); } }
 .ic-brand { transition: filter .3s var(--ease-on), scale .2s var(--ease-on); }
-
-/* ---------- The club's lily for a pointer (2026-12-13, the club's notes 1.5, H07: «попробовать фирменную стальную лилию
-   вместо курсора-стрелки», a proposal to show, not yet approved; data/variants.ts 'cursor') ----------
-   The club's own lily as the brandbook draws it without its glow (Flower.astro's shapes), in the brandbook's steel with
-   a dark rim so it reads over light pictures too; the tip of its central blade is the point. Over what can be pressed
-   the steel brightens. A mouse only. (public/media/cursor-lily*.png, 24 by 48 and twice that) */
-@media (hover: hover) and (pointer: fine) {
-  html[data-v-cursor="lily"], html[data-v-cursor="lily"] body {
-    cursor: url('/media/cursor-lily.png') 11 1, auto;
-    cursor: -webkit-image-set(url('/media/cursor-lily.png') 1x, url('/media/cursor-lily@2x.png') 2x) 11 1, auto;
-  }
-  html[data-v-cursor="lily"] :is(a[href], button:not(:disabled), [role="button"], summary, label, select, [data-contact], [data-book]) {
-    cursor: url('/media/cursor-lily-lit.png') 11 1, pointer;
-    cursor: -webkit-image-set(url('/media/cursor-lily-lit.png') 1x, url('/media/cursor-lily-lit@2x.png') 2x) 11 1, pointer;
-  }
-}

@@ -1,32 +1,17 @@
-/* =====================================================================================================================
-   Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro, SpaceHero/SpacePrint/SpaceNext/SpaceLive.astro;
-   scripts/spaces.ts). 2026-12-14, Luka of their first, simple pages: "make them better, now it looks too cheap".
-   The concrete under everything, as on every page (the club's notes 1.5, F02): the pictures hang on the wall as prints,
-   cut clean, a hairline of steel and their shadow on the stone, each with a lamp over it; the headings are the
-   brandbook's spaced capitals (B01), each room's name as large as its column holds (measured in each face, as a page's
-   name is: data/faces.ts, the box a container so its width is known).
-   The states the script plays (dark rooms, words waiting below their place, the song's unlit words) exist only while it
-   runs them (html.motion .sp.is-live): without it, or with less motion asked for, everything stands lit, in place.
-   ===================================================================================================================== */
+/* Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro, SpaceHero/SpacePrint/SpaceNext/SpaceLive.astro;
+   scripts/spaces.ts). */
 .sp {
-  overflow-x: clip;                         /* (the lamps' light may reach past the screen's edge; nothing scrolls sideways) */
-  --rgap: clamp(26px, 3.4vw, 64px);        /* from the line of light to a room's pictures and words */
-  --st-y: clamp(96px, 11vw, 190px);         /* the air between rooms */
+  overflow-x: clip;                         /* the lamps' light may reach past the screen's edge; nothing scrolls sideways */
+  --rgap: clamp(26px, 3.4vw, 64px);        /* from the line of light to a room's pictures and words */         /* the air between rooms */
   --ease-o: cubic-bezier(.2, .7, .2, 1);
 }
 
 /* ---------- the names: as large as their box holds, in whichever face is shown ---------- */
-.sp :is(.sp-hero-h, .spi-head, .spi-half, .spi-pair-one, .spk-one, .spk-dawn-in, .spk-song-in, .sp-next-words) { container-type: inline-size; }
-html .sp .sp-name.t-l { display: block; font-size: min(var(--nmax, clamp(34px, 4.6vw, 84px)), calc(var(--share, 100) * 1cqw / var(--fit, 6))); line-height: 1.02; color: var(--shirt); overflow-wrap: normal; white-space: nowrap; }
-html .sp .sp-title.t-xl { display: block; font-size: min(clamp(56px, 12.4vw, 230px), calc(100cqw / var(--fit, 6))); line-height: .92; white-space: nowrap; overflow-wrap: normal; }
-html .sp .spk-dawn-name.t-xl { font-size: min(clamp(52px, 10vw, 184px), calc(100cqw / var(--fit, 6))); line-height: .94; white-space: nowrap; }
+.sp :is(.sp-hero-h, .spi-head, .spi-pair-one, .spk-one, .spk-dawn-in, .spk-song-in, .sp-next-words) { container-type: inline-size; }
+html .sp .sp-name.t-l { display: block; line-height: 1.02; color: var(--shirt); white-space: nowrap; }
+html .sp .sp-title.t-xl { display: block; line-height: .92; white-space: nowrap; }
+html .sp .spk-dawn-name.t-xl { line-height: .94; white-space: nowrap; }
 html .sp .spk-song-text.t-xl { font-size: min(clamp(34px, 6vw, 108px), calc(100cqw / var(--fitw, 6))); line-height: 1.12; max-width: none; text-wrap: balance; }
-html[data-v-font="duo"] .sp :is(.sp-name, .sp-title, .spk-dawn-name) { --fit: var(--fit-duo, 6) !important; }
-html[data-v-font="manrope"] .sp :is(.sp-name, .sp-title, .spk-dawn-name) { --fit: var(--fit-manrope, 6) !important; }
-html[data-v-font="duo"] .sp .spk-song-text { --fitw: var(--fitw-duo, 6) !important; }
-html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) !important; }
-/* (spaced capitals carry their spacing past the last letter: a name set to the right gives it back) */
-.sp .spi-half--l .sp-name { margin-right: calc(-1 * var(--track-h, .16em)); }
 /* a room's words: the text face in capitals, a size up from the lead */
 .sp .sp-words { display: block; font: 400 clamp(15px, 1.15vw, 19px)/1.55 var(--sans); color: var(--shirt); max-width: 32ch; text-wrap: pretty; }
 
@@ -34,11 +19,11 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
 .sp-hang { position: relative; isolation: isolate; }
 .sp-print {
   position: relative; margin: 0; aspect-ratio: var(--r, 4 / 5); overflow: hidden; background: var(--lacquer);
-  outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
+  outline: var(--edge); outline-offset: -1px;
 }
 .sp-print > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter 1.6s var(--ease-o), scale 2.6s var(--ease-o); }
-/* the lamp: a picture light over the print, its warm light on the stone round the print's top and on the print itself
-   (an ellipse fading to nothing before its box's edges: no edge of it shows on the stone) */
+/* the lamp: a picture light over the print, its warm light on the stone round the print's top and on the print
+   itself (an ellipse fading to nothing before its box's edges: no edge of it shows on the stone) */
 .sp-lamp {
   position: absolute; z-index: -1; left: 50%; top: 0; width: 160%; height: 70%; translate: -50% -46%; pointer-events: none;
   background: radial-gradient(closest-side, rgb(255 236 220 / .15), rgb(255 236 220 / .07) 45%, rgb(255 236 220 / .02) 75%, rgb(255 236 220 / 0));
@@ -48,20 +33,6 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(80% 46% at 50% 0%, rgb(255 236 220 / .09), rgb(255 236 220 / 0)); mix-blend-mode: screen; transition: opacity 1.6s var(--ease-o);
 }
-/* a chosen picture with its black keyed out (SpacePrint.astro `cut`, SpaceHero.astro; 2026-12-14, Luka: "same transparent effect as
-   we have on afisha cards"): no frame, no shadow, no lamp and no black under it, the picture on the stone itself, every
-   edge going softly into the wall (brand15.css .photo.is-cut, the posters'). Its film, where it plays, takes the
-   photograph's place: the photograph goes as quickly as the film comes, and comes back as it goes. */
-.sp-hang.is-cut > .sp-lamp { display: none; }
-:is(.sp-print, .sp-hero-media).is-cut {
-  background: transparent; outline: 0; box-shadow: none; transition: opacity 1.6s var(--ease-o);
-  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 100%); mask: radial-gradient(closest-side, #000 72%, transparent 100%);
-}
-.sp-print.is-cut::after { content: none; }
-:is(.sp-print, .sp-hero-media).is-cut > img { transition: opacity .6s ease, filter 1.6s var(--ease-o), scale 2.6s var(--ease-o); }
-:is(.sp-print, .sp-hero-media).is-cut > .sp-film { opacity: 0; transition: opacity .6s ease, filter 1.6s var(--ease-o), scale 2.6s var(--ease-o); }
-:is(.sp-print, .sp-hero-media).is-cut.looping > img { opacity: 0; }
-:is(.sp-print, .sp-hero-media).is-cut.looping > .sp-film { opacity: 1; }
 
 /* ---------- the night as it is now ---------- */
 .sp-live { display: flex; align-items: baseline; gap: 10px; margin: 0; font: 400 13px/1.5 var(--sans); color: var(--ash); }
@@ -80,34 +51,20 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
 .sp-hero-words { display: grid; gap: 14px; }
 .sp-hero-words .lead { max-width: 52ch; color: var(--shirt); }
 .sp-hero-act { display: flex; flex-wrap: wrap; gap: 12px; }
-/* (no words under the slogan, Интерьер's since 2026-12-16: the slogan out of the name's heading into the button's row,
-   at the name's distance under it, the button at its right, its word on the slogan's line; on a phone the button under it) */
 .sp-hero-foot.is-short { align-items: baseline; }
 .sp-hero-foot.is-short > .sp-hero-sub { margin: 0; }
 .sp-hero-in:has(> .sp-hero-foot.is-short) { row-gap: clamp(8px, 1.4svh, 16px); }
 @media (max-width: 899px) { .sp-hero-foot.is-short { row-gap: 26px; } }
 /* full: the doors over the whole screen, the film going into the wall at its foot, darker where the words stand */
-.sp-hero--full { display: grid; align-items: end; min-height: max(560px, 100svh); }
-.sp-hero--full .sp-hero-media {
-  position: absolute; inset: 0; z-index: -1;
-  -webkit-mask: linear-gradient(180deg, #000 0, #000 58%, rgb(0 0 0 / .55) 80%, transparent 100%);
-  mask: linear-gradient(180deg, #000 0, #000 58%, rgb(0 0 0 / .55) 80%, transparent 100%);
-}
-.sp-hero--full .sp-hero-media::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
+.sp-hero--full { align-items: end; }
+.sp-hero--full .sp-hero-media::after { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(7 7 7 / .66) 0%, rgb(7 7 7 / .3) 38%, rgb(7 7 7 / 0) 66%), linear-gradient(180deg, rgb(7 7 7 / .55) 0%, rgb(7 7 7 / 0) 24%);
 }
-.sp-hero--full .sp-hero-in { padding-top: calc(var(--hdr) + 32px); padding-bottom: clamp(30px, 6svh, 72px); }
-/* (2026-12-16, Luka: "that book button is off, align, and align that interier title text aswell", then "align interier
-   WORD to center of the page": the name stands in the middle of the page by its ink, Tenor's own room before its first
-   letter and the spacing after its last given back; and the slogan, the words and the button under it are exactly as
-   wide as the name and stand under it: the slogan and the words begin where the name begins, the button ends where the
-   name ends, its word on the line of the words' first line, as one line read across) */
 @media (min-width: 900px) {
-  html[data-v-font="tenor"] .sp-hero--full .sp-hero-in { container-type: inline-size; --ink-px: calc(min(var(--fs-display), 100cqw / var(--fit-t, 6)) * var(--ink-w, 6)); }
-  html[data-v-font="tenor"] .sp-hero--full .sp-title { width: max-content; margin-left: calc((100cqw - var(--ink-w, 6) * 1em) / 2 - var(--ink-l, 0) * 1em); }
-  html[data-v-font="tenor"] .sp-hero--full .sp-hero-h .sp-hero-sub { margin-left: max(0px, calc((100cqw - var(--ink-px)) / 2)); }
-  html[data-v-font="tenor"] .sp-hero--full .sp-hero-foot { width: min(100%, var(--ink-px)); margin-inline: auto; align-items: baseline; }
+  :root .sp-hero--full .sp-hero-in { container-type: inline-size; --ink-px: calc(min(var(--fs-display), 100cqw / var(--fit-t, 6)) * var(--ink-w, 6)); }
+  :root .sp-hero--full .sp-title { width: max-content; margin-left: calc((100cqw - var(--ink-w, 6) * 1em) / 2 - var(--ink-l, 0) * 1em); }
+  :root .sp-hero--full .sp-hero-h .sp-hero-sub { margin-left: max(0px, calc((100cqw - var(--ink-px)) / 2)); }
+  :root .sp-hero--full .sp-hero-foot { width: min(100%, var(--ink-px)); margin-inline: auto; align-items: baseline; }
 }
 
 /* split: the name and the words on the wall, the film beside them a tall print */
@@ -118,10 +75,8 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
 .sp-hero--split .sp-hero-media {
   position: absolute; z-index: 0; top: calc(var(--hdr) + 18px); bottom: clamp(28px, 6svh, 72px);
   right: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad))); width: min(40%, 600px);
-  outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
+  outline: var(--edge); outline-offset: -1px;
 }
-/* (keyed: the singer on the stone itself, as the pictures below her; 2026-12-14) */
-.sp-hero--split .sp-hero-media.is-cut { outline: 0; box-shadow: none; }
 
 /* ---------- Интерьер: the walk ---------- */
 .spi-route { position: relative; padding-bottom: clamp(24px, 4vw, 64px); }
@@ -134,38 +89,35 @@ html[data-v-font="manrope"] .sp .spk-song-text { --fitw: var(--fitw-manrope, 6) 
   background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 5px rgb(232 32 20 / .5); opacity: 0; transition: opacity .4s;
 }
 html.motion .sp.is-live .spi-line-head { opacity: 1; }
-/* (2026-12-16, the review call of 15 December: the line becomes the stone's crack, scripts/crack.ts: once the script has
-   laid it out the straight line goes, and so does any trace of it ahead: the stone is whole until the crack reaches
-   it. What stays of the line is its light on the stone; its head is the heat at the crack's running point, no bead) */
+/* What stays of the line is its light on the stone; its head is the heat at the crack's running point, no bead */
 .spi-crack { display: none; position: absolute; left: 50%; top: 0; width: 80px; max-width: none; height: 100%; margin-left: -40px; overflow: visible; pointer-events: none; }
 .spi-line.has-crack { background: none; }
 .spi-line.has-crack .spi-crack { display: block; }
 .spi-crack-o, .spi-crack-tw { fill: var(--light); }
 .spi-crack-tw { opacity: .8; }
 .spi-crack-i { fill: var(--light-core); }
-.spi-crack-d { fill: rgb(0 0 0 / .62); } /* (the broken stone's edges either side of the light) */
+.spi-crack-d { fill: rgb(0 0 0 / .62); } /* the broken stone's edges either side of the light */
 .spi-line.has-crack .spi-line-lit { background: transparent; box-shadow: 0 0 8px 1px rgb(227 22 11 / .32), 0 0 22px 5px rgb(227 22 11 / .12); }
 .spi-line.has-crack .spi-line-head {
   width: 12px; height: 60px; margin: -54px 0 0 -6px; border-radius: 50%; translate: var(--tip-x, 0px) 0;
   background: radial-gradient(50% 50% at 50% 72%, rgb(255 226 212 / .6), rgb(227 22 11 / .38) 46%, transparent 100%); box-shadow: none;
 }
-/* a room's mark: where the crack reaches the room it branches to it, a split of light sharp at its end, leaving the
-   crack by the hollow curve the logo's L makes with its slit (as the form's marks on Вакансии); it runs out once the
-   crack has reached the room */
+/* A room's mark: where the crack reaches the room it branches to it, a split of light sharp at its end, leaving
+   the crack by the hollow curve the logo's L makes with its slit (as the form's marks on Вакансии). */
 :root .spi-mark { height: 10px; margin-top: -5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23ffe2d4'/%3E%3Cstop offset='.12' stop-color='%23ff8a70'/%3E%3Cstop offset='.3' stop-color='%23e3160b'/%3E%3Cstop offset='1' stop-color='%23e3160b' stop-opacity='.85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 0C1.2 3 3 4 8 4.1L120 5L8 5.9C3 6 1.2 7 0 10Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; box-shadow: none;
   filter: drop-shadow(0 0 2px rgb(227 22 11 / .85)) drop-shadow(0 0 7px rgb(227 22 11 / .35)); }
 :root .spi-mark::before { content: none; }
 .spi-st { position: relative; padding-top: var(--st-y); }
 .spi-st-in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-left: calc(var(--pad) + var(--rgap)); }
 /* a room's mark on the line: a point of light and a short line out to the room */
-.spi-mark { position: absolute; left: var(--pad); top: .5em; width: calc(var(--rgap) - 10px); height: 2px; margin-top: -1px; background: var(--light); box-shadow: var(--seam-glow); transform-origin: 0 50%; transition: transform .8s var(--ease-o), opacity .6s; font-size: clamp(34px, 4.6vw, 84px); }
-.spi-mark::before { content: ''; position: absolute; left: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 14px 3px rgb(232 32 20 / .45); }
+.spi-mark { position: absolute; left: var(--pad); top: .5em; width: calc(var(--rgap) - 10px); transform-origin: 0 50%; transition: transform .8s var(--ease-o), opacity .6s; font-size: clamp(34px, 4.6vw, 84px); }
+.spi-mark::before { position: absolute; left: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 14px 3px rgb(232 32 20 / .45); }
 .spi-head { display: grid; gap: clamp(10px, 1.2vw, 16px); align-content: start; }
 
 /* the main room: its name and words over one print across the wall */
 .spi-st--hall .spi-head { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: clamp(20px, 3vw, 56px); margin-bottom: clamp(22px, 2.6vw, 40px); }
 .spi-st--hall .spi-head .sp-words { padding-bottom: .3em; }
-/* (a name beside its words keeps some of the row for them) */
+/* a name beside its words keeps some of the row for them */
 .sp :is(.spi-st--hall, .spi-bar-head) .sp-name { --share: 70; }
 .spi-hall-print { grid-column: 1 / -1; }
 .spi-hall-print .sp-print { max-height: 82svh; width: 100%; }
@@ -181,10 +133,7 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 .spi-bar-film { grid-column: 6 / span 6; margin-top: clamp(20px, 3vw, 48px); }
 /* the private room: its name in two halves either side of its print */
 .spi-st--private .spi-st-in { align-items: center; }
-.spi-half--l { grid-column: 1 / span 4; text-align: right; }
 .spi-private-print { grid-column: 5 / span 4; }
-.spi-half--r { grid-column: 9 / span 4; text-align: left; }
-.spi-private-words { grid-column: 5 / span 4; justify-self: center; text-align: center; margin-top: clamp(22px, 2.6vw, 36px); }
 /* the hookah lounge: its words, its film beside them */
 .spi-hookah-head { grid-column: 1 / span 5; align-self: center; }
 .spi-hookah-film { grid-column: 7 / span 5; }
@@ -214,7 +163,7 @@ html.motion .sp.is-live .spi-line-head { opacity: 1; }
 .spk-song-text { margin: 0; color: var(--shirt); }
 .spk-song-text .w { position: relative; display: inline-block; white-space: nowrap; }
 .spk-ball { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; background: var(--light-core); box-shadow: 0 0 4px 1px var(--light), 0 0 18px 6px rgb(232 32 20 / .5); opacity: 0; transform: translate(var(--bx, 0), var(--by, 0)); transition: opacity .3s, transform .12s linear; }
-html.motion .sp.is-live .spk-song { height: calc(100svh + 130vh); padding: 0; }
+html.motion .sp.is-live .spk-song { padding: 0; }
 html.motion .sp.is-live .spk-song-stage { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
 html.motion .sp.is-live .spk-song-text .w { color: rgb(236 236 237 / .15); text-shadow: none; }
 html.motion .sp.is-live .spk-song-text .w::after {
@@ -222,9 +171,8 @@ html.motion .sp.is-live .spk-song-text .w::after {
   clip-path: inset(-20% calc(100% - var(--f, 0%)) -20% 0); text-shadow: 0 0 3px rgb(0 0 0 / .6), 0 0 22px rgb(232 32 20 / .22);
 }
 html.motion .sp.is-live .spk-ball.is-on { opacity: 1; }
-/* (the review call of 15 December: the song took too long to open, «долго крутить», and filled a phone's whole screen,
-   a black wall the rest of the site doesn't have. On a computer it is held for a shorter run; on a phone it is not
-   held at all, its words lighting as they pass up the screen (scripts/spaces.ts), at a heading's size) */
+/* On a computer it is held for a shorter run; on a phone it is not held at all, its words lighting as they pass
+   up the screen (scripts/spaces.ts), at a heading's size */
 html.motion .sp.is-live .spk-song { height: calc(100svh + 55vh); }
 @media (max-width: 899px) {
   html.motion .sp.is-live .spk-song { height: auto; padding: var(--st-y) 0 0; }
@@ -233,7 +181,7 @@ html.motion .sp.is-live .spk-song { height: calc(100svh + 55vh); }
 }
 /* the stage, the voice and the bar: three prints at three heights */
 .spk-trio { padding: var(--st-y) 0 0; }
-.spk-trio-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 48px); align-items: start; }
+.spk-trio-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
 .spk-one { display: grid; gap: clamp(12px, 1.4vw, 20px); align-content: start; }
 .spk-one--0 { grid-column: 1 / span 5; }
 .spk-one--1 { grid-column: 7 / span 3; margin-top: clamp(110px, 30svh, 320px); }
@@ -256,13 +204,10 @@ html.motion .sp.is-live .spk-song { height: calc(100svh + 55vh); }
 html.motion .sp.is-live [data-rise]:not(.is-up) { opacity: 0; translate: 0 26px; }
 html.motion .sp.is-live [data-rise] { transition: opacity .9s var(--ease-o) calc(var(--i, 0) * 85ms), translate 1.2s var(--ease-o) calc(var(--i, 0) * 85ms); }
 html.motion .sp.is-live .sp-hero-media[data-rise]:not(.is-up) { translate: none; }
-/* the rooms: dark until the line reaches them */
 html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print > :is(img, video) { filter: brightness(.2) saturate(.35); }
 html.motion .sp.is-live [data-st]:not(.is-lit) .sp-lamp { opacity: 0; }
 html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print::after { opacity: 0; }
-/* (a keyed picture is light laid on the stone: dimmed, it gives less light, never a dark patch on the wall) */
-html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print.is-cut { opacity: .22; }
-html.motion .sp.is-live [data-st]:not(.is-lit) .sp-print.is-cut > :is(img, video) { filter: saturate(.35); }
+/* a keyed picture is light laid on the stone: dimmed, it gives less light, never a dark patch on the wall */
 html.motion .sp.is-live .spi-st--hall:not(.is-lit) .sp-print > img { scale: 1.07; }
 html.motion .sp.is-live [data-st] .sp-name { transition: color 1.2s var(--ease-o); }
 html.motion .sp.is-live [data-st]:not(.is-lit) .sp-name { color: rgb(236 236 237 / .26); }
@@ -278,7 +223,7 @@ html.motion .sp.is-live .spi-st:not(.is-lit) .spi-mark::before { opacity: .3; bo
   .spi-bar-film { grid-column: 7 / span 6; }
 }
 @media (max-width: 899px) {
-  .sp { --rgap: 18px; --st-y: clamp(72px, 18vw, 110px); }
+  .sp { --rgap: 18px; }
   /* the first screen */
   .sp-hero-foot { grid-template-columns: minmax(0, 1fr); }
   .sp-hero--full .sp-hero-media::after { background: linear-gradient(180deg, rgb(7 7 7 / .5) 0%, rgb(7 7 7 / 0) 22%, rgb(7 7 7 / 0) 42%, rgb(7 7 7 / .55) 74%); }
@@ -292,7 +237,7 @@ html.motion .sp.is-live .spi-st:not(.is-lit) .spi-mark::before { opacity: .3; bo
   .spi-st-in { grid-template-columns: minmax(0, 1fr); row-gap: clamp(18px, 5vw, 28px); padding-left: calc(var(--pad) + var(--rgap)); }
   .spi-st-in > :not(.spi-mark), .spi-stage-side, .spi-head { grid-column: 1 / -1 !important; }
   .spi-st--hall .spi-head, .spi-bar-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
-  /* (a booth by the stage: its name first, then the stage, then the table) */
+  /* a booth by the stage: its name first, then the stage, then the table */
   .spi-stage-side { display: contents; }
   .spi-st--stage .spi-head { order: 0; }
   .spi-stage-film { order: 1; }
@@ -300,11 +245,7 @@ html.motion .sp.is-live .spi-st:not(.is-lit) .spi-mark::before { opacity: .3; bo
   .spi-stage-photo { margin-top: 0; }
   .spi-bar-photo { width: 62%; justify-self: start; margin-top: 0; }
   .spi-bar-film { margin-top: 0; }
-  .spi-half--l, .spi-half--r { text-align: left; }
-  .spi-half--r { justify-self: end; text-align: right; width: 100%; }
-  .sp .spi-half--l .sp-name { margin-right: 0; }
   .spi-private-print { width: 84%; justify-self: center; }
-  .spi-private-words { margin-top: 0; text-align: left; justify-self: start; }
   .spi-hookah-film, .spi-pair-one--1 { margin-top: 0; }
   .spi-pair-one--1 { width: 84%; justify-self: end; }
   .sp-next { grid-template-columns: minmax(0, 1fr); }
@@ -318,4 +259,49 @@ html.motion .sp.is-live .spi-st:not(.is-lit) .spi-mark::before { opacity: .3; bo
   .spk-dawn-name, .spk-dawn-print, .spk-dawn-words { grid-column: 1 / -1; }
   .spk-dawn-in { row-gap: 0; }
   .spk-dawn-print { margin-right: calc(-1 * var(--pad)); }
+}
+
+/* ---------- At the site's scale ----------
+   Their layouts kept; their names at the site's sizes (a page's name as large as a page's name is, a room's as a
+   section's heading), their parts as far apart as sections are on every other page, the closing card on the page's
+   edge. */
+html:root .sp .sp-title.t-xl,
+html:root .sp .spk-dawn-name.t-xl { font-size: min(var(--fs-display), calc(100cqw / var(--fit, 6))); }
+html:root .sp .sp-name.t-l { font-size: min(var(--nmax, var(--fs-h2)), var(--fs-h2), calc(var(--share, 100) * 1cqw / var(--fit, 6))); }
+html:root .sp .sp-name--huge.t-l { font-size: min(var(--fs-display), calc(var(--share, 100) * 1cqw / var(--fit, 6))); }
+:root .sp { --st-y: var(--sec-y); }
+:root .sp :is(.spk-song, .spk-trio, .spk-dawn, .spk-on, .sp-close) { padding-block: var(--sec-y); }
+:root .spk-trio-in { column-gap: var(--gap); }
+/* «До утра»: its name sat.42em over its picture, which only worked over the cut-out's soft edge; over a print it
+   stands above it, at a room name's distance (Интерьер's hall). */
+:root .spk-dawn-in:has(> .spk-dawn-print) .spk-dawn-name { margin-bottom: clamp(22px, 2.6vw, 40px); }
+/* Интерьер's first screen: the film across the screen, going into the stone at its foot; the name, the words,
+   the night and the button on the stone under it */
+:root .sp-hero--full { display: block; min-height: 0; }
+:root .sp-hero--full .sp-hero-media {
+  position: relative; inset: auto; z-index: auto; height: max(400px, calc(100svh - 360px)); /* the button still on the first screen */
+  -webkit-mask: var(--fade-foot); mask: var(--fade-foot);
+}
+:root .sp-hero--full .sp-hero-media::after { content: none; }
+:root .sp-hero--full .sp-hero-in { padding-top: clamp(8px, 1.2vw, 18px); padding-bottom: var(--sec-y); }
+@media (max-width: 899px) { :root .sp-hero--full .sp-hero-media { height: max(300px, calc(100svh - 420px)); } }
+/* The film is shorter than the screen now, so its crop moves up: the hostess's face sits in the clear part of
+   the film, a breath under the header and well above the fade; 0% on a phone, where the film is only a little
+   taller than its box. */
+:root .sp-hero--full .sp-hero-media > :is(img, video) { object-position: 50% 8% !important; }
+@media (max-width: 899px) { :root .sp-hero--full .sp-hero-media > :is(img, video) { object-position: 50% 0% !important; } }
+/* A phone held sideways, landscape.css's query. */
+@media (orientation: landscape) and (max-height: 500px) { :root .sp-hero--full .sp-hero-media { height: max(200px, calc(100svh - 170px)); } }
+
+/* the private room (InteriorPage.astro, under `prints`): its name on one line over its words, as the hall's
+   stands over its own; its print under them in the middle of the wall, where it hung between the name's two
+   halves */
+:root .spi-private-head {
+  grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: end;
+  column-gap: clamp(20px, 3vw, 56px); margin-bottom: clamp(22px, 2.6vw, 40px);
+}
+:root .spi-private-head .sp-words { padding-bottom: .3em; }
+:root .sp .spi-private-head .sp-name { --share: 70; }
+@media (max-width: 899px) {
+  :root .spi-private-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
 }

@@ -1,10 +1,8 @@
 ---
+// The bare address: the server sends it on to the Russian site (public/.htaccess); where it can't, this page does.
 import { site } from '../data/site';
-// Root URL sends visitors to the Russian version. (For the moment it shows, the page's own ground and words: leather
-// black and shirt white, as global.css has them.) The bare address is the one people send each other, so it carries
-// the link preview and the icons too, for the messengers that don't follow the way on.
 const abs = (p: string) => new URL(p, Astro.site).href;
-const closed = import.meta.env.PUBLIC_NOINDEX === '1' || import.meta.env.PUBLIC_CLOSED === '1';
+const noindex = !site.listed || Astro.site?.origin !== site.url;
 ---
 <!doctype html>
 <html lang="ru">
@@ -15,7 +13,7 @@ const closed = import.meta.env.PUBLIC_NOINDEX === '1' || import.meta.env.PUBLIC_
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#141414" />
     <meta name="color-scheme" content="dark" />
-    {closed && <meta name="robots" content="noindex" />}
+    {noindex && <meta name="robots" content="noindex" />}
     <title>HOTLAND · Только между нами</title>
     <meta property="og:title" content="Только между нами" />
     <meta property="og:description" content={site.addressCard.ru} />

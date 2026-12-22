@@ -1,318 +1,100 @@
 ---
-// The home hero (styles in styles/hero.css). Four takes (the first three from the earlier rounds):
-//   v1  the club's film across the screen, falling into black; the line, the lead and the two buttons on the left
-//       where it darkens; HOTLAND in steel across the foot of the screen, where the page goes on;
-//   v2  a black screen where the film plays only inside the giant HOTLAND letters, the words centred beneath;
-//       on a computer, scrolling opens the letters until the film fills the screen, then the page goes on;
-//   v3  the film across the whole screen behind frosted glass (blurred and dimmed), with HOTLAND cut clear out of
-//       the frost and edged in a hairline, so the word is a window onto the night. The pointer, or a finger, wipes
-//       the fog away where it passes. It opens frosted, the word already clear, the film coming up out of the black.
-//       On a phone held upright (2026-11-19: the club didn't want the name split over two lines) the clear part is
-//       the door's line of light grown into a gap: a tall slit down the middle of the frost with the red light
-//       along its edges, the film sharp inside it, and the name on one line across it in fine steel capitals,
-//       HOT before it and LAND growing out of its far edge, as on the wall. The 18+ door (AgeGate.astro) stands
-//       on the same skeleton (styles/first-screen.css), so it opens straight into this.
-//   v4  the brandbook's cover (HotlandFinal, 2026-11-30): the concrete wall, and on it the club's logo in steel with
-//       its sign alight, where the door's own name stood; under it the line and the two buttons. The sign is the
-//       rupture (the brandbook's first graphic element: a break with light inside). As the page moves on, the hero
-//       holds: the needle's light runs the wall's full height, the wall breaks along it, and its two halves part,
-//       HOT going one way and LAND the other, onto the club's film behind it. Then the line and the buttons come
-//       back over the film, and the page goes on. With reduced motion the wall stays shut (the film is a button
-//       away: «Смотреть» opens it).
-//   v5  the door is the cover (HotlandFinal, 2026-11-30, Luka: after the 18+ door v4's wall read as a second loader).
-//       The 18+ door carries the brandbook's cover (the concrete, the logo, the needle); when it opens, the club is
-//       behind it: the film across the screen, the steel logo, its sign alight, still where the door's name stood,
-//       and under it the line and the two buttons where the door's question and answers were. Nothing to open a
-//       second time: the film plays at once. As the page moves on the film sinks and dims.
-// The dev server and preview builds (PUBLIC_NOINDEX=1) render all three, plus a small switch at the top left
-// (also ?hero=v1, v2 or v3; the choice is remembered in localStorage 'hl-hero'). A production build renders
-// only DEFAULT and no switch. Settled on v3 (2026-11-12): the client asked to keep v1 and v2 in the code but
-// hidden, so with SETTLED the dev server and preview builds render only DEFAULT too, with no switch (turn
-// SETTLED off to compare them again).
-import { type Lang, ui } from '../data/i18n';
+// The home page's first screen: the club's film across the whole screen, the steel logo where the 18+ door's name
+// stood, «Men's Club & Karaoke» under it, one button and the lily at the foot. As the page moves on, the film sinks
+// and dims while the logo climbs into the header. Styles: styles/first-screen.css (shared with the door), hero.css.
+import { type Lang, ui, say } from '../data/i18n';
 import Logo from './Logo.astro';
 import { HERO_PHONE } from '../data/hero';
-import { place, line, nameHalves } from '../data/wordmark';
+import { line, nameHalves } from '../data/wordmark';
 import '../styles/first-screen.css';
 import '../styles/hero.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
-const ru = lang === 'ru';
-const zh = lang === 'zh';
-const p = (s: string) => `/${lang}/${s}/`;
 
-type Take = 'v1' | 'v2' | 'v3' | 'v4' | 'v5';
-const DEFAULT: Take = 'v5';
-const SETTLED = true;
-const TEST = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1';
-/** Still choosing between the takes (dev and preview, until settled): all three, the chooser and the switch. */
-const CHOOSING = TEST && !SETTLED;
-const takes: Take[] = CHOOSING ? ['v1', 'v2', 'v3', 'v4', 'v5'] : [DEFAULT];
-
-// HOTLAND as outlines (data/wordmark.ts): sharp at any size, no web font to wait for, and cut out of black for v2.
-// the word on one line (the O reaches 11 above the capitals and 10 below the baseline)
-const word = line('HOTLAND');
-const W = word.width;
-const box = `0 -725 ${W} 735`;
-// v2 opens around the middle of the L's stem (x 80 to 265 of the letter, y -710 to -150)
-const stemX = (word.at[3] + (80 + 265) / 2) / W;
-const stemY = (725 - 430) / 735;
-// v2 on phones: HOT over LAND, both lines the full width (HOT drawn larger), 0.12 em apart
-const hot = line('HOT');
-const land = line('LAND');
-const sHot = land.width / hot.width;
-const GAP = 86;
-const stackH = Math.round(725 * sHot + GAP + 714);
-const stack = [...hot.paths.map((d) => place(d, sHot, 0, 0)), ...land.paths.map((d) => place(d, 1, 0, GAP + 714))];
-const stackBox = `0 ${-Math.round(725 * sHot)} ${land.width} ${stackH}`;
-/** Black everywhere around the letters (a huge square with the letters cut out of it). */
-const B = 20000;
-const cut = (paths: string[], w: number) => `M${-B} ${-B}H${w + B}V${B}H${-B}Z` + paths.join('');
-// v3: the word cut clear out of the frost (the letters' outlines, a mask) and its chrome edge (the same outlines
-// as a line, in a box E units larger on every side so the line's outer half isn't cut off; --ex --ey say by how
-// much, as a share). One line on a wide screen; on a phone held upright, the HOT-over-LAND stack above.
-const svgUrl = (vb: string, body: string) =>
-  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${vb}'>${body}</svg>`)}")`;
-const E = 6;
-const grown = (vb: string) => {
-  const [x, y, w, h] = vb.split(' ').map(Number);
-  return `${x - E} ${y - E} ${w + 2 * E} ${h + 2 * E}`;
-};
-const maskOf = (vb: string, paths: string[]) => svgUrl(vb, `<path d='${paths.join('')}'/>`);
-const edgeOf = (vb: string, sw: number, paths: string[]) =>
-  svgUrl(grown(vb), `<path d='${paths.join('')}' fill='none' stroke='black' stroke-width='${sw}' stroke-linejoin='round'/>`);
-// v3 on a phone held upright: the gap. Its mask is one rectangle that takes whatever box it is given (the gap's
-// width and height are set in hero.css), clear down its length and frosting over again along its last fifth.
-const gapMask = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'><defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0'/><stop offset='.78'/><stop offset='1' stop-opacity='0'/></linearGradient></defs><rect width='10' height='100' fill='url(#f)'/></svg>")}")`;
-// the name across the gap, as the wall carries it (data/wordmark.ts, nameHalves): the same lockup as on the 18+ door
-const nm = nameHalves();
-const glass = [
-  `--word:${maskOf(box, word.paths)}`, `--word-m:${gapMask}`,
-  `--edge:${edgeOf(box, 4.5, word.paths)}`, `--edge-m:${edgeOf(stackBox, 8, stack)}`,
-  `--ex:${(E / W).toFixed(5)}`, `--ey:${(E / 735).toFixed(5)}`, `--ex-m:${(E / land.width).toFixed(5)}`, `--ey-m:${(E / stackH).toFixed(5)}`,
-].join(';');
-
+// the name's proportions, from which the first screen's skeleton places everything
+const skeleton = `--wl:${nameHalves().land.width};--wr:${(735 / line('HOTLAND').width).toFixed(5)}`;
 const film = {
-  label: ru ? 'Видео: вечер в HOTLAND, артистка у пилона на круглой сцене, лучи света' : zh ? '视频：HOTLAND的夜晚，圆形舞台上钢管旁的艺人，光束交错' : 'Video: an evening at HOTLAND, an artist at the pole on the round stage, beams of light',
-  pause: ru ? 'Пауза' : zh ? '暂停' : 'Pause',
-  play: ru ? 'Смотреть' : zh ? '播放' : 'Play',
+  label: say(lang, 'Видео: вечер в HOTLAND, артистка у пилона на круглой сцене, лучи света', 'Video: an evening at HOTLAND, an artist at the pole on the round stage, beams of light', '视频：HOTLAND的夜晚，圆形舞台上钢管旁的艺人，光束交错'),
+  pause: say(lang, 'Пауза', 'Pause', '暂停'),
+  play: say(lang, 'Смотреть', 'Play', '播放'),
 };
-const copy = {
-  // (2026-11-20: the club asked for the motto, «Только между нами», to go from the header: the name, one line that
-  // says what the place is, and the two buttons. The motto stays in the page's title and on the footer's card.)
-  // (no-break spaces keep a short word with the one after it, so no line ends on "в", "с" or "The")
-  // (2026-11-19: the club found the second sentence, «Шоу, ужин и бар каждую ночь с 22:00 до 06:00», one too many: the
-  // line under the motto only says what the place is; the hours are in the menu sheet, the footer and «О нас»)
-  // (2026-11-22: «премиальный» went: the line says what the place is; the black, the steel and the cuff say the rest)
-  // (2026-12-15, the review call: the line itself went from the screen, «Мужской клуб в Москве»; the page's title keeps it)
-  book: t.bookTable,
-};
-// Before the first paint: which take shows (dev and preview builds only).
-const chooser = `(function (r) { var v = ${JSON.stringify(DEFAULT)}; try { var q = new URLSearchParams(location.search).get('hero'); if (/^v[1-5]$/.test(q || '')) { v = q; localStorage.setItem('hl-hero', q); } else { var s = localStorage.getItem('hl-hero'); if (/^v[1-5]$/.test(s || '')) v = s; } } catch (e) {} r.dataset.hero = v; })(document.documentElement);`;
-// The upright cut (and its poster) is for phones held upright; a phone turned sideways gets the wide one. The poster
-// shows at once (preloaded in the page's head, HeroPreload.astro: it's what the page is first judged by), and only
-// the one this screen needs: the tiny script after the film picks it, so a phone never fetches the wide one. The film
-// itself is fetched only once the page has loaded and the 18+ question is answered (the script below), so its
-// megabytes never hold up the first screen, and only the one cut the screen needs.
-const PHONE = HERO_PHONE;
-const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.dataset.posterPhone : v.dataset.poster; })(document.currentScript.previousElementSibling);`;
+// The poster this screen needs, set before anything else loads; the film itself is fetched by the script below.
+const poster = `(function (v) { v.poster = matchMedia('${HERO_PHONE}').matches ? v.dataset.posterPhone : v.dataset.poster; })(document.currentScript.previousElementSibling);`;
 ---
-{CHOOSING && <script is:inline set:html={chooser} />}
-<section class:list={['hero', { 'hv-test': CHOOSING }]} data-room style={`--wl:${nm.land.width};--ngu:${nm.gap};--nsu:${nm.axis};--wr:${(735 / W).toFixed(5)};--wr-m:${(stackH / land.width).toFixed(5)};--ax:${(stemX * 100).toFixed(2)}%;--ay:${(stemY * 100).toFixed(2)}%;--axn:${stemX.toFixed(4)};--ayn:${stemY.toFixed(4)}`}>
-  <h1 class="sr-only">{ru ? 'HOTLAND, мужской клуб в Москве' : zh ? 'HOTLAND，莫斯科绅士俱乐部' : 'HOTLAND, a gentlemen’s club in Moscow'}</h1>
-  {takes.map((take) => (
-    <div class:list={['hv', `h${take}`]} data-take={take} style={take === 'v3' ? glass : undefined}>
-      <div class:list={['hv-film', `h${take}-film`]}>
-        <video muted loop playsinline preload="none" data-poster="/video/hero-d.webp" data-poster-phone="/video/hero-m.webp" data-src="/video/hero-d.mp4" data-src-phone="/video/hero-m.mp4" data-take={take} aria-label={film.label}></video>
-        <script is:inline set:html={starter} />
-      </div>
-      {take === 'v2' && <div class="hv2-shade" aria-hidden="true"></div>}
-      {take === 'v4' && (
-        /* v4: the wall in two halves over the film, each carrying the whole logo (each shows its own side of the
-           break), the light along the break, and the shade over the film for the words */
-        <Fragment>
-          <div class="hv4-shade" aria-hidden="true"></div>
-          <div class="hv4-half hv4-l" aria-hidden="true"><div class="hv4-wall"></div><div class="hv4-logo"><Logo /></div><i class="hv4-edge"></i></div>
-          <div class="hv4-half hv4-r" aria-hidden="true"><div class="hv4-wall"></div><div class="hv4-logo"><Logo /></div><i class="hv4-edge"></i>
-            <svg class="hv4-lily" viewBox="0 0 48.01 140.99" focusable="false"><use href="#hl-lily-mark" /></svg></div>
-          <div class="hv4-seam" aria-hidden="true"><i></i></div>
-        </Fragment>
-      )}
-      {take === 'v5' && (
-        /* v5: over the film, the shade for the words, and the logo where the door's name stood */
-        <Fragment>
-          <div class="hv5-shade" aria-hidden="true"></div>
-          {/* (and under the name's right half, «Men’s Club & Karaoke» in both languages, the club's notes 1.5, H06: it
-               stays here as the name flies up to the header) */}
-          <div class="hv5-rail" aria-hidden="true"><div class="hv5-logo"><Logo /></div><p class="hv5-sub">Men’s Club &amp; Karaoke</p></div>
-          <svg class="hv5-lily" viewBox="0 0 48.01 140.99" aria-hidden="true" focusable="false"><use href="#hl-lily-mark" /></svg>
-        </Fragment>
-      )}
-      {take === 'v3' && (
-        /* v3: the frost over the film with the word cut clear out of it, the hairline edge of the letters, a band
-           of light along it now and then, and the dimming as the page moves on */
-        <Fragment>
-          <div class="hv3-frost" aria-hidden="true"><div class="hv3-tint"></div></div>
-          <div class="hv3-edge" aria-hidden="true"></div>
-          <div class="hv3-shine" aria-hidden="true"><i></i></div>
-          <div class="hv3-dim" aria-hidden="true"></div>
-          {/* a phone held upright: the red light along the gap's two edges, and the name across it */}
-          <div class="hv3-gap" aria-hidden="true"><i></i><i></i></div>
-          <div class="wall-name hv3-name" aria-hidden="true">
-            <svg viewBox={nm.box(nm.hot.width)} focusable="false">{nm.hot.paths.map((d) => <path d={d} />)}</svg>
-            <svg viewBox={nm.box(nm.land.width)} focusable="false">{nm.land.paths.map((d) => <path d={d} />)}</svg>
-          </div>
-        </Fragment>
-      )}
-      <div class="hv-stage">
-        {take === 'v2' && (
-          /* v2: black everywhere but the letters, so the film shows only through them */
-          <div class="hv2-word" aria-hidden="true">
-            <svg class="hv2-cut hv2-line" viewBox={box} focusable="false">
-              <path class="hv2-black" fill-rule="evenodd" d={cut(word.paths, W)} />
-              <path class="hv2-edge" d={word.paths.join('')} />
-            </svg>
-            <svg class="hv2-cut hv2-stack" viewBox={stackBox} focusable="false">
-              <path class="hv2-black" fill-rule="evenodd" d={cut(stack, land.width)} />
-              <path class="hv2-edge" d={stack.join('')} />
-            </svg>
-          </div>
-        )}
-        {/* (one button, «Забронировать стол», at the middle: the review call of 15 December took off the line over it,
-            «Мужской клуб в Москве», and «Афиша» beside it; the name and «Men’s Club & Karaoke» say what the place is) */}
-        <div class="hv-copy">
-          <div class="hv-act">
-            <a class="btn btn-crimson" href={p('booking')}>{copy.book}</a>
-          </div>
+<section class="hero" data-room style={skeleton}>
+  <h1 class="sr-only">{say(lang, 'HOTLAND, мужской клуб в Москве', 'HOTLAND, a gentlemen’s club in Moscow', 'HOTLAND，莫斯科绅士俱乐部')}</h1>
+  <div class="hv">
+    <div class="hv-film">
+      <video muted loop playsinline preload="none" data-poster="/video/hero-d.webp" data-poster-phone="/video/hero-m.webp" data-src="/video/hero-d.mp4" data-src-phone="/video/hero-m.mp4" aria-label={film.label}></video>
+      <script is:inline set:html={poster} />
+    </div>
+    <div class="hv-shade" aria-hidden="true"></div>
+    <div class="hv-rail" aria-hidden="true"><div class="hv-logo"><Logo /></div><p class="hv-sub">Men’s Club &amp; Karaoke</p></div>
+    <svg class="hv-lily" viewBox="0 0 48.01 140.99" aria-hidden="true" focusable="false"><use href="#hl-lily-mark" /></svg>
+    <div class="hv-stage">
+      <div class="hv-copy">
+        <div class="hv-act">
+          <a class="btn btn-crimson" href={`/${lang}/booking/`}>{t.bookTable}</a>
         </div>
-        {take === 'v1' && (
-          /* v1: the name in steel across the foot of the screen */
-          <svg class="hv1-name" viewBox={box} aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="hv1-sheen" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#fff" stop-opacity=".95" />
-                <stop offset=".26" stop-color="#ffffff" stop-opacity=".55" />
-                <stop offset=".46" stop-color="#28221e" stop-opacity=".2" />
-                <stop offset=".52" stop-color="#1e1a16" stop-opacity=".36" />
-                <stop offset=".63" stop-color="#ffffff" stop-opacity=".72" />
-                <stop offset=".8" stop-color="#ffffff" stop-opacity=".36" />
-                <stop offset="1" stop-color="#28221e" stop-opacity=".24" />
-              </linearGradient>
-              <pattern id="hv1-steel" patternUnits="userSpaceOnUse" x="0" y="-725" width={W} height="735">
-                <rect width={W} height="735" fill="#c4c6ca" />
-                <image href="/img/metal/brushed.webp" width={W} height="735" preserveAspectRatio="none" />
-                <rect width={W} height="735" fill="url(#hv1-sheen)" />
-              </pattern>
-              <clipPath id="hv1-clip"><path d={word.paths.join('')} /></clipPath>
-              <linearGradient id="hv1-glint" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#fff" stop-opacity="0" />
-                <stop offset=".5" stop-color="#fff" stop-opacity=".75" />
-                <stop offset="1" stop-color="#fff" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <g class="hv1-letters" fill="url(#hv1-steel)" stroke="rgba(255,255,255,.3)" stroke-width="2">
-              {word.paths.map((d, i) => <path d={d} style={`--i:${i}`} />)}
-            </g>
-            <g clip-path="url(#hv1-clip)"><g transform="skewX(-24)"><rect class="hv1-glint" x="-900" y="-800" width="560" height="900" fill="url(#hv1-glint)" /></g></g>
-          </svg>
-        )}
       </div>
-      <button class="vid-toggle" type="button" data-video-toggle data-pause={film.pause} data-play={film.play}><i aria-hidden="true"></i><span>{film.pause}</span></button>
     </div>
-  ))}
-  {takes.includes('v4') && <div class="hv4-run" aria-hidden="true"></div>}
-  {CHOOSING && (
-    <div class="hx-switch" role="group" aria-label="Hero (testing)">
-      <span>Hero:</span>
-      <button type="button" data-hero-set="v1">v1</button>
-      <button type="button" data-hero-set="v2">v2</button>
-      <button type="button" data-hero-set="v3">v3</button>
-      <button type="button" data-hero-set="v4">v4</button>
-      <button type="button" data-hero-set="v5">v5</button>
-    </div>
-  )}
+    <button class="vid-toggle" type="button" data-video-toggle data-pause={film.pause} data-play={film.play}><i aria-hidden="true"></i><span>{film.pause}</span></button>
+  </div>
 </section>
 
 <script>
-  // The hero's films and scroll, wiping v3's fog, and the test switch between the takes.
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { follow, pageY, screen } from '../scripts/place';
-  import { frugal, warmRooms } from '../scripts/warm';
+  import { warmRooms } from '../scripts/warm';
   import { glitchIn } from '../scripts/logoGlitch';
-  gsap.registerPlugin(ScrollTrigger);
+  import { frugal } from '../scripts/line';
 
   const root = document.documentElement;
   const hero = document.querySelector<HTMLElement>('.hero');
+  const view = hero?.querySelector<HTMLElement>('.hv') ?? null;
+  const video = view?.querySelector('video') ?? null;
+  const toggle = view?.querySelector<HTMLButtonElement>('[data-video-toggle]') ?? null;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  type Part = { el: HTMLElement; video: HTMLVideoElement | null; btn: HTMLButtonElement | null };
-  /** v4: the wall has begun to open (its film waits for that). */
-  let opened = false;
-  const parts = new Map<string, Part>();
-  hero?.querySelectorAll<HTMLElement>('.hv[data-take]').forEach((el) => {
-    parts.set(el.dataset.take!, { el, video: el.querySelector('video'), btn: el.querySelector('[data-video-toggle]') });
-  });
-  /** The take on screen. */
-  const shown = () => {
-    const v = root.dataset.hero;
-    return v && parts.has(v) ? v : [...parts.keys()][0];
-  };
 
-  /* ---------- Films: only the take on screen plays, and only while the hero is in view. A visitor can pause
-     it (WCAG 2.2.2); with reduced motion it stays still until they press play. ---------- */
+  /* ---------- The film ----------
+     Plays only while the hero is in view and the 18+ question is answered. A visitor can pause it (WCAG 2.2.2);
+     with reduced motion it stays still until play is pressed. */
   let inView = true;
-  // An iPhone in Low Power Mode starts no film by itself, muted or not, and a page can't ask whether that mode is on:
-  // play() is refused. Then the visitor's next tap anywhere (the 18+ answer, the menu, a link) starts the film, not
-  // only the «Смотреть» switch.
+  // An iPhone saving power refuses to start a film by itself: then the visitor's next tap starts it.
   let refused = false;
-  // Nothing plays behind the 18+ question (it covers the whole screen): the film starts at the answer.
   const gateEl = document.getElementById('gate');
-  // (.gate-hold: the answer made ready at the key's press, the page not yet begun: AgeGate.astro, prime)
+  // .gate-hold: the page is made ready at the key's press but has not begun; AgeGate.astro
   const answered = () => !gateEl || root.classList.contains('age-ok') || (gateEl.classList.contains('out') && !root.classList.contains('gate-hold'));
-  // (whether the door stood on this page when it opened: then its answer fetches the film, below)
+  /** Whether the door stood on this page when it opened. */
   const doorHere = !!gateEl && !root.classList.contains('age-ok');
-  const wants = (take: string, v: HTMLVideoElement) =>
-    answered() && take === shown() && inView && (v.dataset.user === 'play' || (!reduce && v.dataset.user !== 'pause' && (take !== 'v4' || opened)));
-  // after every click handler of the answer has run (the gate's own adds .out)
+  const wants = (v: HTMLVideoElement) => answered() && inView && (v.dataset.user === 'play' || (!reduce && v.dataset.user !== 'pause'));
   document.querySelector('[data-gate-yes]')?.addEventListener('click', () => setTimeout(run, 0));
-  // (the door as a place opens over three seconds and only then lets the page go: the film starts when it does, or it
-  // stood waiting for «Смотреть» after the 3D door, 2026-11-23)
   addEventListener('hotland:gate', () => setTimeout(run, 0));
-  // The film is fetched only once the page has loaded (its poster stands in until then), and only the cut this screen
-  // needs: the upright one on a phone held upright, the wide one anywhere else.
+
+  // The upright cut for a phone held upright, the wide one anywhere else; fetched once the page has loaded and
+  // someone is there (a first move, touch, key or scroll), or at the answer.
   const phoneCut = matchMedia('(max-width: 899px) and (orientation: portrait)');
+  const cutFor = (v: HTMLVideoElement) => (phoneCut.matches && v.dataset.srcPhone) || v.dataset.src || '';
   let loaded = document.readyState === 'complete';
-  // (2026-12-01, speed: it is made ready only once someone is there, at the first move of a pointer, a touch, a key
-  // or a scroll after the page has loaded. A page left alone, and the speed tests' browser, which never answers the
-  // door, no longer spend four to eight megabytes on a film behind a shut door; the answer itself still fetches it.)
   const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
   const someone = () => { presence.forEach((t) => removeEventListener(t, someone)); setTimeout(warm, 300); };
   const awaitSomeone = () => presence.forEach((t) => addEventListener(t, someone, { passive: true }));
   if (!loaded) addEventListener('load', () => { loaded = true; setTimeout(run, 0); awaitSomeone(); soon(prefetch); }, { once: true });
   else { awaitSomeone(); soon(prefetch); }
-  // While the 18+ door stands shut the film is made ready behind it (fetched, not played), so that it is already
-  // moving when the door opens; v4's behind its wall too. Not on a metered or slow line, where the answer (or the
-  // wall's opening) fetches it as before.
+
+  /** Makes the film ready behind the shut door, unless the line is slow or metered. */
   function warm() {
-    // (v4 keeps its film behind the shut wall until the page moves: it is made ready all the same, so that opening
-    // the wall never waits for the film's first frames, measured as a quarter-second stall on a 165 Hz screen)
-    if (reduce || (answered() && shown() !== 'v4')) return;
-    // (the door's seconds already fetching it: nothing to start)
+    if (reduce || answered()) return;
     if (pre && !pre.failed) return;
-    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (net && (net.saveData || /2g|3g/.test(net.effectiveType || ''))) return;
-    const video = parts.get(shown())?.video;
+    if (frugal()) return;
     if (video && ready(video)) { video.preload = 'auto'; video.load(); }
   }
   function ready(v: HTMLVideoElement) {
     if (v.getAttribute('src')) return true;
-    // (the answer fetches it at once, loaded or not: until 2026-12-10 it waited for the page's last picture as well,
-    // which on a slow line came some twenty seconds after the door; the phone speed audit)
     if (!loaded && !(doorHere && answered())) return false;
-    const url = (phoneCut.matches && v.dataset.srcPhone) || v.dataset.src || '';
-    // (fetched behind the door, below: played from what came. Still coming at the answer: the poster waits for the
-    // rest if it is due within a second and a bit (at most two), else the film is fetched as before)
+    const url = cutFor(v);
+    // If the rest is due within a second and a bit, the poster waits for it (two seconds at most); otherwise the film
+    // is fetched the usual way.
     if (pre && pre.url === url && !pre.failed) {
       if (pre.blob) { v.src = pre.blob; return true; }
       if (!answered()) return false;
@@ -326,15 +108,12 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     return true;
   }
 
-  /* ---------- The door's seconds (the phone speed audit's fix 7, 2026-12-10; scripts/warm.ts) ----------
-     A first visitor stands three to five seconds at the 18+ question, and the film the screen needs came down only
-     after the answer (3.8 MB on a phone: up to seven seconds of poster on 10 Mbit/s). Now, once the page has loaded
-     and while the question stands, that one film is fetched whole into the page, and played from there at the answer:
-     it moves at once. Then the 3D rooms' code and first pictures follow it into the cache (scripts/warm.ts), until the
-     answer. Not where less motion is asked for (the film waits for its switch), nor on a line that saves data. */
+  /* ---------- The door's seconds (scripts/warm.ts) ----------
+     While a first visitor stands at the 18+ question, the film is fetched whole and played from memory at the
+     answer; then the 3D rooms' code and first pictures follow it into the cache. */
   type Pre = { url: string; got: number; total: number; t0: number; ctl: AbortController; blob: string; failed: boolean; wait: number };
   let pre: Pre | null = null;
-  /** seconds until the rest of it is here, at the pace it has come so far */
+  /** Seconds until the rest is here, at the pace it has come so far. */
   const eta = (p: Pre) => {
     if (!p.total || !p.got) return Infinity;
     const perMs = p.got / Math.max(1, performance.now() - p.t0);
@@ -345,8 +124,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   }
   function prefetch() {
     if (!doorHere || answered() || reduce || frugal()) return;
-    const video = parts.get(shown())?.video;
-    const url = video && !video.getAttribute('src') ? (phoneCut.matches && video.dataset.srcPhone) || video.dataset.src || '' : '';
+    const url = video && !video.getAttribute('src') ? cutFor(video) : '';
     if (!url) { warmRooms(answered); return; }
     const p: Pre = pre = { url, got: 0, total: 0, t0: performance.now(), ctl: new AbortController(), blob: '', failed: false, wait: 0 };
     fetch(url, { signal: p.ctl.signal })
@@ -370,37 +148,33 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       .catch(() => { p.failed = true; if (answered()) run(); else warmRooms(answered); });
   }
   function run() {
-    parts.forEach(({ video }, take) => {
-      if (!video) return;
-      if (wants(take, video)) {
-        if (video.paused) {
-          if (!ready(video)) return;
-          video.preload = 'auto';
-          video.play()
-            .then(() => { refused = false; })
-            .catch((err: DOMException) => { if (err?.name === 'NotAllowedError') refused = true; });
-        }
-      } else if (!video.paused) video.pause();
-    });
+    if (!video) return;
+    if (wants(video)) {
+      if (video.paused) {
+        if (!ready(video)) return;
+        video.preload = 'auto';
+        video.play()
+          .then(() => { refused = false; })
+          .catch((err: DOMException) => { if (err?.name === 'NotAllowedError') refused = true; });
+      }
+    } else if (!video.paused) video.pause();
   }
   addEventListener('touchend', () => { if (refused) run(); }, { passive: true });
   addEventListener('click', () => { if (refused) run(); });
-  parts.forEach(({ video, btn }) => {
-    if (!video) return;
-    const label = btn?.querySelector('span');
+  if (video && toggle) {
+    const label = toggle.querySelector('span');
     const sync = () => {
-      if (!btn) return;
-      btn.classList.toggle('paused', video.paused);
-      if (label) label.textContent = video.paused ? btn.dataset.play! : btn.dataset.pause!;
+      toggle.classList.toggle('paused', video.paused);
+      if (label) label.textContent = video.paused ? toggle.dataset.play! : toggle.dataset.pause!;
     };
     video.addEventListener('play', sync);
     video.addEventListener('pause', sync);
-    btn?.addEventListener('click', () => {
+    toggle.addEventListener('click', () => {
       video.dataset.user = video.paused ? 'play' : 'pause';
       run();
     });
     sync();
-  });
+  }
   if (hero && 'IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {
       inView = e.isIntersecting;
@@ -409,114 +183,20 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
   }
   run();
 
-  /* ---------- Scroll (with motion only) ----------
-     v1: the film sinks a little and dims as the page moves on; the words and the name move with the page.
-     v2 (computer): the hero holds for a moment while the letters open around the L's stem until the film fills
-     the screen, then the page goes on.
-     v3: the film sinks a little behind the glass, and the glass and the word dim as the page moves on. */
   const motion = root.classList.contains('motion');
-  let mm: gsap.MatchMedia | null = null;
-  function effects() {
-    mm?.revert();
-    mm = null;
-    if (!motion || !hero) return;
-    const take = shown();
-    const part = parts.get(take);
-    if (!part) return;
-    mm = gsap.matchMedia();
-    if (take === 'v1') {
-      mm.add('(min-width: 0px)', () => {
-        const film = part.el.querySelector<HTMLElement>('.hv1-film');
-        const video = film?.querySelector('video');
-        if (!film || !video) return;
-        const away = () => ({ trigger: part.el, start: 'top top', end: 'bottom top', scrub: true });
-        // from its resting size: read mid-entrance (hero.css, hv-settle), the film would keep the entrance's zoom
-        gsap.fromTo(video, { yPercent: 0, scale: 1 }, { yPercent: 8, scale: 1, ease: 'none', scrollTrigger: away() });
-        gsap.fromTo(film, { '--dim': 0 }, { '--dim': 0.55, ease: 'none', scrollTrigger: away() });
-      });
-    } else if (take === 'v2') {
-      mm.add('(min-width: 900px) and (hover: hover) and (pointer: fine)', () => {
-        const film = part.el.querySelector<HTMLElement>('.hv2-film');
-        const word = part.el.querySelector<HTMLElement>('.hv2-word');
-        const shade = part.el.querySelector<HTMLElement>('.hv2-shade');
-        const edges = part.el.querySelectorAll<SVGPathElement>('.hv2-edge');
-        // (the pause switch stays: the film keeps playing while it fills the screen)
-        const words = part.el.querySelectorAll<HTMLElement>('.hv-copy');
-        if (!film || !word) return;
-        gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: { trigger: hero, start: 'top top', end: '+=65%', pin: true, scrub: 0.6, anticipatePin: 1, refreshPriority: 10 },
-        })
-          // (explicit start values: while the entrance runs, the computed opacity is still 0)
-          .fromTo(words, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 30, duration: 0.18, ease: 'power1.in' }, 0)
-          // the L's stem grows until it covers the screen (about 26 times its size), so the film opens like a door
-          .fromTo(word, { scale: 1 }, { scale: 30, duration: 1, ease: 'power3.in' }, 0)
-          .fromTo(edges, { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.05)
-          .fromTo(word, { opacity: 1 }, { opacity: 0, duration: 0.08 }, 0.92)
-          .fromTo(film, { '--lift': 1 }, { '--lift': 0, duration: 0.45 }, 0.5)
-          .fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.75);
-      });
-    } else {
-      // v3 on a computer opens the way v2 does: the hero holds while the clear letters grow around the L's stem
-      // (the frost, its chrome edge and the band of light, all from the same point) until the film fills the
-      // screen, then the page goes on. The same timing and easing as v2's.
-      mm.add('(min-width: 900px) and (hover: hover) and (pointer: fine)', () => {
-        const el = part.el;
-        const edges = el.querySelectorAll<HTMLElement>('.hv3-edge, .hv3-shine');
-        const frost = el.querySelector<HTMLElement>('.hv3-frost');
-        const words = el.querySelectorAll<HTMLElement>('.hv-copy');
-        if (!frost) return;
-        // --z grows the clear letters (the frost's cut-out and the chrome edge, hero.css) around the L's stem; the
-        // glass itself never grows, so there is no size limit to run into
-        gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: { trigger: hero, start: 'top top', end: '+=65%', pin: true, scrub: 0.6, anticipatePin: 1, refreshPriority: 10 },
-        })
-          .fromTo(words, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: 30, duration: 0.18, ease: 'power1.in' }, 0)
-          // the L's stem grows until it covers the screen, so the film opens like a door (as v2)
-          .fromTo(el, { '--z': 1 }, { '--z': 30, duration: 1, ease: 'power3.in' }, 0)
-          // (the chrome edge stays on the letters until they are several times their size: gone at the start, it
-          // left a murky blob on the glass for the first stretch of the scroll)
-          .fromTo(edges, { opacity: 1 }, { opacity: 0, duration: 0.25 }, 0.45)
-          .fromTo(frost, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08 }, 0.92);
-      });
-      // phones and tablets: as before, the film sinks a little behind the glass, and the glass dims
-      mm.add('not all and (min-width: 900px) and (hover: hover) and (pointer: fine)', () => {
-        const video = part.el.querySelector<HTMLElement>('.hv3-film video');
-        const dim = part.el.querySelector<HTMLElement>('.hv3-dim');
-        if (!video || !dim) return;
-        const away = () => ({ trigger: part.el, start: 'top top', end: 'bottom top', scrub: true });
-        // from its resting size: read mid-entrance (hero.css, hv-settle), the film would keep the entrance's zoom
-        gsap.fromTo(video, { yPercent: 0, scale: 1 }, { yPercent: 10, scale: 1, ease: 'none', scrollTrigger: away() });
-        gsap.fromTo(dim, { opacity: 0 }, { opacity: 0.7, ease: 'none', scrollTrigger: away() });
-      });
-    }
-  }
-  effects();
 
-  /* ---------- v5: the door is the cover (Hero.astro's notes at the top; styles in hero.css) ----------
-     As the page moves on, the film sinks a little and dims (--away, from 0 to 1 as the hero leaves the screen),
-     and the logo goes up into the header: the hero's logo rises with the page and grows smaller on the way, its
-     needle drawing in, so that it comes to the bar exactly where the header's own logo stands and at its size;
-     over the last stretch the two lie one on the other and the header's takes over (--hdr-logo). The header's own
-     logo stands aside until then (html.cover-on), and the bar stays clear. (2026-12-09, Luka, of the way from the
-     hero to the Афиша: "buggy af at first". The big logo rode up into the header's words at full size and crossed
-     them, and the bar tucked itself away a moment later with the page barely moved.) With reduced motion the
-     logo simply goes with the page and the header's appears once the hero is half gone, as before. */
+  /* ---------- The logo's way into the header ----------
+     With reduced motion the logo simply goes with the page. */
   function cover() {
-    const part = parts.get('v5');
-    if (!part || !hero) return;
-    const el = part.el;
-    const logo = el.querySelector<HTMLElement>('.hv5-logo');
+    if (!view) return;
+    const el = view;
+    const logo = el.querySelector<HTMLElement>('.hv-logo');
     const mark = logo?.querySelector<SVGSVGElement>('svg.logo');
     const hdr = document.getElementById('hdr');
     const bar = hdr?.querySelector<SVGSVGElement>('.hdr-name svg.logo');
-    // where the hero's logo (the box of its capitals) stands with the page at its top, and where the header's
-    // stands when the bar is down: measured at the start and whenever the screen changes
+    // where the hero's logo (the box of its capitals) stands with the page at its top, and where the header's stands
+    // when the bar is down: measured at the start and whenever the screen changes
     let dock: { y0: number; cx0: number; w0: number; yh: number; cxh: number; wh: number } | null = null;
-    // (held under the bar, the hero's logo waits WAIT px of scroll before the header's starts up under it, and the
-    // header's is gone again that long before the hero's is let go on the way back: a script that hears of the
-    // scroll a frame late, as on a phone, then never shows the two apart)
     const HOLD = 64, WAIT = 56;
     const SUB = 48;
     const measure = () => {
@@ -525,8 +205,8 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       if (!motion || !logo || !mark || !hdr || !bar) return;
       const kept = logo.style.transform;
       logo.style.transform = 'none';
-      // (read where it stands in the hero, whatever the scroll now: not where the browser may be holding it under
-      // the bar, hero.css .hv5-logo)
+      // read where it stands in the hero, whatever the scroll now: not where the browser may be holding it under the
+      // bar, hero.css .hv-logo
       logo.style.position = 'relative';
       const a = mark.getBoundingClientRect();
       const box = logo.getBoundingClientRect();
@@ -536,22 +216,18 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       logo.style.position = '';
       logo.style.transform = kept;
       if (!a.width || !b.width || a.width < b.width) return;
-      // (the header's place as if it were down: it may be tucked away just now)
+      // the header's place as if it were down: it may be tucked away just now
       dock = { y0: a.top + a.height / 2 - top, cx0: a.left + a.width / 2, w0: a.width, yh: hdr.offsetTop + b.top - h.top + b.height / 2, cxh: b.left + b.width / 2, wh: b.width };
       const oy = a.top + a.height / 2 - box.top;
       logo.style.transformOrigin = `${(a.left + a.width / 2 - box.left).toFixed(1)}px ${oy.toFixed(1)}px`;
       // Where the browser holds the logo once it has climbed level with the header's (position: sticky): the middle
-      // of its capitals on the middle of the header's. The browser moves the page on a phone, ahead of any script;
-      // held in place by a script (a translate, each frame, by how far the page had gone) it slipped and was pulled
-      // back, and shook against the header's own logo under it (Luka's recording, 2026-12-09).
+      // of its capitals on the middle of the header's.
       logo.style.setProperty('--dock-top', `${(dock.yh - oy).toFixed(1)}px`);
     };
-    // (each frame touches only what reads it, and only when its value changes: a variable on the page's root makes
-    // the browser restyle the whole page, some 90 ms a time on Luka's computer, 2026-12-09)
-    const film = el.querySelector<HTMLElement>('.hv5-film');
-    const toggle = el.querySelector<HTMLElement>(':scope > .vid-toggle');
-    const lily = el.querySelector<HTMLElement>('.hv5-lily');
-    const sub = el.querySelector<HTMLElement>('.hv5-sub');
+    // Each frame touches only what reads it, and only when its value changes.
+    const film = el.querySelector<HTMLElement>('.hv-film');
+    const lily = el.querySelector<HTMLElement>('.hv-lily');
+    const sub = el.querySelector<HTMLElement>('.hv-sub');
     const sign = logo?.querySelector<SVGGElement>('.logo-sign');
     const hname = hdr?.querySelector<HTMLElement>('.hdr-name');
     const was = new WeakMap<Element, Map<string, string>>();
@@ -573,9 +249,8 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       top0 = r.top + pageY();
       height0 = Math.max(1, r.height);
     };
-    // (from the frame's own scroll, reading nothing: scripts/place.ts)
+    // from the frame's own scroll, reading nothing: scripts/place.ts
     const set = (y: number) => {
-      if (shown() !== 'v5') return;
       const s = y - top0;
       const away = Math.min(1, Math.max(0, s / height0));
       if (motion) {
@@ -585,9 +260,8 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
         put(lily, '--away', a);
       }
       flip(el, 'is-away', away > 0.38);
-      // «Men's Club & Karaoke» goes as soon as the page moves: the name above it is on its way up into the bar, and the
-      // line would be left behind on its own (2026-12-13, Luka: "hidden whenever the first scroll down happens, cause
-      // this logo goes to the header"). Gone within the first SUB px; back at the top of the page.
+      // «Men's Club & Karaoke» goes as soon as the page moves: the name above it is on its way up into the bar, and
+      // the line would be left behind on its own. Gone within the first SUB px; back at the top of the page.
       if (motion && sub) {
         const lift = Math.min(1, Math.max(0, s / SUB));
         if (lift > 0 && !sub.style.animation) sub.style.animation = 'none';
@@ -597,14 +271,11 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
         flip(root, 'cover-on', height0 - s > screen().h * 0.45);
         return;
       }
-      // e: how far up the logo has come, 0 at the top of the page, 1 when it is level with the header's; its size
-      // goes first (eased), its climb is the page's own, so it never stands over the header's words at full size.
-      // Then the browser holds it there in the bar (sticky, --dock-top), and over a moment's scroll (HOLD px) the
-      // header's own comes up under it.
+      // E: how far up the logo has come, 0 at the top of the page, 1 when it is level with the header's.
       const S = Math.max(1, dock.y0 - dock.yh);
       const e = Math.min(1, Math.max(0, s / S));
       const f = 1 - (1 - e) * (1 - e);
-      // (once the page moves, the logo's entrance is over: it would hold its opacity against the hand-over)
+      // once the page moves, the logo's entrance is over: it would hold its opacity against the hand-over
       if (e > 0 && !logo.style.animation) logo.style.animation = 'none';
       const sc = 1 + (dock.wh / dock.w0 - 1) * f;
       const held = Math.min(HOLD, Math.max(0, s - S - WAIT));
@@ -624,23 +295,17 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     addEventListener('resize', again, { passive: true });
     addEventListener('load', again);
     document.fonts?.ready.then(again);
-    // (and once the logo has landed: its entrance starts it a shade small, hero.css hv5-land)
+    // and once the logo has landed: its entrance starts it a shade small, hero.css, hv-land
     setTimeout(again, 2600);
     again();
   }
   cover();
 
-  /* ---------- v5: the logo's entrance, broken in the club's steel (scripts/logoGlitch.ts) ----------
-     Where the CSS would land the logo (hero.css hv5-land: the door answered now or earlier in this visit, and not a
-     return to the home page), the script plays this instead (2026-12-20, Levonika's "CINEMATIC" reference, Luka:
-     "lets try"): .glx stands the CSS landing and strike aside and .is-glx keeps the letters back until the canvas
-     hands them over. It begins when the landing did, 0.85 s after the door opens, and the needle strikes (hv5-strike's
-     own steps) as the letters come whole. */
+  /* ---------- The logo's entrance, broken in steel (scripts/logoGlitch.ts) ---------- */
   function logoIn() {
-    const part = parts.get('v5');
-    if (!part || !motion || root.classList.contains('hero-again')) return;
-    const el = part.el;
-    const logo = el.querySelector<HTMLElement>('.hv5-logo');
+    if (!view || !motion || root.classList.contains('hero-again')) return;
+    const el = view;
+    const logo = el.querySelector<HTMLElement>('.hv-logo');
     const svg = logo?.querySelector<SVGSVGElement>('svg.logo');
     const sign = svg?.querySelector<SVGGElement>('.logo-sign');
     if (!logo || !svg || !('decode' in HTMLImageElement.prototype)) return;
@@ -657,7 +322,7 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
       run.finished.then(() => run.cancel(), () => {});
     };
     const go = () => setTimeout(() => glitchIn(logo, svg, { strike }), 850);
-    // (.gate-hold: the page made ready at the key's press but not yet begun, AgeGate.astro prime)
+    // .gate-hold: the page made ready at the key's press but not yet begun, AgeGate.astro prime
     const answered = () => root.classList.contains('age-ok') || (root.classList.contains('gate-out') && !root.classList.contains('gate-hold'));
     if (answered()) go();
     else {
@@ -666,144 +331,4 @@ const starter = `(function (v) { v.poster = matchMedia('${PHONE}').matches ? v.d
     }
   }
   logoIn();
-
-  /* ---------- v4: the wall that opens (Hero.astro's notes at the top; styles in hero.css) ----------
-     The hero is the screen and a run of the page after it (.hv4-run); the screen holds (sticky) while the page
-     scrolls through the run, and the run's progress, p from 0 to 1, opens the wall:
-       0 to .16   the needle's light runs the wall's full height (--ln), the line and the buttons fade (--ca);
-       .1 to .8   the wall breaks along it and the halves part, eased in and out (--o), their broken edges alight
-                  (--ea) as the needle's light hands over to them (--sa);
-       .84 to 1   the line and the buttons come back over the film.
-     The film starts when the wall begins to open, and the header's own logo stands aside while the wall's is on
-     the screen (html.cover-on). With reduced motion the wall stays shut, and «Смотреть» opens it at once. */
-  function wall() {
-    const part = parts.get('v4');
-    if (!part || !hero) return;
-    const el = part.el;
-    const video = part.video;
-    if (!motion) {
-      el.classList.add('still');
-      video?.addEventListener('play', () => { el.classList.add('open'); still(); });
-      video?.addEventListener('pause', () => { el.classList.remove('open'); still(); });
-      // (the header's logo stands aside while the shut wall, and its logo, is on the screen)
-      const still = () => root.classList.toggle('cover-on', shown() === 'v4' && !el.classList.contains('open') && hero.getBoundingClientRect().bottom > 120);
-      addEventListener('scroll', still, { passive: true });
-      still();
-      return;
-    }
-    const clamp = (x: number) => Math.min(1, Math.max(0, x));
-    const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-    const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    let raf = 0;
-    const set = () => {
-      raf = 0;
-      if (shown() !== 'v4') { root.classList.remove('cover-on'); return; }
-      const r = hero.getBoundingClientRect();
-      const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
-      const o = inOut(clamp((p - 0.1) / 0.7));
-      const css = el.style;
-      css.setProperty('--ln', smooth(0, 0.16, p).toFixed(4));
-      css.setProperty('--o', o.toFixed(4));
-      css.setProperty('--sa', (smooth(0.01, 0.1, p) * (1 - smooth(0.12, 0.34, p))).toFixed(4));
-      css.setProperty('--ea', (smooth(0.1, 0.18, p)).toFixed(4));
-      css.setProperty('--ca', (1 - smooth(0.02, 0.13, p) + smooth(0.84, 0.97, p)).toFixed(4));
-      root.classList.toggle('cover-on', r.bottom > 0 && o < 0.55);
-      el.classList.toggle('opened', o > 0.3);
-      const was = opened;
-      opened = p > 0.04;
-      if (opened !== was) run();
-    };
-    const ask = () => { if (!raf) raf = requestAnimationFrame(set); };
-    addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', ask, { passive: true });
-    set();
-  }
-  wall();
-
-  /* ---------- v3: wiping the fog (with motion only) ----------
-     Where the pointer passes, or a finger, the frost clears in a soft round, and the clearing trails behind it
-     and closes up as it catches up; it fogs over again when the pointer leaves or the finger lifts. Four rounds,
-     each following the one before (--l0 … --l3 on .hv3-frost: x, y and radius). */
-  function fog() {
-    const part = parts.get('v3');
-    const frost = part?.el.querySelector<HTMLElement>('.hv3-frost');
-    if (!part || !frost || !motion) return;
-    const el = part.el;
-    const SIZE = [1, 0.8, 0.62, 0.46];
-    const FOLLOW = [0.32, 0.2, 0.15, 0.11];
-    const pts = SIZE.map(() => ({ x: 0, y: 0 }));
-    let tx = 0, ty = 0, on = 0, want = 0, R = 160, raf = 0;
-    let box = el.getBoundingClientRect();
-    const measure = () => {
-      box = el.getBoundingClientRect();
-      R = Math.min(Math.max(box.width * 0.12, 92), 210);
-    };
-    const draw = () => {
-      on += (want - on) * 0.12;
-      if (Math.abs(want - on) < 0.003) on = want;
-      let px = tx, py = ty, busy = on !== want;
-      pts.forEach((p, i) => {
-        p.x += (px - p.x) * FOLLOW[i];
-        p.y += (py - p.y) * FOLLOW[i];
-        if (Math.abs(px - p.x) + Math.abs(py - p.y) > 0.6) busy = true;
-        px = p.x;
-        py = p.y;
-        frost.style.setProperty(`--l${i}x`, `${p.x.toFixed(1)}px`);
-        frost.style.setProperty(`--l${i}y`, `${p.y.toFixed(1)}px`);
-        frost.style.setProperty(`--l${i}r`, `${(R * SIZE[i] * on).toFixed(1)}px`);
-      });
-      raf = busy ? requestAnimationFrame(draw) : 0;
-    };
-    const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
-    const at = (x: number, y: number) => {
-      measure();
-      tx = x - box.left;
-      ty = y - box.top;
-      // a fresh start: the rounds begin where the pointer is, not where they last were
-      if (on < 0.02) pts.forEach((p) => { p.x = tx; p.y = ty; });
-      want = 1;
-      wake();
-    };
-    const off = () => { want = 0; wake(); };
-    el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') at(e.clientX, e.clientY); });
-    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
-    // fingers: the page keeps scrolling as usual (passive listeners), the glass clears under the finger
-    const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t) at(t.clientX, t.clientY); };
-    el.addEventListener('touchstart', touch, { passive: true });
-    el.addEventListener('touchmove', touch, { passive: true });
-    el.addEventListener('touchend', off, { passive: true });
-    el.addEventListener('touchcancel', off, { passive: true });
-    addEventListener('resize', measure, { passive: true });
-  }
-  fog();
-
-
-  /* ---------- The test switch (dev and preview builds only; a production build leaves this block out) ---------- */
-  if (import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX === '1') {
-  const switches = document.querySelectorAll<HTMLButtonElement>('[data-hero-set]');
-  const mark = () => switches.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.heroSet === shown())));
-  switches.forEach((b) =>
-    b.addEventListener('click', () => {
-      const take = b.dataset.heroSet!;
-      if (take === shown()) return;
-      try {
-        localStorage.setItem('hl-hero', take);
-      } catch {
-        /* private mode */
-      }
-      const url = new URL(location.href);
-      if (url.searchParams.has('hero')) {
-        url.searchParams.set('hero', take);
-        history.replaceState(history.state, '', url);
-      }
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      root.dataset.hero = take;
-      mark();
-      run();
-      effects();
-      ScrollTrigger.refresh();
-    }),
-  );
-  mark();
-  }
 </script>

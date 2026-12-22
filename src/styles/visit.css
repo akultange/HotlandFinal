@@ -1,17 +1,4 @@
-/* Finding the club (Visit.astro): the About page's contacts (and the home page's end, when it comes back there).
-   Loaded after global.css (Base.astro); its classes start with .vs.
-
-   Read top to bottom: the heading and the address; the car at the side entrance, drawn, as a band across the page
-   (a long black saloon on wet asphalt, the door's red seam behind it, caught on the roof, the shoulder and the
-   asphalt); one line under the band about the side entrance; then the facts in a row, like the line of figures
-   under a drawing (a label, then the answer), and at the row's far end the way there. The drawing stands on a
-   plate of black stock torn out as the photographs are (cut.css tears .ab-plate): lacquer, with a mat of air round
-   the car, as every drawing on these pages stands (about.css, .ab-plate). Phones: one column in the same order, the
-   facts one under another. The air above and below is every section's (.sec, --sec-y).
-   (2026-11-21, «Между»: the round peephole with its film of the door gave way to the drawing, and the street in
-   brushed metal letters to plain shirt white. 2026-11-22: the car came out from beside the words to run the width
-   of the page, as large as the drawing deserves; then its plate was torn, as every plate on the site is, in place
-   of the drawing sheet's corner marks.) */
+/* Finding the club (Visit.astro): the About page's contacts (and the home page's end, when it comes back there). */
 
 /* desktop: the heading row, the band, then the facts with the way there at the row's end */
 .vs-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 4vw, 64px); align-items: end; }
@@ -20,20 +7,16 @@
 .vs-facts { grid-column: 1; }
 .vs-btns { grid-column: 2; }
 
-/* ---------- The drawing: the car drawn on the wall itself (no plate since 2026-12-01), and the line under it ---------- */
-/* (a band this long is torn along its long edges and cut straight at its ends: cut.css's third tear, whatever the
-   plate's place among its neighbours) */
+/* ---------- The drawing ---------- */
+/* a band this long is torn along its long edges and cut straight at its ends: cut.css's third tear, whatever the
+   plate's place among its neighbours */
 figure.vs-fig .vs-plate {
-  --tear: var(--tear-3); --tear-in: var(--tear-3-in); --cut-lean: -.25deg;
   padding: clamp(8px, 1.6vw, 24px) 0;
 }
-/* (the line about the side entrance: a caption, the quiet words a step under the facts' answers) */
-.vs-cap { max-width: 60ch; margin-top: 14px; font: 400 16px/1.5 var(--f-text); color: var(--ash); text-wrap: pretty; }
-/* (the car no wider than its lines stay fine at: past about a thousand pixels the band only grows taller) */
+/* the car no wider than its lines stay fine at: past about a thousand pixels the band only grows taller */
 .vs-car { width: min(100%, 1000px); margin-inline: auto; }
 
-/* ---------- The address: the sub-heading under the section's heading (the text face at 500, a step under the
-   Dial heading above it, never as large: 2026-11-23) ---------- */
+/* ---------- The address: the sub-heading under the section's heading ---------- */
 .vs-addr {
   max-width: 100%;
   font: 500 var(--item)/1.1 var(--f-text); letter-spacing: .01em; color: var(--fg);
@@ -44,8 +27,8 @@ figure.vs-fig .vs-plate {
 .vs-city { color: var(--quiet); }
 
 /* ---------- The facts: a row under the band, each a label over its answer, a hairline over each ----------
-   (--n, Visit.astro: how many; each column as wide as a fact needs and no wider, so two facts don't drift apart
-   across the page) */
+   --n, Visit.astro: how many; each column as wide as a fact needs and no wider, so two facts don't drift apart
+   across the page */
 .vs-facts {
   display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 18em)); column-gap: var(--gap);
   width: 100%; margin: clamp(24px, 2.6vw, 40px) 0 0;
@@ -66,7 +49,6 @@ figure.vs-fig .vs-plate {
 @media (max-width: 899px) {
   .vs-wrap { grid-template-columns: minmax(0, 1fr); }
   .vs-wrap > * { grid-column: 1 !important; }
-  .vs-fig { margin-top: 26px; }
   figure.vs-fig .vs-plate { padding: clamp(6px, 2vw, 14px) 0; }
   .vs-car { width: 100%; }
   .vs-facts { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
@@ -79,10 +61,9 @@ figure.vs-fig .vs-plate {
   .vs-btns { justify-content: flex-start; }
 }
 @media (max-width: 699px) {
-  /* the street on one line, the city under it (two lines of an address, so the comma between them goes); the
-     street never breaks (no-break spaces, Visit.astro), so it is set no larger than fits the screen: --len letters
-     at about .57em each. The lines stand far enough apart that the street's tails (у, р, the comma inside it)
-     clear the city's capitals. */
+  /* The street on one line, the city under it (two lines of an address, so the comma between them goes); the
+     street never breaks (no-break spaces, Visit.astro), so it is set no larger than fits the screen: --len
+     letters at about.57em each. */
   .vs-addr { font-size: min(var(--item), calc((100vw - 2 * var(--pad)) / (var(--len, 18) * .57))); line-height: 1.15; }
   .vs-city { display: block; }
   .vs-sep { display: none; }

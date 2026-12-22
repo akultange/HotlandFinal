@@ -1,25 +1,13 @@
-// The legal pages ([lang]/[legal].astro), 2026-12-08: the privacy policy, the cookie policy, the terms of use and
-// the consent the forms ask for (Gio: "a cookie modal, Yandex Metrica, whatever is compliant with Russian law; add a
-// privacy policy and terms of use").
-// Written to Russian law as it stands on that date: Federal Law 152-ФЗ «О персональных данных» with its 2025
-// changes (consent to processing is a document of its own, never folded into the policy or the terms, and never
-// "by continuing to use the site"), the policy published openly (art. 18.1), processing in Russia first (art. 18
-// part 5), Telegram as a cross-border transfer (art. 12), and Yandex Metrica only with consent. They describe the
-// site as it works: the forms' requests wait on the Russian hosting (public/api/index.php) and reach the managers'
-// Telegram and the club's Bitrix24 CRM (ООО «1С-Битрикс», servers in Russia, reached from the hosting, never from the
-// visitor's browser: named here on 2026-12-11, the club's wish, ahead of the link to it, which comes before launch);
-// the anonymous counts (track.ts) carry nothing personal; the IP address is kept only as a hash, for a day, against
+// Written to Russian law as it stands on that date. They describe the site as it works: the forms' requests wait on
+// the Russian hosting (public/api/index.php) and reach the managers' Telegram and the club's Bitrix24 CRM; the
+// anonymous counts (track.ts) carry nothing personal; the IP address is kept only as a hash, for a day, against
 // abuse; Metrica runs with Webvisor off. Change the site, change these.
-// Before launch: the operator's details in site.ts (`legal`), read through by the club's lawyer; the club itself
-// files Roskomnadzor's notices (of processing, and of the cross-border transfer to Telegram).
-// The Russian text is the one that counts; the English and the Chinese (2026-12-13) say so.
-// Each part: a heading and its blocks (a string is a paragraph, an array a list). [words](href) is a link.
 import type { Lang } from './i18n';
 import { site } from './site';
 
-export type Block = string | readonly string[];
-export interface Part { h: string; body: readonly Block[] }
-export interface LegalDoc { title: string; description: string; parts: readonly Part[] }
+type Block = string | readonly string[];
+interface Part { h: string; body: readonly Block[] }
+interface LegalDoc { title: string; description: string; parts: readonly Part[] }
 export const LEGAL = ['privacy', 'cookies', 'terms', 'consent'] as const;
 export type LegalKey = (typeof LEGAL)[number];
 

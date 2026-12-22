@@ -1,10 +1,5 @@
-// The live drawing (2026-12-16, Luka: "i dont like this transition when this comic art appears, i think better will
-// be, drawing, like they are drawing in live effect"): a panel drawn on a canvas over it by its map, the moment the pen
-// reaches each pixel (tools/inkfilm/drawmap.py), then handed back to the panel itself. Two kinds of panel:
-//   ink   (the closing cards' Sin City panels): the panel's black is the stone; a pixel shows once its moment has passed,
-//         the freshest ink a little lighter, as wet ink catches the light;
-//   paper (the house rules' pen sketches, solid): the panel's dark sheet comes first, then its strokes are drawn on it.
-// Without WebGL, drawLive answers false and the page shows the panel as it would have.
+// The live drawing: a panel drawn on a canvas over it by its map, the moment the pen reaches each pixel
+// (tools/inkfilm/drawmap.py), then handed back to the panel itself.
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
 const HEAD = 'precision mediump float;varying vec2 v;uniform sampler2D img,tm;uniform float t;const float soft=.035;void main(){vec4 c=texture2D(img,v);float k=texture2D(tm,v).r;float s=1.-smoothstep(t-soft,t,k);float pen=smoothstep(t-soft*3.,t-soft,k)*s;';
 const FS_INK = HEAD + 'vec3 col=mix(c.rgb,vec3(1.),pen*.55);float a=c.a*s;gl_FragColor=vec4(col*a,a);}';
@@ -44,7 +39,7 @@ export async function drawLive(cv: HTMLCanvasElement, im: HTMLImageElement, tm: 
   const frame = (t: number) => { gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(ut, t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   frame(0);
   opts.onStart?.();
-  // (the pen at once, slowing toward the end, where the colour comes)
+  // the pen at once, slowing toward the end, where the colour comes
   const D = opts.ms ?? 3200, t0 = performance.now();
   await new Promise<void>((done) => {
     const step = (now: number) => {

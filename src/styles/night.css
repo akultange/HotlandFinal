@@ -1,30 +1,17 @@
-/* «Ночь в четырёх актах» on the Афиша page (NightActs.astro). Loaded after global.css (Base.astro).
-   (2026-12-01, Luka, of the list beside a teal photograph on the concrete: "this feels off".) A room (data-room): the
-   night's four acts told as the parties' evening is (parties.css), one stage and the programme beside it.
-     The stage: the chosen act's own scene, filmed for it, its film playing while it is on screen; no frame or shadow,
-       its edges going into the room's dark (--into-dark), its black the room's own (tools/grade/floor.sh). Changing
-       act, the house lights go down on the stage and come up on the next scene (.is-dimming).
-     The programme: the four acts between hairlines, each its hour large in the brandbook's steel and its name in the
-       heading's capitals; the chosen one white, its two lines open under it, the line of light along its rule;
-       while nobody has chosen, that line is the fuse to the next act.
-     Desktop: the programme on the left (five parts of twelve), the stage on the right, as tall as the programme.
-     Phones: a row of cards to swipe (styles/rail.css), one act to a card: its scene filmed upright for a phone (4:5),
-       going into the dark at its edges, then its hour in steel and its name over the line of light, and its two
-       lines; the next act at the screen's edge, a meter under the row. (2026-12-01, Luka, of the stage over a list of
-       the four: "tf is this section on mobile?") */
+/* «Ночь в четырёх актах» on the Афиша page (NightActs.astro). Loaded after global.css (Base.astro). A room
+   (data-room): the night's four acts told as the parties' evening is (parties.css), one stage and the programme
+   beside it. */
 .nta-show { display: grid; gap: clamp(28px, 4vw, 72px); align-items: stretch; }
 @media (min-width: 900px) {
   .nta-show { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .nta-stage { order: 2; min-height: clamp(380px, 32vw, 600px); }
+  .nta-stage { order: 2; }
 }
 
 /* ---------- The stage ---------- */
 .nta-stage {
-  /* (the scenes are filmed with their own dark round them: a short fade is enough) */
+  /* the scenes are filmed with their own dark round them: a short fade is enough */
   --into-dark: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 92%, transparent 100%);
   position: relative; margin: 0; overflow: hidden;
-  -webkit-mask: var(--into-dark); mask: var(--into-dark);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
   touch-action: pan-y;
 }
 /* ---------- Phones: the row of cards (styles/rail.css) ---------- */
@@ -34,15 +21,10 @@
   .nta-stage, .nta-acts { display: none; }
   .nta-card-pic {
     aspect-ratio: 4 / 5;
-    -webkit-mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 86%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 86%, transparent 100%);
-    mask-composite: intersect;
   }
   .nta-card-pic :is(img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
   .nta-card-pic video { opacity: 0; transition: opacity .6s ease; }
   .nta-card.looping video { opacity: 1; }
-  .nta-card .rail-cap { padding-top: 8px; }
   /* the hour large in the brandbook's steel, the act's name beside it */
   .nta-card-name { display: flex; align-items: baseline; gap: 14px; }
   .nta-card-time {
@@ -57,8 +39,8 @@
 /* her film takes over from the photograph once it plays (NightActs.astro adds .looping) */
 .nta-shot video { opacity: 0; transition: opacity .6s ease; }
 .nta-shot.looping video { opacity: 1; }
-/* the house lights: a darkness that comes down from the edges and the top and lifts again from the middle, down to
-   the room's own black, never under it */
+/* the house lights: a darkness that comes down from the edges and the top and lifts again from the middle, down
+   to the room's own black, never under it */
 .nta-dark {
   position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
   background: radial-gradient(70% 85% at 50% 30%, rgb(14 13 13 / .7), rgb(14 13 13 / .97) 70%);
@@ -67,22 +49,22 @@
 @keyframes nta-lights { 0% { opacity: 0; } 24% { opacity: 1; } 42% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- The programme ---------- */
-.nta-acts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); align-self: start; }
+.nta-acts { list-style-type: ""; margin: 0; padding: 0; border-top: 1px solid var(--rule); align-self: start; }
 .nta-act { position: relative; border-bottom: 1px solid var(--rule); }
 .nta-tab {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: clamp(18px, 2vw, 32px);
   width: 100%; padding: clamp(18px, 1.8vw, 26px) 0; text-align: left; color: var(--ash);
   -webkit-tap-highlight-color: transparent; cursor: pointer;
 }
-/* the hour: a large figure, in the brand's steel (global.css); a breath of padding so the round figures keep their
-   tops (posters.css) */
+/* the hour: a large figure, in the brand's steel (global.css); a breath of padding so the round figures keep
+   their tops (posters.css) */
 .nta-time {
   font: 400 clamp(30px, 2.6vw, 44px)/1 var(--f-text); letter-spacing: .01em; font-variant-numeric: tabular-nums lining-nums;
   color: var(--steel-hi); background: var(--steel-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   opacity: .62; transition: opacity .5s var(--ease-out);
 }
 .nta-name {
-  font: 400 clamp(17px, 1.4vw, 22px)/1.15 var(--f-text); letter-spacing: var(--track-head); text-transform: uppercase;
+  font: 400 clamp(17px, 1.4vw, 22px)/1.15 var(--f-text); text-transform: uppercase;
   color: inherit; transition: color .5s var(--ease-out), translate .6s var(--ease-out);
 }
 @media (hover: hover) {
@@ -100,19 +82,18 @@
 .nta-words-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .35s var(--ease-out), padding-bottom .6s var(--ease-out); }
 .nta-words-in .body { max-width: 44ch; margin: 0; color: var(--fg-2); text-wrap: pretty; }
 .nta-act.on .nta-words { grid-template-rows: 1fr; }
-.nta-act.on .nta-words-in { opacity: 1; padding-bottom: clamp(20px, 1.9vw, 28px); transition: opacity .6s var(--ease-out) .18s, padding-bottom .6s var(--ease-out); }
+.nta-act.on .nta-words-in { opacity: 1; transition: opacity .6s var(--ease-out) .18s, padding-bottom .6s var(--ease-out); }
 
-/* the line of light along the chosen act's rule (global.css, --needle-line), struck from its middle; while the night
-   plays on by itself it is the fuse, running out from the middle to the ends */
+/* the line of light along the chosen act's rule (global.css, --needle-line), struck from its middle; while the
+   night plays on by itself it is the fuse, running out from the middle to the ends */
 .nta-fuse {
   position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
   background: var(--needle-line); pointer-events: none; opacity: 0; transform: scaleX(.04);
   transition: opacity .35s var(--ease-on), transform .5s var(--ease-on);
 }
 .nta-act.on .nta-fuse { opacity: 1; transform: none; transition: opacity .3s var(--ease-on), transform .9s var(--ease-grow) .04s; }
-/* while the night plays on by itself: the time to the next act, a point of light running along the rule from left to
-   right, the rule lit behind it (global.css, run-light; 2026-12-01, Luka of the red dot that grew from the middle:
-   "this loader feels off") */
+/* While the night plays on by itself: the time to the next act, a point of light running along the rule from
+   left to right, the rule lit behind it */
 .nta:not(.is-held) .nta-act.on .nta-fuse {
   height: 11px; bottom: -6px; transform: none; transition: opacity .3s var(--ease-on);
   background:

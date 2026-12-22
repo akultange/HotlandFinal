@@ -1,11 +1,7 @@
-// The figures that step out of their prints (data/variants.ts 'pics': 'step'; scripts/pictures.ts lays them). For each
-// photograph: the part of it above the print's new top edge (its CUT, and a sliver more, laid over the print's own top
-// to hide the seam), keeping only the figure, from its mask (tools/pictures/mask.swift), and, where the picture's
-// light should come out with her (KEY: the stage's beams), the light too: a lit point kept as much as it is bright, its
-// colour raised so that over the black stone it is as bright as it was. FADE: where the photograph's own top edge cuts
-// a figure (the flame), it goes out over that much of it rather than ending in a line; SIDES, the same for the light at
-// the photograph's sides.
-//   node tools/pictures/step.mjs <mask-dir>   (writes public/media/step/<name>-step.webp)
+// The figures that step out of their prints. For each photograph: the part of it above the print's new top edge (its
+// CUT, and a sliver more, laid over the print's own top to hide the seam), keeping only the figure, from its mask
+// (tools/pictures/mask.swift), and, where the picture's light should come out with her (KEY: the stage's beams), the
+// light too.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const require = createRequire(import.meta.url);
@@ -17,7 +13,7 @@ const STEPS = {
   'gallery-21-flame-bar': { cut: 0.25, fade: 0.06 },
   'gallery-19-red-arches': { cut: 0.3, fade: 0.03 },
 };
-const SLIVER = 0.015; // (scripts/pictures.ts lays the cut-out from the print's old top: this much of it over the print)
+const SLIVER = 0.015; // scripts/pictures.ts lays the cut-out from the print's old top: this much of it over the print
 
 const masks = process.argv[2];
 if (!masks) { console.log('usage: node tools/pictures/step.mjs <mask-dir>'); process.exit(1); }
@@ -38,11 +34,11 @@ for (const [name, o] of Object.entries(STEPS)) {
       let r = rgb[p], g = rgb[p + 1], b = rgb[p + 2];
       const fig = m[i] / 255;
       let a = fig;
-      // (the light only above the print's new edge: over the sliver laid on the print, which shows that light itself,
-      // it would be drawn twice; there only the figure crosses the edge)
+      // the light only above the print's new edge: over the sliver laid on the print, which shows that light itself,
+      // it would be drawn twice; there only the figure crosses the edge
       if (o.key && y < h * o.cut) {
         const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        // (and going out towards the photograph's sides, which would otherwise cut a beam in a straight line)
+        // and going out towards the photograph's sides, which would otherwise cut a beam in a straight line
         const k = Math.pow(ss(o.key[0], o.key[1], lum), 0.85) * (o.sides ? ss(0, o.sides * w, x) * ss(0, o.sides * w, w - 1 - x) : 1);
         if (k > a) { const s = Math.min(255 / Math.max(r, g, b, 1), 1 / Math.max(k, 0.02)); r *= s; g *= s; b *= s; a = k; }
       }

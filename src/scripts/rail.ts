@@ -1,12 +1,7 @@
 /* A row of cards to swipe on a phone (styles/rail.css). The card nearest the row's start is the one in front
-   (.is-front: lit, its words shown); the meter under the row says how far along it you are; a tap on a card at the
-   edge brings it to the front (and follows nothing inside it). When the row comes to rest, `settle` is told which
-   card is in front (a film to play, a drawing to draw in). The first time the row is well in sight and nobody has
-   touched it, it leans toward the next card and back (rail.css, .is-hint), so it is seen that there is more.
-   Under the row, its marks (`dots`): one short hairline for each card, the one in front long and white, so it is
-   seen how many there are and where you are; a tap on a mark brings its card (the pictures on black show nothing at
-   the screen's edge, so the marks are what says there is more).
-     rail(row, { dots, meter, settle })   row: the scrolling element ([data-rail]); its cards are [data-rail-card] */
+   (.is-front: lit, its words shown); the meter under the row says how far along it you are; a tap on a card at
+   the edge brings it to the front (and follows nothing inside it). When the row comes to rest, `settle` is told
+   which card is in front (a film to play, a drawing to draw in). */
 export type Rail = { go: (i: number, smooth?: boolean) => void; front: () => number; inSight: () => boolean };
 
 export function rail(
@@ -36,7 +31,7 @@ export function rail(
   const measure = () => {
     queued = 0;
     const max = row.scrollWidth - row.clientWidth;
-    // (at the very end the last card is in front, however short the row's last step)
+    // at the very end the last card is in front, however short the row's last step
     const i = max > 0 && row.scrollLeft >= max - 2 ? cards.length - 1 : Math.round(row.scrollLeft / step());
     const now = Math.max(0, Math.min(cards.length - 1, i));
     if (meter) {
@@ -50,7 +45,7 @@ export function rail(
       dots.forEach((d, k) => { d.classList.toggle('is-on', k === now); d.setAttribute('aria-current', String(k === now)); });
       cards.forEach((c, k) => {
         c.classList.toggle('is-front', k === now);
-        // (the card at the edge is a way to bring it forward: its own links wait until it is in front)
+        // The card at the edge is a way to bring it forward.
         c.querySelectorAll<HTMLElement>('a, button').forEach((el) => { el.tabIndex = k === now ? 0 : -1; });
       });
     }
@@ -66,7 +61,7 @@ export function rail(
   row.addEventListener('pointerdown', touch, { passive: true });
   row.addEventListener('wheel', touch, { passive: true });
 
-  // (the first card rests at the row's start, so card i rests i steps along)
+  // the first card rests at the row's start, so card i rests i steps along
   const go = (i: number, smooth = true) => {
     const k = Math.max(0, Math.min(cards.length - 1, i));
     row.scrollTo({ left: k * step(), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });

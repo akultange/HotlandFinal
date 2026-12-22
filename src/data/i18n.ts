@@ -1,5 +1,4 @@
-// The site's languages: Russian (the main one), English, and Simplified Chinese (2026-12-13, Luka: "yes translate";
-// the club should have a native speaker read it before launch).
+// The site's languages: Russian (the main one), English, and Simplified Chinese.
 export const langs = ['ru', 'en', 'zh'] as const;
 export type Lang = (typeof langs)[number];
 export type L = { ru: string; en: string; zh: string };
@@ -20,7 +19,7 @@ export function altPath(path: string, lang: Lang) {
 
 export const ui = {
   ru: {
-    nav: { about: 'О нас', program: 'Афиша', artists: 'Шоу', vip: 'Членство', menu: 'Меню', gallery: 'Медиа' },
+    nav: { about: 'О нас', program: 'Афиша', membership: 'Членство', menu: 'Меню', gallery: 'Медиа' },
     // the short form is only for the header pill and the phone dock; everywhere else the button says it in full
     book: 'Забронировать',
     bookTable: 'Забронировать стол',
@@ -31,38 +30,18 @@ export const ui = {
     call: 'Позвонить',
     directions: 'Маршрут',
     more: 'Подробнее',
-    entry: 'Вход',
     priceOnRequest: 'Цена по запросу',
     gate: {
       key: 'Нажимая на ключ, вы\u00a0подтверждаете, что вам исполнилось 18',
       keyLabel: 'Ключ 18+: войти в HOTLAND',
-      title: 'Вам есть 18?',
-      text: 'За этой дверью мужской клуб',
-      yes: 'Мне есть 18',
-      no: 'Нет',
       bye: 'Клуб и сайт только для совершеннолетних.',
     },
-    // the home page's door (Hero.astro): the club's hours for screen readers, and while the club is closed, when it
-    // opens again ({when}: one of the words below; {at}: the time from the club's hours) and a table for tonight
-    door: {
-      hours: 'Каждую ночь {open}–{close}',
-      closed: 'Сейчас закрыто.',
-      opens: 'Откроемся {when} в {at}.',
-      today: 'сегодня',
-      tomorrow: 'завтра',
-      days: ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу', 'в воскресенье'],
-      book: 'Забронировать на сегодня',
-    },
     footer: {
-      club: 'Клуб', visit: 'Визит', contact: 'Связь', other: 'Ещё',
       careers: 'Работа', terms: 'Пользовательское соглашение', privacy: 'Конфиденциальность', cookies: 'Файлы cookie', cookieSettings: 'Настройки cookie',
-      rules: 'Правила дома', map: 'Карта', parties: 'Праздники',
-      adults: 'Только для совершеннолетних.',
+      rules: 'Правила дома', parties: 'Праздники',
     },
     form: {
-      type: 'Что бронируете',
-      guests: 'Гостей', occasion: 'Повод', wishes: 'Пожелания',
-      name: 'Имя', phone: 'Телефон', messenger: 'Как с вами связаться',
+      name: 'Имя', phone: 'Телефон',
       consent: 'Даю согласие на обработку персональных данных',
       submit: 'Отправить',
       faster: 'В мессенджере быстрее',
@@ -74,7 +53,7 @@ export const ui = {
       sending: 'Отправляем…',
       failTitle: 'Заявка не ушла',
       failText: 'Всё, что вы ввели, на месте. Отправьте ещё раз или напишите в WhatsApp: заявка уже в сообщении.',
-      // (the same, while the club has no WhatsApp: site.ts)
+      // the same, while the club has no WhatsApp: site.ts
       failAgain: 'Всё, что вы ввели, на месте. Отправьте ещё раз.',
       sendWa: 'В WhatsApp',
       retry: 'Отправить ещё раз',
@@ -82,7 +61,7 @@ export const ui = {
     waHello: 'Здравствуйте. Хочу забронировать в HOTLAND',
   },
   en: {
-    nav: { about: 'About us', program: 'Events', artists: 'The show', vip: 'Membership', menu: 'Menu', gallery: 'Media' },
+    nav: { about: 'About us', program: 'Events', membership: 'Membership', menu: 'Menu', gallery: 'Media' },
     book: 'Book',
     bookTable: 'Book a table',
     menuOpen: 'Menu',
@@ -92,36 +71,18 @@ export const ui = {
     call: 'Call',
     directions: 'Directions',
     more: 'Learn more',
-    entry: 'Entry',
     priceOnRequest: 'Price on request',
     gate: {
       key: 'By pressing the key, you confirm that you are 18 or\u00a0over',
       keyLabel: 'The 18+ key: enter HOTLAND',
-      title: 'Are you 18 or over?',
-      text: 'Behind this door is a gentlemen’s club',
-      yes: 'I’m 18 or over',
-      no: 'No',
       bye: 'The club and this site are for adults only.',
     },
-    door: {
-      hours: 'Nightly {open}–{close}',
-      closed: 'Closed now.',
-      opens: 'We open {when} at {at}.',
-      today: 'tonight',
-      tomorrow: 'tomorrow',
-      days: ['on Monday', 'on Tuesday', 'on Wednesday', 'on Thursday', 'on Friday', 'on Saturday', 'on Sunday'],
-      book: 'Book for tonight',
-    },
     footer: {
-      club: 'Club', visit: 'Visit', contact: 'Contact', other: 'More',
       careers: 'Careers', terms: 'Terms of use', privacy: 'Privacy', cookies: 'Cookies', cookieSettings: 'Cookie settings',
-      rules: 'House rules', map: 'Map', parties: 'Parties',
-      adults: 'For adults only.',
+      rules: 'House rules', parties: 'Parties',
     },
     form: {
-      type: 'What are you booking',
-      guests: 'Guests', occasion: 'Occasion', wishes: 'Anything we should know',
-      name: 'Name', phone: 'Phone', messenger: 'How should we reach you',
+      name: 'Name', phone: 'Phone',
       consent: 'I agree to the processing of my personal data',
       submit: 'Send',
       faster: 'Quicker by message',
@@ -140,7 +101,7 @@ export const ui = {
     waHello: 'Hello, I’d like to book at HOTLAND',
   },
   zh: {
-    nav: { about: '关于我们', program: '活动', artists: '演出', vip: '会员', menu: '菜单', gallery: '影像' },
+    nav: { about: '关于我们', program: '活动', membership: '会员', menu: '菜单', gallery: '影像' },
     book: '预订',
     bookTable: '预订桌位',
     menuOpen: '菜单',
@@ -150,36 +111,18 @@ export const ui = {
     call: '致电',
     directions: '路线',
     more: '了解更多',
-    entry: '入场',
     priceOnRequest: '价格面议',
     gate: {
       key: '按下钥匙，即表示您确认已年满18岁',
       keyLabel: '18+ 钥匙：进入HOTLAND',
-      title: '您已年满18岁吗？',
-      text: '门后是一家绅士俱乐部',
-      yes: '我已年满18岁',
-      no: '否',
       bye: '本俱乐部及网站仅限成年人。',
     },
-    door: {
-      hours: '每晚{open}–{close}',
-      closed: '现已打烊。',
-      opens: '{when}{at}开门。',
-      today: '今晚',
-      tomorrow: '明天',
-      days: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
-      book: '预订今晚',
-    },
     footer: {
-      club: '俱乐部', visit: '到访', contact: '联系', other: '更多',
       careers: '招聘', terms: '用户协议', privacy: '隐私政策', cookies: 'Cookie', cookieSettings: 'Cookie设置',
-      rules: '场内规则', map: '地图', parties: '庆典',
-      adults: '仅限成年人。',
+      rules: '场内规则', parties: '庆典',
     },
     form: {
-      type: '预订类型',
-      guests: '人数', occasion: '缘由', wishes: '特别需求',
-      name: '姓名', phone: '电话', messenger: '联系方式',
+      name: '姓名', phone: '电话',
       consent: '我同意处理我的个人数据',
       submit: '提交',
       faster: '通过即时通讯更快',

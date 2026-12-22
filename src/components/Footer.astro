@@ -1,66 +1,77 @@
 ---
-import { type Lang, ui, tr } from '../data/i18n';
-import { site } from '../data/site';
-import FooterType from './FooterType.astro';
-import FooterGrid from './FooterGrid.astro';
-import FooterCard from './FooterCard.astro';
-import FooterNight from './FooterNight.astro';
-import FooterClassic from './FooterClassic.astro';
-import LineArt from './LineArt.astro';
-import VariantSwitch from './VariantSwitch.astro';
-import { choosing, show } from '../data/variants';
-import { closing } from '../data/content';
-import { keepShort } from '../data/format';
-// cta: the closing "your table is waiting" block; pages that end in a form of their own leave it out
-const { lang, cta = true } = Astro.props as { lang: Lang; cta?: boolean };
-// (2026-12-13, the club's notes 1.5, F01: the invitation card, «Ваш стол уже ждёт», is off every page; to bring it
-// back, set CARD to true)
-const CARD = false;
-const card = cta && CARD;
+// The footer: the sections, the hours with the booking under them, the address and the ways to reach the club, and at
+// the foot the legal pages and the copyright line. Styles: styles/footer.css.
+import { type Lang, ui, say } from '../data/i18n';
+import { site, usualNight, hoursOther } from '../data/site';
+import { footerLinks } from '../data/footer';
+import FooterIcon from './FooterIcon.astro';
+import BrandIcon from './BrandIcon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const t = ui[lang];
-const p = (s: string) => `/${lang}/${s}/`;
+const links = footerLinks(lang);
+const here = Astro.url.pathname;
+const isHere = (href: string) => (here.startsWith(href.split('#')[0]) ? 'page' : undefined);
+const otherNights = hoursOther(lang);
 ---
-<footer class:list={['ft', { 'no-cta': !card }]}>
+<footer class="ft">
   <div class="wrap">
-    {card && (
-      <div class="ft-cta">
-        <!-- The invitation: one card on the page's column. Its words stand in one stack on the left, the title at
-             the card's head and the line with the two buttons at its foot; beside them, drawn in chalk on lacquer,
-             the guest at his table (LineArt "guest", 2026-11-23, the client's wish): the low table set for him, its
-             lamp lit amber, the man in a dark suit standing by it, seen from behind, and between them the logo's
-             needle as a seam of red light in the back wall. When the card comes into view the pen draws it, then the
-             needle is struck, then the lamp comes on (styles: footers.css, lineart.css). Before it, the table and
-             its lamp alone ("lamp", now on the booking pages); until 2026-11-21 a photograph, champagne before the
-             stage with guests' faces in the room behind it: the club shows the room, never its guests. -->
-        <div class="cta-card">
-          <div class="cta-words">
-            <p class="t-xl cta-h" set:html={tr(closing.title, lang)} />
-            <div class="cta-act">
-              <p class="lead" set:html={keepShort(tr(closing.text, lang), lang)} />
-              <div class="btns">
-                <a class="btn btn-crimson" href={p('booking')}>{t.bookTable}</a>
-                {site.whatsapp && <a class="btn btn-line" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp</a>}
+    <div class="ft-host" data-room>
+      <div class="ftg" data-ftg>
+        <div class="ftg-bill">
+          <nav class="ftg-col ftg-nav" aria-label={say(lang, 'Разделы внизу страницы', 'Sections, at the foot of the page', '页脚栏目')}>
+            <p class="ftg-k">{say(lang, 'Разделы', 'Sections', '栏目')}</p>
+            <ul class="ftg-list">
+              {links.pages.map((l) => <li><a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>{l.label}</a></li>)}
+            </ul>
+          </nav>
+          <div class="ftg-col ftg-night">
+            <p class="ftg-k">{say(lang, 'Время работы', 'Opening hours', '营业时间')}</p>
+            <p class="ftg-hours"><time>{usualNight.open}</time><span class="ftg-dash" aria-hidden="true"></span><span class="sr-only">{say(lang, ' до ', ' to ', '至')}</span><time>{usualNight.close}</time></p>
+            {otherNights && <p class="ftg-also">{otherNights}</p>}
+            <a class="btn btn-crimson ftg-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
+          </div>
+          <div class="ftg-side">
+            <div class="ftg-col ftg-where">
+              <p class="ftg-k">{say(lang, 'Адрес', 'Address', '地址')}</p>
+              <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">{site.address[lang]}</a>
+            </div>
+            <div class="ftg-col ftg-reach">
+              <p class="ftg-k">{say(lang, 'Связаться', 'Reach us', '联系')}</p>
+              <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>{site.email}</a>
+              <div class="ftg-ics">
+                <button class="ic-btn" type="button" data-contact="callback" aria-label={say(lang, 'Заказать звонок', 'Request a call', '预约回电')}><FooterIcon name="phone" /></button>
+                {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={say(lang, 'Telegram-канал клуба', 'The club’s Telegram channel', '俱乐部Telegram频道')}><BrandIcon name="telegram" /></a>}
+                {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={say(lang, 'Клуб во ВКонтакте', 'The club on VK', '俱乐部VK主页')}><BrandIcon name="vk" /></a>}
               </div>
             </div>
           </div>
-          <div class="cta-art"><LineArt name="guest" class="cta-guest" later head={120} /></div>
+        </div>
+        <div class="ftg-print">
+          <div class="ftg-fine">
+            <p class="ftg-copy">© {new Date().getFullYear()} {site.name}</p>
+            <details class="ftg-pol" data-ftg-pol>
+              <summary class="ftg-a">{say(lang, 'Политика конфиденциальности', 'Privacy policy', '隐私政策')}<svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 5 5 1l4 4" /></svg></summary>
+              <ul class="ftg-pol-list">
+                {links.legal.map((l) => <li><a class="ftg-a" href={l.href}>{l.label}</a></li>)}
+              </ul>
+            </details>
+          </div>
         </div>
       </div>
-    )}
-
-    <!-- the last screen: the links, the contacts and the small print. The takes (data/variants.ts, 'footer'): the grid,
-         shown since the night of 2026-12-01 (Luka: "complete redesign… everything in the footer must be visible"); the
-         last page in type alone, shown that day (the client: "remove the card, more into typography"); v4 the
-         calling card, settled until then; v5 the night's programme; the four columns over the club's logo (Luka's and
-         Gio's rounds) -->
-    <div class:list={['ft-host', { 'vx-host': choosing('footer') }]} data-room>
-      {show('footer', 'grid') && <div class="vx-part" data-v="footer:grid"><FooterGrid lang={lang} /></div>}
-      {show('footer', 'type') && <div class="vx-part" data-v="footer:type"><FooterType lang={lang} /></div>}
-      {show('footer', 'v4') && <div class="vx-part" data-v="footer:v4"><FooterCard lang={lang} /></div>}
-      {show('footer', 'v5') && <div class="vx-part" data-v="footer:v5"><FooterNight lang={lang} /></div>}
-      {show('footer', 'luka') && <div class="vx-part" data-v="footer:luka"><FooterClassic lang={lang} sign="luka" /></div>}
-      {show('footer', 'gio') && <div class="vx-part" data-v="footer:gio"><FooterClassic lang={lang} sign="gio" /></div>}
-      <VariantSwitch name="footer" />
     </div>
   </div>
 </footer>
+
+<script>
+  // The legal links open over the foot and close with a tap anywhere else, Esc, or a choice.
+  document.querySelectorAll<HTMLDetailsElement>('[data-ftg-pol]').forEach((d) => {
+    document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
+    d.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !d.open) return;
+      d.open = false;
+      d.querySelector('summary')?.focus();
+    });
+    d.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { d.open = false; }));
+  });
+</script>

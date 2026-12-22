@@ -1,15 +1,9 @@
-/* =====================================================================
-   The booking (Book.astro): since 2026-12-13 the call-back's card (ask.css: a card in the middle of the screen, a
-   sheet rising from the bottom on phones, the fields, the consent, the button at the foot), cut to the club's notes
-   1.5, L01–L02: the heading, the guest's name and phone, the consent, «Отправить». This file has only what the
-   booking adds: the cross in the card's corner (there are no plates to share its row), the one quiet line of what a
-   link brought, and the cloakroom tag that swings to rest when the request has gone.
-   (Until then a full-screen window in three steps, the job application's: apply.css; its picture, the guests' count
-   and the steps' own rules are gone with it.)
-   ===================================================================== */
+/* The booking (Book.astro). This file has only what the booking adds: the cross in the card's corner (there are
+   no plates to share its row), the one quiet line of what a link brought, and the cloakroom tag that swings to
+   rest when the request has gone. */
 
 html.bk-lock { overflow: hidden; }
-/* (a scroll that reaches the card's end stays in it; the page behind never moves) */
+/* a scroll that reaches the card's end stays in it; the page behind never moves */
 .bk { overscroll-behavior: contain; }
 
 /* the cross in the corner, the heading level with it */
@@ -22,7 +16,7 @@ html.bk-lock { overflow: hidden; }
 }
 
 /* ---------- Sent ---------- */
-/* (the club's cloakroom tag, the brandbook's «Номерок»; it swings to rest as the thanks appear) */
+/* the club's cloakroom tag, the brandbook's «Номерок»; it swings to rest as the thanks appear */
 .bk .bk-done-tag { width: 112px; margin: 0 0 4px; transform-origin: 53% 5%; }
 @keyframes bk-tag-swing { 0% { rotate: 8deg; } 25% { rotate: -5deg; } 50% { rotate: 2.6deg; } 75% { rotate: -1deg; } 100% { rotate: 0deg; } }
 html.motion .bk .apl-end:not([hidden]) .bk-done-tag { animation: bk-tag-swing 2.6s cubic-bezier(.37, 0, .63, 1) .15s both; }
@@ -32,26 +26,7 @@ html.motion .bk .apl-end:not([hidden]) .bk-done-tag { animation: bk-tag-swing 2.
   .bk .bk-done-tag { width: 96px; }
 }
 
-/* ---------- The booking form in a page (BookingForm.astro: kept for a page that wants the form in place, shown on
-   none now) ----------
-   It is the shared form (global.css, Forms: lines for fields, square tiles framed in shirt white over their lit seam
-   for the kinds, the main button to send); only its names, the kinds and the consent are set here at the text face's reading
-   size, a step up from the shared form's, and its consent box is the windows' square frame with a shirt-white tick
-   (the browser's own box was the one rounded thing left in it). */
-#book-form :is(legend.label, .field label) { font-size: 16px; }
-#book-form .consent { font-size: 11px; } /* (small, as in the windows: apply.css, the consent) */
-#book-form .choice-tiles span { font: 400 16px/1.25 var(--f-text); }
-#book-form .consent input {
-  appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 1px 0 0; border: 0; border-radius: 0;
-  background: none; box-shadow: inset 0 0 0 1px var(--rule-2); cursor: pointer;
-}
-#book-form .consent input:checked {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.5 11.4l3.7 3.7 7.3-8.2' fill='none' stroke='%23ecece8' stroke-width='1.6'/%3E%3C/svg%3E") 50% 50% / 22px 22px no-repeat;
-  box-shadow: inset 0 0 0 1px var(--shirt);
-}
-#book-form .consent input:focus-visible { outline: var(--seam) solid var(--lit); outline-offset: 3px; }
-
-/* (the heading in spaced capitals ran under the cross on a computer, «ЗАБРОНИРОВАТЬ» wider than the room left of it:
-   it comes down to that room, --fit its longest word's width in em at the headings' spacing, Book.astro; 2026-12-16) */
+/* The heading in spaced capitals ran under the cross on a computer, «ЗАБРОНИРОВАТЬ» wider than the room left of
+   it: it comes down to that room, --fit its longest word's width in em at the headings' spacing, Book.astro. */
 .bk .ask-head { container-type: inline-size; }
-html[data-v-font="tenor"] .bk .ask-head .ask-h { font-size: min(var(--dial-head), 100cqw / var(--fit, 13.6)) !important; }
+:root .bk .ask-head .ask-h { font-size: min(var(--dial-head), 100cqw / var(--fit, 13.6)) !important; }

@@ -1,9 +1,7 @@
 ---
-// The gallery: a short top (the name, big, its line under it, and how much there is to see, each half a way
-// straight to it), then a walk through the club past 31 photographs (GalleryDepth), the films of the night
-// (GalleryFilms) and the full-screen viewer both open into (GalleryViewer). The footer's invitation closes the
-// page; but someone who came in from another page's gallery block is taken on, at the end, to the part of the
-// page they came from that comes next (GalleryNext).
+// The gallery: a short top (the name, big, its line under it, and how much there is to see, each half a way straight
+// to it), then a walk through the club past 31 photographs (GalleryDepth), the films of the night (GalleryFilms) and
+// the full-screen viewer both open into (GalleryViewer). The footer's invitation closes the page.
 import Base from '../../layouts/Base.astro';
 import GalleryDepth from '../../components/GalleryDepth.astro';
 import GalleryFilms from '../../components/GalleryFilms.astro';
@@ -14,7 +12,6 @@ import { type Lang, tr, langPaths } from '../../data/i18n';
 import { galleryText, galleryCount } from '../../data/gallery';
 import '../../styles/gallery.css';
 import { tenorWidth } from '../../data/tenor';
-import { TRIALS, trialWidth } from '../../data/faces';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -26,19 +23,18 @@ const name = tr(galleryText.title, lang);
 // the page's name as big as every page's (PageTitle.astro): sized so it fits its column, in Tenor's capitals at the
 // page name's spacing (data/tenor.ts)
 const fit = Math.max(2.4, tenorWidth(name, 0.16)).toFixed(2);
-// (and in each face on trial: data/faces.ts, styles/type.css)
-const fits = TRIALS.map((v) => { const f = Math.max(2.4, trialWidth(v, 'page', name)).toFixed(2); return `;--fit-${v}:${f};--fit-${v}-m:${f}`; }).join('');
 ---
 <Base lang={lang} title={tr(galleryText.title, lang)} description={tr(galleryText.description, lang)}>
-  <!-- (data-wall-still: the wall behind this page holds still while the page scrolls over it; components/Wall.astro) -->
+  {/* data-wall-still: the wall behind this page holds still while the page scrolls over it;
+       components/Wall.astro */}
   <section class="gx-top wrap" data-wall-still>
-    <!-- the page's name and its line under it, as on every page (PageTitle.astro) -->
+    {/* the page's name and its line under it, as on every page (PageTitle.astro) */}
     <h1 class="ptitle-h gx-title">
-      <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fit}${fits}`}>{name}</span>
+      <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fit}`}>{name}</span>
       <span class="ptitle-sub" set:html={ru ? 'Клуб <em>изнутри</em>' : zh ? '俱乐部<em>内部</em>' : 'Inside <em>the club</em>'} />
     </h1>
     <p class="gx-count"><a href="#photos" data-gx-photos set:html={bold(count.photos)} />{count.and}<a href="#films" set:html={bold(count.films)} /></p>
-    <!-- (the photographs by night: a row of names under the page's own) -->
+    {/* the photographs by night: a row of names under the page's own */}
     <GalleryNights lang={lang} place="top" />
   </section>
   <GalleryDepth lang={lang} />

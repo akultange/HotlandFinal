@@ -1,20 +1,10 @@
 ---
-// «За кулисами» (2026-12-11, Gio: two more sections for the careers page, and one of them on About as well): the
-// club as its team sees it. On Вакансии it follows the roles; on О нас it comes before the casting call, so the
-// page's last two rooms run from backstage into the dressing room. Styles: styles/backstage.css.
-// (2026-12-13, Luka: "remove that image, align that text to center ... its like line art we have, so u draw that
-// кулисы on top of that so it feels like u are on backstage"): no apron now (the photograph stays in content.ts); the
-// heading and the four points stand in the middle, as a theatre programme gives its notes (a name and one line each,
-// a steel hairline over each, no numerals), and round them the stage's curtain is drawn on the wall in line art: the
-// valance's swags from a cord at the top, the wings drawn back by their tiebacks, the footlights' red line along the
-// stage's edge (Curtain.astro). What the club gives, never a promise of pay or hours (content.ts, careers.backstage).
+// «За кулисами»: the club as its team sees it. On Вакансии it follows the roles; on О нас it comes before the casting
+// call, so the page's last two rooms run from backstage into the dressing room.
 import { type Lang, tr } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { careers } from '../data/content';
-import Curtain from './Curtain.astro';
 import Chains from './Chains.astro';
-import VariantSwitch from './VariantSwitch.astro';
-import { show, choosing } from '../data/variants';
 import { headClass, keepShort } from '../data/format';
 import '../styles/backstage.css';
 
@@ -23,19 +13,17 @@ const { lang, id = 'backstage' } = Astro.props;
 const b = careers.backstage;
 const title = tr(b.title, lang);
 ---
-<section class:list={['sec bs', { 'vx-host': choosing('backstage') }]} id={id} aria-labelledby={`${id}-h`}>
-  <VariantSwitch name="backstage" />
+<section class="sec bs" id={id} aria-labelledby={`${id}-h`}>
   <div class="wrap bs-in">
-    {/* the stage hung with the club's chains (A), or the drawn curtain (B): data/variants.ts 'backstage' */}
-    {show('backstage', 'chains') && <div class="vx-part" data-v="backstage:chains"><Chains class="bs-curtain" /></div>}
-    {show('backstage', 'curtain') && <div class="vx-part" data-v="backstage:curtain"><Curtain class="bs-curtain" /></div>}
+    {/* The stage hung with the club's chains (A), or the drawn curtain (B). */}
+    <Chains class="bs-curtain" />
     <div class="bs-txt">
       <div class="bighead bh-line">
         <p class="ovl">{tr(ovl.backstage, lang)}</p>
         <h2 class={headClass(title)} id={`${id}-h`} set:html={title} />
         <div class="bighead-side"><p class="body" set:html={keepShort(tr(b.lead, lang), lang)} /></div>
       </div>
-      <ul class="bs-list" role="list">
+      <ul class="bs-list">
         {b.points.map((p) => (
           <li class="bs-pt">
             <h3 class="bs-k">{tr(p.name, lang)}</h3>

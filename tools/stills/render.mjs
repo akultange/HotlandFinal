@@ -1,20 +1,12 @@
-// The 3D rooms' stills (the phone speed audit's fix 6, 2026-12-10): each room drawn by its own scene, settled where a
-// visitor first meets it, at a phone's, a laptop's and a desktop's size, saved as src/assets/rooms/<room>-<size>.webp.
-// The page shows a room's still from two screens off until its 3D is ready, and the 3D then fades in over it in the
-// same place and light, so the room is never a row of empty frames (GalleryLantern.astro, ModelsRupture.astro).
-// Run it again whenever a room's look, its first artist or its pictures change:
-//   node tools/stills/render.mjs [address of the home page, served: npm run dev, or a build on a port] [rooms] [sizes]
-//   e.g. node tools/stills/render.mjs http://127.0.0.1:4321/ru/        (all)
-//        node tools/stills/render.mjs http://127.0.0.1:4321/ru/ artists phone
-// Playwright with Chrome (as tools/door3d/posters.mjs; adjust the two paths below). Without a graphics card each room
-// is drawn in software (?gl=3d lets it): about half a minute a still. On a computer with one (Luka's MSI) it is quicker
-// and the same.
+// Run it again whenever a room's look, its first artist or its pictures change: node tools/stills/render.mjs [address
+// of the home page, served: npm run dev, or a build on a port] [rooms] [sizes] e.g. node tools/stills/render.mjs
+// http://127.0.0.1:4321/ru/ (all) node tools/stills/render.mjs http://127.0.0.1:4321/ru/ artists phone Playwright
+// with Chrome (as tools/scenes/door/posters.mjs; adjust the two paths below).
 import { createRequire } from 'module';
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
-// (Playwright from this project if it has it (npm i --no-save playwright), else from the cloud workspace's tools;
-// Chrome as installed: CHROME_PATH, the workspace's, or the system's own. In the cloud there is no graphics card, so
-// it draws in software; on a computer with one, with the card)
+// Playwright from this project if it has it (npm i --no-save playwright), else from the cloud workspace's tools;
+// Chrome as installed: CHROME_PATH, the workspace's, or the system's own.
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire('/opt/npm-tools/node_modules/')('playwright')); }
 const cloud = await fs.access('/usr/bin/google-chrome').then(() => true, () => false);
@@ -26,17 +18,14 @@ const page0 = process.argv[2] || 'http://127.0.0.1:4321/ru/';
 const onlyRooms = process.argv[3] ? process.argv[3].split(',') : null;
 const onlySizes = process.argv[4] ? process.argv[4].split(',') : null;
 
-// where each room is first met, settled: the artists' column once its entrance is over (the first 60svh of its track,
-// ModelsRupture.astro's INTRO; on a phone the section is a screen and isn't held), the first artist facing us; the gallery's loop with its section in the middle of the
-// screen
 const ROOMS = [
   {
     id: 'artists', box: '.mco', canvas: '.mco-canvas', stage: '.mco-stage',
-    // (the sharpness each draws at once the page is still: scene.js budget(), held here so a slow software frame
-    // can't lower it)
+    // the sharpness each draws at once the page is still: scene.js budget(), held here so a slow software frame can't
+    // lower it
     dpr: { phone: 2, laptop: 1, desk: 1 },
     at: () => { const t = document.querySelector('.mco-track'), r = t.getBoundingClientRect(); return r.top + scrollY + (r.height > innerHeight * 1.2 ? innerHeight * 0.6 : 0); },
-    // (only the scene: its words, its arrows and the stage's own shading stay live over the still)
+    // only the scene: its words, its arrows and the stage's own shading stay live over the still
     hide: '.mco-ui, .mco-ui *, .mco-from, .mco-from * { visibility: hidden !important; } .mco-stage { -webkit-mask-image: none !important; mask-image: none !important; } .mco-stage::before, .mco-stage::after { display: none !important; }',
   },
   {

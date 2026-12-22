@@ -1,51 +1,24 @@
-// The pictures inside the page (2026-12-14, Gio: "I still dont like square images/videos... Im not sure how to make them
-// more interesting, look at it as an art director"; data/variants.ts 'pics', styles/pictures.css). Until then each hung
-// as a print (styles/finish.css, rule 1), the same flat box on a wall that now has depth and a moving light. Ways for
-// them to belong to that wall were tried:
-//   light  (A) each picture lights the stone round it in its own colours, a film's light changing as it plays: the
-//          wall's own shader does it, through the same relief the lamp lights (scripts/lights.ts, scripts/wallgl.ts)
-//   step   (B) the singers, the flame, the dancer step out of their prints: the print's top becomes stone, and the
-//          figure rises out of the print into the print's old place (the cut-outs: tools/pictures/step.mjs)
-//   turn   (C) the pictures hang on pivots and turn to face you as the page carries them past, the lamp's glint
-//          crossing their glass as they turn
-//   spot   (D) a spot hung over each picture lights the stone round it from above, the picture's shadow under it
-//   inset  (E) each picture lies in the stone, a chamfer cut round it, its own light held in the chamfer
-// A was chosen (Gio, the same day: "lets try option A - but make it 10x better... do it on every image... make
-// everything click"): now every picture on the site gives the stone its light, the same way, each part of its edge in
-// its own colours: the prints, the stages, the gallery's walk and its films, the menu's and the booking page's rooms, the
-// posters; and the rooms as wide as the page (the home page's film, Интерьер's, the casting call's room, the
-// residents'), whose light comes out of their fades into the stone above and below them. B to E stay in the code, out
-// of the switch.
+// The pictures' light: every picture on the page lights the stone round it in its own colours, a film's changing as it
+// plays. Here each one's colours are read and its place kept (scripts/lights.ts); the wall draws the light
+// (scripts/wallgl.ts).
 import { follow, box, screen, pageY } from './place';
-import { glows, GRID, ZONES, ZW, type Glow } from './lights';
+import { glows, ZONES, ZW, type Glow } from './lights';
 
-const root = document.documentElement;
-const mode = () => root.getAttribute('data-v-pics') || 'light';
-/** The looks the wall draws (scripts/lights.ts, glows.look), and how dim each puts a picture's light away from the
- *  middle of the screen (glows.floor): D's spots come up the most as their pictures arrive. */
-const LOOKS: Record<string, number> = { light: 1, spot: 2, inset: 3 };
-const FLOOR = [1, 0.4, 0.12, 0.5];
-const look = () => LOOKS[mode()] || 0;
-
-/** The pictures inside the page's width (finish.css, rule 1's prints): A lights round every one of them. */
+/** The pictures inside the page's width (prints.css). */
 const PICS = [
-  '.sp-print:not(.is-cut)', // Караоке, Интерьер
-  '.sp-hero--split .sp-hero-media:not(.is-cut)', // Караоке's first screen, its singer's film
+  '.sp-print', // Караоке, Интерьер
+  '.sp-hero--split .sp-hero-media', // Караоке's first screen, its singer's film
   '.pty-stage', // the parties' film (the home page, Членство)
   '.nta-stage', // the night's four acts (О нас)
-  // (Работа's roles light only round themselves since 2026-12-16, careers.astro: five lights side by side ran into one)
   '.ab-entry-ph', // О нас: the entrance, the reception
   '.ptitle-media.ptitle-band', // an occasion's or a night's picture under its name
-  ':is(.trio, .pa) .photo:not(.ph)', // an occasion's three
-  '.pic-room .photo:not(.ph, .is-cut, .cr-shot)', // the booking page's, an occasion's, the menu's rooms (not Работа's roles)
+  '.trio .photo:not(.ph)', // an occasion's three
+  '.pic-room .photo:not(.ph, .cr-shot)', // the booking page's, an occasion's, the menu's rooms (not Работа's roles)
   '.gxd-ph', // the gallery's walk
   '.gxf-media', // the gallery's films
+  '.poster .poster-frame', // the Афиша's posters
 ];
-/** B to E were tried on these alone (the gallery, the rooms and the films came with A's second round). */
-const FIRST = ['.sp-print:not(.is-cut)', '.pty-stage', '.nta-stage', '.cr-shot', '.ab-entry-ph', '.ptitle-media.ptitle-band', ':is(.trio, .pa) .photo:not(.ph)'];
-/** The Афиша's posters light the stone too, but hold still: they hang as the club chose (styles/posters.css, A). */
-const POSTERS = '.poster .poster-frame';
-/** The rooms as wide as the page, and which of their edges go into the stone (finish.css, rule 2: --fade-room both,
+/** The rooms as wide as the page, and which of their edges go into the stone (prints.css: --fade-room both,
  *  --fade-foot the foot). Their light comes from inside the fade, through the stone it lets show. */
 const ROOMS: { sel: string; top: boolean; foot: boolean }[] = [
   { sel: '.hero .hv-film', top: false, foot: true }, // the home page's film
@@ -54,16 +27,8 @@ const ROOMS: { sel: string; top: boolean; foot: boolean }[] = [
   { sel: '.mco-stage', top: true, foot: true }, // the residents' room
 ];
 const shown = (el: HTMLElement) => el.offsetWidth > 0 && el.offsetHeight > 0;
-const pics = (sels: string[], withPosters: boolean) =>
-  Array.from(new Set(document.querySelectorAll<HTMLElement>([...sels, ...(withPosters ? [POSTERS] : [])].join(', ')))).filter(shown);
-
-/* ---------- light: the pictures' own light on the stone ---------- */
-
-// (each picture drawn as the page shows it into a small canvas the shape of its box (its picture's crop and place in
-// it, its filter, black where the box shows none of it), LONG points along its longer side; its colours read from that.
-// Drawn first into one the graphics card keeps (BIG along its longer side: big enough that the browser keeps it there),
-// so that a film's frame or a 3D room is made small on the card, and only the small picture is read back, never a
-// whole frame)
+// Each picture drawn as the page shows it into a small canvas the shape of its box (its picture's crop and place in
+// it, its filter, black where the box shows none of it), LONG points along its longer side.
 const LONG = 64;
 const BIG = 384;
 const gcv = document.createElement('canvas');
@@ -72,10 +37,6 @@ gcx.imageSmoothingQuality = 'high';
 const cv = document.createElement('canvas');
 const cx = cv.getContext('2d', { willReadFrequently: true })!;
 cx.imageSmoothingQuality = 'high';
-const small = document.createElement('canvas');
-small.width = small.height = GRID;
-const sx = small.getContext('2d', { willReadFrequently: true })!;
-sx.imageSmoothingQuality = 'high';
 /** A screen value's light (about its value to the power 2.2). */
 const LIN = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2);
 
@@ -98,9 +59,8 @@ type Lit = Glow & {
   want: boolean;
 };
 
-/** A picture the graphics card draws, where it is the one on show: the residents' room in 3D, the parties' ink film.
- *  Read only straight after it is drawn (its drawing isn't kept once the page shows it): its renderer says so with
- *  'hl:drawn' (rupture3d/scene.js, scripts/inkfilm.ts). */
+/** A picture the graphics card draws, where it is the one on show: the residents' room in 3D, the parties' ink
+ *  film. */
 function card(el: HTMLElement): HTMLCanvasElement | null {
   if (el.classList.contains('mco-stage')) return el.closest('.mco.is-3d') ? el.querySelector<HTMLCanvasElement>('canvas.mco-canvas') : null;
   if (el.classList.contains('pty-stage')) return el.classList.contains('has-film') ? el.querySelector<HTMLCanvasElement>('canvas.pty-film') : null;
@@ -118,7 +78,7 @@ function source(el: HTMLElement): Src | null {
 const ready = (m: HTMLImageElement | null): m is HTMLImageElement => !!m && m.complete && m.naturalWidth > 0;
 
 /** What the picture shows, layer by layer: the picture the graphics card draws where there is one (card); the
- *  residents' room without its 3D, its still (the room as its first frame shows it, ModelsRupture.astro) and the
+ *  residents' room without its 3D, its still (the room as its first frame shows it, Residents.astro) and the
  *  resident on show. */
 function layers(el: HTMLElement): Layer[] {
   const c = card(el);
@@ -157,7 +117,7 @@ function drawn(m: Src, r: DOMRect): [number, number, number, number] {
   return [r.left + off(px, r.width - w), r.top + off(py, r.height - h), w, h];
 }
 
-/** The filters and the see-through between the media and the picture's box (a past night's poster is grey and dim). */
+/** The filters and the see-through between the media and the picture's box. */
 function look2d(m: Element, el: HTMLElement): { filter: string; alpha: number } {
   const fs: string[] = [];
   let alpha = 1;
@@ -202,10 +162,10 @@ function compose(g: Lit, ls: Layer[]): [number, number, number] | null {
   return [cw, ch, s];
 }
 
-/** How much of each part's colour is the colour of its most vivid light (as bright as the part is): red velvet at a
- *  picture's foot gives the stone under it red light, not the brown of the velvet and the dark floor together. */
+/** How much of each part's colour is the colour of its most vivid light (as bright as the part is): red velvet at
+ *  a picture's foot gives the stone under it red light, not the brown of the velvet and the dark floor together. */
 const VIVID = 0.75;
-// (each part's sums: its light, r g b; its weight; its brightness; its vivid light, r g b, and that light's weight)
+// each part's sums: its light, r g b; its weight; its brightness; its vivid light, r g b, and that light's weight
 const P = 9;
 const sums = new Float64Array((ZW + 1) * P);
 const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -213,7 +173,7 @@ const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.072
 function add(a: number, w: number, r: number, g: number, b: number) {
   const y = lum(r, g, b), hi = Math.max(r, g, b), lo = Math.min(r, g, b);
   const c = hi > 1e-5 ? (hi - lo) / hi : 0;
-  // (a vivid light counts for its hue many times over a grey one; a dark one hardly at all)
+  // a vivid light counts for its hue many times over a grey one; a dark one hardly at all
   const v = w * (c * c + 0.03) * Math.sqrt(y);
   const o = a * P;
   sums[o] += w * r; sums[o + 1] += w * g; sums[o + 2] += w * b; sums[o + 3] += w; sums[o + 4] += w * y;
@@ -232,9 +192,9 @@ function part(a: number, out: Float32Array, o: number) {
   out[o] = r + (vr - r) * VIVID; out[o + 1] = g + (vg - g) * VIVID; out[o + 2] = b + (vb - b) * VIVID;
 }
 
-/** Its colours as light, read off the small canvas: ZONES along each side, each the light of the picture near that
- *  part of its edge, read a little way in (the nearer the edge, the more it counts), and the light of the whole of it.
- *  A room's from inside its fades (t0, b0: rows of the canvas). */
+/** Its colours as light, read off the small canvas: ZONES along each side, each the light of the picture near
+ *  that part of its edge, read a little way in (the nearer the edge, the more it counts), and the light of the
+ *  whole of it. */
 function colours(d: Uint8ClampedArray, cw: number, ch: number, t0: number, b0: number, out: Float32Array) {
   sums.fill(0);
   const y0 = Math.min(ch - 2, Math.max(0, Math.round(t0))), y1 = Math.max(y0 + 2, Math.min(ch, Math.round(ch - b0)));
@@ -263,18 +223,13 @@ function colours(d: Uint8ClampedArray, cw: number, ch: number, t0: number, b0: n
       put(3, 1 - v, w, (y * cw + k) * 4);
     }
   }
-  // (and the light of the whole of it)
+  // and the light of the whole of it
   for (let y = y0; y < y1; y++) for (let x = 0, i = y * cw * 4; x < cw; x++, i += 4) add(ZW, 1, LIN[d[i]], LIN[d[i + 1]], LIN[d[i + 2]]);
   for (let a = 0; a <= ZW; a++) part(a, out, a * 3);
 }
 
-// (in development: what the light costs the page, for measuring from outside: window.__picCost)
-const cost = { tick: 0, tickMax: 0, ticks: 0, sample: 0, sampleMax: 0, samples: 0, worst: '' };
-if (import.meta.env.DEV) (globalThis as unknown as { __picCost: typeof cost }).__picCost = cost;
-
 /** Read the picture's colours again: as they are now (`at` once), or to be eased to (a film's, a new scene's). */
 function sample(g: Lit, ls: Layer[]) {
-  const t0 = import.meta.env.DEV ? performance.now() : 0;
   try {
     const size = compose(g, ls);
     if (!size) return;
@@ -282,22 +237,10 @@ function sample(g: Lit, ls: Layer[]) {
     const d = cx.getImageData(0, 0, cw, ch).data;
     colours(d, cw, ch, g.inset[0] * s, g.inset[1] * s, g.aim);
     if (!g.read) { g.cur.set(g.aim); g.read = true; show(g); } else g.moving = true;
-    // (E's: the picture brought down to GRID × GRID)
-    if (glows.look === 3) {
-      sx.clearRect(0, 0, GRID, GRID);
-      sx.drawImage(cv, 0, 0, cw, ch, 0, 0, GRID, GRID);
-      g.px.set(sx.getImageData(0, 0, GRID, GRID).data);
-      g.dirty = true;
-    }
   } catch {
     /* not drawable yet */
   }
   g.key = keyOf(ls);
-  if (import.meta.env.DEV) {
-    const dt = performance.now() - t0;
-    cost.sample += dt; cost.samples++;
-    if (dt > cost.sampleMax) { cost.sampleMax = dt; cost.worst = g.el.className.slice(0, 30) + ' ' + keyOf(ls).slice(-40); }
-  }
 }
 
 /** Its colours as shown, handed to the wall. */
@@ -310,8 +253,8 @@ function show(g: Lit) {
   g.dirty = true;
 }
 
-/** Its colours as shown a step nearer to those last read (a film's light follows its film within a few frames, without
- *  the flicker of each read); true while they are still on their way. */
+/** Its colours as shown a step nearer to those last read (a film's light follows its film within a few frames,
+ *  without the flicker of each read); true while they are still on their way. */
 function ease(g: Lit): boolean {
   let far = 0;
   for (let i = 0; i < g.cur.length; i++) {
@@ -331,9 +274,7 @@ function there(el: HTMLElement): number {
   return k;
 }
 
-/** How much of its light is seen now, of `o` of it there: it goes dark as its room does (Интерьер's walk: a room not
- *  yet reached is dark, styles/spaces.css), between two scenes of a stage, under the casting call's room until its
- *  bulbs are on, and as the home page's film leaves (its shade, hero.css .hv5-film::after). */
+/** How much of its light is seen now, of `o` of it there: it goes dark as its room does (Интерьер's walk. */
 function seen(el: HTMLElement, o: number): number {
   let k = o;
   const st = el.closest('[data-st]');
@@ -349,28 +290,17 @@ const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
 const askWall = () => dispatchEvent(new Event('hl:wall'));
 
 const toward = (a: number, to: number, by = 0.14) => (Math.abs(to - a) < 0.004 ? to : a + (to - a) * by);
-/** How often a film's colours are read (ms), and a change of colour alone (a film's, eased) has the wall drawn again
- *  at most (HUE_MS; the page's own movement draws it every frame anyway): a phone's less often, for its battery. */
+/** How often a film's colours are read (ms), and a change of colour alone (a film's, eased) has the wall drawn
+ *  again at most (HUE_MS; the page's own movement draws it every frame anyway): a phone's less often, for its
+ *  battery. */
 const PHONE = matchMedia('(max-width: 899px)').matches;
-// (a computer's were 90 and 33 until 2026-12-15, Luka: "i hear how my pc gets louder on that section", of the parties'
-// film: each read of a film drawn by the card waits for the card, and each colour step redrew the whole wall; the light
-// eases between them, so these steps don't show)
 const EVERY = PHONE ? 140 : 150;
 const HUE_MS = PHONE ? 66 : 50;
 let hueAt = 0;
 
 function tick(now: number) {
-  if (import.meta.env.DEV) {
-    const t0 = performance.now();
-    tick0(now);
-    const dt = performance.now() - t0;
-    cost.tick += dt; cost.ticks++; cost.tickMax = Math.max(cost.tickMax, dt);
-  } else tick0(now);
-}
-function tick0(now: number) {
   raf = 0;
-  const n = look();
-  if (!n || !glows.list.length) return;
+  if (!glows.list.length) return;
   const y = pageY(), { h, w } = screen();
   let busy = false, changed = false, hue = false;
   for (const g of glows.list as Lit[]) {
@@ -394,12 +324,10 @@ function tick0(now: number) {
       g.k = k; g.o = oo; g.lift = lift; changed = true;
       if (k !== want || oo !== o || lift !== g.liftTo) busy = true;
     }
-    // (a spot's light is its own: the picture's colours aren't wanted)
-    if (n === 2) continue;
     const ls = layers(g.el);
     if (moves(ls)) {
       busy = true;
-      // (a film read every EVERY ms; a picture the card draws asked for, and read as it is next drawn: setLight)
+      // a film read every EVERY ms; a picture the card draws asked for, and read as it is next drawn: setLight
       if (now - g.t > EVERY) {
         if (ls[0].m instanceof HTMLCanvasElement) g.want = true;
         else { sample(g, ls); g.t = now; }
@@ -423,12 +351,12 @@ function measure() {
     if (g.live) glows.live = true;
     if (g.live && g.kind === 1 && !g.corners) g.corners = corners(g.el) ?? undefined;
     if (g.kind === 2) g.inset = fades(g.el);
-    // (their colours read again at their new size)
+    // their colours read again at their new size
     g.key = '';
   }
 }
-/** Four marks of no size at a picture's corners (top left, top right, foot right, foot left), for the wall to find
- *  them wherever the page shows them (lights.ts, Glow.corners); none where the picture can't hold them. */
+/** Four marks of no size at a picture's corners (top left, top right, foot right, foot left), for the wall to
+ *  find them wherever the page shows them (lights.ts, Glow.corners); none where the picture can't hold them. */
 function corners(el: HTMLElement): HTMLElement[] | null {
   if (el instanceof HTMLImageElement || el instanceof HTMLVideoElement || el instanceof HTMLCanvasElement) return null;
   if (getComputedStyle(el).position === 'static') return null;
@@ -451,8 +379,8 @@ const pinned = (el: HTMLElement) => {
   }
   return false;
 };
-/** A room's fades, top and foot, in CSS px: finish.css --fade-d (34% of the screen's height, 150 to 320px, and never
- *  more than 34% of the room's). */
+/** A room's fades, top and foot, in CSS px: prints.css --fade-d (34% of the screen's height, 150 to 320px, and
+ *  never more than 34% of the room's). */
 function fades(el: HTMLElement): [number, number] {
   const spec = ROOMS.find((r) => el.matches(r.sel));
   if (!spec) return [0, 0];
@@ -460,32 +388,22 @@ function fades(el: HTMLElement): [number, number] {
   return [spec.top ? fd : 0, spec.foot ? fd : 0];
 }
 
-let hovers: AbortController | null = null;
-let draws: AbortController | null = null;
-function setLight(n: number) {
+/** Finds the page's pictures and starts their light. */
+function setLight() {
   glows.reset();
-  hovers?.abort();
-  hovers = null;
-  draws?.abort();
-  draws = new AbortController();
-  glows.look = n;
-  glows.floor = FLOOR[n] ?? 1;
-  if (!n) return askWall();
-  // (A lights every picture, the rooms as wide as the page among them; D and E only the prints they were tried on; the
-  // Афиша's posters take A's light and D's spot, but hang on their standoffs: never set into the stone)
-  const all = pics(n === 1 ? PICS : FIRST, n !== 3).map((el) => ({ el, kind: 1 }));
-  if (n === 1) for (const r of ROOMS) for (const el of document.querySelectorAll<HTMLElement>(r.sel)) if (shown(el)) all.push({ el, kind: 2 });
+  glows.on = true;
+  const all = Array.from(document.querySelectorAll<HTMLElement>(PICS.join(', '))).filter(shown).map((el) => ({ el, kind: 1 }));
+  for (const r of ROOMS) for (const el of document.querySelectorAll<HTMLElement>(r.sel)) if (shown(el)) all.push({ el, kind: 2 });
   const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (hover) hovers = new AbortController();
   for (const { el, kind } of all) {
     const g: Lit = {
       el, kind, slot: -1, used: 0, inset: [0, 0], live: false, host: (el.closest('section') as HTMLElement) || document.body,
-      x: 0, w: 0, k: 0, o: 0, lift: 0, liftTo: 0, px: new Uint8ClampedArray(GRID * GRID * 4), zones: new Uint8ClampedArray(ZW * 4),
+      x: 0, w: 0, k: 0, o: 0, lift: 0, liftTo: 0, zones: new Uint8ClampedArray(ZW * 4),
       whole: [0, 0, 0], dirty: true, key: '', t: -1e9, aim: new Float32Array(ZW * 3 + 3), cur: new Float32Array(ZW * 3 + 3), read: false, moving: false,
       want: false,
     };
     glows.list.push(g);
-    // (a picture the card draws: read as it is drawn, when asked)
+    // a picture the card draws: read as it is drawn, when asked
     for (const c of el.querySelectorAll<HTMLCanvasElement>('canvas.mco-canvas, canvas.pty-film')) {
       c.addEventListener('hl:drawn', () => {
         if (!g.want || card(el) !== c) return;
@@ -493,14 +411,12 @@ function setLight(n: number) {
         g.t = performance.now();
         sample(g, [{ m: c, r: c.getBoundingClientRect() }]);
         wake();
-      }, { signal: draws.signal });
+      });
     }
-    // (a computer's pointer over a picture lifts its light a little: lights.ts LIFT)
-    if (hovers && kind === 1) {
-      const on = () => { g.liftTo = 1; wake(); };
-      const off = () => { g.liftTo = 0; wake(); };
-      el.addEventListener('pointerenter', on, { signal: hovers.signal });
-      el.addEventListener('pointerleave', off, { signal: hovers.signal });
+    // a computer's pointer over a picture lifts its light a little: lights.ts LIFT
+    if (hover && kind === 1) {
+      el.addEventListener('pointerenter', () => { g.liftTo = 1; wake(); });
+      el.addEventListener('pointerleave', () => { g.liftTo = 0; wake(); });
     }
   }
   measure();
@@ -508,99 +424,13 @@ function setLight(n: number) {
   askWall();
 }
 
-/* ---------- step: the figures that step out of their prints ---------- */
-
-// each photograph whose figure steps out: how much of its top becomes stone (its share of the photograph's height),
-// and its shape (width over height). The cut-outs are tools/pictures/step.mjs's.
-const STEPS: Record<string, { cut: number; ir: number }> = {
-  'gallery-22-teal-singer': { cut: 0.36, ir: 1344 / 2016 },
-  'gallery-09-singer': { cut: 0.31, ir: 1500 / 2000 },
-  'gallery-21-flame-bar': { cut: 0.25, ir: 1344 / 2016 },
-  'gallery-19-red-arches': { cut: 0.3, ir: 864 / 1152 },
-};
-
-function setStep(on: boolean) {
-  document.querySelectorAll('.sp-step').forEach((n) => n.remove());
-  document.querySelectorAll<HTMLElement>('.sp-hang.has-step').forEach((n) => n.classList.remove('has-step'));
-  if (!on) return;
-  for (const img of document.querySelectorAll<HTMLImageElement>('.sp-hang:not(.is-cut) > .sp-print > img')) {
-    const name = (img.getAttribute('src') || '').split('/').pop()!.replace(/\.\w+(\?.*)?$/, '');
-    const s = STEPS[name];
-    const hang = img.closest<HTMLElement>('.sp-hang');
-    if (!s || !hang) continue;
-    hang.classList.add('has-step');
-    hang.style.setProperty('--cut', String(s.cut));
-    hang.style.setProperty('--ir', String(s.ir));
-    hang.style.setProperty('--rs', String(s.ir / (1 - s.cut)));
-    const st = document.createElement('img');
-    st.className = 'sp-step';
-    st.alt = '';
-    st.setAttribute('aria-hidden', 'true');
-    st.decoding = 'async';
-    st.src = `/media/step/${name}-step.webp`;
-    hang.append(st);
-  }
-}
-
-/* ---------- turn: the pictures on pivots ---------- */
-
-let turning: HTMLElement[] = [];
-function setTurn(on: boolean) {
-  for (const el of turning) { for (const k of ['--turn', '--side', '--turn-max', '--persp']) el.style.removeProperty(k); el.querySelector(':scope > .pic-glint')?.remove(); }
-  turning = [];
-  if (!on) return;
-  const { w } = screen();
-  const phone = matchMedia('(max-width: 899px)').matches;
-  turning = pics(FIRST, false);
-  for (const el of turning) {
-    const r = el.getBoundingClientRect();
-    // (at most 22° on a computer and 16° on a phone; a wide picture less, as its far edge would otherwise come well out
-    // of the wall, and seen from further off)
-    el.style.setProperty('--turn-max', Math.max(5, (phone ? 16 : 22) * Math.min(1, 560 / Math.max(1, r.width))).toFixed(2));
-    el.style.setProperty('--persp', `${Math.round(Math.max(1200, r.width * 2.4))}px`);
-    // (a picture left of the screen's middle turns one way, one right of it the other: the two of a pair turn to each
-    // other)
-    el.style.setProperty('--side', r.left + r.width / 2 < w / 2 - 20 ? '1' : r.left + r.width / 2 > w / 2 + 20 ? '-1' : '1');
-    const i = document.createElement('i');
-    i.className = 'pic-glint';
-    i.setAttribute('aria-hidden', 'true');
-    el.append(i);
-  }
-  turnAsk();
-}
-const { ask: turnAsk } = follow((y) => {
-  if (mode() !== 'turn') return;
-  const { h } = screen();
-  for (const el of turning) {
-    const b = box(el, y);
-    if (b.bottom < -80 || b.top > h + 80) continue;
-    // from 1 as it comes in at the foot of the screen to -1 as it goes out at the top; 0 with its middle on the
-    // screen's
-    const t = Math.max(-1, Math.min(1, (b.top + b.height / 2 - h / 2) / (h / 2 + b.height / 2)));
-    el.style.setProperty('--turn', t.toFixed(4));
-  }
-});
-
-/* ---------- the switch ---------- */
-
-let was = '';
-function apply() {
-  const m = mode();
-  if (m === was) return;
-  was = m;
-  setLight(look());
-  setStep(m === 'step');
-  setTurn(m === 'turn');
-}
-
 const start = () => {
-  apply();
-  new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-v-pics'] });
-  addEventListener('resize', () => { if (look()) { measure(); wake(); } if (mode() === 'turn') turnAsk(); });
-  // (what can change a picture's light: the page moving (its light comes up towards the screen's middle: the wall is
-  // asked even where it stands still, data-wall-still), its entrance, its room lit, a film starting, a picture loaded)
-  follow(() => { if (look()) { wake(); askWall(); } });
-  new MutationObserver(() => { if (look()) wake(); }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
-  for (const t of ['playing', 'pause', 'seeked', 'load']) document.addEventListener(t, () => { if (look()) wake(); }, { capture: true });
+  setLight();
+  addEventListener('resize', () => { measure(); wake(); });
+  // What can change a picture's light: the page moving (its light comes up towards the screen's middle: the wall is
+  // asked even where it stands still, data-wall-still), its entrance, its room lit, a film starting.
+  follow(() => { wake(); askWall(); });
+  new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  for (const t of ['playing', 'pause', 'seeked', 'load']) document.addEventListener(t, wake, { capture: true });
 };
 if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });

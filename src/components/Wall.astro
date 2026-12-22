@@ -1,13 +1,11 @@
 ---
 // THE WALL: the ground of every page (styles/wall.css says what it is made of). Stands first in the body, behind
-// everything. The stone stands still behind the page, one screen of it (since 2026-12-14; until then it travelled at a
-// part of the page's speed); the script below swings the lamp from side to side as the page scrolls, and the stone's
-// relief is lit by it (scripts/wallgl.ts). Without the script, or where less motion is asked for, it stands as it is
-// drawn here.
+// everything. The stone stands still behind the page, one screen of it; the script below swings the lamp from side to
+// side as the page scrolls, and the stone's relief is lit by it (scripts/wallgl.ts). Without the script, or where
+// less motion is asked for, it stands as it is drawn here.
 ---
-<!-- (the pictures the WebGL wall draws, named here because the build stamps each picture's address in the page and the
-     stylesheet with its fingerprint, not in scripts: the stone's relief and the broad swells under it, each whole and
-     a phone's middle of it, and the lattice; 2026-12-10, the relief 2026-12-14) -->
+{/* The pictures the WebGL wall draws, named here because the build stamps each picture's address in the page and
+     the stylesheet with its fingerprint, not in scripts: the stone's relief and the broad swells under it. */}
 <div class="wall" aria-hidden="true" data-wall
   data-relief="/img/wall/relief.avif" data-relief-p="/img/wall/relief-p.avif" data-relief-lo="/img/wall/relief-lo.avif" data-relief-lo-p="/img/wall/relief-lo-p.avif"
   data-lily="/img/wall/lily.svg" data-lilies="/img/wall/lilies.svg">
@@ -21,20 +19,12 @@
 <script>
   import { follow, pageY } from '../scripts/place';
   import type { GlWall } from '../scripts/wallgl';
-  // The lamp swings with the page (styles/wall.css):
-  //   --lamp  the lamp's angle from straight down, in degrees: a slow swing, one way and back in TURN screens
-  // The stone stands (2026-12-14, Gio: "just have it 1 viewport fixed, no scroll all the time, make it darker, but have
-  // light / shadow effect on scroll so it's not too static"): until then it slid up by a part of the page's scroll,
-  // DEPTH (0.55), as --wy. The light is what moves now: the lamp's swing lights the stone's relief, its lit faces and
-  // its shadows turning as the lamp goes over (scripts/wallgl.ts).
-  // One write to the wall per frame, and only while the page moves (from the frame's own scroll: scripts/place.ts).
-  // Once the page has loaded and the stone may be seen, the wall is drawn as one picture instead (scripts/wallgl.ts,
-  // 2026-12-10), lit by the lamp at each of the screen's pixels. Its five CSS layers, two of them blended on every
-  // frame, were half the late frames of a phone's scroll.
+  // The lamp swings with the page (styles/wall.css): --lamp the lamp's angle from straight down, in degrees: a slow
+  // swing, one way and back in TURN screens The stone stands.
   const DEPTH = 0;
   const SWING = 23;
   const TURN = 4.6;
-  const START = 0.52; // (where in its swing the lamp hangs on a page's first screen: a little to the right)
+  const START = 0.52; // where in its swing the lamp hangs on a page's first screen: a little to the right
   const wall = document.querySelector<HTMLElement>('[data-wall]');
   const stone = wall?.querySelector<HTMLElement>('.wall-stone');
   if (wall && stone && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -45,9 +35,8 @@
       vh = wall.offsetHeight || innerHeight;
       len = Math.max(1, stone.offsetHeight - vh);
     };
-    // (a page that asks for it, data-wall-still, has its wall hold still behind it: the stone and the lamp stay as on
-    // its first screen while the page scrolls over them; the gallery, 2026-12-14, Gio: "i want it to be sticky, non
-    // scrollable, the bg", its photographs walking towards you over a wall that no longer slides)
+    // A page that asks for it, data-wall-still, has its wall hold still behind it: the stone and the lamp stay as on
+    // its first screen while the page scrolls over them.
     const still = !!document.querySelector('[data-wall-still]');
     const draw = (at: number) => {
       const y = still ? 0 : Math.max(0, at);
@@ -57,11 +46,11 @@
       if (DEPTH) wall.style.setProperty('--wy', wy.toFixed(1));
       wall.style.setProperty('--lamp', lamp.toFixed(2));
     };
-    // (a still wall isn't drawn again as the page moves: only once the window has changed)
+    // a still wall isn't drawn again as the page moves: only once the window has changed
     const { ask } = still ? { ask: () => { requestAnimationFrame(() => draw(0)); } } : follow(draw);
     measure();
     draw(pageY());
-    // (drawn again when a picture's own light on it changes: a film playing, a picture coming on; scripts/pictures.ts)
+    // drawn again when a picture's own light on it changes: a film playing, a picture coming on; scripts/pictures.ts
     addEventListener('hl:wall', () => ask());
 
     // the wall as one picture
@@ -72,16 +61,17 @@
     const fit = () => `${innerWidth}x${devicePixelRatio}`;
     let tries = 0;
     let upT = 0;
-    // (made again a moment after the window settles; given up after three tries in a row that came to nothing)
+    // Made again a moment after the window settles.
     const later = () => { clearTimeout(again); if (++tries <= 3) again = window.setTimeout(make, 400); };
-    // (the CSS wall again: the picture's context lost, or the window changed under it)
+    // the CSS wall again: the picture's context lost, or the window changed under it
     const back = () => {
       gen++;
       const was = gw;
       gw = null;
       clearTimeout(upT);
       wall.classList.remove('gl-on', 'is-gl');
-      // (and with it the CSS wall's own lamp, which stays off while this one is coming: Base.astro, wall.css html.gl-wall)
+      // and with it the CSS wall's own lamp, which stays off while this one is coming: Base.astro, wall.css
+      // html.gl-wall
       document.documentElement.classList.remove('gl-wall');
       was?.dispose();
       wall.querySelectorAll('.wall-gl').forEach((c) => c.remove());
@@ -101,15 +91,15 @@
         console.warn('wall gl', err);
       }
       making = false;
-      // (it can't be drawn here after all: the CSS wall is the wall, its own lamp on again)
+      // it can't be drawn here after all: the CSS wall is the wall, its own lamp on again
       if (!made) { document.documentElement.classList.remove('gl-wall'); return; }
-      // (the window changed while it was being made: made again, for the window as it is now)
+      // the window changed while it was being made: made again, for the window as it is now
       if (my !== gen) { made.dispose(); later(); return; }
       gw = made;
       tries = 0;
       draw(pageY());
-      // (its first frame drawn, it comes up over the CSS layers, which then go: wall.css, .gl-on; lit at each pixel, it
-      // is not quite the stone's picture, so it never changes in one frame)
+      // its first frame drawn, it comes up over the CSS layers, which then go: wall.css, .gl-on; lit at each pixel,
+      // it is not quite the stone's picture, so it never changes in one frame
       requestAnimationFrame(() => {
         if (gw !== made) return;
         draw(pageY());
@@ -123,7 +113,7 @@
       measure();
       ask();
     });
-    // (not before the page has loaded, and not while the shut 18+ door keeps the stone away: wall.css, .wall-go)
+    // not before the page has loaded, and not while the shut 18+ door keeps the stone away: wall.css, .wall-go
     const root = document.documentElement;
     const seen = () => !root.classList.contains('has-gate') || /\b(age-ok|gate-out|wall-go)\b/.test(root.className);
     const soon = () => ('requestIdleCallback' in window ? requestIdleCallback(() => make(), { timeout: 2000 }) : setTimeout(make, 300));

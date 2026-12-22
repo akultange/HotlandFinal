@@ -1,20 +1,8 @@
 ---
-// Careers: the page the casting call leads to (its «Подробнее»). Five parts:
-//   1. the title, what this is and the two ways to apply (the form, Telegram);
-//   2. the five roles, each a card with a picture of that work in the club, straight under the title so they are
-//      on the first screen. A card opens the application with its role already chosen (Apply.astro);
-//   3. «За кулисами», the club as its team sees it: the apron in the dark and four points (Backstage.astro, also on
-//      О нас; 2026-12-11);
-//   4. «Вопросы и ответы»: what people ask before they apply, then after, two columns of questions that open in
-//      place (global.css .faq; 2026-12-11). Pay and hours are said in person, as the last answer says;
-//   5. how applying goes, as the closing invitation is on the other pages (global.css, .cta-card): the three steps as
-//      one way through the form, when the club answers, the two ways to apply again, and beside them, drawn on the
-//      wall as the invitation's guest is, the club's door ajar with its red light coming out under it (LineArt
-//      "door"). (2026-12-01, Luka: "this section needs a complete redesign, it doesn't fit our branding": it was a
-//      photograph of a sign plate on warm concrete, and the three steps were names over hairlines that read as empty
-//      fields of a form.)
-// (It was a list of five thin lines beside one small dark picture, and under it a second, bare block that
-// repeated the title's two buttons.)
+// Careers: the page the casting call leads to (its «Подробнее»). Five parts: 1. the title, what this is and the two
+// ways to apply (the form, Telegram); 2. the five roles, each a card with a picture of that work in the club,
+// straight under the title so they are on the first screen. A card opens the application with its role already chosen
+// (Apply.astro); 3.
 import Base from '../../layouts/Base.astro';
 import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
@@ -23,10 +11,7 @@ import { photo } from '../../data/images';
 import { type Lang, ui, tr, langPaths } from '../../data/i18n';
 import { careers, media } from '../../data/content';
 import { keepShort } from '../../data/format';
-import LineArt from '../../components/LineArt.astro';
 import InkArt from '../../components/InkArt.astro';
-import VariantSwitch from '../../components/VariantSwitch.astro';
-import { show as showV, choosing as choosingV } from '../../data/variants';
 import Backstage from '../../components/Backstage.astro';
 import CareersCall from '../../components/CareersCall.astro';
 
@@ -36,11 +21,7 @@ const t = ui[lang];
 const ru = lang === 'ru';
 const zh = lang === 'zh';
 
-// Each role's picture, from the gallery: which one, and how it is cut for a card. The pictures are dark at their
-// edges, so each is drawn larger than its frame (zoom) around the part that matters (at: where that part is in the
-// picture), and the frame holds the lit middle. The last one, the hall, is a wide picture: on a phone its card is
-// wide too. (2026-11-22: the artists' card shows the stage, three dancers against the light, in place of an artist
-// in a bodysuit at the pole: a content card, not the gallery.)
+// Each role's picture, from the gallery: which one, and how it is cut for a card.
 const shots = [
   { img: 'gallery-23-eclipse.webp', at: '59% 60%', zoom: 1.08 },
   { img: 'gallery-08-hostess-door.webp', at: '50% 46%', zoom: 1.38 },
@@ -52,7 +33,7 @@ const roles = await Promise.all(careers.roles.map(async (r, i) => ({
   name: tr(r, lang),
   shot: shots[i],
   src: media(shots[i].img),
-  set: await photo(media(shots[i].img), '(min-width: 900px) min(19vw, 260px), (min-width: 600px) 46vw, 92vw'),
+  set: await photo(media(shots[i].img), '(min-width: 900px) min(19vw, 260px), (min-width: 600px) 46vw, 92vw', i > 1),
 })));
 const steps = ru ? ['Роль', 'Как связаться', 'Пара слов о себе'] : zh ? ['岗位', '联系方式', '自我介绍'] : ['The role', 'How to reach you', 'A few words about you'];
 // The questions, in two columns: before applying, then after. An answer may name the club's night ({hours}).
@@ -60,26 +41,23 @@ const hours = hoursLine(lang);
 const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lang).replace('{hours}', hours), lang) }));
 const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(faq.length / 2))];
 ---
-<Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} closing={false} heavyScroll>
+<Base lang={lang} title={t.footer.careers} description={tr(careers.lead, lang)} heavyScroll>
   <PageTitle
     crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.footer.careers }]}
     title={t.footer.careers}
     sub={tr(careers.title, lang)}
   >
-    {/* (no lead under the title: 2026-12-20, Luka, «HOTLAND открывается, и мы собираем команду…» selected, "remove
-        this"; it stays the page's description for search and in the casting call on the other pages) */}
-    <!-- the main action is the form, as in the casting call on the other pages; Telegram is the second one -->
+    {/* the main action is the form, as in the casting call on the other pages; Telegram is the second one */}
     <a class="btn btn-crimson" href="#apply" data-apply>{ru ? 'Заполнить анкету' : zh ? '填写申请表' : 'Apply'}</a>
     {site.telegramCasting && <a class="btn btn-line" href={site.telegramCasting} target="_blank" rel="noopener">{tr(careers.cta, lang)}</a>}
-    {/* (the club's notes 1.5, C03: the number too, for those who would rather call) */}
     <CareersCall lang={lang} />
   </PageTitle>
 
-  <!-- 01 The roles -->
-  <!-- (a room since 2026-12-01: the roles' photographs hang in the dark, global.css «A picture in a room») -->
+  {/* 01 The roles */}
   <section class="sec-t cr-sec pic-room" data-room>
+    <h2 class="sr-only" id="cr-who">{ru ? 'Кого мы ищем' : zh ? '我们在找谁' : 'Who we’re looking for'}</h2>
     <div class="wrap">
-      <ul class="cr-roles" role="list" aria-label={ru ? 'Кого мы ищем' : zh ? '我们在找谁' : 'Who we’re looking for'}>
+      <ul class="cr-roles" aria-labelledby="cr-who">
         {roles.map((r, i) => (
           <li>
             <a class="cr-role" href="#apply" data-apply data-apply-role={i}>
@@ -93,10 +71,10 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     </div>
   </section>
 
-  <!-- 02 Behind the curtain: the apron in the dark, the four points (Backstage.astro, as on О нас) -->
+  {/* 02 Behind the curtain: the apron in the dark, the four points (Backstage.astro, as on О нас) */}
   <Backstage lang={lang} />
 
-  <!-- 03 Questions: two columns, before applying and after; each question opens its answer in place -->
+  {/* 03 Questions: two columns, before applying and after; each question opens its answer in place */}
   <section class="sec cr-faq" id="questions" aria-labelledby="cr-faq-h">
     <div class="wrap">
       <div class="bighead bh-line">
@@ -119,8 +97,8 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     </div>
   </section>
 
-  <!-- 04 Applying: the full-screen dialog (Apply.astro), three short steps; the second way is Telegram. The closing
-       invitation's card, with the club's door ajar drawn on the wall beside the words -->
+  {/* 04 Applying: the full-screen dialog (Apply.astro), three short steps; the second way is Telegram. The
+       closing invitation's card, with the club's door ajar drawn on the wall beside the words */}
   <section class="sec" id="apply">
     <div class="wrap">
       <div class="cta-card cr-apply">
@@ -131,7 +109,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
             <p class="lead">{ru ? 'Три коротких шага. Ответим в течение двух дней.' : zh ? '三个简短步骤。我们将在两天内回复。' : 'Three short steps. We reply within two days.'}</p>
           </div>
           <div class="cta-act">
-            <ol class="cr-steps" role="list" aria-label={ru ? 'Анкета: три шага' : zh ? '申请表：三个步骤' : 'The form: three steps'}>
+            <ol class="cr-steps" aria-label={ru ? 'Анкета: три шага' : zh ? '申请表：三个步骤' : 'The form: three steps'}>
               {steps.map((s) => <li><span>{s}</span></li>)}
             </ol>
             <div class="btns">
@@ -141,10 +119,8 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
             <CareersCall lang={lang} />
           </div>
         </div>
-        <div class:list={['cta-art cr-art', { 'vx-host': choosingV('drawings') }]}>
-          <VariantSwitch name="drawings" />
-          {showV('drawings', 'ink') && <div class="vx-part cta-guest" data-v="drawings:ink"><InkArt src="comic-door.webp" boil="comic-door-boil.webp" draw="comic-door-draw.webp" fx="snow" w={896} h={1120} alt={ru ? 'Рисунок тушью: дверь клуба приоткрыта, из щели льётся красный свет по мокрой брусчатке, бархатный канат, снег' : zh ? '墨线画：俱乐部的门半开，红光从门缝流到湿漉漉的石板路上，天鹅绒围绳，飘雪' : 'An ink drawing: the club’s door ajar, red light pouring from the gap across the wet cobbles, the velvet rope, falling snow'} /></div>}
-          {showV('drawings', 'line') && <div class="vx-part cta-guest" data-v="drawings:line"><LineArt name="door" class="cta-guest cr-door" /></div>}
+        <div class="cta-art cr-art">
+          <InkArt src="comic-door.webp" boil="comic-door-boil.webp" draw="comic-door-draw.webp" fx="snow" w={896} h={1120} alt={ru ? 'Рисунок тушью: дверь клуба приоткрыта, из щели льётся красный свет по мокрой брусчатке, бархатный канат, снег' : zh ? '墨线画：俱乐部的门半开，红光从门缝流到湿漉漉的石板路上，天鹅绒围绳，飘雪' : 'An ink drawing: the club’s door ajar, red light pouring from the gap across the wet cobbles, the velvet rope, falling snow'} />
         </div>
       </div>
     </div>
@@ -153,21 +129,14 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
 
 <style>
   /* ---------- The roles ----------
-     Five cards in one row, each a picture with its name and the way in under it (no numbers); the whole card is
-     the link. Under 900px: two to a row, and the fifth, the hall, a wide card across both. */
-  /* (the cards start a little further under the title's buttons than a section's first line does, and what follows
-     them comes one section's air under them, not two: since 2026-12-11 that is «За кулисами», a room as they are,
-     the two one dark) */
+     Five cards in one row, each a picture with its name and the way in under it (no numbers); the whole card is the
+     link. Under 900px: two to a row, and the fifth, the hall, a wide card across both. */
+  /* The cards start a little further under the title's buttons than a section's first line does, and what
+     follows them comes one section's air under them, not two. */
   .sec-t.cr-sec { padding-bottom: 0; }
-  /* (2026-12-16, Luka: "i dont like lighting here, this 5 cards feel like one flat card": the wall's light from all five
-     ran together into one red field round the row, the stone between them as lit as their edges; then each card's own
-     light in its own colour was "too much ... feels like a strip club". Now each card is a print of its own and only
-     that: the stone dark between them, and wider; a hairline of steel at its edge; its shadow under it, so it hangs on
-     the stone, off it; under the pointer, a breath of the club's red behind it (scripts/pictures.ts no longer lights the
-     wall for these)) */
   .cr-sec .cr-roles { gap: clamp(22px, 2.2vw, 40px); }
   .cr-sec .cr-roles .cr-shot.photo {
-    /* (!important: the rooms' rule for every picture in them (brand15.css) is written with an id in it) */
+    /* !important: the rooms' rule for every picture in them (prints.css) is written with an id in it */
     outline: 1px solid rgb(236 236 237 / .16) !important; outline-offset: -1px;
     box-shadow: 0 28px 34px -18px rgb(0 0 0 / .95), 0 6px 14px -6px rgb(0 0 0 / .7) !important;
     transition: scale .25s var(--ease-out), box-shadow .5s var(--ease-out);
@@ -175,16 +144,15 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   @media (hover: hover) {
     .cr-sec .cr-role:hover .cr-shot.photo { box-shadow: 0 0 26px -8px rgb(214 18 11 / .38), 0 28px 34px -18px rgb(0 0 0 / .95), 0 6px 14px -6px rgb(0 0 0 / .7) !important; }
   }
-  .cr-roles { list-style: none; margin: clamp(10px, 1.7vw, 26px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 22px); }
+  .cr-roles { list-style-type: ""; margin: clamp(10px, 1.7vw, 26px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 22px); }
   .cr-role { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: 6px 10px; color: var(--fg); -webkit-tap-highlight-color: transparent; }
   .cr-shot.photo { grid-column: 1 / -1; aspect-ratio: 3 / 4; margin-bottom: 8px; }
-  /* (the hairline round pictures that stand side by side, global.css: three of the five are dark to their edges,
-     and without it their cards had no shape beside the two bright ones) */
+  /* The hairline round pictures that stand side by side, global.css. */
   .cr-shot.photo::after { box-shadow: inset 0 0 0 1px var(--rule); }
-  /* (drawn larger than its frame around the part that matters: --at, --zoom, set per picture above) */
+  /* drawn larger than its frame around the part that matters: --at, --zoom, set per picture above */
   .cr-shot img { object-position: var(--at, 50% 50%); transform-origin: var(--at, 50% 50%); transform: scale(var(--zoom, 1)); }
-  /* (a role's way in is a control: the Label, the arrow in steel) */
-  .cr-k { font: 500 var(--item-s)/1.25 var(--f-text); text-wrap: balance; } /* (a name in a small card: the text face's item-s) */
+  /* a role's way in is a control: the Label, the arrow in steel */
+  .cr-k { font: 500 var(--item-s)/1.25 var(--f-text); text-wrap: balance; } /* a name in a small card: the text face's item-s */
   .cr-go { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; font: var(--label-wght) 12px/1.2 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2); transition: color .3s ease, gap .3s var(--ease-out); }
   .cr-go i { font: 400 14px/1 var(--f-text); font-style: normal; letter-spacing: 0; color: var(--steel-hi); }
   @media (hover: hover) {
@@ -202,30 +170,22 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   }
 
   /* ---------- Applying ----------
-     The invitation's card (global.css, .cta-card) with this page's words: the title a step smaller than the
-     invitation's (its first word is longer), the three steps as one way through the form, the two buttons; and
-     beside them on the wall, as the invitation's guest is drawn (footers.css, .cta-art), the club's door ajar. */
-  /* (the card's title is a section's heading here, not the page's name: the Dial at a section heading's size and
-     weight, global.css .t-l, and its two halves on one line, never a word to a line) */
+     The invitation's card (global.css,.cta-card) with this page's words: the title a step smaller than the
+     invitation's (its first word is longer), the three steps as one way through the form, the two buttons. */
+  /* the card's title is a section's heading here, not the page's name: the Dial at a section heading's size and
+     weight, global.css .t-l, and its two halves on one line, never a word to a line */
   .cr-apply .cta-h { font-size: var(--dial-head); font-weight: var(--dial-head-wght); }
   .cr-apply .cta-h :global(em) { display: inline; }
   .cr-apply-head { display: grid; gap: clamp(12px, 1.6cqw, 20px); }
   .cr-apply-head .lead { max-width: 30ch; text-wrap: pretty; }
-  /* the three steps as one way: a hairline of steel through the three marks, each step's name under its mark in the
-     Label's spaced capitals; in order, unnumbered (Gio's rule: no numerals beside names). They say what the form asks;
-     they are not fields to fill.
-     (the review call of 15 December, Levonika: «не кружочки ставить а именно вот эту фишечку взять»; then 2026-12-16,
-     Luka, with the brandbook's «Графический элемент I. Разрыв со свечением изнутри»: "first that with red lighting, than
-     that red, and that grey/steel". The marks are the brand's own rupture, as the brandbook draws it (global.css
-     --needle, the slit sharp at both ends with the L's foot at its middle), in its three states: the step one is on,
-     lit red from inside; the next in the quiet red; the last in steel. The line runs through each at the foot's
-     height, and from the lit one the way is lit.) */
+  /* The three steps as one way: a hairline of steel through the three marks, each step's name under its mark in
+     the Label's spaced capitals; in order, unnumbered. They say what the form asks; they are not fields to fill. */
   .cr-steps {
     --mark: 52px;
-    position: relative; list-style: none; margin: 0 0 clamp(6px, 1cqw, 12px); padding: 0; width: 100%;
+    position: relative; list-style-type: ""; margin: 0 0 clamp(6px, 1cqw, 12px); padding: 0; width: 100%;
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(10px, 1.6cqw, 20px);
   }
-  /* (the foot of the L stands at .5065 of the mark's height: the line there) */
+  /* the foot of the L stands at .5065 of the mark's height: the line there */
   .cr-steps::before {
     content: ''; position: absolute; left: 0; right: 0; top: calc(var(--mark) * .5065 - .5px); height: 1px;
     background: linear-gradient(90deg, var(--rule-2), var(--rule-2) 70%, transparent);
@@ -235,9 +195,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     background: radial-gradient(60% 50% at 0% 50%, rgb(255 255 255 / .9), var(--lit-core) 8%, color-mix(in srgb, var(--lit) 70%, transparent) 26%, color-mix(in srgb, var(--lit) 22%, transparent) 60%, transparent 100%);
   }
   .cr-steps li { position: relative; padding-top: calc(var(--mark) + 4px); min-width: 0; }
-  /* (the slit stands on the step's point: it runs at .472 of the mark's width) */
-  /* (2026-12-16, Luka: "it must feel from left to right, BIG to small": the lit mark the largest, the quiet red smaller,
-     the steel smallest, each with its foot on the line) */
+  /* the slit stands on the step's point: it runs at .472 of the mark's width */
   .cr-steps li::before {
     --h: var(--mark);
     content: ''; position: absolute; left: 0; top: calc(var(--mark) * .5065 - var(--h) * .5065); height: var(--h); width: auto; aspect-ratio: 127.8 / 596.58;
@@ -252,13 +210,10 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     letter-spacing: var(--label-track); text-transform: uppercase; color: var(--fg-2); text-wrap: balance;
   }
   .cr-steps li:first-child span { color: var(--shirt); }
-  /* (the door on the wall, as large as the invitation's guest, a little in from the marks at its corners) */
-  .cr-door { max-width: 640px; }
 
   /* ---------- Questions ----------
-     Two columns of questions (global.css .faq: a hairline under each, the sign at its end, the answer sliding open):
-     before applying on the left, after on the right; one column on a phone. An open question's rule carries the
-     line of light, struck from its middle, as a chosen row's does; the sign stays steel. */
+     Two columns of questions (global.css.faq: a hairline under each, the sign at its end, the answer sliding open):
+     before applying on the left, after on the right; one column on a phone. */
   .cr-faq-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 72px); align-items: start; }
   .cr-faq details { position: relative; }
   .cr-faq details::before {
@@ -268,8 +223,9 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   }
   .cr-faq details[open]::before { opacity: 1; scale: 1 1; transition: opacity .3s var(--ease-on), scale .9s var(--ease-grow) .04s; }
   .cr-faq summary { padding-block: 20px; transition: color .25s ease; -webkit-tap-highlight-color: transparent; }
-  /* (the sign drawn as two bars, the upright folding away as it opens, centred by its own size: the shared .faq
-     lifted it by half with a transform, which the turn on opening flipped, so the «–» sat lower than the question) */
+  /* the sign drawn as two bars, the upright folding away as it opens, centred by its own size: the shared .faq
+     lifted it by half with a transform, which the turn on opening flipped, so the «–» sat lower than the
+     question */
   .cr-faq summary::after, .cr-faq details[open] summary::after {
     content: ''; right: 2px; top: calc(50% - 7px); transform: none; width: 14px; height: 14px; color: var(--steel-hi);
     background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 100% no-repeat;

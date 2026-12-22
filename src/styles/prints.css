@@ -1,0 +1,110 @@
+/* The pictures on the wall: how each kind of picture hangs, and how the ones as wide as the screen go into the stone.
+   The rules carry :root, one step weightier than the parts' own sheets, which may load after this one. */
+
+/* a page's own picture stands a step darker, so its name leads */
+.ptitle-media { --grade: brightness(.94); }
+
+/* ---------- Prints ----------
+   Inside the page's width every picture, photograph or film, hangs on the wall as a print: square, cut clean, a
+   hairline of steel round it and its shadow on the stone; never keyed into a cloud, never fading at its sides,
+   never dimmed at rest. */
+:root {
+  --print-edge: 1px solid rgb(167 174 179 / .16); /* global.css --edge */
+  --print-shadow: 0 30px 56px -30px rgb(0 0 0 / .88), 0 8px 18px -8px rgb(0 0 0 / .5); /* global.css --on-wall */
+  --print-shadow-0: 0 30px 56px -30px rgb(0 0 0 / 0), 0 8px 18px -8px rgb(0 0 0 / 0);
+  --print-sweep: linear-gradient(180deg, #000 0 42%, transparent 58%);
+}
+html:root .cr-shot.photo::after,
+:root :is(.trio) .photo:not(.ph)::after { box-shadow: none; }
+
+/* The two stages (the parties' film, the night's four acts) and the night's cards on a phone: prints, as every
+   picture beside its words is. */
+:root :is(.pty-stage, .nta-stage) {
+  -webkit-mask: none; mask: none;
+  outline: var(--print-edge); outline-offset: -1px;
+}
+html.motion:root :is(.pty-stage, .nta-stage) {
+  -webkit-mask: var(--print-sweep) 0 0 / 100% 300% no-repeat; mask: var(--print-sweep) 0 0 / 100% 300% no-repeat;
+}
+html.motion:root .nta-stage:not(.is-lit) { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+html.motion:root .pty-stage.is-in,
+html.motion:root .nta-stage.is-lit { animation: print-on 2.3s linear calc(var(--d, 0s) * .6) both; }
+@keyframes print-on {
+  from {
+    -webkit-mask-position: 0 100%; mask-position: 0 100%; box-shadow: var(--print-shadow-0);
+    animation-timing-function: cubic-bezier(.45, 0, .15, 1);
+  }
+  74% {
+    -webkit-mask-position: 0 0; mask-position: 0 0; -webkit-mask-image: var(--print-sweep); mask-image: var(--print-sweep);
+    box-shadow: var(--print-shadow-0); animation-timing-function: cubic-bezier(.22, .61, .36, 1);
+  }
+  75% { -webkit-mask-image: none; mask-image: none; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; -webkit-mask-image: none; mask-image: none; box-shadow: var(--print-shadow); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.motion:root :is(.pty-stage, .nta-stage) { -webkit-mask: none; mask: none; animation: none; }
+}
+@media (max-width: 899px) {
+  /* The parties' film on a phone. */
+  :root .pty-stage { margin: 0 0 4px; }
+  :root .nta-card-pic {
+    -webkit-mask: none; mask: none;
+    outline: var(--print-edge); outline-offset: -1px; box-shadow: var(--print-shadow);
+  }
+}
+
+/* A detail page's band (an occasion, a night). */
+:root .ptitle-media.ptitle-band {
+  -webkit-mask-image: none; mask-image: none;
+  width: calc(min(100%, var(--max)) - 2 * var(--pad)); margin: var(--head-gap) auto 0;
+  outline: var(--print-edge); outline-offset: -1px;
+}
+
+/* the pictures that hung in a room's dark, their edges going into it: on the wall now, as every picture on the
+   site, cut clean, a hairline of steel, their shadow on the stone */
+:root :is(.pic-room :is(.photo, .ab-entry-ph), :is( #hookah .g12 > :first-child) .photo:not(.ph)) {
+  -webkit-mask: none !important; mask: none !important;
+  outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall);
+}
+/* No frame round them now. The name keeps its dark: the shade under it, softened at its edges into a cloud on
+   the stone so no line marks where the poster begins, with the words' own halo. */
+:root .poster-frame { outline: var(--edge); outline-offset: -1px; box-shadow: var(--on-wall); }
+
+:root :is(.sp-print, .ab-entry-ph, .ptitle-media.ptitle-band, :is(.trio) .photo:not(.ph)) { box-shadow: none; }
+:root :is(.pty-stage, .nta-stage) { box-shadow: none !important; }
+:root .sp-lamp,
+:root .sp-print::after { display: none; }
+/* A, chosen, lights every picture on the site (scripts/pictures.ts PICS): none of them casts a shadow on the
+   stone it lights */
+:root :is(.sp-hero--split .sp-hero-media, .pic-room .photo:not(.ph, .cr-shot), .gxd-ph, .gxf-media) { box-shadow: none !important; }
+
+/* ---------- Rooms ----------
+   A picture as wide as the screen is a room, and a room goes into the stone at its top and its foot (never at its
+   sides): one curve, the home film's own, over one distance, set in the screen's measure rather than the room's. */
+:root {
+  --fade-d: min(clamp(150px, 34svh, 320px), 34%);
+  --fade-foot: linear-gradient(180deg,
+    #000 calc(100% - var(--fade-d)), rgb(0 0 0 / .78) calc(100% - var(--fade-d) * .706),
+    rgb(0 0 0 / .42) calc(100% - var(--fade-d) * .412), rgb(0 0 0 / .12) calc(100% - var(--fade-d) * .147), transparent);
+  --fade-room: linear-gradient(180deg,
+    transparent, rgb(0 0 0 / .12) calc(var(--fade-d) * .147), rgb(0 0 0 / .42) calc(var(--fade-d) * .412),
+    rgb(0 0 0 / .78) calc(var(--fade-d) * .706), #000 var(--fade-d),
+    #000 calc(100% - var(--fade-d)), rgb(0 0 0 / .78) calc(100% - var(--fade-d) * .706),
+    rgb(0 0 0 / .42) calc(100% - var(--fade-d) * .412), rgb(0 0 0 / .12) calc(100% - var(--fade-d) * .147), transparent);
+}
+:root:root :is(.hv-film, .hv-shade) { -webkit-mask-image: var(--fade-foot); mask-image: var(--fade-foot); }
+:root .cc-room { -webkit-mask-image: var(--fade-room); mask-image: var(--fade-room); }
+/* the residents: one fade, on the room's picture and on the shade its words stand in, the two going into the
+   stone together, so the words and buttons over them stay whole; the stage's own second fade under them goes */
+:root .mco-stage { -webkit-mask-image: none; mask-image: none; }
+html:root .mco-stage :is(.mco-canvas, .mco-still),
+html:root .mco-stage::after { -webkit-mask: var(--fade-room); mask: var(--fade-room); }
+
+/* the 3D rooms drawn whole by the GPU (the artists' columns): a dark recess in the wall, its black going softly
+   into the stone at its top and its foot instead of meeting it in a line (the words over it are left as they
+   are) */
+:root .mco-stage::before { content: none; }
+/* the gallery's walk: its pictures come towards you over the wall itself, the faint light far down the room kept */
+:root :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage {
+  background: radial-gradient(46% 40% at 50% 43%, rgba(236, 236, 232, .05) 0%, rgba(236, 236, 232, .015) 46%, rgba(236, 236, 232, 0) 72%) !important;
+}

@@ -1,13 +1,6 @@
-// GitHub Pages (npm run build:github, after `astro build`).
-//
-// Pages serves this site from a folder, https://akultange.github.io/hotlandbeta/, while the code writes its addresses
-// from the root: /ru/, /media/…, /_astro/…, /fonts/…. This moves every such address under the folder, in the pages,
-// the stylesheets and the scripts, and leaves out what only Cloudflare and Timeweb use. The code itself stays as it
-// is, so the Cloudflare and Timeweb builds don't change.
-//
-// The folder comes from PAGES_BASE (the workflow takes it from GitHub; '' with a domain of its own, where nothing
-// moves), the address from SITE_URL. It stops the build if a page still points at the root, so a broken copy is
-// never published.
+// GitHub Pages (npm run build:github, after `astro build`). This moves every such address under the folder, in the
+// pages, the stylesheets and the scripts, and leaves out what only Cloudflare and Timeweb use. The code itself stays
+// as it is, so the Cloudflare and Timeweb builds don't change.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { guard } from './guard.mjs';
@@ -28,7 +21,7 @@ async function files(dir) {
 }
 
 // 1. Cloudflare's and Timeweb's own files: the forms' PHP, the server rules. Pages has no server, so the forms on the
-//    copy send nothing.
+// copy send nothing.
 for (const p of ['api', '_headers', '_redirects', '.assetsignore']) await fs.rm(path.join(dist, p), { recursive: true, force: true });
 for (const f of await files(dist)) if (path.basename(f) === '.htaccess') await fs.rm(f);
 if (!base) {
@@ -37,7 +30,7 @@ if (!base) {
 }
 
 // 2. Every address that starts with one of the site's own top-level names (ru, en, media, _astro, favicon.svg, …)
-//    moves under the folder. In scripts only string literals count, so a regular expression is never touched.
+// moves under the folder.
 const roots = [...(await fs.readdir(dist)), 'api'].map(esc).join('|');
 const after = `(?=(?:${roots})(?:[/"'\`?#),\\s&<]|$))`;
 const lead = {

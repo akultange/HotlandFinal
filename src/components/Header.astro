@@ -1,18 +1,7 @@
 ---
-// Header (2026-11-20, the designer's fourth take; dressed in «Между», 2026-11-21). Desktop: one bar the width of the
-// window with the club's logo at its centre: HOTLAND with the red needle at the L, as the club drew it (Logo.astro;
-// it took the lily's place). The sections stand either side of it in the footer's order, Home and the next two on
-// the left and the other three on the right, in the Label's small capitals. The language is at the far left, plain
-// (РУС / ENG), and "Book" at the far right, as the cuff. A hairline runs the full width along the bar's lower edge,
-// and the current section is lit on it: a short seam of the light under the word (red; amber after 04:00, through
-// html[data-hour]). Under the mouse a chalk line glides along the hairline from word to word. Over the top of a page
-// the bar is clear, only its line across; once the page moves under it, the bar is smoked: solid, a little
-// translucent, never blurred.
-// Phones: the logo at the centre and "Menu" on the right, over the same line, with the current section's seam lit
-// on the line where its word stands on a desktop (the first three left of the logo, the others right of it). The
-// menu is a full-screen sheet: the language, the logo and the cross on its top row (where the header's row was),
-// then the sections in large type (the current one lit the same way), booking, address, hours and the ways to reach
-// the club.
+// Header. Desktop: one bar the width of the window with the club's logo at its centre: HOTLAND with the red needle at
+// the L, as the club drew it (Logo.astro; it took the lily's place). The sections stand either side of it in the
+// footer's order, Home and the next two on the left and the other three on the right, in the Label's small capitals.
 import { type Lang, ui } from '../data/i18n';
 import { site, hoursLine } from '../data/site';
 import { phoneCode } from '../data/phone';
@@ -27,13 +16,8 @@ const t = ui[lang];
 const ru = lang === 'ru';
 const zh = lang === 'zh';
 const path = Astro.url.pathname;
-// About and Contacts are one page now (/about/, with #contacts); /contacts/ redirects there
-// (the show page, /artists/, is hidden at the client's request: pages/[lang]/_artists.astro)
-// The sections in the club's own order (the club's notes 1.5, N01, 2026-12-13): four left of HOTLAND, four right of it,
-// and the same order in the phone menu (N02); no «Главная», the logo is the way home. Медиа is the gallery and Работа
-// the careers page under their new names; Караоке and Интерьер are the club's two new sections (G02), simple pages of
-// its photographs until it sends their texts (pages/[lang]/karaoke.astro, interior.astro). A section without a page
-// (href '') would stay out of the bar.
+// About and Contacts are one page now (/about/, with #contacts); /contacts/ redirects there The sections in the
+// club's own order: four left of HOTLAND, four right of it, and the same order in the phone menu.
 const p = (s: string) => `/${lang}/${s}/`;
 const sections = [
   { href: p('program'), label: t.nav.program },
@@ -41,7 +25,7 @@ const sections = [
   { href: p('menu'), label: t.nav.menu },
   { href: p('gallery'), label: t.nav.gallery },
   { href: p('careers'), label: t.footer.careers },
-  { href: p('membership'), label: t.nav.vip },
+  { href: p('membership'), label: t.nav.membership },
   { href: p('interior'), label: ru ? 'Интерьер' : zh ? '空间' : 'Interior' },
   { href: p('about'), label: t.nav.about },
 ];
@@ -50,21 +34,18 @@ const shown = (s: typeof sections) => s.filter((i) => i.href).map((i) => ({ ...i
 const left = shown(sections.slice(0, 4));
 const right = shown(sections.slice(4));
 const links = [...left, ...right];
-// (the menu's words letter by letter, each with its place from the word's middle, where the slit runs: under the
-// pointer the word gives one pulse, its letters pushed out from the slit and settling back, nav.css and the script
-// below; the link's own label is the word for screen readers)
+// The menu's words letter by letter, each with its place from the word's middle, where the slit runs: under the
+// pointer the word gives one pulse, its letters pushed out from the slit and settling back.
 const letters = (w: string): [string, string][] => { const a = [...w]; return a.map((ch, i) => [ch === ' ' ? '\u00a0' : ch, (i - (a.length - 1) / 2).toFixed(1)]); };
-// where the current section stands among them (the phone's seam on the line, switched off since 2026-12-01; -1: a
-// page that is none of them, the home page, booking or a document, lights nothing)
+// Where the current section stands among them
 const at = links.findIndex((l) => l.on);
 const hours = hoursLine(lang); // «21:00–06:00, пт–сб до 07:00»
 const homeLabel = `${site.name}, ${ru ? 'главная' : zh ? '首页' : 'home'}`;
-import { show } from '../data/variants';
 ---
 <header class="hdr" id="hdr">
   <span class="hdr-bar" aria-hidden="true">{at >= 0 && <span class:list={['hdr-at', { 'hdr-at-r': at >= left.length }]} style={`--at:${at}`}></span>}</span>
   <div class="hdr-in">
-    {/* (the language as its flag, at the top left on every screen: the club's notes 1.5, H03) */}
+    {/* The language as its flag, at the top left on every screen. */}
     <LangFlag lang={lang} path={path} class="hdr-lang" />
     <nav class="hdr-nav" aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
       <span class="hdr-hl" aria-hidden="true"></span>
@@ -85,14 +66,12 @@ import { show } from '../data/variants';
       </div>
     </nav>
     <div class="hdr-r">
-      {/* (the club's number where «Забронировать» stood, its digits alone in the bar's type, on a computer: the review
-          call of 15 December, "на десктоп версии сто процентов нужен номер телефона". A phone has its bar's «Звонок».
-          Put together by the script below; the page's HTML carries no number) */}
+      {/* The club's number where «Забронировать» stood, its digits alone in the bar's type, on a computer. A
+           phone has its bar's «Звонок». Put together by the script below; the page's HTML carries no number */}
       <a class="btn btn-sm hdr-book hdr-tel" href="#" data-tel={phoneCode} data-tel-text hidden aria-label={`${t.call}`}></a>
-      {/* (three lines and no word: the club's notes 1.5, H01; the word stays for screen readers) */}
       <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="mnav" data-open><span class="sr-only">{t.menuOpen}</span><i aria-hidden="true"></i></button>
-      {/* a document opened from the 18+ door before its question is answered (html.door-unasked, Base.astro): the
-          bar's one way on is back to the door (nav.css) */}
+      {/* a document opened from the 18+ door before its question is answered (html.door-unasked, Base.astro):
+           the bar's one way on is back to the door (nav.css) */}
       <a class="hdr-back" href={`/${lang}/`} data-door-back><i aria-hidden="true"></i><span>{ru ? 'Назад' : zh ? '返回' : 'Back'}</span></a>
     </div>
   </div>
@@ -105,8 +84,6 @@ import { show } from '../data/variants';
     <button class="hdr-menu is-close" type="button" data-close><span class="sr-only">{t.menuClose}</span><i aria-hidden="true"></i></button>
   </div>
   <div class="mnav-body">
-    {/* (the same sections in the same order as the bar, N02; the page you are on with the club's lily at its right in
-         place of the line of light under it, N03: the lily glowing red, as the brandbook's «Flower Glow», 2026-12-13) */}
     <nav class="mnav-links" style={`--mn-n:${links.length}`} aria-label={ru ? 'Разделы' : zh ? '栏目' : 'Sections'}>
       {links.map((i, n) => (
         <a href={i.href} class:list={{ on: i.on }} aria-current={i.on ? 'page' : undefined} style={`--i:${n}`}>
@@ -114,30 +91,20 @@ import { show } from '../data/variants';
         </a>
       ))}
     </nav>
-    <!-- (2026-12-01, Luka of what stood under the button, the address, four framed ways to reach us and the
-         vacancies: "feels extra, simplify, and make sure it's not scrollable"): under the button, the ways to reach
-         the club as one frame of three, then where and when in one quiet line; the sheet fits the screen -->
+    {/* : Under the button, the ways to reach the club as one frame of three, then where and when in one quiet
+         line; the sheet fits the screen */}
     <div class="mnav-info">
-      {/* (2026-12-13, the club's notes 1.5, N05/N06: the booking and the call side by side, the call at the right as on
-           the phone's bar, a round of steel that asks for a call back; under them the club's channel and its VK group
-           as icons, and in version A WhatsApp too: the club chooses, data/variants.ts, 'reach'. Until then a frame of
-           three words: call back, WhatsApp, Telegram) */}
       <div class="mnav-act" style="--i:8">
         <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>{t.bookTable}</a>
-        {/* (the call rings the club at a tap since the review call of 15 December; it asked for a call back until then) */}
-        {show('contact', 'luka') && <a class="mbar-call mnav-call" href="#" data-tel={phoneCode} data-v="contact:luka" aria-label={ru ? 'Звонок в клуб' : zh ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : zh ? '致电' : 'Call'}</span></a>}
-        {show('contact', 'gio') && <a class="mbar-call mnav-call" data-v="contact:gio" href={site.phoneHref} aria-label={`${t.call}: ${site.phone}`}><Ic name="phone" /></a>}
+        <a class="mbar-call mnav-call" href="#" data-tel={phoneCode} aria-label={ru ? 'Звонок в клуб' : zh ? '致电俱乐部' : 'Call the club'}><Ic name="phone" /><span class="mbar-call-t" aria-hidden="true">{ru ? 'Звонок' : zh ? '致电' : 'Call'}</span></a>
       </div>
-      {/* (the menu's foot, under a hairline: where and when on the left, the club's channel and its VK group as their
-           marks on the right, so both edges hold. 2026-12-13, Luka: "let it be tg vk only, but ui ux wise it looks
-           disgusting, find a better place or align": they stood alone under the buttons. WhatsApp's mark stays in the
-           code for version A, data/variants.ts 'reach', settled on B) */}
+      {/* The menu's foot, under a hairline: where and when on the left, the club's channel and its VK group as
+           their marks on the right, so both edges hold. */}
       <div class="mnav-foot" style="--i:9">
         <p class="mnav-visit"><span>{site.address[lang]}</span><span>{hours}</span></p>
         <div class="mnav-reach">
           {site.telegramChannel && <a class="ic-btn ic-brand" href={site.telegramChannel} target="_blank" rel="noopener" data-event="channel" aria-label={ru ? 'Telegram-канал клуба' : zh ? '俱乐部Telegram频道' : 'The club’s Telegram channel'}><BrandIcon name="telegram" /></a>}
           {site.vk && <a class="ic-btn ic-brand" href={site.vk} target="_blank" rel="noopener" aria-label={ru ? 'Клуб во ВКонтакте' : zh ? '俱乐部VK主页' : 'The club on VK'}><BrandIcon name="vk" /></a>}
-          {show('reach', 'a') && site.whatsapp && <a class="ic-btn ic-brand" data-v="reach:a" href={site.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><BrandIcon name="whatsapp" /></a>}
         </div>
       </div>
     </div>
@@ -153,10 +120,8 @@ import { show } from '../data/variants';
 <script>
   import { canCall } from '../scripts/call';
 
-  // The club's number, put together from data that is not a number (site.ts, phoneCode): the header's digits, the call
-  // in the phone's bar and its menu (MobileBar.astro). Until it is, the digits stay hidden and the calls go nowhere.
-  // The digits in the bar call only on a phone or a tablet; on a computer they are text, with no link and nothing to
-  // press (scripts/call.ts; nav.css, .hdr-tel).
+  // The club's number, put together from data that is not a number (site.ts, phoneCode): the header's digits, the
+  // call in the phone's bar and its menu (MobileBar.astro).
   document.querySelectorAll<HTMLAnchorElement>('a[data-tel]').forEach((a) => {
     try {
       const n = atob(a.dataset.tel || '');
@@ -171,7 +136,7 @@ import { show } from '../data/variants';
         a.removeAttribute('aria-label');
       }
       a.hidden = false;
-    } catch { /* (it stays as it was) */ }
+    } catch { }
   });
 </script>
 
@@ -182,8 +147,7 @@ import { show } from '../data/variants';
   // 1. The bar: clear over the top of the page, smoked once the page moves under it.
   const hdr = document.getElementById('hdr');
   if (hdr) {
-    // (the frame's own scroll, and the class touched only when it changes: reading scrollY and setting the class on
-    // every frame laid the page out again each time, 2026-12-01; scripts/place.ts)
+    // The frame's own scroll, and the class touched only when it changes.
     let was: boolean | null = null;
     const tint = (y: number) => { const now = y > 2; if (now !== was) { was = now; hdr.classList.toggle('is-scrolled', now); } };
     follow(tint);
@@ -191,8 +155,7 @@ import { show } from '../data/variants';
   }
 
   // 2. Desktop sections: a chalk line on the hairline snaps to the link under the mouse (or the keyboard focus). It
-  //    moves link to link, never with the pointer itself, and fades when the pointer leaves. (It waits a moment
-  //    before fading, so that crossing the logo from one side to the other is one glide, not a fade and a jump.)
+  // moves link to link, never with the pointer itself, and fades when the pointer leaves.
   const nav = document.querySelector<HTMLElement>('.hdr-nav');
   const hl = nav?.querySelector<HTMLElement>('.hdr-hl');
   if (nav && hl) {
@@ -246,7 +209,7 @@ import { show } from '../data/variants';
       mnav.classList.remove('closing');
     }
     document.body.style.overflow = open ? 'hidden' : '';
-    // (while the sheet is open, the header under it is no part of its own in a page change: nav.css)
+    // while the sheet is open, the header under it is no part of its own in a page change: nav.css
     root.classList.toggle('mnav-open', open);
     opener?.setAttribute('aria-expanded', String(open));
     dispatchEvent(new CustomEvent('menu:toggle', { detail: open })); // motion.ts pauses smooth scrolling
@@ -267,8 +230,7 @@ import { show } from '../data/variants';
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   // Close the menu if the window grows past the phone layout.
-  // (the sections stand on the bar from 1150px up: nav.css, eight sections since 2026-12-13)
   matchMedia('(min-width: 1150px)').addEventListener('change', (e) => { if (e.matches && mnav && !mnav.hidden) setOpen(false); });
-  // Coming back with the browser's Back button: the page returns as it was left, so shut the sheet at once.
+  // Coming back with the browser's Back button.
   addEventListener('pageshow', (e) => { if (e.persisted && mnav && !mnav.hidden) setOpen(false, true); });
 </script>

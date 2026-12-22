@@ -1,10 +1,8 @@
 ---
-// The cookie card (2026-12-08, Gio: "a cookie modal, we're going to use Yandex Metrica, whatever is compliant with
-// Russian law; Revolut style, that doesn't hurt conversions"). Small, at the foot of the screen (on a phone just over
-// the booking bar), never a veil over the page: the page can be read and booked with the card still there. One line
-// on what is used and why, a link to the cookie policy, and two answers of the same size side by side: «Принять»
-// lit, «Только необходимые» beside it (as easy to refuse as to agree: 152-ФЗ). What each answer does, and when the
-// card comes: scripts/consent.ts. Hidden until the script shows it, so a visitor who has answered never sees it flash.
+// The cookie card. Small, at the foot of the screen (on a phone just over the booking bar), never a veil over the
+// page: the page can be read and booked with the card still there. One line on what is used and why, a link to the
+// cookie policy, and two answers of the same size side by side: «Принять» lit, «Только необходимые» beside it (as
+// easy to refuse as to agree: 152-ФЗ).
 import { type Lang } from '../data/i18n';
 import { site } from '../data/site';
 interface Props { lang: Lang }
@@ -16,7 +14,7 @@ const t = ru
   ? { label: 'Cookie', text: '本网站使用Cookie。经您同意，还会使用Yandex Metrica，以便我们了解宾客的兴趣。', more: '详情', yes: '接受', no: '仅必要Cookie' }
   : { label: 'Cookies', text: 'This site uses cookies. With your consent, Yandex Metrica too, so we can see what guests look for.', more: 'Details', yes: 'Accept', no: 'Necessary only' };
 ---
-<section class="ck" id="ck" role="region" aria-label={t.label} data-metrika={site.metrika || undefined} hidden>
+<section class="ck" id="ck" aria-label={t.label} data-metrika={site.metrika || undefined} hidden>
   <p class="ck-text">{t.text} <a href={`/${lang}/cookies/`}>{t.more}</a></p>
   <div class="ck-acts">
     <button class="btn btn-sm ck-yes" type="button" data-ck="yes">{t.yes}</button>
@@ -25,8 +23,8 @@ const t = ru
 </section>
 
 <style>
-  /* A small card of the header's black, its steel hairline round it, at the screen's foot to the left: where the eye
-     doesn't need to be, and clear of every red button on the page. It comes up a little as it appears. */
+  /* A small card of the header's black, its steel hairline round it, at the screen's foot to the left: where the
+     eye doesn't need to be, and clear of every red button on the page. It comes up a little as it appears. */
   .ck {
     position: fixed; z-index: 60; left: 24px; bottom: 24px; width: min(392px, calc(100vw - 48px));
     padding: 18px 18px 18px 20px;
@@ -42,8 +40,8 @@ const t = ru
   .ck-text a { color: var(--fg); text-decoration: underline; text-decoration-color: rgb(236 236 237 / .35); text-underline-offset: 3px; transition: text-decoration-color .3s ease; }
   .ck-acts { display: flex; gap: 8px; }
   .ck-acts .btn { flex: 1 1 auto; padding: 0 16px; }
-  /* «Принять»: the one lit thing in the card, white as the shirt (the page's own red stays the booking's), its needle
-     still coming up from below under the pointer as every button's does */
+  /* «Принять»: the one lit thing in the card, white as the shirt (the page's own red stays the booking's), its
+     needle still coming up from below under the pointer as every button's does */
   .ck .ck-yes { color: #0c0c0d; background-color: var(--shirt); box-shadow: none; }
   .ck .ck-yes::before { display: none; }
   .ck .ck-yes:is(:focus-visible, :active) { color: #0c0c0d; background-color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .4); }
@@ -51,12 +49,13 @@ const t = ru
     .ck-text a:hover { text-decoration-color: currentColor; }
     .ck .ck-yes:hover { color: #0c0c0d; background-color: #fff; box-shadow: none; }
   }
-  /* on a phone: the screen's width less a margin, just over the booking bar (nav.css, .mbar: 56px and the safe area) */
+  /* on a phone: the screen's width less a margin, just over the booking bar (nav.css, .mbar: 56px and the safe
+     area) */
   @media (max-width: 899px) {
     .ck { left: 10px; right: 10px; width: auto; bottom: calc(56px + env(safe-area-inset-bottom) + 10px); padding: 16px; }
     .ck-text { font-size: 13.5px; }
   }
-  /* (out of the way while the phone's menu is open; and not printed) */
+  /* out of the way while the phone's menu is open; and not printed */
   :global(html.mnav-open) .ck { display: none; }
   @media print { .ck { display: none; } }
   @media (prefers-reduced-motion: reduce) { .ck { translate: none; transition: opacity .3s ease; } }

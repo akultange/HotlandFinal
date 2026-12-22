@@ -1,17 +1,9 @@
 ---
-// «За кулисами» hung with the club's chains (2026-12-16; the review call of 15 December, Levonika: «шторы рисованные, а
-// можем их сделать типа цепями ... у нас просто в интерьере типа цепочки вместо штор»): the club hangs chains where
-// another would hang curtains, so the stage round the section's words is hung with them, in the site's line art (pale
-// steel lines, a band of black under the nearest, the pen drawing them in the first time they are in view: LineArt.astro's
-// script, which every page with a drawing carries). From a lamp on its chain at the top's middle, three chains fall in
-// swags to either side, the nearest the lowest; behind them, at the page's edges, the wings: strands of chain from the
-// top to the floor, gathered to the side by a tieback of chain with the logo's slit hanging from it as a pendant, and
-// fanning out below it; along the stage's edge, the footlights' red line. A phone's: two swags a side and three strands
-// at each edge of the screen, half out of it.
-// The links keep their shape at any size: the drawing is laid out in the page's own pixels for the box it has (the
-// section's height changes with its words), when the page loads and whenever the box changes, the swags kept clear of
-// the heading and the wings of the words (measured). The drawn curtain (Curtain.astro) is the other version
-// (data/variants.ts 'backstage').
+// «За кулисами» hung with the club's chains: the club hangs chains where another would hang curtains, so the stage
+// round the section's words is hung with them, in the site's line art (pale steel lines, a band of black under the
+// nearest, the pen drawing them in the first time they are in view: LineArt.astro's script, which every page with a
+// drawing carries).
+import '../styles/lineart.css';
 interface Props { class?: string }
 const { class: cls } = Astro.props;
 ---
@@ -22,9 +14,9 @@ const { class: cls } = Astro.props;
 <style>
   .chains { pointer-events: none; view-timeline: --chains block; }
   .chains .la { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  /* The wings part as the page scrolls through the section, as the curtain's did (a scroll-driven animation: where a
-     browser has none, they simply hang; none for less motion) */
-  /* (on a computer: a phone's strands are already at the screen's edges, half out of it) */
+  /* The wings part as the page scrolls through the section, as the curtain's did (a scroll-driven animation:
+     where a browser has none, they simply hang; none for less motion) */
+  /* on a computer: a phone's strands are already at the screen's edges, half out of it */
   @supports (animation-timeline: view()) { @media (min-width: 700px) {
     :global(html.motion) .chains :global(.chain-wing) { animation: linear both; animation-timeline: --chains; animation-range: entry 30% exit 70%; }
     :global(html.motion) .chains :global(.chain-wing-l) { animation-name: chain-part-l; }
@@ -43,7 +35,7 @@ const { class: cls } = Astro.props;
 </style>
 
 <script>
-  // (drawn in as the line drawings are, by their script: scripts/drawin.ts)
+  // drawn in as the line drawings are, by their script: scripts/drawin.ts
   import '../scripts/drawin';
   type Pt = { x: number; y: number };
   type Seg = [Pt, Pt, Pt, Pt];
@@ -74,7 +66,7 @@ const { class: cls } = Astro.props;
   };
 
   // A chain along a path: links of length L, every other one seen face on (an oval) and the next edge on (a bar
-  // through the holes of the ovals either side of it), in order along the path, so the pen draws it link by link.
+  // through the holes of the ovals either side of it), in order along the path.
   const chain = (segs: Seg[], L: number, wd: number, phase = 0) => {
     const p = along(segs), step = L * 0.72, hl = L / 2, r = wd / 2, e = hl - r;
     let d = '', i = 0;
@@ -163,7 +155,7 @@ const { class: cls } = Astro.props;
         const line1 = chain(segs, 12, 6.4, rnd() * 17), line2 = chain(mirror(segs, W), 12, 6.4, rnd() * 17);
         valance.push({ d: line1 + line2, w: (j + 1) as 1 | 2 | 3 });
       });
-      valance.push({ d: `M${f(W * 0.16)} ${H - 10}H${f(W * 0.84)}`, w: 3 }); // (and the stage's edge)
+      valance.push({ d: `M${f(W * 0.16)} ${H - 10}H${f(W * 0.84)}`, w: 3 }); // and the stage's edge
     } else {
       // a phone's: the lamp smaller, two swags a side, three strands at each edge of the screen, half out of it
       const G = pt(cx, 36), vx = Math.max(0, -box.left), ry = 13;
@@ -214,7 +206,7 @@ const { class: cls } = Astro.props;
       + `<path class="la-g chain-foot" d="M${f(foot[0])} ${foot[2]}H${f(foot[1])}" stroke="url(#${id}-foot)"/></g>`
       + `<g class="la-light chain-lamp"><path fill="url(#${id}-cone)" filter="url(#${id}-soft)" d="M${f(lx - lw)} ${ly}C${f(lx - lw - lr * 0.3)} ${f(ly + ll * 0.4)} ${f(lx - lr * 0.8)} ${f(ly + ll * 0.8)} ${f(lx - lr)} ${f(ly + ll)}Q${f(lx)} ${f(ly + ll * 1.08)} ${f(lx + lr)} ${f(ly + ll)}C${f(lx + lr * 0.8)} ${f(ly + ll * 0.8)} ${f(lx + lw + lr * 0.3)} ${f(ly + ll * 0.4)} ${f(lx + lw)} ${ly}Z"/>`
       + `<ellipse cx="${f(lx)}" cy="${ly + 1}" rx="${f(lw * 2.2)}" ry="${f(lw * 1.3)}" fill="url(#${id}-bulb)"/></g>`;
-    // (in the page's pixels: a pen's line is as wide as it will stay)
+    // in the page's pixels: a pen's line is as wide as it will stay
     svg.style.setProperty('--la-u', '1');
   };
 
@@ -230,7 +222,7 @@ const { class: cls } = Astro.props;
     let queued = false;
     const ro = new ResizeObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; hosts.forEach(lay); }); });
     hosts.forEach((h) => ro.observe(h));
-    // (the heading moves a little when the club's face arrives: lay the swags out again over it)
+    // the heading moves a little when the club's face arrives: lay the swags out again over it
     document.fonts?.ready.then(() => hosts.forEach((h) => { sizes.delete(h); lay(h); }));
   }
 </script>

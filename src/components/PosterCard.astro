@@ -1,88 +1,48 @@
 ---
-// An event night as a poster (styles in styles/posters.css). (2026-11-23, the client: "The Афиша needs to
-// have a real image/video like we had before.") The night's own photograph and film hang in the dark of the Афиша's
-// room with no card and no frame (2026-12-01, Luka: "black cards on top of concrete … feel off from our branding"):
-// their black is lifted to the room's (tools/grade/floor.sh, global.css «A picture in a room»), so the figure stands in the room itself. Black and
-// white or with its red kept, as colour.css decides by the picture's name. Its
-// short film takes over from it: with a mouse while the pointer is on the poster, on a phone while the poster is the
-// one on screen (scripts/site.ts, data-loop). The night's name stands at the poster's top in spaced capitals, and
-// nothing else is on it: since the review call of 15 December no date and no other details (the club: «в саму афишу
-// будем закладывать и название, и дату», which Luka reads as the date and the details going, not the name: 2026-12-21,
-// "they wanted to get rid of date and extra details but name of event must be there and it must be bookable"; the
-// name was off the posters from 15 to 21 December). The whole card books, a plain booking: the form no longer opens
-// with "Особый вечер" and the night's date chosen, which the club would have had to keep up for every poster (Luka,
-// 15 December: "goal was it has just to book ... delete that details from that booking form"). With a mouse, a small
-// smoked plate reading "Бронь" follows beside the pointer over the poster. A night that has passed hides (its date
-// stays in the card's data). On a phone the row of posters is a row to swipe (its hold while the page scrolled on is
-// switched off: holdRow).
+// An event night as a poster: its photograph in a frame of glass on the wall, its film while the pointer is on it (on
+// a phone, while it is the one on screen: scripts/site.ts), the night's name at the top. The whole card books.
+// Styles: styles/posters.css.
 import { photo, dims } from '../data/images';
-import { type Lang, tr } from '../data/i18n';
+import { type Lang, tr, say } from '../data/i18n';
 import { media, type Event } from '../data/content';
 import { tenorWidth, TRACK } from '../data/tenor';
-import { TRIALS, trialWidth } from '../data/faces';
 import '../styles/posters.css';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-/** here: this is the night whose page you are on (its link says so, aria-current).
- *  past: a night that has been: its picture dimmed and still (no film), and it leads to the gallery instead of
- *  booking.
- *  row: the names of the nights whose posters stand with this one (the home page's row, the Афиша page's months), in
- *  the page's language: the longest of them sizes every name among them, so they all stand at one size. */
-interface Props { e: Omit<Event, 'loop'> & { loop?: string }; lang: Lang; here?: boolean; past?: boolean; row?: string[] }
-const { e, lang, here = false, past = false, row = [] } = Astro.props;
-const ru = lang === 'ru';
-const zh = lang === 'zh';
+interface Props {
+  e: Omit<Event, 'loop'> & { loop?: string };
+  lang: Lang;
+  /** The names of the nights in the same row: the longest one sizes them all. */
+  row?: string[];
+}
+const { e, lang, row = [] } = Astro.props;
 const title = tr(e.title, lang);
 
-/** The night's name stands at the top of the poster, under its glass's two top standoffs, in Tenor's capitals spaced
- *  as a name is (--track-n, type-tenor.css: TRACK.n), centred, and at one size on every poster of its row: the size at
- *  which the row's longest name keeps clear of the standoffs (posters.css). --len is that longest name's width in em,
- *  measured sign by sign in the font (data/tenor.ts), its letters' width and the spaces between them, not the space
- *  after its last letter. (2026-12-21, Luka: the names to "fit perfectly and dont overlap". They were measured at
- *  .12em while the face spaces a name .26em, so Courchevel ran edge to edge, over the glass's sides.) */
-const ink = (s: string) => tenorWidth(s, TRACK.n) - TRACK.n;
-const len = Math.max(...[title, ...row].map(ink), 1).toFixed(3);
-// (and in each face on trial: data/faces.ts, styles/type.css)
-const lens = TRIALS.map((v) => `;--len-${v}:${Math.max(trialWidth(v, 'name', title), 1).toFixed(3)}`).join('');
+/** The width in em of the row's longest name (data/tenor.ts), without the space after its last letter: the name's
+ *  size is worked out from it (posters.css), so every name in the row stands at one size, clear of the glass's
+ *  standoffs. */
+const len = Math.max(...[title, ...row].map((s) => tenorWidth(s, TRACK.n) - TRACK.n), 1).toFixed(3);
 
-
-// The picture: the night's photograph, a phone's copy for a phone (data/images.ts), and its film (not for a night
-// that has been: its light is off). How the photo and the film sit in the poster (content.ts: zoom and drop, pos), so
-// each night's figure stands at the height and size of the figures on the posters beside it.
-// (a coming night's photo and film with their black keyed out, if the files are there: tools/brand/cutposter.py;
-// 2026-12-13, Luka: the poster's foot fading into the wall, "cant we make it fully". The figure stands on the
-// concrete; the name keeps its dark. The film only where a browser plays a see-through film: scripts/site.ts)
-// (2026-12-14, Gio: "remove the vignette effect on the afisha images, have some unique border that might be good on
-// concrete": the whole photograph and film again, edge to edge, hung in a frame on the wall, styles/posters.css «The
-// frame on the concrete». The keyed-out files stay in public/media: CUT = true brings the figures on the stone back.)
-const CUT = false;
-const cutOf = (file: string, to: string) => { const f = file.replace(/(\.webp|-loop\.mp4)$/, to); return CUT && !past && existsSync(path.join(process.cwd(), 'public', 'media', f)) ? f : undefined; };
-const cutImg = cutOf(e.img, '-cut.webp');
-const cutLoop = e.loop ? cutOf(e.loop, '-loop-cut.webm') : undefined;
-const src = media(cutImg ?? e.img);
+// The picture, and how it sits in the frame (content.ts: zoom, drop, pos), so the figures in a row stand level.
+const src = media(e.img);
 const own = (await dims(src)) ?? { width: 1100, height: 1956 };
-const shot = await photo(src, past ? '(max-width: 699px) 62vw, (max-width: 899px) 31vw, 23vw' : '(max-width: 699px) 78vw, 31vw');
+const shot = await photo(src, '(max-width: 699px) 78vw, 31vw');
 const shotStyle = [e.zoom || e.drop ? `--pz:${e.zoom ?? 1};--pdy:${e.drop ?? 0}%` : '', e.pos ? `--ppos:${e.pos}` : ''].filter(Boolean).join(';') || undefined;
-const loop = !past && e.loop ? media(e.loop) : undefined;
-const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
+const loop = e.loop ? media(e.loop) : undefined;
 ---
-<article class:list={['poster', { 'is-here': here, 'is-past': past }]} data-event-date={past ? undefined : e.date}>
-  <a class="poster-link" href={past ? `/${lang}/gallery/` : `/${lang}/booking/`} aria-current={here ? 'page' : undefined} aria-label={past ? `${ru ? 'Фото вечера' : zh ? '当晚照片' : 'Photos of the night'}: ${title}` : `${ru ? 'Забронировать' : zh ? '预订' : 'Book'}: ${title}`}>
-    <span class:list={['poster-frame', { 'is-cut': cutImg }]} style={`--len:${len}${lens}`}>
-      <span class:list={['poster-shot', { 'is-cut': cutImg }]} data-loop={loop} data-loop-cut={loopCut} style={shotStyle}><img src={src} {...shot} alt={`${title}: ${tr(e.alt, lang)}`} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
+<div class="poster" data-event-date={e.date}>
+  <a class="poster-link" href={`/${lang}/booking/`} aria-label={`${say(lang, 'Забронировать', 'Book', '预订')}: ${title}`}>
+    <span class="poster-frame" style={`--len:${len}`}>
+      <span class="poster-shot" data-loop={loop} style={shotStyle}><img src={src} {...shot} alt={`${title}: ${tr(e.alt, lang)}`} width={own.width} height={own.height} loading="lazy" decoding="async" /></span>
       <span class="poster-top" aria-hidden="true"><span class="poster-name">{title}</span></span>
-      <!-- (the four steel standoffs that hold the glass off the wall, in the frame on trial that has them: styles/posters.css) -->
       <span class="poster-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </span>
   </a>
-</article>
+</div>
 
 <script>
   import { gsap } from 'gsap';
 
-  // With a mouse: over a poster a small plate beside the pointer reads "Бронь" (the card books that night). It
-  // glides after the pointer; for reduced motion it simply sits by it. When a scroll moves the poster from under a
-  // still pointer the plate goes, and the next move over a poster brings it back.
+  // With a mouse: over a poster a small plate beside the pointer reads "Бронь" (the card books that night). It glides
+  // after the pointer; for reduced motion it simply sits by it.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches && !document.querySelector('.poster-cursor')) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const disc = document.createElement('div');
@@ -104,8 +64,8 @@ const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
       yTo(e.clientY);
       show(true);
     };
-    // (not on a night that has been: it leads to the gallery, not to a booking)
-    document.querySelectorAll<HTMLElement>('.poster:not(.is-past) .poster-frame').forEach((frame) => {
+    // not on a night that has been: it leads to the gallery, not to a booking
+    document.querySelectorAll<HTMLElement>('.poster .poster-frame').forEach((frame) => {
       frame.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') appear(e); });
       frame.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
@@ -123,88 +83,17 @@ const loopCut = !past && cutLoop ? media(cutLoop) : undefined;
       if (rq || !disc.classList.contains('on')) return;
       rq = requestAnimationFrame(() => {
         rq = 0;
-        if (!document.elementFromPoint(px, py)?.closest('.poster:not(.is-past) .poster-frame')) show(false);
+        if (!document.elementFromPoint(px, py)?.closest('.poster .poster-frame')) show(false);
       });
     }, { passive: true });
   }
 
   // A poster's film takes over from its photograph on its first frame, where the two match (Courchevel's film then
-  // moves in close on her and back out). So once a film has stopped and faded out (the pointer left the poster, or on
-  // a phone the poster left the middle of the screen), it goes back to its start, and the next time it takes over
-  // the figure doesn't jump. (scripts/site.ts adds the films later, so each poster listens for its film's pause.)
+  // moves in close on her and back out).
   document.querySelectorAll<HTMLElement>('.poster-shot[data-loop]').forEach((shot) => {
     shot.addEventListener('pause', (e) => {
       const film = e.target as HTMLVideoElement;
       setTimeout(() => { if (film.paused && !shot.classList.contains('looping')) film.currentTime = 0; }, 700);
     }, true);
   });
-
-  // Phones, home page: the weekend's posters could hold still in the middle of the screen while the page scrolls
-  // on, sliding from one night to the next and resting on each (holdRow, below). Switched off on 2026-11-13: the
-  // client asked for no sideways movement driven by the page's scroll in the Афиша, so the row is an ordinary row
-  // to swipe, as for reduced motion. The code stays, in case they want it back: call holdRow on [data-prow].
-  // const prow = document.querySelector<HTMLElement>('[data-prow]');
-  // if (prow) holdRow(prow);
-  function holdRow(track: HTMLElement) {
-    const pin = track.querySelector<HTMLElement>('.prow-pin')!;
-    const row = track.querySelector<HTMLElement>('.posters')!;
-    const phone = matchMedia('(max-width: 699px) and (orientation: portrait)'); // (sideways: an ordinary swipe row)
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const REST = 0.22; // of each poster's stretch of scrolling, the part at either end where the row rests
-    const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-    let xs: number[] = [];
-    let run = 1, on = false, raf = 0, width = 0;
-    const progress = () => Math.min(1, Math.max(0, -track.getBoundingClientRect().top / run));
-    // where the row stands for each poster (the last one ends at the right edge), and how far the page scrolls
-    const measure = () => {
-      const cards = Array.from(row.querySelectorAll<HTMLElement>('.poster')).filter((c) => !c.hidden);
-      const max = row.scrollWidth - row.clientWidth;
-      const pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
-      xs = cards.map((c) => Math.min(max, Math.max(0, c.offsetLeft - pad)));
-      run = Math.max(1, (xs.length - 1) * Math.round(pin.offsetHeight * 0.6));
-      track.style.height = xs.length > 1 ? `${pin.offsetHeight + run}px` : '';
-      // the room the held screen has besides the row (styles/posters.css keeps the row close under its heading
-      // and takes the rest back after the hold); the row's own margins are its focus ring's room, not the row
-      const rs = getComputedStyle(row);
-      const rowH = row.offsetHeight + (parseFloat(rs.marginTop) || 0) + (parseFloat(rs.marginBottom) || 0);
-      track.style.setProperty('--pin-free', `${Math.max(0, pin.clientHeight - rowH)}px`);
-    };
-    const place = () => {
-      raf = 0;
-      if (!on || xs.length < 2) return;
-      const s = progress() * (xs.length - 1);
-      const i = Math.min(xs.length - 2, Math.floor(s));
-      const f = ease(Math.min(1, Math.max(0, (s - i - REST) / (1 - 2 * REST))));
-      row.scrollLeft = xs[i] + (xs[i + 1] - xs[i]) * f;
-    };
-    const set = () => {
-      const want = phone.matches && !still.matches && !row.hidden;
-      if (want !== on) {
-        on = want;
-        track.classList.toggle('on', on);
-        if (!on) { track.style.height = ''; row.scrollLeft = 0; return; }
-      }
-      if (on) { width = innerWidth; measure(); place(); }
-    };
-    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(place); }, { passive: true });
-    // the phone's toolbar growing and shrinking changes the height, not the width: only a new width re-measures
-    addEventListener('resize', () => { if (!on || innerWidth !== width) set(); });
-    phone.addEventListener('change', set);
-    addEventListener('load', set);
-    set();
-    let sx = 0, sy = 0;
-    row.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    row.addEventListener('touchend', (e) => {
-      if (!on || xs.length < 2) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - sx;
-      const dy = t.clientY - sy;
-      if (Math.abs(dx) < 40 || Math.abs(dx) < 1.4 * Math.abs(dy)) return;
-      const n = xs.length - 1;
-      const at = Math.round(progress() * n);
-      const to = Math.min(n, Math.max(0, at + (dx < 0 ? 1 : -1)));
-      if (to === at) return;
-      scrollTo({ top: Math.round(scrollY + track.getBoundingClientRect().top + (to / n) * run), behavior: 'smooth' });
-    }, { passive: true });
-  }
 </script>

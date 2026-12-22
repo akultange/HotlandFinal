@@ -1,10 +1,9 @@
 ---
-// The club's cloakroom tag (the brandbook's «Номерок», drawn from its print file: Номерок/PRINT): a square of
-// stamped steel with a pinked edge and a fine embossed grain, its hook above, and on its face HOTLAND, the lily and
-// the number. Drawn here, not pictured, so it is sharp at any size and its number can be the guest's own
-// (`number`; without it, three figures from the time of the visit, kept for the tab). Its gradients' ids carry `id`, so two tags can stand on
-// one page.
-import { LILY_MARK } from '../data/brand';
+// The club's cloakroom tag (the brandbook's «Номерок», drawn from its print file: Номерок/PRINT): a square of stamped
+// steel with a pinked edge and a fine embossed grain, its hook above, and on its face HOTLAND, the lily and the
+// number. Drawn here, not pictured, so it is sharp at any size and its number can be the guest's own (`number`;
+// without it, three figures from the time of the visit, kept for the tab).
+import { LILY_MARK } from '../data/lily';
 interface Props { number?: string; id?: string; class?: string; label?: string }
 const { number = '105', id = 'tg', class: cls, label } = Astro.props;
 // the pinked square: teeth every 14 units round a 280-unit square, 5.5 deep (as the print has them)
@@ -51,7 +50,7 @@ const u = (s: string) => `${id}-${s}`;
   </g>
 </svg>
 {/* the guest's own number: three figures from the time of the visit, kept for the tab (the same on the booking's
-    last step and on its thanks page); `number` given, it stays */}
+     last step and on its thanks page); `number` given, it stays */}
 {!Astro.props.number && (
   <script is:inline>
     (function (svg) {

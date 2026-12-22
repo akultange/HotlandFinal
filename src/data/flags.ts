@@ -1,8 +1,7 @@
-// The three languages' flags, small, for the language switch (components/LangFlag.astro; the club's notes 1.5, H03):
-// Russia's, the United States' for English (Luka, 2026-12-13) and China's, drawn here so they read the same on every
-// system (Windows draws no flag emoji). Kept out of the component: drawings as strings in an .astro file's frontmatter
-// confused its compiler (2026-12-13).
-// (a five-pointed star's points round cx, cy at radius r, turned by rot degrees: China's flag)
+// The three languages' flags, small, for the language switch: Russia's, the United States' for English and China's,
+// drawn here so they read the same on every system (Windows draws no flag emoji). Kept out of the component: drawings
+// as strings in an.astro file's frontmatter confused its compiler. (a five-pointed star's points round cx, cy at
+// radius r, turned by rot degrees: China's flag)
 const star = (cx: number, cy: number, r: number, rot = 0) =>
   Array.from({ length: 10 }, (_, i) => {
     const a = ((rot - 90 + i * 36) * Math.PI) / 180;

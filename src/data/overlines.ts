@@ -1,12 +1,10 @@
-// The overlines (2026-12-14, styles/typeset.css .ovl; Gio: "use overline, all caps, but not overuse it"): over a
-// section's heading, a word or two that says what the section is, so the eye finds where each part of a page starts.
-// One per section heading and never over a page's name. Written here as words (the stylesheet sets them in small
-// spaced capitals; a screen reader and a search engine read them as written). The club's own words, never a number,
-// never the heading said again.
+// The overlines: over a section's heading, a word or two that says what the section is, so the eye finds where each
+// part of a page starts. One per section heading and never over a page's name. Written here as words (the stylesheet
+// sets them in small spaced capitals; a screen reader and a search engine read them as written). The club's own
+// words, never a number, never the heading said again.
 import type { L } from './i18n';
 
 export const ovl = {
-  program: { ru: 'Ближайшие вечера', en: 'Coming nights', zh: '近期夜场' },        // home: «Афиша»
   residents: { ru: 'Труппа', en: 'The troupe', zh: '演出阵容' },                    // home: «Резиденты»
   parties: { ru: 'Праздники', en: 'Celebrations', zh: '庆典' },                      // «Ваш праздник, ваш сценарий»
   rules: { ru: 'Перед визитом', en: 'Before you come', zh: '到访须知' },              // «Правила дома»
@@ -22,5 +20,5 @@ export const ovl = {
   card: { ru: 'Карта гостя', en: 'The club card', zh: '会员卡' },                     // a party's page: «Членство в клубе»
   request: { ru: 'Ваш праздник', en: 'Your celebration', zh: '您的庆典' },           // a party's page: «Заявка»
   club: { ru: 'О клубе', en: 'The club', zh: '关于俱乐部' },
-  visit: { ru: 'Контакты', en: 'Contact', zh: '联系方式' },                          // «Как нас найти»                          // О нас: «Частная территория»
+  visit: { ru: 'Контакты', en: 'Contact', zh: '联系方式' },                          // «Как нас найти» // О нас: «Частная территория»
 } satisfies Record<string, L>;

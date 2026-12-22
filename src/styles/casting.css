@@ -1,29 +1,16 @@
-/* =====================================================================
-   The casting call (CastingCall.astro: on the home page, the artists page and About).
-   The dressing room fills the section edge to edge; the words sit over its dark half (on a phone, under it).
-   The photo is laid in a box of its own 16:9 shape that covers the section (as object-fit: cover would, with
-   --fx --fy choosing the crop), so each bulb's glow can be placed by its share of the photo and stays on its
-   bulb at any size. The room starts dark; .lit (CastingCall.astro) turns the bulbs on one by one around the
-   mirror, then the room itself comes up. The room, the bulbs and the light they throw are one picture, graded
-   together (--grade, on .cc-stage; colour.css shows this room in colour, so the bulbs' glow is the room's own
-   amber, held back as the photograph is).
-   The room comes out of the page and goes back into it at its top and foot (a mask, not a band of flat black), so
-   the page's concrete runs on round it: a flat black section on the grained page showed its edges as a band.
-   ===================================================================== */
+/* The casting call (CastingCall.astro: on the home page, the artists page and About). The dressing room fills
+   the section edge to edge; the words sit over its dark half (on a phone, under it). The photo is laid in a box
+   of its own 16:9 shape that covers the section (as object-fit: cover would, with --fx --fy choosing the crop),
+   so each bulb's glow can be placed by its share of the photo and stays on its bulb at any size. */
 
 .cc { position: relative; isolation: isolate; overflow: clip; margin-block: var(--sec-y); }
-/* (the mirror's bulbs are lamps in the photograph, not the brand's line of light: they burn the warm white of a
-   dressing room's bulbs, as they did before the one light became red) */
+/* The mirror's bulbs are lamps in the photograph, not the brand's line of light. */
 .cc { --bulb: #ffc178; --bulb-core: #fff2dc; }
-/* (the room is a band of its own, edge to edge, so the air every section has above and below it, --sec-y, is
-   kept outside it: the black between it and the sections around is the same as between any two sections. On a
-   computer the room's foot sinks into black over its last fifth, and the first stretch of that already reads as
-   air, so the air under the band is that much shorter.) */
+/* The room is a band of its own, edge to edge, so the air every section has above and below it, --sec-y, is kept
+   outside it: the black between it and the sections around is the same as between any two sections. */
 @media (min-width: 900px) { .cc { margin-bottom: calc(var(--sec-y) - 24px); } }
 .cc-room {
   position: absolute; inset: 0; z-index: 0; overflow: hidden; container-type: size;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 80%, transparent 100%);
 }
 .cc-stage {
   --fx: .5; --fy: .15;
@@ -32,7 +19,6 @@
   translate: calc((100cqw - 100%) * var(--fx)) calc((100cqh - 100%) * var(--fy));
 }
 .cc-stage img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-/* the room's own light: dark until the bulbs are on */
 .cc-dark { position: absolute; inset: 0; background: #000; opacity: .84; transition: opacity 2.4s ease .9s; }
 .cc.lit .cc-dark { opacity: .08; }
 /* the light the mirror throws into the room: the room's amber (graded with the room, as the bulbs are) */
@@ -41,8 +27,8 @@
   background: radial-gradient(34% 50% at 76% 30%, color-mix(in srgb, var(--bulb) 22%, transparent) 0%, transparent 72%);
 }
 .cc.lit .cc-spill { opacity: 1; }
-/* each bulb's glow, over the bulb in the photo: a point of light, white-hot in its middle, the room's amber round
-   it (a bulb is round: the one round thing here is light) */
+/* each bulb's glow, over the bulb in the photo: a point of light, white-hot in its middle, the room's amber
+   round it (a bulb is round: the one round thing here is light) */
 .cc-bulb {
   position: absolute; left: var(--x); top: var(--y);
   width: calc(var(--s) * 2.4%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
@@ -52,7 +38,7 @@
 .cc.lit .cc-bulb { opacity: 1; }
 @keyframes cc-on { 0% { opacity: 0; } 22% { opacity: 1; } 34% { opacity: .2; } 50% { opacity: .95; } 62% { opacity: .55; } 100% { opacity: 1; } }
 html.motion .cc.lit .cc-bulb { animation: cc-on .6s ease-out calc(.35s + var(--i) * .09s) backwards; }
-/* (no motion at all: the room is simply lit) */
+/* no motion at all: the room is simply lit */
 html:not(.motion) .cc-dark { opacity: .08; }
 html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
 /* the dark half for the words (the soft edges into the page above and below are the room's mask) */
@@ -67,23 +53,19 @@ html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
 }
 .cc-txt { display: grid; justify-items: start; gap: clamp(18px, 1.8vw, 26px); width: min(600px, 48%); }
 .cc-txt .t-l { margin: 0; text-wrap: balance; }
-.cc-txt .body { max-width: 56ch; font-size: var(--lead); color: var(--fg-2); } /* (every lead’s size and measure) */
-/* the roles, each a link: its name and, after it, the drawn arrow in steel that every way on carries (the footer’s rows,
-   the heading rows’ buttons), which moves on and lights under the pointer (until 2026-11-23 an underline: the client
-   asked for no more underlined links standing in for buttons), three across (two below a laptop's width). Each
-   column is as wide as its widest name and the gap between columns is the same, so the roles stand evenly spaced
-   whatever their names' lengths (equal columns left «Официанты» a whole column away from short «Хостес»). The last
-   role, when it falls in the middle column («Менеджеры зала», the longest), runs on across the empty cell beside it,
-   so its length doesn't widen the middle column and push the third role away. Each name keeps to one line. */
+.cc-txt .body { max-width: 56ch; font-size: var(--lead); color: var(--fg-2); } /* every lead’s size and measure */
+/* The roles, each a link: its name and, after it, the drawn arrow in steel that every way on carries (the
+   footer’s rows, the heading rows’ buttons), which moves on and lights under the pointer, three across (two
+   below a laptop's width). */
 .cc-roles {
-  list-style: none; margin: 4px 0 0; padding: 0; width: 100%;
+  list-style-type: ""; margin: 4px 0 0; padding: 0; width: 100%;
   display: grid; grid-template-columns: repeat(3, max-content); justify-content: start; gap: 14px clamp(28px, 2.6vw, 44px);
 }
 @media (min-width: 1100px) { .cc-roles li:last-child:nth-child(3n + 2) { grid-column: span 2; } }
 .cc-roles .cc-role span { white-space: nowrap; }
 @media (max-width: 1099px) { .cc-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cc-role {
-  /* (the padding and the margin that takes it back: a 44px touch area round one line of text) */
+  /* the padding and the margin that takes it back: a 44px touch area round one line of text */
   display: inline-flex; align-items: center; padding: 12px 0; margin: -10px 0;
   font: 500 var(--item-s)/1.25 var(--f-text); color: var(--fg);
   transition: color .25s ease;
@@ -93,28 +75,21 @@ html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
 .cc-role:hover::after, .cc-role:focus-visible::after { translate: 5px 0; background-color: var(--lit); }
 @media (prefers-reduced-motion: reduce) { .cc-role::after { transition: background-color .25s ease; } .cc-role:hover::after, .cc-role:focus-visible::after { translate: none; } }
 .cc-txt .btns { margin-top: 10px; }
-/* (the roles' own name, over them as a list's: shown on a phone, where they are one; everywhere it names the list
-   for a screen reader) */
+/* the roles' own name, over them as a list's: shown on a phone, where they are one; everywhere it names the list
+   for a screen reader */
 .cc-label { display: none; }
 
 /* ---------- Phones: the room on top, the words under it ---------- */
 @media (max-width: 899px) {
   .cc-room { position: relative; inset: auto; height: min(125vw, 70svh); }
   .cc-stage { --fx: .93; --fy: .3; }
-  .cc-room {
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 60%, transparent 96%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 60%, transparent 96%);
-  }
   .cc-room::after { content: none; }
-  /* the heading starts in the room's last few pixels, where it has already sunk into black, so no word sits on the
-     photo; under the buttons, the band's own air (--sec-y) and no more */
+  /* the heading starts in the room's last few pixels, where it has already sunk into black, so no word sits on
+     the photo; under the buttons, the band's own air (--sec-y) and no more */
   .cc-in { min-height: 0; margin-top: -16px; padding-top: 0; padding-bottom: 0; }
   .cc-txt { width: auto; }
-  /* the roles: one list under its own name, a row to each across the column's whole width, the name and at the
-     row's end the steel arrow every way on carries, steel hairlines between them as between the menu's rows. A row
-     is its role's way in: the application opens with that role chosen. Pressed, the arrow steps on in the needle's
-     red. (2026-12-01, Luka: they were two to a row, their arrows at ragged places, «Менеджеры зала» alone under
-     them, and the two buttons under that of an odd width: "ui ux wise this sucks, make it better".) */
+  /* The roles: one list under its own name, a row to each across the column's whole width, the name and at the
+     row's end the steel arrow every way on carries, steel hairlines between them as between the menu's rows. */
   .cc-label { display: block; margin: 12px 0 -8px; color: var(--ash); }
   .cc-roles { display: block; margin: 0; border-top: 1px solid var(--rule); }
   .cc-roles li { border-bottom: 1px solid var(--rule); }
@@ -122,9 +97,8 @@ html:not(.motion) :is(.cc-bulb, .cc-spill) { opacity: 1; }
   .cc-role::after { margin-left: auto; }
   .cc-role:active { color: #fff; background-color: rgb(255 255 255 / .035); }
   .cc-role:active::after { translate: 4px 0; background-color: var(--lit); }
-  /* the two buttons share one line across the column, each as wide as its words ask and the rest of the line
-     shared between them (2026-12-11: «Подробнее» to Вакансии, then the form; until then the form and Telegram's
-     mark in a square) */
+  /* The two buttons share one line across the column, each as wide as its words ask and the rest of the line
+     shared between them */
   .cc-txt .btns { display: flex; flex-wrap: nowrap; width: 100%; gap: 10px; margin-top: 6px; }
   .cc-txt .btns .btn { flex: 1 1 auto; min-width: 0; padding: 0 14px; }
 }

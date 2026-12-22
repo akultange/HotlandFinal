@@ -1,11 +1,7 @@
 // The link-preview picture (public/og/hotland.jpg, 1200 x 630): what a messenger or a social network shows when the
 // site's address is sent. The club's own logo (its brandbook's steel letters and the glowing sign, data/art-steel.ts)
 // on the site's concrete, and nothing else. The name is 584px of the 1200: Telegram and VK show the whole picture,
-// WhatsApp may cut a square from its middle, and in both the name stays whole. One picture for the three languages,
-// as it carries no words.
-//
-//   node tools/og/og.mjs     (needs Playwright and a Chrome: npm i -D playwright, or point PLAYWRIGHT_FROM at a
-//                             folder that has it; CHROME at the browser)
+// WhatsApp may cut a square from its middle, and in both the name stays whole.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
 const L = JSON.parse(fs.readFileSync(path.join(root, 'src/data/art-steel.ts'), 'utf8').match(/export const logoSteel = (\{.*?\}) as const;/s)[1]);
 const img = (f) => `data:image/webp;base64,${fs.readFileSync(path.join(root, 'public/img/concrete', f)).toString('base64')}`;
-const W = 584, k = W / L.box[2], mid = (L.top + L.foot) / 2; // (the capitals' middle stands a little above the picture's)
+const W = 584, k = W / L.box[2], mid = (L.top + L.foot) / 2; // the capitals' middle stands a little above the picture's
 const html = `<!doctype html><meta charset="utf-8"><style>
   html, body { margin: 0; background: #0b0b0c; }
   .p { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #131314 url(${img('concrete.webp')}) 46% 40% / 768px auto; }

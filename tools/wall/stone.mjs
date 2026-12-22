@@ -1,13 +1,6 @@
-// The wall's stone, cut from the brandbook's own concrete so that it can travel.
-//   node tools/wall/stone.mjs
-// The brandbook's concrete (public/img/brand/concrete.webp) is one picture, lit: bright in the middle, its corners
-// going dark. Held still behind the page that was right; a wall that moves as the page scrolls needs the stone and
-// the light apart: the stone as an endless strip, evenly lit, and the light laid over it by the page (styles/wall.css:
-// the same glow from above, the same dark corners, and the lamp that swings).
-// So: the picture's own fall of light is taken out (each point divided by the light around it), and the strip is
-// two lengths of the same stone, the second turned half round so nothing repeats in sight, joined where they meet
-// by a cross-fade that keeps the grain's strength (a plain fade would leave a smooth band).
-// Writes public/img/wall/stone@2x.avif (the strip 2880 wide), stone.avif and stone.webp (1920), stone-m.webp (1100).
+// The wall's stone, cut from the brandbook's own concrete so that it can travel. node tools/wall/stone.mjs The
+// brandbook's concrete (public/img/brand/concrete.webp) is one picture, lit: bright in the middle, its corners going
+// dark.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -26,8 +19,7 @@ const lightBuf = await sharp(SRC).greyscale().blur(90).raw().toBuffer();
 let mid = 0, n = 0;
 for (let y = Math.round(H * 0.3); y < H * 0.6; y++) for (let x = Math.round(W * 0.3); x < W * 0.7; x++) { mid += lightBuf[y * W + x]; n++; }
 mid /= n;
-// evened: stone = picture / light * mid. In the dark corners the picture holds little but its grain, and dividing
-// would make that grain coarse, so the gain is held (never more than 2.1 times) and the rest made up by a lift.
+// Evened: stone = picture / light * mid.
 const flat = new Float32Array(W * H);
 for (let i = 0; i < W * H; i++) {
   const L = Math.max(1, lightBuf[i]);
@@ -63,30 +55,8 @@ for (let y = T; y < CH; y++) for (let x = 0; x < CW; x++) {
   out[y * CW + x] = join(A, B, y, x);                    // A's end into B's start: rows T .. T+BAND
   out[((y + T) % SH) * CW + x] = join(B, A, y, x);       // B's end into A's start: rows 0 .. BAND
 }
-// The stone is black, lit as a black stone is lit (2026-12-05, Gio: "almost black concrete, not a grey one, it feels
-// more premium", then "darker more, black concrete like this", the art director's graphite basalt). Black is not a
-// darker grey: the basalt is black where its hollows are and graphite where the light catches a ridge. Taking the
-// strip's tone down alone (to about 24, the first try that day) left a grey veil without one black in it. So the
-// grain is read as relief, the picture's light and dark taken as high and low, and lit by a lamp from above and a
-// little to the left: a face turned to the lamp catches it, a face turned away goes black. Under that, the stone's
-// own colour is a near black (BODY), its grain only a little of its strength (GRAIN). The relief is the picture at
-// four sizes (RELIEF: [blur, share]), each counted at its own strength: the grain alone makes a wall of even bumps,
-// a plaster, so the broad sizes lay faces under it as the basalt has, some turned to the light and some away, the
-// fine grain on them. STRENGTH is how far it lights and darkens; the light falls off as a lamp's does (GAMMA: the
-// hollows go black faster than the faces brighten); and the few bright specks the picture has are held under KNEE,
-// so nothing glitters. (Saved at quality 84: this dark, a lower quality smooths the relief away.)
-// High contrast since 2026-12-08 (Gio: "concrete bg: high contrast, dark, almost black, but still high contrast, not
-// grey like we have now"). Lit in broad faces, the black of 12-05 was mostly middle tones, soft light spread wide,
-// and a wall of soft middle tones reads as grey stone however dark it is. Now the light is caught by the grain alone,
-// by the edges of its pits and stones (RELIEF: the fine sizes only), and falls off steeply (GAMMA 2.8): the ground
-// goes truly black and the grain stands out of it in crisp points of light. The broad faces no longer light the wall
-// themselves; they only make the grain's light stronger or weaker across it (BROAD, MOD), so the wall still has its
-// lie without one grey patch. KNEE (with KNEE_SLOPE above it) keeps the brightest points from glittering.
-// Darker and calmer since 2026-12-14 (Gio: "too much, it fucks up the contrast ... dividers are not visible ... make it
-// darker"): the light at less than half (LEVEL, below: .3 where it was .75), the brightest points held lower (KNEE 30
-// where it was 42), the broad swells under the stones kept at three quarters of their height (SWELL, below) and their
-// long streaks of light no longer laid over the wall (MOD 0 where it was .3). The same numbers light the wall on the
-// graphics card (scripts/wallgl.ts, LIT), so the two are the same wall where the lamp hangs on a page's first screen.
+// The stone is black, lit as a black stone is lit. Black is not a darker grey: the basalt is black where its hollows
+// are and graphite where the light catches a ridge.
 const BODY = 8, GRAIN = 0.15, STRENGTH = 0.72, GAMMA = 2.8, KNEE = 30, KNEE_SLOPE = 0.28;
 const RELIEF = [[1, 0.25], [1.6, 0.3], [2.5, 0.15], [5, 0.2], [12, 0.1]], BROAD = [[30, 0.5], [60, 0.5]], MOD = 0;
 const LX = -0.45, LY = -0.89; // towards the lamp, in the picture (y runs down): above, a little to the left
@@ -120,25 +90,12 @@ const facingOf = (sizes) => {
   for (let i = 0; i < CW * SH; i++) f[i] *= k;
   return f;
 };
-// Lit at the screen's own pixel since 2026-12-08 (Gio: the wall is "what I wanted, but it looks bad quality, like it
-// needs upscaling"). Until then the strip was lit at the picture's own size, 1690 pixels across, and then stretched:
-// to 1920 in the file, then by the screen, one and a half times again on a Retina screen and three times on a phone,
-// and every point of light went soft at its edge. Now only the relief is read at the picture's size (above); it is
-// brought up to the size it will be seen at (cubic, smooth: the relief is soft, it loses nothing), and lit there, so
-// the light's steep fall (GAMMA, KNEE) draws its edges at the screen's own pixel: the same points of light, sharp. On
-// top, a sand finer than the photograph holds (SAND: a relief of its own at one and two of those pixels, lit from the
-// same lamp, MICRO its strength): it shows only where the light falls (the light's power curve makes it so), and a lit
-// face is grained, not smooth. Each width is drawn on its own, at its own pixel (the sand too). And the whole wall a
-// quarter darker (LEVEL; the same day: "the background a bit darker, the words don't read"): the black stays black, the
-// points of light come down, and a word laid over a lit patch of stone still has its contrast.
-// (Trials: node tools/wall/stone.mjs '{"micro":.5,"level":.8,"out":"/tmp","files":[["t.avif",2880,45]]}')
+// On top, a sand finer than the photograph holds (SAND: a relief of its own at one and two of those pixels, lit from
+// the same lamp, MICRO its strength).
 const OPT = JSON.parse(process.argv[2] || '{}');
 const MICRO = OPT.micro ?? 0.4, SAND = OPT.sand ?? [[0.6, 0.6], [1.1, 0.4]], LEVEL = OPT.level ?? 0.3;
-// THE RELIEF (2026-12-14): what the light falls on, worked out once, for the lit pictures below and for the wall the
-// graphics card lights as the page scrolls (scripts/wallgl.ts: see the end of this file). Its sizes (RELIEF) summed as
-// heights, each at its share of the slope, the sum's slope one in strength whichever way the light comes from; then
-// parted in two at SPLIT: the grain and the stones (hi), and the broad swells under them (lo), kept at SWELL of their
-// height. How much each point faces the lamp is its slope towards it.
+// THE RELIEF: what the light falls on, worked out once, for the lit pictures below and for the wall the graphics card
+// lights as the page scrolls (scripts/wallgl.ts: see the end of this file).
 const SPLIT = OPT.split ?? 10, SWELL = OPT.swell ?? 0.75;
 const slopeRms = (h) => {
   let q = 0;
@@ -183,7 +140,8 @@ const resample = (src, w, h) => {
   }
   return dst;
 };
-// the sand: white noise softened at each size, its slope towards the lamp, each at its share, brought to a strength of one
+// the sand: white noise softened at each size, its slope towards the lamp, each at its share, brought to a strength
+// of one
 let seed = 20261208;
 const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const gauss = () => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
@@ -228,15 +186,9 @@ const save = async (name, img, q) => {
   return `${name} ${r.info.width} x ${r.info.height} ${Math.round(r.data.length / 1024)} KB (ratio ${(r.info.height / r.info.width).toFixed(4)})`;
 };
 // The files (styles/wall.css picks among them): for a screen of two pixels to the page's one or more (every phone, a
-// Retina screen) the strip 2880 wide, as AVIF (a third lighter than WebP for the same grain: quality 45 keeps 98 % of
-// it, measured); for one pixel to one, 1920 wide, as AVIF and as WebP (WebP is also what a browser gets that cannot
-// choose by type); and the old phone strip, 1100 wide, made from the 1920 one, for a phone that cannot choose at all.
-// A phone sees only the middle of the strip (it is never narrower than 1200 page pixels, and a phone is at most 480 of
-// them across), so a phone gets only that: the 2x strip's own pixels, its middle two fifths across, its whole length
-// (stone-p.avif; wall.css lays it in the middle of the strip at two fifths of its width). The fifth item is that share.
-// (2026-12-08, Luka of the 2x strip every phone fetched: "optimise it so it's fast on phones as well")
+// Retina screen) the strip 2880 wide.
 const report = [];
-const drawn = new Map(); // (each width drawn once, whatever it is saved as)
+const drawn = new Map(); // each width drawn once, whatever it is saved as
 for (const [name, w, q, from = w, keep = 1] of OPT.files ?? [['stone@2x.avif', 2880, 45], ['stone.avif', 1920, 45], ['stone.webp', 1920, 72], ['stone-m.webp', 1100, 72, 1920], ['stone-p.avif', 2880, 45, 2880, 0.4]]) {
   if (!drawn.has(from)) drawn.set(from, render(from));
   let img = drawn.get(from).clone();
@@ -249,16 +201,7 @@ for (const [name, w, q, from = w, keep = 1] of OPT.files ?? [['stone@2x.avif', 2
 }
 console.log('mid tone', mid.toFixed(1), '|', report.join(' | '));
 
-// THE RELIEF'S FILES (2026-12-14, Gio: the wall is "too much, it fucks up the contrast, dividers are not visible ...
-// just have it 1 viewport fixed, no scroll, make it darker, but have light / shadow effect on scroll so it's not too
-// static"). The wall stands still now and the light moves over it instead: scripts/wallgl.ts lights the relief above on
-// the graphics card, at each of the screen's pixels, from a lamp that swings as the page scrolls, so the grain's lit
-// faces and its shadows turn with it. One byte a point, 128 + ENC × height (wallgl.ts reads them back with the same
-// numbers): the grain and the stones at the picture's own size (relief.avif); the swells under them, about three times
-// the grain's height at their tallest and far gentler (one byte could hold both only by losing the grain's finest
-// steps), and smooth, so at a quarter of the size (LOW) and at their own scale (ENC_LO: relief-lo.avif). A phone's
-// copies are their middle two fifths across, as stone-p.avif is.
-// (Trials: node tools/wall/stone.mjs '{"files":[],"out":"/tmp","relief":[["relief.avif",60]]}')
+// THE RELIEF'S FILES.
 const ENC = OPT.enc ?? 9, ENC_LO = OPT.encLo ?? 3, LOW = 4;
 if (OPT.relief !== false) {
   const encode = (src, w, h, enc) => {
@@ -271,7 +214,7 @@ if (OPT.relief !== false) {
     }
     return { bytes, clipped: (100 * clipped / (w * h)).toFixed(3) + '%' };
   };
-  // (the swells at a quarter of the size: each point the mean of its four by four)
+  // the swells at a quarter of the size: each point the mean of its four by four
   const LW = Math.ceil(CW / LOW), LH = Math.ceil(SH / LOW), lo = new Float32Array(LW * LH);
   for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
     let a = 0, n = 0;

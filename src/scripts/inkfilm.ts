@@ -1,21 +1,5 @@
-/* The drawn film of «Ваш праздник, ваш сценарий» (Parties.astro): one film, a chapter for each occasion.
-   (Phase 8 of the club's notes, edition 1.5, pp. 14–15: "a drawn adult-comic video; during the camera's fly-around,
-   contour lines draw the person and the whole space"; "cycle: fly-around, graphics and drawing, the real room and the
-   situation, then the next fly-around"; the hero our own, between Harry of «Гангстерленд» and John Wick.)
-   Each chapter is one camera move round our hero at the occasion (public/media/pty-film-*.mp4, tools/inkfilm). The
-   film draws it as it plays, in the GPU, every frame:
-     a line of light rises from the floor (as the scan in Darya's video does, in the club's red): under it the pen has
-       passed and the clip is drawn, the contours where it passes, the hatching after them, then the light, then the
-       red; over it, what was there before;
-     the drawing is the club's: its dark as the page, the light in paper white (flat where the light is full, hatched
-       where it falls off), crisp contours and only the club's red (tools/inkfilm/ink.py is the same look in Python);
-     then the line rises again and under it is the room as it is (the club's own photographs and film come at the end
-       of January, notes V04: they go in as the clips, and are drawn by the same pen);
-     then the next chapter's line rises over the room.
-   The chapters follow one another while nobody has chosen; a guest's choice plays that chapter now (or as soon as
-   the line on its way has crossed) and again after itself. The clock is each clip's own (currentTime), so nothing
-   runs ahead of a clip that waits for the network. Returns null where there is no WebGL: the stage keeps its
-   stills. */
+/* The drawn film of «Ваш праздник, ваш сценарий» (Parties.astro): one film, a chapter for each occasion. Each
+   chapter is one camera move round our hero at the occasion (public/media/pty-film-*.mp4, tools/inkfilm). */
 
 export type FilmClip = {
   /** the clip */
@@ -30,8 +14,8 @@ export type FilmClip = {
   mv?: [number, number, number][];
 };
 export type Film = {
-  /** begins with chapter k, already drawn: its still on the stage comes alive (the stage's stills are the chapters'
-   *  first frames drawn by this film: ?ptydebug, at(k, -1)) */
+  /** begins with chapter k, already drawn: its still on the stage comes alive (the stage's stills are the
+   *  chapters' first frames drawn by this film: ?ptydebug, at(k, -1)) */
   start: (k: number) => void;
   /** a guest's choice */
   go: (k: number) => void;
@@ -49,22 +33,17 @@ export type Film = {
   frame?: (k: number, t: number, src: string, before?: { k: number; mode: 0 | 1 | 2; src?: string }) => Promise<void>;
 };
 
-const RATE = 0.85;      // the clips play a little slower than they were made: room for the drawing and the room
+const RATE = 0.85;
 const CROSS = 1.25;     // the line's crossing, in seconds
 const REAL = 3.5;       // when the second line sets out (a clip's own `real` may say otherwise)
-const DRAWN = 3;        // (age that is surely drawn)
-// At most this many pictures a second (2026-12-15, Luka: "i hear how my pc gets louder on that section"): while a line
-// crossed or the pen was at work it drew one for every frame of the screen, 60 to 165 a second, each pixel 49 reads of
-// the clip; the clips themselves have 24 frames a second, and the line moves as smoothly at this
+const DRAWN = 3;        // age that is surely drawn
+// At most this many pictures a second: while a line crossed or the pen was at work it drew one for every frame of the
+// screen, 60 to 165 a second, each pixel 49 reads of the clip.
 const FPS = 30;
 // A chapter waits for its clip's first frame before its line sets out, this long at most (then it goes anyway)
 const WAIT = 1.6;
-// The join (2026-12-16, the review call of 15 December, Levonika: «на повороте динамику соединить, а то он живет
-// отдельной жизнью»; Luka: the loops don't meet): each clip is its own camera move, and at a change the new one set out
-// from its own start as the old one still swung or pushed in, two moves at once. Now the new chapter's picture starts
-// moving as the old one was (its slide and growth at that moment, from the clips' measured motion: mv) and comes round
-// to its own move over this many seconds, so the turn runs on through the change as one move. Where that asks for more
-// of the clip than the frame shows, the picture starts a little grown, and lets it go slowly over the chapter.
+// Where that asks for more of the clip than the frame shows, the picture starts a little grown, and lets it go slowly
+// over the chapter.
 const JOIN = 0.8;
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const joinLeft = (t: number) => (t >= 2.6 ? 0 : Math.exp(-Math.max(0, t) / JOIN) * (1 - sstep(1.6, 2.6, t)));
@@ -81,7 +60,7 @@ uniform vec4 u_map;        // the canvas's uv to a clip's: scale, offset
 uniform vec2 u_lv0, u_lv1; // each one's levels
 uniform float u_below;     // 0: drawn (as the pen passes), 1: the room as it is
 uniform float u_above;     // 0: the room as it is, 1: drawn, 2: the dark
-uniform float u_ft;        // seconds since the line set out from under the frame
+uniform float u_ft;
 uniform vec2 u_res;        // the canvas, in pixels
 uniform float u_boil;      // the lines' boil: a whole number, a few times a second
 uniform vec4 u_j0, u_j1;   // each one's join to the move before it: its slide and growth at the start, its margin
@@ -89,9 +68,6 @@ uniform vec2 u_fg0, u_fg1; // how much of the join is left (it dies away), and o
 
 const vec3 ROOM = vec3(0.0549, 0.0510, 0.0510);    // the rooms' black (global.css, --room-black)
 const vec3 PAPER = vec3(0.925, 0.925, 0.929);      // the brand's white
-// (the review call of 15 December: «когда графика поднимается, тоже этот цвет углубить»: the line, the pen's heat and
-// the red the drawing keeps are the glow's deeper red now, Levonika's, as the rest of the site's: --light #e3160b, its
-// core --light-core, and a velvet that goes to #960c08 in the dark, where it was a pinkish crimson)
 const vec3 LIGHT = vec3(0.890, 0.086, 0.043);      // the light (--light, #e3160b)
 const vec3 CORE = vec3(1.0, 0.886, 0.831);         // its white-hot core (--light-core, #ffe2d4)
 const vec3 VELVET = vec3(0.70, 0.055, 0.035);
@@ -105,8 +81,8 @@ float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
-// a layer of hatching: pen strokes across n (lines along the form), each broken where the pen lifts and swelling as it
-// presses, as an inker's are
+// a layer of hatching: pen strokes across n (lines along the form), each broken where the pen lifts and swelling as
+// it presses, as an inker's are
 float hatchLines(vec2 P, vec2 n, float period, float width, float wob, float seed) {
   float u = (dot(P, n) + wob) / period;
   float idx = floor(u + 0.5);
@@ -182,11 +158,11 @@ void main() {
   // the line: ragged, rising from under the frame
   float yf = v_uv.y + (noise(vec2(v_uv.x * 5.0, u_ft * 0.8)) - 0.5) * 0.08 + (noise(vec2(v_uv.x * 21.0, u_ft * 2.3 + 7.0)) - 0.5) * 0.022;
   float front = Y0 + u_ft / CROSS * (Y1 - Y0);
-  float age = (front - yf) / (Y1 - Y0) * CROSS;     // seconds since the line passed (under 0: still to come)
+  float age = (front - yf) / (Y1 - Y0) * CROSS;
   float dpx = (front - yf) * u_res.y;
   float line = 0.0, lum = 0.0;
   vec3 col;
-  // the mesh of light the line leaves for a moment on what it passes (as the scan's in Darya's video)
+  // The mesh of light the line leaves for a moment on what it passes
   vec2 q = fract(gl_FragCoord.xy / max(3.0, u_res.y / 150.0)) - 0.5;
   float dots = 1.0 - sstep(0.17, 0.32, length(q));
   if (age >= 0.0) {
@@ -215,7 +191,7 @@ void main() {
 
 type Above = { tex: WebGLTexture; mode: 0 | 1 | 2; lv: [number, number]; video: HTMLVideoElement | null; same?: boolean; j?: number[]; fg?: [number, number] };
 
-// (drawn: its picture can be read straight after, before the page shows it; its drawing isn't kept)
+// drawn: its picture can be read straight after, before the page shows it; its drawing isn't kept
 const SAID = new Event('hl:drawn');
 
 export function inkFilm(
@@ -281,7 +257,7 @@ export function inkFilm(
   };
   const upload = (t: WebGLTexture, src: TexImageSource) => {
     g.bindTexture(g.TEXTURE_2D, t);
-    try { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, src); } catch { /* (not ready) */ }
+    try { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, src); } catch { /* not ready */ }
   };
 
   const vids = clips.map((c) => {
@@ -307,19 +283,17 @@ export function inkFilm(
   const texs = clips.map(() => texture());
   let spare = texture();
   const dark = texture();
-  // Each clip's picture kept ready while it waits its turn: its first frame, put in its texture as soon as it is there
-  // (loaded, or wound back to its start after it has played), so a chapter's line never rises over an empty texture.
-  // That was the black second on every change (2026-12-15, Luka of the computer: "on every change of video 1 second
-  // this black screen appears"): the line set out over a clip still loading or still winding back, and under it
-  // the pen drew the texture's dark.
+  // Each clip's picture kept ready while it waits its turn: its first frame, put in its texture as soon as it is
+  // there (loaded, or wound back to its start after it has played).
   vids.forEach((v, i) => {
     const prime = () => { if (i !== k && above?.video !== v && v.readyState >= 2) upload(texs[i], v); };
     v.addEventListener('loadeddata', prime);
     v.addEventListener('seeked', prime);
   });
-  const rewind = (v: HTMLVideoElement) => { if (v.currentTime > 0.05) try { v.currentTime = 0; } catch { /* (not loaded) */ } };
+  const rewind = (v: HTMLVideoElement) => { if (v.currentTime > 0.05) try { v.currentTime = 0; } catch { /* not loaded */ } };
 
-  // each chapter's join to the move before it: the slide (in the clip's uv) and growth (ln) it starts with, and its margin
+  // each chapter's join to the move before it: the slide (in the clip's uv) and growth (ln) it starts with, and its
+  // margin
   const jj: number[][] = clips.map(() => NONE.slice());
   let win: [number, number] = [1, 1];  // how much of a clip the canvas shows, across and up (size())
   const vel = (n: number, t: number) => {
@@ -332,7 +306,7 @@ export function inkFilm(
   const join = (n: number) => {
     const vo = vel(k, vids[k].currentTime), vi = vel(n, 0);
     const cap = (v: number, m: number) => Math.max(-m, Math.min(m, v));
-    // (per second of the screen; the slide right and down in the picture is, in the clip's uv, right and up)
+    // per second of the screen; the slide right and down in the picture is, in the clip's uv, right and up
     const ex = cap(-(vo[0] - vi[0]) * RATE * JOIN, 0.06), ey = cap((vo[1] - vi[1]) * RATE * JOIN, 0.06);
     const lz = cap(-(vo[2] - vi[2]) * RATE * JOIN, 0.12);
     const need = Math.max(win[0] / (1 - 2 * Math.abs(ex)), win[1] / (1 - 2 * Math.abs(ey)));
@@ -350,16 +324,14 @@ export function inkFilm(
   let first = false;
   let dead = false;
   let raf = 0;
-  let ahead = 0;                    // (the first chapter: drawn already, its line long gone)
-  let frozen = false;               // (tests: the clips' frames come as pictures)
-  let waiting = -1;                 // a chapter waiting for its clip's first frame (begin), since when, and how it came
+  let ahead = 0;                    // the first chapter: drawn already, its line long gone
+  let frozen = false;               // tests: the clips' frames come as pictures
+  let waiting = -1;
   let waitSince = 0;
   let waitAuto = false;
-  let got = false;                  // the first chapter's clip has given the canvas a picture (until then: the still)
-  let drewAt = -1e9;                // (the wall clock, ms, of the last picture: FPS)
-  // the chapter's clock: the clip's own time (so nothing runs ahead of a clip that waits for the network), carried
-  // between its frames by the wall clock (a clip's time can move in its frames' steps, and a line moved by it would
-  // jump some thirty pixels a step)
+  let got = false;                  // The first chapter's clip has given the canvas a picture
+  let drewAt = -1e9;                // the wall clock, ms, of the last picture: FPS
+  // The chapter's clock: the clip's own time (so nothing runs ahead of a clip that waits for the network).
   let T = 0, wall = 0, lastV = -1, drawnAt = -1;
   const tick = () => {
     const now = performance.now() / 1000;
@@ -391,7 +363,7 @@ export function inkFilm(
     n = ((n % clips.length) + clips.length) % clips.length;
     want(n);
     want((n + 1) % clips.length);
-    // (a clip with no frame yet: the chapter waits for it, the one on the stage holding, WAIT at most: loop)
+    // a clip with no frame yet: the chapter waits for it, the one on the stage holding, WAIT at most: loop
     if (k >= 0 && n !== k && vids[n].readyState < 2) {
       if (waiting !== n) { waiting = n; waitSince = performance.now(); waitAuto = auto; }
       if (performance.now() - waitSince < WAIT * 1000) return;
@@ -401,8 +373,8 @@ export function inkFilm(
     if (k < 0) {
       above = null;
       ahead = 99;
-      // (on a computer the other clips are fetched once the first has begun, so a guest's choice never waits for one;
-      // a phone fetches the next only)
+      // on a computer the other clips are fetched once the first has begun, so a guest's choice never waits for one;
+      // a phone fetches the next only
       if (matchMedia('(min-width: 900px)').matches) setTimeout(() => { if (!dead) clips.forEach((_, i) => want(i)); }, 2500);
     } else {
       const lv: [number, number] = [clips[k].lo, clips[k].hi];
@@ -422,8 +394,8 @@ export function inkFilm(
     lastV = -1;
     const v = vids[n];
     if (!v.paused) v.pause();
-    // (wound back only if it has moved: a clip waiting at its start keeps its first frame, where winding it back lost it
-    // for as long as the seek took)
+    // wound back only if it has moved: a clip waiting at its start keeps its first frame, where winding it back lost
+    // it for as long as the seek took
     rewind(v);
     if (!paused) play(v);
     o.onChapter?.(n, auto);
@@ -437,11 +409,11 @@ export function inkFilm(
       above = { tex: texs[k], mode: 1, lv: [clips[k].lo, clips[k].hi], video: null, same: true };
     }
     if (above && ft() > CROSS + 0.1) {
-      // (the chapter that has gone, wound back to its start at once: its first frame is ready for its next turn)
+      // the chapter that has gone, wound back to its start at once: its first frame is ready for its next turn
       if (above.video && above.video !== vids[k]) { above.video.pause(); rewind(above.video); }
       above = null;
     }
-    // (a chapter waiting for its clip: its line sets out as soon as the clip has a frame, or WAIT has passed)
+    // a chapter waiting for its clip: its line sets out as soon as the clip has a frame, or WAIT has passed
     if (waiting >= 0) {
       if (vids[waiting].readyState >= 2 || performance.now() - waitSince >= WAIT * 1000) begin(waiting, waitAuto);
       return;
@@ -474,7 +446,7 @@ export function inkFilm(
     g.uniform1f(u.below, phase === 'draw' ? 0 : 1);
     g.uniform1f(u.ft, Math.max(0, ft()));
     g.uniform1f(u.boil, Math.floor(T * 8) % 3);
-    // (each picture as its join shows it: the chapter's own; over the line, the chapter before, at its own moment)
+    // each picture as its join shows it: the chapter's own; over the line, the chapter before, at its own moment
     const j0 = jj[k];
     g.uniform4f(u.j0, j0[0], j0[1], j0[2], j0[3]);
     g.uniform2f(u.fg0, joinLeft(T), marginLeft(T));
@@ -490,11 +462,10 @@ export function inkFilm(
     g.uniform2f(u.lv1, above ? above.lv[0] : 0, above ? above.lv[1] : 1);
     g.uniform1f(u.above, above ? above.mode : 2);
     g.drawArrays(g.TRIANGLES, 0, 3);
-    // (said on the canvas, for whoever reads its picture as it is drawn: the wall's light, scripts/pictures.ts)
+    // said on the canvas, for whoever reads its picture as it is drawn: the wall's light, scripts/pictures.ts
     canvas.dispatchEvent(SAID);
     drawnAt = T;
-    // (shown only once the clip has given it a picture: before that the canvas was the texture's dark, laid over the
-    // stage's still)
+    // Shown only once the clip has given it a picture.
     if (!first && got) { first = true; o.onFirst?.(); }
   };
 
@@ -503,9 +474,7 @@ export function inkFilm(
     if (paused || dead) return;
     tick();
     course();
-    // a new picture every frame of the screen while a line crosses or the pen is at work; otherwise only when the
-    // clip has a new frame or the lines boil (a drawing that holds costs a third as much)
-    // (and never more than FPS pictures a second)
+    // A new picture every frame of the screen while a line crosses or the pen is at work.
     const vt = vids[k].currentTime;
     const busy = !!above || ft() < CROSS + 2;
     const now = performance.now();
@@ -514,10 +483,7 @@ export function inkFilm(
     raf = requestAnimationFrame(loop);
   };
 
-  // (a new size clears the canvas, so it is drawn again at once, in the same frame, playing or not: on a computer the
-  // stage stands as tall as the script beside it, whose words close and open over .6 s at every change of chapter, and
-  // until the next picture came, up to two frames later at FPS, each step showed the cleared canvas, black; 2026-12-15,
-  // Luka's recording: "it blinks twice while changing on next video")
+  // A new size clears the canvas, so it is drawn again at once, in the same frame, playing or not.
   const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { size(); if (first) render(); }) : null;
   ro?.observe(canvas);
   size();
@@ -544,7 +510,7 @@ export function inkFilm(
     },
     go: (n) => {
       if (!started || dead) return;
-      if (n === k) return;          // (it is playing: it will play again after itself)
+      if (n === k) return;          // it is playing: it will play again after itself
       want(n);
       if (crossing()) queued = n; else begin(n, false);
     },

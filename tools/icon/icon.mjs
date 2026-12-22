@@ -1,19 +1,7 @@
-// The site's icons, from the club's own artwork: its glowing flower (its file "Flower Glow", as data/art.ts holds it),
-// the same emblem as the header's (Flower.astro), so the tab, the phone and the page carry one mark.
-//
-//   public/favicon.svg              the browser's tab, and Yandex (it asks for SVG first)
-//   public/favicon.ico              16, 32 and 48px: Google (it reads no SVG), older browsers, whoever asks for the
-//                                   address by habit
-//   public/apple-touch-icon.png     180px, an iPhone's home screen
-//   public/icon/192.png, 512.png    an Android phone's home screen, and
-//   public/icon/mask-512.png        the same with the air Android needs to cut its own shape (site.webmanifest)
-//
-// There are two drawings. On a phone's home screen the flower is the club's own, untouched. In a tab it is 16px, where
-// the lily's blades are thinner than a pixel and only a red smudge was left: there it is drawn wider and its blades
-// heavier, in the same colours, so it still reads as the flower.
-//
-//   node tools/icon/icon.mjs      (needs Playwright and a Chrome for the pictures: npm i -D playwright, or point
-//                                  PLAYWRIGHT_FROM at a folder that has it; CHROME at the browser)
+// The site's icons, from the club's own artwork: its glowing flower (its file "Flower Glow", as data/art.ts holds
+// it), the same emblem as the header's (Flower.astro), so the tab, the phone and the page carry one mark.
+// public/favicon.svg the browser's tab, and Yandex (it asks for SVG first) public/favicon.ico 16, 32 and 48px: Google
+// (it reads no SVG), older browsers.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,8 +21,8 @@ const defs = grads.map((g) => {
   return `<${g.kind}${g.at.replace(from[0], '')}${keep}>${base.stops}</${g.kind}>`;
 }).join('');
 const blade = F.lily.match(/<path d="([^"]+)"/)[1];
-// The drawing in a 64-unit square: the lily's middle (83.2, 110.75 in the artwork's units; the lily is 48 by 141)
-// at the square's middle, the artwork at `scale` of its size, `wide` times as wide, its outline `heavy` units heavier.
+// The drawing in a 64-unit square: the lily's middle (83.2, 110.75 in the artwork's units; the lily is 48 by 141) at
+// the square's middle, the artwork at `scale` of its size, `wide` times as wide.
 const AT = [83.2, 110.75], MID = [32, 32.3], GROUND = '#0b0b0c';
 const svg = ({ scale, wide = 1, heavy = 0, core = 0, round = 0, size }) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"${size ? ` width="${size}" height="${size}"` : ''}>
 <!-- the club's flower: written by tools/icon/icon.mjs from src/data/art.ts -->
@@ -53,7 +41,7 @@ const png = async (size, how) => {
   return page.screenshot({ clip: { x: 0, y: 0, width: size, height: size }, omitBackground: true });
 };
 const write = (f, b) => { fs.mkdirSync(path.dirname(path.join(pub, f)), { recursive: true }); fs.writeFileSync(path.join(pub, f), b); console.log('written', f, b.length); };
-// (an .ico is a short table and the PNGs one after another)
+// an .ico is a short table and the PNGs one after another
 const sizes = [16, 32, 48], shots = [];
 for (const s of sizes) shots.push(await png(s, tab));
 const head = Buffer.alloc(6 + 16 * sizes.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);

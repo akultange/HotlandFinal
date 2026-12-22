@@ -1,19 +1,14 @@
 // Torn-newspaper edges for HOTLAND's photographs, posters and plates (styles/cut.css): six variants, each an outer
 // edge (where the paper ends) and an inner edge (where the printed picture ends; between the two shows the paper's
-// white torn fibre).
-// Drawn in a 1000 x 1000 box and stretched to each frame (preserveAspectRatio none). A torn side wanders, jags and
-// takes bites, round ones and sharp V-notches; a cut side is a straight scissor line, slightly off square, with no
-// fibre. Two variants have a corner ripped away.
-// Usage: node tools/cut/tear.mjs > tears.css            (prints the CSS custom properties)
-//        node tools/cut/tear.mjs --sheet sheet.html     (a test sheet: the six variants over a photo-like block)
+// white torn fibre). Drawn in a 1000 x 1000 box and stretched to each frame (preserveAspectRatio none).
 import { writeFileSync } from 'node:fs';
 
 const N = 1000, STEP = 6;
 const at = (i, n) => Math.min(i * STEP, N);
 const rng = (seed) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 
-// inset along one side, sampled every STEP units; returns { outer: [], inner: [] }
-// rip: 'start' | 'end' tears a corner away at that end of the side
+// inset along one side, sampled every STEP units; returns { outer: [], inner: [] } rip: 'start' | 'end' tears a
+// corner away at that end of the side
 function side(torn, r, rip) {
   const n = Math.ceil(N / STEP);
   const outer = [], inner = [];
@@ -22,7 +17,7 @@ function side(torn, r, rip) {
   const ripBump = (t) => (ripAt === null ? 0 : ripD * Math.max(0, 1 - Math.abs(t - ripAt) / ripW) ** 1.05);
   if (!torn) {
     const a = 1.5 + r() * 4, b = 1.5 + r() * 4;
-    // (the print runs a little past a cut edge, so the fibre's two edges never sit on one line and leave a hairline)
+    // the print runs a little past a cut edge, so the fibre's two edges never sit on one line and leave a hairline
     for (let i = 0; i <= n; i++) { const t = i / n; const v = a + (b - a) * t + ripBump(t); outer.push(v); inner.push(Math.max(0, v - 3)); }
     return { outer, inner };
   }
@@ -57,8 +52,8 @@ function path(s, which) {
   const idx = (v) => Math.min(n, Math.max(0, Math.round(v / STEP)));
   const clampPt = ([x, y]) => [Math.min(Math.max(x, L[idx(y)]), N - R[idx(y)]), Math.min(Math.max(y, T[idx(x)]), N - B[idx(x)])];
   const P = pts.map(clampPt).map(([x, y]) => [Math.round(x), Math.round(y)]);
-  // drop repeated points first, then points on a straight run, judged from the last point kept (a cut side keeps
-  // only its ends, and a corner always survives)
+  // drop repeated points first, then points on a straight run, judged from the last point kept (a cut side keeps only
+  // its ends, and a corner always survives)
   const D = P.filter((p, i) => i === 0 || p[0] !== P[i - 1][0] || p[1] !== P[i - 1][1]);
   const keep = [D[0]];
   for (let i = 1; i < D.length - 1; i++) {
@@ -83,8 +78,7 @@ const variants = [
   { seed: 89, torn: { top: 0, right: 1, bottom: 1, left: 0 }, rip: { right: 'end', bottom: 'end' } },
 ].map((v) => {
   const r = rng(v.seed), rip = v.rip || {};
-  // (a ripped corner: on the top and left sides "start" is the top-left corner; on the right side "end" is the
-  // bottom, and on the bottom side, drawn left to right, "end" is the bottom-right corner)
+  // A ripped corner: on the top and left sides "start" is the top-left corner.
   const s = { top: side(v.torn.top, r, rip.top), right: side(v.torn.right, r, rip.right), bottom: side(v.torn.bottom, r, rip.bottom), left: side(v.torn.left, r, rip.left) };
   return { outer: path(s, 'outer'), inner: path(s, 'inner') };
 });

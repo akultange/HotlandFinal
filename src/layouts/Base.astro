@@ -4,44 +4,33 @@
 import '../styles/fonts.css';
 import '../styles/global.css';
 import '../styles/wall.css';
-import '../styles/cut.css';
-import '../styles/colour.css';
 import '../styles/nav.css';
 import '../styles/ask.css';
 import '../styles/apply.css';
 import '../styles/book.css';
-import '../styles/tune.css';
-import '../styles/footers.css';
-import '../styles/type.css';
+import '../styles/footer.css';
 import '../styles/landscape.css';
-import '../styles/brand15.css'; // (the club's notes 1.5: the red, the concrete)
-import '../styles/typeset.css'; // (the type, one hierarchy: the sizes, the case, the overlines, the space; last, so it decides)
-import '../styles/finish.css'; // (the finish, round 47: one rule for each kind of thing; after the type, so it decides)
-import '../styles/pictures.css'; // (the pictures on trial, 2026-12-14: data/variants.ts 'pics')
-import '../styles/type-tenor.css'; // (one face in capitals, the review call of 15 December: last, so it decides)
-import '../styles/buttons.css'; // (the buttons in the club's card materials: bordeaux lacquer, brushed silver)
+import '../styles/type.css';
+import '../styles/prints.css';
+import '../styles/layout.css';
+import '../styles/controls.css';
 import Header from '../components/Header.astro';
 import Wall from '../components/Wall.astro';
 import Footer from '../components/Footer.astro';
 import AgeGate from '../components/AgeGate.astro';
 import MobileBar from '../components/MobileBar.astro';
-import SiteSwitch from '../components/SiteSwitch.astro';
 import Ask from '../components/Ask.astro';
 import Apply from '../components/Apply.astro';
 import Book from '../components/Book.astro';
 import CookieConsent from '../components/CookieConsent.astro';
-import FontSwitch from '../components/FontSwitch.astro';
-import HeaderTests from '../components/HeaderTests.astro';
 import { site } from '../data/site';
 import { type Lang, altPath, ui, langTag, say } from '../data/i18n';
-import { TEST as VTEST, chooser as vChooser, hideRules as vHide, show as showV, def as defV, NAMES as vNames } from '../data/variants';
 import fonts from '../data/fonts.json';
-import { LILY, WORDMARK, WORDMARK_BOX, LILY_MARK, LILY_MARK_BOX } from '../data/brand';
+import { LILY_MARK, LILY_MARK_BOX } from '../data/lily';
 import { logoLight, signGlow, flowerGlow } from '../data/art';
 import { logoSteel } from '../data/art-steel';
-import { FRAMES, posterUrl } from '../door3d/frames.js';
-// (the home page: the burgundy buttons are tried there first, styles/buttons.css)
-const isHome = /\/(ru|en|zh)\/?$/.test(Astro.url.pathname);
+import { inlineScript } from '../data/inline';
+import { FRAMES, posterUrl } from '../scenes/door/frames.js';
 
 interface Props {
   lang: Lang;
@@ -54,46 +43,33 @@ interface Props {
   gate?: boolean;
   /** Header starts solid instead of transparent. */
   solidHeader?: boolean;
-  /** A finger's scroll is the smooth scrolling's too, heavier and calmer (scripts/motion.ts; Работа, the review call of
-   *  15 December: «слишком резкий по прокрутке»). */
+  /** A finger's scroll is the smooth scrolling's too, heavier and calmer. */
   heavyScroll?: boolean;
   schema?: Record<string, unknown>;
   noindex?: boolean;
   /** Added to prefilled WhatsApp messages, e.g. the event or occasion name. */
   waContext?: string;
-  /** The footer's "your table is waiting" block. Off on pages that end in their own form. */
-  closing?: boolean;
 }
-const { lang, title, description = '', bare = false, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, waContext, closing = true } = Astro.props;
-// Preview builds (GitHub Pages) are kept out of search engines; so is the club's own address until it opens
-// (PUBLIC_CLOSED=1: npm run build:club), which is otherwise a production build, without the versions on trial.
-const noindex = noindexPage || import.meta.env.PUBLIC_NOINDEX === '1' || import.meta.env.PUBLIC_CLOSED === '1';
+const { lang, title, description = '', bare = false, gate = true, solidHeader = false, heavyScroll = false, schema, noindex: noindexPage = false, waContext } = Astro.props;
+const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
+/** Whether the page stands behind the 18+ door. */
+const door = !bare && gate;
+// the door's pictures by the shape of the window; the build writes the scene's files into it (tools/build/assets.mjs)
+const doorData = { frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]), files: '__DOOR_FILES__' };
+// the scripts that run before the page is drawn
+const [head, arrive] = await Promise.all([inlineScript('head'), inlineScript('arrive')]);
 const line = say(lang, 'Только между нами', site.tagline, '只在你我之间');
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${line}`;
-// What a link to the site says in a chat (Telegram, WhatsApp, VK) is a calling card: the club's name (og:site_name and
-// the picture), its line or the page's name, the address. No word of what the club is: the guest it was sent to may not
-// be alone with his phone (2026-12-22, Luka: "too much unnecessary info"). `description` is for search engines only.
+// What a link to the site says in a chat (Telegram, WhatsApp, VK) is a calling card: the club's name (og:site_name
+// and the picture), its line or the page's name, the address. No word of what the club is.
 const card = { title: title || line, text: site.addressCard[lang] };
 const path = Astro.url.pathname;
 const abs = (p: string) => new URL(p, Astro.site).href;
 // The face the first screen needs (styles/fonts.css: Tenor Sans, the brandbook's one face), fetched alongside the
-// page instead of after its stylesheet: the page's own letters, and Latin, where the digits, the spaces and the
-// signs are (two small files, about 20 KB each).
-// (The type on trial, data/variants.ts 'font': the version a production build shows is on <html> from the start, and
-// the faces it needs are the ones fetched early; in dev and preview builds the switch may choose another before the
-// first paint, whose faces then come with the stylesheet.)
-const fontV = defV('font');
-// (Every part's version is on <html> from the start, the font's and the header hover's among them. A build that runs no
-// version switch (npm run build with only SITE_URL, as a final production build is) wrote only those two, so every
-// settled version whose look stands on its attribute was missing there: the posters' glass on its four steel
-// standoffs, the bar's words, the pictures' light. 2026-12-21, Luka's build on his own computer. A dev or preview
-// build's switch still sets them again before the first paint.)
-const vAttrs = Object.fromEntries(vNames.map((n) => [`data-v-${n}`, defV(n)]));
-const faces = fontV === 'tenor' ? ['tenor-sans'] : fontV === 'duo' ? ['manrope', 'cormorant'] : ['manrope'];
-const preload = faces.flatMap((f) => (lang === 'ru' ? [`${f}-cyr`, `${f}-lat`] : [`${f}-lat`])).map((k) => fonts[k as keyof typeof fonts]);
+// page instead of after its stylesheet: the page's own letters, and Latin, where the digits.
+const preload = (lang === 'ru' ? ['tenor-sans-cyr', 'tenor-sans-lat'] : ['tenor-sans-lat']).map((k) => fonts[k as keyof typeof fonts]);
 // The steel logo's two fades (Logo.astro, sign "short" and "tight"), measured as the light logo's are below, in
-// capitals: "short" whole to 2 capitals from the name's middle and gone by 3.16; "tight" whole to 1.245, gone by 1.79.
-// Across, they cover the sign's glow round the L's stem.
+// capitals: "short" whole to 2 capitals from the name's middle and gone by 3.16.
 const sx = (() => {
   const c = (logoSteel.top + logoSteel.foot) / 2, cap = logoSteel.foot - logoSteel.top;
   const fade = (full: number, gone: number) => ({ y: +(c - gone * cap).toFixed(2), h: +(2 * gone * cap).toFixed(2), stop: +((gone - full) / (2 * gone)).toFixed(3) });
@@ -101,14 +77,11 @@ const sx = (() => {
 })();
 ---
 <!doctype html>
-<html lang={langTag(lang)} class={!bare && gate ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined} {...vAttrs}>
+<html lang={langTag(lang)} class={door ? 'has-gate' : undefined} data-door={!bare && !gate ? 'none' : undefined}>
   <head>
     <meta charset="utf-8" />
-    {/* Page changes cross-fade (the rules are in global.css and nav.css). The opt-in stands here, first in the head:
-        read late, in a stylesheet, the browser had sometimes not seen it when the next page was asked for. */}
-    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-    {/* (interactive-widget: when the phone's keyboard opens, the page's own height shrinks with it, so a window's
-        buttons stay above the keyboard) */}
+    {/* interactive-widget: when the phone's keyboard opens, the page's own height shrinks with it, so a window's
+         buttons stay above the keyboard */}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
@@ -134,8 +107,8 @@ const sx = (() => {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={say(lang, 'HOTLAND. Только между нами', 'HOTLAND. Just between us', 'HOTLAND。只在你我之间')} />
     <meta name="twitter:card" content="summary_large_image" />
-    {/* the icons (tools/icon/icon.mjs): .ico for Google and older browsers, .svg for the tab and for Yandex, the two
-        phones' home screens; the name under the icon there is the club's alone, not the page's title */}
+    {/* the icons (tools/icon/icon.mjs): .ico for Google and older browsers, .svg for the tab and for Yandex, the
+         two phones' home screens; the name under the icon there is the club's alone, not the page's title */}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -148,247 +121,21 @@ const sx = (() => {
     {!bare && <link rel="preload" as="image" href="/img/concrete/mottle.webp" />}
     {/* what one page needs first (the home page's poster, HeroPreload.astro) */}
     <slot name="head" />
-    {/* Dev and preview builds: which version of each contested part shows (Luka's or Gio's, data/variants.ts) */}
-    {VTEST && <script is:inline set:html={vChooser} />}
-    {VTEST && <style is:inline set:html={vHide} />}
-    <script is:inline>
-      (function (r) {
-        r.classList.add('js');
-        // The torn newspaper frames of 2026-11-22, kept behind one switch (styles/cut.css): ?torn in the address turns
-        // them on for this tab, ?torn=0 off again.
-        try {
-          var tq = new URLSearchParams(location.search).get('torn');
-          if (tq !== null) sessionStorage.setItem('hl-torn', tq === '0' ? '' : '1');
-          if (sessionStorage.getItem('hl-torn')) r.classList.add('torn');
-        } catch (e) {}
-        // The phone's bar at the foot, in the looks being chosen (nav.css, Phone dock): the header's black, or the
-        // wall's concrete with ?dock=stone, or the red enamel with ?dock=red; ?dock=black back to the first. Kept for
-        // this browser, so a choice holds from page to page.
-        try {
-          var dq = new URLSearchParams(location.search).get('dock');
-          if (dq !== null) localStorage.setItem('hl-dock', dq);
-          var dk = localStorage.getItem('hl-dock');
-          if (dk === 'stone' || dk === 'red') r.setAttribute('data-dock', dk);
-        } catch (e) {}
-        // The 18+ question comes on every visit: a new tab, a link opened from a messenger, or coming back after half an
-        // hour away (a visit, as analytics count one); moving between pages within a visit doesn't ask again. The
-        // answer lives in this tab only (AgeGate.astro) with the time of the last page seen. (It used to be kept for
-        // good, so a returning visitor never saw the question again: that old answer is cleared.)
-        try {
-          localStorage.removeItem('age_ok');
-          var ok = Number(sessionStorage.getItem('age_ok'));
-          if (ok && Date.now() - ok < 30 * 60 * 1000) { r.classList.add('age-ok', 'gate-run', 'gate-past'); sessionStorage.setItem('age_ok', String(Date.now())); }
-        } catch (e) {}
-        // A page that carries a header but no door (a document the door links to) is simply open: nothing is noted,
-        // so the next page still asks.
-        // Opened before the question was answered (the privacy policy, from the door's own link), it is open to read,
-        // but the way on into the site goes through the door: its links to the site's pages meet the door there, as
-        // they did; the booking, the call-back and the job application, which open in place over any page, go to their
-        // own pages instead, where the door stands, and open there once it is passed (2026-12-09, Luka: "from the
-        // privacy page I'm in the website without pressing yes ... I press book and it opens the booking instead of
-        // sending me back to the door"). Addresses are relative to this one, so the site's own folder is kept.
-        // And nothing on it leads out before the answer either (the same day, from a phone: "I press WhatsApp and a
-        // few more buttons and I'm redirected when the user hasn't pressed yes"): the sections, the menu, the booking
-        // bar and the ways to write or call are put away (html.door-unasked, nav.css), and the bar's one way on is
-        // «Назад», back to the door: to the page the visitor came from if it was one of the site's, else the home page.
-        // Should one of them be reached all the same, it does nothing: the menu stays shut, and a link out of the site
-        // from anywhere but the document's own text is not followed.
-        if (r.getAttribute('data-door') === 'none' && !r.classList.contains('age-ok')) {
-          r.classList.add('door-unasked');
-          var unasked = function (e) {
-            if (!r.classList.contains('door-unasked') || !e.target || !e.target.closest) return;
-            if (e.target.closest('[data-door-back]')) {
-              if (e.type !== 'click' || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-              try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (x) {}
-              return;
-            }
-            var el = e.target.closest('[data-book], [data-apply], [data-contact], [data-open], a[href]');
-            if (!el) return;
-            if (el.matches('[data-open]')) { e.preventDefault(); e.stopPropagation(); return; }
-            var link = el.tagName === 'A';
-            if (link && !el.matches('[data-book], [data-apply], [data-contact]')) {
-              var u; try { u = new URL(el.href, location.href); } catch (x) { return; }
-              if (u.origin !== location.origin) { if (!el.closest('main')) { e.preventDefault(); e.stopPropagation(); } return; }
-              if (!/\/booking\/?$/.test(u.pathname)) return;
-            }
-            if (e.type !== 'click' || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.stopPropagation();
-            if (link) return;
-            e.preventDefault();
-            location.href = new URL(el.matches('[data-book]') ? '../booking/' + (el.getAttribute('data-book-type') ? '?type=' + encodeURIComponent(el.getAttribute('data-book-type')) : '') : el.matches('[data-apply]') ? '../careers/#apply' : '../contacts/', location.href).href;
-          };
-          addEventListener('click', unasked, true);
-          addEventListener('auxclick', unasked, true);
-          // (come back to with Back or Forward after the door was answered: the page is as open as any other)
-          addEventListener('pageshow', function (e) {
-            if (!e.persisted) return;
-            try { var t = Number(sessionStorage.getItem('age_ok')); if (t && Date.now() - t < 30 * 60 * 1000) r.classList.remove('door-unasked'); } catch (x) {}
-          });
-        }
-        if (r.getAttribute('data-door') === 'none') r.classList.add('age-ok', 'gate-run', 'gate-past');
-        // The home page entrance plays in full once per session (global.css, Home hero).
-        try { if (/^\/(ru|en)\/?$/.test(location.pathname)) { if (sessionStorage.getItem('hl-hero-seen')) r.classList.add('hero-again'); sessionStorage.setItem('hl-hero-seen', '1'); } } catch (e) {}
-        // While a page change runs, the parts kept still (the lily, the sections, the dock) trade their glass blur for a
-        // solid tint (global.css, html.vt): Safari pictured the blur as a square past their round edges. Set as the
-        // old page is pictured and as the new one appears; gone when the change ends, or on coming Back to the page.
-        addEventListener('pageswap', function (e) { if (e.viewTransition) r.classList.add('vt'); });
-        addEventListener('pagereveal', function (e) {
-          if (!e.viewTransition) return;
-          r.classList.add('vt');
-          e.viewTransition.finished.then(function () { r.classList.remove('vt'); }, function () { r.classList.remove('vt'); });
-        });
-        addEventListener('pageshow', function (e) { if (e.persisted) r.classList.remove('vt'); });
-        // Motion (scripts/motion.ts) only for visitors who haven't asked for less, and only if it starts in time: within
-        // 3 seconds of the page being free to begin, that is of the 18+ answer where the question shows (nothing waits
-        // to be revealed behind it, and on a slow line the scripts may arrive while it is up), or of the page itself.
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          r.classList.add('motion');
-          // The 18+ door as a place (src/door3d, AgeGate.astro): where the question will show and the browser can draw
-          // in three dimensions (?door=2d in the address keeps the flat door; so does a visitor saving data).
-          try { if (!r.classList.contains('age-ok') && window.WebGL2RenderingContext && !/[?&]door=2d\b/.test(location.search) && !(navigator.connection && navigator.connection.saveData)) r.classList.add('d3'); } catch (e) {}
-          var arm = function () { setTimeout(function () { if (!r.classList.contains('motion-ready')) r.classList.remove('motion'); }, 3000); };
-          if (r.classList.contains('age-ok')) arm();
-          else {
-            addEventListener('hotland:gate', arm, { once: true });
-            addEventListener('DOMContentLoaded', function () { if (!document.getElementById('gate')) arm(); }, { once: true });
-          }
-        }
-        // Arriving through the gallery's lens (GalleryTune.astro): this page opens out of the lens (tune.css). Where
-        // the browser animates between pages, as a view transition of the type "lens"; elsewhere, a dark veil
-        // that opens from the same spot. The note is read once and only for a few seconds.
-        try {
-          var lens = JSON.parse(sessionStorage.getItem('hl-lens') || 'null');
-          sessionStorage.removeItem('hl-lens');
-          if (lens && Date.now() - lens.t < 5000 && r.classList.contains('motion')) {
-            // the opening grows from the ring round the lens to the screen's farthest corner; the ring flies out with it
-            var lx = lens.x / 100 * innerWidth, ly = lens.y / 100 * innerHeight;
-            var far = Math.max(Math.hypot(lx, ly), Math.hypot(innerWidth - lx, ly), Math.hypot(lx, innerHeight - ly), Math.hypot(innerWidth - lx, innerHeight - ly)) + 40;
-            r.style.setProperty('--lens-x', lens.x + '%');
-            r.style.setProperty('--lens-y', lens.y + '%');
-            r.style.setProperty('--lens-r', lens.r + 'px');
-            r.style.setProperty('--lens-rf', Math.round(far) + 'px');
-            r.style.setProperty('--lens-blast', (far / Math.max(20, lens.r)).toFixed(3));
-            r.classList.add('lens-in');
-            addEventListener('pagereveal', function (e) {
-              if (e.viewTransition) { r.classList.add('lens-vt'); e.viewTransition.types.add('lens'); }
-            }, { once: true });
-          }
-        } catch (e) {}
-        // Arriving from the other language (scripts/site.ts noted where you were): the page opens at the same place,
-        // is drawn only once it's there (the end of the body, #hl-end), and the change is the 'lang' cross-fade;
-        // what is on screen is simply there, without its entrance (scripts/motion.ts, while .lang-in lasts).
-        try {
-          var sw = JSON.parse(sessionStorage.getItem('hl-lang') || 'null');
-          sessionStorage.removeItem('hl-lang');
-          if (sw && Date.now() - sw.t < 8000 && sw.to === location.pathname) {
-            window.__hlLang = sw;
-            r.classList.add('lang-in');
-            // (and if the 18+ door still stands, it stands as it did: styles/gate.css)
-            r.classList.add('door-still');
-            if (sw.i >= 0) {
-              var hold = document.createElement('link');
-              hold.rel = 'expect';
-              hold.href = '#hl-end';
-              hold.setAttribute('blocking', 'render');
-              document.head.appendChild(hold);
-            }
-            addEventListener('pagereveal', function (e) { if (e.viewTransition) e.viewTransition.types.add('lang'); }, { once: true });
-          }
-        } catch (e) {}
-      })(document.documentElement);
-    </script>
-    {/* Will the wall be drawn by the graphics card here (Wall.astro, scripts/wallgl.ts: the same questions, asked the
-        same way, gpu.ts and bitmap.ts)? Then the CSS wall shown until it comes keeps its swinging lamp off (wall.css,
-        html.gl-wall): Safari drew that lamp unblended while the drawn wall faded in over it, a white veil at the top of
-        every first screen, gone as the fade ended (2026-12-15, Luka on his iPhone: "still have this bug on first load").
-        Wall.astro takes the class off again if the drawn wall can't be had after all. */}
-    <script is:inline>
-      (function (r) {
-        try {
-          var q = location.search;
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]wall=css\b/.test(q)) return;
-          if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return;
-          var ua = navigator.userAgent, v;
-          if (/^((?!chrome|android).)*safari/i.test(ua) && (v = ua.match(/Version\/(\d+)/)) && +v[1] < 17) return;
-          if ((v = ua.match(/Firefox\/(\d+)/)) && +v[1] < 98) return;
-          var hw = /[?&](gl|door)=3d\b/.test(q) ? '1' : null;
-          if (hw === null) try { hw = sessionStorage.getItem('hl-gl'); } catch (e) {}
-          if (hw === null) {
-            hw = '0';
-            var g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-            if (g) {
-              var info = g.getExtension('WEBGL_debug_renderer_info');
-              if (!/swiftshader|llvmpipe|software|basic render/i.test(String(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER)))) hw = '1';
-              var lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-            }
-            try { sessionStorage.setItem('hl-gl', hw); } catch (e) {}
-          }
-          if (hw === '1') r.classList.add('gl-wall');
-        } catch (e) {}
-      })(document.documentElement);
-    </script>
-    {/* The 18+ door as a place (AgeGate.astro): the poster for this shape of window is asked for now, before anything
-        else the door shows (the dark one too, on a first visit: its light is struck); then what the scene needs, its
-        scripts and its pictures, alongside the page instead of after its scripts (their addresses are filled in by
-        the build: tools/build/assets.mjs). A returning visitor's door is marked (.d3-seen): its poster is simply there. */}
-    {/* The entrance's first picture, now the key's (AgeGate.astro, the club's notes 1.5, K01): its first frame for this
-        shape of window, before anything else; the door's own pictures come after it, quietly (below). */}
-    {!bare && gate && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
-    {!bare && gate && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
-    {!bare && gate && (
-      <script is:inline define:vars={{ d3frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]) }}>
-        var r = document.documentElement;
-        if (r.classList.contains('d3')) {
-          try { if (localStorage.getItem('hl-door-seen') && !/[?&]door=first\b/.test(location.search)) r.classList.add('d3-seen'); } catch (e) {}
-          var add = function (href, as, first) {
-            var l = document.createElement('link');
-            if (as) { l.rel = 'preload'; l.as = as; if (!first) l.crossOrigin = 'anonymous'; } else l.rel = 'modulepreload';
-            l.href = href;
-            // (the door's poster is no longer the first picture: the key's is, and the door shows only after the key)
-            l.setAttribute('fetchpriority', 'low');
-            document.head.appendChild(l);
-          };
-          var shape = innerWidth / Math.max(1, innerHeight), f = d3frames[d3frames.length - 1];
-          for (var i = 0; i < d3frames.length; i++) if (shape <= d3frames[i][0]) { f = d3frames[i]; break; }
-          if (!r.classList.contains('d3-seen') && !r.classList.contains('door-still')) add(f[2], 'image', true);
-          add(f[1], 'image', true);
-          // (the scene's own files only where a graphics card can draw it: asked once in this tab, the answer kept
-          // (scripts/gpu.ts asks the same way). Without one, or for the speed tests' browser, the two megabytes of the
-          // scene were fetched for nothing, alongside everything the first screen needed: 2026-12-01, speed)
-          // (on a phone too since the evening of 2026-12-10, Luka: "bring 3D now so I can compare": a small screen asks
-          // for the half-size maps its door draws with; ?door=still keeps the poster, and fetches none of it)
-          var still = /[?&]door=still\b/.test(location.search);
-          var hw = null;
-          try { hw = sessionStorage.getItem('hl-gl'); } catch (e) {}
-          if (hw === null && !still) {
-            hw = '0';
-            try {
-              var g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-              if (g) {
-                var info = g.getExtension('WEBGL_debug_renderer_info');
-                if (!/swiftshader|llvmpipe|software|basic render/i.test(String(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER)))) hw = '1';
-                var lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-              }
-            } catch (e) {}
-            try { sessionStorage.setItem('hl-gl', hw); } catch (e) {}
-          }
-          var files = "__DOOR3D_FILES__";
-          var set = files && (Math.min(innerWidth, innerHeight) < 600 ? files.small : files.full);
-          if (!still && (hw === '1' || /[?&](door|gl)=3d\b/.test(location.search)) && Array.isArray(set)) set.forEach(function (u) { add(u, /\.js$/.test(u) ? '' : 'image', false); });
-        }
-      </script>
-    )}
+    {/* The 18+ door (AgeGate.astro): its first picture, and what the head's script has to fetch for its scene */}
+    {door && <link rel="preload" as="image" href="/img/key/key-first-w.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {door && <link rel="preload" as="image" href="/img/key/key-first-p.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />}
+    {door && <script is:inline type="application/json" id="door-data" set:html={JSON.stringify(doorData)} />}
+    {/* what the stylesheets have to know before anything is drawn (scripts/inline/head.ts) */}
+    <script is:inline set:html={head} />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
-  <body class:list={{ bare }} data-page={isHome ? 'home' : undefined} data-scroll={heavyScroll ? 'heavy' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
+  <body class:list={{ bare }} data-scroll={heavyScroll ? 'heavy' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
     {/* the wall: the ground of every page, first in the body and behind everything (Wall.astro, styles/wall.css) */}
     <Wall />
     <svg class="svg-defs" aria-hidden="true" focusable="false">
       <defs>
-        {/* steel: the brandbook's (HotLand.pdf, «Фирменные цвета», and the logo's letters, top to bottom: dark at the
-            top, the bright band above the middle, the dark under it, a light edge, dark at the foot). The name on
-            the door's wall (url(#g-steel)) and blackened steel's bright edge (url(#g-metal)) are painted with it.
-            (2026-11-21 to 11-30 both were one flat grey: «Между», no chrome; the brandbook brought the steel back) */}
+        {/* Steel: the brandbook's (HotLand.pdf, «Фирменные цвета», and the logo's letters, top to bottom: dark
+             at the top, the bright band above the middle, the dark under it, a light edge, dark at the foot). */}
         <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#747c83" /><stop offset=".2" stop-color="#abb2b5" /><stop offset=".4" stop-color="#e2e5e6" />
           <stop offset=".6" stop-color="#8e979d" /><stop offset=".8" stop-color="#bcc3c7" /><stop offset="1" stop-color="#737e85" />
@@ -397,18 +144,13 @@ const sx = (() => {
           <stop offset="0" stop-color="#747c83" /><stop offset=".2" stop-color="#abb2b5" /><stop offset=".4" stop-color="#e2e5e6" />
           <stop offset=".6" stop-color="#8e979d" /><stop offset=".8" stop-color="#bcc3c7" /><stop offset="1" stop-color="#737e85" />
         </linearGradient>
-        {/* (the same steel on the slant, for a tall thin piece such as the lily: top to bottom it would be bands) */}
+        {/* the same steel on the slant, for a tall thin piece such as the lily: top to bottom it would be bands */}
         <linearGradient id="g-steel-d" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#747c83" /><stop offset=".22" stop-color="#b3babd" /><stop offset=".42" stop-color="#eef0f1" />
           <stop offset=".58" stop-color="#8e979d" /><stop offset=".8" stop-color="#c3c9cc" /><stop offset="1" stop-color="#6f7980" />
         </linearGradient>
-        {/* the club's logo: the gradients its glowing sign is drawn with (Logo.astro, the door), and the two fades
-            that shorten the sign where the whole needle (five capitals each way) has no room. A capital is 47.4 of
-            the artwork's units, and both fades are centred on the capitals' middle (y 280.8):
-            "short", where the name stands in a plate (the header): full to 95 units, gone by 150, so the needle
-            breaks through the plate's edge above and below and dies away just outside it;
-            "tight", where other things stand close above and below (the footer's card, a line of text): full to
-            59, gone by 85, so it stays within about a capital of the name */}
+        {/* The club's logo: the gradients its glowing sign is drawn with (Logo.astro, the door), and the two
+             fades that shorten the sign where the whole needle (five capitals each way) has no room. */}
         <Fragment set:html={signGlow.defs + logoLight.defs + logoSteel.defs + flowerGlow.defs} />
         {(['short', 'tight'] as const).map((k) => (
           <Fragment>
@@ -426,14 +168,11 @@ const sx = (() => {
           <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".153" stop-color="#fff" /><stop offset=".847" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
         </linearGradient>
         <mask id="hl-tight" maskUnits="userSpaceOnUse" x="280" y="190" width="150" height="182"><rect x="280" y="190" width="150" height="182" fill="url(#hl-fade-t)" /></mask>
-        {/* the lily and the old wordmark, written once and referenced where they show: only the footer's hidden
-            version v5 uses them now (FooterNight.astro), so they are in the page only when that version is */}
-        {/* the brandbook's lily (its second graphic element, the club's secret symbol): drawn once, used where it shows */}
+        {/* the brandbook's lily (its second graphic element, the club's secret symbol): drawn once, used where
+             it shows */}
         <symbol id="hl-lily-mark" viewBox={LILY_MARK_BOX}><path d={LILY_MARK} /></symbol>
-        {showV('footer', 'v5') && <symbol id="hl-lily" viewBox="0 0 256 256"><path fill-rule="evenodd" d={LILY} /></symbol>}
-        {showV('footer', 'v5') && <symbol id="hl-word" viewBox={WORDMARK_BOX}><path fill-rule="evenodd" d={WORDMARK} /></symbol>}
-        {/* the red that stays (styles/colour.css): the picture goes grey, except where it is red (red light, red
-            velvet, a red coat), which keeps its colour; orange keeps a little, pink, purple and blue none */}
+        {/* the red that stays (styles/prints.css): the picture goes grey, except where it is red (red light, red
+             velvet, a red coat), which keeps its colour; orange keeps a little, pink, purple and blue none */}
         <filter id="keep-red" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
           <feColorMatrix in="SourceGraphic" type="matrix" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0" result="grey" />
           <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 -4 -2 0 -0.3" result="red" />
@@ -442,49 +181,22 @@ const sx = (() => {
         </filter>
       </defs>
     </svg>
-    {!bare && gate && <AgeGate lang={lang} />}
+    {door && <AgeGate lang={lang} />}
     {!bare && <a class="skip" href="#main">{say(lang, 'К содержанию', 'Skip to content', '跳至正文')}</a>}
     {!bare && <Header lang={lang} solid={solidHeader} />}
     <main id="main" tabindex="-1"><slot /></main>
-    {/* the house lights: the rooms' dark over the wall, behind the page (scripts/house.ts, global.css) */}
-    <div class="house" aria-hidden="true" data-house></div>
-    {!bare && <Footer lang={lang} cta={closing} />}
+    {!bare && <Footer lang={lang} />}
     {!bare && <MobileBar lang={lang} />}
-    <SiteSwitch />
-    <FontSwitch />
-    <HeaderTests />
     {!bare && <Ask lang={lang} />}
     {!bare && <Apply lang={lang} />}
     {!bare && <Book lang={lang} />}
     {/* the cookie card: after the 18+ door, never over it (scripts/consent.ts) */}
     {!bare && <CookieConsent lang={lang} />}
     <script>import '../scripts/site';</script>
-    <script>import '../scripts/house';</script>
     <script>import '../scripts/motion';</script>
     <script>import '../scripts/pictures';</script>
-    <!-- arriving from the other language: back to the same place before the page is first drawn (see the head) -->
-    <script is:inline>
-      (function () {
-        var sw = window.__hlLang;
-        if (!sw || sw.i < 0) return;
-        var place = function () {
-          var main = document.getElementById('main');
-          var ft = document.querySelector('footer.ft');
-          var blocks = [].slice.call(main ? main.children : []).concat(ft ? [ft] : []).filter(function (el) { return el.offsetHeight > 0; });
-          var b = blocks[sw.i];
-          if (!b) return;
-          var r = b.getBoundingClientRect();
-          window.scrollTo({ top: Math.round(r.top + scrollY + sw.f * r.height), behavior: 'instant' });
-        };
-        place();
-        // once the fonts and pictures settle the page's heights, again, unless you have already moved on
-        var moved = false;
-        ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, function () { moved = true; }, { once: true, passive: true }); });
-        var again = function () { if (!moved) place(); };
-        if (document.fonts) document.fonts.ready.then(again);
-        addEventListener('load', again, { once: true });
-      })();
-    </script>
+    {/* just come from the page in another language: to the same place on it, before it is first drawn */}
+    <script is:inline set:html={arrive} />
     <i id="hl-end" hidden></i>
   </body>
 </html>

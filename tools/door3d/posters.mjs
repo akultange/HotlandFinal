@@ -1,14 +1,9 @@
-// The 18+ door's posters (src/door3d/frames.js): the scene itself drawn still at each poster's size, lit (the lamp on)
-// and dark (only the sign burning), saved as public/img/door/door-<id>-<lit|dark>.webp. AgeGate.astro shows them
-// while the scene loads, and the scene takes their place framed and lit exactly as they are, so run this again
-// whenever the scene's look changes.
-//   node tools/door3d/posters.mjs [address of a page with the door, served: npm run dev, or a build on a port]
-// Playwright with Chrome (as raster.mjs; adjust the two paths below to where those are installed). Without a graphics
-// card each frame is drawn in software: a few seconds each.
+// The 18+ door's posters (src/scenes/door/frames.js): the scene itself drawn still at each poster's size, lit (the lamp
+// on) and dark (only the sign burning), saved as public/img/door/door-<id>-<lit|dark>.webp.
 import { createRequire } from 'module';
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
-import { FRAMES } from '../../src/door3d/frames.js';
+import { FRAMES } from '../../src/scenes/door/frames.js';
 const require = createRequire('/opt/npm-tools/node_modules/');
 const { chromium } = require('playwright');
 const page = process.argv[2] || 'http://127.0.0.1:4321/ru/';
@@ -33,7 +28,7 @@ for (const f of FRAMES) {
     if (meta.width !== f.w || meta.height !== f.h) throw new Error(`poster ${f.id}: drawn ${meta.width} x ${meta.height}, wanted ${f.w} x ${f.h}`);
     const out = `public/img/door/door-${f.id}-${kind}.webp`;
     await sharp(buf).removeAlpha().webp({ quality: kind === 'lit' ? 80 : 82, effort: 6, smartSubsample: true }).toFile(out);
-    await fs.writeFile(`tools/door3d/out/door-${f.id}-${kind}.png`, buf).catch(() => {});
+    await fs.writeFile(`tools/scenes/door/out/door-${f.id}-${kind}.png`, buf).catch(() => {});
     console.log(out, `${((await fs.stat(out)).size / 1024).toFixed(0)} KB`, errs.length ? errs.join(' | ') : '');
     await ctx.close();
   }

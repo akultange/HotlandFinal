@@ -1,22 +1,7 @@
 ---
-// A drawing in the parties film's ink, in place of a line drawing (2026-12-16, the review call of 15 December, Darya,
-// through Luka: the Sin City look of «Ваш праздник, ваш сценарий» tried instead of the line art on Интерьер and
-// Работа; data/variants.ts 'drawings'). A graphic-novel panel for each card, made with AI on Higgsfield (gpt-image,
-// 2026-12-16; the first try, the club's photographs put through the film's look, was dropped): solid blacks, the light
-// in white, the club's red alone on the velvet, the light and the rope (since 2026-12-16 laid in its burgundy, the hue of
-// the buttons' lacquer, so the button stays the brightest red on the card); its black made see-through and its edges
-// faded into the stone (tools/inkfilm/panel.py, README.md). The first time it is in view a line of light rises through it and leaves
-// the drawing behind it, as the film's line does.
+// A drawing in the parties film's ink, in place of a line drawing. The first time it is in view a line of light rises
+// through it and leaves the drawing behind it, as the film's line does.
 import { media } from '../data/content';
-// (2026-12-16, Luka: "cant we make patterns moving on that comics style art so it feels more alive?": the drawing
-// breathes as a hand-drawn one does, its lines boiling, three drawings of it in turn eight times a second, as a cartoon
-// is drawn on twos (`boil`: the three, one over another, tools/inkfilm/README.md); and its world moves: the snow falls
-// before the door, dust turns in the lamp's light (`fx`), and its light breathes, the red slit, the lamp's cone)
-// (2026-12-16, Luka: "i dont like this transition when this comic art appears, i think better will be, drawing, like
-// they are drawing in live effect": with `draw`, the first time it is in view the panel is drawn live on a canvas over
-// it, each stroke growing along itself from its top end and the burgundy poured in after the ink, by its map
-// (tools/inkfilm/drawmap.py: the moment the pen reaches each pixel), then the canvas hands over to the panel itself.
-// Without WebGL, the line of light as before; asking for less motion, the panel at once.)
 interface Props { src: string; alt: string; w: number; h: number; class?: string; boil?: string; fx?: 'snow' | 'dust'; draw?: string }
 const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
 ---
@@ -33,9 +18,9 @@ const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
 <style is:global>
   @property --ink-rise { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
   .ink-art { position: relative; margin: 0; width: 100%; height: 100%; display: grid; place-items: center; --ink-rise: 100%; }
-  /* (Интерьер's: at the card's right, clear of its long name) */
+  /* Интерьер's: at the card's right, clear of its long name */
   .ink-art.ink-end { justify-items: end; }
-  /* (the drawing as tall as the card lets it be, its own shape kept; the line of light as wide as the drawing) */
+  /* the drawing as tall as the card lets it be, its own shape kept; the line of light as wide as the drawing */
   .ink-pic { position: relative; display: block; height: min(600px, 78vh, calc((100vw - 2 * var(--pad, 16px)) / var(--ar))); aspect-ratio: var(--ar); max-width: 100%; }
   .ink-art img {
     display: block; width: 100%; height: 100%; object-fit: contain;
@@ -78,7 +63,8 @@ const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
   .ink-art.is-on.ink-fx-snow .ink-fx::after { animation: ink-snow-b 2.9s linear infinite; }
   @keyframes ink-snow-a { to { transform: translate(-160px, 480px); } }
   @keyframes ink-snow-b { to { transform: translate(-228px, 684px); } }
-  /* the dust turning in the lamp's cone (the cone as the panel draws it): specks of ink in its white, as the panel would draw them */
+  /* the dust turning in the lamp's cone (the cone as the panel draws it): specks of ink in its white, as the
+     panel would draw them */
   .ink-fx-dust .ink-fx { clip-path: polygon(36% 33%, 72% 33%, 86% 67%, 22% 67%); }
   .ink-fx-dust .ink-fx::before, .ink-fx-dust .ink-fx::after { content: ''; position: absolute; left: -240px; right: -240px; top: -240px; bottom: -240px; background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='120'%20viewBox='0%200%20120%20120'%3E%3Ccircle%20cx='55.9'%20cy='45.8'%20r='0.60'%20fill='%23141010'%20fill-opacity='0.84'/%3E%3Ccircle%20cx='4.7'%20cy='60.3'%20r='1.13'%20fill='%23141010'%20fill-opacity='0.49'/%3E%3Ccircle%20cx='66.1'%20cy='73.1'%20r='0.53'%20fill='%23141010'%20fill-opacity='0.62'/%3E%3Ccircle%20cx='82.8'%20cy='54.6'%20r='1.01'%20fill='%23141010'%20fill-opacity='0.52'/%3E%3Ccircle%20cx='30.7'%20cy='16.4'%20r='0.85'%20fill='%23141010'%20fill-opacity='0.87'/%3E%3Ccircle%20cx='70.1'%20cy='90.7'%20r='0.77'%20fill='%23141010'%20fill-opacity='0.79'/%3E%3Ccircle%20cx='15.4'%20cy='36.6'%20r='0.97'%20fill='%23141010'%20fill-opacity='0.78'/%3E%3Ccircle%20cx='51.2'%20cy='13.8'%20r='0.69'%20fill='%23141010'%20fill-opacity='0.54'/%3E%3C/svg%3E"); will-change: transform; }
   .ink-fx-dust .ink-fx::before { background-size: 120px 120px; opacity: .85; }
@@ -87,18 +73,16 @@ const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
   .ink-art.is-on.ink-fx-dust .ink-fx::after { animation: ink-dust-b 14s linear infinite; }
   @keyframes ink-dust-a { to { transform: translate(120px, -120px); } }
   @keyframes ink-dust-b { to { transform: translate(-170px, -170px); } }
-  /* the light breathing: the slit and its pool flickering as a light behind a door does; the lamp's cone swelling */
+  /* the light breathing: the slit and its pool flickering as a light behind a door does; the lamp's cone
+     swelling */
   .ink-glow { mix-blend-mode: screen; opacity: .45; }
-  /* (in the panel's burgundy, as its slit and pool now are: 2026-12-16, Luka, "this red is too much ... change it more into
-     burgundy so main accent still stays on button"; it was the club's bright red, rgb(255 60 40) and rgb(227 22 11)) */
+  /* In the panel's burgundy, as its slit and pool now are. */
   .ink-fx-snow .ink-glow { background: radial-gradient(7% 44% at 39.5% 44%, rgb(132 14 30 / .45), transparent 72%), radial-gradient(24% 12% at 45% 88%, rgb(100 6 15 / .4), transparent 72%); }
   .ink-fx-dust .ink-glow { background: radial-gradient(46% 34% at 54% 46%, rgb(255 236 214 / .3), transparent 74%); }
   .ink-art.is-on.ink-fx-snow .ink-glow { animation: ink-flicker 5.2s steps(1, end) infinite; }
   .ink-art.is-on.ink-fx-dust .ink-glow { animation: ink-breathe 4.8s ease-in-out infinite; }
   @keyframes ink-flicker { 0% { opacity: .45; } 9% { opacity: .9; } 11% { opacity: .5; } 13% { opacity: 1; } 30% { opacity: .7; } 52% { opacity: .4; } 54% { opacity: .85; } 78% { opacity: .6; } }
   @keyframes ink-breathe { 0%, 100% { opacity: .4; } 50% { opacity: .95; } }
-  /* the live drawing: the canvas draws the panel, the panel and its life kept back until it is done, then the canvas
-     goes and they come, together */
   .ink-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
   html.motion .ink-art.is-draw.is-in { animation: none; --ink-rise: 104%; }
   .ink-art.is-draw .ink-pic::after { display: none; }
@@ -112,9 +96,10 @@ const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
 
 <script>
   import { drawLive, loadImage, release } from '../scripts/inkdraw';
-  // the first time the drawing is in view, its line rises (behind the 18+ door it waits for the door, as LineArt does)
+  // the first time the drawing is in view, its line rises (behind the 18+ door it waits for the door, as LineArt
+  // does)
   const arts = document.querySelectorAll<HTMLElement>('[data-ink-art]:not(.is-in)');
-  // (alive only while on the screen; the boil's three drawings fetched the first time it comes, then laid over it)
+  // alive only while on the screen; the boil's three drawings fetched the first time it comes, then laid over it
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wake = (a: HTMLElement) => {
     const src = a.dataset.boil;
@@ -124,8 +109,8 @@ const { src, alt, w, h, class: cls, boil, fx, draw } = Astro.props;
     im.onload = () => { a.style.setProperty('--boil', `url("${src}")`); requestAnimationFrame(() => a.classList.add('is-boil')); };
     im.src = src;
   };
-  // the live drawing (scripts/inkdraw.ts), its panel and map fetched while it is still on its way into view, so the pen
-  // starts as soon as it is seen
+  // the live drawing (scripts/inkdraw.ts), its panel and map fetched while it is still on its way into view, so the
+  // pen starts as soon as it is seen
   const preps = new WeakMap<HTMLElement, Promise<HTMLImageElement[]>>();
   const prep = (a: HTMLElement) => {
     const map = a.dataset.draw, pic = a.querySelector<HTMLImageElement>('.ink-pic img');

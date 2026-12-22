@@ -1,9 +1,7 @@
-// One pulse of a word under the pointer (the review call of 15 December, Darya and Levonika: «не маятник, а одну
-// пульсацию», signed off 2026-12-16): the light strikes the word's middle, its letters are pushed out from it and settle
-// back, once; a breath of light on them (--hp, 0 to 1 and back: nav.css for the menu's words, buttons.css for the
-// buttons). It plays to its end, even if the pointer moves on, so a sweep along the bar runs as a wave through the
-// words. The menu's words come letter by letter from the page (Header.astro); a button's own words are set letter by
-// letter here (2026-12-16, Luka: "why this buttons doesnt have same hover text pulse effects as we have in header").
+// One pulse of a word under the pointer: the light strikes the word's middle, its letters are pushed out from it and
+// settle back, once; a breath of light on them (--hp, 0 to 1 and back: nav.css for the menu's words, controls.css for
+// the buttons). It plays to its end, even if the pointer moves on, so a sweep along the bar runs as a wave through
+// the words.
 const KEYS: Keyframe[] = [
   { '--hp': 0, easing: 'cubic-bezier(.2, .8, .3, 1)' },
   { '--hp': 1, offset: 0.22, easing: 'cubic-bezier(.4, 0, .2, 1)' },
@@ -22,9 +20,8 @@ const bind = (el: HTMLElement) => {
   el.addEventListener('focus', () => { if (el.matches(':focus-visible')) beat(el); });
 };
 
-/** A button's own words, letter by letter, each with its place from the words' middle (--d). Only its text: what else is
- *  in it (an arrow, a word for screen readers) stays as it is. Plain inline letters, so the button reads and is read as
- *  before, and a script that puts other words in it (a form's «Отправляем…») simply puts them back as words. */
+/** A button's own words, letter by letter, each with its place from the words' middle (--d). Only its text: what
+ *  else is in it (an arrow, a word for screen readers) stays as it is. */
 const split = (el: HTMLElement): boolean => {
   const texts = [...el.childNodes].filter((n): n is Text => n.nodeType === Node.TEXT_NODE);
   const chars = texts.flatMap((n) => [...(n.textContent || '')]);
@@ -35,8 +32,8 @@ const split = (el: HTMLElement): boolean => {
   const mid = (first + last) / 2;
   let i = 0;
   for (const n of texts) {
-    // (one box for the words: a button lays its children out as a row with a gap between them, and its letters must
-    // stay one line of words, their spaces with them)
+    // one box for the words: a button lays its children out as a row with a gap between them, and its letters must
+    // stay one line of words, their spaces with them
     const frag = document.createElement('span');
     frag.className = 'pl-w';
     let run = '';
@@ -59,7 +56,7 @@ const split = (el: HTMLElement): boolean => {
 };
 
 export const pulses = () => {
-  // (without registered properties --hp would jump, not move: no pulse then)
+  // without registered properties --hp would jump, not move: no pulse then
   if (!('CSSPropertyRule' in window)) return;
   document.querySelectorAll<HTMLElement>('.hdr-links a:not(.on)').forEach(bind);
   document.querySelectorAll<HTMLElement>('.btn:not(.hdr-tel):not([data-pl])').forEach((b) => {

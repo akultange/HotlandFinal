@@ -1,50 +1,39 @@
-/* =====================================================================
-   Line art (components/LineArt.astro draws it, data/lineart.ts holds it)
-   The guest's world in fine lines on blackened steel, as an engraving (HotlandFinal: the brandbook's steel): a
-   pale steel line in three weights, and light, the needle's red, only where there is light. A drawing is as wide as its container and keeps its proportions (its height follows);
-   its lines keep their width at any size, so they stay hairlines on a phone and on a wide screen alike.
-   ===================================================================== */
+/* Line art (components/LineArt.astro draws it, data/lineart.ts holds it) The guest's world in fine lines on
+   blackened steel, as an engraving (HotlandFinal: the brandbook's steel): a pale steel line in three weights,
+   and light, the needle's red, only where there is light. */
 
 .la {
-  --la-line: #e3e7e9;   /* (steel's pale band: the drawings are engravings on steel now, HotlandFinal; a step brighter since 2026-12-08) */
+  --la-line: #e3e7e9;   /* Steel's pale band: the drawings are engravings on steel now, HotlandFinal. */
   --la-red: var(--light, #e3160b);
   --la-core: var(--light-core, #ffe4de);
-  /* (each drawing's light fades out before its edge; nothing is drawn outside its box) */
+  /* each drawing's light fades out before its edge; nothing is drawn outside its box */
   overflow: hidden;
 }
-/* its size: the container's width, its own proportions. Weightless (:where), so a page's own class on the drawing
-   (a width, a max-height) always wins, whichever stylesheet comes first */
+/* its size: the container's width, its own proportions. Weightless (:where), so a page's own class on the
+   drawing (a width, a max-height) always wins, whichever stylesheet comes first */
 :where(.la) { display: block; width: 100%; height: auto; }
 
-/* The line: the contour at 1.5 px; details at 1 px, 60 %; reflections and construction at 0.75 px, 35 %. Round ends
-   and joins, and no line grows thicker when the drawing does. (A step heavier since 2026-12-08, with the band of black
-   below, Gio: "the line art needs rework to be better seen": as hairlines, 1.25, 0.75 and 0.5 px, they went under
-   the stone's grain once the grain was sharp.) */
+/* The line: the contour at 1.5 px; details at 1 px, 60 %; reflections and construction at 0.75 px, 35 %. Round
+   ends and joins, and no line grows thicker when the drawing does. */
 .la .la-s { fill: none; stroke: var(--la-line); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .la .la-1 { stroke-width: 1.5px; }
 .la .la-2 { stroke-width: 1px; stroke-opacity: .6; }
 .la .la-3 { stroke-width: .75px; stroke-opacity: .35; }
-/* Under each contour and detail, a band of black three times as wide (LineArt.astro, .la-case): the stone's grain never
-   runs up to a line, which reads cut into the stone, not laid over its noise. (Not under the reflections: they are
-   faint on purpose. Not under a line with a style of its own: the smoke, which fades as it rises.) */
+/* Under each contour and detail, a band of black three times as wide (LineArt.astro,.la-case): the stone's grain
+   never runs up to a line, which reads cut into the stone, not laid over its noise. */
 .la .la-case .la-s { stroke: #000; stroke-opacity: .72; }
 .la .la-case .la-1 { stroke-width: 5px; }
 .la .la-case .la-2 { stroke-width: 3.5px; stroke-opacity: .5; }
 /* lines of light (a seam, a meniscus, the edge of a lamp's shade) bring their own colour and width */
 .la .la-g { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
-/* The hour (html[data-hour]; global.css, Light of the hour). A laser burns while the show runs (--lasers); after it,
-   the room's amber is what catches an edge (--room). The door's seam and the logo's needle are always lit. */
+/* The hour (html[data-hour]; global.css, Light of the hour). A laser burns while the show runs (--lasers); after
+   it, the room's amber is what catches an edge (--room). The door's seam and the logo's needle are always lit. */
 .la .la-laser { opacity: var(--lasers, 1); transition: opacity 1.2s ease; }
-.la .la-room { opacity: var(--room, 0); transition: opacity 1.2s ease; }
 
 /* ---------- The draw-in ----------
-   Once, the first time a drawing is well in view (LineArt.astro's script adds .la-in): the pen draws the contour,
-   then the details, then the reflections, and the light comes up last. Only under html.motion (Base.astro): with
-   less motion asked for, without scripts, or if the motion doesn't start in time, a drawing simply stands there
-   complete. While it draws, each line is a dash measured along its own path (pathLength), so for that second and a
-   half it is drawn in the drawing's own units, at the width it will have (--la-u is one screen pixel in those
-   units); once done (.la-done) it is a fixed hairline again. */
+   Once, the first time a drawing is well in view (LineArt.astro's script adds.la-in): the pen draws the contour,
+   then the details, then the reflections, and the light comes up last. */
 html.motion .la[data-draw]:not(.la-in) > :not(defs) { opacity: 0; }
 html.motion .la.la-in:not(.la-done) .la-s { vector-effect: none; stroke-dasharray: 1 1; animation: la-pen 1.25s cubic-bezier(.5, 0, .2, 1) both; }
 html.motion .la.la-in:not(.la-done) .la-1 { stroke-width: calc(1.5px * var(--la-u, 1)); }
@@ -57,14 +46,8 @@ html.motion .la.la-in:not(.la-done) :is(.la-shade, .la-light) { animation: la-up
 @keyframes la-up { from { opacity: 0; } }
 
 /* ---------- The club's needle (the closing card's drawing, "guest") ----------
-   A drawing with the logo's needle in it (its light grouped as .la-needle, then .la-warm) lights in turn once the
-   pen is done, as the door's sign does: the needle is struck at the floor (its foot and the L's spur catch first,
-   it falters once, then runs up the joint), its glow flares and settles, and its light comes onto what stands near
-   it (.la-catch); then the room's own light, the lamp's amber (.la-warm). After that the needle's glow breathes, very
-   slowly, while it is in sight (LineArt.astro sets .la-off when it is not), in small steps a few times a second, so
-   it asks for little drawing. Each piece is one animation of one property on its own element. With less motion
-   asked for, or without the draw-in, it is all simply lit and still (the flare stays dark: it exists only to
-   flare). LineArt.astro gives such a drawing longer before .la-done. */
+   A drawing with the logo's needle in it (its light grouped as.la-needle, then.la-warm) lights in turn once the pen
+   is done, as the door's sign does. */
 html.motion .la.la-in:not(.la-done) .la-light:has(> .la-needle) { animation: none; }
 html.motion .la.la-in:not(.la-done) .la-needle .la-foot { animation: la-up .5s ease-out 1.4s both; }
 html.motion .la.la-in:not(.la-done) .la-needle .la-flick { animation: la-flick .5s linear 1.45s both; }
@@ -80,7 +63,7 @@ html.motion .la.la-off .la-needle .la-breath { animation-play-state: paused; }
 @keyframes la-flare { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes la-breath { 0%, 100% { opacity: 1; } 25%, 75% { opacity: .85; } 50% { opacity: .7; } }
 
-/* (printed, or in a high-contrast mode, every drawing is complete and its line takes the system's colour) */
+/* printed, or in a high-contrast mode, every drawing is complete and its line takes the system's colour */
 @media print { html.motion .la > * { opacity: 1 !important; animation: none !important; } }
 @media print { html.motion .la .la-light * { animation: none !important; } }
 @media (forced-colors: active) { .la .la-s { stroke: CanvasText; } }

@@ -1,4 +1,4 @@
-# Her and the key, cut out of the key film's last frame, for the porcelain break (door3d/shatter.js): only she breaks,
+# Her and the key, cut out of the key film's last frame, for the porcelain break (scenes/door/shatter.js): only she breaks,
 # the dark behind her stays whole, and the key with its chain drops away as the camera goes into her cracks (2026-12-21,
 # Luka: "not everything cracks but that girl to crack and her face and her arms, not background behind her").
 #

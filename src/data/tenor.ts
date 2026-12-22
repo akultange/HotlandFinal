@@ -1,10 +1,8 @@
 // Tenor Sans, the brandbook's one face (HotLand.pdf, «Фирменные шрифты»): how far each sign advances, in em, read
-// from the font's own files (tools/brand/prepare.py writes them; measured with fontTools, 1000 units to the em).
-// For sizing a line before the browser lays it out: a page's name, a night's name on its poster, so the longest
-// word always fits its room at the size the design gives it.
-// (The face has one set of figures, proportional: a 1 is half as wide as a 0, and nothing in the font makes them
-// tabular.)
-export const TENOR: Record<string, number> = {
+// from the font's own files (tools/brand/prepare.py writes them; measured with fontTools, 1000 units to the em). For
+// sizing a line before the browser lays it out: a page's name, a night's name on its poster, so the longest word
+// always fits its room at the size the design gives it.
+const TENOR: Record<string, number> = {
   "A": 0.732, "B": 0.661, "C": 0.759, "D": 0.765, "E": 0.602, "F": 0.602, "G": 0.817, "H": 0.841, "I": 0.411, "J": 0.522,
   "K": 0.724, "L": 0.602, "M": 1.026, "N": 0.85, "O": 0.865, "P": 0.613, "Q": 0.894, "R": 0.718, "S": 0.625, "T": 0.667,
   "U": 0.72, "V": 0.697, "W": 1.056, "X": 0.719, "Y": 0.639, "Z": 0.666, "a": 0.54, "b": 0.604, "c": 0.544, "d": 0.604,
@@ -24,8 +22,7 @@ export const TENOR: Record<string, number> = {
 };
 
 /** Each capital's side bearings in em, [left, right]: the room the face leaves between a sign's box and its ink
- *  (read from the same files with fontTools). For setting a large name flush with what stands under it: its first
- *  stem on the page's edge, its last letter's ink where its end is measured (an И leaves .12em on each side). */
+ *  (read from the same files with fontTools). */
 export const TENOR_SB: Record<string, [number, number]> = {
   "A": [0.03, 0.03], "B": [0.12, 0.05], "C": [0.05, 0.02], "D": [0.13, 0.03], "E": [0.12, 0.03], "F": [0.12, 0.03],
   "G": [0.06, 0.058], "H": [0.12, 0.12], "I": [0.16, 0.16], "J": [0.01, 0.12], "K": [0.12, 0.03], "L": [0.12, 0.03],
@@ -46,7 +43,4 @@ export const TENOR_SB: Record<string, [number, number]> = {
 export const tenorWidth = (s: string, track = 0, caps = true): number =>
   [...(caps ? s.toUpperCase() : s)].reduce((w, c) => w + (TENOR[c] ?? 0.85) + track, 0);
 
-/** The spacing of the capitals since the review call of 15 December (styles/type-tenor.css): a heading as the
- *  brandbook's «ИНТЕРЬЕР» (its page 12, measured from the club's notes: the stone between two letters three quarters
- *  of a capital's height, .52em, less Tenor's own .17em), on a phone a step closer; a name in a list a step less. */
 export const TRACK = { h: 0.36, hPhone: 0.24, n: 0.26 };

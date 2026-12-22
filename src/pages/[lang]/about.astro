@@ -1,21 +1,7 @@
 ---
-// About us («О нас»): everything about HOTLAND on one page, contacts included (the old Contacts page sends visitors
-// to #contacts). Every section is the home page's own: its heading row (.bighead: the title, one line), then what
-// it heads, the site's air above and below (.sec).
-//   1. The page's name, the slogan, one line and the two actions (book a table, find us).
-//   2. The club (#club): the main room photographed (the lasers, the chandeliers, the tables round the podiums), and
-//      beside it the club's rooms, one to a row. (2026-11-22, the final pass: it was the low leather chair, drawn,
-//      alone in a big black plate, which read as a placeholder; the room's own picture is a photograph now.)
-//   3. House rules (#rules): the four rules as a programme, each under its numeral in the Dial, beside the door
-//      drawn with its seam of light and the sealed pouches on the counter (the first rule). A drawing, because no
-//      photograph shows a phone sealed at the door.
-//   4. Finding us (#contacts): Visit.astro (the address, the car at the side entrance drawn, the hours and the
-//      shows, the way there), and under it four ways to reach the club.
-//   5. «За кулисами», the club as its team sees it (Backstage.astro, as on Вакансии; 2026-12-11, Gio: one section of
-//      the careers page on About too), so the page's last two rooms run from backstage into the dressing room.
-//   6. The casting call, as on the home page (CastingCall.astro). The footer's own closing invitation ends the page.
-// Styles: styles/about.css (and visit.css, casting.css for the shared blocks). No words on photos or drawings, no
-// long dashes in the copy.
+// About us («О нас»): everything about HOTLAND on one page, contacts included. Every section is the home page's own:
+// its heading row (.bighead: the title, one line), then what it heads, the site's air above and below (.sec). 1. The
+// page's name, the slogan, one line and the two actions (book a table, find us). 2.
 import Base from '../../layouts/Base.astro';
 import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
@@ -70,8 +56,8 @@ const rooms = ru
 // Roman numerals: I to IV, the Dial's tall strokes standing like the logo's needle.
 const ruleNames = houseRuleNames.map((x) => tr(x, lang));
 
-// The ways to reach the club, as plates. The club's number is never shown: "Request a call" and "Ask a question"
-// open the window where a visitor leaves theirs (Ask.astro).
+// The ways to reach the club, as plates. The club's number is never shown: "Request a call" and "Ask a question" open
+// the window where a visitor leaves theirs (Ask.astro).
 const icons = {
   phone: '<path d="M8.4 3.6 9.9 7c.3.7.1 1.5-.5 2l-1.3 1.1a11.6 11.6 0 0 0 5.8 5.8l1.1-1.3c.5-.6 1.3-.8 2-.5l3.4 1.5c.7.3 1.1 1.1.9 1.9l-.5 2.1c-.2.8-.9 1.4-1.8 1.4C10.6 21 3 13.4 3 4.9c0-.9.6-1.6 1.4-1.8l2.1-.5c.8-.2 1.6.2 1.9 1z" />',
   wa: '<path d="M3.5 20.5 4.8 16A8.6 8.6 0 1 1 8 19.3z" /><path d="M9.3 8.3c.3-.4.9-.4 1.2 0l.8 1.5c.2.3.1.7-.1 1l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.3-.2.7-.3 1-.1l1.5.8c.4.3.4.9 0 1.2-.6.6-1.5.9-2.4.7-2.4-.6-4.3-2.5-4.9-4.9-.2-.9.1-1.8.7-2.4z" />',
@@ -80,22 +66,12 @@ const icons = {
   ask: '<path d="M5.2 4.5h13.6c.9 0 1.7.8 1.7 1.7v8.9c0 .9-.8 1.7-1.7 1.7H10l-4.6 3.6v-3.6h-.2c-.9 0-1.7-.8-1.7-1.7V6.2c0-.9.8-1.7 1.7-1.7z" /><path d="M10.1 8.7a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.6-.8 1.1v.3" /><path d="M12 13.9h.01" />',
 };
 type Way = { k: string; v: string; html?: string; ic: string; href?: string; contact?: 'callback' | 'question'; ext?: boolean };
-// Gio's ways in (data/variants.ts, 'contact'): the number and the email shown. A number may break only between its
-// groups (+7 495 / 000-00-00), the address only after its @ (hello@ / hotland.club).
-const phoneHtml = nowrapHyphens(site.phone);
-const waysGio: Way[] = ([
-  { k: t.call, v: site.phone, html: phoneHtml, href: site.phoneHref, ic: icons.phone },
-  { k: t.whatsapp, v: site.phone, html: phoneHtml, href: site.whatsapp, ic: icons.wa, ext: true },
-  { k: t.telegram, v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'), href: site.telegram, ic: icons.tg, ext: true },
-  { k: ru ? 'Почта' : zh ? '邮箱' : 'Email', v: site.email, html: site.email.replace('@', '@<wbr>'), href: `mailto:${site.email}`, ic: icons.mail },
-] satisfies Way[]).filter((w) => w.href);
-// Luka's ways in: the club's number is never shown; a call is asked for (Ask.astro)
 const ways: Way[] = ([
   { k: ru ? 'Заказать звонок' : zh ? '预约回电' : 'Request a call', v: ru ? 'Менеджер перезвонит' : zh ? '经理会给您回电' : 'A manager calls you back', contact: 'callback', ic: icons.phone },
   { k: ru ? 'Задать вопрос' : zh ? '咨询问题' : 'Ask a question', v: ru ? 'Ответим, где удобно' : zh ? '在您方便的渠道回复' : 'Answered where you like', contact: 'question', ic: icons.ask },
   { k: t.whatsapp, v: ru ? 'Написать менеджеру' : zh ? '联系经理' : 'Message a manager', href: site.whatsapp, ic: icons.wa, ext: true },
   { k: t.telegram, v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'), href: site.telegram, ic: icons.tg, ext: true },
-] satisfies Way[]).filter((w) => w.contact || w.href); // (a messenger the club doesn't have yet is left out: site.ts)
+] satisfies Way[]).filter((w) => w.contact || w.href); // a messenger the club doesn't have yet is left out: site.ts
 
 const schema = {
   '@context': 'https://schema.org',
@@ -106,7 +82,6 @@ const schema = {
   hasMap: site.mapUrl,
   ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),
 };
-import { show } from '../../data/variants';
 import { photo } from '../../data/images';
 import '../../styles/about.css';
 const entrySets = await Promise.all([
@@ -131,9 +106,8 @@ const entrySets = await Promise.all([
     <a class="btn btn-line" href="#contacts">{ru ? 'Как нас найти' : zh ? '如何找到我们' : 'Find us'}</a>
   </PageTitle>
 
-  <!-- THE DOOR (HotlandFinal, the brandbook's own pictures of the club's entrance and reception): where the door is,
-       as the page's lead promised; the entrance large, its red line of light down the door and across the floor, the
-       reception beside it a little lower, the lily on the desk -->
+  {/* THE DOOR (HotlandFinal, the brandbook's own pictures of the club's entrance and reception): where the door
+       is, as the page's lead promised. */}
   <section class="sec ab-entry pic-room" data-room aria-label={ru ? 'Вход и ресепшн' : zh ? '入口与前台' : 'The entrance and reception'}>
     <div class="wrap ab-entry-in">
       <figure class="ab-entry-a">
@@ -147,9 +121,7 @@ const entrySets = await Promise.all([
     </div>
   </section>
 
-  <!-- THE CLUB: the heading row, then the main room photographed and the club's rooms beside it -->
-  <!-- (the rooms drawn on the wall beside their list since 2026-12-01, the one under the pointer brought up and drawn
-       in: RoomArt.astro; the main room's photograph is gone, Luka: "this media feels off as well") -->
+  {/* THE CLUB: the heading row, then the main room photographed and the club's rooms beside it */}
   <section class="sec ab-club" id="club" aria-labelledby="club-h" data-ra-host>
     <div class="wrap">
       <div class="bighead bh-line">
@@ -176,7 +148,7 @@ const entrySets = await Promise.all([
     </div>
   </section>
 
-  <!-- HOUSE RULES: a programme, each rule under its numeral in the Dial, beside the door and its sealed pouches -->
+  {/* HOUSE RULES: a programme, each rule under its numeral in the Dial, beside the door and its sealed pouches */}
   <section class="sec soot ab-rules" id="rules" aria-labelledby="rules-h">
     <div class="wrap">
       <div class="bighead bh-line">
@@ -185,7 +157,7 @@ const entrySets = await Promise.all([
         <div class="bighead-side"><p class="body">{keep(ru ? 'Их четыре, и каждое бережёт ваш вечер.' : zh ? '共四条，每一条都守护着您的夜晚。' : 'There are four, and each one protects your evening.')}</p></div>
       </div>
       <div class="ab-rules-in">
-        <ol class="ab-rules-list" role="list">
+        <ol class="ab-rules-list">
           {houseRules.map((r, i) => (
             <li class="ab-rule" data-rise>
               <h3 class="ab-rule-t">{ruleNames[i]}</h3>
@@ -194,20 +166,16 @@ const entrySets = await Promise.all([
           ))}
         </ol>
         <figure class="ab-plate ab-pouches">
-          {/* (with the door's top and the tip of its needle of light in, where they were cut flat at the drawing's top
-              edge: 2026-12-20, Luka, the top of the red seam circled, "this line art got cut from top so fix it") */}
+          {/* With the door's top and the tip of its needle of light in, where they were cut flat at the
+               drawing's top edge. */}
           <LineArt name="door" class="ab-art" label={tr(lineArt.door.alt, lang)} head={160} />
         </figure>
       </div>
     </div>
   </section>
 
-  <!-- FINDING US: Visit.astro, with the id the old Contacts page links to. It lists only the hours and the shows (the
-       dress code and the 18+ rule are house rule 4, just above) and leaves out its call button: under it come the
-       four ways to reach the club, a call first (both versions, data/variants.ts 'contact'). -->
   <Visit lang={lang} id="contacts" facts={2} call={false}>
-    {show('contact', 'luka') && (
-    <ul class="ab-ways" data-v="contact:luka" style={`--n:${ways.length};--r:${Math.ceil(ways.length / 2)}`} role="list" aria-label={ru ? 'Связаться с клубом' : zh ? '联系俱乐部' : 'Reach the club'}>
+    <ul class="ab-ways" style={`--n:${ways.length};--r:${Math.ceil(ways.length / 2)}`} aria-label={ru ? 'Связаться с клубом' : zh ? '联系俱乐部' : 'Reach the club'}>
       {ways.map((w) => (
         <li data-rise>
           {w.contact ? (
@@ -226,70 +194,48 @@ const entrySets = await Promise.all([
         </li>
       ))}
     </ul>
-    )}
-    {show('contact', 'gio') && (
-    <ul class="ab-ways" data-v="contact:gio" style={`--n:${waysGio.length};--r:${Math.ceil(waysGio.length / 2)}`} role="list" aria-label={ru ? 'Связаться с клубом' : zh ? '联系俱乐部' : 'Reach the club'}>
-      {waysGio.map((w) => (
-        <li data-rise>
-          {w.contact ? (
-            <button class="ab-way" type="button" data-contact={w.contact}>
-              <svg class="ab-way-ic" viewBox="0 0 24 24" aria-hidden="true" set:html={w.ic} />
-              <span class="ab-way-k">{w.k}</span>
-              <span class="ab-way-v">{w.v}</span>
-            </button>
-          ) : (
-            <a class="ab-way" href={w.href} target={w.ext ? '_blank' : undefined} rel={w.ext ? 'noopener' : undefined}>
-              <svg class="ab-way-ic" viewBox="0 0 24 24" aria-hidden="true" set:html={w.ic} />
-              <span class="ab-way-k">{w.k}</span>
-              {w.html ? <span class="ab-way-v" set:html={w.html} /> : <span class="ab-way-v">{w.v}</span>}
-            </a>
-          )}
-        </li>
-      ))}
-    </ul>
-    )}
   </Visit>
 
-  <!-- BEHIND THE CURTAIN: the club as its team sees it, from Вакансии (Backstage.astro) -->
+  {/* BEHIND THE CURTAIN: the club as its team sees it, from Вакансии (Backstage.astro) */}
   <Backstage lang={lang} id="team" />
 
-  <!-- CASTING: the dressing room, the roles and the way to apply (CastingCall.astro, as on the home page) -->
+  {/* CASTING: the dressing room, the roles and the way to apply (CastingCall.astro, as on the home page) */}
   <CastingCall lang={lang} />
-</Base>
 
-<script>
-  // The page's own pieces (the rooms, the rules, the ways to reach us) rise into view like the rest of the site,
-  // after the 18+ question. They wait hidden only under html.motion (about.css), so with reduced motion, or if motion
-  // never starts (Base.astro then drops html.motion), they simply show.
-  const root = document.documentElement;
-  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-rise]'));
-  const showAll = () => items.forEach((el) => el.classList.add('is-in'));
-  const start = () => {
-    try {
-      if (!root.classList.contains('motion')) return;
-      if (!('IntersectionObserver' in window)) return showAll();
-      const io = new IntersectionObserver((entries) => {
-        entries
-          .filter((e) => e.isIntersecting)
-          .map((e) => e.target as HTMLElement)
-          .sort((a, b) => {
-            const ra = a.getBoundingClientRect();
-            const rb = b.getBoundingClientRect();
-            return Math.abs(ra.top - rb.top) > 8 ? ra.top - rb.top : ra.left - rb.left;
-          })
-          .forEach((el, i) => {
-            io.unobserve(el);
-            el.style.setProperty('--d', `${Math.min(i, 8) * 0.08}s`);
-            el.classList.add('is-in');
-          });
-      }, { threshold: 0.12 });
-      items.forEach((el) => io.observe(el));
-    } catch (err) {
-      showAll();
-      console.error(err);
-    }
-  };
-  const gate = document.getElementById('gate');
-  if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) start();
-  else addEventListener('hotland:gate', start, { once: true });
-</script>
+  <script>
+    // The page's own pieces (the rooms, the rules, the ways to reach us) rise into view like the rest of the site,
+    // after the 18+ question. They wait hidden only under html.motion (about.css), so with reduced motion, or if motion
+    // never starts (Base.astro then drops html.motion), they simply show.
+    const root = document.documentElement;
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-rise]'));
+    const showAll = () => items.forEach((el) => el.classList.add('is-in'));
+    const start = () => {
+      try {
+        if (!root.classList.contains('motion')) return;
+        if (!('IntersectionObserver' in window)) return showAll();
+        const io = new IntersectionObserver((entries) => {
+          entries
+            .filter((e) => e.isIntersecting)
+            .map((e) => e.target as HTMLElement)
+            .sort((a, b) => {
+              const ra = a.getBoundingClientRect();
+              const rb = b.getBoundingClientRect();
+              return Math.abs(ra.top - rb.top) > 8 ? ra.top - rb.top : ra.left - rb.left;
+            })
+            .forEach((el, i) => {
+              io.unobserve(el);
+              el.style.setProperty('--d', `${Math.min(i, 8) * 0.08}s`);
+              el.classList.add('is-in');
+            });
+        }, { threshold: 0.12 });
+        items.forEach((el) => io.observe(el));
+      } catch (err) {
+        showAll();
+        console.error(err);
+      }
+    };
+    const gate = document.getElementById('gate');
+    if (!gate || root.classList.contains('age-ok') || gate.classList.contains('out')) start();
+    else addEventListener('hotland:gate', start, { once: true });
+  </script>
+</Base>

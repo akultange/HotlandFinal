@@ -1,9 +1,7 @@
-// An artist's story, full screen: her profile (components/ArtistStory.astro, styles/models.css "Her profile").
-// Both takes of the artists open it, the row (Models.astro) and the spotlight stage (ModelsStage.astro), each with
-// its own hooks: where the portrait flies out of and back to, and what the take does when the story closes.
-// Desktop: the portrait stands tall beside her name, lines and the booking button. Phone: a story, the portrait
-// full screen; tap the left third to go back, the rest to go on; her second photograph comes in a moment after she
-// arrives (2026-11-13, the client).
+// An artist's story, full screen: her profile (components/ArtistStory.astro, styles/artist-story.css "Her profile").
+// Desktop: the portrait stands tall beside her name, lines and the booking button. Phone: a story, the portrait full
+// screen; tap the left third to go back, the rest to go on; her second photograph comes in a moment after she
+// arrives.
 import { gsap } from 'gsap';
 
 const root = document.documentElement;
@@ -13,9 +11,9 @@ const corner = (el: Element | null | undefined, or: number) => (el && parseFloat
 
 type Shot = { z: number; x: number; y: number };
 type Frame = { ox: number; oy: number; a: Shot; b?: Shot };
-export type StoryItem = { src: string; hot?: string; name: string; alt: string; lines: [string, string]; no: string; frame: Frame };
+export type StoryItem = { src: string; hot?: string; name: string; alt: string; lines: [string, string]; frame: Frame };
 type Box = { left: number; top: number; width: number; height: number };
-export type StoryHooks = {
+type StoryHooks = {
   jump: (i: number) => void;
   photo: (i: number) => HTMLElement | null;
   back: (i: number) => HTMLElement;
@@ -31,8 +29,6 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
   const info = dlg.querySelector<HTMLElement>('.mdv-info')!;
   const nameEl = dlg.querySelector<HTMLElement>('.mdv-name')!;
   const textEl = dlg.querySelector<HTMLElement>('.mdv-text')!;
-  // (her place in the troupe is no longer counted on screen, 2026-12-01: no numerals by the artists)
-  const nowEl = dlg.querySelector<HTMLElement>('.mdv-n b');
   const bars = Array.from(dlg.querySelectorAll<HTMLElement>('.mdv-bars i'));
   const closeB = dlg.querySelector<HTMLButtonElement>('.mdv-close')!;
   const prevB = dlg.querySelector<HTMLButtonElement>('.mdv-prev')!;
@@ -70,8 +66,8 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     fitBig(b);
     fitName(b);
   }
-  /** Her name, big, in the Dial's hairline behind her (styles/models.css), fills the width right of the portrait, no
-   *  taller than a third of the screen. */
+  /** Her name, big, in the Dial's hairline behind her (styles/artist-story.css), fills the width right of the portrait,
+   *  no taller than a third of the screen. */
   function fitBig(b = box()) {
     if (phoneQ.matches) return;
     const room = innerWidth - (b.left + b.width + gapOf()) - Math.max(24, innerWidth * 0.033);
@@ -81,10 +77,9 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     big.style.setProperty('--bs', `${size.toFixed(1)}px`);
     dlg.style.setProperty('--bt', `${(b.top - size * 0.04).toFixed(1)}px`);
   }
-  /** Her name keeps every letter on one line. The box takes the name's own width (styles/models.css), which may run
-   *  past the lines under it: on a desktop up to the room the lines keep clear of the next-arrow, on a phone the
-   *  screen's margins. A name longer than that is set smaller. (It was painted in metal through the letters until
-   *  2026-11-21, when a box narrower than the name lost its last letters: «Снежана» lost her «а».) */
+  /** Her name keeps every letter on one line. The box takes the name's own width (styles/artist-story.css), which may
+   *  run past the lines under it: on a desktop up to the room the lines keep clear of the next-arrow, on a phone
+   *  the screen's margins. */
   function fitName(b = box()) {
     nameEl.style.fontSize = '';
     const room = phoneQ.matches ? info.clientWidth : innerWidth - (b.left + b.width + gapOf()) - 120;
@@ -94,28 +89,25 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       nameEl.style.fontSize = `${Math.floor(size * 10) / 10}px`;
     }
   }
-  // Her portrait sits in a frame of its own, which a desktop shows framed as on her card (zoomed in around her
-  // eyes, which stand where they stood on the card: Models' `frameOf`, styles/models.css), so the portrait flying
-  // out of the row doesn't jump. A phone shows her whole photo, full screen: there her card's framing eases away
-  // while the portrait flies out, and comes back as it flies home.
-  /** `hot`: the second photograph, if she has one (framed as her card frames it). */
-  function make(i: number, hot = false) {
+  // Her portrait sits in a frame of its own, which a desktop shows framed as on her card (zoomed in around her eyes,
+  // which stand where they stood on the card: Models' `frameOf`, styles/artist-story.css).
+  function make(i: number) {
     const d = document.createElement('div');
     d.className = 'mdv-media';
     const f = document.createElement('div');
     f.className = 'mdv-frame';
     const fr = items[i].frame;
-    const s = (hot && items[i].hot && fr.b) || fr.a;
+    const s = fr.a;
     const vars: Record<string, number> = { '--ox': fr.ox, '--oy': fr.oy, '--z': s.z, '--ex': s.x, '--ey': s.y };
     for (const [k, v] of Object.entries(vars)) f.style.setProperty(k, String(v));
     const img = new Image();
     img.decoding = 'async';
-    img.src = (hot && items[i].hot) || items[i].src;
+    img.src = items[i].src;
     img.alt = items[i].alt;
     img.draggable = false;
     f.append(img);
     // a phone's story: her second photograph waits over the first, to come in once she has arrived (reveal())
-    if (phoneQ.matches && !hot && items[i].hot) {
+    if (phoneQ.matches && items[i].hot) {
       const h = new Image();
       h.className = 'mdv-hot';
       h.decoding = 'async';
@@ -129,8 +121,8 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     place(d, box());
     return d;
   }
-  /** Phones: what the pointer does on a computer, her story does by itself. A moment after she arrives, her second
-   *  photograph comes in over the first (2026-11-13, the client: a phone has no hover, so the story shows it). */
+  /** Phones: what the pointer does on a computer, her story does by itself. A moment after she arrives, her
+   *  second photograph comes in over the first. */
   function reveal(el: HTMLElement | null, delay: number) {
     const h = el?.querySelector<HTMLImageElement>('img.mdv-hot');
     if (!h) return;
@@ -166,7 +158,6 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     textEl.replaceChildren(it.lines[0], document.createElement('br'), it.lines[1]);
     big.textContent = it.name;
     if (isOpen) { fitBig(); fitName(); }
-    if (nowEl) nowEl.textContent = it.no;
     bars.forEach((b, k) => b.classList.toggle('on', k <= i));
     dlg.setAttribute('aria-label', it.name);
   }
@@ -199,7 +190,7 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     dlg.hidden = false;
     root.classList.add('mdv-lock');
     stage.replaceChildren();
-    media = make(at, !!from?.closest('[data-hot-on]')); // the photograph the card was showing
+    media = make(at);
     stage.append(media);
     fill(at);
     layout();
@@ -208,7 +199,7 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       const r = from?.getBoundingClientRect();
       const b = box();
       if (r && r.width > 8) {
-        // (the corners travel from the card's own to the viewer's own, as the style sheet has them: models.css)
+        // the corners travel from the card's own to the viewer's own, as the style sheet has them: artist-story.css
         gsap.fromTo(media, { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: corner(from, 20) },
           { left: b.left, top: b.top, width: b.width, height: b.height, borderRadius: phoneQ.matches ? 0 : corner(media, 24), duration: 0.95, ease: 'expo.out' });
         reframe(media, true, 0.95, 'expo.out');
@@ -218,7 +209,7 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       rise(0.3);
     }
     alive(media);
-    reveal(media, anim ? 1.15 : 0); // (once she has flown out of the row and filled the screen)
+    reveal(media, anim ? 1.15 : 0); // once she has flown out of the row and filled the screen
     closeB.focus({ preventScroll: true });
   }
 
@@ -263,7 +254,7 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     breathe = null;
     const imgs = el.querySelectorAll('img');
     if (imgs.length) gsap.to(imgs, { scale: 1, duration: 0.5 });
-    // (on a phone the second photograph goes as she flies home, so she lands on her card's own photograph)
+    // on a phone the second photograph goes as she flies home, so she lands on her card's own photograph
     const hot = el.querySelector('img.mdv-hot');
     if (hot) { gsap.killTweensOf(hot, 'opacity'); gsap.to(hot, { opacity: 0, duration: 0.35, ease: 'power1.out' }); }
     requestAnimationFrame(() => {
@@ -292,8 +283,8 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     }
   }, true);
 
-  // swipe sideways for the next one, pull down to close; a tap: on a phone the left third goes back and the rest
-  // goes on (a story), on a desktop a tap on the dark around her closes
+  // swipe sideways for the next one, pull down to close; a tap: on a phone the left third goes back and the rest goes
+  // on (a story), on a desktop a tap on the dark around her closes
   let drag: { x: number; y: number; dx: number; dy: number; axis: '' | 'x' | 'y'; t: number } | null = null;
   stage.addEventListener('pointerdown', (e) => {
     if (!media || e.button) return;

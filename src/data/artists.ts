@@ -1,29 +1,24 @@
-// The artists, for the home page's «Резиденты» (until 2026-12-13 «Артистки»): the row of portraits (Models.astro, v1) and the spotlight stage
-// (ModelsStage.astro, v2) both read them from here. STAND-INS for the presentation: the portraits are AI photographs
-// (public/media/model-NN-*.webp, 3:4), and the stage names and lines are ours; swap all of it for the club's own
-// artists before launch (and measure where their eyes are: `eyes`).
+// The artists, for the home page's «Резиденты»: the row of portraits and the spotlight stage both read them from
+// here.
 
 /** Where her eyes are in a photograph: the point between her pupils (shares of the photo's width and height, from
- *  its top left) and how tall her face is (a share of the photo's height). Measured with the face detection built
- *  into macOS (Vision's face landmarks); a new photograph needs measuring too. */
+ *  its top left) and how tall her face is (a share of the photo's height). */
 import type { L } from './i18n';
-export type Eyes = { x: number; y: number; face: number };
+type Eyes = { x: number; y: number; face: number };
 /** How a card shows one photograph: zoomed by `z` around her eyes, which are at `x`, `y` in the photo. */
-export type Shot = { z: number; x: number; y: number };
+type Shot = { z: number; x: number; y: number };
 /** A card's framing: where her eyes land on the card (`ox`, `oy`, shares of its width and height), her portrait's
  *  shot (`a`) and her second photograph's (`b`). */
-export type Frame = { ox: number; oy: number; a: Shot; b?: Shot };
+type Frame = { ox: number; oy: number; a: Shot; b?: Shot };
 
 /** Each artist: her portrait (public/media/<photo>.webp), maybe a second one that the pointer reveals
- *  (public/media/<hot>.webp, the same 3:4), her stage name, what the portrait shows (alt), two short lines, and where
- *  her eyes are in the portrait and in the second photograph (`eyes`). */
-export type Artist = {
+ *  (public/media/<hot>.webp, the same 3:4), her stage name, what the portrait shows (alt), two short lines. */
+type Artist = {
   photo: string;
   hot?: string;
   name: L;
-  /** Her role, under her name on the home page («Резиденты», ModelsRupture.astro): the club's notes 1.5, R05, «Камилла» /
-   *  «diva», a name / «DJ». One word, lowercase: the line sets it in capitals. In Russian on the Russian site (Gio,
-   *  2026-12-18: "translate all"); the Chinese site says it in English, as it did. */
+  /** Her role, under her name on the home page («Резиденты», Residents.astro). One word, lowercase: the line
+   *  sets it in capitals. In Russian on the Russian site. */
   role: { ru: string; en: string; zh?: string };
   alt: L;
   ru: [string, string];
@@ -31,10 +26,6 @@ export type Artist = {
   zh: [string, string];
   eyes: [Eyes, Eyes?];
 };
-// (the roles, 2026-12-13: a cast of stage parts in the family of the notes' own «diva», one for each name and portrait,
-// Luka's call: Камилла the notes' diva, Мальвина's blue a siren's sea, Снежана the Snow Queen in her white fur, Злата
-// (gold) the étoile, ballet's star, Марлен Dietrich's cabaret chanteuse, Венера born of the foam her bath is, a painter's
-// muse, Рэйвен the vamp in black lace. The club may yet send its own.)
 export const artists: Artist[] = [
   { photo: 'model-08-red-coat', hot: 'model-08-red-coat-hot', name: { ru: 'Камилла', en: 'Camilla', zh: '卡米拉' }, role: { ru: 'дива', en: 'diva' }, alt: { ru: 'Артистка в длинном красном пальто с бокалом шампанского на бархатном диване', en: 'An artist in a long red coat with a glass of champagne on a velvet sofa', zh: '身穿红色长外套、手持香槟的艺人坐在天鹅绒沙发上' }, ru: ['Красное пальто.', 'Бокал шампанского.'], en: ['A red coat.', 'A glass of champagne.'], zh: ['红色大衣。', '一杯香槟。'], eyes: [{ x: .3885, y: .0985, face: .1037 }, { x: .3331, y: .2681, face: .0924 }] },
   { photo: 'model-14-blue-lace', hot: 'model-14-blue-lace-hot', name: { ru: 'Мальвина', en: 'Malvina', zh: '马尔维娜' }, role: { ru: 'сирена', en: 'siren' }, alt: { ru: 'Артистка с голубыми волосами и татуировками, в светлом кружеве и лаковых ботфортах, на мраморном полу', en: 'An artist with blue hair and tattoos, in pale lace and patent thigh-high boots, on a marble floor', zh: '蓝发、带有纹身的艺人，身着浅色蕾丝和漆皮过膝靴，坐在大理石地板上' }, ru: ['Голубые волосы.', 'Её узнают с\u00a0порога.'], en: ['Blue hair.', 'Known from the door.'], zh: ['蓝色长发。', '一进门就认得出她。'], eyes: [{ x: .5214, y: .2146, face: .1477 }, { x: .5049, y: .4318, face: .1276 }] },
@@ -46,10 +37,7 @@ export const artists: Artist[] = [
 ];
 
 // Every portrait is framed on her eyes: across the row the girls' eyes are on one line and their faces about one
-// size, and her second photograph puts her eyes exactly where the first has them, her face as big, so nothing jumps
-// when it shows. A card shows a photo zoomed in around her eyes, which land on the card at (ox, oy):
-// card = O + z * (photo - eyes). No photo may leave a gap in its card, which sets the least zoom (on each axis,
-// O <= z * eyes and 1 - O <= z * (1 - eyes)).
+// size, and her second photograph puts her eyes exactly where the first has them, her face as big.
 const EYE_LINE = 0.12; // her eyes: this share of the card's height from its top (as low as the photos allow without
 // zooming in too far: Zlata's eyes are at 8% of her photo's height)
 const FACE = 0.13; // her face: this share of the card's height, where the photo allows
@@ -58,7 +46,7 @@ const ZMAX = 1.7; // never closer than this, unless the photo leaves no choice
 const SLACK = 1.06; // her second face may be this much bigger before her first is brought closer to match
 const least = (e: Eyes, ox: number, oy: number) => Math.max(1, ox / e.x, (1 - ox) / (1 - e.x), oy / e.y, (1 - oy) / (1 - e.y));
 const shot = (e: Eyes, z: number): Shot => ({ z: +z.toFixed(4), x: e.x, y: e.y });
-export function frameOf([a, b]: [Eyes, Eyes?]): Frame {
+function frameOf([a, b]: [Eyes, Eyes?]): Frame {
   const ox = +(a.x + CENTRE * (0.5 - a.x)).toFixed(4);
   const oy = EYE_LINE;
   let za = Math.max(Math.min(Math.max(FACE / a.face, 1), ZMAX), least(a, ox, oy));

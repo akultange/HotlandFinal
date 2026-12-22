@@ -1,18 +1,6 @@
-/* Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; styles/spaces.css).
-   - The night as it is now ([data-sp-live]): what comes next in the club by Moscow's clock, or how long the room is open
-     yet, from the club's own hours; said again each minute.
-   - Entrances ([data-rise]): a part's heading, then its words, then its pictures, rising into place as the part comes
-     into view (the first screen as soon as the page is free: after the 18+ question where it shows).
-   - The walk (Интерьер, [data-route]): the red line of light down the wall, lit as far as the screen's lower third as
-     the page goes down; each room ([data-st]) lit once the line has reached it, dark again above it when going back up.
-     Elsewhere ([data-st] outside a walk: Караоке) a part is lit as it comes into view.
-   - The song (Караоке, [data-song]): the screen held while the words light, word by word (Chinese phrase by phrase), each
-     filling from its left as the page goes down, a point of light over the one being sung.
-   - The keyed films ([data-film-cut]): a picture's film with its black keyed out plays while on screen, where the
-     browser shows a film's transparency.
-   With less motion asked for (html without .motion) everything stands lit and in place. If anything here fails, the
-   same. */
-import { seeThrough } from './seethrough';
+/* Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; styles/spaces.css). - The night as it is now
+   ([data-sp-live]): what comes next in the club by Moscow's clock, or how long the room is open yet, from the
+   club's own hours. */
 import { crack } from './crack';
 
 const msk = () => new Date(Date.now() + 3 * 3600e3); // Moscow is UTC+3 all year
@@ -32,7 +20,7 @@ function liveLine(el: HTMLElement) {
   const tonight = hours[day];
   // in the night that began yesterday (before its morning close), in tonight's, or between the two
   let night: { open: string; close: string } | null = null;
-  let t = m; // minutes since the night's evening began counting at midnight before it
+  let t = m;
   if (mins(prev.close) < mins(prev.open) && m < mins(prev.close)) { night = prev; t = m + 1440; }
   else if (m >= mins(tonight.open)) night = tonight;
   const now = hhmm(m);
@@ -122,7 +110,7 @@ function route(root: HTMLElement) {
   addEventListener('resize', ask);
   afterGate(() => {
     open = true; relay();
-    // (again when the walk's height changes: the faces arriving, the window resized)
+    // again when the walk's height changes: the faces arriving, the window resized
     if (ck && 'ResizeObserver' in window) new ResizeObserver(askLay).observe(walk);
     document.fonts?.ready.then(askLay);
   });
@@ -156,9 +144,7 @@ function song(root: HTMLElement) {
     raf = 0;
     const r = sec.getBoundingClientRect();
     const run = r.height - innerHeight;
-    // (held, on a computer: the song begins as its screen settles and ends a little before the screen lets go. Not
-    // held, on a phone since the review call of 15 December: its words light as they pass up the screen, from four
-    // fifths of the way down until the last line is two fifths down)
+    // Held, on a computer: the song begins as its screen settles and ends a little before the screen lets go.
     const held = stage ? getComputedStyle(stage).position === 'sticky' : true;
     let p: number;
     if (held) p = run > 0 ? Math.max(0, Math.min(1, (-r.top) / (run * 0.86))) : 1;
@@ -190,36 +176,10 @@ function song(root: HTMLElement) {
   afterGate(ask);
 }
 
-// The keyed films (data-film-cut: VP9 with alpha, tools/brand/cutposter.py; 2026-12-14). Where the browser shows a
-// film's transparency, a picture's film plays while the picture is on screen, the photograph going as the film comes
-// (.looping), so the figure is never seen twice; elsewhere, and for less motion, the keyed photograph stays, still.
-function cutFilms(root: HTMLElement) {
-  const films = [...root.querySelectorAll<HTMLVideoElement>('video[data-film-cut]')];
-  if (!films.length) return;
-  if (!seeThrough || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-    films.forEach((v) => v.remove());
-    return;
-  }
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    const frame = e.target as HTMLElement;
-    const v = frame.querySelector<HTMLVideoElement>('video[data-film-cut]');
-    if (!v) return;
-    if (e.isIntersecting) {
-      if (!v.getAttribute('src')) v.src = v.dataset.filmCut!;
-      v.play().then(() => frame.classList.add('looping')).catch(() => {});
-    } else {
-      frame.classList.remove('looping');
-      v.pause();
-    }
-  }), { threshold: 0.3 });
-  films.forEach((v) => io.observe(v.parentElement!));
-}
-
 export function spaces() {
   const root = document.querySelector<HTMLElement>('[data-sp]');
   if (!root) return;
   try { lives(root); } catch (err) { console.error(err); }
-  try { cutFilms(root); } catch (err) { console.error(err); }
   const html = document.documentElement;
   if (!html.classList.contains('motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.add('is-still'); return; }
   try {

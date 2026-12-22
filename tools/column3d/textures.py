@@ -1,4 +1,4 @@
-# The column's surfaces (src/column3d), made the way the 18+ door's are (tools/door3d/textures.py, whose noise and
+# The column's surfaces (src/column3d), made the way the 18+ door's are (tools/scenes/door/textures.py, whose noise and
 # concrete recipe this follows): the same architectural concrete, cast in formwork, with its tie holes, pour lines,
 # pores and weather streaks, here for a square pillar 1.6 m a side; and the relief of the paper the artists' prints
 # are pasted with (wrinkles, a few creases, the paste's blisters).

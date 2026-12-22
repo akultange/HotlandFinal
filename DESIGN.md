@@ -31,14 +31,14 @@ in the club:
 | In the brandbook | On the site | Where (built) |
 |---|---|---|
 | The cover: the logo on concrete, the lily small at its foot | The home page's first screen: the wall with the steel logo; as the page moves on, the needle runs the wall's height, the wall breaks and its halves part onto the film | Hero.astro (take v4), hero.css |
-| The entrance with the rupture in the floor | The 18+ door (three dimensions), and About's entrance print | AgeGate.astro, src/door3d; about.astro |
+| The entrance with the rupture in the floor | The 18+ door (three dimensions), and About's entrance print | AgeGate.astro, src/scenes/door; about.astro |
 | The reception: marble, iron lattice, the lily on the desk | About: where the door is | about.astro (.ab-entry) |
 | Logo with glow, on dark and on light | Header, the first screen, the cards, the footer's card | Logo.astro (tone "steel", tools/logo/steel.py) |
 | Logo without glow | Small sizes (`sign="none"`) | Logo.astro |
 | Graphic element I: the rupture | The first screen's opening, the needle's seams (the current link on a desktop, a print under the pointer; not on a phone's header since 2026-12-01: "extra") | global.css (--seam-glow), hero.css |
 | Graphic element II: the lily | Favicon, list marks, the cover's corner, the cloakroom tag | public/favicon.svg, global.css (.lily-list), brand.ts (LILY_MARK) |
 | Steel gradient | The logo, the door's name, large figures (dates, times, prices, numbers) | global.css (--steel-grad, the figures' rule), Base.astro (#g-steel) |
-| Bordeaux, red | Velvet: membership, the footer's card, the tag; red: the one colour of action | global.css (--velvet, .cloth), vip.css, footers.css |
+| Bordeaux, red | Velvet: membership, the footer's card, the tag; red: the one colour of action | global.css (--velvet, .cloth), member-cards.css, footers.css |
 | Concrete texture | The ground of every page: a wall that travels as the page scrolls, the lily cast in it, a lamp swinging over it; between sections, the club's line in light and the needle with its steel (The wall, below) | Wall.astro, wall.css, tools/wall; WallWords.astro, WallMark.astro |
 | Tenor, in capitals for headings, as written for text | Every word on the site, measured so the big names always fit | fonts.css, tenor.ts |
 | Cloakroom tag (number 105) | A sent booking: the tag, drawn in steel, with the guest's own number, swinging on its rod over velvet | CloakTag.astro, booking/thanks.astro, Book.astro |
@@ -166,7 +166,7 @@ The ground was one picture held still behind the page. Now it is a wall in a roo
   as relief and lit from above (tools/wall/stone.mjs): broad faces turned to the light or away, fine grain on them,
   the hollows at 0, the faces up to about 40, the whole at about 14. The 18+ door went the same way: its 3D concrete
   at 0.06 of its colour, its relief twice as deep and a little sheen, so the lamp shows the grain as graphite and the
-  pores as black (src/door3d/scene.js, `DARK`; `?d3k=` tries another); its posters drawn again from it; the flat
+  pores as black (src/scenes/door/scene.js, `DARK`; `?d3k=` tries another); its posters drawn again from it; the flat
   door's light at a little over a quarter of what it was, the goodbye page's likewise.
 - **The lily is cast in it.** A wide lattice of the secret symbol pressed into the concrete (tools/wall/cast.mjs):
   almost nothing in the dark, clear where the light falls. Still never decoration at full volume. On a phone the

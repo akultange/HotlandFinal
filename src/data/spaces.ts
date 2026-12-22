@@ -1,24 +1,14 @@
-// Караоке and Интерьер: the club's two sections reached from the menu only (the club's notes 1.5, N01 and G02;
-// 2026-12-13, Luka: "add them, do simple pages built from the club's photos"; 2026-12-14, of those simple pages: "make
-// them better, now it looks too cheap"). Each tells its part of the club in the club's own photographs and films and
-// in the club's own words, where it has already said them (the zones of the membership page, the night's acts, the
-// manifesto), until the club sends the sections' texts (G02: "содержание разделов будет подготовлено отдельно") and the
-// interior's own photographs (the end of January, notes V04): each picture here is a place for one of those.
-//   Интерьер (InteriorPage.astro): the walk in, from the door. The doors open on the first screen; then the rooms one
-//     after another, each hung on the wall as a print, the red line of light running down the wall from the door to
-//     each of them (the line that leads to the door on О нас), and each room's light coming on as the line reaches it.
-//   Караоке (KaraokePage.astro): the microphone on the first screen; the club's words about the room lit word by word
-//     as a karaoke screen lights a song's; the stage, the voice and the bar; then until morning.
-// The private rooms' renders stay out, as the club asked of the home page (data/rooms.ts); the corridor's too (D01).
+// Караоке and Интерьер: the club's two sections reached from the menu only. Интерьер (InteriorPage.astro): the walk
+// in, from the door. The doors open on the first screen; then the rooms one after another, each hung on the wall as a
+// print, the red line of light running down the wall from the door to each of them (the line that leads to the door
+// on О нас), and each room's light coming on as the line reaches it.
 import type { L, Lang } from './i18n';
 
-/** A picture: a photograph (`img`, in public/media), or a short film with it as its poster (`film`); a phone may have its
- *  own cut of either. `pos`: where the picture's middle is when its frame cuts it. */
+/** A picture: a photograph (`img`, in public/media), or a short film with it as its poster (`film`); a phone may
+ *  have its own cut of either. `pos`: where the picture's middle is when its frame cuts it. */
 export type SpaceShot = { img: string; imgPhone?: string; film?: string; filmPhone?: string; alt: L; pos?: string };
-/** One room on the walk. `kind` says how it hangs: `hall` one print across the wall; `stage` a film and a photograph
- *  beside it, lower; `bar` its name across the wall over a film and a photograph; `private` its name in two halves
- *  either side of its print (`split`); `hookah` its words beside a film; `pair` two rooms side by side, each named. */
-export type Station = { kind: 'hall' | 'stage' | 'bar' | 'private' | 'hookah' | 'pair'; name?: L; split?: Record<keyof L, [string, string]>; line?: L; shots: (SpaceShot & { name?: L })[] };
+/** One room on the walk. */
+type Station = { kind: 'hall' | 'stage' | 'bar' | 'private' | 'hookah' | 'pair'; name?: L; split?: Record<keyof L, [string, string]>; line?: L; shots: (SpaceShot & { name?: L })[] };
 /** The way on to the other section: its name, its words, its picture. */
 export type SpaceNext = { page: 'karaoke' | 'interior'; name: L; line: L; shot: SpaceShot };
 
@@ -40,8 +30,8 @@ export const interior = {
   sub: { ru: 'Город остаётся за дверью', en: 'The city stays outside', zh: '城市留在门外' } as L,
   lead: { ru: 'Внутри сцена, ужин и бар до утра. Остальное между нами.', en: 'Inside: the stage, dinner and the bar until morning. The rest is between us.', zh: '门内是舞台、晚餐和营业至清晨的酒吧。其余，只在你我之间。' } as L,
   hero: doors,
-  // (the walk in the order a guest walks it: through the doors into the main room, a booth by the stage, the bar, then
-  // the rooms behind closed doors; each room's words are the club's own, from its zones and its night)
+  // The walk in the order a guest walks it: through the doors into the main room, a booth by the stage, the bar, then
+  // the rooms behind closed doors.
   stations: [
     { kind: 'hall', name: { ru: 'Главный зал', en: 'The main room', zh: '主厅' }, line: { ru: 'Вся сцена перед вами.', en: 'The whole stage in front of you.', zh: '整个舞台尽在眼前。' }, shots: [hall] },
     {
@@ -84,9 +74,10 @@ export const karaoke = {
   sub: { ru: 'Плейлист ваш', en: 'The playlist is yours', zh: '歌单由您决定' } as L,
   lead: { ru: 'Караоке-зал только для вашей компании, бар до закрытия.', en: 'A karaoke room for your company only, and the bar until closing.', zh: '只属于您和朋友的卡拉OK包间，酒吧营业至打烊。' } as L,
   hero: { img: 'artist-5-live-vocal.webp', film: 'artist-5-live-vocal-loop.mp4', pos: '50% 30%', alt: { ru: 'Винтажный серебряный микрофон в руках в атласных перчатках', en: 'A vintage silver microphone in satin-gloved hands', zh: '戴缎面手套的双手握着复古银色麦克风' } } as SpaceShot,
-  // the words lit as a karaoke screen lights a song's: the club's own about its room (the zones on the membership page)
+  // the words lit as a karaoke screen lights a song's: the club's own about its room (the zones on the membership
+  // page)
   song: { ru: 'Зал только для вашей компании. Плейлист ваш.', en: 'A room for your company only. The playlist is yours.', zh: '只属于您和朋友的包间。歌单由您决定。' } as L,
-  // (Chinese lit a word at a time, as its karaoke screens light a phrase: never a word broken between two lines)
+  // Chinese lit a word at a time, as its karaoke screens light a phrase: never a word broken between two lines
   songZh: ['只属于', '您和朋友的', '包间。', '歌单', '由您决定。'],
   trio: [
     { name: { ru: 'Сцена', en: 'The stage', zh: '舞台' }, img: 'gallery-22-teal-singer.webp', pos: '50% 30%', alt: { ru: 'Певица у микрофона в лучах прожекторов, за ней артистки', en: 'A singer at the microphone in the spotlights, artists behind her', zh: '聚光灯下站在麦克风前的歌手，身后是艺人们' } },
@@ -106,9 +97,8 @@ export const karaoke = {
   request: { ru: 'Забронировать <em>караоке</em>', en: 'Book <em>the karaoke</em>', zh: '预订<em>卡拉OK</em>' } as L,
 };
 
-/** The night as it is now, in each language (SpaceLive.astro, scripts/spaces.ts): {now} Moscow's time, {open} the doors,
- *  {s1} {s2} the shows, {close} the closing, {left} the time until it. `night`: what comes next in the club; `close`:
- *  how long the room is open yet. */
+/** The night as it is now, in each language (SpaceLive.astro, scripts/spaces.ts). `night`: what comes next in the
+ *  club; `close`: how long the room is open yet. */
 export const liveWords = (lang: Lang, live: 'night' | 'close'): Record<string, string> => ({
   ru: {
     closed: live === 'night' ? 'Сейчас в\u00a0Москве {now}. Двери откроются в\u00a0{open}.' : 'Сейчас в\u00a0Москве {now}. Откроемся в\u00a0{open}.',

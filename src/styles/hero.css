@@ -1,30 +1,17 @@
-/* The home hero (Hero.astro). Loaded after global.css (Base.astro).
-   Three takes while we choose (the dev server and preview builds show a switch; production renders one):
-   v1  the film across the screen, falling into black; the line, the lead and the buttons on the left where it
-       darkens; HOTLAND in steel across the foot of the screen, so the hero ends on the name and the page goes on;
-   v2  black, the film playing only inside the giant letters (black cut out around them), the words centred below;
-   v3  the film behind frosted glass across the whole screen, HOTLAND cut clear out of the frost, edged in a hairline.
-   All are exactly one screen tall. Their entrances are here (the older hero rules in global.css's Motion
-   section target class names this hero no longer uses). */
+/* The home hero (Hero.astro). Loaded after global.css (Base.astro). Three takes while we choose. All are exactly
+   one screen tall. Their entrances are here. */
 
 /* ---------- Shared ---------- */
-.hero { position: relative; background: var(--black); }
-/* (the screen's box, the words under the name and where everything stands are shared with the 18+ door:
-   styles/first-screen.css) */
+.hero { position: relative; }
+/* the screen's box, the words under the name and where everything stands are shared with the 18+ door:
+   styles/first-screen.css */
 .hv { position: relative; overflow: clip; isolation: isolate; }
 /* the take that isn't chosen (html[data-hero] is set before the first paint) */
-html[data-hero]:not([data-hero="v1"]) .hv1,
-html[data-hero]:not([data-hero="v2"]) .hv2,
-html[data-hero]:not([data-hero="v3"]) .hv3,
-html[data-hero]:not([data-hero="v4"]) :is(.hv4, .hv4-run),
-html[data-hero]:not([data-hero="v5"]) .hv5 { display: none; }
-
-.hv-film { position: absolute; z-index: 0; overflow: clip; background: #000; }
 .hv-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hv-stage { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding: var(--hdr) var(--inl) var(--hv-pb); }
 
-/* the pause / play switch for the film (WCAG 2.2.2): the Label's small capitals over a hairline, as a section's way on
-   (.lnk) is set; the hairline catches the light under the pointer */
+/* the pause / play switch for the film (WCAG 2.2.2): the Label's small capitals over a hairline, as a section's
+   way on (.lnk) is set; the hairline catches the light under the pointer */
 .vid-toggle {
   position: absolute; z-index: 3;
   display: inline-flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-2);
@@ -35,173 +22,13 @@ html[data-hero]:not([data-hero="v5"]) .hv5 { display: none; }
 .vid-toggle i { color: var(--steel-hi); width: 8px; height: 10px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; }
 @media (pointer: coarse) and (min-width: 900px) { .vid-toggle::after { content: ''; position: absolute; inset: -14px -10px -12px; } }
 .vid-toggle.paused i { width: 0; height: 0; border-left: 8px solid currentColor; border-right: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-/* (no switch on sight: 2026-12-13, the club's notes 1.5, H02, «убрать видимую кнопку паузы». It stays for a keyboard,
-   showing while it has the focus, and for a screen reader, as a film that plays by itself must be stoppable; a mouse
-   or a finger passes through where it stands) */
 .hero .vid-toggle:not(:focus-visible) { opacity: 0; pointer-events: none; }
-
-/* ---------- v1: the film falling into black, the words where it darkens, the name at the foot ---------- */
-.hv1-film {
-  inset: 0 0 auto; height: calc(100% - var(--hv-pb) - var(--wh) * .5);
-  /* an eased fall into black over the lower half, so the film ends without a grey band */
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 44%, rgba(0, 0, 0, .96) 50%, rgba(0, 0, 0, .87) 56%, rgba(0, 0, 0, .73) 62%, rgba(0, 0, 0, .56) 68%, rgba(0, 0, 0, .39) 74%, rgba(0, 0, 0, .24) 80%, rgba(0, 0, 0, .12) 86%, rgba(0, 0, 0, .04) 93%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 44%, rgba(0, 0, 0, .96) 50%, rgba(0, 0, 0, .87) 56%, rgba(0, 0, 0, .73) 62%, rgba(0, 0, 0, .56) 68%, rgba(0, 0, 0, .39) 74%, rgba(0, 0, 0, .24) 80%, rgba(0, 0, 0, .12) 86%, rgba(0, 0, 0, .04) 93%, transparent 100%);
-}
-.hv1-film video { object-position: 50% 42%; }
-/* a shade under the header and behind the words on the left; --dim darkens it as the page moves on (Hero.astro) */
-.hv1-film::before {
-  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, .5) 0, rgba(0, 0, 0, 0) 170px),
-    linear-gradient(90deg, rgba(0, 0, 0, .45) 0, rgba(0, 0, 0, 0) 42%),
-    radial-gradient(85% 75% at 0% 100%, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .3) 45%, rgba(0, 0, 0, 0) 75%);
-}
-.hv1-film::after { content: ''; position: absolute; inset: 0; z-index: 1; background: #000; opacity: var(--dim, 0); pointer-events: none; }
-.hv1 .hv-stage { justify-content: flex-end; }
-.hv1 .hv-copy { margin-bottom: var(--hv-gap); }
-.hv1 .hv-lead { text-shadow: 0 1px 24px rgba(0, 0, 0, .55); }
-/* the line's crimson words are clipped colour: a text shadow would paint over them, so the line casts a drop shadow */
-.hv1 .hero-tag { filter: drop-shadow(0 1px 18px rgba(0, 0, 0, .6)); }
-.hv1 .hero-tag em { text-shadow: none; }
-.hv1-name { display: block; width: 100%; height: auto; overflow: hidden; }
-.hv1-letters path { transform-box: fill-box; }
-/* the pause switch at the right, level with the buttons */
-.hv1 > .vid-toggle { right: var(--inl); bottom: calc(var(--hv-pb) + var(--wh) + var(--hv-gap) + 17px); }
-
-/* ---------- v2: black, the film only inside the letters ----------
-   The film fills the hero under a black sheet with the letters cut out of it (.hv2-word). On a computer the
-   sheet grows on scroll around the L's stem (--ax --ay) until the film fills the screen (Hero.astro). */
-.hv2-film { inset: 0; background: #000 url(/img/metal/brushed.webp) center / cover; }
-/* under the film, inside the letters: dim brushed steel. The film is laid over it with "lighten", so a dark frame
-   shows steel letters instead of black on black, and a normal frame is the film itself. The floor sinks into
-   black as the letters open (--lift goes to 0), so the film then fills the screen in its own colours. */
-.hv2-film::before { content: ''; position: absolute; inset: 0; background: #000; opacity: calc(1 - .3 * var(--lift, 1)); pointer-events: none; }
-.hv2-film video { mix-blend-mode: lighten; }
-/* a touch brighter inside the letters, so the word reads in the film's dark moments
-   (--lift goes to 0 as the letters open, so the film fills the screen in its own colours) */
-.hv2-film video {
-  object-position: 50% 45%;
-  filter: brightness(calc(1 + .32 * var(--lift, 1))) contrast(calc(1 - .1 * var(--lift, 1))) saturate(calc(1 + .12 * var(--lift, 1)));
-}
-.hv2-shade { position: absolute; inset: auto 0 0; z-index: 1; height: 38%; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .3) 35%, rgba(0, 0, 0, .75) 70%, var(--black) 100%); opacity: 0; pointer-events: none; }
-/* the word sits about the middle of the screen with the words under it: the room above the word is twice the room
-   below the buttons, so the hero doesn't end on an empty band */
-.hv2 .hv-stage { display: grid; grid-template-rows: minmax(0, 2fr) auto auto minmax(var(--hv-pb), 1fr); justify-items: center; text-align: center; padding-bottom: 0; }
-.hv2 .hv2-word { grid-row: 2; }
-.hv2 .hv-copy { grid-row: 3; }
-.hv2-word { position: relative; z-index: 0; width: 100%; transform-origin: var(--ax) var(--ay); }
-.hv2-cut { display: block; width: 100%; height: auto; overflow: visible; }
-.hv2-black { fill: #000; }
-/* a hairline of light along the letters' edges */
-.hv2-edge { fill: none; stroke: rgba(255, 255, 255, .3); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.hv2-stack { display: none; }
-.hv2 .hv-copy { justify-items: center; margin-top: var(--hv-gap); }
-.hv2 .hv-lead { max-width: 60ch; text-wrap: balance; }
-.hv2 .hv-act { justify-content: center; }
-.hv2 > .vid-toggle { right: var(--inl); bottom: var(--hv-pb); }
-
-/* ---------- v3: the film through frosted glass ----------
-   The film fills the hero. Over it lies a pane of frost (a backdrop blur, dimmed, with a little grain) that covers
-   everything but the word: the pane's mask is the whole hero minus the letters (--word, --mw wide with its middle at
-   --cx --cy) minus four soft rounds where the pointer or a finger wipes the fog (--l0 … --l3, set by Hero.astro).
-   So HOTLAND is a clear window onto the film, and a hairline of chalk traces its edge (--edge: the same outlines as
-   a line, in a box E units larger on every side, --ex --ey).
-   (2026-11-22, «Между»: the frost was warmed crimson from below, with a slow drift of that colour across it, and the
-   edge was polished chrome. Red is only ever a line of light, and nothing is chrome: the frost is the page's black,
-   the edge one flat line.) */
-.hv3 {
-  --wd: var(--word); --ed: var(--edge); --exx: var(--ex); --eyy: var(--ey);
-  --fog: blur(22px) brightness(.44) saturate(1.3);
-  /* the clear letters' window, grown --z times around the L's stem (--axn --ayn: where the stem is in the word,
-     set on .hero): 1 at rest; on a computer the scroll takes it to 30, opening the film like v2 (Hero.astro) */
-  --z: 1;
-  --zw: calc(var(--mw) * var(--z));
-  --zh: calc(var(--mh) * var(--z));
-  --zx: calc(var(--cx) - var(--mw) / 2 + var(--axn) * var(--mw) * (1 - var(--z)));
-  --zy: calc(var(--cy) - var(--mh) / 2 + var(--ayn) * var(--mh) * (1 - var(--z)));
-}
-/* the words stand over everything (where: first-screen.css) */
-.hv3 .hv-stage { z-index: 4; display: block; }
-/* a finger wiping the glass sideways must not drag the page sideways (it still scrolls up and down, and zooms) */
-.hv3 { touch-action: pan-y pinch-zoom; }
-/* (the film stops 2px short of the header's lower edge. Once the page has scrolled past the held header, the
-   header's box ends a hair past a whole pixel (1/1024px, measured); Chrome then draws the film's last row in full
-   but the fade over it not at all, and that row showed as a bright hairline across the page above Афиша. Those
-   2px are under the fade's black end anyway.) */
-.hv3-film { position: absolute; inset: 0 0 2px; z-index: 0; overflow: clip; background: #000; }
-.hv3-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hv3-frost {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  --l0x: 0px; --l0y: 0px; --l0r: 0px; --l1x: 0px; --l1y: 0px; --l1r: 0px;
-  --l2x: 0px; --l2y: 0px; --l2r: 0px; --l3x: 0px; --l3y: 0px; --l3r: 0px;
-  -webkit-backdrop-filter: var(--fog); backdrop-filter: var(--fog);
-  -webkit-mask-image: linear-gradient(#000, #000), var(--wd),
-    radial-gradient(circle at var(--l0x) var(--l0y), #000 calc(var(--l0r) * .3), transparent var(--l0r)),
-    radial-gradient(circle at var(--l1x) var(--l1y), #000 calc(var(--l1r) * .3), transparent var(--l1r)),
-    radial-gradient(circle at var(--l2x) var(--l2y), #000 calc(var(--l2r) * .3), transparent var(--l2r)),
-    radial-gradient(circle at var(--l3x) var(--l3y), #000 calc(var(--l3r) * .3), transparent var(--l3r));
-  mask-image: linear-gradient(#000, #000), var(--wd),
-    radial-gradient(circle at var(--l0x) var(--l0y), #000 calc(var(--l0r) * .3), transparent var(--l0r)),
-    radial-gradient(circle at var(--l1x) var(--l1y), #000 calc(var(--l1r) * .3), transparent var(--l1r)),
-    radial-gradient(circle at var(--l2x) var(--l2y), #000 calc(var(--l2r) * .3), transparent var(--l2r)),
-    radial-gradient(circle at var(--l3x) var(--l3y), #000 calc(var(--l3r) * .3), transparent var(--l3r));
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%, var(--zw) var(--zh), 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-  mask-size: 100% 100%, var(--zw) var(--zh), 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-  -webkit-mask-position: 0 0, var(--zx) var(--zy), 0 0, 0 0, 0 0, 0 0;
-  mask-position: 0 0, var(--zx) var(--zy), 0 0, 0 0, 0 0, 0 0;
-  /* the whole pane, minus the letters and the wiped rounds below it */
-  -webkit-mask-composite: source-out, source-over, source-over, source-over, source-over, source-over;
-  mask-composite: subtract, add, add, add, add, add;
-}
-/* (no backdrop blur: the pane is a dark veil instead) */
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .hv3-frost { background: rgba(0, 0, 0, .7); }
-}
-/* the frost's own colour: the page's black, a shade deeper under the header, and grain (no colour in it) */
-.hv3-tint {
-  position: absolute; inset: 0; overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, .3) 0%, rgba(0, 0, 0, 0) 30%),
-    rgba(10, 10, 11, .22);
-}
-.hv3-tint::after {
-  content: ''; position: absolute; inset: -60px; opacity: .07;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px;
-}
-/* the edge of the clear letters, one flat line of chalk, and a band of light that runs along it every few seconds */
-.hv3-edge, .hv3-shine {
-  position: absolute; z-index: 2; pointer-events: none;
-  left: calc(var(--zx) - var(--zw) * var(--exx));
-  top: calc(var(--zy) - var(--zh) * var(--eyy));
-  width: calc(var(--zw) * (1 + 2 * var(--exx)));
-  height: calc(var(--zh) * (1 + 2 * var(--eyy)));
-  -webkit-mask: var(--ed) 0 0 / 100% 100% no-repeat; mask: var(--ed) 0 0 / 100% 100% no-repeat;
-}
-.hv3-edge { background: var(--chalk); }
-.hv3-shine { overflow: hidden; }
-.hv3-shine i { position: absolute; top: -10%; bottom: -10%; left: 0; width: 14%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff, rgba(255, 255, 255, 0)); transform: translateX(-130%) skewX(-18deg); }
-/* the page moves on: the glass and the word dim (Hero.astro); the foot of the hero fades into the page */
-.hv3-dim { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; }
-.hv3::after { content: ''; position: absolute; inset: auto 0 0; z-index: 3; height: 30%; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .55) 55%, var(--black) 100%); pointer-events: none; }
-.hv3 > .vid-toggle { z-index: 4; right: calc(100cqw - var(--cx) - var(--mw) / 2); top: calc(var(--cy) - var(--mh) / 2 - 44px); }
 
 /* ---------- Phones ---------- */
 @media (max-width: 899px) {
   /* the pause switch under the header, on the right */
-  .hv > .vid-toggle { top: calc(var(--hdr) + 14px); right: var(--inl); bottom: auto; }
-  .hv1-film { height: calc(100% - var(--hv-pb) - var(--wh) * .5); }
-  .hv1-film video { object-position: 50% 30%; }
-  /* v2: HOT over LAND, each the full width */
-  .hv2-line { display: none; }
-  .hv2-stack { display: block; }
-  .hv2-word { width: min(100%, calc(52cqh / var(--wr-m))); }
-  .hv2 .hv-stage { grid-template-rows: minmax(0, 3fr) auto auto minmax(var(--hv-pb), 1fr); }
-  .hv3 { --fog: blur(16px) brightness(.4) saturate(1.25); }
-  .hv3 > .vid-toggle { top: calc(var(--hdr) + 14px); right: var(--inl); bottom: auto; }
-  /* the film's pause switch: a square of smoked black in one hairline under "Menu", a fingertip's size, its sign
-     only (the words stay for screen readers); it was the one control on the first screen that was an underlined
-     line of text. (Until 2026-11-22 a round plate of the header's glass.) */
+  /* The film's pause switch: a square of smoked black in one hairline under "Menu", a fingertip's size, its sign
+     only (the words stay for screen readers). */
   .hv > .vid-toggle {
     top: calc(var(--hdr) + 8px); width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center; border: 0; border-radius: 0;
     background-color: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2);
@@ -209,219 +36,62 @@ html[data-hero]:not([data-hero="v5"]) .hv5 { display: none; }
   .hv > .vid-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .hv > .vid-toggle i { color: var(--fg); }
 }
-/* the gap's edges and the name across it belong to the upright phone's take only */
-.hv3-gap, .hv3-name { display: none; }
-/* v3 on a phone held upright: the door's line of light, grown into a gap. A tall slit down the middle of the frost,
-   the film sharp inside it, the red light along its two edges; the name on one line across it, HOT before the gap
-   and LAND growing out of its far edge, as the L grows out of the line on the door. (The gap's box, the name's size
-   and the words' place: first-screen.css. The frost's mask for it is a plain rectangle, Hero.astro. A phone on its
-   side and anything wider keep the word on one line, cut clear.) */
-@media (max-width: 899px) and (orientation: portrait) {
-  .hv3 { --wd: var(--word-m); }
-  .hv3-edge, .hv3-shine { display: none; }
-  .hv3-gap {
-    display: block; position: absolute; z-index: 2; pointer-events: none;
-    left: calc(var(--cx) - var(--mw) / 2 - 60px); top: 0; width: calc(var(--mw) + 120px); height: var(--mh);
-    /* the light dies away where the gap frosts over */
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 97%); mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 97%);
-  }
-  /* (the club's red light, as every line of light is drawn: white-hot at its middle, its own red as the bloom, close
-     to the line. It used to spread a wide crimson haze over the frost either side.) */
-  .hv3-gap i {
-    position: absolute; top: 0; bottom: 0; width: 1.5px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--light) 60%, transparent) 0%, var(--light) 28%, var(--light-core) 50%, var(--light) 72%, color-mix(in srgb, var(--light) 75%, transparent) 100%);
-    box-shadow: 0 0 3px .5px var(--light), 0 0 11px 2px color-mix(in srgb, var(--light) 45%, transparent), 0 0 30px 5px color-mix(in srgb, var(--light) 16%, transparent);
-  }
-  .hv3-gap i:first-child { left: 59px; }
-  .hv3-gap i:last-child { right: 59px; }
-  /* the name across the gap (.wall-name, first-screen.css): the T one letter-space before the gap's near edge, the
-     L on its far edge */
-  .hv3-name { display: block; }
-  .hv3-name svg:first-child { right: calc(50% + var(--mw) / 2 + var(--ns) + var(--ng)); }
-  .hv3-name svg:last-child { left: calc(50% + var(--mw) / 2 - var(--ns)); }
-}
 
 /* ---------- Entrances (motion only; they start once the 18+ question is answered) ---------- */
 @keyframes hv-fade { from { opacity: 0; } }
 @keyframes hv-settle { from { scale: 1.1; } }
 @keyframes hv-rise { from { opacity: 0; translate: 0 26px; } }
-@keyframes hv-letter { from { translate: 0 108%; } }
-@keyframes hv2-open { from { scale: 1.08; } }
 html.motion.gate-past .hv-film { animation: hv-fade 1.8s ease backwards; }
-/* (while the 18+ door stands the film behind it is held at nothing, as its entrance begins: unseen either way, it is
-   then no "largest picture" for the speed tests' first-screen clock, which counted a film no one could see behind
-   the door, seconds late; 2026-12-01, speed) */
+/* While the 18+ door stands the film behind it is held at nothing, as its entrance begins: unseen either way, it
+   is then no "largest picture" for the speed tests' first-screen clock, which counted a film no one could see
+   behind the door. */
 html.motion.has-gate:not(.gate-past) .hv-film { opacity: 0; }
-html.motion.gate-past .hv1-film video { animation: hv-settle 3.4s var(--ease-out) backwards; }
-html.motion.gate-past .hv1-letters path { animation: hv-letter 1.25s var(--ease-out) calc(.3s + var(--i) * .07s) backwards; }
-html.motion.gate-past .hv2-film { animation-duration: 2.2s; animation-delay: .1s; }
-html.motion.gate-past .hv2-cut { animation: hv2-open 2.6s var(--ease-out) backwards; }
 html.motion.gate-past .hero .hv-copy > * { animation: hv-rise 1.2s var(--ease-out) .8s backwards; }
 html.motion.gate-past .hero .hv-copy > :nth-child(2) { animation-delay: .89s; }
 html.motion.gate-past .hero .hv-copy > :nth-child(3) { animation-delay: .98s; }
 html.motion.gate-past .hv .vid-toggle { animation: hv-fade 1s ease 1.5s backwards; }
 /* the home page again in the same session: a shorter entrance */
 html.motion.hero-again.gate-past .hv-film { animation-duration: .9s; animation-delay: 0s; }
-html.motion.hero-again.gate-past .hv1-film video { animation-duration: 2s; }
-html.motion.hero-again.gate-past .hv1-letters path { animation-delay: calc(.05s + var(--i) * .04s); animation-duration: .9s; }
-html.motion.hero-again.gate-past .hv2-cut { animation-duration: 1.4s; }
 html.motion.hero-again.gate-past .hero .hv-copy > * { animation-delay: .35s; }
 html.motion.hero-again.gate-past .hv .vid-toggle { animation-delay: .6s; }
 
 /* a band of light crosses the steel now and then */
-@keyframes hv1-glint { 0% { transform: translateX(0); } 14%, 100% { transform: translateX(5200px); } }
-html.motion .hv1-glint { animation: hv1-glint 11s var(--ease-io) 2.4s infinite; }
-@media (prefers-reduced-motion: reduce) { .hv1-glint { display: none; } }
-
-/* v3: the whole effect is there from the first frame: the frost, the clear word and its chrome edge (never the
-   bare film first, nor the outline drawing itself in); only the film comes up behind them, quickly, out of the black */
-html.motion.gate-past .hv3-film { animation: hv-fade .5s ease backwards; }
-html.motion.gate-past .hv3-film video { animation: hv-settle 3.4s var(--ease-out) backwards; }
-html.motion.hero-again.gate-past .hv3-film { animation-duration: .4s; }
-/* behind the 18+ door as it opens (AgeGate.astro marks the page .gate-keep or .gate-plain): the film stays dark until
-   the opening is wide enough to see into, then comes up inside it. It used to be at full brightness behind the shut
-   door, so the first few pixels of the opening showed as stray bright specks. */
-html.motion:is(.gate-keep, .gate-plain).gate-past .hv3-film { animation: hv-fade .9s ease .5s backwards; }
-@keyframes hv3-run { 0% { transform: translateX(-130%) skewX(-18deg); } 18%, 100% { transform: translateX(820%) skewX(-18deg); } }
-html.motion.gate-past .hv3-shine i { animation: hv3-run 9s var(--ease-io) 3.4s infinite; }
-@media (prefers-reduced-motion: reduce) { .hv3-shine { display: none; } }
-
-/* ---------- The test switch: at the top left of the hero, under the header (dev and preview, while the takes are
-   compared; settled, it is not in the page) ----------
-   It belongs to the hero, so it scrolls away with it (and stays on screen through v2's pin). Dressed as the other
-   test switches (global.css, .vx-switch): a smoked panel in one hairline, the take shown a band of shirt white.
-   (The film band, the photo strip and the variant switches that stood here too are global.css's: every page uses
-   them.) */
-.hx-switch {
-  position: absolute; z-index: 5; left: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad))); top: calc(var(--hdr) + 12px);
-  display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 12px;
-  font: 400 12px/1 var(--sans); color: var(--fg-2);
-  background: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2);
-}
-.hx-switch span { margin-right: 6px; }
-.hx-switch button { height: 26px; padding: 0 12px; font: inherit; color: var(--fg-2); transition: background-color .2s, color .2s; }
-.hx-switch button:hover { color: var(--fg); }
-html[data-hero="v1"] .hx-switch [data-hero-set="v1"],
-html[data-hero="v2"] .hx-switch [data-hero-set="v2"],
-html[data-hero="v3"] .hx-switch [data-hero-set="v3"] { background: var(--shirt); color: var(--lacquer); }
-@media (max-width: 899px) { .hx-switch { top: calc(var(--hdr) + 10px); } }
-
-/* ---------- A phone held sideways (or any screen as short): see landscape.css ---------- */
-@media (orientation: landscape) and (max-height: 500px) {
-  /* (the screen and the words on a short screen: first-screen.css) the word cut clear, on one line */
-  .hv3 { --wd: var(--word); --ed: var(--edge); --exx: var(--ex); --eyy: var(--ey); --fog: blur(16px) brightness(.44) saturate(1.3); }
-  .hv3 > .vid-toggle { top: calc(var(--cy) - var(--mh) / 2 - 30px); right: calc(100cqw - var(--cx) - var(--mw) / 2); bottom: auto; }
-  /* (where the switch is the 44px square, a phone on its side: it stands clear above the word, not on the D) */
-  @media (max-width: 899px) { .hv3 > .vid-toggle { top: calc(var(--cy) - var(--mh) / 2 - 52px); } }
-  /* v2: the word on one line (not the HOT-over-LAND stack), the words under it */
-  .hv2-line { display: block; }
-  .hv2-stack { display: none; }
-  .hv2-word { width: min(100%, calc(34cqh / var(--wr))); }
-  .hv2 .hv-stage { grid-template-rows: minmax(0, 1fr) auto auto minmax(var(--hv-pb), .5fr); }
-  /* v1: the name at the foot no taller than about a quarter of the screen */
-  .hv1 { --wh: min(calc((100cqw - 2 * var(--inl)) * var(--wr)), 26cqh); }
-  .hv1-name { width: calc(var(--wh) / var(--wr)); }
-}
+/* Behind the 18+ door as it opens (AgeGate.astro marks the page.gate-keep or.gate-plain). */
 
 
-/* ---------- v4: the brandbook's cover, and the wall that opens (HotlandFinal, 2026-11-30) ----------
-   The concrete wall in two halves over the film, each half carrying the whole logo and showing its own side of the
-   break (clip-path), which runs through the L's stem at the middle of the screen: where the 18+ door's joint is,
-   and where its name stood (the logo's size and place are the door's own figures, gate.css: --nh, --ny). The sign
-   is the logo's; the line of light along the break (.hv4-seam) is the needle grown to the wall's height. Hero.astro
-   sets, from the page's progress through the run: --ln (the needle's length), --sa (its light), --o (how far the
-   halves have parted), --ea (their broken edges alight), --ca (the words). */
-.hv4 { position: sticky; top: 0; --ln: 0; --sa: 0; --o: 0; --ea: 0; --ca: 1; }
-.hv4, .hv5 {
-  /* the logo, as big and where the door's name stands (the door's figures, gate.css), its capitals (--ch) 714 of the
-     name box's 735, its width (--lw) as the club's file has it (544.8 by 34.1), its stem at the screen's middle */
+/* The concrete wall in two halves over the film, each half carrying the whole logo and showing its own side of
+   the break (clip-path), which runs through the L's stem at the middle of the screen: where the 18+ door's joint
+   is. */
+.hv {
+  /* the logo, as big and where the door's name stands (the door's figures, gate.css), its capitals (--ch) 714 of
+     the name box's 735, its width (--lw) as the club's file has it (544.8 by 34.1), its stem at the screen's
+     middle */
   --lt: max(12px, 2.4cqh);
   --lb: calc(var(--cy) + var(--mh) / 2 + var(--hv-gap) - max(10px, 1.6cqh));
   --nh: min(clamp(20px, 4.3cqw, 96px), calc((50cqw - var(--inl)) * 735 / var(--wl)), calc((var(--lb) - var(--lt)) / 10.06));
-  --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh));
   --ch: calc(var(--nh) * 714 / 735);
   --lw: calc(var(--ch) * 544.8 / 34.1);
-  background: #000;
-}
-/* the run the page scrolls through while the wall opens: about a screen */
-.hv4-run { height: 105svh; }
-.hv4-film { position: absolute; inset: 0; z-index: 0; overflow: clip; background: #000; }
-.hv4-film video { object-position: 50% 44%; }
-/* the film comes up out of the dark as the wall opens */
-.hv4-film::after { content: ''; position: absolute; inset: 0; background: #000; opacity: calc(1 - .86 * var(--o)); pointer-events: none; }
-/* over the film, for the words that come back: the header's band and the foot */
-.hv4-shade {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--o);
-  background: linear-gradient(180deg, rgb(0 0 0 / .5) 0, rgb(0 0 0 / 0) 24%), linear-gradient(0deg, rgb(0 0 0 / .78) 0, rgb(0 0 0 / .36) 34%, rgb(0 0 0 / 0) 58%);
-}
-/* the two halves: the whole wall each, cut at the middle, parting by half the screen each */
-.hv4-half { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; will-change: translate; }
-.hv4-l { clip-path: inset(0 50% 0 0); translate: calc(-50.5cqw * var(--o)) 0; }
-.hv4-r { clip-path: inset(0 0 0 50%); translate: calc(50.5cqw * var(--o)) 0; }
-/* the wall: the brandbook's concrete, as its cover has it: a soft light from above on the logo, the corners dark */
-.hv4-wall {
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(60% 48% at 50% calc(var(--ny) + 2%), rgb(255 255 255 / .075), rgb(255 255 255 / 0) 72%),
-    radial-gradient(150% 115% at 50% 46%, rgb(0 0 0 / 0) 38%, rgb(0 0 0 / .66) 100%),
-    var(--slab) 50% 0 / cover no-repeat #161616;
-}
-@media (max-width: 899px) { .hv4-wall { background-image: radial-gradient(70% 40% at 50% var(--ny), rgb(255 255 255 / .07), rgb(255 255 255 / 0) 72%), radial-gradient(160% 110% at 50% 44%, rgb(0 0 0 / 0) 36%, rgb(0 0 0 / .66) 100%), url('/img/brand/concrete-m.webp'); } }
-.hv4-logo { position: absolute; left: calc(50cqw - .46292 * var(--lw)); top: calc(var(--ny) - var(--ch) / 2); width: var(--lw); height: var(--ch); }
-.hv4-logo .logo { width: 100%; height: 100%; }
-/* the broken edges, alight: the needle's red, white-hot at the break */
-.hv4-edge { position: absolute; top: 0; bottom: 0; width: clamp(60px, 7cqw, 120px); opacity: var(--ea); }
-.hv4-l .hv4-edge { left: calc(50% - clamp(60px, 7cqw, 120px)); background: linear-gradient(90deg, rgb(150 12 8 / 0), rgb(150 12 8 / .12) 50%, rgb(232 32 20 / .3) 88%, rgb(255 120 104 / .85) 99%, #ffe4de); }
-.hv4-r .hv4-edge { left: 50%; background: linear-gradient(270deg, rgb(150 12 8 / 0), rgb(150 12 8 / .12) 50%, rgb(232 32 20 / .3) 88%, rgb(255 120 104 / .85) 99%, #ffe4de); }
-/* the lily, small, at the foot of the wall's right half, as on the brandbook's cover */
-.hv4-lily { position: absolute; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: .62; }
-/* the needle grown to the wall's height, from the sign's own middle */
-.hv4-seam { position: absolute; z-index: 3; left: 50cqw; top: 0; bottom: 0; width: 0; pointer-events: none; opacity: var(--sa); }
-.hv4-seam i {
-  position: absolute; left: -1px; top: 0; bottom: 0; width: 2px;
-  background: linear-gradient(180deg, rgb(232 32 20 / 0), #ff8a7e 14%, #ffe4de 40%, #fff1d5 50%, #ffe4de 60%, #ff8a7e 86%, rgb(232 32 20 / 0));
-  box-shadow: 0 0 4px 1px rgb(232 32 20 / .9), 0 0 22px 4px rgb(232 32 20 / .45), 0 0 90px 18px rgb(150 12 8 / .38);
-  transform-origin: 50% calc(var(--ny) + .44 * var(--nh)); scale: 1 calc(.08 + .92 * var(--ln));
 }
 /* the words: over the wall, then over the film (the buttons: from 900px up, first-screen.css) */
-.hv4 .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
-.hv4 .hv-copy { opacity: var(--ca); pointer-events: auto; }
-.hv4 .hv-lead { color: var(--fg); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; line-height: 1.6; text-shadow: none; }
-.hv4 > .vid-toggle { right: var(--inl); bottom: var(--hv-pb); opacity: var(--o); visibility: hidden; }
-.hv4.opened > .vid-toggle { visibility: visible; }
 @media (max-width: 899px) and (orientation: portrait) {
   /* an upright phone: the logo as big as LAND, the longer side, fits between the break and the screen's edge
      (8.6 capitals), in the middle of the room above the words */
-  .hv4, .hv5 { --ch: min(26px, calc((50cqw - var(--inl)) / 8.6)); --ny: calc((100cqh - var(--hv-pb) - 60px) * .46); }
-  .hv4-run { height: 90svh; }
-  .hv4-lily { height: 36px; }
+  .hv { --ch: min(26px, calc((50cqw - var(--inl)) / 8.6)); }
 }
 /* the header's own logo stands aside while the wall's is on the screen, and the bar stays clear over it */
 .hdr .hdr-name { transition: opacity .4s ease, visibility .4s; }
 html.cover-on .hdr .hdr-name { opacity: 0; visibility: hidden; }
 html.cover-on .hdr.is-scrolled .hdr-bar { background-color: transparent; }
-/* v5 with motion: the hero's logo flies up into the bar (Hero.astro, cover), and the header's comes up over it once
-   the two lie one on the other (--hdr-logo, 0 to 1); no fade of its own, it follows the page */
 html.docking .hdr .hdr-name { opacity: var(--hdr-logo, 1); visibility: visible; transition: none; }
 html.docking.hl-off .hdr .hdr-name { visibility: hidden; }
-/* reduced motion: the wall stays shut, the run is gone; «Смотреть» opens the wall at once, and the film plays */
-.hv4.still { position: relative; }
-html:not(.motion) .hv4-run { display: none; }
-.hv4.still > .vid-toggle { opacity: 1; }
-.hv4.still.open { --o: 1; --ea: 0; }
-.hv4.still.open .hv4-half { visibility: hidden; }
 
 
-/* ---------- v5: the door is the cover (HotlandFinal, 2026-11-30) ----------
-   The film across the screen, from the moment the 18+ door opens; over it the steel logo, its sign alight, where the
-   door's name stood (the door's own figures: --nh, --ny, shared with v4 above), the line and the two buttons where
-   the door's question and answers were (first-screen.css), the lily small at the foot of the right side, as on the
-   brandbook's cover. A shade keeps the logo and the words clear of the film's light. As the page moves on (--away,
-   Hero.astro) the film sinks a little and dims. */
-.hv5-film { position: absolute; inset: 0; z-index: 0; overflow: clip; background: #000; }
-.hv5-film video { object-position: 50% 44%; translate: 0 calc(8% * var(--away, 0)); }
-.hv5-film::after { content: ''; position: absolute; inset: 0; background: #000; opacity: calc(.62 * var(--away, 0)); pointer-events: none; }
-.hv5-shade {
+/* The film across the screen, from the moment the 18+ door opens. A shade keeps the logo and the words clear of
+   the film's light. As the page moves on (--away, Hero.astro) the film sinks a little and dims. */
+.hv-film { position: absolute; inset: 0; z-index: 0; overflow: clip; background: #000; }
+.hv-film video { object-position: 50% 44%; translate: 0 calc(8% * var(--away, 0)); }
+.hv-film::after { content: ''; position: absolute; inset: 0; background: #000; opacity: calc(.62 * var(--away, 0)); pointer-events: none; }
+.hv-shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
     radial-gradient(70% 34% at 50% calc(var(--ny) + 1%), rgb(0 0 0 / .5), rgb(0 0 0 / 0) 72%),
@@ -429,89 +99,69 @@ html:not(.motion) .hv4-run { display: none; }
     linear-gradient(0deg, rgb(0 0 0 / .82) 0, rgb(0 0 0 / .4) 34%, rgb(0 0 0 / 0) 60%);
 }
 /* The logo stands in a rail as tall as the hero. Once the page has carried it up level with the header's, the
-   browser itself holds it there (sticky; --dock-top: Hero.astro, cover) until the header's own has come up under it:
-   nothing is moved by a script while it is held, so on a phone, where the browser moves the page ahead of any
-   script, the two lie still on each other. */
-.hv5-rail { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hv5-logo { position: sticky; top: var(--dock-top, auto); margin: calc(var(--ny) - var(--ch) / 2) 0 0 calc(50cqw - .46292 * var(--lw)); width: var(--lw); height: var(--ch); pointer-events: none; }
-.hv5-logo .logo { width: 100%; height: 100%; }
+   browser itself holds it there (sticky; --dock-top. */
+.hv-rail { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hv-logo { position: sticky; top: var(--dock-top, auto); margin: calc(var(--ny) - var(--ch) / 2) 0 0 calc(50cqw - .46292 * var(--lw)); width: var(--lw); height: var(--ch); pointer-events: none; }
+.hv-logo .logo { width: 100%; height: 100%; }
 /* on its way up into the bar (--fly, 0 to 1) the needle draws in towards the name, to the header's short one */
-.hv5-logo .logo-sign { transform-box: fill-box; transform-origin: 50% 50%; scale: 1 calc(1 - .76 * var(--fly, 0)); }
-.hv5-logo .logo-letters { filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6)); }
-/* «Men’s Club & Karaoke» under the name's right half (the club's notes 1.5, H06): in the flow after the name, so it
-   stays with the hero while the name flies up to the header, and goes as the page moves on. Since the review call of
-   15 December further under the name, so the brand and the line read apart («они должны видеть раздельно бренд»), and
-   centred under LAND, from the needle at the screen's middle to the D's end (2026-12-15, Luka of it ending under the N:
-   "align it to center ... move mens club and karaoke little right"); the padding at its left answers the spacing after
-   its last letter, so the letters themselves stand centred. */
-.hv5-sub {
+.hv-logo .logo-sign { transform-box: fill-box; transform-origin: 50% 50%; scale: 1 calc(1 - .76 * var(--fly, 0)); }
+.hv-logo .logo-letters { filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6)); }
+/* «Men’s Club & Karaoke» under the name's right half: in the flow after the name, so it stays with the hero
+   while the name flies up to the header, and goes as the page moves on. */
+.hv-sub {
   width: calc(var(--lw) * .53708); margin: calc(var(--ch) * 1.15) 0 0 50cqw; padding-left: .32em; text-align: center;
   font: var(--label-wght) clamp(11px, .82cqw, 14px)/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: .32em; text-transform: uppercase;
   color: var(--fg); text-shadow: 0 1px 14px rgb(0 0 0 / .85); white-space: nowrap;
-  /* (gone with the page's first move, as the name rises into the bar: Hero.astro, --lift) */
+  /* gone with the page's first move, as the name rises into the bar: Hero.astro, --lift */
   opacity: calc(1 - var(--lift, 0)); translate: 0 calc(var(--lift, 0) * -8px);
 }
-.hv5-lily { position: absolute; z-index: 2; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); opacity: .7; }
-.hv5 .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
-/* (2026-12-15, the review call: the logo a step lower, toward the middle of the screen, «чуть ниже к центру», so it
-   balances the one button left under it; «Мужской клуб в Москве» and «Афиша» went from under it) */
-.hv5 { --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh) + clamp(40px, 11cqh, 130px)); }
-.hv5 .hv-copy { pointer-events: auto; }
-/* The one button on the hero's foot line, where the lily and the film's switch stand: the screen's three parts are then
-   the bar at its top, the logo with its line in the middle, the action at its foot (2026-12-15, Luka of the button left
-   under the logo's line once the logo came down: "didnt move down enough book table ... do ui ux audit pass on that
-   screen"; until then it stood a fixed step under the door's skeleton, where the door's buttons were). */
-.hv5 .hv-copy { top: auto; bottom: calc(var(--hv-pb) + 4px); }
-.hv5 .hv-act { margin-top: 0; }
-.hv5 .hv-lead { color: var(--fg); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; line-height: 1.6; text-shadow: 0 1px 16px rgb(0 0 0 / .8); }
-/* (the film's switch on the foot line too, its middle level with the button's and the lily's: 15 December) */
-.hv5 > .vid-toggle { right: calc(var(--inl) + clamp(48px, 4.4cqw, 70px)); bottom: calc(var(--hv-pb) + 30px); translate: 0 50%; }
-/* the film's switch and the lily at its foot go with the film's light as the page moves on: they ride up into the
-   black where the film fades, and shouldn't stand there on their own */
-.hv5 > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1); }
-.hv5-lily { opacity: clamp(0, calc(.7 - var(--away, 0) * 1.8), .7); }
-.hv5.is-away > .vid-toggle { visibility: hidden; }
-/* The door's name leaves with the door (gate.css, AgeGate.astro); the club's logo then lands on the film: it comes
-   up as the door's halves clear the middle, and its sign strikes as the door's did (catches, falters once, holds).
-   A visitor coming back to the home page in this visit (.hero-again) has it there at once. */
-@keyframes hv5-land { from { opacity: 0; scale: .985; } }
-@keyframes hv5-strike { 0% { opacity: 0; } 12% { opacity: .85; } 18% { opacity: .08; } 36% { opacity: 1; } 42% { opacity: .45; } 58%, 100% { opacity: 1; } }
-html.motion.gate-past:not(.hero-again) .hv5-logo { animation: hv5-land 1.1s var(--ease-out) .85s backwards; }
-html.motion.gate-past:not(.hero-again) .hv5-logo .logo-sign { animation: hv5-strike .9s linear 1.25s backwards; }
-html.motion.gate-past:not(.hero-again) .hv5 .hv-copy { animation: rv-fade .9s var(--ease-out) 1.35s backwards; }
-html.motion.gate-past:not(.hero-again) .hv5-sub { animation: rv-fade .9s var(--ease-out) 1.25s backwards; }
-/* The logo's entrance broken in the club's steel (scripts/logoGlitch.ts, Hero.astro logoIn; 2026-12-20, Levonika's
-   "CINEMATIC" reference): the script plays it, so the landing and the needle's strike above stand aside (the script
-   strikes the needle as the letters come whole), and the letters wait under its canvas until it hands them over.
-   The letters go and come back at once, and only the canvas fades (2026-12-20, Luka's screen recording, "still not
-   smooth": fading out as the script took them, they showed for a moment on a reload; fading in as the canvas faded
-   out, neither was whole and the logo blinked). */
-html.motion.gate-past:not(.hero-again) .hv5.glx .hv5-logo,
-html.motion.gate-past:not(.hero-again) .hv5.glx .hv5-logo .logo-sign { animation: none; }
-.hv5-logo.is-glx :is(.logo-letters, .logo-under, .logo-heat) { opacity: 0; }
-.hv5-glx-cv { position: absolute; pointer-events: none; transition: opacity .35s linear; }
-/* (until the door is answered, the logo and the words wait out of sight behind it) */
-html.motion:not(.gate-past) :is(.hv5-logo, .hv5-sub, .hv5 .hv-copy) { opacity: 0; }
+.hv-lily { position: absolute; z-index: 2; right: var(--inl); bottom: calc(var(--hv-pb) + 4px); height: clamp(34px, 3.6cqw, 52px); width: auto; fill: url(#g-steel); }
+.hv .hv-stage { position: absolute; inset: 0; z-index: 4; display: block; padding: 0; pointer-events: none; }
+.hv { --ny: calc((var(--lt) + var(--lb)) / 2 - .44 * var(--nh) + clamp(40px, 11cqh, 130px)); }
+.hv .hv-copy { pointer-events: auto; }
+/* The one button on the hero's foot line, where the lily and the film's switch stand: the screen's three parts
+   are then the bar at its top, the logo with its line in the middle, the action at its foot. */
+.hv .hv-copy { top: auto; bottom: calc(var(--hv-pb) + 4px); }
+.hv .hv-act { margin-top: 0; }
+/* The film's switch on the foot line too, its middle level with the button's and the lily's. */
+.hv > .vid-toggle { right: calc(var(--inl) + clamp(48px, 4.4cqw, 70px)); bottom: calc(var(--hv-pb) + 30px); translate: 0 50%; }
+/* the film's switch and the lily at its foot go with the film's light as the page moves on: they ride up into
+   the black where the film fades, and shouldn't stand there on their own */
+.hv > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1); }
+.hv-lily { opacity: clamp(0, calc(.7 - var(--away, 0) * 1.8), .7); }
+.hv.is-away > .vid-toggle { visibility: hidden; }
+/* The door's name leaves with the door (gate.css, AgeGate.astro); the club's logo then lands on the film: it
+   comes up as the door's halves clear the middle, and its sign strikes as the door's did (catches, falters once,
+   holds). */
+@keyframes hv-land { from { opacity: 0; scale: .985; } }
+@keyframes hv-strike { 0% { opacity: 0; } 12% { opacity: .85; } 18% { opacity: .08; } 36% { opacity: 1; } 42% { opacity: .45; } 58%, 100% { opacity: 1; } }
+html.motion.gate-past:not(.hero-again) .hv-logo { animation: hv-land 1.1s var(--ease-out) .85s backwards; }
+html.motion.gate-past:not(.hero-again) .hv-logo .logo-sign { animation: hv-strike .9s linear 1.25s backwards; }
+html.motion.gate-past:not(.hero-again) .hv .hv-copy { animation: rv-fade .9s var(--ease-out) 1.35s backwards; }
+html.motion.gate-past:not(.hero-again) .hv-sub { animation: rv-fade .9s var(--ease-out) 1.25s backwards; }
+/* The logo's entrance broken in the club's steel. The letters go and come back at once, and only the canvas
+   fades. */
+html.motion.gate-past:not(.hero-again) .hv.glx .hv-logo,
+html.motion.gate-past:not(.hero-again) .hv.glx .hv-logo .logo-sign { animation: none; }
+.hv-logo.is-glx :is(.logo-letters, .logo-under, .logo-heat) { opacity: 0; }
+.hv-glx-cv { position: absolute; pointer-events: none; transition: opacity .35s linear; }
+/* until the door is answered, the logo and the words wait out of sight behind it */
+html.motion:not(.gate-past) :is(.hv-logo, .hv-sub, .hv .hv-copy) { opacity: 0; }
 /* the film comes up out of the dark as the door opens (only on a first arrival through the door; a returning
    visitor's film is simply there) */
-html.motion.gate-past:not(.hero-again) .hv5-film video { animation: hv-settle 3.4s var(--ease-out) backwards; }
+html.motion.gate-past:not(.hero-again) .hv-film video { animation: hv-settle 3.4s var(--ease-out) backwards; }
 @media (max-width: 899px) and (orientation: portrait) {
-  /* (the logo lower here too, now that nothing stands under it but «Men’s Club & Karaoke»: the review call of 15 December) */
-  .hv5 { --ny: calc((100cqh - var(--hv-pb) - 60px) * .53); }
-  .hv5-lily { height: 36px; }
-  .hv5 > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; translate: none; }
-  /* (the name is narrower on a phone: the line set smaller and closer, so it starts clear of the needle under the L) */
-  .hv5-sub { font-size: 9.5px; letter-spacing: .2em; margin-top: calc(var(--ch) * 1.15); padding-left: .2em; }
-  /* (up here, under the bar, it would ride up into the bar's «Меню» within a few pixels: it goes at once) */
-  .hv5 > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 26), 1); }
+  .hv { --ny: calc((100cqh - var(--hv-pb) - 60px) * .53); }
+  .hv-lily { height: 36px; }
+  .hv > .vid-toggle { right: var(--inl); top: calc(var(--hdr) + 14px); bottom: auto; translate: none; }
+  /* the name is narrower on a phone: the line set smaller and closer, so it starts clear of the needle under the
+     L */
+  .hv-sub { font-size: 9.5px; letter-spacing: .2em; margin-top: calc(var(--ch) * 1.15); padding-left: .2em; }
+  /* up here, under the bar, it would ride up into the bar's «Меню» within a few pixels: it goes at once */
+  .hv > .vid-toggle { opacity: clamp(0, calc(1 - var(--away, 0) * 26), 1); }
 }
 
 /* ---------- In the house lights (global.css, scripts/house.ts) ----------
    The hero is the first of the page's dark rooms: it paints no ground of its own, and its film (with the shade over
-   it) sinks at its foot into the house's black, so the page's next things come up out of that black as it lifts,
-   never under a line where the film ends. */
-html.house-on :is(.hero, .hv5) { background: none; }
-html.house-on :is(.hv5-film, .hv5-shade) {
-  -webkit-mask-image: linear-gradient(180deg, #000 66%, rgb(0 0 0 / .78) 76%, rgb(0 0 0 / .42) 86%, rgb(0 0 0 / .12) 95%, transparent);
-  mask-image: linear-gradient(180deg, #000 66%, rgb(0 0 0 / .78) 76%, rgb(0 0 0 / .42) 86%, rgb(0 0 0 / .12) 95%, transparent);
-}
+   it) sinks at its foot into the house's black, so the page's next things come up out of that black as it lifts. */
+:root :is(.hero, .hv) { background: none; }

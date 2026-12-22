@@ -1,7 +1,7 @@
 ---
-// The legal pages (2026-12-08): the privacy policy, the cookie policy, the terms of use, and the consent to the
-// processing of personal data that the forms ask for, in a document of its own (152-ФЗ since 1 September 2025). Their
-// text, and why it says what it says: data/legal.ts. Under each page's name, the date of its edition (site.ts).
+// The legal pages: the privacy policy, the cookie policy, the terms of use, and the consent to the processing of
+// personal data that the forms ask for, in a document of its own. Their text, and why it says what it says:
+// data/legal.ts. Under each page's name, the date of its edition (site.ts).
 import Base from '../../layouts/Base.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import { type Lang, langs } from '../../data/i18n';
@@ -15,17 +15,12 @@ const lang = Astro.params.lang as Lang;
 const doc = legalDoc(Astro.params.legal as LegalKey, lang);
 const ru = lang === 'ru';
 const zh = lang === 'zh';
-// [words](href) in the text becomes a link; the rest is plain text, escaped. A link out of the site opens in a new
-// tab; «настройки cookie» (#cookie-settings) brings the cookie card back where the reader is (scripts/consent.ts).
+// [Words](href) in the text becomes a link; the rest is plain text, escaped.
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const md = (s: string) =>
   esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t: string, h: string) => `<a href="${h}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`);
-// The page's name is every page's (PageTitle.astro: sized so its longest word fits the screen; «конфиденциальности»,
-// the longest word on the site, stays whole on a phone).
-// (a document ends with its text: no closing «Ваш стол уже ждёт» under it; and it opens without the 18+ door, which
-// links to the privacy policy: the policy has to be readable before the question is answered)
 ---
-<Base lang={lang} title={doc.title} description={doc.description} closing={false} gate={false}>
+<Base lang={lang} title={doc.title} description={doc.description} gate={false}>
   <PageTitle
     crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: doc.title }]}
     title={doc.title}
@@ -50,22 +45,22 @@ const md = (s: string) =>
 </Base>
 
 <style is:global>
-  /* (the name's words stand a little apart, so the capitals of two lines never touch; and, on one line, the Dial's
-     narrow space is widened a touch, so «Политика конфиденциальности» never reads as one word) */
+  /* the name's words stand a little apart, so the capitals of two lines never touch; and, on one line, the
+     Dial's narrow space is widened a touch, so «Политика конфиденциальности» never reads as one word */
   main:has(> .legal) .ptitle-name { line-height: .86; word-spacing: .1em; }
-  /* the first part's heading gets the air every part's heading has above it (the text's own 18px and the heading's
-     24px), not the closer gap a page's first line of content keeps under the page's name */
+  /* the first part's heading gets the air every part's heading has above it (the text's own 18px and the
+     heading's 24px), not the closer gap a page's first line of content keeps under the page's name */
   main:has(> .legal) .ptitle + .sec-t.legal { padding-top: 42px; }
-  /* the text starts on the name's own left edge and runs in lines of a reading width; a part's heading that takes
-     two lines breaks them evenly, never leaving one word alone */
+  /* The text starts on the name's own left edge and runs in lines of a reading width. */
   .legal .prose { max-width: 640px; }
   .legal .prose h2 { text-wrap: balance; }
-  /* a list inside a part: the text's own colour, each line after a short steel dash, a little closer than paragraphs */
-  .legal-list { list-style: none; padding: 0; display: grid; gap: 10px; color: var(--fg-2); }
+  /* a list inside a part: the text's own colour, each line after a short steel dash, a little closer than
+     paragraphs */
+  .legal-list { list-style-type: ""; padding: 0; display: grid; gap: 10px; color: var(--fg-2); }
   .legal-list li { position: relative; padding-left: 22px; text-wrap: pretty; }
   .legal-list li::before { content: ''; position: absolute; left: 0; top: .8em; width: 10px; height: 1px; background: var(--rule-2); }
   .legal .prose p { text-wrap: pretty; }
-  /* (a long address in the text, an e-mail or a link, breaks rather than run off a phone's screen) */
+  /* a long address in the text, an e-mail or a link, breaks rather than run off a phone's screen */
   .legal .prose :is(p, li) { overflow-wrap: anywhere; }
   .legal-sign { margin-top: 32px; font-size: 16px; }
 </style>

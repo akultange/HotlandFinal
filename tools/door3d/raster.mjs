@@ -14,13 +14,13 @@ const p = await ctx.newPage();
 // the flower: white on black, 420 x 1232 (its box is 48.01 x 140.99)
 await p.setViewportSize({ width: 420, height: 1232 });
 await p.setContent(`<body style="margin:0;background:#000"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${flower[1]}" width="420" height="1232" preserveAspectRatio="none"><path d="${flower[2]}" fill="#fff"/></svg></body>`);
-await p.screenshot({ path: 'tools/door3d/out/flower-mask.png' });
+await p.screenshot({ path: 'tools/scenes/door/out/flower-mask.png' });
 // the sign: on transparent, 4 px per unit of the artwork (127.8 x 596.58 -> 512 x 2388), light added to black
 await p.setViewportSize({ width: 512, height: 2388 });
 await p.setContent(`<body style="margin:0;background:#000"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${S.box.join(' ')}" width="512" height="2388" preserveAspectRatio="none"><defs>${S.defs}</defs>${S.aura}${S.sign}${S.core}</svg></body>`);
-await p.screenshot({ path: 'tools/door3d/out/sign-on-black.png' });
-// (and its hot parts alone, without the aura: the contour and the core)
+await p.screenshot({ path: 'tools/scenes/door/out/sign-on-black.png' });
+// and its hot parts alone, without the aura: the contour and the core
 await p.setContent(`<body style="margin:0;background:#000"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${S.box.join(' ')}" width="512" height="2388" preserveAspectRatio="none"><defs>${S.defs}</defs>${S.sign}${S.core}</svg></body>`);
-await p.screenshot({ path: 'tools/door3d/out/sign-core-on-black.png' });
+await p.screenshot({ path: 'tools/scenes/door/out/sign-core-on-black.png' });
 await b.close();
 console.log('rasterised');

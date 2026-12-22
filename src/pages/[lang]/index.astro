@@ -4,15 +4,8 @@ import Hero from '../../components/Hero.astro';
 import HeroPreload from '../../components/HeroPreload.astro';
 import Parties from '../../components/Parties.astro';
 import PosterCard from '../../components/PosterCard.astro';
-import Models from '../../components/Models.astro';
-import ModelsStage from '../../components/ModelsStage.astro';
-import ModelsColumn from '../../components/ModelsColumn.astro';
-import ModelsColonnade from '../../components/ModelsColonnade.astro';
-import ModelsDepth from '../../components/ModelsDepth.astro';
-import ModelsRupture from '../../components/ModelsRupture.astro';
-import VariantSwitch from '../../components/VariantSwitch.astro';
-import { choosing, show } from '../../data/variants';
-import HouseObjects from '../../components/HouseObjects.astro';
+import Residents from '../../components/Residents.astro';
+import HouseRules from '../../components/HouseRules.astro';
 import LineArt from '../../components/LineArt.astro';
 import WallMark from '../../components/WallMark.astro';
 import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
@@ -25,10 +18,9 @@ const lang = Astro.params.lang as Lang;
 const t = ui[lang];
 const ru = lang === 'ru';
 const zh = lang === 'zh';
-const p = (s: string) => `/${lang}/${s}/`;
-// (the facts the copy quotes come from site.ts: the hours and the two shows)
+// the facts the copy quotes come from site.ts: the hours and the two shows
 const hours = [usualNight.open, usualNight.close];
-// (the nights that close later, after the usual night in the description: «(пт–сб до 07:00)»)
+// the nights that close later, after the usual night in the description: «(пт–сб до 07:00)»
 const also = { ru: hoursOther('ru'), en: hoursOther('en'), zh: hoursOther('zh') };
 const shows = site.showTimes;
 
@@ -54,20 +46,15 @@ const schema = {
   <HeroPreload slot="head" />
   <Hero lang={lang} />
 
-  <!-- WHAT'S ON: the weekend's three nights as large posters (the club's own pictures, its night's name and date in them;
-       not links), full width under the heading, thrown on the wall (the
-       house lights half down while they have the screen: data-room, scripts/house.ts). On phones the row
-       holds still while the page scrolls on and slides from one poster to the next (PosterCard.astro). Once every
-       night on the list has passed (scripts/site.ts), the row gives way to a quiet line (more nights soon, the show
-       every night) beside the cigar resting in its ashtray, its smoke rising (LineArt.astro) -->
+  {/* WHAT'S ON: the weekend's three nights as large posters (the club's own pictures, its night's name and date
+       in them; not links), full width under the heading. */}
   <section class="sec" id="program" data-room>
     <div class="wrap">
-      {/* (the heading alone over the three posters: the review call of 15 December, «остается в этом разделе только фраза
-          «Афиша» и три окошка». Its overline, the line about booking a night and «Вся афиша» went) */}
+      {/* The heading alone over the three posters. */}
       <div class="bighead bh-line">
         <h2 class="t-l">{t.nav.program}</h2>
       </div>
-      <div class="prow" data-prow>
+      <div class="prow">
         <div class="prow-pin">
           <div class="posters in-wrap" data-events data-lenis-prevent-horizontal>
             {events.map((e) => <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />)}
@@ -81,57 +68,29 @@ const schema = {
     </div>
   </section>
 
-  <!-- THE HOME PAGE, shortened to the club's notes (edition 1.5, 2026-12-11; done 2026-12-13): the hero, the posters,
-       the residents, the parties, the house rules, then the footer. Off it, their components kept in the code: the
-       gallery's film strip (G01: the gallery, «Медиа», is reached from the menu only, G02), the corridor and the doors
-       (D01, D02), membership (C01: its own page stays), the casting call (C02: Вакансии keeps it) and the closing
-       invitation (F01, Footer.astro) -->
 
-  <!-- (ON THE WALL between sections, styles/wall.css, Fillers: the lily with its steel drawing out. The club's line
-       thrown on the wall, «Только между нами», came off on 2026-12-01: Luka, "it's extra") -->
+  {/* ON THE WALL between sections, styles/wall.css, Fillers: the lily with its steel drawing out. */}
 
-  <!-- (the breath of the dark between the gallery and the artists, Interlude.astro, went with the gallery: between the
-       posters and the residents it was a screen of nothing, the long gap the notes ask to avoid) -->
 
-  <!-- ARTISTS: the faces of HOTLAND (stand-ins until the club sends photos and names). Four takes (data/variants.ts
-       'models'): v1 the row of portraits (Models.astro), v2 the spotlight stage (ModelsStage.astro), v3 the column
-       (ModelsColumn.astro: their prints on a concrete pillar that turns as the page scrolls), v4 the colonnade
-       (ModelsColonnade.astro: a pillar for each, her portrait in a velvet niche, the camera walking the file), v5 the
-       portraits they step out of (ModelsDepth.astro: a pivoting steel panel, the artist cut out in front), shown now. The one shown is #models (the gallery's way back lands on it) -->
-  <div class:list={['mdl-takes', { 'vx-host': choosing('models') }]}>
-    <VariantSwitch name="models" />
-    {show('models', 'row') && <div class="vx-part" data-v="models:row"><Models lang={lang} /></div>}
-    {show('models', 'stage') && <div class="vx-part" data-v="models:stage"><ModelsStage lang={lang} id={show('models', 'row') || show('models', 'column') || show('models', 'colonnade') || show('models', 'depth') || show('models', 'rupture') ? 'models-stage' : 'models'} /></div>}
-    {show('models', 'column') && <div class="vx-part" data-v="models:column"><ModelsColumn lang={lang} id={show('models', 'colonnade') || show('models', 'depth') || show('models', 'rupture') ? 'models-column' : 'models'} /></div>}
-    {show('models', 'colonnade') && <div class="vx-part" data-v="models:colonnade"><ModelsColonnade lang={lang} id={show('models', 'depth') || show('models', 'rupture') ? 'models-colonnade' : 'models'} /></div>}
-    {show('models', 'depth') && <div class="vx-part" data-v="models:depth"><ModelsDepth lang={lang} id={show('models', 'rupture') ? 'models-depth' : 'models'} /></div>}
-    {show('models', 'rupture') && <div class="vx-part" data-v="models:rupture"><ModelsRupture lang={lang} id="models" /></div>}
+  {/* ARTISTS: the faces of HOTLAND. The one shown is #models (the gallery's way back lands on it) */}
+  <div class="mdl-takes">
+    <Residents lang={lang} id="models" />
   </div>
 
-  <!-- THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules (V01) -->
+  {/* THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules */}
   <Parties lang={lang} />
 
   <WallMark />
 
-  <!-- THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseObjects.astro) -->
-  <HouseObjects lang={lang} />
-
-  {/* THE BAR at a glance (a short price list beside its picture) was taken off the home page at the club's request
-      (2026-11-19: nobody comes to the site to read a menu; the menu keeps its own page and its place in the
-      navigation) */}
-
-  {/* BOTTLE SETS (TableSets.astro) are hidden at the client's request (2026-11-13); the component stays: to bring
-      them back, import it and put <TableSets lang={lang} /> here */}
+  {/* THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseRules.astro) */}
+  <HouseRules lang={lang} />
 
 
-  {/* «Как нас найти» (Visit.astro) is off the home page at the client's request (2026-11-12); it stays on About
-      (#contacts). To bring it back here: import Visit from '../../components/Visit.astro' and put <Visit lang={lang} />
-      after the casting call. */}
 </Base>
 
 <style>
-  /* The Афиша with no nights left on it: the drawing beside the line, standing on the same floor as the words (on a
-     phone, the drawing over the line). Hairlines on black, no frame: the drawing is the picture. */
+  /* The Афиша with no nights left on it: the drawing beside the line, standing on the same floor as the words
+     (on a phone, the drawing over the line). Hairlines on black, no frame: the drawing is the picture. */
   .prow-quiet { display: grid; grid-template-columns: minmax(170px, 320px) minmax(0, 46ch); align-items: end; gap: clamp(24px, 3vw, 48px); padding-top: clamp(8px, 1.4vw, 20px); }
   .prow-quiet > p { padding-bottom: clamp(18px, 2.4vw, 34px); }
   @media (max-width: 599px) {

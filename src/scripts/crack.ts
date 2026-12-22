@@ -1,13 +1,7 @@
-/* Интерьер's line as a crack (2026-12-16; the review call of 15 December, Levonika: «чтобы он не круглый был а
-   заостренный, и как будто бы трескается, когда мы листаем вниз ... трещина не молния, а трещина, и кружочек на конце
-   не кружочек, а острое ... она и цепляет следующий пункт»): the stone of the wall splits down the walk as the page
-   goes down, as the door's crack does: a fissure lit from inside (red, a white-hot thread in it), sharp where it starts
-   under the page's name, sharp at its running tip, sharp where it ends at the way on; a crack, not lightning: short
-   straight runs, each turning a little, drawn back to its line so it never wanders off it, a little wider and a
-   little narrower as it goes, here and there a hairline splitting off it. At each room it runs exactly on its line,
-   so the room's own branch (spaces.css, .spi-mark) leaves from it.
-   Laid out in the page's pixels for the walk's height (again when it changes); drawn each frame only at its tip: the
-   crack behind it is shown up to the tip by a cut, and the tip is drawn from there to its point. */
+/* Интерьер's line as a crack: the stone of the wall splits down the walk as the page goes down, as the door's
+   crack does: a fissure lit from inside (red, a white-hot thread in it), sharp where it starts under the page's
+   name, sharp at its running tip, sharp where it ends at the way on. At each room it runs exactly on its line,
+   so the room's own branch (spaces.css,.spi-mark) leaves from it. */
 
 const seeded = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const f = (n: number) => Math.round(n * 100) / 100;
@@ -94,10 +88,11 @@ export function crack(line: HTMLElement, marks: HTMLElement[]) {
     return true;
   };
 
-  // the crack open down to `lit` (px from its top): shown by the cut up to where the tip begins, the tip drawn to its point
+  // the crack open down to `lit` (px from its top): shown by the cut up to where the tip begins, the tip drawn to its
+  // point
   const draw = (lit: number) => {
     if (!H) return;
-    // (the cut on a whole pixel and the tip from a pixel above it: no seam of the stone showing between them)
+    // the cut on a whole pixel and the tip from a pixel above it: no seam of the stone showing between them
     const end = Math.max(0, Math.min(H, lit)), from = Math.max(0, Math.round(end - TIP));
     cut.setAttribute('height', String(from > 0 ? from + 1 : 0));
     if (end <= 0) { tipO.setAttribute('d', ''); tipI.setAttribute('d', ''); tipD.setAttribute('d', ''); return; }

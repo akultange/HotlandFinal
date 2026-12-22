@@ -1,17 +1,11 @@
-/* =====================================================================
-   Navigation: the header, the phone menu and the phone's dock.
-   Loaded after global.css (Base.astro), so the rules here win over the older header, phone-menu and phone-bar
-   rules still in global.css ("Header: tucks away", "Phone menu: drops in", "Taps").
-   «Между» (2026-11-21): the designer's header (the logo at the centre, one hairline across the full width, the
-   current page lit on it) in the system's dress. The words are the Label's small capitals. The one light is the
-   current page's seam on the line: red, amber after 04:00 (--lit, global.css). Nothing is frosted: over the top of
-   a page the bar is clear, and once the page moves under it the bar is smoked, solid and a little translucent. The
-   dock is blackened steel with the seam along its top edge; the menu sheet is the page's own black. Square, 1px
-   lines, no shadows.
-   ===================================================================== */
+/* Navigation: the header, the phone menu and the phone's dock. Loaded after global.css (Base.astro), so the
+   rules here win over the older header, phone-menu and phone-bar rules still in global.css. The words are the
+   Label's small capitals. The one light is the current page's seam on the line: red, amber after 04:00 (--lit,
+   global.css). */
 
 :root {
-  /* the space the phone's dock takes at the bottom of the screen (0 on desktop), for anything sized to the screen */
+  /* the space the phone's dock takes at the bottom of the screen (0 on desktop), for anything sized to the
+     screen */
   --dock: 0px;
   /* the header's motion: quick to start, soft to land (the chalk line under the mouse, the current page's seam
      between pages) */
@@ -19,28 +13,14 @@
   /* the header's line: one hairline the full width of the window along the bar's lower edge (and along the phone
      menu's top row); a little brighter than a rule between things, so it still reads over a photograph */
   --nav-rule: rgba(236, 236, 232, .16);
-  /* Retired (2026-11-21): the smoked glass (a blur of whatever passed behind, an edge of light and a shadow) and the
-     light-steel capsule that marked a chosen tab. Other parts still name them (the hero's play mark, the gallery,
-     the question and casting forms' choices, the membership field), so they stay, painting the system's plain
-     equivalents: a smoked panel in one hairline, no blur, no shadow, no gradient. Don't use them: each part takes
-     its own out. (What is chosen is a shirt-white frame over a lit seam: global.css, .choice.) */
-  --nav-glass: var(--smoke);
-  --nav-blur: none;
-  --nav-edge: inset 0 0 0 1px var(--rule-2);
-  --nav-lift: 0 0 0 0 transparent;
-  --steel-pill: linear-gradient(transparent, transparent);
-  --steel-pill-edge: 0 0 0 0 transparent;
+  /* Other parts still name them (the hero's play mark, the gallery, the question and casting forms' choices, the
+     membership field), so they stay, painting the system's plain equivalents: a smoked panel in one hairline, no
+     blur, no shadow. */
 }
-
-/* (.glass was the smoked glass; the gallery's play mark and its viewer's buttons still wear it: a smoked panel now) */
-.glass { background-color: var(--smoke); box-shadow: inset 0 0 0 1px var(--rule-2); }
 
 /* ---------- The club's marks ----------
    The logo (Logo.astro) and the lily (Flower.astro) are drawn as the club drew them; these rules only size them,
-   wherever they stand. The logo's box is its capitals' box (thin capitals set very wide: 16 times as wide as they
-   are tall), and its glowing sign is drawn outside it. --logo-ink: the letters in another tone than the club's own
-   pale grey, where the ground asks for it (the logo for dark ground only). The lily stands in no part of the
-   header any more: the logo took its place (2026-11-21). */
+   wherever they stand. */
 .logo { display: block; width: auto; height: 12px; aspect-ratio: 544.8 / 34.1; overflow: visible; }
 .logo-light { aspect-ratio: 756.7 / 47.4; }
 .logo-light .logo-letters > * { fill: var(--logo-ink, #b0b1b3); }
@@ -55,68 +35,51 @@
   color: var(--fg);
   pointer-events: none; /* only the bar and what stands on it take clicks (.hdr-bar, .hdr-in > *) */
 }
-/* (global.css's band and its reading line along the bottom: the bar is both now, .hdr-bar) */
+/* global.css's band and its reading line along the bottom: the bar is both now, .hdr-bar */
 .hdr::before, .hdr::after { content: none; }
-/* tucked away on the way down (global.css, html.hdr-hide): far enough up that the current page's seam, whose bloom
-   reaches a little below the line, goes with it. It fades as it goes: Safari 26 on an iPhone paints the strip above
-   the window's top edge under the clock, where the tucked bar stood as half a logo behind the time (2026-12-15). On
-   the way back it is whole at once and only slides (global.css eases the slide alone) */
+/* Tucked away on the way down (global.css, html.hdr-hide): far enough up that the current page's seam, whose
+   bloom reaches a little below the line, goes with it. */
 html.hdr-hide .hdr { translate: 0 calc(-100% - 24px); opacity: 0; transition: translate .4s var(--ease-out), opacity .2s linear .2s; }
 
-/* the bar: the full width of the window, whatever the page's column. Over the top of a page it is clear, only its
-   line across (the hero's film and the page titles run up under it untouched); once the page moves under it, it
-   is smoked: solid, a little translucent, never blurred (Header.astro sets .is-scrolled). A shade denser than the
-   site's other smoked panels (--smoke lets a big heading read through at .88): the section names on it must never
-   stand over a ghost of the words passing under them. (At .94 the Афиша's poster numbers, white and a screen wide,
-   still showed through behind the logo; at .96 the address in the footer's card still stood as a grey ghost behind
-   the logo and «Меню» on a phone; at .985 what passes under is felt, not read.) It takes the clicks that
-   land on it, so that nothing behind it can be pressed through it. */
+/* The bar: the full width of the window, whatever the page's column. */
 .hdr-bar {
   position: absolute; inset: 0; pointer-events: auto;
   background-color: rgba(5, 5, 6, 0);
   transition: background-color .45s ease;
 }
 .hdr.is-scrolled .hdr-bar { background-color: rgba(5, 5, 6, .985); }
-/* (without scripts nothing tells the bar the page has moved: it is smoked from the start, so the words never cross
-   the page's own) */
+/* without scripts nothing tells the bar the page has moved: it is smoked from the start, so the words never
+   cross the page's own */
 html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
 /* the line: one hairline, edge to edge of the window */
 .hdr-bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--nav-rule); }
 
-/* the row on the bar: three columns, the outer two always equal, so the logo stands at the very centre of the
-   window whatever the words either side of it. The sections are one <nav> across all three (a subgrid: the left
-   words in the first column, the logo in the second, the right words in the third); the language shares the
-   first column at its far end and "Book" the third at its far end. (As wide as the page's own column: on a very
-   wide screen the language and "Book" stand over the content's edges, not out in the screen's corners.) */
+/* The row on the bar: three columns, the outer two always equal, so the logo stands at the very centre of the
+   window whatever the words either side of it. */
 .hdr-in {
   position: relative; /* over the bar */
   max-width: var(--max); margin-inline: auto;
   height: var(--hdr-row); padding: 0 var(--pad);
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: clamp(18px, 2.4vw, 40px);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 .hdr-in > * { pointer-events: auto; }
 .hdr-lang { grid-area: 1 / 1; justify-self: start; align-self: center; }
 .hdr-nav { grid-area: 1 / 1 / auto / -1; position: relative; display: grid; grid-template-columns: subgrid; }
-/* (the <nav> spans the whole row, over the language and "Book": only its words and the logo take clicks) */
+/* the <nav> spans the whole row, over the language and "Book": only its words and the logo take clicks */
 .hdr-in > .hdr-nav { pointer-events: none; }
 .hdr-nav > :is(.hdr-links, .hdr-name) { pointer-events: auto; }
 
-/* the club's logo: the way home, at the centre of the bar (and of the phone menu's top row). The club's artwork as
-   it drew it, the letters in its pale grey and the needle of red light at the L kept close to the name (sign
-   "tight", Logo.astro); it stands free, with no plate and nothing behind it. A fingertip's height to press; under
-   the pointer the letters go shirt white. (Until 2026-11-21 the club's lily stood here.) */
+/* The club's logo: the way home, at the centre of the bar (and of the phone menu's top row). */
 .hdr-name { position: relative; justify-self: center; align-self: center; flex: none; display: grid; place-items: center; height: 44px; padding: 0 8px; }
-/* (--logo-h: the logo's capitals, a size smaller on narrower screens; the phone's seam keeps clear of it by it) */
+/* --logo-h: the logo's capitals, a size smaller on narrower screens; the phone's seam keeps clear of it by it */
 .hdr, .mnav { --logo-h: 11px; }
 .hdr-name .logo { height: var(--logo-h); }
 .hdr-name .logo-letters > * { transition: fill .3s ease; }
 @media (hover: hover) { .hdr-name:hover .logo { --logo-ink: var(--shirt); } .hdr-name:hover .logo-steel .logo-letters { filter: brightness(1.22); } }
 .hdr-name:active .logo { scale: .97; }
 
-/* the sections: the words stand straight on the bar, each the bar's full height, so that the current one's seam
-   lands on the line. The Label: small capitals, tracked, in ash; the current one and the one under the pointer in
-   shirt white. --lk-pad: the room either side of a word (the lights under a word are cut to it) */
-.hdr-nav { --lk-pad: 14px; }
+/* The sections: the words stand straight on the bar, each the bar's full height, so that the current one's seam
+   lands on the line. */
 .hdr-links { display: flex; }
 .hdr-links-l { grid-column: 1; justify-self: end; }
 .hdr-nav > .hdr-name { grid-column: 2; }
@@ -124,110 +87,69 @@ html:not(.js) .hdr-bar { background-color: rgba(5, 5, 6, .985); }
 .hdr-links a {
   position: relative; z-index: 1;
   display: inline-flex; align-items: center; padding: 0 var(--lk-pad);
-  font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
-  color: var(--ash); white-space: nowrap;
+  font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); text-transform: uppercase; white-space: nowrap;
   transition: color .2s ease;
 }
-/* (the review call of 15 December, phase 3: the words got lost over the moving film, «либо крупнее, либо светлей»:
-   a soft dark halo of their own holds them off whatever moves behind. A half size up from the first and a step
-   brighter, and no more: at a full size up and near the white they stood as large and as bright as the logo, and
-   HOTLAND, the bar's centre, was lost among them (2026-12-16, Luka: "main eye and view point must be that"). So they
-   stay a step under the logo's own grey (#b0b1b3), and the logo has the widest air in the bar round it.
-   A hair closer together since 2026-12-22, for the club's number at the logo's size beside them: .hdr-tel below) */
+/* A half size up from the first and a step brighter, and no more: at a full size up and near the white they
+   stood as large and as bright as the logo, and HOTLAND, the bar's centre, was lost among them. */
 .hdr-links a { font-size: 12.5px; color: #a7acb0; text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
 .hdr-nav { --lk-pad: 9px; }
-html[lang="en"] .hdr-nav { --lk-pad: 7px; } /* (English has the longest words of the three) */
+html[lang="en"] .hdr-nav { --lk-pad: 7px; } /* English has the longest words of the three */
 .hdr-in { column-gap: clamp(20px, 2.5vw, 42px); }
-/* (the word's letters, each its own box for the pulse; the spacing after the last letter is given back, so the word
-   stands in the middle of its room and the slit runs through its middle) */
+/* the word's letters, each its own box for the pulse; the spacing after the last letter is given back, so the
+   word stands in the middle of its room and the slit runs through its middle */
 .hdr-ch { display: inline-block; }
-html[data-v-font="tenor"] .hdr-links .hdr-tx { margin-right: calc(-1 * var(--track-nav)); }
+:root .hdr-links .hdr-tx { margin-right: calc(-1 * var(--track-nav)); }
 .hdr-tx { display: block; }
 @media (hover: hover) {
   .hdr-links a:not(.on):hover { color: var(--shirt); }
 }
 .hdr-links a:not(.on):focus-visible { color: var(--shirt); }
-/* under the pointer (2026-12-13, the club's notes 1.5, H04: two versions to show, and the one before them to compare;
-   data/variants.ts 'hover'). A, the club's own and the default: the needle of the logo's L upright at the word's
-   left, its notch turned to the word, in a deeper red, rising from its foot as the pointer comes. B: the slit of light
-   through the word's middle, behind its letters, with its glow, as «Забронировать» has it (H05). now: the needle lying
-   on the line under the word, its red rising over the word from below (2026-12-01: "whatever we have on hover on
-   buttons, the same on the navigation"). The page you are on holds its version's light (.hdr-light). */
+/* Under the pointer. A, the club's own and the default: the needle of the logo's L upright at the word's left,
+   its notch turned to the word, in a deeper red, rising from its foot as the pointer comes. */
 .hdr-links a { --on: cubic-bezier(.22, .61, .36, 1); --grow: cubic-bezier(.16, 1, .3, 1); }
 /* A: the needle at the word's left */
 .hdr-links a::after, .hdr-light::after {
-  content: ''; position: absolute; z-index: 2; left: calc(var(--lk-pad) - 11px); top: 50%; width: auto; height: 30px; aspect-ratio: 127.8 / 596.58;
-  translate: 0 -54%; pointer-events: none;
-  background: var(--needle) 50% 50% / 100% 100% no-repeat;
-  filter: brightness(.8) saturate(1.2) drop-shadow(0 0 2px rgb(150 6 16 / .85)) drop-shadow(0 0 6px rgb(120 4 12 / .5));
+  content: ''; position: absolute; top: 50%; pointer-events: none;
   transform-origin: 50% 100%;
 }
-.hdr-links a:not(.on)::after { opacity: 0; transform: scaleY(.15); transition: opacity .35s var(--on), transform .5s var(--on); }
+.hdr-links a:not(.on)::after { opacity: 0; }
 .hdr-links a.on::before, .hdr-links a.on::after { content: none; }
 @media (hover: hover) {
-  .hdr-links a:not(.on):hover::after { opacity: 1; transform: none; transition: opacity .3s var(--on), transform .8s var(--grow) .03s; }
+  .hdr-links a:not(.on):hover::after { opacity: 1; }
 }
-.hdr-links a:not(.on):focus-visible::after { opacity: 1; transform: none; }
+.hdr-links a:not(.on):focus-visible::after { opacity: 1; }
 /* B: the slit through the word, behind its letters, and its glow */
-html[data-v-hover="slit"] .hdr-links a:not(.on)::before, html[data-v-hover="slit"] .hdr-light::before {
+:root .hdr-links a:not(.on)::before, :root .hdr-light::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(46% 62% at 50% 50%, color-mix(in srgb, var(--needle-red) 30%, transparent), transparent 74%);
 }
-html[data-v-hover="slit"] .hdr-links a::after, html[data-v-hover="slit"] .hdr-light::after {
-  /* (as the cut runs through the logo's L: well above and below the letters, «раздвинуть выше и ниже». Just the line:
-     a straight slit of light, white-hot in its middle and fading to its ends, in its own soft red glow, taller and
-     brighter than «Забронировать» had it; not the logo's needle with the notch of the L's foot on it (2026-12-16, Luka:
-     "it was just a line, point was to make it more visible and bigger"). Drawn in gradients, the line and its glow, so
-     it is as crisp at every moment as at rest: a picture of it scaled up as it came in showed soft and orange for its
-     first moments, then sharpened to red ("orange first second and than becomes red ... pixeleted"); it opens from its
-     middle by a cut that widens, nothing scaled) */
-  /* (2026-12-16, Luka, of the line with its ends fading round: "it must be cutty like we have in that logo ... top and
-     bottom of that line": the logo's needle without its foot, a spindle sharp at both ends, white-hot in its middle, in
-     a soft haze of the club's red; drawn as a picture at the size it is shown, nothing scaled, so it stays crisp) */
+:root .hdr-links a::after, :root .hdr-light::after {
+  /* As the cut runs through the logo's L: well above and below the letters, «раздвинуть выше и ниже». Drawn in
+     gradients, the line and its glow, so it is as crisp at every moment as at rest. */
   left: 50%; z-index: -1; width: 12px; height: 64px; aspect-ratio: auto; translate: -50% -50%;
   background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2012%20120'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient%20id='h'%20cx='.5'%20cy='.5'%20r='.5'%3E%3Cstop%20offset='0'%20stop-color='%23e3160b'%20stop-opacity='.42'/%3E%3Cstop%20offset='.55'%20stop-color='%23cc130c'%20stop-opacity='.14'/%3E%3Cstop%20offset='1'%20stop-color='%23cc130c'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient%20id='c'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b5100a'/%3E%3Cstop%20offset='.3'%20stop-color='%23ee2416'/%3E%3Cstop%20offset='.5'%20stop-color='%23ff6a52'/%3E%3Cstop%20offset='.7'%20stop-color='%23ee2416'/%3E%3Cstop%20offset='1'%20stop-color='%23b5100a'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='w'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23fff1ea'%20stop-opacity='0'/%3E%3Cstop%20offset='.5'%20stop-color='%23fff4ee'/%3E%3Cstop%20offset='1'%20stop-color='%23fff1ea'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse%20cx='6'%20cy='60'%20rx='6'%20ry='52'%20fill='url(%23h)'/%3E%3Cpath%20d='M6%200C6.35%2034%207.7%2050%207.7%2060S6.35%2086%206%20120C5.65%2086%204.3%2070%204.3%2060S5.65%2034%206%200Z'%20fill='url(%23c)'/%3E%3Cpath%20d='M6%2018C6.2%2042%206.75%2054%206.75%2060S6.2%2078%206%20102C5.8%2078%205.25%2066%205.25%2060S5.8%2042%206%2018Z'%20fill='url(%23w)'/%3E%3C/svg%3E") 50% 50% / 100% 100% no-repeat;
   filter: none; transform: none;
 }
-html[data-v-hover="slit"] .hdr-links a:not(.on)::after { transform: none; clip-path: inset(50% 0 50% 0); transition: opacity .3s var(--on), clip-path .45s var(--on); }
-@media (hover: hover) { html[data-v-hover="slit"] .hdr-links a:not(.on):hover::after { transform: none; clip-path: inset(0); transition: opacity .25s var(--on), clip-path .7s var(--grow) .02s; } }
-html[data-v-hover="slit"] .hdr-links a:not(.on):focus-visible::after { transform: none; clip-path: inset(0); }
-html[data-v-hover="slit"] .hdr-links a:not(.on)::before { opacity: 0; transition: opacity .45s var(--on); }
-@media (hover: hover) { html[data-v-hover="slit"] .hdr-links a:not(.on):hover::before { opacity: 1; transition: opacity .6s var(--on); } }
-html[data-v-hover="slit"] .hdr-links a:not(.on):focus-visible::before { opacity: 1; }
-/* now: the needle lying under the word, its red rising from below */
-html[data-v-hover="under"] .hdr-links a:not(.on)::before, html[data-v-hover="under"] .hdr-light::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(70% 90% at 50% 100%, color-mix(in srgb, var(--needle-red) 42%, transparent), color-mix(in srgb, var(--needle-red) 12%, transparent) 52%, transparent 84%);
-}
-html[data-v-hover="under"] .hdr-links a::after, html[data-v-hover="under"] .hdr-light::after {
-  left: 50%; top: auto; bottom: 0; width: 150%; height: auto; aspect-ratio: 596.58 / 127.8; translate: -50% 46%;
-  background-image: var(--needle-h);
-  filter: brightness(1.35) drop-shadow(0 0 2px rgb(240 46 30 / .9)) drop-shadow(0 0 7px rgb(214 18 11 / .55));
-  transform-origin: 50.6% 54%;
-}
-html[data-v-hover="under"] .hdr-links a:not(.on)::before { opacity: 0; transition: opacity .45s var(--on); }
-html[data-v-hover="under"] .hdr-links a:not(.on)::after { transform: scaleX(.04); }
-@media (hover: hover) {
-  html[data-v-hover="under"] .hdr-links a:not(.on):hover::before { opacity: 1; transition: opacity .6s var(--on); }
-  html[data-v-hover="under"] .hdr-links a:not(.on):hover::after { transform: none; }
-}
-html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::before { opacity: 1; }
-html[data-v-hover="under"] .hdr-links a:not(.on):focus-visible::after { transform: none; }
-/* one pulse under the pointer (the script in Header.astro runs --hp from 0 to 1 and back, once): the letters pushed
-   out from the slit, each by its place from the word's middle; the slit flaring white, its glow blooming; a breath of
-   light on the letters */
+:root .hdr-links a:not(.on)::after { transform: none; clip-path: inset(50% 0 50% 0); transition: opacity .3s var(--on), clip-path .45s var(--on); }
+@media (hover: hover) { :root .hdr-links a:not(.on):hover::after { transform: none; clip-path: inset(0); transition: opacity .25s var(--on), clip-path .7s var(--grow) .02s; } }
+:root .hdr-links a:not(.on):focus-visible::after { transform: none; clip-path: inset(0); }
+:root .hdr-links a:not(.on)::before { opacity: 0; transition: opacity .45s var(--on); }
+@media (hover: hover) { :root .hdr-links a:not(.on):hover::before { opacity: 1; transition: opacity .6s var(--on); } }
+:root .hdr-links a:not(.on):focus-visible::before { opacity: 1; }
+/* One pulse under the pointer (the script in Header.astro runs --hp from 0 to 1 and back, once): the letters
+   pushed out from the slit, each by its place from the word's middle; the slit flaring white, its glow blooming. */
 .hdr-links a:not(.on) .hdr-ch { translate: calc(var(--d, 0) * var(--hp) * 1.15px) 0; }
 .hdr-links a:not(.on) .hdr-tx { text-shadow: 0 0 calc(var(--hp) * 8px) rgb(255 226 214 / calc(var(--hp) * .55)), 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
-html[data-v-hover="slit"] .hdr-links a:not(.on)::before { scale: calc(1 + var(--hp) * .4); }
-html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc(1 + var(--hp) * .9)); }
+:root .hdr-links a:not(.on)::before { scale: calc(1 + var(--hp) * .4); }
+:root .hdr-links a:not(.on)::after { filter: brightness(calc(1 + var(--hp) * .9)); }
 .hdr-hl { display: none; }
-/* (the keyboard's line goes round the word, not round the bar's whole height) */
+/* the keyboard's line goes round the word, not round the bar's whole height */
 .hdr-links a:focus-visible { outline: none; }
 .hdr-links a:focus-visible .hdr-tx { outline: var(--seam) solid var(--lit); outline-offset: 8px; }
 
-/* the current section, lit: the hover held, the needle lying on the line under the word and its red risen over the
-   word (2026-12-01; before, a plain seam of light on the line). It stands in a box of its own over the whole word
-   (.hdr-light), so the page change can carry it whole, light and all, to the next page's word (below). */
+/* The current section, lit: the hover held, the needle lying on the line under the word and its red risen over
+   the word. */
 .hdr-links a.on { color: var(--shirt); }
 .hdr-light { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 
@@ -245,37 +167,15 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
 .hdr-hl.on { opacity: 1; }
 .hdr-hl.jump { transition: opacity .25s ease; }
 
-/* the current section's place on a phone, where the words are folded into the menu: its seam lit on the line where
-   its word stands on a desktop, the first three left of the logo and the other three right of it, each in its own
-   third of that side (Header.astro sets --at, and .hdr-at-r for the right side; on a desktop the word itself is lit,
-   .hdr-light). */
+/* The current section's place on a phone, where the words are folded into the menu: its seam lit on the line
+   where its word stands on a desktop, the first three left of the logo and the other three right of it. */
 .hdr-at { display: none; }
 
 .hdr-r { grid-area: 1 / 3; justify-self: end; align-self: center; display: flex; align-items: center; gap: 10px; }
 
-/* language (on the bar, and on the phone menu's top row): РУС / ENG, plain, in the Label; the current one in shirt
-   white, the other in ash; the first stands at the very edge of the page's column */
-.seg { display: flex; align-items: center; }
-.seg a {
-  position: relative; display: grid; place-items: center; height: 44px; padding: 0 10px;
-  font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
-  color: var(--ash);
-  transition: color .25s ease;
-}
-.seg a:first-child { padding-left: 0; }
-/* (the slash between them is a mark, not a word: screen readers pass it by where the browser knows how) */
-.seg a + a::before {
-  content: '/'; content: '/' / ''; position: absolute; left: 0; top: 50%; translate: -50% -50%;
-  color: color-mix(in srgb, var(--shirt) 30%, transparent);
-}
-.seg a.on { color: var(--shirt); }
-@media (hover: hover) {
-  .seg a:not(.on):hover { color: var(--shirt); }
-}
-
-/* «Забронировать» on the bar (2026-12-13, the club's notes 1.5, H05): no red block, the word alone in shirt white;
-   under the pointer a glow comes up behind it and the slit of light, the logo's needle, stands through its middle,
-   while the word itself holds still */
+/* «Забронировать» on the bar: no red block, the word alone in shirt white; under the pointer a glow comes up
+   behind it and the slit of light, the logo's needle, stands through its middle, while the word itself holds
+   still */
 .hdr .hdr-book { --on: cubic-bezier(.22, .61, .36, 1); --grow: cubic-bezier(.16, 1, .3, 1); height: 44px; padding: 0 18px; color: var(--shirt); background: none; box-shadow: none; }
 .hdr .hdr-book::before {
   background: radial-gradient(50% 70% at 50% 50%, color-mix(in srgb, var(--needle-red) 34%, transparent), transparent 76%);
@@ -294,24 +194,21 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
 .hdr .hdr-book:is(:focus-visible, :active) { background: none; box-shadow: none; }
 .hdr .hdr-book:focus-visible::before, .hdr .hdr-book:focus-visible::after { opacity: 1; transform: none; }
 .hdr .hdr-book:active { scale: 1; }
-/* The club's number in its place (2026-12-15, the review call): on a computer only to read, an <a> without a link (the
-   script in Header.astro), so no glow and no line of light under the pointer, which promise a press; a text cursor,
-   and the digits can be selected to copy */
+/* The club's number in its place: on a computer only to read, an <a> without a link (the script in
+   Header.astro), so no glow and no line of light under the pointer, which promise a press; a text cursor, and
+   the digits can be selected to copy */
 .hdr .hdr-tel:not([href]) { cursor: text; user-select: text; -webkit-user-select: text; }
-/* (its digits end on the page's edge, as the flag on the left begins on it: the room round them is for a press, and
-   on a computer there is none) */
+/* its digits end on the page's edge, as the flag on the left begins on it: the room round them is for a press,
+   and on a computer there is none */
 .hdr .hdr-tel:not([href]) { padding-right: 0; }
 .hdr .hdr-tel:not([href])::before, .hdr .hdr-tel:not([href])::after { content: none; }
-/* (at the logo's size, 2026-12-22, the club: «шрифтом больше, размер примерно как лого в центре этой шапки, номер нужен
-   заметнее»: its digits as tall as the logo's letters are, .7 of the type's size against --logo-h, at every width; on
-   the film it has the sections' own dark halo. In whole pixels, 16 and 15: at 16.5 Windows at 125% drew the thin foot of
-   the 9 and the top of the 3 faint, as if cut (the same day, Luka); a screen scaled further has the digits without the
-   font's hints: tools/fonts/figures.py) */
+/* In whole pixels, 16 and 15: at 16.5 Windows at 125% drew the thin foot of the 9 and the top of the 3 faint, as
+   if cut; a screen scaled further has the digits without the font's hints: tools/fonts/figures.py */
 .hdr .hdr-r .hdr-tel { font-size: calc(var(--logo-h) + 5px); text-shadow: 0 0 1px rgb(0 0 0 / .55), 0 1px 10px rgb(0 0 0 / .55); }
 @media (min-resolution: 1.3dppx) { .hdr .hdr-r .hdr-tel { font-family: 'Tenor Figures', var(--f-text); } }
 
-/* phones: three lines at the bar's right, no word (2026-12-13, the club's notes 1.5, H01; the word stays for screen
-   readers); in the open sheet the lines fold into a cross. 1px lines, like every line. */
+/* Phones: three lines at the bar's right, no word; in the open sheet the lines fold into a cross. 1px lines,
+   like every line. */
 .hdr-menu {
   display: none; align-items: center; justify-content: flex-end; width: 44px; height: 44px; padding: 0;
   color: var(--shirt); transition: scale .2s ease;
@@ -328,16 +225,13 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
 .hdr-menu.is-close i::after { translate: 0 -7px; rotate: -45deg; }
 .hdr-menu:active { scale: .96; }
 
-/* narrower screens (2026-12-13, eight sections, the club's notes 1.5, N01): from 1440px down the words, their
-   spacing and «Забронировать» tighten, and below 1280px they go a size down, so that each side keeps to its half of
-   the bar and «Забронировать» never meets the last word (at 1280px, four words and «Забронировать» needed 525px of a
-   465px half). Below 1150px the sections fold into the menu, as on a phone: the bar keeps the flag, the logo,
-   «Забронировать» and the three lines. */
+/* Narrower screens: from 1440px down the words, their spacing and «Забронировать» tighten, and below 1280px they
+   go a size down. */
 @media (max-width: 1439px) {
   .hdr-nav { --lk-pad: 7px; }
   html[lang="en"] .hdr-nav { --lk-pad: 5px; }
-  .hdr-links a { letter-spacing: .1em; font-size: 12px; }
-  .hdr .hdr-book { padding: 0 10px; letter-spacing: .1em; }
+  .hdr-links a { font-size: 12px; }
+  .hdr .hdr-book { padding: 0 10px; }
   .hdr, .mnav { --logo-h: 10px; }
 }
 @media (max-width: 1279px) {
@@ -349,9 +243,9 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
 @media (min-width: 900px) and (max-width: 1149px) {
   .hdr-links, .hdr-hl { display: none; }
   .hdr-menu { display: inline-flex; }
-  .hdr .hdr-book { font-size: 12px; letter-spacing: var(--label-track); padding: 0 16px; }
+  .hdr .hdr-book { font-size: 12px; padding: 0 16px; }
 }
-/* (the English words, longer, fold a little sooner: beside the number at its size they have no room below 1200px) */
+/* the English words, longer, fold a little sooner: beside the number at its size they have no room below 1200px */
 @media (min-width: 1150px) and (max-width: 1199px) {
   html[lang="en"] :is(.hdr-links, .hdr-hl) { display: none; }
   html[lang="en"] .hdr-menu { display: inline-flex; }
@@ -364,8 +258,8 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
   .hdr-in { column-gap: 12px; }
   .hdr-name { padding: 0 4px; }
   .hdr, .mnav { --logo-h: 10px; }
-  /* (the current section's seam on the line, standing for the words a phone has no room for: off since 2026-12-01,
-     Luka: "that stepper is extra on mobile version, it's not needed". The header's line stays plain on a phone.) */
+  /* The current section's seam on the line, standing for the words a phone has no room for. The header's line
+     stays plain on a phone. */
   .hdr-at { display: none; }
 }
 /* smaller phones: the logo a size down; the smallest: the menu's two lines alone, in a square the size of a
@@ -377,8 +271,6 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
 }
 @media (max-width: 349px) {
   .hdr, .mnav { --logo-h: 8px; }
-  .mnav-top .seg a { padding: 0 8px; }
-  .mnav-top .seg a:first-child { padding-left: 0; }
 }
 
 /* ---------- Phone menu: a full-screen sheet ---------- */
@@ -403,58 +295,48 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
   .mnav-top .hdr-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
-/* The sheet fits the screen (2026-12-01, Luka: "make sure it's not scrollable"): a column the screen's height, the
-   sections at the top, sized by the screen's height as well as its width so the six always fit; the button and what
-   is under it at the foot. (It still scrolls on a phone held sideways, where nothing could fit.) */
+/* The sheet fits the screen: a column the screen's height, the sections at the top, sized by the screen's height
+   as well as its width so the six always fit; the button and what is under it at the foot. */
 .mnav:not([hidden]) { display: flex; flex-direction: column; }
 .mnav-top { flex: none; }
 .mnav-body {
   flex: 1 0 auto; display: flex; flex-direction: column; gap: clamp(18px, 3.4svh, 32px);
   padding: clamp(2px, 1svh, 10px) var(--pad) calc(clamp(14px, 2.6svh, 28px) + env(safe-area-inset-bottom));
 }
-/* the sections in the text face, large, each over a hairline; the page you are on is lit as on a desktop: a seam of
-   the light on its line, under the word. --mn-y: a row's air above and below its word (the seam is placed by it).
-   --mn-fit: the most a name can be for all the sections (--mn-n, Header.astro) to fit the screen's height with the
-   top row, the buttons and the foot (188px) and the air between them (7svh); never bigger than that (2026-12-15: in
-   a phone's Safari, whose bars take a good part of the screen, the eight names ran the foot off the screen, the
-   address and the channels cut, on every iPhone from the SE to the Pro Max) */
+/* The sections in the text face, large, each over a hairline. */
 .mnav-links {
   --mn-y: clamp(5px, 1.3svh, 13px); display: grid;
   --mn-fit: calc(((93svh - 188px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8) - 2 * var(--mn-y) - 1px) / 1.08);
 }
 .mnav-links a {
   display: flex; padding: var(--mn-y) 0; border-bottom: 1px solid var(--rule);
-  font: 500 min(clamp(24px, min(8.2vw, 4.6svh), 38px), max(22px, var(--mn-fit)))/1.08 var(--f-text); letter-spacing: .01em;
+  font: 500 min(clamp(24px, min(8.2vw, 4.6svh), 38px), max(22px, var(--mn-fit)))/1.08 var(--f-text);
   color: var(--fg); transition: color .25s ease;
 }
 .mnav-links a span { position: relative; min-width: 0; }
-/* (the page you are on: the club's lily at the right of its name, in place of the line of light under it: 2026-12-13,
-   the club's notes 1.5, N03) */
+/* The page you are on: the club's lily at the right of its name, in place of the line of light under it. */
 .mnav-links a { align-items: center; }
 .mnav-lily { flex: none; height: .82em; width: auto; margin-left: .42em; }
 .mnav-links a:active { color: var(--shirt); }
-/* (a phone held sideways: landscape.css sets the rows' air to 4px; the seam follows it) */
+/* a phone held sideways: landscape.css sets the rows' air to 4px; the seam follows it */
 @media (orientation: landscape) and (max-height: 500px) { .mnav-links { --mn-y: 4px; --mn-fit: 999px; } }
 
-/* at the foot (2026-12-13, the club's notes 1.5, N05/N06): the booking and the call side by side, as on the phone's
-   bar (the call at the right, the bar's frame with «Звонок»: .mbar-call); under them, over a hairline, the sheet's
-   foot: the address and the hours on the left, the club's channel and its VK group as their marks on the right
-   (global.css, .ic-btn) */
+/* At the foot: the booking and the call side by side, as on the phone's bar (the call at the right, the bar's
+   frame with «Звонок»:.mbar-call). */
 .mnav-info { margin-top: auto; display: grid; gap: 16px; justify-items: start; }
-.mnav-act { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
+.mnav-act { display: flex; align-items: center; width: 100%; max-width: 460px; }
 .mnav-book { flex: 1; min-width: 0; }
-/* (the menu's call is the bar's: a frame with «Звонок» beside its phone) */
+/* the menu's call is the bar's: a frame with «Звонок» beside its phone */
 .mnav-call { height: 52px; }
 .mnav-book { padding-inline: 16px; }
-/* the foot of the sheet, under a hairline: where and when on the left (two quiet lines), the channel and the VK group
-   as their marks on the right */
+/* the foot of the sheet, under a hairline: where and when on the left (two quiet lines), the channel and the VK
+   group as their marks on the right */
 .mnav-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 460px;
   padding-top: 16px; border-top: 1px solid var(--rule);
 }
 .mnav-foot .mnav-visit { display: grid; gap: 2px; min-width: 0; }
 .mnav-reach { display: flex; flex: none; align-items: center; gap: 10px; }
-.mnav-reach .ic-btn { width: 40px; height: 40px; }
 .mnav-visit { margin: 0; font: 400 14px/1.45 var(--f-text); color: var(--fg-2); }
 /* tablets held upright: the same sheet, a size up */
 @media (min-width: 600px) and (min-height: 700px) {
@@ -463,8 +345,8 @@ html[data-v-hover="slit"] .hdr-links a:not(.on)::after { filter: brightness(calc
   .mnav-body { gap: 40px; padding-top: 24px; }
 }
 
-/* the sheet drops like a curtain, the links follow one by one, and the two lines of the button turn into a cross;
-   closing lifts it away again (Header.astro waits 340ms) */
+/* the sheet drops like a curtain, the links follow one by one, and the two lines of the button turn into a
+   cross; closing lifts it away again (Header.astro waits 340ms) */
 @keyframes nav-curtain-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes nav-curtain-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
 @keyframes nav-x { from { translate: 0 0; rotate: 0deg; } }
@@ -475,125 +357,67 @@ html.motion .mnav:not([hidden]) .is-close i::after { animation: nav-x .5s var(--
 html.motion .mnav.closing { animation: nav-curtain-out .32s cubic-bezier(.5, 0, .2, 1) both; }
 
 /* ---------- Phone dock ----------
-   (2026-12-13, the club's notes 1.5, F05 and N04: the call moved to the right and made easy to see, "текущий тёмный
-   вид не устраивает", and the booking given a new look; Luka chose D of six versions.) The bar is the header's twin at
-   the foot, its black with a hairline along its top, and on it two buttons: «Забронировать», the site's own main
-   button, the red enamel block (global.css), its letters set out across it, and at its right «Звонок», a frame of
-   shirt white with the phone beside the word, which asks for a call back (Ask.astro). (Until then the phone sat
-   white on the black at the left, the logo's L glowing between it and «Забронировать».)
-   It steps out of the way while you type in a form, and while the page's own red «Забронировать» is on screen
-   (Luka: "two book buttons on one screen"). */
+   The bar is the header's twin at the foot, its black with a hairline along its top, and on it two buttons:
+   «Забронировать», the site's own main button, the red enamel block (global.css), its letters set out across it. */
 .mbar {
   position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
   display: flex; align-items: center; gap: 10px;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 12px;
-  /* (the header's black, quite solid: the page's words passing under it never show through) */
+  /* the header's black, quite solid: the page's words passing under it never show through */
   background: #050506;
   box-shadow: inset 0 1px 0 var(--nav-rule);
-  /* (its fade as long as its slide: a quicker fade read as a blink; 2026-12-16) */
+  /* Its fade as long as its slide: a quicker fade read as a blink. */
   transition: translate .5s var(--ease-out), opacity .5s var(--ease-out);
 }
 .mbar a.mbar-book { flex: 1; min-width: 0; height: 50px; padding: 0 16px; }
 /* «Забронировать» set out letter by letter across the block, as the header's name sets out its own letters (the
    spacing is the type's own, so it is the same on every phone) */
-.mbar-word { display: flex; align-items: center; justify-content: center; gap: .34em; width: 100%; font-size: 12px; letter-spacing: 0; }
+.mbar-word { display: flex; align-items: center; justify-content: center; width: 100%; font-size: 12px; }
 .mbar-word > span { display: block; }
-/* (a space: the gaps on its two sides and a little more, as a word space is in spaced capitals) */
+/* a space: the gaps on its two sides and a little more, as a word space is in spaced capitals */
 .mbar-word > i { width: .25em; }
-/* the call (2026-12-13, Luka chose it from six: "go D"): a second button at once, a frame of shirt white with
-   «Звонок» beside its phone, as the site's own dark buttons are framed; pressed, the frame comes up white */
+/* The call: a second button at once, a frame of shirt white with «Звонок» beside its phone, as the site's own
+   dark buttons are framed; pressed, the frame comes up white */
 .mbar-call {
   position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 50px; padding: 0 15px; border: 0; border-radius: 0;
-  color: var(--shirt); background: none; box-shadow: inset 0 0 0 1px rgb(236 236 232 / .62);
   -webkit-tap-highlight-color: transparent; transition: box-shadow .2s var(--ease-on), background-color .2s var(--ease-on), scale .2s var(--ease-on);
 }
 .mbar-call .fic { width: 18px; height: 18px; stroke-width: 1.45; }
-.mbar-call-t { font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; }
-.mbar-call:active { scale: .97; background-color: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px var(--shirt); }
-.mbar-call:focus-visible { outline: 1px solid var(--lit); outline-offset: 3px; }
+.mbar-call-t { font: var(--label-wght) 11px/1 var(--f-label); font-stretch: var(--label-wdth); text-transform: uppercase; }
+.mbar-call:active { scale: .97; }
 
-/* ---------- The bar's other versions, set aside (data/variants.ts, 'bar', settled on D, «words») ----------
-   Kept as the client keeps what it sets aside: flip `settled` off to see them again. Each is a stylesheet only. */
-/* (the round call they share, without its word, and the booking's wider letters) */
-html:is([data-v-bar="steel"], [data-v-bar="capsule"], [data-v-bar="fab"]) .mbar .mbar-call { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border-radius: 50%; }
-html:is([data-v-bar="steel"], [data-v-bar="capsule"], [data-v-bar="duo"], [data-v-bar="plate"], [data-v-bar="fab"]) .mbar .mbar-call-t { display: none; }
-html:is([data-v-bar="steel"], [data-v-bar="capsule"], [data-v-bar="duo"], [data-v-bar="plate"], [data-v-bar="fab"]) .mbar-word { gap: .62em; font-size: 13px; }
-html:is([data-v-bar="steel"], [data-v-bar="capsule"], [data-v-bar="duo"], [data-v-bar="plate"], [data-v-bar="fab"]) .mbar .mbar-call .fic { width: 22px; height: 22px; stroke-width: 1.6; }
-/* now (until 2026-12-13): the call a round of the brandbook's steel, the phone drawn dark in it */
-html[data-v-bar="steel"] .mbar .mbar-call {
-  color: #141516; background: var(--steel-grad);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 0 0 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .65), 0 6px 16px -6px rgb(0 0 0 / .9);
-}
-/* A, the capsule: floating clear of the screen's edges, a dark pill in one hairline holding the booking as a red pill
-   and the call as a round of shirt white */
-html[data-v-bar="capsule"] .mbar {
-  left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 5px; gap: 5px; border-radius: 999px;
-  background: rgb(12 12 14 / .94); box-shadow: inset 0 0 0 1px rgb(236 236 232 / .16), 0 14px 34px -10px rgb(0 0 0 / .95);
-}
-html[data-v-bar="capsule"] .mbar a.mbar-book { height: 50px; border-radius: 999px; overflow: hidden; }
-html[data-v-bar="capsule"] .mbar .mbar-call { color: #101112; background: var(--shirt); box-shadow: inset 0 -2px 0 rgb(0 0 0 / .12); }
-/* B, two blocks: edge to edge, the booking a block of shirt white with its letters in black, the call the red enamel */
-html[data-v-bar="duo"] .mbar { padding: 0 0 env(safe-area-inset-bottom); gap: 0; box-shadow: none; }
-html[data-v-bar="duo"] .mbar a.mbar-book { height: 58px; color: #0c0c0d; background: var(--shirt); box-shadow: none; }
-html[data-v-bar="duo"] .mbar a.mbar-book::before { background: rgb(0 0 0 / .1); }
-html[data-v-bar="duo"] .mbar .mbar-call {
-  width: 78px; height: 58px; padding: 0; border-radius: 0; color: #fff;
-  background: linear-gradient(180deg, var(--crimson-hi), var(--crimson) 48%, #850a11) var(--crimson); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
-}
-/* C, the brooch: a plate of the brandbook's steel with «Забронировать» struck into it, the call in red enamel at its end */
-html[data-v-bar="plate"] .mbar { padding: 0 0 env(safe-area-inset-bottom); gap: 0; background: var(--steel-grad); box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), inset 0 -1px 0 rgb(0 0 0 / .3); }
-html[data-v-bar="plate"] .mbar a.mbar-book { height: 58px; color: #141518; background: none; box-shadow: none; text-shadow: 0 1px 0 rgb(255 255 255 / .45); }
-html[data-v-bar="plate"] .mbar a.mbar-book::before { background: rgb(0 0 0 / .08); }
-html[data-v-bar="plate"] .mbar .mbar-call {
-  width: 78px; height: 58px; padding: 0; border-radius: 0; color: #fff;
-  background: linear-gradient(180deg, var(--crimson-hi), var(--crimson) 48%, #850a11) var(--crimson); box-shadow: inset 1px 0 0 rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .2);
-}
-/* E, the call afloat: the booking across the bar, the call a round of shirt white standing up over its right corner */
-html[data-v-bar="fab"] .mbar a.mbar-book { padding-right: 80px; }
-html[data-v-bar="fab"] .mbar .mbar-call {
-  position: absolute; right: 16px; bottom: calc(100% - 30px); width: 60px; height: 60px; color: #101112; background: var(--shirt);
-  box-shadow: 0 0 0 5px #050506, 0 10px 24px -8px rgb(0 0 0 / .95);
-}
-html[data-v-bar="fab"] .mbar .mbar-call .fic { width: 24px; height: 24px; }
-/* (the cells, if they are ever switched back on: MobileBar.astro, CELLS) */
-.mbar .mbar-act { display: grid; place-items: center; width: 54px; border: 0; background: var(--steel); color: var(--shirt); }
-.mbar-act .fic { width: 21px; height: 21px; }
+/* ---------- The bar's other versions ----------
+   Each is a stylesheet only. */
+/* the cells, if they are ever switched back on: MobileBar.astro, CELLS */
 @media (min-width: 900px) { .mbar { display: none; } }
 @media (max-width: 899px) {
   :root { --dock: calc(66px + env(safe-area-inset-bottom)); }
-  /* (each version's own height, so the end of every page stays clear of it) */
-  :root[data-v-bar="capsule"] { --dock: calc(76px + env(safe-area-inset-bottom)); }
-  :root:is([data-v-bar="duo"], [data-v-bar="plate"]) { --dock: calc(58px + env(safe-area-inset-bottom)); }
-  /* room at the end of every page so the bar never covers the last lines; none while the bar has stepped away for
-     the page's own button (MobileBar.astro, html.dock-away), or it is an empty band under the footer */
+  /* room at the end of every page so the bar never covers the last lines; none while the bar has stepped away
+     for the page's own button (MobileBar.astro, html.dock-away), or it is an empty band under the footer */
   body:not(.bare) { padding-bottom: var(--dock); }
   html.dock-away body:not(.bare) { padding-bottom: 0; }
   /* while you type in a form, the button steps out of the way */
-  /* (.is-typing: MobileBar.astro, while a field that brings up the keyboard has the focus; it was a :has() on the
-     body, which the browser asked of the whole page at every change, 2026-12-01: speed) */
+  /* .is-typing: MobileBar.astro, while a field that brings up the keyboard has the focus. */
   .mbar:is(.is-typing, .is-away) {
     translate: 0 calc(100% + 40px); opacity: 0; pointer-events: none;
   }
 }
 
 /* ---------- Between pages: the bar holds still and the seam glides along the line to the new section ----------
-   (cross-document view transitions) The bar and its row are parts of their own in the change, so they don't dip
-   through black with the page: whatever is the same on both pages stays put (the old picture and the new are added
-   to each other as they cross, so nothing blinks), and only the current section's seam moves, along the line to
-   its new word (on a phone, to its new place on the line). (The word doesn't travel with it: for a moment the old
-   name and the new one would cross in mid-air, «ГЛАВНФИША».) */
+   (Cross-document view transitions) The bar and its row are parts of their own in the change, so they don't dip
+   through black with the page: whatever is the same on both pages stays put, and only the current section's seam
+   moves. */
 .hdr-bar { view-transition-name: hdr-bar; }
 .hdr-in { view-transition-name: hdr-in; }
 .hdr-light { view-transition-name: hdr-light; }
 .hdr-at { view-transition-name: hdr-at; }
 ::view-transition-group(hdr-light), ::view-transition-group(hdr-at) { animation-duration: .45s; animation-timing-function: var(--ease-nav); }
 ::view-transition-old(hdr-light), ::view-transition-new(hdr-light) { height: 100%; }
-/* (the dock is a part of its own in a change, global.css: its black bar stays put while the page changes under it) */
-/* (while the phone menu is open the header lies under it: pictured on its own, it would stand over the sheet for
+/* the dock is a part of its own in a change, global.css: its black bar stays put while the page changes under it */
+/* While the phone menu is open the header lies under it: pictured on its own, it would stand over the sheet for
    the length of the change. The sheet's top row is where the header's row is, so the new page's header simply
-   comes in in its place. And while the 18+ door stands, the seam is no part of its own either, as gate.css has it
-   for the rest of the header.) */
+   comes in in its place. */
 html.mnav-open :is(.hdr-bar, .hdr-in, .hdr-light, .hdr-at) { view-transition-name: none; }
 html.js:not(.age-ok) .hdr-at { view-transition-name: none; }
 
@@ -611,10 +435,8 @@ html.motion.gate-out .hdr-bar::after { animation: hdr-line 1.2s var(--ease-out) 
 
 /* ---------- Before the 18+ question (html.door-unasked; Base.astro sets it before the first paint) ----------
    A document the door links to (the privacy policy and the three beside it) is open to read before the question is
-   answered, and nothing else is: the sections, the menu, the booking bar and the ways to write or call are put away
-   (Luka, 2026-12-09, from a phone: "I press WhatsApp and a few more buttons and I'm redirected when the user hasn't
-   pressed yes"). The bar keeps the logo and the languages, and one way on, «Назад»: back to the door. The footer keeps
-   its small print and the documents' own links. Once the door is answered the page is as any other. */
+   answered, and nothing else is: the sections, the menu, the booking bar and the ways to write or call are put
+   away. */
 .hdr-back {
   display: none; align-items: center; gap: 12px; height: 44px; padding: 0 0 0 14px;
   font: var(--label-wght) 12px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase;
@@ -625,18 +447,14 @@ html.motion.gate-out .hdr-bar::after { animation: hdr-line 1.2s var(--ease-out) 
 .hdr-back i::before { content: ''; position: absolute; left: 0; top: -3px; width: 7px; height: 7px; border-left: 1px solid currentColor; border-bottom: 1px solid currentColor; rotate: 45deg; }
 .hdr-back:active { scale: .96; }
 html.door-unasked .hdr-back { display: inline-flex; }
-html.door-unasked :is(.hdr-links, .hdr-hl, .hdr-at, .hdr-book, .hdr-menu, .mnav, .mbar, .ftg-bill, .ft-cta) { display: none !important; }
+html.door-unasked :is(.hdr-links, .hdr-hl, .hdr-at, .hdr-book, .hdr-menu, .mnav, .mbar, .ftg-bill) { display: none !important; }
 html.door-unasked { --dock: 0px; }
-/* (and the footer only as tall as what it keeps: held to a screen with its columns put away, the name took the room
-   they left and its depth's steps were drawn apart to fill it, line by line down the screen, 2026-12-11, Luka: "this
-   bugged footer happens when you go from the loader to the privacy page") */
+/* And the footer only as tall as what it keeps. */
 html.door-unasked .ftg { height: auto; min-height: 0; }
 
-
-/* ---------- The language: a small flag (LangFlag.astro; 2026-12-13, the club's notes 1.5, H03) ----------
+/* ---------- The language: a small flag ----------
    The page's flag with a small chevron, at the top left of the bar and of the phone menu's top row; a tap opens the
-   three under it, each with its flag and its own name, the one you are on lit; Chinese, until the site is translated,
-   stands quiet with «скоро». */
+   three under it, each with its flag and its own name, the one you are on lit. */
 .lgf { position: relative; }
 .lgf > summary {
   list-style: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding-right: 6px;
@@ -651,13 +469,13 @@ html.door-unasked .ftg { height: auto; min-height: 0; }
 .lgf > summary:focus-visible { outline: 1px solid var(--lit); outline-offset: 2px; }
 .lgf-list {
   position: absolute; z-index: 80; top: calc(100% + 4px); left: -10px; min-width: 176px;
-  list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px;
-  background: rgb(8 8 9 / .97); box-shadow: inset 0 0 0 1px var(--rule-2), 0 18px 40px -14px rgb(0 0 0 / .9);
+  list-style-type: ""; margin: 0; padding: 6px; display: grid; gap: 2px; box-shadow: inset 0 0 0 1px var(--rule-2), 0 18px 40px -14px rgb(0 0 0 / .9);
 }
 .lgf-a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; font: 400 15px/1 var(--f-text); color: var(--fg-2); transition: background-color .2s ease, color .2s ease; }
 .lgf-a[aria-current] { color: var(--shirt); background: rgb(255 255 255 / .05); }
 @media (hover: hover) { a.lgf-a:hover { color: var(--shirt); background: rgb(255 255 255 / .07); } }
-.lgf-soon { cursor: default; color: var(--ash); }
-.lgf-soon .lgf-flag { opacity: .6; }
-.lgf-soon em { margin-left: auto; padding-left: 14px; font: var(--label-wght) 10px/1 var(--f-label); font-stretch: var(--label-wdth); letter-spacing: var(--label-track); text-transform: uppercase; font-style: normal; }
 html.motion .lgf[open] .lgf-list { animation: rv-fade .2s var(--ease-out); }
+
+/* one black for the frame's floating parts: this list of languages, the menu page's tabs, the cookie card */
+:root { --chrome: #050506; }
+:root .lgf-list { background: var(--chrome); }

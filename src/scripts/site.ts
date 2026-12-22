@@ -1,8 +1,6 @@
 // Small site-wide behaviours, loaded on every page.
+import { saving } from './line';
 import { track, linkEvent } from './track';
-import { clubHour, pinnedHour } from '../data/hero';
-import { site } from '../data/site';
-import { seeThrough } from './seethrough';
 
 // 1. Count the page view and every tap on a booking, call, messenger or directions link.
 track('view');
@@ -12,17 +10,12 @@ document.addEventListener('click', (e) => {
   if (name) track(name);
 }, { capture: true });
 
-// 1b. A link to a place on the same page that is several screens away (the gallery's «14 фильмов», past the whole
-// photo walk) jumps there at once, instead of gliding through everything on the way and flashing pictures that
-// haven't loaded. Short jumps keep their smooth scroll. The browser still follows the link itself, so the address
-// and the keyboard's starting point move to the target as usual; only the glide (smooth scrolling here, or the
-// smooth scroller's own handler, which listens further up) is skipped.
+// 1B.
 document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
-  // (a link that opens a window where you are is no jump: Вакансии's «Заполнить анкету» and its roles, #apply, open
-  // the application (Apply.astro). Stopped here, on a phone, where that section is more than three screens down,
-  // they only jumped to it, and the window never opened.)
+  // A link that opens a window where you are is no jump: Вакансии's «Заполнить анкету» and its roles, #apply, open
+  // the application (Apply.astro).
   if (!a || a.hasAttribute('data-apply')) return;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash.length < 2) return;
@@ -40,7 +33,7 @@ document.addEventListener('click', (e) => {
   requestAnimationFrame(() => requestAnimationFrame(() => { html.style.scrollBehavior = was; }));
 }, { capture: true });
 
-// 2. WhatsApp links open with a ready message ("I'd like to book…", plus the event or occasion if any).
+// 2. WhatsApp links open with a ready message.
 const hello = document.body.dataset.waHello;
 if (hello) {
   const context = document.body.dataset.waContext;
@@ -50,8 +43,9 @@ if (hello) {
     a.href += (a.href.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(text);
   };
   document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach(greet);
-  // (a built page keeps the number out of the link until someone reaches for it, and then calls this: tools/build/guard.mjs)
-  (window as unknown as { __hlWa?: typeof greet }).__hlWa = greet;
+  // a built page keeps the number out of the link until someone reaches for it, and then calls this:
+  // tools/build/guard.mjs
+  window.__hlWa = greet;
 }
 
 // 3. Events that have passed disappear from lists; an event page that has passed says so.
@@ -65,20 +59,9 @@ document.querySelectorAll<HTMLElement>('[data-events]').forEach((list) => {
   const empty = list.parentElement?.querySelector<HTMLElement>('[data-events-empty]');
   if (!any && empty) { list.hidden = true; empty.hidden = false; }
 });
-document.querySelectorAll<HTMLElement>('[data-event-past]').forEach((el) => {
-  if ((el.dataset.eventPast || '') < iso) el.hidden = false;
-});
 
-// 4. Films. Those marked data-autoplay play, muted, while they are on screen. On a mouse, a photo with
-//    data-loop plays its short film while the pointer is over it, or, marked data-autoloop as well (Photo's
-//    `autoplay`), whenever it is on screen. Nothing plays for reduced motion.
-//    (An iPhone in Low Power Mode refuses to start them without a touch: the next tap starts those on screen.)
+// 4. Films. Those marked data-autoplay play, muted, while they are on screen.
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// A frame whose film has its black keyed out (data-loop-cut: the Афиша's posters, VP9 with alpha) plays that film
-// where the browser shows a film's transparency; elsewhere the poster keeps its keyed photo, still (seethrough.ts).
-/** The film a frame plays, or none: its see-through film, or its own (none if it has only a see-through one that
- *  this browser can't show) */
-const filmSrc = (frame: HTMLElement) => (frame.dataset.loopCut ? (seeThrough ? frame.dataset.loopCut : undefined) : frame.dataset.loop);
 if (!still && 'IntersectionObserver' in window) {
   const onScreen = new Set<HTMLVideoElement>();
   let refused = false;
@@ -109,7 +92,7 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
       film.playsInline = true;
       film.preload = 'auto';
       film.setAttribute('aria-hidden', 'true');
-      film.src = filmSrc(frame)!;
+      film.src = frame.dataset.loop!;
       frame.append(film);
     }
     return film;
@@ -123,18 +106,14 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     ? new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? play : pause)(e.target as HTMLElement)), { threshold: 0.3 })
     : null;
   document.querySelectorAll<HTMLElement>('[data-loop]').forEach((frame) => {
-    if (!filmSrc(frame)) return;
     if (auto && frame.hasAttribute('data-autoloop')) return auto.observe(frame);
-    const host = frame.closest<HTMLElement>('a, .fig, .pt') || frame;
+    const host = frame.closest<HTMLElement>('a, .fig') || frame;
     host.addEventListener('pointerenter', () => play(frame));
     host.addEventListener('pointerleave', () => pause(frame));
   });
 }
 
-// 4b. Arriving at a part of a page (/ru/#models: the way back from the gallery). The browser lands on it at once,
-//     but the stages and rows above it that hold still while the page scrolls only take their full length when
-//     their scripts have measured them, which would leave the visitor short of it. While the page settles (its
-//     fonts, pictures and those measurements, the first moments), keep that part in place, until they move.
+// 4B. Arriving at a part of a page (/ru/#models: the way back from the gallery).
 (() => {
   let aim: HTMLElement | null = null;
   try { aim = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch { aim = null; }
@@ -154,18 +133,10 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   setTimeout(release, 6000);
 })();
 
-// 5. Phones have no hover: a photo's film starts as soon as the photo is on screen (about a third of it in view
-//    above the dock), one film at a time: the one nearest the middle of the screen, so in a swipe row it is the
-//    card you swiped to, and it starts while the card is still sliding in. While a film plays, the next one on
-//    the page is fetched, so it is ready when it arrives: once the one playing has all it needs, so that on a slow
-//    line the two don't share it (2026-12-10, the phone speed audit). A film whose part of the page is two screens
-//    away is let go, so a phone holds only the films near it (none was, and Safari closes a tab that holds too
-//    much); coming back, it is fetched again from the browser's cache, its photo showing meanwhile. Not for reduced
-//    motion or when the phone asks to save data.
-const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').matches && 'IntersectionObserver' in window) {
+// 5.
+if (!still && !saving() && !matchMedia('(hover: hover) and (pointer: fine)').matches && 'IntersectionObserver' in window) {
   const DOCK = 90; // the call/book bar along the bottom of the screen
-  const frames = [...document.querySelectorAll<HTMLElement>('[data-loop]')].filter((f) => filmSrc(f));
+  const frames = [...document.querySelectorAll<HTMLElement>('[data-loop]')];
   let current: HTMLElement | null = null;
   let refused = false; // the phone would not start a film without a touch (iPhone in Low Power Mode)
   const filmOf = (frame: HTMLElement) => {
@@ -183,7 +154,7 @@ if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').mat
       film.setAttribute('webkit-playsinline', '');
       film.preload = 'auto';
       film.setAttribute('aria-hidden', 'true');
-      film.src = filmSrc(frame)!;
+      film.src = frame.dataset.loop!;
       frame.append(film);
     }
     return film;
@@ -211,14 +182,14 @@ if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').mat
     film.load();
     film.remove();
   };
-  // (watched by their parts of the page, not one by one: a card along a sideways row is out of sight while its row
-  // is in view)
+  // watched by their parts of the page, not one by one: a card along a sideways row is out of sight while its row is
+  // in view
   const far = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) frames.forEach((f) => { if (e.target.contains(f)) drop(f); });
   }), { rootMargin: '200% 0px' });
   new Set(frames.map((f) => f.closest('section') || f)).forEach((part) => far.observe(part));
-  // how much of each photo is on screen above the dock, 0 to 1, along both axes (a photo taller or wider than
-  // the screen counts as fully in view when it fills it)
+  // how much of each photo is on screen above the dock, 0 to 1, along both axes (a photo taller or wider than the
+  // screen counts as fully in view when it fills it)
   const share = new Map<HTMLElement, number>();
   const pick = () => {
     const cx = innerWidth / 2;
@@ -252,11 +223,7 @@ if (!still && !saveData && !matchMedia('(hover: hover) and (pointer: fine)').mat
   addEventListener('touchend', () => { if (refused && current) start(current); }, { passive: true });
 }
 
-// 6. Switching language keeps your place (2026-11-13, the client: "stay on the same section when switching language
-//    and not reload"). The other language is a page of its own, so the browser does go there; what it notes here is
-//    where you are: the part of the page at the top of the screen (main's blocks and the footer, the same on both
-//    pages) and how far into it. Base.astro opens the other page right there before it is first drawn, and the change
-//    of language is a soft cross-fade of the words in place (global.css, the 'lang' transition).
+// 6. Switching language keeps your place.
 document.addEventListener('click', (e) => {
   const a = (e.target as Element | null)?.closest?.('a[hreflang]') as HTMLAnchorElement | null;
   const m = e as MouseEvent;
@@ -278,24 +245,3 @@ document.addEventListener('click', (e) => {
     sessionStorage.setItem('hl-lang', JSON.stringify({ t: Date.now(), to: to.pathname, ...at }));
   } catch { /* no storage: the other page simply opens at its top */ }
 });
-
-// 7. The club's hour through the night (data/hero.ts: open, late after 04:00, closed from closing to opening). The
-//    page's head set html[data-hour] before the first paint (AgeGate.astro carries that script, on every page with the
-//    18+ door); a page without the door gets it here. While the page stays open the hour is read again at every turn
-//    of the minute and whenever the tab comes back, and when it changes the light changes with it (global.css) and
-//    the page is told (hotland:hour: the home page's door shuts at closing and opens at the opening). (In dev and
-//    preview builds ?hour= can pin it for the visit: data/hero.ts.)
-(() => {
-  const root = document.documentElement;
-  const pin = pinnedHour();
-  const check = () => {
-    const hour = pin ?? clubHour(Date.now(), site.hours).hour;
-    if (root.dataset.hour === hour) return;
-    root.dataset.hour = hour;
-    dispatchEvent(new Event('hotland:hour'));
-  };
-  check();
-  const tick = () => { check(); setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50); };
-  setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-})();

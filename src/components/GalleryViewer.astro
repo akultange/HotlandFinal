@@ -1,13 +1,8 @@
 ---
-// The gallery's full-screen viewer, for the photos and the films. Opened by the 'gx:view' event
-// ({ list: 'photos' | 'films', i, from, only? }; `only`: the pictures it turns through, by their places on the page, when
-// one night's are being looked at). Arrows, swipe sideways, Esc, pull down or the close button;
-// keyboard focus stays inside while it is open and goes back where it came from. With motion the picture
-// flies out of the page into place and back again. With reduced motion a film waits with its own controls:
-// it takes the focus, and its keys (space, the arrows) are its own while it has it.
-// A photograph stands in the middle of the screen, between the controls; a film's words (its name and a line
-// about it) go with it, close under its foot. While a photograph's full file is on its way, the copy the page
-// already shows stands in for it.
+// The gallery's full-screen viewer, for the photos and the films. Opened by the 'gx:view' event ({ list: 'photos' |
+// 'films', i, from, only? }; `only`: the pictures it turns through, by their places on the page, when one night's are
+// being looked at). Arrows, swipe sideways, Esc, pull down or the close button. With motion the picture flies out of
+// the page into place and back again.
 import { type Lang, tr } from '../data/i18n';
 import { galleryPhotos, galleryFilms } from '../data/gallery';
 import '../styles/gallery.css';
@@ -16,8 +11,8 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ru = lang === 'ru';
 const zh = lang === 'zh';
-// Russian typesetting: in the line under a film's name a short word stays with the word after it. (The line is set
-// as plain text, so a no-break space does it, not format.ts's span.)
+// Russian typesetting: in the line under a film's name a short word stays with the word after it. (The line is set as
+// plain text, so a no-break space does it, not format.ts's span.)
 const tie = (s: string) => (ru ? s.replace(/(?<=^|\s)(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|из|от|для|без|под)\s/gi, '$1\u00a0') : s);
 const data = {
   // the photographs carry no words in the viewer either (their alt text stays on the picture for screen readers)
@@ -70,8 +65,8 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
     const prevB = lb.querySelector<HTMLButtonElement>('.gxv-prev')!;
     const nextB = lb.querySelector<HTMLButtonElement>('.gxv-next')!;
     const phoneQ = matchMedia('(max-width: 899px)');
-    // the upright cuts of pictures and films are for phones held upright; a phone on its side (a short, wide
-    // screen) shows the picture the full height, with the controls at its sides (landscape.css)
+    // the upright cuts of pictures and films are for phones held upright; a phone on its side (a short, wide screen)
+    // shows the picture the full height, with the controls at its sides (landscape.css)
     const uprightQ = matchMedia('(max-width: 899px) and (orientation: portrait)');
     const shortQ = matchMedia('(orientation: landscape) and (max-height: 500px)');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,11 +85,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       return a / b;
     };
     /** Where an entry stands: the biggest box of its shape that fits between the controls (measured where they
-     *  stand: «Закрыть» above; on a phone the arrows and the count below, on a computer the arrows at the sides).
-     *  A photograph has no words and takes the middle of the screen. A film's words go with it: they take the room
-     *  they need under its foot (measured, so three lines on a narrow phone never run into the film), and the two
-     *  are centred together. `cap` is where the words start; null on a phone held sideways, where the picture
-     *  takes the full height and the film's name lies over its foot (gallery.css). */
+     *  stand: «Закрыть» above; on a phone the arrows and the count below, on a computer the arrows at the sides). */
     function fit(e: Entry) {
       const r = ratioOf(e);
       const vw = lb.clientWidth || innerWidth, vh = lb.clientHeight || innerHeight, ph = phoneQ.matches, sh = shortQ.matches;
@@ -133,8 +124,6 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       const d = document.createElement('div');
       d.className = 'gxv-media';
       if (kind === 'photos') {
-        // the page's own copy of this picture (the one just looked at, so it is here already) stands in, as the
-        // box's ground, until the full file has come; a picture the page has not loaded yet gets its small copy
         const small = document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.querySelector('img');
         const standIn = (small?.complete && small.naturalWidth && small.currentSrc) || e.thumb;
         if (standIn) d.style.backgroundImage = `url("${standIn}")`;
@@ -164,7 +153,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
       seat(d, e);
       return d;
     }
-    // (the words are set before the picture is made: it is seated by their height)
+    // the words are set before the picture is made: it is seated by their height
     function caption() {
       const e = list[at];
       nNow.textContent = pad2(at + 1);
@@ -254,11 +243,11 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
         const back = moved
           ? document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.querySelector<HTMLElement>('.gxd-open')
           : lastFocus;
-        // (in the rows the page is scrolled to it, and the focus may bring it the rest of the way)
+        // in the rows the page is scrolled to it, and the focus may bring it the rest of the way
         back?.focus({ preventScroll: walk || !moved });
       };
-      // a different photo than the one you opened: the page moves on to it underneath (the walk walks
-      // there; the rows scroll it to the middle of the screen)
+      // a different photo than the one you opened: the page moves on to it underneath (the walk walks there; the rows
+      // scroll it to the middle of the screen)
       if (moved) {
         if (walk) document.dispatchEvent(new CustomEvent('gx:goto', { detail: { i: ids[at] } }));
         else document.querySelectorAll<HTMLElement>('.gxd-item')[ids[at]]?.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
@@ -288,7 +277,7 @@ const label = { photos: ru ? 'Фото на весь экран' : zh ? '全屏�
         gsap.fromTo(media, { x: d * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
         gsap.to(old, { x: `-=${d * 80}`, opacity: 0, duration: 0.4, ease: 'power2.in', onComplete: () => old.remove() });
       } else old?.remove();
-      // the focus was on the film that just left: it moves to the one that came
+      // The focus was on the film that just left.
       if (hadFocus) (player() ?? closeB).focus({ preventScroll: true });
     }
 

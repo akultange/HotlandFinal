@@ -1,12 +1,12 @@
 # The 3D door's surfaces, made here: architectural concrete for the two slabs (cast in formwork panels, with their
 # tie holes, pour lines, pores and weather streaks), the same as a tile for the wall round them, and a wet stone floor.
 # Each as three pictures: colour, a normal map (the relief the light rakes across) and one of occlusion (R) and
-# roughness (G).   python3 tools/door3d/textures.py   ->  tools/door3d/out/*.webp
+# roughness (G).   python3 tools/scenes/door/textures.py   ->  tools/scenes/door/out/*.webp
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
-OUT = 'tools/door3d/out/'
+OUT = 'tools/scenes/door/out/'
 import os
 os.makedirs(OUT, exist_ok=True)
 

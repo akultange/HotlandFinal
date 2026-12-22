@@ -1,11 +1,6 @@
 ---
-// Membership and parties. «Между»: the cards stand on a plate of blackened steel, bead-blasted (global.css .cloth: until
-// 2026-11-23 the navy cloth with its chalk stripe), the whole width of the page, and at the plate's foot the two things
-// a member carries in, each a line of words with its drawing beside it, small, straight on the metal like an engraving
-// (LineArt.astro): the card, with the way to ask for one, and the cuff and watch, with the dress code. (Until
-// 2026-11-22 the two drawings hung large, each in a plate of its own, and read as pictures still to come.) Then the
-// club's rooms, a plain list beside a photograph of the hall (Zones.astro), and the parties. Styles: styles/vip.css
-// (the cards and this page's steel), styles/zones.css, styles/parties.css.
+// Membership and parties. Then the club's rooms, a plain list beside a photograph of the hall (Zones.astro), and the
+// parties. Styles: styles/member-cards.css (the cards and this page's steel), styles/zones.css, styles/parties.css.
 import Base from '../../../layouts/Base.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import MemberCards from '../../../components/MemberCards.astro';
@@ -13,7 +8,7 @@ import Zones from '../../../components/Zones.astro';
 import Parties from '../../../components/Parties.astro';
 import LineArt from '../../../components/LineArt.astro';
 import { type Lang, ui, tr, langPaths } from '../../../data/i18n';
-import { vip, visit, bookingTypes, tiers } from '../../../data/content';
+import { membership, visit, bookingTypes, tiers } from '../../../data/content';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -24,7 +19,7 @@ const request = `/${lang}/booking/?type=card`;
 // the two notes' words, the site's own: what the booking form calls a card, and the dress code from the visit
 const card = bookingTypes.find((b) => b.id === 'card')!.label;
 const dress = visit.rows.find((r) => r.k.en === 'Dress code')!;
-// the cards' names for the page's description, from content.ts ("Выдержка 12, 18 и 25")
+// The cards' names for the page's description, from content.ts
 const names = tiers.map((p) => tr(p.name, lang));
 const ages = names.map((n) => n.replace(/^\D+/, ''));
 const series = names[0].replace(/\s*\d+$/, '');
@@ -33,19 +28,19 @@ const description = ru
   ? `Членство в HOTLAND: карты ${cardsList}. Стол в зале, ложа у сцены, отдельный кабинет. Зоны клуба и праздники по вашему сценарию.`
   : zh ? `HOTLAND会员：${cardsList}会员卡。大厅桌位、舞台边包厢、私人包间。俱乐部空间，以及由您编排的庆典。` : `Membership at HOTLAND: the ${cardsList} cards. A table in the main room, a booth by the stage, a private room. The club’s rooms, and parties to your own script.`;
 ---
-<Base lang={lang} title={t.nav.vip} description={description}>
+<Base lang={lang} title={t.nav.membership} description={description}>
   <PageTitle
-    crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.nav.vip }]}
-    title={t.nav.vip}
+    crumbs={[{ href: `/${lang}/`, label: 'HOTLAND' }, { label: t.nav.membership }]}
+    title={t.nav.membership}
     sub={ru ? 'Карта клуба <em>и ваш праздник</em>' : zh ? '会员卡<em>与您的庆典</em>' : 'A club card <em>and your party</em>'}
   >
-    <a class="btn btn-crimson" href={request}>{tr(vip.request, lang)}</a>
+    <a class="btn btn-crimson" href={request}>{tr(membership.request, lang)}</a>
   </PageTitle>
 
-  <!-- 01 The cards on the velvet; at its foot the two things a member carries in. A room in the house lights, as
-       the home page's band is (data-room, vip.css: 2026-12-01, Luka: "this must have transition and effects as we
-       have on the landing page"): the wall goes down as it comes and the velvet comes up out of the dark -->
+  {/* 01 The cards on the velvet; at its foot the two things a member carries in. A room in the house lights, as
+       the home page's band is: the wall goes down as it comes and the velvet comes up out of the dark */}
   <section class="sec cloth mem-suit" data-room>
+    <h2 class="sr-only">{ru ? 'Карты клуба' : zh ? '俱乐部会员卡' : 'The club’s cards'}</h2>
     <div class="wrap">
       <MemberCards lang={lang} />
       <div class="mem-notes">
@@ -54,7 +49,7 @@ const description = ru
           <div class="mem-cap">
             <span class="mem-k">{tr(card, lang)}</span>
             <span class="mem-v">{t.priceOnRequest}</span>
-            <a class="lnk" href={request}>{tr(vip.request, lang)}</a>
+            <a class="lnk" href={request}>{tr(membership.request, lang)}</a>
           </div>
         </div>
         <div class="mem-note">
@@ -68,9 +63,10 @@ const description = ru
     </div>
   </section>
 
-  <!-- 02 The club's rooms: the list beside a photograph of the hall (Zones.astro) -->
+  {/* 02 The club's rooms: the list beside a photograph of the hall (Zones.astro) */}
   <Zones lang={lang} />
 
-  <!-- 03 Parties: the same section as on the home page (Parties.astro), anchored "occasions" for the footer's «Праздники» -->
+  {/* 03 Parties: the same section as on the home page (Parties.astro), anchored "occasions" for the footer's
+       «Праздники» */}
   <Parties lang={lang} id="occasions" />
 </Base>

@@ -1,16 +1,7 @@
 ---
-import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { photo } from '../data/images';
-// A photograph in its own frame. With `loop`, a short film of the same shot plays while the mouse is over
-// it (scripts/site.ts); with `autoplay` as well, the film plays by itself whenever the photo is on screen.
-// Until the new shoot every photograph and film is shown in black and white: the frame carries the site's one grade
-// (global.css, --grade), so the film playing over the photo takes it too. `grade={false}` leaves a picture as it is
-// (a drawing, or a frame from the new shoot once it arrives).
-// Without `src` it is a matte black block in a hairline frame that says which picture belongs here.
-// With `cut`, the picture's black keyed out where its cut copies exist (tools/brand/cutposter.py: «name-cut.webp» and
-// «name-loop-cut.webm»), so the figure stands on the wall as the Афиша's do (global.css, .photo.is-cut); its film plays
-// only where a browser shows a film's see-through (scripts/site.ts), elsewhere the cut photograph stays.
+// A photograph in its own frame. With `loop`, a short film of the same shot plays while the mouse is over it
+// (scripts/site.ts); with `autoplay` as well, the film plays by itself whenever the photo is on screen.
 interface Props {
   src?: string;
   alt?: string;
@@ -23,25 +14,16 @@ interface Props {
   loop?: string;
   /** Play the film whenever the photo is on screen, not only under the mouse. */
   autoplay?: boolean;
-  /** The site's black-and-white grade (default). Off: the picture as it was made. */
+  /** The site's black-and-white grade (default). */
   grade?: boolean;
   class?: string;
-  /** The picture's black keyed out, where its cut copies exist. */
-  cut?: boolean;
 }
-const { src: own, alt = '', ratio, pos, cap, capR, label = 'Photo', eager = false, loop, autoplay = false, grade = true, class: cls = '', cut = false } = Astro.props;
-const cutOf = (file: string | undefined, to: string) => {
-  const f = file?.replace(/(\.webp|-loop\.mp4)$/, to);
-  return cut && f && f !== file && existsSync(path.join(process.cwd(), 'public', f)) ? f : undefined;
-};
-const cutImg = cutOf(own, '-cut.webp');
-const cutLoop = cutImg && loop ? cutOf(loop, '-loop-cut.webm') : undefined;
-const src = cutImg ?? own;
-// (a phone's own copy: src/data/images.ts)
+const { src, alt = '', ratio, pos, cap, capR, label = 'Photo', eager = false, loop, autoplay = false, grade = true, class: cls = '' } = Astro.props;
+// a phone's own copy: src/data/images.ts
 const r = await photo(src, '(max-width: 899px) 95vw, 52vw', !eager);
 ---
 <figure class:list={['fig', cls]}>
-  <div class:list={['photo', { ph: !src, ungraded: !grade, 'is-cut': Boolean(cutImg) }]} style={ratio ? `aspect-ratio:${ratio}` : undefined} data-loop={src ? loop : undefined} data-loop-cut={cutLoop} data-autoloop={src && loop && autoplay ? '' : undefined}>
+  <div class:list={['photo', { ph: !src, ungraded: !grade }]} style={ratio ? `aspect-ratio:${ratio}` : undefined} data-loop={src ? loop : undefined} data-autoloop={src && loop && autoplay ? '' : undefined}>
     {src ? (
       <img src={src} {...r} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={pos ? `object-position:${pos}` : undefined} />
     ) : (

@@ -1,29 +1,6 @@
 /* Parties (Parties.astro): «Ваш праздник, ваш сценарий». The same section on the home page and on the VIP page.
-   Loaded after global.css (Base.astro).
-
-   2026-12-01 (Luka: "complete redesign of this section, it feels off"): one table, four scenes. The heading row
-   (every section's .bighead.bh-line), then the stage beside the evening's script.
-   2026-12-13 (phase 8 of the club's notes): the stage is the drawn film, a chapter for each scene (scripts/inkfilm.ts,
-   on the canvas .pty-film); the chapters' stills (.pty-shot, their first frames drawn) are the stage before it and
-   without it. Below, what was there before the film, where it still holds (the stills take the place of the
-   drawings).
-     The stage: since later the same day (Luka: "media cards doesnt fit") no picture hung on the wall: the section is
-       a room (data-room) and the stage hangs in its dark with no frame or shadow, its edges going into the dark
-       (--into-dark) and its black lifted to the room's own (tools/grade/floor.sh). The four settings of the same
-       table lie one over another; the one chosen is lit. Changing scene, the house lights go down on the stage
-       and come up on the new setting, which settles as it does (.is-dimming, the script in Parties.astro).
-     The script: four scenes between hairlines (no numerals, Gio's rule: none beside names anywhere), their names in
-       the heading's capitals; the ones not chosen stand back in the quieter steel. The chosen one is white, its
-       words open under it with the way to its page, and along its rule lies the line of light, struck from its
-       middle. While nobody has chosen, that line is a fuse: it runs out from the middle over a few seconds and
-       the next scene comes (paused out of view, and never with less motion asked for; not under the pointer any more,
-       2026-12-01: on a computer the pointer is nearly always over the section).
-     Desktop: the script on the left (five parts of twelve), the stage on the right as tall as the script. Phones: a
-       row of cards to swipe (styles/rail.css), one scene to a card: its table at 5:4, going into the dark at its
-       edges as the stage does, then its name over the line of light, its words and the way to its page; the next
-       scene at the screen's edge; then the way to book. (2026-12-01, Luka: "tf is this section in mobile? it's not
-       adaptive", of the desktop's list squeezed; then "same here", of the four framed cells two to a row that
-       followed, after the show's: "these buttons are disgusting, redesign".) */
+   Loaded after global.css (Base.astro). The heading row (every section's.bighead.bh-line), then the stage beside
+   the evening's script. The four settings of the same table lie one over another; the one chosen is lit. */
 
 /* ---------- The heading row: every section's (the title, its line under it) ---------- */
 .pty-title em { white-space: nowrap; }
@@ -31,27 +8,20 @@
 .pty-show { display: grid; gap: clamp(28px, 4vw, 72px); align-items: stretch; }
 @media (min-width: 900px) {
   .pty-show { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .pty-stage { order: 2; min-height: clamp(420px, 36vw, 640px); }
-  /* (the review call of 15 December, «весь раздел в один экран»: from the overline to the button the section fits the
-     screen under the bar: the stage, which sets the section's height, gives way to the screen's height, less the bar,
-     the heading over it (about 112px) and a little air) */
+  .pty-stage { order: 2; }
   .pty-stage { min-height: min(clamp(420px, 36vw, 640px), calc(100svh - var(--hdr-row, 76px) - 140px)); }
 }
 
 /* ---------- The stage ---------- */
 .pty-stage {
   --into-dark: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%), linear-gradient(180deg, transparent 0, #000 11%, #000 84%, transparent 100%);
-  /* (the four settings are laid in it: it is their frame. Without it they were laid out against the page, some seven
-     thousand pixels above the screen, and as pictures that wait to be seen they never came: 2026-12-01, Luka of the
-     empty stage on his computer, "still doesn't load") */
+  /* The four settings are laid in it: it is their frame. */
   position: relative;
   margin: 0; overflow: hidden;
-  -webkit-mask: var(--into-dark); mask: var(--into-dark);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
   touch-action: pan-y;
 }
-/* its light comes on from above as it arrives (the stage's own sweep: the shade the pictures on the wall slide off,
-   global.css .rv-shade, is a deeper black than the room's) */
+/* its light comes on from above as it arrives (the stage's own sweep: the shade the pictures on the wall slide
+   off, global.css .rv-shade, is a deeper black than the room's) */
 .pty-stage > .rv-shade { display: none; }
 @keyframes pty-on { from { -webkit-mask-position: 0 0, 0 0, 0 100%; mask-position: 0 0, 0 0, 0 100%; } }
 html.motion .pty-stage {
@@ -66,15 +36,15 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
   transition: opacity .5s cubic-bezier(.4, 0, .2, 1) .1s, scale 1.8s var(--ease-out) .1s;
 }
 .pty-shot.on { opacity: 1; scale: 1; }
-/* the film (scripts/inkfilm.ts): over the stills, shown with its first picture, which is the still it rises over (the
-   clip covers the stage as the still does, cut at its sides); its clips wait in the stage, unseen */
+/* the film (scripts/inkfilm.ts): over the stills, shown with its first picture, which is the still it rises over
+   (the clip covers the stage as the still does, cut at its sides); its clips wait in the stage, unseen */
 .pty-film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .25s linear; }
 .pty-stage.has-film .pty-film { opacity: 1; }
 .pty-src { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 /* the house lights: a darkness that comes down from the edges and the top and lifts again from the spot's middle */
 .pty-dark {
   position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
-  /* (down to the room's own black, never under it: the stage goes into the room's dark, not darker than it) */
+  /* down to the room's own black, never under it: the stage goes into the room's dark, not darker than it */
   background: radial-gradient(70% 85% at 50% 30%, rgb(14 13 13 / .7), rgb(14 13 13 / .97) 70%);
 }
 .pty-stage.is-dimming .pty-dark { animation: pty-lights 1.05s cubic-bezier(.4, 0, .2, 1) both; }
@@ -82,7 +52,7 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 
 /* ---------- The script ---------- */
 .pty-script { display: flex; flex-direction: column; min-width: 0; }
-.pty-scenes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.pty-scenes { list-style-type: ""; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
 .pty-scene { position: relative; border-bottom: 1px solid var(--rule); }
 .pty-tab {
   display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline;
@@ -90,7 +60,7 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
   -webkit-tap-highlight-color: transparent; cursor: pointer;
 }
 .pty-name {
-  font: 400 clamp(21px, 1.9vw, 31px)/1.12 var(--f-text); letter-spacing: var(--track-head); text-transform: uppercase;
+  font: 400 clamp(21px, 1.9vw, 31px)/1.12 var(--f-text); text-transform: uppercase;
   color: inherit; transition: color .5s var(--ease-out), translate .6s var(--ease-out);
 }
 @media (hover: hover) {
@@ -111,10 +81,8 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 .pty-scene.on .pty-words { grid-template-rows: 1fr; }
 .pty-scene.on .pty-words-in { opacity: 1; padding-bottom: clamp(22px, 2vw, 30px); transition: opacity .6s var(--ease-out) .18s, padding-bottom .6s var(--ease-out); }
 
-/* the line of light along the chosen scene's rule (global.css, --needle-line), struck from its middle once a guest has
-   chosen; while the scenes follow one another by themselves, the time to the next one: a point of light running
-   along the rule from left to right, the rule lit behind it (global.css, run-light; 2026-12-01, Luka of the red dot
-   that grew from the middle: "this loader feels off, complete redesign") */
+/* The line of light along the chosen scene's rule (global.css, --needle-line), struck from its middle once a
+   guest has chosen. */
 .pty-fuse {
   position: absolute; left: 0; right: 0; bottom: calc(var(--needle-line-h) / -2 - .5px); height: var(--needle-line-h);
   background: var(--needle-line); pointer-events: none; opacity: 0; transform: scaleX(.04);
@@ -141,14 +109,12 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
 @media (max-width: 899px) {
   .pty-show { gap: 0; }
   .pty-scenes { display: none; }
-  /* the film from edge to edge of the screen, 4:3 (its sides cut), going into the room's dark at its top and foot */
+  /* the film from edge to edge of the screen, 4:3 (its sides cut), going into the room's dark at its top and
+     foot */
   .pty-stage {
-    --into-dark: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 84%, transparent 100%);
-    margin: 0 calc(-1 * var(--pad)) 4px; height: auto; align-self: start;
+    --into-dark: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 84%, transparent 100%); height: auto; align-self: start;
   }
-  /* its 4:3 held by a box of its own: everything in the stage lies over it, out of the flow, and an iPhone's Safari
-     sized the stretched stage from that empty flow instead of from its aspect-ratio, so it came out 0 tall and the
-     film and its stills were never seen (2026-12-15, Luka on the live site: "videos in this section doesnt load") */
+  /* Its 4:3 held by a box of its own. */
   .pty-stage::before { content: ''; display: block; padding-top: 75%; }
   .pty-card .rail-cap { padding-top: 6px; }
   .pty-cta { margin-top: 30px; }
@@ -162,6 +128,4 @@ html.motion .pty-stage.is-in { animation: pty-on 1.7s cubic-bezier(.45, 0, .15, 
   html.motion .pty-stage.is-in { animation: none; }
 }
 
-/* (the heading on one line on a computer, now that it stands alone: the review call of 15 December. Its box as wide as
-   the line, as the steel of its letters is painted across the box) */
 @media (min-width: 1100px) { :root .pty-head .pty-title.t-l { max-width: none; white-space: nowrap; } }

@@ -2,7 +2,7 @@
 
 The entrance (the club's notes 1.5, K01 to K09): her lips and the key (`public/img/key/key-film-*.mp4`), the key pressed,
 then **the flight**: one continuous camera move from her lips, past her and out through the haze of the hall, to the
-door, which opens (AgeGate.astro, `flight`; door3d/scene.js, `open`). The flight is a film, `public/img/key/fly-w.mp4`
+door, which opens (AgeGate.astro, `flight`; scenes/door/scene.js, `open`). The flight is a film, `public/img/key/fly-w.mp4`
 (screens wider than tall) and `fly-p.mp4` (upright screens), made on 2026-12-13 after three rejected ways of getting
 from the girl to the door in the page itself (a cross-fade, a dive through the key's ring, the picture split in two).
 

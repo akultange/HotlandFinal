@@ -44,9 +44,9 @@ under the frame's foot.
 Since 2026-12-21 the press starts one continuous camera move that never stops until it is through the door (the art
 director's concept; Luka: "one continuos mmovement of camera", "i dont want this gallaxy", "make cracks feel like it got
 broken", "reveal from middle red line"). Drawn live wherever the door is a scene; started by `splitFlight` in
-AgeGate.astro, run by the door scene (`src/door3d/scene.js`, `build`; the camera's way is `flight`, its moments `B`).
+AgeGate.astro, run by the door scene (`src/scenes/door/scene.js`, `build`; the camera's way is `flight`, its moments `B`).
 
-- **She breaks, as porcelain, and only she** (`src/door3d/shatter.js`, drawn over the door's scene by the same
+- **She breaks, as porcelain, and only she** (`src/scenes/door/shatter.js`, drawn over the door's scene by the same
   renderer; 2026-12-21, Luka: "not everything cracks but that girl to crack and her face and her arms, not background
   behind her ... i want that crack like plate cracks not center on button and partly consistent everywhere no one point
   of force but instead spread crack and than i want camera to move forward into that cracks > to darkness"). The dark

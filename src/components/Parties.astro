@@ -1,27 +1,8 @@
 ---
-// Parties: «Ваш праздник, ваш сценарий» (styles in styles/parties.css). The same section on the home page and on
-// the VIP page; only its anchor differs (`id`).
-// 2026-12-01, Luka: "complete redesign of this section, it feels off". The heading row, then the stage beside the
-// evening's script: four scenes, their names in the heading's capitals (no numerals: Gio's rule of the same day, "no
-// numerals beside names anywhere").
-// 2026-12-13, phase 8 of the club's notes (edition 1.5, pp. 14–15: «Ваш праздник, ваш сценарий» as a drawn film; Luka,
-// "do what they asked on TOP level, call will be later so lets show our version"): the stage is one film, a chapter
-// for each occasion (scripts/inkfilm.ts): a camera move round our own hero at the occasion (between Harry of
-// «Гангстерленд» and John Wick, notes V05), drawn as it plays: a line of light rises from the floor, as the scan in
-// Darya's video does but in the club's red, and the pen draws the man and the room under it, the contours first, then
-// the hatching, the light and the red (V02, V03: steel, dark red, concrete); then the line rises again and under it is
-// the room as it is (V06); then the next chapter. The clips are tools/inkfilm's; the club's own interior photographs
-// and film come at the end of January (V04) and go in as the clips, drawn by the same pen. Corporate keeps its place
-// with our version of its scene (V07: its scene to be discussed). The script and the film go together: the chapters
-// follow one another while nobody has chosen, the line along the chosen scene's rule running out as the chapter does;
-// a guest's choice plays that chapter now and again after itself. The section is a room (data-room: the wall goes
-// down to the rooms' black round it, 2026-12-01, Luka: "media cards doesnt fit"), the stage hanging in its dark with no
-// frame, its edges going into the dark. Phones: the film above, then a row of cards to swipe (scripts/rail.ts,
-// styles/rail.css), one scene to a card (its name over the line of light, its words, the way to its page), in step
-// with the film; then the way to book. Without WebGL, with less motion asked for or data saved: the chapters' stills
-// (their first frames drawn), changing as the scenes do.
-// 2026-12-15, the club's review call: the heading alone on one line (the three lines under it went, so the section fits
-// one screen on a computer), and each occasion its name alone (its words and «Подробнее» went; the club's texts to come).
+// Parties: «Ваш праздник, ваш сценарий» (styles in styles/parties.css). The same section on the home page and on the
+// VIP page; only its anchor differs (`id`). The heading row, then the stage beside the evening's script: four scenes,
+// their names in the heading's capitals. The clips are tools/inkfilm's. Corporate keeps its place with our version of
+// its scene.
 import { parties, occasions, media } from '../data/content';
 import { ovl } from '../data/overlines';
 import { type Lang, tr } from '../data/i18n';
@@ -31,23 +12,21 @@ import '../styles/parties.css';
 import '../styles/rail.css';
 interface Props {
   lang: Lang;
-  /** the section's anchor: "events" on the home page, "occasions" on the VIP page (where the footer's «Праздники» leads) */
   id?: string;
 }
 const { lang, id = 'events' } = Astro.props;
 const ru = lang === 'ru';
 const zh = lang === 'zh';
 const p = (s: string) => `/${lang}/${s}/`;
-// the film's chapters, for the script (scripts/inkfilm.ts, FilmClip), and what each shows
-// (with each clip's camera motion, so the film joins one chapter's move to the next: data/inkmotion.ts)
+// the film's chapters, for the script (scripts/inkfilm.ts, FilmClip), and what each shows (with each clip's camera
+// motion, so the film joins one chapter's move to the next: data/inkmotion.ts)
 const film = occasions.map((o) => ({ src: media(o.film), lo: o.lv[0], hi: o.lv[1], real: o.real, mv: inkMotion[o.film]?.v }));
 const labels = occasions.map((o) => tr(o.filmAlt, lang));
 ---
-<!-- PARTIES: the heading row as every section's, then the evening's script beside one stage -->
+{/* PARTIES: the heading row as every section's, then the evening's script beside one stage */}
 <section class="sec pty" id={id} data-pty data-room>
   <div class="wrap">
-    {/* (the heading alone, on one line: the review call of 15 December took off the three lines under it, so the section
-        fits one screen on a computer) */}
+    {/* The heading alone, on one line. */}
     <div class="bighead bh-line pty-head">
       <p class="ovl">{tr(ovl.parties, lang)}</p>
       <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
@@ -60,14 +39,15 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
         <canvas class="pty-film" aria-hidden="true"></canvas>
         <i class="pty-dark" aria-hidden="true"></i>
       </figure>
-      {/* (a phone's row of cards: the same four scenes, each with its words, in step with the film above them; hidden on a computer) */}
+      {/* a phone's row of cards: the same four scenes, each with its words, in step with the film above them;
+           hidden on a computer */}
       <div class="rail pty-rail" data-rail role="list" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}>
         {occasions.map((o, i) => (
-          <article class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
+          <div class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
             <div class="rail-cap">
               <h3 class="rail-name" id={`pty-${id}-c${i}`}>{tr(o.title, lang)}</h3>
             </div>
-          </article>
+          </div>
         ))}
       </div>
       <div class="rail-dots pty-dots" data-rail-dots role="group" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}></div>
@@ -75,8 +55,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
         <ol class="pty-scenes" aria-label={ru ? 'Сценарии' : zh ? '庆典方案' : 'The scripts'}>
           {occasions.map((o, i) => (
             <li class:list={['pty-scene', { on: i === 0 }]} data-pty-scene>
-              {/* (the occasion's name alone: its words and «Подробнее» went in the review call of 15 December, «оставляем
-                  просто День рождения, Мальчишник…», the club's own texts to come) */}
+              {/* The occasion's name alone. */}
               <button class="pty-tab" type="button" id={`pty-${id}-${o.slug}`} aria-pressed={i === 0 ? 'true' : 'false'} data-pty-tab>
                 <span class="pty-name">{tr(o.title, lang)}</span>
               </button>
@@ -93,13 +72,9 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
 <script>
   import { rail, type Rail } from '../scripts/rail';
   import { inkFilm, type Film, type FilmClip } from '../scripts/inkfilm';
+  import { saving } from '../scripts/line';
   // The script and its film. The chapters follow one another while nobody has chosen; the scene in the script, and a
-  // phone's card, follow the film, and the line along the scene's rule runs out as its chapter does. Choosing a scene
-  // (a click, a tap, the keyboard's focus, a phone's card) plays its chapter: at once, or as soon as the line on its
-  // way has crossed; and again after itself (the film holds there, as the scenes did). Up and down move between the
-  // scenes. Out of view, everything waits. Without the film (no WebGL, less motion asked for, data saved, a phone that
-  // won't play): the stills change as the scenes do, the house lights going down between them, the line along the rule
-  // the fuse of the next scene as before.
+  // phone's card, follow the film, and the line along the scene's rule runs out as its chapter does.
   document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) => {
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-scene]'));
     const tabs = scenes.map((s) => s.querySelector<HTMLButtonElement>('[data-pty-tab]')!);
@@ -112,7 +87,6 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
     const html = document.documentElement;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const motion = html.classList.contains('motion') && !still.matches;
-    const saving = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const debug = /[?&]ptydebug\b/.test(location.search);
     const gate = document.getElementById('gate');
     const gated = () => !!gate && !html.classList.contains('age-ok') && !gate.classList.contains('out');
@@ -125,7 +99,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
 
     // the film (or not)
     let film: Film | null = null;
-    if ((motion || debug) && !saving && clips.length) {
+    if ((motion || debug) && !saving() && clips.length) {
       film = inkFilm(canvas, clips, {
         host: stage,
         debug,
@@ -145,7 +119,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
       });
       if (labels[n]) stage.setAttribute('aria-label', labels[n]);
     };
-    // the stills (before the film, and without it): the house lights down on the old one, up on the new one
+    // The stills (before the film, and without it).
     const place = (n: number) => {
       shots.forEach((shot, i) => shot.classList.toggle('on', i === n));
     };
@@ -168,8 +142,7 @@ const labels = occasions.map((o) => tr(o.filmAlt, lang));
       mark(n);
       if (!root.classList.contains('has-film')) dim(n);
       else place(n);
-      // a phone's row follows the film (a guest's own swipe along the row has already brought the card; a swipe across
-      // the picture has not: 2026-12-22, the club: «при прокрутке самих картинок событие с текстом не прокручивается»)
+      // A phone's row follows the film
       if (by !== 'guest' && row && row.front() !== n) row.go(n);
     };
 

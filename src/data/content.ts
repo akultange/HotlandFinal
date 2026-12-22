@@ -1,12 +1,8 @@
-// All page content in Russian and English. The facts (prices, sets, events, photos and films in /public/media)
-// come from the club's own content pack (HOTLAND-site, sixth version); nothing here comes from another club.
-// The words were rewritten on 2026-11-11 in the club's own voice (since 2026-11-19 the club calls itself a premium
-// gentlemen's club, not a cabaret, and speaks of membership, not VIP): theatre rather than a strip
-// club, never compared with another venue by name. Plain enough to read at a glance, with a wink.
-// Dates, prices, inclusions and the address are PLACEHOLDERS until the club confirms them.
+// The pages' texts in the three languages, with the prices, the nights and the pictures they name (public/media). The
+// club's address, hours and links are in site.ts; the interface's own words in i18n.ts; the legal pages in legal.ts.
 import type { L } from './i18n';
-import eventsData from './cms/events.json';
-// (the club's hours, from site.ts: the doors, the last act and the hours the copy quotes are its usual night)
+import eventsData from './events.json';
+// the club's hours, from site.ts: the doors, the last act and the hours the copy quotes are its usual night
 import { usualNight, hoursOther } from './site';
 
 /** A file in /public/media. */
@@ -18,15 +14,13 @@ type Shot = { img: string; alt: L; loop?: string };
 
 export const manifesto = {
   title: { ru: 'Город остаётся за дверью', en: 'The city stays outside', zh: '城市留在门外' } as L,
-  text: { ru: 'Внутри сцена, ужин и бар до утра. Телефоны в чехлах, в зале не снимают. Остальное между нами.', en: 'Inside: the stage, dinner and the bar until morning. Phones stay sealed and nobody films. The rest is between us.', zh: '门内是舞台、晚餐和营业至清晨的酒吧。手机封存，场内禁止拍摄。其余，只在你我之间。' } as L,
-  shot: { img: 'manifesto.webp', loop: 'manifesto-loop.mp4', alt: { ru: 'Портрет в кружевной маске, полоса багрового света', en: 'A portrait in a lace mask, a stripe of crimson light', zh: '戴蕾丝面具的肖像，一道深红色的光' } } as Shot,
 };
 
 export const houseRulesTitle: L = { ru: 'Правила дома', en: 'House rules', zh: '场内规则' };
 /** A short name for each house rule, numbered as a code is, I to IV (About, the home page's objects). */
 export const houseRuleNames: L[] = [
   { ru: 'Телефон в чехле', en: 'Phone in a pouch', zh: '手机封存' },
-  { ru: 'Конфиденциальность', en: 'Confidentiality', zh: '保密' }, // (under the stamp: the club's notes 1.5, P02; until 2026-12-13 «Без съёмки»)
+  { ru: 'Конфиденциальность', en: 'Confidentiality', zh: '保密' },
   { ru: 'Свой менеджер', en: 'Your own manager', zh: '专属经理' },
   { ru: '18+ и дресс-код', en: '18+ and dress code', zh: '18+与着装要求' },
 ];
@@ -39,11 +33,10 @@ export const houseRules: L[] = [
 
 /* ---------- One night in four acts ---------- */
 
-export type Act = { time: string; title: L; text: L; img: string; imgPhone: string; film: string; filmPhone: string; alt: L };
+type Act = { time: string; title: L; text: L; img: string; imgPhone: string; film: string; filmPhone: string; alt: L };
 
 export const night = {
-  title: { ru: 'Ночь в\u00a0четырёх актах', en: 'A\u00a0night in\u00a0four acts', zh: '四幕之夜' } as L, // (three words to the Dial: a preposition, an article, holds to its word)
-  lead: { ru: `Двери открываются в ${usualNight.open}. Потом ужин, два шоу и бар до утра. Антракт можно взять когда угодно.`, en: `Doors open at ${usualNight.open}. Then dinner, two shows and the bar until morning. Take an interval whenever you like.`, zh: `${usualNight.open}开门。随后是晚餐、两场演出和营业至清晨的酒吧。中场休息，随时可以。` } as L,
+  title: { ru: 'Ночь в\u00a0четырёх актах', en: 'A\u00a0night in\u00a0four acts', zh: '四幕之夜' } as L,
   acts: [
     {
       time: usualNight.open,
@@ -76,65 +69,14 @@ export const night = {
   ] as Act[],
 };
 
-/* ---------- The show: six acts ---------- */
-
-export const cast = {
-  title: { ru: 'Ради этого шоу остаются', en: 'The show people stay for', zh: '为这场演出而留下' } as L,
-  // (no head count of artists: the casting call on the same pages says the club is casting its first company)
-  lead: { ru: 'Двадцать номеров на одной сцене: балет, бурлеск, акробатика, пилон и живой голос.', en: 'Twenty acts on one stage: ballet, burlesque, aerial, pole and live vocals.', zh: '同一舞台上的二十个节目：芭蕾、滑稽歌舞、杂技、钢管舞与现场演唱。' } as L,
-};
-
-export type ShowAct = { title: L; text: L } & Shot;
-
-export const acts: ShowAct[] = [
-  { title: { ru: 'Пилон', en: 'Pole', zh: '钢管舞' }, text: { ru: 'Номер на серебряном пилоне в центре зала. Ни одного лишнего движения.', en: 'On the silver pole in the middle of the room. Not one wasted move.', zh: '大厅中央的银色钢管上的表演。没有一个多余的动作。' }, img: 'artist-1-pole.webp', loop: 'artist-1-pole-loop.mp4', alt: { ru: 'Артистка в чёрном бархатном боди у серебряного пилона', en: 'An artist in a black velvet bodysuit at the silver pole', zh: '身着黑色天鹅绒连体衣的艺人站在银色钢管旁' } },
-  { title: { ru: 'Шоу-балет', en: 'Dance show', zh: '舞蹈秀' }, text: { ru: 'Хореография и костюмы большого театра, только ближе. Каждую ночь в 23:30 и 01:30.', en: 'The choreography and costumes of a grand theatre, only closer. Every night at 23:30 and 01:30.', zh: '大剧院级别的编舞与服装，只是离您更近。每晚23:30和01:30。' }, img: 'artist-4-show-ballet.webp', loop: 'artist-4-show-ballet-loop.mp4', alt: { ru: 'Шоу-балет: артистка в чёрном уборе из перьев и багровой накидке', en: 'Show ballet: an artist in a black feather headdress and a crimson cape', zh: '舞蹈秀：头戴黑色羽饰、身披深红斗篷的艺人' } },
-  { title: { ru: 'Бурлеск', en: 'Burlesque', zh: '滑稽歌舞' }, text: { ru: 'Перья и длинные перчатки. Классика жанра.', en: 'Feathers and long gloves. A classic.', zh: '羽毛与长手套。这一类型的经典。' }, img: 'artist-2-burlesque.webp', loop: 'artist-2-burlesque-loop.mp4', alt: { ru: 'Бурлеск: чёрный веер из перьев закрывает лицо, длинные серебряные перчатки', en: 'Burlesque: a black feather fan hides the face, long silver gloves', zh: '滑稽歌舞：黑色羽毛扇遮住脸庞，银色长手套' } },
-  { title: { ru: 'Живой вокал', en: 'Live vocals', zh: '现场演唱' }, text: { ru: 'Джаз и соул между номерами. Песню можно заказать и посвятить кому угодно.', en: 'Jazz and soul between the acts. Request a song and dedicate it to anyone you like.', zh: '节目之间是爵士与灵魂乐。可以点歌，献给任何人。' }, img: 'artist-5-live-vocal.webp', loop: 'artist-5-live-vocal-loop.mp4', alt: { ru: 'Живой вокал: винтажный серебряный микрофон в руке в атласной перчатке, дым', en: 'Live vocals: a vintage silver microphone in a satin-gloved hand, smoke', zh: '现场演唱：戴缎面手套的手握着复古银色麦克风，烟雾缭绕' } },
-  { title: { ru: 'Акробатика', en: 'Aerial', zh: '空中杂技' }, text: { ru: 'Кольцо под самым потолком. Зал замолкает.', en: 'A hoop right under the ceiling. The room goes quiet.', zh: '吊环悬在天花板下。全场安静下来。' }, img: 'artist-3-aerial.webp', loop: 'artist-3-aerial-loop.mp4', alt: { ru: 'Артистка в багровом на воздушном кольце высоко над сценой', en: 'An artist in crimson on an aerial hoop high above the stage', zh: '身着深红色服装的艺人在舞台高处的空中吊环上' } },
-  { title: { ru: 'Дуэты', en: 'Duets', zh: '双人表演' }, text: { ru: 'Двое в одном луче света. Самый смелый номер программы.', en: 'Two in one beam of light. The boldest act of the night.', zh: '两人同在一束光中。整晚最大胆的节目。' }, img: 'artist-6-duets.webp', loop: 'artist-6-duets-loop.mp4', alt: { ru: 'Дуэт: два силуэта спина к спине в узком луче белого света', en: 'A duet: two silhouettes back to back in a narrow beam of white light', zh: '双人表演：两个背靠背的身影站在一束窄窄的白光里' } },
-];
-
-/* ---------- Gallery: twelve more nights ---------- */
-
-export const galleryTitle: L = { ru: 'Медиа', en: 'Media', zh: '影像' };
-
-export const gallery: (Shot & { ratio: string })[] = [
-  { img: 'gallery-01-velvet-wall.webp', ratio: '2/3', alt: { ru: 'Артистка в чёрном боди с кристаллами у бархатной стены', en: 'An artist in a black crystal bodysuit by a velvet wall', zh: '身着黑色水晶连体衣的艺人站在天鹅绒墙边' } },
-  { img: 'gallery-02-backstage-mirror.webp', ratio: '3/4', alt: { ru: 'За кулисами: артистка красит губы у зеркала с лампами', en: 'Backstage: an artist puts on lipstick at a mirror lined with bulbs', zh: '后台：艺人在环绕灯泡的镜子前涂口红' } },
-  { img: 'gallery-03-vip-sofa.webp', ratio: '3/4', alt: { ru: 'Отдельный кабинет: девушка в атласном платье на багровом бархатном диване', en: 'A private room: a woman in a satin dress on a crimson velvet sofa', zh: '私人包间：身着缎面裙的女子坐在深红色天鹅绒沙发上' } },
-  { img: 'gallery-04-pole-spin.webp', ratio: '2/3', alt: { ru: 'Артистка на пилоне в движении, волосы в полёте, багровый свет', en: 'An artist spinning on the pole, hair flying, crimson light', zh: '钢管上旋转的艺人，长发飞扬，深红色灯光' } },
-  { img: 'gallery-05-three-fans.webp', ratio: '16/9', alt: { ru: 'Шоу-балет: три артистки с веерами из перьев на сцене', en: 'Show ballet: three artists with feather fans on stage', zh: '舞蹈秀：三位艺人手持羽毛扇站在舞台上' } },
-  { img: 'gallery-06-light-stripe.webp', ratio: '3/4', alt: { ru: 'Портрет: полоса багрового света на глазах', en: 'Portrait: a stripe of crimson light across the eyes', zh: '肖像：一道深红色的光掠过双眼' } },
-  { img: 'gallery-07-glove-champagne.webp', ratio: '1/1', alt: { ru: 'Рука в атласной перчатке с браслетом держит бокал шампанского', en: 'A gloved hand with a crystal bracelet holding a coupe of champagne', zh: '戴手链和缎面手套的手端着一杯香槟' } },
-  { img: 'gallery-08-hostess-door.webp', ratio: '2/3', alt: { ru: 'Хостес в платье-смокинге у входа, бархатный канат', en: 'The hostess in a tuxedo dress at the door by the velvet rope', zh: '身着燕尾礼服裙的女接待站在门口的天鹅绒围绳旁' } },
-  { img: 'gallery-09-singer.webp', ratio: '3/4', alt: { ru: 'Певица в платье с пайетками у винтажного микрофона', en: 'A singer in a sequin gown at a vintage microphone', zh: '身着亮片礼服的歌手站在复古麦克风前' } },
-  { img: 'gallery-10-aerial-silks.webp', ratio: '3/4', alt: { ru: 'Воздушная гимнастка на багровых полотнах над сценой', en: 'An aerialist on crimson silks high above the stage', zh: '空中舞者在舞台高处的深红色绸带上' } },
-  { img: 'gallery-11-champagne-tower.webp', ratio: '16/9', alt: { ru: 'Башня из бокалов шампанского у мраморной стойки', en: 'A champagne tower at the marble bar', zh: '大理石吧台旁的香槟塔' } },
-  { img: 'gallery-12-staircase.webp', ratio: '2/3', alt: { ru: 'Девушка в длинном чёрном платье на винтовой лестнице', en: 'A woman in a long black gown on the spiral staircase', zh: '身着黑色长裙的女子站在旋转楼梯上' } },
-];
-/** A gallery picture by its number (1–12). */
-export const g = (n: number) => gallery[n - 1];
-
 /* ---------- Events ---------- */
 
-export const eventsLead: L = { ru: 'Особые вечера только по\u00a0брони. Выберите вечер, и\u00a0менеджер подтвердит ваш стол.', en: 'Special nights are by reservation only. Choose a night and your manager will confirm your table.', zh: '特别之夜仅限预订。选择一个夜晚，经理会为您确认桌位。' };
-
-/** Each night's poster shows its photograph, img (with its alt), and plays its short film, loop, over it
- *  (PosterCard.astro; since 2026-11-23 again, after two days of posters set in type alone).
- *  zoom and drop: how much closer the poster frames its photo and film, and how far it lowers them (% of the poster's
- *  height; the black at the top of the shot fades into the poster; a negative drop raises them), so the girl stands as
- *  big and as low as on the other posters. Courchevel's shot is wider than the rest, with her face high up.
- *  pos: which part of a photo taller than the poster shows (CSS object-position, photo and film alike; the posters
- *  show the top of the shot unless told otherwise), for a girl who stands lower in her photo than the others do. */
+/** Each night's poster shows its photograph, img (with its alt), and plays its short film, loop, over it. zoom
+ *  and drop: how much closer the poster frames its photo and film. */
 export type Event = { slug: string; date: string; title: L; text: L; entry: number; dress?: L; zoom?: number; drop?: number; pos?: string } & Shot & { loop?: string };
 
-// The nights live in src/data/cms/events.json, which the site's CMS (/cms) edits: «coming» the nights ahead (the
-// posters, the booking form's special nights), «past» the nights that have been (the events page, smaller, in black
-// and white). PLACEHOLDERS until the club sends its own; their fields are the Event type above.
-// Chinese for the nights. The CMS writes Russian and English only, so their Chinese sits here, each line with the
-// Russian it translates: should the club rewrite a night's Russian, its line stops matching and the Chinese site shows
-// that night's English until someone translates it again (a night added later does the same).
+// The nights live in src/data/events.json, which the CMS (cms/) edits: «coming» the nights ahead (the
+// posters, the booking form's special nights). Chinese for the nights.
 const zhNights: Record<string, Partial<Record<'text' | 'dress' | 'alt', [ru: string, zh: string]>>> = {
   courchevel: { text: ["Альпийская ночь: белый мех и ледяное шампанское до утра.", "阿尔卑斯之夜：白色皮草与冰镇香槟，直到清晨。"], alt: ["блондинка в белом меху и кристаллах, бокал шампанского, падает снег", "Courchevel：身披白色皮草、佩戴水晶的金发女郎，一杯香槟，雪花飘落"] },
   velvet: { text: ["Бархат и красный свет. Дресс-код: красная деталь.", "天鹅绒与红色灯光。着装要求：一处红色点缀。"], dress: ["Красный", "红色"], alt: ["артистка в бархатном корсете и длинных перчатках на фоне багрового занавеса", "Velvet：身着天鹅绒束身衣、戴长手套的艺人，背后是深红色帷幕"] },
@@ -153,27 +95,26 @@ const withZh = (e: Event): Event => {
 export const events: Event[] = (eventsData.coming as Event[]).map(withZh);
 
 /** Nights that have been (the events page shows them under the coming ones, smaller and in black and white, each
- *  leading to the gallery). PLACEHOLDERS, like the coming nights, until the club sends its own. */
+ *  leading to the gallery). */
 export const pastEvents: Event[] = (eventsData.past as Event[]).map(withZh);
 
-/* ---------- Membership: three cards, five zones (the object keeps its old name, vip) ---------- */
+/* ---------- Membership: three cards, five zones ---------- */
 
-export const vip = {
+export const membership = {
   title: { ru: 'Членство <em>в клубе</em>', en: 'Club <em>membership</em>', zh: '俱乐部<em>会员</em>' } as L,
   lead: { ru: 'Три карты клуба: стол в зале, ложа у сцены или отдельный кабинет. Выберите карту, остальное сделает менеджер.', en: 'Three club cards: a table in the main room, a booth by the stage or a private room. Choose a card; your manager arranges the rest.', zh: '三种俱乐部会员卡：大厅桌位、舞台边包厢或私人包间。选择一张卡，其余由经理安排。' } as L,
   request: { ru: 'Запросить карту', en: 'Request a card', zh: '申请会员卡' } as L,
 };
 
-/** The three cards. Their names read like the age on a bottle (the approved «Между» board: Silver, Black and Bordeaux
- *  became Выдержка 12, 18 and 25); the finishes stay as they were (MemberCards.astro: cloth, steel, nappa). */
+/** The three cards. Their names read like the age on a bottle. */
 export const tiers: { name: L; sub: L; items: L[] }[] = [
   { name: { ru: 'Выдержка 12', en: 'Aged 12', zh: '陈酿 12' }, sub: { ru: 'Стол в зале', en: 'A table in the main room', zh: '大厅桌位' }, items: [{ ru: 'Бутылка на выбор и закуски', en: 'A bottle of your choice and snacks', zh: '任选一瓶酒水及小食' }, { ru: 'Места с видом на сцену', en: 'Seats facing the stage', zh: '正对舞台的座位' }, { ru: 'Встреча у двери', en: 'Met at the door', zh: '门口迎接' }] },
   { name: { ru: 'Выдержка 18', en: 'Aged 18', zh: '陈酿 18' }, sub: { ru: 'Ложа у сцены', en: 'A booth by the stage', zh: '舞台边包厢' }, items: [{ ru: 'Ужин-сет на каждого гостя', en: 'A dinner set for every guest', zh: '每位宾客一份晚餐套餐' }, { ru: 'Две бутылки на выбор', en: 'Two bottles of your choice', zh: '任选两瓶酒水' }, { ru: 'Номер у вашей ложи', en: 'A performance at your booth', zh: '包厢前专属表演' }] },
   { name: { ru: 'Выдержка 25', en: 'Aged 25', zh: '陈酿 25' }, sub: { ru: 'Отдельный кабинет на всю ночь', en: 'A private room for the whole night', zh: '整晚私人包间' }, items: [{ ru: 'Ужин от шефа и шампанское без ограничений', en: 'Chef’s dinner and unlimited champagne', zh: '主厨晚餐与畅饮香槟' }, { ru: 'Своё шоу в вашем кабинете', en: 'A show of your own in your room', zh: '包间内专属演出' }, { ru: 'Личный менеджер на весь вечер', en: 'Your own manager for the whole night', zh: '整晚专属经理' }] },
 ];
 
-/** The club's zones (the membership page). `book`: the booking form's choice that a zone's link opens with; `cta`: that link's
- *  words, naming what you book (a zone may be a room, not a table). */
+/** The club's zones (the membership page). `book`: the booking form's choice that a zone's link opens with;
+ *  `cta`: that link's words, naming what you book (a zone may be a room, not a table). */
 export const zones: ({ title: L; text: L; book: 'table' | 'card' | 'lounge' | 'karaoke'; cta: L } & Shot)[] = [
   { book: 'table', cta: { ru: 'Забронировать', en: 'Book', zh: '预订' }, title: { ru: 'Стол в зале', en: 'A table in the main room', zh: '大厅桌位' }, text: { ru: 'Главный зал. Вся сцена перед вами.', en: 'The main room. The whole stage in front of you.', zh: '主厅。整个舞台尽在眼前。' }, img: 'gallery-05-three-fans.webp', alt: { ru: 'Шоу-балет: три артистки с веерами из перьев на сцене', en: 'Show ballet: three artists with feather fans on stage', zh: '舞蹈秀：三位艺人手持羽毛扇站在舞台上' } },
   { book: 'table', cta: { ru: 'Забронировать', en: 'Book', zh: '预订' }, title: { ru: 'Ложа у сцены', en: 'A booth by the stage', zh: '舞台边包厢' }, text: { ru: 'Ближе к сцене только артистки.', en: 'Only the artists are closer to the stage.', zh: '比这里更靠近舞台的，只有艺人。' }, img: 'night-3-0130-second-show.webp', alt: { ru: 'Артистка в кристаллах на краю сцены у пилона', en: 'An artist in crystals on the edge of the stage by the pole', zh: '一身水晶装饰的艺人站在舞台边缘的钢管旁' } },
@@ -185,8 +126,7 @@ export const zones: ({ title: L; text: L; book: 'table' | 'card' | 'lounge' | 'k
 /* ---------- Parties ---------- */
 
 export const parties = {
-  title: { ru: 'Ваш праздник, <em>ваш\u00a0сценарий</em>', en: 'Your party, <em>your\u00a0script</em>', zh: '您的庆典，<em>由您编排</em>' } as L, // (two lines in the Dial, as «Ваш стол уже ждёт»)
-  lead: { ru: 'Повод ваш, остальное на нас: банкет, напитки, шоу-программа и менеджер от первого звонка до машины домой.', en: 'The occasion is yours, the rest is ours: the banquet, the drinks, the show and a manager from the first call to the car home.', zh: '庆祝的理由由您来定，其余交给我们：宴会、酒水、演出，以及从第一通电话到送您上车回家的专属经理。' } as L,
+  title: { ru: 'Ваш праздник, <em>ваш\u00a0сценарий</em>', en: 'Your party, <em>your\u00a0script</em>', zh: '您的庆典，<em>由您编排</em>' } as L,
   included: [
     { ru: 'Банкетное меню нашей кухни', en: 'A banquet menu from our kitchen', zh: '我们厨房的宴会菜单' },
     { ru: 'Напитки пакетом, без счёта за каждый бокал', en: 'Drinks as a package, no bill for every glass', zh: '酒水套餐，无需逐杯结账' },
@@ -197,14 +137,8 @@ export const parties = {
 };
 
 /** A picture on an occasion's page; `pos`, which part of it a frame of another shape keeps (CSS object-position). */
-export type OccasionShot = Shot & { pos?: string };
-/** An occasion. `img`: its own picture, its setting of the one table (the band under its page's title). `film`: its
- *  chapter of the drawn film among the parties (Parties.astro, scripts/inkfilm.ts): one camera move round our hero at
- *  the occasion, drawn as it plays, then the room as it is (tools/inkfilm); `still`, its first frame drawn (the stage
- *  before the film, and without it); `filmAlt`, what it shows; `lv`, its levels (the light that is its black and its
- *  white, tools/inkfilm/levels.py); `real`, when its second line sets out, if not at the usual time (a clip whose
- *  camera cuts: the cut falls in the room as it is, never in the drawing). `scene`: the picture beside what comes with
- *  a party, on its page. `more`: three more for its page, framed 4:3, 1:1 and 3:4. */
+type OccasionShot = Shot & { pos?: string };
+/** An occasion. `img`: its own picture, its setting of the one table (the band under its page's title). */
 export type Occasion = { slug: 'birthday' | 'bachelor' | 'corporate' | 'hire'; title: L; text: L; film: string; still: string; filmAlt: L; lv: [number, number]; real?: number; scene: OccasionShot; more: OccasionShot[] } & Shot;
 
 export const occasions: Occasion[] = [
@@ -282,18 +216,10 @@ export const barMenu = {
   note: { ru: 'Цены в рублях, обслуживание включено.', en: 'Prices in roubles, service included.', zh: '价格以卢布计，已含服务费。' } as L,
   onRequest: { ru: 'по запросу', en: 'on request', zh: '价格面议' } as L,
   tabs: { bar: { ru: 'Бар', en: 'Bar', zh: '酒吧' } as L, kitchen: { ru: 'Кухня', en: 'Kitchen', zh: '厨房' } as L, entry: { ru: 'Вход и шоу', en: 'Entry & shows', zh: '入场与演出' } as L },
-  /** each tab's photograph (2026-11-22: the club's rooms and tables, in place of the artist on the bar, at the table
-   *  and at the pole); `pos`, where its subject stands, so a frame of another shape keeps it */
-  shots: {
-    bar: { img: 'party-2-whisky.webp', pos: '50% 56%', alt: { ru: 'Виски в хрустальном роксе, рядом сигара и тонкий дым', en: 'Whisky in a crystal rocks glass, a cigar beside it and a thread of smoke', zh: '水晶古典杯中的威士忌，旁边一支雪茄，一缕细烟' } },
-    kitchen: { img: 'party-3-corporate.webp', pos: '50% 50%', alt: { ru: 'Длинный стол накрыт к ужину: свечи в канделябрах, серебро, хрусталь', en: 'A long table laid for dinner: candelabras, silver, crystal', zh: '布置好晚宴的长桌：烛台、银器、水晶杯' } },
-    entry: { img: 'gallery-23-eclipse.webp', pos: '64% 50%', alt: { ru: 'Шоу-программа: три силуэта на сцене в круге белого света', en: 'The show: three dancers in silhouette in a disc of white light', zh: '演出：一圈白光中三个舞者的剪影' } },
-  } as Record<'bar' | 'kitchen' | 'entry', Shot & { pos: string }>,
 };
 
 /** The bar's list, in the order a gentlemen's bar prints it: the spirits first, whisky at their head, then the
- *  house's own cocktails and the classics (each of the two groups from the dearest down), champagne and wine by the
- *  glass and the bottle, beer, and what has no alcohol. (2026-11-22: it opened on beer.) */
+ *  house's own cocktails and the classics (each of the two groups from the dearest down). */
 export const bar: { title: L; items: Item[] }[] = [
   { title: { ru: 'Крепкое', en: 'Spirits', zh: '烈酒' }, items: [
     it('Виски', 'Whisky', '威士忌', 900, { vol: vol('50 мл'), from: true }),
@@ -362,24 +288,9 @@ export const entryShows: Item[] = [
   it('Членство и караоке', 'Membership & karaoke', '会员与卡拉OK', null, { desc: d(`Карты клуба: ${cardNames('ru')}`, `Club cards: ${cardNames('en')}`, `会员卡：${cardNames('zh')}`) }),
 ];
 
-/* ---------- Bottle sets ---------- */
-
-export const sets = {
-  title: { ru: 'Сеты <em>для стола</em>', en: 'Bottle <em>sets</em>', zh: '桌边<em>套餐</em>' } as L,
-  lead: { ru: 'Бутылка, лёд и миксеры к вашему столу. Два старших сета выносят с огнём.', en: 'A bottle, ice and mixers for your table. The two larger sets come out on fire.', zh: '酒、冰块和调饮送到您的桌边。两款高级套餐伴着火焰上桌。' } as L,
-  cta: { ru: 'Заказать сет', en: 'Order this set', zh: '点选套餐' } as L,
-  items: [
-    { name: { ru: 'Классика', en: 'Classic', zh: '经典' }, what: { ru: 'Водка премиум 0,7 л, шесть энергетиков, лёд и лимон', en: 'Premium vodka 0.7 l, six energy drinks, ice and lemon', zh: '高级伏特加0.7升、六罐能量饮料、冰块和柠檬' }, perks: [{ ru: 'Номер артистки у вашего стола', en: 'A performance at your table', zh: '艺人在您桌边表演一个节目' }, { ru: '10 купюр HOTLAND, чтобы благодарить артисток', en: '10 HOTLAND notes to thank the artists with', zh: '10张HOTLAND纪念钞，用来答谢艺人' }], price: 25000, img: 'set-1-classic.webp', alt: { ru: 'Сет «Классика»: водка во льду в чёрном ведре, рядом банки энергетика', en: 'The Classic set: vodka on ice in a black bucket, cans of energy drink beside it', zh: '“经典”套餐：黑色冰桶里冰镇的伏特加，旁边是几罐能量饮料' } },
-    { name: { ru: 'Премьер', en: 'Premier', zh: '尊享' }, what: { ru: 'Водка 1 л, девять энергетиков, фруктовая тарелка', en: 'Vodka 1 l, nine energy drinks, a fruit platter', zh: '伏特加1升、九罐能量饮料、水果拼盘' }, perks: [{ ru: 'Два номера у вашего стола', en: 'Two performances at your table', zh: '桌边两个节目' }, { ru: '20 купюр HOTLAND, чтобы благодарить артисток', en: '20 HOTLAND notes to thank the artists with', zh: '20张HOTLAND纪念钞，用来答谢艺人' }, { ru: 'Выносим с огнём', en: 'Brought out on fire', zh: '伴着火焰上桌' }], price: 45000, img: 'set-2-premier.webp', alt: { ru: 'Сет «Премьер»: бутылка водки во льду в светящейся ладье и девять банок энергетика', en: 'The Premier set: a bottle of vodka on ice in a glowing boat and nine cans of energy drink', zh: '“尊享”套餐：发光船形冰桶里冰镇的一瓶伏特加和九罐能量饮料' } },
-    { name: { ru: 'Bordeaux', en: 'Bordeaux', zh: 'Bordeaux' }, what: { ru: 'Шампанское 1,5 л и водка 1 л, двенадцать миксеров, икра и фрукты', en: 'Champagne 1.5 l and vodka 1 l, twelve mixers, caviar and fruit', zh: '香槟1.5升与伏特加1升、十二份调饮、鱼子酱和水果' }, perks: [{ ru: 'Своё шоу в отдельном кабинете', en: 'A show of your own in a private room', zh: '私人包间内专属演出' }, { ru: '50 купюр HOTLAND, чтобы благодарить артисток', en: '50 HOTLAND notes to thank the artists with', zh: '50张HOTLAND纪念钞，用来答谢艺人' }, { ru: 'Выносим с огнём под вашу музыку', en: 'Brought out on fire, to your music', zh: '伴着火焰与您选的音乐上桌' }], price: 95000, img: 'set-3-crimson.webp', loop: 'set-3-crimson-loop.mp4', alt: { ru: 'Сет Bordeaux: магнум шампанского с бенгальским огнём в чаше со льдом', en: 'The Bordeaux set: a magnum of champagne with a sparkler in a bowl of ice', zh: 'Bordeaux套餐：冰盆中插着烟花棒的大瓶香槟' } },
-  ] as ({ name: L; what: L; perks: L[]; price: number } & Shot)[],
-};
-
 /* ---------- Hookah lounge ---------- */
 
-// (2026-12-15, the club's review call: the word «кальянная» off the site, a legal risk where the club serves full meals;
-// on the phone the club says «паровые коктейли». The booking from here is a plain one: hookahs are in every room.
-// 2026-12-22: the word was still on О нас, Интерьер, Членство, Медиа and in the booking form; gone there too)
+// The booking from here is a plain one: hookahs are in every room.
 export const hookah = {
   title: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' } as L,
   lead: { ru: 'Отдельный зал с диванами и мягким светом. Сюда уходят между двумя шоу.', en: 'A room of its own, with sofas and low light, for the hour between the two shows.', zh: '独立的房间，沙发与柔和的灯光。两场演出之间，客人们来这里小憩。' } as L,
@@ -405,13 +316,13 @@ export const hookah = {
 export const visit = {
   title: { ru: 'Как нас <em>найти</em>', en: 'Finding <em>us</em>', zh: '如何<em>找到我们</em>' } as L,
   rows: [
-    // (the usual night, then the nights that close later: «21:00–06:00, пт–сб до 07:00»; «каждую ночь» when all are alike)
+    // the usual night, then the nights that close later: «21:00–06:00, пт–сб до 07:00»; «каждую ночь» when all are
+    // alike
     { k: { ru: 'Часы', en: 'Hours', zh: '营业时间' }, v: { ru: `${usualNight.open}–${usualNight.close}, ${hoursOther('ru') || 'каждую ночь'}`, en: `${usualNight.open}–${usualNight.close}, ${hoursOther('en') || 'every night'}`, zh: `${usualNight.open}–${usualNight.close}，${hoursOther('zh') || '每晚'}` } },
     { k: { ru: 'Шоу', en: 'Shows', zh: '演出' }, v: { ru: '23:30 и 01:30', en: '23:30 and 01:30', zh: '23:30和01:30' } },
     { k: { ru: 'Дресс-код', en: 'Dress code', zh: '着装要求' }, v: { ru: 'Элегантно, без\u00a0спортивного', en: 'Smart, no sportswear', zh: '优雅得体，谢绝运动装' } },
     { k: { ru: 'Вход', en: 'Entry', zh: '入场' }, v: { ru: 'Строго 18+, с паспортом', en: 'Strictly 18+, with ID', zh: '仅限18岁以上，凭护照入场' } },
   ] as { k: L; v: L }[],
-  shot: { img: 'contacts-door.webp', loop: 'contacts-door-loop.mp4', alt: { ru: 'Вход в клуб: чёрная дверь, бархатный канат, снег на мокрой брусчатке', en: 'The way in: a black door, a velvet rope, snow on wet cobbles', zh: '俱乐部入口：黑色的门、天鹅绒围绳、湿漉漉的石板路上落着雪' } } as Shot,
 };
 
 /* ---------- Careers ---------- */
@@ -427,9 +338,8 @@ export const careers = {
     { ru: 'Менеджеры зала', en: 'Floor managers', zh: '大厅经理' },
   ] as L[],
   cta: { ru: 'Telegram', en: 'Telegram', zh: 'Telegram' } as L,
-  shot: { img: 'careers.webp', alt: { ru: 'Гримёрка: зеркало в лампах, багровая помада, серебряный гребень, веер из перьев, в зеркале никого', en: 'Dressing room: a bulb-lit mirror, crimson lipstick, a silver comb, a feather fan; the mirror is empty', zh: '化妆间：环绕灯泡的镜子、深红色口红、银色梳子、羽毛扇，镜中空无一人' } } as Shot,
-  // «За кулисами» (Backstage.astro, on Вакансии and on О нас, 2026-12-11): the club as its team sees it, four points,
-  // each a name and one line. What the club gives, never a promise of pay or hours: those the club says in person.
+  // «За кулисами»: the club as its team sees it, four points, each a name and one line. What the club gives, never a
+  // promise of pay or hours.
   backstage: {
     title: { ru: 'За <em>кулисами</em>', en: 'Behind <em>the curtain</em>', zh: '帷幕<em>之后</em>' } as L,
     lead: { ru: 'Каким клуб видит команда. Своих мы бережём так же, как гостей.', en: 'The club as its team sees it. We look after our own as we look after our guests.', zh: '团队眼中的俱乐部。我们像珍视宾客一样珍视自己的伙伴。' } as L,
@@ -439,10 +349,9 @@ export const careers = {
       { name: { ru: 'Правила для всех', en: 'Rules for everyone', zh: '人人遵守的规则' }, text: { ru: 'Правила дома берегут и команду: гость не переходит черту, охрана рядом всю ночь.', en: 'The house rules protect the team too: no guest crosses the line, and security is close all night.', zh: '场内规则同样保护团队：宾客不得越界，安保整晚就在身边。' } },
       { name: { ru: 'Между нами', en: 'Between us', zh: '你我之间' }, text: { ru: 'Анкету читает только менеджер. На сцене можно выступать под сценическим именем.', en: 'Only a manager reads your application. On stage you can go by a stage name.', zh: '申请表只有经理阅读。登台时可以使用艺名。' } },
     ] as { name: L; text: L }[],
-    shot: { img: 'brand-apron.webp', alt: { ru: 'Фартук команды HOTLAND: тёмный лён, стальная табличка с названием клуба', en: 'A HOTLAND staff apron: dark linen, a steel plate with the club’s name', zh: 'HOTLAND员工围裙：深色亚麻，带有俱乐部名称的钢制铭牌' } } as Shot,
   },
-  // «Вопросы» (careers.astro, 2026-12-11): what people ask before they apply, then after. {hours} is the club's night
-  // (site.ts); pay and hours themselves are said in person.
+  // «Вопросы»: what people ask before they apply, then after. {hours} is the club's night (site.ts); pay and hours
+  // themselves are said in person.
   faqTitle: { ru: 'Вопросы <em>и ответы</em>', en: 'Questions <em>answered</em>', zh: '常见<em>问题</em>' } as L,
   faqLead: { ru: 'То, что спрашивают чаще всего. Остальное менеджер расскажет на встрече.', en: 'What people ask most. The rest a manager will tell you when you meet.', zh: '最常被问到的问题。其余的，经理会在见面时告诉您。' } as L,
   faq: [
@@ -455,13 +364,6 @@ export const careers = {
   ] as { q: L; a: L }[],
 };
 
-/* ---------- Closing ---------- */
-
-export const closing = {
-  title: { ru: 'Ваш стол <em>уже ждёт</em>', en: 'Your table <em>is waiting</em>', zh: '您的桌位<em>已在等候</em>' } as L,
-  text: { ru: `Каждую ночь с ${usualNight.open}. Менеджер подтвердит бронь, остальное останется между нами.`, en: `Every night from ${usualNight.open}. Your manager confirms the booking; the rest stays between us.`, zh: `每晚${usualNight.open}起。经理会确认您的预订，其余只在你我之间。` } as L,
-};
-
 /* ---------- Booking ---------- */
 
 export const bookingFine: L = { ru: 'Депозит и минимальный счёт назовёт менеджер, когда подтвердит бронь.', en: 'Your manager will tell you the deposit and minimum spend when confirming.', zh: '押金和最低消费将由经理在确认预订时告知。' };
@@ -470,8 +372,8 @@ export const bookingTypes: { id: string; label: L }[] = [
   { id: 'table', label: { ru: 'Стол', en: 'Table', zh: '桌位' } },
   { id: 'card', label: { ru: 'Карта клуба', en: 'Club card', zh: '会员卡' } },
   { id: 'lounge', label: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' } },
-  // (Караоке: what a booking from the karaoke page says under «Забронировать», and the managers read, so the club's CRM
-  // can tell the club's, the karaoke's and the parties' bookings apart: the review call of 15 December)
+  // Караоке: what a booking from the karaoke page says under «Забронировать», and the managers read, so the club's
+  // CRM can tell the club's, the karaoke's and the parties' bookings apart.
   { id: 'karaoke', label: { ru: 'Караоке', en: 'Karaoke', zh: '卡拉OK' } },
   { id: 'event', label: { ru: 'Праздник', en: 'A party', zh: '庆典' } },
   { id: 'ticket', label: { ru: 'Особый вечер', en: 'Special night', zh: '特别之夜' } },

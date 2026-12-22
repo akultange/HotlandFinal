@@ -1,53 +1,36 @@
 ---
-// Интерьер (data/spaces.ts, interior; styles/spaces.css; scripts/spaces.ts): the walk in, from the door.
-// The first screen is the door: the hostess opens it (SpaceHero, full). From under the page's name a red line of light
-// runs down the wall (the line that leads to the door on О нас, the logo's needle) and on through the rooms in the
-// order a guest walks them: the main room, a booth by the stage, the bar, the private room, the hookah lounge, the
-// staircase and the red arches, and last the way on to the karaoke. Each room hangs on the wall as prints (SpacePrint),
-// each in a composition of its own, its name in the headings' spaced capitals as large as its column holds, and its
-// light comes on as the line reaches it: the lamp over it lights the stone, the print comes up out of the dark, its name
-// whitens. Then the request, as every page closes (the closing card with the club's drawing in chalk).
-// Phones: the line down the screen's left edge, each room's name, words and prints one under another.
-// Without the script, or with less motion asked for: every room lit, the line lit its whole length.
+// Интерьер (data/spaces.ts, interior; styles/spaces.css; scripts/spaces.ts): the walk in, from the door. The first
+// screen is the door: the hostess opens it (SpaceHero, full).
 import Base from '../layouts/Base.astro';
 import SpaceHero from './SpaceHero.astro';
 import SpacePrint from './SpacePrint.astro';
-import CardsSwitch from './CardsSwitch.astro';
 import SpaceNext from './SpaceNext.astro';
-import LineArt from './LineArt.astro';
 import InkArt from './InkArt.astro';
-import VariantSwitch from './VariantSwitch.astro';
-import { show as showV, choosing as choosingV } from '../data/variants';
 import { type Lang, ui, tr } from '../data/i18n';
 import { bookingFine } from '../data/content';
 import { ovl } from '../data/overlines';
 import { tenorWidth, TRACK } from '../data/tenor';
-import { TRIALS, trialWidth } from '../data/faces';
 import { keepShort } from '../data/format';
 import { interior as page } from '../data/spaces';
-import { def } from '../data/variants';
 import '../styles/spaces.css';
-// (data/variants.ts 'cards' = prints, the consistency pass: the private room's picture hangs as a print, so its name
-// stands whole over it as every room's does; split round the picture only in Luka's keyed versions)
-const splitPrivate = def('cards') !== 'prints';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const title = tr(page.title, lang);
 const book = `/${lang}/booking/`;
 // a name's width in em in each face, as a section's heading sets it (spaced capitals), for sizing it to its column
-const fit = (s: string) => [`--fit:${Math.max(2, tenorWidth(s, TRACK.h)).toFixed(2)}`, `--fit-ph:${Math.max(2, ...s.split(/\s+/).map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2)}`, ...TRIALS.map((v) => `--fit-${v}:${Math.max(2, trialWidth(v, 'name', s)).toFixed(2)}`)].join(';');
+const fit = (s: string) => [`--fit:${Math.max(2, tenorWidth(s, TRACK.h)).toFixed(2)}`, `--fit-ph:${Math.max(2, ...s.split(/\s+/).map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2)}`].join(';');
 const say = (s: string) => keepShort(s, lang);
 const next = page.next;
 ---
-<Base lang={lang} title={title} description={tr(page.lead, lang)} closing={false}>
+<Base lang={lang} title={title} description={tr(page.lead, lang)}>
   <div class="sp spi" data-sp>
     <SpaceHero lang={lang} title={page.title} sub={page.sub} shot={page.hero} layout="full" book={{ href: book, label: t.bookTable }} />
 
     <div class="spi-route" data-route>
       <div class="wrap spi-line-wrap" aria-hidden="true"><div class="spi-line"><i class="spi-line-lit"></i><i class="spi-line-head"></i>
-        {/* the crack the line becomes once the script has measured the walk (scripts/crack.ts): the stone splitting
-            down the wall as the page goes down, sharp at both ends and at its running tip */}
+        {/* the crack the line becomes once the script has measured the walk (scripts/crack.ts): the stone
+             splitting down the wall as the page goes down, sharp at both ends and at its running tip */}
         <svg class="spi-crack" focusable="false"><defs><clipPath id="spi-crack-cut"><rect x="-40" y="0" width="80" height="0" /></clipPath></defs>
           <g clip-path="url(#spi-crack-cut)"><path class="spi-crack-d" /><path class="spi-crack-o" /><path class="spi-crack-tw" /><path class="spi-crack-i" /></g>
           <path class="spi-crack-d spi-crack-tip-d" /><path class="spi-crack-o spi-crack-tip" /><path class="spi-crack-i spi-crack-tip-i" /></svg>
@@ -90,30 +73,22 @@ const next = page.next;
                   <SpacePrint lang={lang} shot={s.shots[0]} ratio="4 / 5" sizes="(max-width: 899px) 92vw, 44vw" class="spi-bar-film" />
                 </>
               )}
-              {s.kind === 'private' && !(splitPrivate && s.split) && (
+              {s.kind === 'private' && (
                 <>
                   <div class="spi-head spi-private-head">
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
                     {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
                   </div>
-                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" cut />
+                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" />
                 </>
               )}
-              {s.kind === 'private' && splitPrivate && s.split && (
-                <>
-                  <div class="spi-half spi-half--l"><h2 class="t-l sp-name" style={fit(s.split[lang][0])} data-rise><span class="sr-only">{name}</span><span aria-hidden="true">{s.split[lang][0]}</span></h2></div>
-                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="3 / 4" sizes="(max-width: 899px) 80vw, 30vw" class="spi-private-print" cut />
-                  <div class="spi-half spi-half--r"><p class="t-l sp-name" style={fit(s.split[lang][1])} aria-hidden="true" data-rise>{s.split[lang][1]}</p></div>
-                  {s.line && <p class="sp-words spi-private-words" data-rise set:html={say(tr(s.line, lang))} />}
-                </>
-              )}
-              {s.kind === 'hookah' && (
+                            {s.kind === 'hookah' && (
                 <>
                   <div class="spi-head spi-hookah-head">
                     <h2 class="t-l sp-name" style={fit(name)} data-rise>{name}</h2>
                     {s.line && <p class="sp-words" data-rise set:html={say(tr(s.line, lang))} />}
                   </div>
-                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="4 / 5" sizes="(max-width: 899px) 92vw, 40vw" class="spi-hookah-film" cut />
+                  <SpacePrint lang={lang} shot={s.shots[0]} ratio="4 / 5" sizes="(max-width: 899px) 92vw, 40vw" class="spi-hookah-film" />
                 </>
               )}
               {s.kind === 'pair' && s.shots.map((x, i) => (
@@ -148,19 +123,16 @@ const next = page.next;
               <div class="btns"><a class="btn btn-crimson" href={book}>{t.bookTable}</a></div>
             </div>
           </div>
-          <div class:list={['cta-art', { 'vx-host': choosingV('drawings') }]}>
-            <VariantSwitch name="drawings" />
-            {showV('drawings', 'ink') && <div class="vx-part cta-guest" data-v="drawings:ink"><InkArt class="ink-end" src="comic-table.webp" boil="comic-table-boil.webp" draw="comic-table-draw.webp" fx="dust" w={896} h={1120} alt={lang === 'ru' ? 'Рисунок тушью: лампа под чёрным куполом светит на столик, на нём виски и спички, рядом красное бархатное кресло' : lang === 'zh' ? '墨线画：黑色圆顶台灯照亮小桌，桌上有威士忌和火柴，旁边是红色天鹅绒扶手椅' : 'An ink drawing: a black dome lamp lights a small table with a whisky and matches, a red velvet armchair beside it'} /></div>}
-            {showV('drawings', 'line') && <div class="vx-part cta-guest" data-v="drawings:line"><LineArt name="lamp" class="cta-guest" /></div>}
+          <div class="cta-art">
+            <InkArt class="ink-end" src="comic-table.webp" boil="comic-table-boil.webp" draw="comic-table-draw.webp" fx="dust" w={896} h={1120} alt={lang === 'ru' ? 'Рисунок тушью: лампа под чёрным куполом светит на столик, на нём виски и спички, рядом красное бархатное кресло' : lang === 'zh' ? '墨线画：黑色圆顶台灯照亮小桌，桌上有威士忌和火柴，旁边是红色天鹅绒扶手椅' : 'An ink drawing: a black dome lamp lights a small table with a whisky and matches, a red velvet armchair beside it'} />
           </div>
         </div>
       </div>
     </section>
   </div>
-  <CardsSwitch />
-</Base>
 
-<script>
-  import { spaces } from '../scripts/spaces';
-  spaces();
-</script>
+  <script>
+    import { spaces } from '../scripts/spaces';
+    spaces();
+  </script>
+</Base>

@@ -1,0 +1,10 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "hotland-relay",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-03",
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "vars": { "OUTBOX_URL": "https://hotland.su/api/outbox" },
+  "triggers": { "crons": ["* * * * *"] }
+}

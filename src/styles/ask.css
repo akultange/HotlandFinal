@@ -1,13 +1,7 @@
-/* =====================================================================
-   "Request a call" and "Ask a question" (Ask.astro): one window for the whole site, since the club's number is
-   never shown. A card in the middle of the screen (a sheet rising from the bottom on phones): matte lacquer inside
-   one hairline, square, over the page smoked (solid, never blurred). It speaks the booking window's language
-   (apply.css: the plates, what is chosen framed in shirt white over its lit seam, the fields, the consent, the
-   message at the foot, the sign that it is sent). At the top the two ways in, as two plates, and the cross; then the
-   fields, which scroll if the screen is short; at the foot the button, always in sight (above a phone's keyboard
-   too). (2026-11-21, «Между»: no burgundy light, no shadow under the card, no blur behind it. 2026-11-22: its controls
-   are frames, nothing filled, as the booking's and the application's are.)
-   ===================================================================== */
+/* "Request a call" and "Ask a question" (Ask.astro). A card in the middle of the screen (a sheet rising from the
+   bottom on phones): matte lacquer inside one hairline, square, over the page smoked (solid, never blurred). It
+   speaks the booking window's language (apply.css: the plates, what is chosen framed in shirt white over its lit
+   seam, the fields, the consent, the message at the foot, the sign that it is sent). */
 
 html.ask-lock { overflow: hidden; }
 .ask {
@@ -21,7 +15,7 @@ html.ask-lock { overflow: hidden; }
   background: var(--lacquer);
   box-shadow: inset 0 0 0 1px var(--rule-2);
 }
-/* (the screen's height as it is now, so the card ends above a phone's keyboard) */
+/* the screen's height as it is now, so the card ends above a phone's keyboard */
 @supports (height: 100dvh) { .ask-box { max-height: calc(100dvh - 32px); } }
 /* The card and the dark behind it come together and go together: the card rises a little as it arrives and sinks
    as it leaves (Ask.astro adds .ask-out, then closes the window when the dark has gone). */
@@ -34,11 +28,10 @@ html.ask-lock { overflow: hidden; }
 @keyframes ask-veil { from { opacity: 0; } }
 @keyframes ask-unveil { to { opacity: 0; } }
 
-/* the top: the two ways in and the cross on one row; where a narrow phone has no room for both, the cross takes a
-   row of its own above */
+/* the top: the two ways in and the cross on one row; where a narrow phone has no room for both, the cross takes
+   a row of its own above */
 .ask-top { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 8px; }
 .ask-switch { display: flex; flex: 0 1 auto; gap: 8px; min-width: 0; }
-.ask-switch[hidden] { display: none; }
 .ask-switch button {
   flex: 1 1 auto; height: 48px; padding: 0 20px; font: 400 16px/1 var(--f-text); color: var(--fg-2); white-space: nowrap;
   background: none; box-shadow: var(--plate-edge); transition: box-shadow .25s ease, color .25s ease;
@@ -48,31 +41,25 @@ html.ask-lock { overflow: hidden; }
 .ask-switch button[aria-pressed="true"] { color: var(--fg); box-shadow: var(--chosen); }
 .ask-x {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin-left: auto; color: var(--fg-2);
-  background: none; box-shadow: var(--plate-edge); transition: box-shadow .2s ease, color .2s ease;
+  background: none; transition: box-shadow .2s ease, color .2s ease;
 }
-@media (hover: hover) { .ask-x:hover { color: var(--fg); box-shadow: inset 0 0 0 1px var(--shirt); } }
+@media (hover: hover) { .ask-x:hover { color: var(--fg); } }
 .ask-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
 
-/* the middle: the heading, the fields, the consent (it scrolls when the card can't be as tall as it needs; the
-   room around is for a focus ring at the edge, and under the consent for its link's unseen finger room, so that
-   room never makes a card that fits scroll) */
 .ask-body {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   margin: -12px calc(-1 * var(--ask-pad)) -22px; padding: 12px var(--ask-pad) 22px;
   scrollbar-width: thin; scrollbar-color: rgba(230, 231, 233, .2) transparent;
 }
-/* (its one column is never wider than the card: on its own it grew to the three ways to answer side by side, so on a
-   390px phone «Звонок» and the consent ran off the card's right edge; now the three share the row's width, as in
-   the booking window) */
+/* Its one column is never wider than the card: on its own it grew to the three ways to answer side by side, so
+   on a 390px phone «Звонок» and the consent ran off the card's right edge. */
 .ask-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .ask-head { display: grid; gap: 8px; }
-.ask-h { margin: 0; font: 500 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); letter-spacing: .01em; text-wrap: balance; }
+.ask-h { margin: 0; font: 500 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text); text-wrap: balance; }
 .ask .field label { font: 400 16px/1.4 var(--f-text); color: var(--ash); }
 .ask-h:focus { outline: none; }
 .ask-lead { margin: 0; font: 400 16px/1.55 var(--f-text); color: var(--fg-2); text-wrap: pretty; }
-/* the name over the phone, on every screen (the review call of 15 December, Radik: guests often type their whole name,
-   with the patronymic, and in a half-width field it ran out of sight, "лишняя возня"; side by side on a computer until
-   then) */
+/* The name over the phone, on every screen */
 .ask-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .ask .field textarea { min-height: 84px; }
 .ask .apl-via { margin-top: 0; }
@@ -82,13 +69,15 @@ html.ask-lock { overflow: hidden; }
 .ask-send { width: 100%; justify-content: center; }
 
 /* sent, or not sent: the words and the ways on, in place of the form. The two ways in and the foot go, and the
-   cross keeps its corner without a row of its own: the sign that it is sent (or the heading) stands level with it. */
+   cross keeps its corner without a row of its own: the sign that it is sent (or the heading) stands level with
+   it. */
 .ask-done, .ask-fail { display: grid; gap: 12px; padding-bottom: 4px; }
 .ask-box:not([data-state="form"]) .ask-top { position: absolute; z-index: 1; top: 18px; right: var(--ask-pad); }
 .ask-fail .ask-h { min-height: 48px; padding-right: 60px; align-content: center; }
-/* (on the card the three ways on are one plate across and two side by side: in a row the third fell to a line of its own) */
+/* on the card the three ways on are one plate across and two side by side: in a row the third fell to a line of
+   its own */
 @media (min-width: 600px) {
-  .ask-fail .btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+  .ask-fail .btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .ask-fail .btns > :first-child { grid-column: 1 / -1; }
   .ask-fail .btns .btn { padding-inline: 14px; }
 }
@@ -116,7 +105,3 @@ html.ask-lock { overflow: hidden; }
   .ask[open] .ask-box, .ask[open]::backdrop { animation: ask-veil .15s ease-out; }
   .ask.ask-out .ask-box, .ask.ask-out::backdrop { animation: ask-unveil .15s ease-in forwards; }
 }
-
-/* the buttons that open it, where the number used to be: they read as the links around them */
-.ask-link { font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.ask-link:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }

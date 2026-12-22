@@ -1,39 +1,10 @@
-/* =====================================================================
-   THE WALL: the ground of every page, alive (Gio, 2026-12-01: "I like the concrete, but it's too static: it needs
-   some kind of pattern, animation on scroll, some fillers").
-   Until now the brandbook's concrete was one picture held still behind the page (global.css, body::before): the page
-   slid over a photograph. Now it is a wall in a room:
-     the stone      the same concrete as an endless strip, evenly lit (tools/wall/stone.mjs), travelling as the page
-                    scrolls, slower than the page: what is on the page hangs in front of it. Black since 2026-12-05,
-                    and lit as black stone is lit, its grain read as relief: black in the hollows, graphite on the
-                    faces (Gio: "almost black concrete, not a grey one", then "darker more, black concrete like
-                    this", the art director's graphite basalt). High contrast since 2026-12-08: the ground truly
-                    black, the light caught only by the grain, in crisp points ("not grey like we have now"). The same day, sharp and a
-                    quarter darker: drawn at the screen's own pixel, a sand of its own on the lit faces ("it looks
-                    bad quality, like it needs upscaling"; "a bit darker, the words don't read"; stone.mjs)
-     what is cast   the club's lily pressed into the concrete in a wide lattice (tools/wall/cast.mjs): the brandbook's
-                    secret symbol, faint in the dark, clear where the light falls
-     the lamp       one cone of light from above the screen, swinging slowly from side to side as the page scrolls
-                    (the brandbook's "glow from above", no longer still). Stone in it is lit as stone is: the grain
-                    comes up (overlay), nothing is washed over. White light: the red stays the needle's
-     the room       the slides' fall of light, as before: the glow from above, the corners going dark. Held still.
-   And, in the page itself, between its sections (fillers, below): words of light thrown on the wall that slide as
-   the page scrolls, and the lily set in the wall with a line of steel drawing out from it.
-   Nothing here runs by the clock: it all moves with the page and rests when the page rests. With reduced motion, or
-   with no script, the wall simply stands, lit, the lamp to one side (scripts in components/Wall.astro).
-   STILL, DARKER, LIT (2026-12-14, Gio: the wall is "too much, it fucks up the contrast ... dividers are not visible ...
-   just have it 1 viewport fixed, no scroll all the time, make it darker, but have light / shadow effect on scroll so
-   it's not too static"). The stone no longer travels: one screen of it stands behind the page. It is darker, its light
-   at less than half, and calmer: its broad swells at three quarters of their height, the long streaks of light they
-   laid across it gone (stone.mjs). What moves is the light: the lamp swings as before, and once the page has loaded
-   the wall is drawn by the graphics card (scripts/wallgl.ts), which lights the stone's relief from wherever the lamp
-   hangs: its light gathers in a pool under it that crosses the top of the screen as the page scrolls, brightest as it
-   passes over the middle, and the lit faces of the grain and their shadows turn with it. Here, in CSS (until that
-   wall is up, and where it can't be), the stone is lit once, as on a page's first screen, and the lamp's cone swings.
-   ===================================================================== */
+/* THE WALL: the ground of every page, alive. Stone in it is lit as stone is: the grain comes up (overlay),
+   nothing is washed over. Held still. And, in the page itself, between its sections (fillers, below): words of
+   light thrown on the wall that slide as the page scrolls, and the lily set in the wall with a line of steel
+   drawing out from it. */
 :root {
-  /* the stone's strip is as wide as the screen (never narrower than 1200px: on a phone the stone keeps its scale and
-     the screen sees its middle) and 1.1245 times as long (tools/wall/stone.mjs) */
+  /* the stone's strip is as wide as the screen (never narrower than 1200px: on a phone the stone keeps its scale
+     and the screen sees its middle) and 1.1245 times as long (tools/wall/stone.mjs) */
   --stone-w: max(100vw, 1200px);
   --stone-len: calc(var(--stone-w) * 1.1245);
   --stone: url('/img/wall/stone.webp');
@@ -44,42 +15,31 @@
   --lamp-rise: 36lvh;
   --lamp-len: 176lvh;
   --lamp-w: 132lvh;
-  /* what the phone menu and the casting form lay the stone over (overlay: twice the ground times the stone, so the
-     ground itself is never seen). The stone went darker on 2026-12-14, 2.3 times (stone.mjs, LEVEL), and their ground
-     lighter by as much, so their grain is as it was: those panels were never too much */
+  /* What the phone menu and the casting form lay the stone over (overlay: twice the ground times the stone, so
+     the ground itself is never seen). */
   --stone-ground: #2e2e2e;
 }
 @media (max-width: 899px) { :root { --stone: url('/img/wall/stone-m.webp'); } }
 /* the glow from above, over one screen of the stone (.wall-stone): a phone's a little shorter */
 :root { --glow: radial-gradient(120% 80% at 50% -8%, rgb(255 255 255 / .3), transparent 58%); }
 @media (max-width: 899px) { :root { --glow: radial-gradient(120% 60% at 50% -6%, rgb(255 255 255 / .28), transparent 58%); } }
-/* The stone at the screen's own pixel (2026-12-08, stone.mjs): a screen of two pixels or more to the page's one (every
-   phone, a Retina screen) gets the strip drawn 2880 wide, any other the 1920 one; AVIF where it can be had. A browser
-   that cannot choose by type keeps the plain WebP above (and a phone its 1100 strip) */
+/* The stone at the screen's own pixel: a screen of two pixels or more to the page's one (every phone, a Retina
+   screen) gets the strip drawn 2880 wide, any other the 1920 one. */
 @supports (background-image: image-set(url('/img/wall/stone.avif') type('image/avif') 1x)) {
   :root { --stone: image-set(url('/img/wall/stone@2x.avif') type('image/avif') 2x, url('/img/wall/stone.avif') type('image/avif') 1x, url('/img/wall/stone.webp') type('image/webp') 1x); }
 }
-/* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.wall-go, AgeGate.astro)
-   or the door opens, so the door's own pictures and words have the line to themselves (2026-12-08) */
+/* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.wall-go,
+   AgeGate.astro) or the door opens, so the door's own pictures and words have the line to themselves */
 html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
-/* A phone (480px across or less) sees only the middle of the strip, which is never narrower than 1200px: so it gets
-   only that middle, the same pixels as the 2x strip, two fifths of its width (stone-p.avif, stone.mjs), laid in the
-   middle of the strip at two fifths of its width: the same stone at the same sharpness, 200 KB where the whole strip
-   was 500, on the first screen of every phone (2026-12-08, Luka: "optimise it so it's fast on phones as well").
-   The menu, the booking window and the casting form lay the same stone, the whole strip 1800px wide (--stone-size):
-   given this middle at that width they went soft, so on a phone they lay it at the middle's own share of that, two
-   fifths, 720px: the same stone at the same scale and sharpness, nothing more to fetch (2026-12-10, the parity check) */
+/* A phone (480px across or less) sees only the middle of the strip, which is never narrower than 1200px: so it
+   gets only that middle, the same pixels as the 2x strip, two fifths of its width (stone-p.avif, stone.mjs). */
 @media (max-width: 480px) {
   @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
-    :root { --stone: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x); --stone-size: 720px auto; }
-    :root[data-dock="stone"] .mbar { background-size: auto, 480px auto; } /* (over nav.css's 1200px, whichever comes first) */
+    :root { --stone: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x); --stone-size: 720px auto; } /* over nav.css's 1200px, whichever comes first */
   }
 }
-/* A phone sees only the strip's middle, and the lattice's middle column ran down it: a lily behind every card and
-   drawing, read as part of them (2026-12-01, Luka: "that logo of lily on the background feels out of place, move it
-   somewhere else"). On a phone the lilies keep to the screen's edges, as the bullet holes do: one at each edge, half
-   on the screen, the two edges taking turns down the wall, never behind the page's own things (tools/wall: lily.svg
-   is the lattice's lily alone; the two rows close where the strip does, half its length apart) */
+/* A phone sees only the strip's middle, and the lattice's middle column ran down it: a lily behind every card
+   and drawing, read as part of them. */
 @media (max-width: 899px) {
   :root {
     --cast-edge: url('/img/wall/lily.svg') calc(50% - 50vw) 0 / 44px calc(var(--stone-len) / 2) repeat-y,
@@ -91,37 +51,32 @@ html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
   position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100lvh; overflow: hidden; pointer-events: none;
   background: var(--leather); contain: strict;
 }
-/* the wall as one picture (scripts/wallgl.ts, 2026-12-10): once its first frame is up it stands for the layers below,
-   which go; they come back if it is lost */
+/* The wall as one picture: once its first frame is up it stands for the layers below, which go; they come back
+   if it is lost */
 .wall-gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease-on); }
 .wall.gl-on .wall-gl { opacity: 1; }
 .wall.is-gl > :not(.wall-gl) { display: none; }
-/* the stone, and what is cast in it: one strip longer than the screen by its own length, slid up by --wy (0 to that
-   length, then round again: components/Wall.astro) */
+/* the stone, and what is cast in it: one strip longer than the screen by its own length, slid up by --wy (0 to
+   that length, then round again: components/Wall.astro) */
 .wall-stone, .wall-cast {
   position: absolute; top: 0; left: 50%; width: var(--stone-w); height: calc(100lvh + var(--stone-len)); margin-left: calc(var(--stone-w) / -2);
   transform: translate3d(0, calc(var(--wy, 0) * -1px), 0); will-change: transform;
 }
-/* (over it, the glow from above, as light falls: one screen of it at the top, laid on in overlay so it brightens what
-   the grain has caught and leaves its black black; until 2026-12-08 it was laid on in white, a veil that greyed the
-   black under it: Gio, "high contrast, almost black, not grey like we have now". Blended as the stone is painted, not as
-   a layer of its own over the wall: below, html.gl-wall) */
+/* Over it, the glow from above, as light falls: one screen of it at the top, laid on in overlay so it brightens
+   what the grain has caught and leaves its black black. */
 .wall-stone { background: var(--glow) 50% 0 / 100vw 100lvh no-repeat, var(--stone) 0 0 / 100% auto repeat-y; background-blend-mode: overlay, normal; }
-/* (a phone's middle strip, stone-p.avif above: laid in the middle of the strip at two fifths of its width) */
+/* a phone's middle strip, stone-p.avif above: laid in the middle of the strip at two fifths of its width */
 @media (max-width: 480px) {
   @supports (background-image: image-set(url('/img/wall/stone-p.avif') type('image/avif') 2x)) {
-    /* (and the strip itself no wider than that picture, 480px: until 2026-12-09 it was the whole 1200, a layer two
-       and a half times the size for the same pixels; its lilies stand at the screen's edges either way) */
+    /* And the strip itself no wider than that picture, 480px. */
     .wall-stone { width: 480px; margin-left: -240px; background-position: 50% 0, 50% 0; background-size: 100vw 100lvh, 100% auto; }
   }
 }
-/* (in the dark the lily is only just there: a stamp you find when you look. Half as strong since 2026-12-05: on the
-   almost black stone the light along its rim stood out twice as much as it did on the grey) */
+/* In the dark the lily is only just there: a stamp you find when you look. */
 .wall-stone::after { content: ''; position: absolute; inset: 0; background: var(--cast) 50% 0 / var(--cast-size) repeat; opacity: .1; }
 
-/* the lamp: a cone from a point above the screen, turned about that point by --lamp degrees. The cone is the mask
-   (soft at its sides, dying away with distance); inside it, light, and the lattice lit. Its child is turned back by
-   the same angle, so what is cast stays on the wall while the light crosses it. */
+/* The lamp: a cone from a point above the screen, turned about that point by --lamp degrees. The cone is the
+   mask (soft at its sides, dying away with distance); inside it, light, and the lattice lit. */
 .wall-lamp {
   position: absolute; left: 50%; top: calc(var(--lamp-rise) * -1); width: var(--lamp-w); height: var(--lamp-len); margin-left: calc(var(--lamp-w) / -2);
   transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * 1deg)); will-change: transform;
@@ -131,7 +86,6 @@ html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
   -webkit-mask-image: var(--cone), var(--reach); mask-image: var(--cone), var(--reach);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
-/* (gentler since 2026-12-01: where it fell hardest, the words on the stone grew hard to read) */
 .wall-lamp-light { position: absolute; inset: 0; background: rgb(255 255 255 / .38); }
 .wall-lamp-hold { position: absolute; inset: 0; transform-origin: 50% 0; transform: rotate(calc(var(--lamp, 11.5) * -1deg)); will-change: transform; }
 .wall-lamp .wall-cast { top: var(--lamp-rise); background: var(--cast) 50% 0 / var(--cast-size) repeat; }
@@ -139,9 +93,8 @@ html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
   .wall-stone::after, .wall-lamp .wall-cast { background: var(--cast-edge); }
 }
 
-/* the room's own light, held still: the brandbook's concrete as its slides show it (bright up and to the left of
-   the middle, the right side and the foot going dark: measured off the picture), then the glow from above and the
-   corners, as the page has always had them */
+/* The room's own light, held still: the brandbook's concrete as its slides show it (bright up and to the left of
+   the middle, the right side and the foot going dark. */
 .wall-shade {
   position: absolute; inset: 0;
   background:
@@ -149,7 +102,7 @@ html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
     linear-gradient(180deg, transparent 52%, rgb(0 0 0 / .3) 100%),
     radial-gradient(92% 96% at 34% 30%, transparent 30%, rgb(0 0 0 / .2) 58%, rgb(0 0 0 / .52) 100%);
 }
-/* (the glow from above is painted into the stone itself: .wall-stone and --glow, above) */
+/* the glow from above is painted into the stone itself: .wall-stone and --glow, above */
 @media (max-width: 899px) {
   .wall-shade {
     background:
@@ -160,69 +113,38 @@ html.has-gate:not(.gate-past, .wall-go) .wall-stone { background-image: none; }
   /* a phone's screen is a narrow slice of the wall: the cone a little wider for it, and brighter at its heart */
   :root { --lamp-w: 132lvh; }
 }
-/* Safari and the lights laid on in overlay (2026-12-15, Luka on his iPhone: "it feels like light turns on from top and
-   instantly switches off", then, the change of page mended, "still have this bug on first load ... it blinks"): while
-   anything near them fades (the new page coming up out of the dark in a change of page, the drawn wall coming up over
-   the CSS one, a light of their own fading back), Safari draws such a layer unblended (WebKit bug 258007), its white
-   a plain veil over the top of the screen, gone at once when the fade ends; his shots of Медиа in that second measure
-   exactly what the lamp and the glow give unblended. So: the glow from above is painted into the stone itself
-   (background-blend-mode, .wall-stone above: blended as it is painted, never by the compositor); the swinging lamp
-   stays off wherever the wall drawn by the graphics card is coming (html.gl-wall, from the page's head, Base.astro;
-   taken off again if that wall can't be drawn, Wall.astro), which brings its own lamp; and where the CSS wall is the
-   wall, its lamp sits a change of page out, back at once afterwards (a fade back would be one of those fades). */
+/* Safari and the lights laid on in overlay: while anything near them fades (the new page coming up out of the
+   dark in a change of page, the drawn wall coming up over the CSS one, a light of their own fading back). */
 html.gl-wall .wall-lamp { display: none; }
 html.vt .wall-lamp { opacity: 0; }
 
 /* printed, the page is black on white: no wall */
 @media print { .wall, .wfill { display: none; } }
 
-/* =====================================================================
-   FILLERS: what the wall carries between the page's sections (the home page, [lang]/index.astro).
-   Each takes no room of its own: it stands on the line where one section's air meets the next one's, behind the
-   page's own things, on the wall. Two kinds, never two of a kind in a row:
-     .wwords   words of light thrown on the concrete (the club's own line, "только между нами"), sliding across as
-               the page scrolls; light, so the stone's grain shows through them
-     .wmark    the needle, the logo's own light, small, and a hairline of steel let into the wall that draws out
-               from it to both sides as it comes into view: the rupture's gesture (everything opens from a line of
-               light through its middle). The one red thing on the wall, and only a sliver
-   Their movement is scripts/motion.ts (fillers); without it they simply stand.
-   ===================================================================== */
+/* FILLERS: what the wall carries between the page's sections (the home page, [lang]/index.astro). Each takes no
+   room of its own: it stands on the line where one section's air meets the next one's, behind the page's own
+   things, on the wall. */
 .wfill { position: relative; z-index: -1; height: 0; pointer-events: none; -webkit-user-select: none; user-select: none; --wf: var(--wf-y, 0px); }
-/* (where a section paints its own ground edge to edge on a small screen, as membership does under 900px, the open
-   wall is only on one side of the meeting line: the filler is told how far to move there, --wf-y-s) */
+/* where a section paints its own ground edge to edge on a small screen, as membership does under 900px, the open
+   wall is only on one side of the meeting line: the filler is told how far to move there, --wf-y-s */
 @media (max-width: 899px) { .wfill { --wf: var(--wf-y-s, var(--wf-y, 0px)); } }
-
-.wwords { mix-blend-mode: overlay; overflow-x: clip; }
-html.vt .wwords { opacity: 0; } /* (a change of page: as the wall's lamp, above) */
-.wwords-line {
-  position: absolute; left: 0; top: var(--wf); margin: 0; padding-left: var(--pad); translate: 0 -50%; display: flex; align-items: center; gap: .5em; white-space: nowrap;
-  font: 400 clamp(54px, 8.6vw, 168px)/1 var(--f-text); letter-spacing: var(--track-display); text-transform: uppercase;
-  color: rgb(255 255 255 / .38); will-change: transform;
-}
-/* (thrown light is never knife-sharp: its edge a little soft) */
-.wwords-line > span { filter: blur(.5px); }
-.wwords-line > svg { flex: none; height: .82em; width: auto; aspect-ratio: 48.01 / 140.99; fill: currentColor; opacity: .8; }
-
-/* An interlude between two rooms (Interlude.astro): a third of a screen of the house's dark, the needle and its steel at
-   its middle */
-.interlude { position: relative; height: clamp(180px, 30vh, 320px); }
-/* (over the house's own dark, which is behind the page and comes after it: a filler on the open wall stays under it, as
-   the wall does, but this one stands in the dark the house lays, so it is lifted over it) */
-.interlude > .wfill { position: absolute; left: 0; right: 0; top: 50%; z-index: 0; }
+/* over the house's own dark, which is behind the page and comes after it: a filler on the open wall stays under
+   it, as the wall does, but this one stands in the dark the house lays, so it is lifted over it */
 .wmark { --k: 1; --n: 1; --needle-h: clamp(54px, 5.6vw, 88px); }
 .wmark-in {
   position: absolute; left: 50%; top: var(--wf); translate: -50% -50%; width: min(var(--max), 100vw); padding: 0 var(--pad);
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
 }
-/* the needle: the logo's own light at the size of a finger, a sliver pointed at both ends, white-hot in its middle,
-   its glow the logo's red. It grows from its middle by --n (0 to 1) */
+/* the needle: the logo's own light at the size of a finger, a sliver pointed at both ends, white-hot in its
+   middle, its glow the logo's red. It grows from its middle by --n (0 to 1) */
 .wmark-needle {
   display: block; width: 3px; height: var(--needle-h); transform: scaleY(var(--n)); will-change: transform;
   filter: drop-shadow(0 0 3px var(--lit)) drop-shadow(0 0 11px color-mix(in srgb, var(--lit) 62%, transparent));
 }
 .wmark-needle > b { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, var(--lit), var(--lit-core) 38%, #fff 50%, var(--lit-core) 62%, var(--lit)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-/* the steel: a hairline let into the wall, bright at the needle and dying away towards the page's edge, its shadow
-   under it; drawn out from the needle by --k (0 to 1). A highlight rides along it as the page passes (--g) */
+/* the steel: a hairline let into the wall, bright at the needle and dying away towards the page's edge, its
+   shadow under it; drawn out from the needle by --k (0 to 1). A highlight rides along it as the page passes
+   (--g) */
 .wmark-line { position: relative; display: block; height: 1px; transform: scaleX(var(--k)); will-change: transform; box-shadow: 0 1px 0 rgb(0 0 0 / .5); }
 .wmark-line.l { transform-origin: 100% 50%; background: linear-gradient(90deg, rgb(167 174 179 / 0), rgb(167 174 179 / .2) 22%, rgb(210 214 216 / .62)); }
 .wmark-line.r { transform-origin: 0 50%; background: linear-gradient(270deg, rgb(167 174 179 / 0), rgb(167 174 179 / .2) 22%, rgb(210 214 216 / .62)); }

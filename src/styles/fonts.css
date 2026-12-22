@@ -1,8 +1,7 @@
 /* The site's one face, as the brandbook sets it (HotLand.pdf, «Фирменные шрифты»): Tenor Sans, in capitals for
-   headings and as written for text. One weight (the brand builds its hierarchy from size, case and spacing, never
-   from weight), served by the site itself in three alphabets: Cyrillic, Latin, and the Latin extras (tools/brand/
-   prepare.py writes them, from @fontsource/tenor-sans, under the SIL Open Font License). A word shows at once in a
-   stand-in while the face arrives (swap), and the first screen preloads the alphabet it needs (Base.astro). */
+   headings and as written for text. One weight (the brand builds its hierarchy from size, case and spacing,
+   never from weight), served by the site itself in three alphabets: Cyrillic, Latin, and the Latin extras
+   (tools/brand/ prepare.py writes them, from @fontsource/tenor-sans, under the SIL Open Font License). */
 @font-face {
   font-family: 'Tenor Sans';
   font-style: normal;
@@ -28,12 +27,9 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Two faces on trial (2026-12-08, the art director's notes: a face that only does one thing, and no hierarchy): Manrope
-   alone, or Cormorant Garamond for the large headings over Manrope (styles/type.css, data/variants.ts 'font'). Both
-   variable (Manrope 200–800, Cormorant 300–700 with its own italic), from @fontsource-variable/manrope 5.3.2 and
-   @fontsource-variable/cormorant-garamond 5.3.1 (SIL Open Font License), in the same three alphabets as Tenor. A face
-   is fetched only when a page uses it, so the faces not chosen cost nothing. */
-/* the digits alone, without the font's hints: the club's number in the header on a finely scaled screen (tools/fonts/figures.py) */
+/* A face is fetched only when a page uses it, so the faces not chosen cost nothing. */
+/* the digits alone, without the font's hints: the club's number in the header on a finely scaled screen
+   (tools/fonts/figures.py) */
 @font-face {
   font-family: 'Tenor Figures';
   font-style: normal;

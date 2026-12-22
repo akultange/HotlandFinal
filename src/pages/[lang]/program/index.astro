@@ -1,18 +1,16 @@
 ---
 // The Афиша: the special nights as posters, each with the night's own photograph and film (PosterCard.astro), month
 // by month, as a printed programme has them, then every night's own programme: the four acts by the hour, each with
-// its own scene and film on one stage (NightActs.astro). Both are rooms (data-room, since 2026-12-01). Once every night on the list
-// has passed, the months give way to a quiet line beside the rocks glass in chalk (the line art, an accent). Styles:
-// styles/posters.css.
+// its own scene and film on one stage (NightActs.astro). Both are rooms.
 import Base from '../../../layouts/Base.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import PosterCard from '../../../components/PosterCard.astro';
 import NightActs from '../../../components/NightActs.astro';
 import LineArt from '../../../components/LineArt.astro';
 import { type Lang, ui, tr, langPaths } from '../../../data/i18n';
-import { events, night, media, type Event } from '../../../data/content';
+import { events, type Event } from '../../../data/content';
 import { site } from '../../../data/site';
-import { keepShort, headClass } from '../../../data/format';
+import { keepShort } from '../../../data/format';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -22,9 +20,8 @@ const zh = lang === 'zh';
 const shows = site.showTimes;
 // a hyphenated word never breaks at its hyphen ("шоу-балет", "дресс-код")
 const nb = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
-// The nights by month, in date order: each month's name (in the Dial, the one display voice) over
-// its own row of posters. A month carries the date of its last night, so the site's script (scripts/site.ts, "Events
-// that have passed") takes its name away with its posters once that night has been.
+// The nights by month, in date order: each month's name (in the Dial, the one display voice) over its own row of
+// posters.
 const months: { key: string; name: string; year: string; last: string; nights: Event[] }[] = [];
 const byDate = [...events].sort((a, b) => a.date.localeCompare(b.date));
 for (const e of byDate) {
@@ -38,7 +35,7 @@ for (const e of byDate) {
   m.nights.push(e);
   m.last = e.date;
 }
-// The page's description, from the list itself: each night with its date ("Courchevel 11 декабря"), then the show.
+// The page's description, from the list itself: each night with its date, then the show.
 const dayMonth = (s: string) => {
   const [y, mo, d] = s.split('-').map(Number);
   return new Date(y, mo - 1, d).toLocaleDateString(ru ? 'ru-RU' : zh ? 'zh-CN' : 'en-GB', { day: 'numeric', month: 'long' });
@@ -60,7 +57,7 @@ const empty = ru
     <a class="btn btn-crimson" href={`/${lang}/booking/`}>{t.bookTable}</a>
   </PageTitle>
 
-  <!-- 01 Event nights: month by month, the month's name over its row of posters -->
+  {/* 01 Event nights: month by month, the month's name over its row of posters */}
   <section class="sec afisha" data-room>
     <div data-events>
       {months.map((m) => (
@@ -80,6 +77,6 @@ const empty = ru
     </div>
   </section>
 
-  <!-- 02 Every night: the four acts by the hour, each with its own scene and film, in a room (NightActs.astro) -->
+  {/* 02 Every night: the four acts by the hour, each with its own scene and film, in a room (NightActs.astro) */}
   <NightActs lang={lang} />
 </Base>

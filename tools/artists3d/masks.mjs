@@ -1,8 +1,7 @@
-// The artists' cut-outs as the site loads them (take v5, src/depth3d): from cutout.swift's masks, one grey picture per
-// portrait, public/media/<name>-mask.webp, white where she is (as Vision drew it), at two thirds of the photograph's
-// size (plenty for an edge that is feathered anyway). Grey on purpose: a lossy WebP keeps grey clean, but two masks
-// packed into its colours bled into each other in bands. The scene makes the blurred one itself.
-//   node tools/artists3d/masks.mjs <masks-dir> model-08-red-coat …
+// The artists' cut-outs as the site loads them: from cutout.swift's masks, one grey picture per portrait,
+// public/media/<name>-mask.webp, white where she is (as Vision drew it), at two thirds of the photograph's size
+// (plenty for an edge that is feathered anyway). Grey on purpose: a lossy WebP keeps grey clean, but two masks packed
+// into its colours bled into each other in bands.
 import sharp from 'sharp';
 const [dir, ...names] = process.argv.slice(2);
 for (const name of names) {

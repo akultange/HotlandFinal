@@ -3,9 +3,8 @@
 // has accepted Yandex Metrica in the cookie card, each tap is also a Metrica goal of the same name.)
 export function track(e: string): void {
   try {
-    // (where the visitor has accepted Yandex Metrica, the same tap is also a goal there, by the same name: consent.ts)
-    const w = window as unknown as { ym?: (...args: unknown[]) => void; __hlYm?: number };
-    if (e !== 'view' && w.ym && w.__hlYm) w.ym(w.__hlYm, 'reachGoal', e);
+    // where the visitor has accepted Yandex Metrica, the same tap is also a goal there, by the same name: consent.ts
+    if (e !== 'view' && window.ym && window.__hlYm) window.ym(window.__hlYm, 'reachGoal', e);
     const body = JSON.stringify({
       e,
       p: location.pathname,
@@ -22,7 +21,7 @@ export function track(e: string): void {
 
 /** What a link does, for measurement. */
 export function linkEvent(a: HTMLAnchorElement): string | null {
-  // (a link that says what it is: the club's Telegram channel is 'channel', not a message to a manager)
+  // a link that says what it is: the club's Telegram channel is 'channel', not a message to a manager
   if (a.dataset.event) return a.dataset.event;
   const h = a.getAttribute('href') || '';
   if (h.startsWith('tel:')) return 'call';
