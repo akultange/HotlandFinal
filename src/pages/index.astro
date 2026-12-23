@@ -1,27 +1,35 @@
 ---
-// The first screen, and all there is to it: the five jobs, to choose from.
+// The first screen, and all there is to it: where the club is and what it is, in one line, and the five jobs to choose from.
 import Doors from '../components/Doors.astro';
+import Skyline from '../components/Skyline.astro';
 import { roles } from '../data/roles';
-import { choice, head } from '../data/words';
+import { told } from '../data/told';
+import { choice, club, head } from '../data/words';
 import Base from '../layouts/Base.astro';
-
-const [first, ...rest] = choice.title.split(' ');
 ---
 
 <Base title={head.title} description={head.description} kind="choice">
   <section class="choice" id="top">
     <header class="choice-head">
-      <h1>{choice.title}</h1>
-      <p>{choice.where}</p>
+      <Skyline />
+      <div class="choice-words">
+        <h1>{choice.title}</h1>
+        <p>
+          <span>{club.what.join(' ')}</span>
+          <span>{told(club.where)}</span>
+        </p>
+      </div>
     </header>
-    {/* what the doors open over, the first time the page is seen (styles/doors.css, scripts/choice.ts) */}
+    {/* the same, large, for the first time the page is seen (styles/doors.css, scripts/choice.ts) */}
     <p class="choice-title" aria-hidden="true">
-      <span>
-        <span>{first}</span>
+      <span class="choice-what">
+        {club.what.map((line) => (
+          <span>
+            <span>{line}</span>
+          </span>
+        ))}
       </span>
-      <span>
-        <span>{rest.join(' ')}</span>
-      </span>
+      <span class="choice-now">{choice.title}</span>
     </p>
     <Doors roles={roles} label={choice.ask} />
   </section>

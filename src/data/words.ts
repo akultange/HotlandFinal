@@ -8,10 +8,15 @@ export const head = {
   card: 'Собираем первый состав',
 };
 
+/** Who the club is, in as few words as it takes, for whoever comes from an advertisement and has never heard of it. */
+export const club = {
+  what: ['Новый мужской клуб', 'и\u00a0караоке'],
+  where: '{street}',
+};
+
 /** The first screen. */
 export const choice = {
   title: 'Собираем первый состав',
-  where: 'Мужской клуб на Новом Арбате',
   ask: 'Выберите свою роль', // said to a screen reader
 };
 

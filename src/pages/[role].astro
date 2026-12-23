@@ -5,10 +5,11 @@ import Dock from '../components/Dock.astro';
 import Doors from '../components/Doors.astro';
 import Questions from '../components/Questions.astro';
 import RolePicture from '../components/RolePicture.astro';
+import Skyline from '../components/Skyline.astro';
 import { roles, type Role } from '../data/roles';
 import { site } from '../data/site';
 import { told } from '../data/told';
-import { hello, job, ui } from '../data/words';
+import { club, hello, job, ui } from '../data/words';
 import Base from '../layouts/Base.astro';
 
 export function getStaticPaths() {
@@ -39,6 +40,14 @@ const telegram = `${site.telegram}?text=${encodeURIComponent(hello(role.one))}`;
         </h1>
         <div class="job-under">
           <p class="job-lead">{role.lead}</p>
+          {/* who asks: an advertisement leads straight here. Beside the picture it stands at the top (styles/job.css) */}
+          <div class="job-club">
+            <Skyline draws />
+            <p>
+              <span>{club.what.join(' ')}</span>
+              <span>{told(club.where)}</span>
+            </p>
+          </div>
           <div class="btns">
             <a class="btn btn-main" href="#apply">
               {ui.apply}

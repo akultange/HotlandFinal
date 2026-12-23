@@ -42,7 +42,7 @@ npm run dev        # http://localhost:4321/
 | To change                                                                    | Go to                                                              |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | what is said about a job; a new job, or one that is filled                   | `src/data/roles.ts`: a page, a door and an address come from it    |
-| the words that are the same on every page                                    | `src/data/words.ts`                                                |
+| the words that are the same on every page; what the club calls itself        | `src/data/words.ts`                                                |
 | address, phone, Telegram, mail, hours, the Metrica counter, the legal entity | `src/data/site.ts`                                                 |
 | the legal pages                                                              | `src/data/legal.ts` (and their date in `site.ts`)                  |
 | a picture                                                                    | `src/assets/roles`, two sizes of it, and its numbers in `roles.ts` |
@@ -59,7 +59,13 @@ After a new picture or a job's new name: `npm run build`, then `npm run cards`.
   on the way back: view transitions between documents, with the picture inside the moving box carried by
   `scripts/passage.ts`. Elsewhere the page simply opens. With less motion asked for nothing moves; without scripts
   everything is still there.
-- **The first time** the first screen is seen, its doors open: `doors.css`, «The first time», and `scripts/choice.ts`.
+- **Who the club is.** Whoever comes from an advertisement may never have heard of it, so the first screen and every job's
+  page say it in one line of words and one of drawing: Novy Arbat, its four towers like open books, and the light in the
+  club's own, number 21. The street is modelled in metres and drawn in perspective as the pages are built
+  (`data/skyline.ts`, `components/Skyline.astro`, `styles/skyline.css`).
+- **The first time** the first screen is seen, the street is drawn large, over what the club is; then it goes up to its place
+  and the doors open. A touch, a key or a turn of the wheel is enough to go on: `doors.css`, «The first time», and
+  `scripts/choice.ts`.
 - **The form** (`components/Apply.astro`, `scripts/form.ts`, `public/api/index.php`): [docs/launch.md](docs/launch.md).
 - **The last step of a build** (`tools/guard.ts`) leaves no mail and no phone number for robots to collect, and names the
   scripts that may run in the server's content policy.

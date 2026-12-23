@@ -1,0 +1,141 @@
+/* The club's street in one line (components/Skyline.astro). It is drawn as it is met: a light runs along the ground and over
+   the four towers, leaves steel behind it, and in the fourth, the club's own, stays.
+   --w: how wide the drawing is, in pixels, as a number, so that its lines are as thin as lines are, whatever its size;
+   --k: how much larger it is shown than it stands (the first time: styles/doors.css). */
+@property --k {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.sky {
+  --k: 1;
+  --px: calc(1000px / (var(--w) * var(--k)));
+  position: relative;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--w) * 0.418px);
+}
+.sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #dfe3e6;
+  stroke-linejoin: round;
+}
+.sky-line {
+  stroke: url(#sky-steel);
+  stroke-width: calc(1.25 * var(--px));
+}
+.sky-floors,
+.sky-between {
+  stroke-width: calc(0.8 * var(--px));
+  opacity: 0.34;
+}
+.sky-side {
+  stroke-width: calc(0.7 * var(--px));
+  opacity: 0.17;
+}
+.sky-corner {
+  stroke-width: calc(0.9 * var(--px));
+  opacity: 0.6;
+}
+.sky-lit {
+  stroke-width: calc(2 * var(--px));
+  opacity: 0.6;
+}
+.sky-warm {
+  stroke: url(#sky-glow);
+  stroke-width: calc(1.2 * var(--px));
+}
+.sky-warm .sky-between {
+  stroke-width: inherit;
+  opacity: 1;
+}
+/* what a small drawing leaves out */
+.sky-between,
+.sky-lit,
+.sky-house,
+.sky-spark {
+  display: none;
+}
+/* the light: it stands in the fold, and comes a little out of the ground and over the roof */
+.sky-light {
+  position: absolute;
+  bottom: -4%;
+  width: calc(2px / var(--k));
+  margin: calc(var(--w) * -0.035px) 0 0 calc(-1px / var(--k));
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--light) 16%,
+    var(--light-core) 46%,
+    var(--light-core) 62%,
+    var(--light) 86%,
+    transparent
+  );
+}
+.sky-light::before {
+  content: '';
+  position: absolute;
+  inset: 4% calc(var(--w) * -0.075px);
+  background: radial-gradient(50% 50% at 50% 50%, rgb(227 22 11 / 0.5), rgb(227 22 11 / 0.14) 48%, transparent);
+}
+.sky-house {
+  position: absolute;
+  top: 100%;
+  padding-top: calc(15px / var(--k));
+  translate: -50% 0;
+  font-size: calc(13px / var(--k));
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--ash);
+}
+.sky-house:last-child {
+  translate: -56% 0;
+  color: var(--shirt);
+  white-space: nowrap;
+}
+
+/* ---------- Drawn ----------
+   Where a page is the first one seen. --run: how long the light is on its way; --wait: what it waits for. */
+html.motion:not(.came, .again) .sky.draws .sky-line {
+  stroke-dasharray: 1000;
+  animation: sky-run var(--run) linear var(--wait) both;
+}
+html.motion:not(.came, .again) .sky.draws .sky-spark {
+  display: inline;
+  stroke: #ff5a3c;
+  stroke-width: calc(1.9 * var(--px));
+  stroke-linecap: round;
+  stroke-dasharray: 26 1200;
+  animation: sky-spark var(--run) linear var(--wait) both;
+}
+html.motion:not(.came, .again) .sky.draws .sky-tower,
+html.motion:not(.came, .again) .sky.draws .sky-house {
+  animation: in 0.7s ease calc(var(--wait) + var(--at) * var(--run)) both;
+}
+html.motion:not(.came, .again) .sky.draws .sky-warm {
+  animation: in 0.8s ease calc(var(--wait) + var(--pass) * var(--run)) both;
+}
+html.motion:not(.came, .again) .sky.draws .sky-light {
+  transform-origin: 50% 0;
+  animation: strike 0.55s var(--ease-out) calc(var(--wait) + var(--pass) * var(--run)) both;
+}
+@keyframes sky-run {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sky-spark {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: -1000;
+  }
+}

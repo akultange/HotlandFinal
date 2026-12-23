@@ -36,22 +36,55 @@
   padding-top: var(--hdr);
   overflow: clip;
 }
+/* the club's street stands on the doors' own upper edge: they are the shop windows of its long base */
 .choice-head {
+  --w: 164;
   display: grid;
-  gap: 8px;
-  padding: 10px var(--pad) 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: end;
+  padding: 10px var(--pad) 0;
+}
+.choice-words {
+  display: contents;
 }
 .choice-head h1 {
+  grid-column: 1 / -1;
   font-size: clamp(21px, 6.2vw, 44px);
   line-height: 1.22;
   letter-spacing: 0.13em;
   text-wrap: balance;
 }
 .choice-head p {
+  padding-bottom: 14px;
   font-size: clamp(12px, 3.3vw, 18px);
-  line-height: 1.4;
-  letter-spacing: 0.1em;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-wrap: balance;
+}
+.choice-head p > span {
+  display: block;
+}
+.choice-head p > span + span {
   color: var(--ash);
+}
+.choice-head .sky {
+  grid-area: 2 / 2;
+}
+@media (max-width: 359px) {
+  .choice-head {
+    --w: 122;
+  }
+}
+@media (min-width: 412px) {
+  .choice-head {
+    --w: 184;
+  }
+}
+@media (min-width: 600px) {
+  .choice-head {
+    --w: 300;
+  }
 }
 .choice-title {
   display: none;
@@ -142,28 +175,42 @@
 
 /* ---------- Side by side ---------- */
 @media (min-aspect-ratio: 1/1) {
+  /* the street and the heading stand in the bar's empty half, which on this page is as high as the street */
+  html.at-choice {
+    --w: 112;
+    --hdr: calc(var(--w) * 0.418px + 16px);
+  }
   .choice {
     min-height: 330px;
   }
-  /* the heading stands in the bar's empty half */
   .choice-head {
+    --w: inherit;
     position: absolute;
     z-index: 51;
     left: var(--pad);
     top: 0;
-    align-content: center;
-    gap: 3px;
+    grid-template-columns: auto auto;
+    column-gap: clamp(12px, 1.6vw, 34px);
     height: var(--hdr);
     padding: 0;
     pointer-events: none;
   }
+  .choice-words {
+    display: block;
+    padding-bottom: calc(var(--w) * 0.06px);
+  }
+  .choice-head .sky {
+    grid-area: 1 / 1;
+  }
   .choice-head h1 {
-    font-size: clamp(10px, 1vw, 17px);
+    font-size: clamp(10.5px, 1.04vw, 19px);
     line-height: 1.4;
     letter-spacing: 0.12em;
   }
   .choice-head p {
+    padding: 0.35em 0 0;
     font-size: clamp(10px, 0.86vw, 15px);
+    line-height: 1.55;
   }
 
   .doors {
@@ -234,6 +281,55 @@
   }
   .door-light::after {
     right: calc(-1 * var(--gap));
+  }
+}
+
+/* where it is narrow the words stand in a narrow column, and the street alone says where */
+@media (min-aspect-ratio: 1/1) and (max-width: 1199px) {
+  html.at-choice {
+    --hdr: 78px;
+  }
+  .choice-words {
+    width: 13em;
+    font-size: clamp(10px, 1vw, 12px);
+    padding-bottom: 4px;
+  }
+  .choice-head :is(h1, p) {
+    font-size: inherit;
+  }
+  .choice-head p > span + span {
+    display: none;
+  }
+}
+/* how large the street is, with the screen */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) {
+  html.at-choice {
+    --w: 146;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 1200px) {
+  html.at-choice {
+    --w: 178;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 1400px) {
+  html.at-choice {
+    --w: 212;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 1500px) {
+  html.at-choice {
+    --w: 236;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 1800px) {
+  html.at-choice {
+    --w: 290;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 2300px) {
+  html.at-choice {
+    --w: 370;
   }
 }
 
@@ -320,35 +416,105 @@
 }
 
 /* ---------- The first time ----------
-   Five lines of light are struck over the page's name, and part: the doors open. The classes on <html> come from
-   scripts/inline/head.ts (first) and scripts/choice.ts (open, once the pictures are there). */
-@media (min-aspect-ratio: 1/1) {
+   Who opens the page for the first time is first told where he is: a light draws the club's street, large, over what the
+   club is. Then the street goes up to its place, five lights are struck down from it, and part: the doors open. The classes
+   on <html> come from scripts/inline/head.ts (first) and scripts/choice.ts (told: the street is being drawn; open). */
+.choice-what > span {
+  overflow: clip;
+  padding-left: 0.2em;
+}
+html.first .choice-title {
+  position: absolute;
+  z-index: 52;
+  inset: var(--title, 50%) 0 auto;
+  display: grid;
+  gap: 0.7em;
+  justify-items: center;
+  font-size: clamp(22px, 3.3vw, 78px);
+  line-height: 1.24;
+  letter-spacing: 0.2em;
+  text-align: center;
+  pointer-events: none;
+}
+.choice-what {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.34em;
+}
+.choice-what > span > span {
+  display: block;
+  color: var(--steel-hi);
+  background: var(--steel-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.choice-now {
+  padding-left: 0.14em;
+  font-size: max(0.42em, 14px);
+  letter-spacing: 0.14em;
+  color: var(--shirt);
+}
+html.first:not(.told) .choice-title {
+  visibility: hidden;
+}
+/* its small one waits in its place until the large one is there */
+html.first .choice-head .sky {
+  visibility: hidden;
+}
+.choice > .sky-large {
+  --run: 1.7s;
+  --wait: 0.1s;
+  position: absolute;
+  z-index: 52;
+  transform-origin: 0 100%;
+  view-transition-name: none;
+  pointer-events: none;
+}
+.sky-large :is(.sky-between, .sky-lit) {
+  display: inline;
+}
+.sky-large .sky-house {
+  display: block;
+}
+html.told .choice-what > span > span {
+  animation: up 0.95s var(--ease-out) 0.55s both;
+}
+html.told .choice-now {
+  animation: in 0.9s ease 1.5s both;
+}
+html.open .choice-title {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+/* it grows smaller, and its lines stay as thin as they are */
+html.open .choice > .sky-large {
+  --k: var(--small);
+  transform: translate(var(--x), var(--y)) scale(var(--small));
+  transition:
+    transform 1.05s var(--ease-door),
+    --k 1.05s var(--ease-door);
+}
+html.open .sky-large :is(.sky-house, .sky-between, .sky-lit) {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+@media not all and (min-aspect-ratio: 1/1) {
   html.first .choice-title {
-    position: absolute;
-    inset: var(--hdr) 0 0;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    font-size: clamp(26px, 5.3vw, 118px);
-    line-height: 1.24;
-    letter-spacing: 0.2em;
+    font-size: clamp(16px, 5.1vw, 46px);
   }
-  .choice-title > span {
-    overflow: clip;
-    padding-left: 0.2em;
-  }
-  .choice-title > span > span {
-    display: block;
-    color: var(--steel-hi);
-    background: var(--steel-grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: up 0.95s var(--ease-out) 0.08s both;
-  }
-  .choice-title > span + span > span {
-    animation-delay: 0.17s;
-  }
+}
+html.first .door-light {
+  transform-origin: 0 0;
+}
+/* a touch that only means «go on» doesn't fall through to a door */
+html.first:not(.open) .door,
+html.told .door {
+  pointer-events: none;
+}
+
+@media (min-aspect-ratio: 1/1) {
   html.first .door-box {
     clip-path: inset(0 50%);
   }
@@ -420,13 +586,11 @@ html.first.open .door-words {
 html.first.open .door .pic {
   animation: settle 1.7s var(--ease-out) var(--then) both;
 }
-@media (min-aspect-ratio: 1/1) {
-  html.first .choice-head {
-    opacity: 0;
-  }
-  html.first.open .choice-head {
-    animation: in 0.8s ease 1.05s both;
-  }
+html.first .choice-head :is(h1, p) {
+  opacity: 0;
+}
+html.first.open .choice-head :is(h1, p) {
+  animation: in 0.8s ease 0.85s both;
 }
 
 @keyframes up {

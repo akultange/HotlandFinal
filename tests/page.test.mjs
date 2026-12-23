@@ -83,6 +83,16 @@ test('the first page leads to every job, and a job has a page, a preview and a l
   }
 });
 
+test('the first page and every job say who the club is and where, for whoever has not heard of it', () => {
+  for (const slug of ['', ...Object.keys(NAMES)]) {
+    const { body } = pages.find((p) => p.file === `${slug && `${slug}/`}index.html`);
+    const before = words(body.split('id="gives-h"')[0]);
+    assert.match(before, /мужской клуб и караоке/i, slug);
+    assert.match(before, /Новый Арбат, 21/, slug);
+    assert.equal(all(body, /class="(sky)[\s"]/g).length, 1, `${slug}: the street, once`);
+  }
+});
+
 test('the page of a job speaks of that job alone: the others are named only at its foot', () => {
   for (const [slug, name] of Object.entries(NAMES)) {
     const { body } = pages.find((p) => p.file === `${slug}/index.html`);

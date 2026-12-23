@@ -22,7 +22,9 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     if (!seen) {
       root.classList.add('first');
       // whatever happens to the page's own script, the doors open
-      setTimeout(() => root.classList.add('open'), 3500);
+      const has = (name: string) => root.classList.contains(name);
+      setTimeout(() => has('first') && !has('told') && root.classList.add('open'), 3000);
+      setTimeout(() => has('first') && root.classList.add('open'), 7000);
     }
   }
 }

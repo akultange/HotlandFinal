@@ -109,6 +109,14 @@ for (const [screen, options] of Object.entries(SCREENS)) {
       const name = await words(door.locator('.door-name'));
       assert.ok(name.right <= at.right && name.bottom <= at.bottom + 1, `the name of ${JOBS[i]} is whole`);
     }
+    // who the club is, and its street over the doors: clear of the logo, on the screen
+    const who = await words(page.locator('.choice-words')),
+      street = await box(page.locator('.choice-head .sky')),
+      logo = await box(page.locator('.bar-logo .logo'));
+    const { top } = await box(doors.first());
+    assert.ok(Math.abs(street.bottom - top) < 1.5 && street.left >= 0 && street.right <= options.viewport.width);
+    assert.ok(who.bottom <= top && (who.right < logo.left - 8 || who.top > logo.bottom), JSON.stringify({ who, logo }));
+
     await page.goto(`${site.address}/hostess/`);
     await page.waitForTimeout(100);
     covers(await box(page.locator('.job-box .pic')), await box(page.locator('.job-box')), "the job's own page");
@@ -129,6 +137,28 @@ test('the first time the doors open over the name of the page; after that they a
     assert.deepEqual(await box(page.locator('.door-box').first()), await box(page.locator('.door').first()));
     await page.reload();
     assert.doesNotMatch(await root.getAttribute('class'), /\bfirst\b/);
+    assert.deepEqual(page.wrong, []);
+    await page.context().close();
+  }
+});
+
+test('the first time says who the club is before anything else, and a touch is enough to go on', { skip }, async () => {
+  for (const options of [COMPUTER, PHONE]) {
+    const page = await open('/', { ...options, opening: true });
+    await page.waitForSelector('html.told .sky-large');
+    await page.waitForTimeout(2000);
+    const street = await box(page.locator('.sky-large')),
+      title = await box(page.locator('.choice-what')),
+      { height, width } = options.viewport;
+    assert.match(await page.locator('.choice-what').innerText(), /мужской клуб\s+и\s+караоке/i);
+    assert.ok(street.left >= 0 && street.right <= width && street.bottom < title.top && title.bottom < height);
+    assert.ok(title.left >= 0 && title.right <= width);
+    await page.mouse.click(width / 2, height - 20);
+    assert.match(await page.locator('html').getAttribute('class'), /\bopen\b/);
+    await page.waitForFunction(() => !document.documentElement.classList.contains('first'), null, { timeout: 4000 });
+    assert.equal(new URL(page.url()).pathname, '/', 'that touch chose no job');
+    assert.equal(await page.locator('.sky-large').count(), 0);
+    assert.equal(await page.locator('.choice-head .sky').isVisible(), true);
     assert.deepEqual(page.wrong, []);
     await page.context().close();
   }

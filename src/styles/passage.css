@@ -9,6 +9,10 @@
 .bar {
   view-transition-name: bar;
 }
+/* the club's street goes along, to its place on the other page */
+.sky {
+  view-transition-name: sky;
+}
 /* its place is not quite the same on every page: it goes over, it does not fade */
 .bar-logo {
   view-transition-name: logo;
@@ -28,6 +32,7 @@
 }
 ::view-transition-group(bar),
 ::view-transition-group(logo),
+::view-transition-group(sky),
 ::view-transition-group(name) {
   z-index: 2;
 }
@@ -118,6 +123,12 @@ html.at-job::view-transition-new(.door):only-child {
   to {
     clip-path: inset(50% 0);
   }
+}
+
+/* the words beside the street wait for it */
+html.motion.came .job-club p,
+html.motion.came .choice-words > * {
+  animation: in 0.5s ease 0.62s both;
 }
 
 /* where the page opens by itself, its picture opens from the slit */

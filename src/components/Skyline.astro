@@ -1,0 +1,76 @@
+---
+// Where the club is, for whoever has never heard of it: its street in one line, and the light in its own tower. On the first
+// screen and at the head of every job's page (data/skyline.ts, styles/skyline.css).
+import { AROUND, light, line, paperSize, passes, towers } from '../data/skyline';
+import { told } from '../data/told';
+import { club } from '../data/words';
+
+interface Props {
+  /** Drawn as the page opens. */
+  draws?: boolean;
+}
+const { draws = false } = Astro.props;
+const { width, height } = paperSize;
+const ours = towers[3];
+const x = light.x * width;
+const share = (v: number) => `${Math.round(v * 1e4) / 100}%`;
+// the light on the floors falls off quickly
+const glow = [
+  [0, 0],
+  [0.22, 0.05],
+  [0.36, 0.2],
+  [0.44, 0.52],
+  [0.5, 1],
+  [0.56, 0.52],
+  [0.64, 0.2],
+  [0.78, 0.05],
+  [1, 0],
+];
+---
+
+<div class:list={['sky', { draws }]} style={`--pass:${light.pass.toFixed(3)}`} aria-hidden="true">
+  <svg viewBox={`0 0 ${width} ${height}`} focusable="false">
+    <defs>
+      <linearGradient id="sky-steel" gradientUnits="userSpaceOnUse" x1={-AROUND} x2={width + AROUND} y1="0" y2="0">
+        <stop offset="0" stop-color="#dfe3e6" stop-opacity="0"></stop>
+        <stop offset={AROUND / (width + 2 * AROUND)} stop-color="#dfe3e6"></stop>
+        <stop offset={1 - AROUND / (width + 2 * AROUND)} stop-color="#dfe3e6"></stop>
+        <stop offset="1" stop-color="#dfe3e6" stop-opacity="0"></stop>
+      </linearGradient>
+      <linearGradient
+        id="sky-glow"
+        gradientUnits="userSpaceOnUse"
+        x1={x - light.reach}
+        x2={x + light.reach}
+        y1="0"
+        y2="0"
+      >
+        {glow.map(([offset, opacity]) => (
+          <stop offset={offset} stop-color="#ff3a22" stop-opacity={opacity} />
+        ))}
+      </linearGradient>
+    </defs>
+    {towers.map((t, i) => (
+      <g class="sky-tower" style={`--at:${passes[i].toFixed(3)}`}>
+        <path class="sky-floors" d={t.floors} />
+        <path class="sky-between" d={t.between} />
+        <path class="sky-side" d={t.side} />
+        <path class="sky-corner" d={t.corner} />
+        <path class="sky-lit" d={t.windows} />
+      </g>
+    ))}
+    <path class="sky-line" d={line} pathLength="1000"></path>
+    <g class="sky-warm">
+      <path d={ours.floors}></path>
+      <path class="sky-between" d={ours.between}></path>
+      <path d={line}></path>
+    </g>
+    <path class="sky-spark" d={line} pathLength="1000"></path>
+  </svg>
+  <span class="sky-light" style={`left:${share(light.x)};top:${share(light.y)}`}></span>
+  {towers.map((t, i) => (
+    <span class="sky-house" style={`left:${share((t.from + t.to) / 2 / width)};--at:${passes[i].toFixed(3)}`}>
+      {t === ours ? told(club.where) : t.house}
+    </span>
+  ))}
+</div>
