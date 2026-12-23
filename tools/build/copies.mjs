@@ -10,6 +10,8 @@ import path from 'node:path';
 const COPIES = [
   { branch: 'skhila', folder: 'skhila' },
   { branch: 'phase-1', folder: 'phase' },
+  // the jobs page, a site of its own: hotlandjob.ru
+  { branch: 'job', folder: 'job' },
 ];
 const github = process.env.GITHUB_ACTIONS === 'true';
 // a copy's own build makes no copies
