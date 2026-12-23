@@ -171,7 +171,7 @@ for (const [width, height] of [
         const door = page.locator(`[data-role="${job}"]`);
         const around = await box(door.locator('.door-box')),
           picture = await box(door.locator('.pic'));
-        const begins = await door.locator('.pic').evaluate((el) => Number(el.style.getPropertyValue('--t')));
+        const begins = await door.locator('.pic').evaluate((el) => Number(el.style.getPropertyValue('--tip')));
         assert.ok(begins > 0 && picture.top + begins * (picture.bottom - picture.top) > around.top + 6, job);
         covers(picture, around, job);
       }
@@ -182,6 +182,26 @@ for (const [width, height] of [
     await whole();
     await page.context().close();
   });
+
+test("a job's picture comes closer as its page is read, and never leaves its box", { skip }, async () => {
+  const page = await open('/hostess/');
+  const picture = page.locator('.job-box .pic');
+  const wide = () => picture.evaluate((el) => el.getBoundingClientRect().width);
+  const whole = await wide();
+  for (const [part, closer] of [
+    [0.3, 1.1],
+    [0.8, 1.6],
+  ]) {
+    await page.evaluate(
+      (k) => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * k, behavior: 'instant' }),
+      part,
+    );
+    await page.waitForTimeout(200);
+    assert.ok((await wide()) > whole * closer, `${part}: ${await wide()} against ${whole}`);
+    covers(await box(picture), await box(page.locator('.job-box')), `read to ${part}`);
+  }
+  await page.context().close();
+});
 
 test('from job to job and back: every page is whole when it is there', { skip }, async () => {
   const page = await open('/');

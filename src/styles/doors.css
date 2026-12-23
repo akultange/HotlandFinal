@@ -184,7 +184,7 @@
   .door .pic {
     --iw: max(100cqh / var(--r), var(--open));
     /* in a low window, too, a raised hand or a head stays whole */
-    --down: max(var(--ay) - var(--py) * var(--ih), 2.4cqh - var(--t) * var(--ih));
+    --down: max(var(--ay) - var(--py) * var(--ih), 2.4cqh - var(--tip) * var(--ih));
     --px: var(--x);
     --py: var(--y);
     --ax: 50%;
