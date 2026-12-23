@@ -1,0 +1,21 @@
+---
+// The club's logo, as the club drew it: HOTLAND in its thin wide capitals, and at the L the glowing sign, a needle of red
+// light. Every shape and gradient is the club's own artwork (data/logo.ts); the gradients stand once in the page
+// (layouts/Base.astro).
+import { logoSteel as L } from '../data/logo';
+---
+
+<svg
+  class="logo"
+  viewBox={`0 ${L.top} ${L.box[2]} ${L.foot - L.top}`}
+  aria-hidden="true"
+  focusable="false"
+  overflow="visible"
+>
+  <g mask="url(#sign-fade)">
+    <Fragment set:html={L.aura + L.sign} />
+    <g set:html={L.core} />
+  </g>
+  <g class="logo-letters" set:html={L.letters} />
+  <g set:html={L.reflect} />
+</svg>

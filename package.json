@@ -1,0 +1,41 @@
+{
+  "name": "hotland-jobs",
+  "version": "1.0.0",
+  "description": "The jobs page of the HOTLAND club, Moscow",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "cards": "node tools/cards.mjs",
+    "build:github": "MAIN_SITE=https://akultange.github.io/HotlandFinal/ru/ astro build"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "astro": "^7.5.3",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.0.3"
+  }
+}

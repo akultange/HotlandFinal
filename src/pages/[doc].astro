@@ -1,0 +1,46 @@
+---
+// The legal pages; their text: data/legal.ts. Under each one's name, the date of its edition (data/site.ts).
+import Base from '../layouts/Base.astro';
+import { docs, type Doc } from '../data/legal';
+import { site } from '../data/site';
+
+export function getStaticPaths() {
+  return docs.map((doc) => ({ params: { doc: doc.slug }, props: { doc } }));
+}
+const { doc } = Astro.props as { doc: Doc };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// [Words](href) in the text becomes a link; the rest is plain text, escaped
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const md = (s: string) =>
+  esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, words: string, to: string) =>
+    /^https:/.test(to)
+      ? `<a class="in-text" href="${to}" target="_blank" rel="noopener">${words}</a>`
+      : `<a class="in-text" href="${to.startsWith('/') ? base + to : to}">${words}</a>`,
+  );
+---
+
+<Base title={`${doc.title} · ${site.name}`} description={doc.description} kind="paper">
+  <article class="wrap paper sec">
+    <h1 class="head">{doc.title}</h1>
+    <div class="paper-in">
+      <p class="more">Редакция от {site.legal.edition}</p>
+      {doc.parts.map((part) => (
+        <Fragment>
+          <h2>{part.h}</h2>
+          {part.body.map((b) =>
+            typeof b === 'string' ? (
+              <p set:html={md(b)} />
+            ) : (
+              <ul>
+                {b.map((li) => (
+                  <li set:html={md(li)} />
+                ))}
+              </ul>
+            ),
+          )}
+        </Fragment>
+      ))}
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,338 @@
+/* The parts of a page that ask and answer: the application, the questions, the documents, the page that isn't there. */
+
+/* ---------- The application ---------- */
+.apply-head {
+  display: grid;
+  gap: 12px;
+}
+.apply .apply-head > * {
+  margin: 0;
+}
+form {
+  display: grid;
+  gap: 34px;
+  margin-top: clamp(28px, 2.6vw, 46px);
+}
+.field {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.field-name {
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  color: var(--ash);
+}
+.field.bad .field-name {
+  color: var(--shirt);
+}
+/* a field is a line; while one is in it a line of the light runs along it */
+.field :is(input:not([type]), input[type='tel'], textarea) {
+  width: 100%;
+  padding: 4px 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-2);
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  appearance: none;
+  caret-color: var(--light);
+  background: linear-gradient(var(--light), var(--light)) 0 100% / 0 2px no-repeat;
+  transition:
+    background-size 0.5s var(--ease-out),
+    border-color 0.3s;
+}
+.field :is(input, textarea):focus {
+  outline: none;
+  background-size: 100% 2px;
+}
+.field ::placeholder {
+  color: #7d8489;
+  opacity: 1;
+}
+.field textarea {
+  resize: none;
+  field-sizing: content;
+  min-height: 2.8em;
+  max-height: 40vh;
+}
+.field textarea::placeholder {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.field.bad :is(input, textarea) {
+  border-bottom-color: var(--light);
+}
+/* one the browser has filled in keeps the page's look */
+.field input:is(:-webkit-autofill, :autofill) {
+  -webkit-text-fill-color: var(--shirt);
+  caret-color: var(--shirt);
+  transition: background-color 99999s ease-out 99999s;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chip span {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 18px;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--fg-2);
+  background: rgb(7 7 7 / 0.4);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+  transition:
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+@media (hover: hover) {
+  .chip:hover input:not(:checked) + span {
+    color: var(--shirt);
+    box-shadow: inset 0 0 0 1px rgb(236 236 237 / 0.55);
+  }
+}
+/* the chosen one is framed in white over a seam of the light */
+.chip input:checked + span {
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--shirt),
+    inset 0 -3px 0 var(--light);
+}
+.chip input:focus-visible + span {
+  outline: 2px solid var(--light);
+  outline-offset: 3px;
+}
+.field.bad .chip span {
+  box-shadow: inset 0 0 0 1px var(--light);
+}
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ash);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.consent input {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+  cursor: pointer;
+}
+.consent input:checked {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.8 11.4l3.5 3.5 7-7.9' fill='none' stroke='%23ecece8' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E")
+    50% 50% / 20px 20px no-repeat;
+  box-shadow: inset 0 0 0 1px var(--shirt);
+}
+.consent.bad input {
+  box-shadow: inset 0 0 0 1px var(--light);
+}
+.consent .in-text {
+  color: var(--fg-2);
+}
+.apply-end {
+  display: grid;
+  gap: 14px;
+}
+.apply-end .btn {
+  width: 100%;
+}
+.apply-foot {
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+.apply-foot:empty {
+  display: none;
+}
+/* unseen by people, filled in by robots */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.ending {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding-block: 8px 40px;
+}
+.ending .btns {
+  margin-top: 12px;
+}
+/* sent: the form's own heading steps back */
+.apply.ended .apply-head {
+  display: none;
+}
+/* and the light is struck once along the line */
+.ending-line {
+  width: min(100%, 420px);
+  height: 5px;
+  margin-bottom: 14px;
+  background: var(--needle-line);
+}
+html.motion .ending-line {
+  animation: struck 1.4s var(--ease-out) both;
+}
+@keyframes struck {
+  from {
+    opacity: 0;
+    transform: scaleX(0.04);
+  }
+}
+
+@media (max-width: 899px) {
+  .chip span {
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) {
+  form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(34px, 2.8vw, 50px) clamp(24px, 3vw, 48px);
+  }
+  .field-wide {
+    grid-column: 1 / -1;
+  }
+  .apply-end {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .apply-end .btn {
+    width: auto;
+  }
+}
+
+/* ---------- The questions ---------- */
+.questions {
+  border-top: 1px solid var(--rule);
+}
+details {
+  border-bottom: 1px solid var(--rule);
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 64px;
+  padding-block: 14px;
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+/* a cross that lies down into a line, and lights */
+summary i {
+  position: relative;
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+summary i::before,
+summary i::after {
+  content: '';
+  position: absolute;
+  inset: 8px 0;
+  background: var(--steel-hi);
+  transition:
+    rotate 0.5s var(--ease-out),
+    background-color 0.3s;
+}
+summary i::after {
+  rotate: 90deg;
+}
+details[open] summary i::after {
+  rotate: 0deg;
+}
+details[open] summary i::before,
+details[open] summary i::after {
+  background: var(--light);
+}
+details > p {
+  max-width: 44em;
+  padding: 2px 40px 26px 0;
+}
+/* ---------- The small pages: the documents, the page that isn't there ---------- */
+.paper {
+  padding-top: calc(var(--hdr) + clamp(48px, 8vw, 110px));
+}
+.paper-in {
+  display: grid;
+  gap: 18px;
+  max-width: 660px;
+  margin-top: 36px;
+  color: var(--fg-2);
+  text-transform: none;
+}
+/* the longest word of the documents' names, eighteen capitals, always fits */
+.paper h1 {
+  max-width: 16em;
+  font-size: min(var(--fs-head), (100vw - 2 * var(--pad)) / 16.2);
+  letter-spacing: 0.12em;
+}
+.paper h2 {
+  margin-top: 26px;
+  font-size: 21px;
+  line-height: 1.25;
+  color: var(--shirt);
+}
+.paper ul {
+  display: grid;
+  gap: 8px;
+}
+.paper li {
+  position: relative;
+  padding-left: 20px;
+}
+.paper li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.78em;
+  width: 9px;
+  height: 1px;
+  background: var(--steel-hi);
+}
+.lost {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 20px;
+  min-height: 78svh;
+  padding-top: var(--hdr);
+}

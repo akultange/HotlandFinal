@@ -1,0 +1,42 @@
+---
+// A job's picture. The same two files serve the first screen and the job's own page, asked for by the same measure, so the
+// browser has the large one already when the page opens. Where it stands in its box is worked out in styles/doors.css from
+// the numbers it carries here (data/roles.ts, picture).
+import { ratio, type Role } from '../data/roles';
+
+interface Props {
+  role: Role;
+  /** Said to a screen reader; without it the picture is an ornament of the link it stands in. */
+  alt?: string;
+  /** A small copy, further down a page. */
+  small?: boolean;
+}
+const { role, alt = '', small = false } = Astro.props;
+const { small: m, large: l, focus, band, detail } = role.picture;
+const numbers = {
+  r: ratio(role),
+  x: focus[0],
+  y: focus[1],
+  bz: band.zoom,
+  bx: band.focus[0],
+  by: band.focus[1],
+  dx: detail[0],
+  dy: detail[1],
+};
+---
+
+<img
+  class="pic"
+  src={m.src}
+  srcset={small ? undefined : `${m.src} ${m.width}w, ${l.src} ${l.width}w`}
+  sizes={small ? undefined : '(min-aspect-ratio: 1/1) max(92vh, 46vw), 62vw'}
+  width={m.width}
+  height={m.height}
+  alt={alt}
+  loading={small ? 'lazy' : 'eager'}
+  decoding={small ? 'async' : 'sync'}
+  draggable="false"
+  style={Object.entries(numbers)
+    .map(([name, n]) => `--${name}:${n}`)
+    .join(';')}
+/>

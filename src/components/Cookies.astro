@@ -1,0 +1,29 @@
+---
+// The question about cookies: only when the page has a Metrica counter of its own (data/site.ts). A small card, never a
+// veil over the page, its two answers of equal weight (152-ФЗ). Its script: scripts/consent.ts.
+import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+{site.metrika && (
+  <section class="cookies" id="cookie-settings" aria-label="Файлы cookie" data-metrika={site.metrika} hidden>
+    <p>
+      С вашего согласия подключим Яндекс Метрику: она использует cookie и помогает понять, что на странице полезно.{' '}
+      <a class="in-text" href={`${base}/cookies/`}>
+        Подробнее
+      </a>
+    </p>
+    <div class="btns">
+      <button class="btn btn-sm" type="button" data-answer="yes">
+        Принять
+      </button>
+      <button class="btn btn-sm" type="button" data-answer="no">
+        Отказаться
+      </button>
+    </div>
+  </section>
+)}
+
+<script>
+  import '../scripts/consent';
+</script>

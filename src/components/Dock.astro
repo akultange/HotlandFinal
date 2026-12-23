@@ -1,0 +1,29 @@
+---
+// The phone's bar on a job's page: the form and Telegram, always under the thumb. It steps down while the form itself is
+// on the screen.
+import type { Role } from '../data/roles';
+import { site } from '../data/site';
+import { hello, ui } from '../data/words';
+import Icon from './Icon.astro';
+
+const { role } = Astro.props as { role: Role };
+const telegram = `${site.telegram}?text=${encodeURIComponent(hello(role.one))}`;
+---
+
+<nav class="dock" data-dock aria-label="Быстрые действия">
+  <a class="btn btn-main" href="#apply">
+    {ui.apply}
+  </a>
+  <a class="key" href={telegram} target="_blank" rel="noopener" aria-label={ui.telegram}>
+    <Icon name="telegram" />
+  </a>
+</nav>
+
+<script>
+  const dock = document.querySelector<HTMLElement>('[data-dock]');
+  const form = document.getElementById('apply');
+  if (dock && form)
+    new IntersectionObserver(([e]) => dock.classList.toggle('away', e.isIntersecting), {
+      rootMargin: '-40% 0px -10% 0px',
+    }).observe(form);
+</script>

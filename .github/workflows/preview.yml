@@ -1,0 +1,34 @@
+# Checks every push to this branch, then has main's workflow publish again, so that the copy for review,
+# https://akultange.github.io/HotlandFinal/job/, shows it a few minutes later (main: tools/build/copies.mjs).
+name: Publish /job/
+
+on:
+  push:
+    branches: [job]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

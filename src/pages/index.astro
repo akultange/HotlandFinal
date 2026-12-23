@@ -1,0 +1,31 @@
+---
+// The first screen, and all there is to it: the five jobs, to choose from.
+import Doors from '../components/Doors.astro';
+import { roles } from '../data/roles';
+import { choice, head } from '../data/words';
+import Base from '../layouts/Base.astro';
+
+const [first, ...rest] = choice.title.split(' ');
+---
+
+<Base title={head.title} description={head.description} kind="choice">
+  <section class="choice" id="top">
+    <header class="choice-head">
+      <h1>{choice.title}</h1>
+      <p>{choice.where}</p>
+    </header>
+    {/* what the doors open over, the first time the page is seen (styles/doors.css, scripts/choice.ts) */}
+    <p class="choice-title" aria-hidden="true">
+      <span>
+        <span>{first}</span>
+      </span>
+      <span>
+        <span>{rest.join(' ')}</span>
+      </span>
+    </p>
+    <Doors roles={roles} label={choice.ask} />
+  </section>
+  <script>
+    import '../scripts/choice';
+  </script>
+</Base>

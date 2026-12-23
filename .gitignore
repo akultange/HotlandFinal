@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# settings and secrets: on the server that uses them, never here
+.env*
+public/api/secrets.php
+public/api/private/

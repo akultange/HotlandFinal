@@ -1,0 +1,407 @@
+/* What stands round the page's content: the bar at the top, the phone's bar at the foot, the footer, the question about
+   cookies. */
+
+/* the keyboard's first stop */
+.skip {
+  position: fixed;
+  z-index: 90;
+  left: var(--pad);
+  top: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ground);
+  background: var(--shirt);
+  opacity: 0;
+  translate: 0 -80px;
+}
+.skip:focus-visible {
+  opacity: 1;
+  translate: none;
+}
+
+/* ---------- The bar ---------- */
+.bar {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: var(--hdr);
+  padding-inline: var(--pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  pointer-events: none;
+}
+.bar > * > *,
+.bar-logo {
+  pointer-events: auto;
+}
+/* nothing under the words until the page moves there: then it is the ground itself */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -30px;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--ground) 62%, transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.bar.moved::before {
+  opacity: 1;
+}
+.bar-logo {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+.logo {
+  width: auto;
+  height: 11px;
+  aspect-ratio: 544.8 / 34.1;
+}
+.logo-letters {
+  transition: filter 0.3s ease;
+}
+@media (hover: hover) {
+  .bar-logo:hover .logo-letters {
+    filter: brightness(1.22);
+  }
+}
+.bar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  font-size: 12px;
+  letter-spacing: var(--track-s);
+  white-space: nowrap;
+  color: var(--fg-2);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s var(--ease-on);
+}
+.ic-back {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  transition: translate 0.6s var(--ease-out);
+}
+@media (hover: hover) {
+  .bar-back:hover {
+    color: var(--shirt);
+  }
+  .bar-back:hover .ic-back {
+    translate: -5px 0;
+  }
+}
+.bar-r {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+}
+.bar-tel {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.bar-tel:not([href]) {
+  cursor: text;
+  user-select: text;
+}
+@media (min-resolution: 1.3dppx) {
+  .bar-tel {
+    font-family: 'Tenor Figures', var(--f-text);
+  }
+}
+.bar-tg {
+  box-shadow: none;
+}
+.bar-call {
+  display: none;
+  box-shadow: none;
+}
+.bar-apply {
+  opacity: 0;
+  translate: 0 -8px;
+  visibility: hidden;
+  transition:
+    opacity 0.4s var(--ease-on),
+    translate 0.5s var(--ease-out),
+    visibility 0s 0.4s;
+}
+.bar.go .bar-apply {
+  opacity: 1;
+  translate: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media (max-width: 1199px) {
+  .bar-tg {
+    display: none;
+  }
+  /* there is room for the number or for the button */
+  .bar.go .bar-tel {
+    display: none;
+  }
+  .bar:not(.go) .bar-apply {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .bar-tel,
+  .bar-apply,
+  .bar-back span {
+    display: none !important;
+  }
+  .bar-back {
+    justify-content: center;
+    width: 44px;
+    margin-left: -11px;
+  }
+  .bar-r {
+    margin-right: -11px;
+  }
+  .bar-call {
+    display: inline-grid;
+  }
+}
+
+/* ---------- The phone's bar, on a job's page ---------- */
+.dock {
+  position: fixed;
+  z-index: 45;
+  inset: auto 0 0;
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, rgb(5 5 6 / 0.86) 26%, #050506);
+  transition:
+    translate 0.5s var(--ease-out),
+    opacity 0.4s ease;
+}
+.dock .btn {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 8px;
+}
+.dock .key {
+  width: 50px;
+  height: 50px;
+  background: rgb(7 7 7 / 0.6);
+}
+.dock.away {
+  translate: 0 calc(100% + 24px);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  .dock {
+    display: none;
+  }
+}
+
+/* ---------- The footer ---------- */
+.foot {
+  position: relative;
+  border-top: 1px solid var(--rule);
+}
+.foot-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 32px;
+  padding-block: clamp(40px, 6vh, 72px) clamp(32px, 5vh, 56px);
+}
+.foot-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.foot-col .label {
+  margin-bottom: 18px;
+  color: var(--ash);
+}
+.foot-link,
+.foot-mail {
+  position: relative;
+  padding: 3px 0 6px;
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: var(--track-s);
+  color: var(--fg-2);
+  transition: color 0.35s var(--ease-on);
+}
+.foot-link {
+  font-size: clamp(18px, 1.6vw, 24px);
+  letter-spacing: var(--track-n);
+}
+.foot-mail {
+  letter-spacing: 0.04em;
+}
+/* under the pointer the light is struck along the word's foot */
+:is(.foot-link, .foot-mail)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 5px;
+  background: var(--needle-line);
+  opacity: 0;
+  transform: scaleX(0.04);
+  transition:
+    opacity 0.35s var(--ease-on),
+    transform 0.9s var(--ease-out);
+}
+@media (hover: hover) {
+  :is(.foot-link, .foot-mail):hover {
+    color: var(--shirt);
+  }
+  :is(.foot-link, .foot-mail):hover::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+.foot-night {
+  align-items: center;
+  text-align: center;
+}
+.foot-hours {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.2vw, 18px);
+  font-size: clamp(38px, 3.5vw, 58px);
+  line-height: 1;
+}
+.foot-dash {
+  width: clamp(22px, 2.2vw, 36px);
+  height: 5px;
+  background: var(--needle-line);
+}
+.foot-col .foot-late {
+  margin: 14px 0 0;
+  color: var(--fg-2);
+}
+.foot-night .btn {
+  margin-top: 26px;
+}
+.foot-side {
+  align-items: flex-end;
+  text-align: right;
+}
+.foot-addr span {
+  display: block;
+  white-space: nowrap;
+}
+.foot-side .foot-reach {
+  margin-top: 30px;
+}
+.foot-keys {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.foot-print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 26px;
+  padding-block: 18px 22px;
+  border-top: 1px solid var(--rule);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--ash);
+}
+.foot-print a {
+  padding-block: 6px;
+  transition: color 0.2s;
+}
+.foot-print a:hover {
+  color: var(--shirt);
+}
+.foot-age {
+  margin-left: auto;
+}
+@media (max-width: 899px) {
+  .foot-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 34px 20px;
+  }
+  .foot-col .label {
+    margin-bottom: 12px;
+  }
+  .foot-night {
+    grid-column: 1 / -1;
+    order: -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    text-align: left;
+  }
+  .foot-night .label:first-child {
+    margin: 0;
+  }
+  .foot-hours {
+    font-size: 32px;
+  }
+  .foot-dash {
+    width: 20px;
+  }
+  .foot-col .foot-late {
+    grid-column: 2;
+    justify-self: end;
+    margin-top: 8px;
+  }
+  .foot-night .btn {
+    display: none;
+  }
+  .foot-print {
+    gap: 4px 18px;
+  }
+}
+
+/* ---------- The question about cookies ---------- */
+.cookies {
+  position: fixed;
+  z-index: 60;
+  left: 24px;
+  bottom: calc(var(--dock) + 24px);
+  width: min(392px, 100vw - 48px);
+  padding: 18px 20px;
+  background: #050506;
+  box-shadow:
+    inset 0 0 0 1px rgb(167 174 179 / 0.26),
+    0 18px 50px rgb(0 0 0 / 0.6);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--fg-2);
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.45s ease,
+    translate 0.6s var(--ease-out);
+}
+.cookies.on {
+  opacity: 1;
+  translate: none;
+}
+.cookies .btns {
+  margin-top: 14px;
+}
+.cookies .btn {
+  flex: 1;
+}
+@media (max-width: 899px) {
+  .cookies {
+    left: 10px;
+    right: 10px;
+    bottom: calc(var(--dock) + 10px);
+    width: auto;
+  }
+}

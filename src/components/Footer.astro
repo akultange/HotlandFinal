@@ -1,0 +1,78 @@
+---
+// The foot of the page, set as the main site's: at the left the way there for a guest who came to the wrong door, at the
+// middle the club's hours and the page's own next step, at the right the address and the ways to reach the club.
+import type { Role } from '../data/roles';
+import { site } from '../data/site';
+import { phoneCode } from '../data/phone';
+import { footer as f, hello, ui } from '../data/words';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The job the page is about: its form is the next step. */
+  role?: Role;
+}
+const { role } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const [street, house] = site.street.split(/,\s*/);
+const telegram = `${site.telegram}?text=${encodeURIComponent(hello(role?.one))}`;
+// a copy for review leads to the main site's own copy (npm run build:github)
+const main = process.env.MAIN_SITE || site.main;
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="foot-col">
+        <p class="label">{f.guests}</p>
+        <a class="foot-link" href={main} data-event="main">
+          {f.main}
+        </a>
+      </div>
+      <div class="foot-col foot-night">
+        <p class="label">{f.hours}</p>
+        <p class="foot-hours">
+          <time class="figures">{site.opens}</time>
+          <span class="foot-dash" aria-hidden="true"></span>
+          <span class="sr-only">до</span>
+          <time class="figures">{site.closes}</time>
+        </p>
+        <p class="label foot-late">{site.late}</p>
+        {role && (
+          <a class="btn btn-main" href="#apply">
+            {f.apply}
+          </a>
+        )}
+      </div>
+      <div class="foot-col foot-side">
+        <p class="label">{f.address}</p>
+        <a class="in-text foot-addr" href={site.mapUrl} target="_blank" rel="noopener">
+          <span>
+            {street},&nbsp;{house}
+          </span>
+          <span>{site.city}</span>
+        </a>
+        <p class="label foot-reach">{f.reach}</p>
+        <a class="foot-mail" href={`mailto:${site.email}`}>
+          {site.email}
+        </a>
+        <div class="foot-keys">
+          <a class="key" href="#" data-tel={phoneCode} hidden aria-label={ui.call}>
+            <Icon name="phone" />
+          </a>
+          <a class="key" href={telegram} target="_blank" rel="noopener" aria-label={ui.telegram}>
+            <Icon name="telegram" />
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-print">
+      <span>
+        © {new Date().getFullYear()} {site.name}
+      </span>
+      <span>{site.legal.name}</span>
+      <a href={`${base}/privacy/`}>{f.legal}</a>
+      {site.metrika && <a href="#cookie-settings">Настройки cookie</a>}
+      <span class="foot-age">18+</span>
+    </div>
+  </div>
+</footer>

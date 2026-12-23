@@ -1,0 +1,139 @@
+---
+// The application for one job, in the page itself and as short as it can be: a name, a phone, where to answer, and a few
+// words if one likes; an artist marks what she does. Look: styles/parts.css; what it does: scripts/form.ts.
+import type { Role } from '../data/roles';
+import { site } from '../data/site';
+import { form as f, hello, ui } from '../data/words';
+
+const { role } = Astro.props as { role: Role };
+const say = JSON.stringify({
+  needName: f.needName,
+  needPhone: f.needPhone,
+  needConsent: f.needConsent,
+  sending: f.sending,
+});
+const [before, name, rest] = f.consent.split(/[[\]]/);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const telegram = `${site.telegram}?text=${encodeURIComponent(hello(role.one))}`;
+---
+
+<section class="part apply" id="apply" aria-labelledby="apply-h">
+  <header class="apply-head">
+    <h2 class="part-name" id="apply-h" data-rise>
+      {f.title}
+    </h2>
+    <p class="text more" data-rise style="--i:1">
+      {f.text}
+    </p>
+  </header>
+
+  <form novalidate data-say={say} data-role={role.one}>
+    {role.kinds && (
+      <fieldset class="field field-wide" aria-labelledby="f-kinds">
+        <p class="field-name" id="f-kinds">
+          {f.kinds}
+        </p>
+        <div class="chips">
+          {role.kinds.map((kind) => (
+            <label class="chip">
+              <input type="checkbox" name="kind" value={kind} />
+              <span>{kind}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+    <div class="field" data-field>
+      <label class="field-name" for="f-name">
+        {f.name}
+      </label>
+      <input id="f-name" name="name" autocomplete="name" maxlength="80" required />
+    </div>
+    <div class="field" data-field>
+      <label class="field-name" for="f-phone">
+        {f.phone}
+      </label>
+      <input
+        id="f-phone"
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        maxlength="40"
+        placeholder="+7"
+        required
+      />
+    </div>
+    <fieldset class="field field-wide" role="radiogroup" aria-labelledby="f-way">
+      <p class="field-name" id="f-way">
+        {f.reply}
+      </p>
+      <div class="chips">
+        {f.ways.map((way, i) => (
+          <label class="chip">
+            <input type="radio" name="way" value={way} checked={i === 0} />
+            <span>{way}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="field field-wide">
+      <label class="field-name" for="f-about">
+        {f.about}
+      </label>
+      <textarea id="f-about" name="about" rows="2" maxlength="700" placeholder={role.about}></textarea>
+    </div>
+    {/* nobody sees this field and robots fill it in (public/api/index.php) */}
+    <div class="trap" aria-hidden="true">
+      <label>
+        Website <input name="website" tabindex="-1" autocomplete="off" />
+      </label>
+    </div>
+    <div class="field-wide apply-end">
+      <label class="consent" data-field>
+        <input type="checkbox" name="consent" required />
+        <span>
+          {before}
+          <a class="in-text" href={`${base}/consent/`} target="_blank" rel="noopener">
+            {name}
+          </a>
+          {rest}
+        </span>
+      </label>
+      <button class="btn btn-main" type="submit">
+        {f.send}
+      </button>
+      <p class="apply-foot" id="apply-foot" role="alert" data-foot></p>
+    </div>
+  </form>
+
+  <div class="ending" data-end="sent" role="status" hidden>
+    <span class="ending-line" aria-hidden="true"></span>
+    <p class="part-name" tabindex="-1">
+      {f.sentTitle}
+    </p>
+    <p class="text">{f.sentText}</p>
+    {/* only in a copy for review, which has no server behind it (scripts/form.ts) */}
+    <p class="text more" data-copy hidden>
+      {f.copy}
+    </p>
+  </div>
+  <div class="ending" data-end="failed" role="alert" hidden>
+    <p class="part-name" tabindex="-1">
+      {f.failTitle}
+    </p>
+    <p class="text">{f.failText}</p>
+    <div class="btns">
+      <button class="btn btn-main" type="button" data-again>
+        {f.again}
+      </button>
+      <a class="btn" href={telegram} target="_blank" rel="noopener">
+        {ui.telegram}
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/form';
+</script>

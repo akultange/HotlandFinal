@@ -1,0 +1,25 @@
+---
+// What people ask before they apply for this job.
+import type { Role } from '../data/roles';
+import { job } from '../data/words';
+import { told } from '../data/told';
+
+const { role } = Astro.props as { role: Role };
+---
+
+<section class="part" aria-labelledby="questions-h">
+  <h2 class="part-name" id="questions-h" data-rise>
+    {job.questions}
+  </h2>
+  <div class="questions" data-rise style="--i:1">
+    {role.questions.map(({ q, a }) => (
+      <details name="question">
+        <summary>
+          <span>{q}</span>
+          <i aria-hidden="true"></i>
+        </summary>
+        <p class="text">{told(a)}</p>
+      </details>
+    ))}
+  </div>
+</section>

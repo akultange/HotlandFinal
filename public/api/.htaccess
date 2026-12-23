@@ -1,0 +1,6 @@
+# Only index.php answers here (the site's .htaccess leads to it). The settings and all that the form keeps are never
+# handed out.
+<FilesMatch "^secrets(\.example)?\.php$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/api/(logs|private)(/|$)

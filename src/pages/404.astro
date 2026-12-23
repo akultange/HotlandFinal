@@ -1,0 +1,17 @@
+---
+// A page that isn't there: the way back to the five that are.
+import Base from '../layouts/Base.astro';
+import { job } from '../data/words';
+import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base title={`Страница не найдена · ${site.name}`} description="Такой страницы нет." kind="paper" noindex>
+  <section class="wrap lost">
+    <h1 class="head">Эта дверь никуда не ведёт</h1>
+    <p class="text">Такой страницы нет. Роли на своих местах.</p>
+    <a class="btn btn-main" href={`${base}/`}>
+      {job.back}
+    </a>
+  </section>
+</Base>

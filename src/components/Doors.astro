@@ -1,0 +1,47 @@
+---
+// The jobs as doors: on a wide screen tall pictures side by side, on an upright one bands under one another. Each is a
+// link to its job's page, and opens into it (styles/doors.css, styles/passage.css).
+import type { Role } from '../data/roles';
+import RolePicture from './RolePicture.astro';
+
+interface Props {
+  roles: Role[];
+  label: string;
+  /** The row at the foot of a job's page: the other jobs, small. */
+  small?: boolean;
+}
+const { roles, label, small = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<nav class:list={['doors', small && 'doors-small']} aria-label={label}>
+  {roles.map((role, i) => (
+    <a
+      class="door"
+      href={`${base}/${role.slug}/`}
+      data-role={role.slug}
+      style={`--i:${i}${small ? '' : `;view-transition-name:role-${role.slug}`}`}
+    >
+      <span class="door-box">
+        <RolePicture role={role} small={small} />
+      </span>
+      <span class="door-light" aria-hidden="true" />
+      <span class="door-words">
+        <span class="door-name">
+          {role.all.split(' ').map((word) => (
+            <Fragment>
+              <span>{word}</span>{' '}
+            </Fragment>
+          ))}
+        </span>
+        {!small && (
+          <span class="door-more">
+            <span>
+              <span class="door-lead">{role.lead}</span>
+            </span>
+          </span>
+        )}
+      </span>
+    </a>
+  ))}
+</nav>

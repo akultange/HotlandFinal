@@ -1,0 +1,118 @@
+---
+// The page of one job: its picture, which stays, and beside it everything one asks before saying yes, down to the form.
+import Apply from '../components/Apply.astro';
+import Dock from '../components/Dock.astro';
+import Doors from '../components/Doors.astro';
+import Questions from '../components/Questions.astro';
+import RolePicture from '../components/RolePicture.astro';
+import { roles, type Role } from '../data/roles';
+import { site } from '../data/site';
+import { told } from '../data/told';
+import { hello, job, ui } from '../data/words';
+import Base from '../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return roles.map((role) => ({ params: { role: role.slug }, props: { role } }));
+}
+const { role } = Astro.props as { role: Role };
+const others = roles.filter((r) => r !== role);
+const telegram = `${site.telegram}?text=${encodeURIComponent(hello(role.one))}`;
+---
+
+<Base title={role.title} description={role.description} kind="job" role={role}>
+  <article class="job">
+    <div class="job-pic" data-role={role.slug} style={`view-transition-name:role-${role.slug}`}>
+      <div class="job-box">
+        <RolePicture role={role} alt={role.picture.alt} />
+      </div>
+      <span class="job-slit" aria-hidden="true"></span>
+    </div>
+
+    <div class="job-words">
+      <header class="job-first" data-first>
+        <h1 class="job-name">
+          {role.all.split(' ').map((word) => (
+            <Fragment>
+              <span>{word}</span>{' '}
+            </Fragment>
+          ))}
+        </h1>
+        <div class="job-under">
+          <p class="job-lead">{role.lead}</p>
+          <div class="btns">
+            <a class="btn btn-main" href="#apply">
+              {ui.apply}
+            </a>
+            <a class="btn" href={telegram} target="_blank" rel="noopener">
+              {ui.telegram}
+            </a>
+          </div>
+          <dl class="facts">
+            {job.facts.map(([name, value]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{told(value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </header>
+
+      <section class="part" aria-labelledby="gives-h">
+        <h2 class="part-name" id="gives-h" data-rise>
+          {job.gives}
+        </h2>
+        <ul class="gives">
+          {role.gives.map(([line, more]) => (
+            <li data-rise>
+              <h3>{line}</h3>
+              <p class="text">{more}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* on a phone, where the picture has gone by: something of it again, closer */}
+      <div class="job-detail" aria-hidden="true">
+        <RolePicture role={role} small />
+      </div>
+
+      <div class="part part-two">
+        <section aria-labelledby="needs-h">
+          <h2 class="part-name" id="needs-h" data-rise>
+            {job.needs}
+          </h2>
+          <ul class="needs" data-rise style="--i:1">
+            {role.needs.map((need) => (
+              <li>{need}</li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="steps-h">
+          <h2 class="part-name" id="steps-h" data-rise style="--i:2">
+            {job.steps}
+          </h2>
+          <ol class="steps" data-rise style="--i:3">
+            {role.steps.map(([name, text]) => (
+              <li>
+                <h3>{name}</h3>
+                <p class="text">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <Apply role={role} />
+      <Questions role={role} />
+
+      <section class="part others" aria-labelledby="others-h">
+        <h2 class="part-name" id="others-h" data-rise>
+          {job.others}
+        </h2>
+        <Doors roles={others} label={job.others} small />
+      </section>
+    </div>
+  </article>
+  <Dock role={role} />
+</Base>

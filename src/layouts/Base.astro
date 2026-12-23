@@ -1,0 +1,110 @@
+---
+// What every page has: its head, the bar at the top, the footer, the question about cookies.
+import '../styles/base.css';
+import '../styles/controls.css';
+import '../styles/chrome.css';
+import '../styles/doors.css';
+import '../styles/job.css';
+import '../styles/parts.css';
+import '../styles/passage.css';
+import Cookies from '../components/Cookies.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { inlineScript } from '../data/inline';
+import { logoSteel } from '../data/logo';
+import { ratio, type Role } from '../data/roles';
+import { site } from '../data/site';
+import { head as words, ui } from '../data/words';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The first screen, a job's page, or one of the small ones. */
+  kind: 'choice' | 'job' | 'paper';
+  role?: Role;
+  noindex?: boolean;
+}
+const { title, description, kind, role, noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const abs = (path: string) => new URL(`${base}${path}`, Astro.site).href;
+const hidden = noindex || !site.listed || Astro.site?.origin !== site.url;
+const head = await inlineScript('head');
+const ahead = JSON.stringify({
+  prefetch: [{ where: { selector_matches: '.door, .bar-back' }, eagerness: 'moderate' }],
+});
+
+// the logo's sign, faded at both ends: the whole needle has no room in the bar
+const cap = logoSteel.foot - logoSteel.top,
+  middle = (logoSteel.top + logoSteel.foot) / 2;
+const fade = { x: logoSteel.stem - 52, w: 112, y: middle - 1.793 * cap, h: 2 * 1.793 * cap };
+---
+
+<!doctype html>
+<html lang="ru" class={`at-${kind}`} style={role && `--r:${ratio(role)}`}>
+  <head>
+    <meta charset="utf-8" />
+    {/* interactive-widget: when the phone's keyboard opens, the page's own height shrinks with it, so the form's button
+         stays above the keyboard */}
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#070707" />
+    <meta name="color-scheme" content="dark" />
+    {/* iPhone: a time stays plain text and is not taken for a phone number */}
+    <meta name="format-detection" content="telephone=no" />
+    {hidden && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <meta property="og:title" content={role ? role.all : words.card} />
+    <meta property="og:description" content={`Работа в клубе HOTLAND. ${site.city}, ${site.street}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={abs(role ? `/${role.slug}/` : '/')} />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:image" content={abs(`/cards/${role?.slug ?? 'all'}.jpg`)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={`${base}/favicon.ico`} sizes="48x48" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    {['cyr.90e60659', 'lat.752fe24f'].map((f) => (
+      <link rel="preload" as="font" type="font/woff2" href={`${base}/fonts/tenor-sans-${f}.woff2`} crossorigin />
+    ))}
+    <script is:inline set:html={head} />
+    {/* a job's page is fetched as the pointer comes to its door (Chrome), so that it opens at once */}
+    <script is:inline type="speculationrules" set:html={ahead} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {ui.skip}
+    </a>
+    <svg class="defs" aria-hidden="true" focusable="false">
+      <defs>
+        <Fragment set:html={logoSteel.defs} />
+        <linearGradient id="sign-ends" gradientUnits="userSpaceOnUse" x1="0" y1={fade.y} x2="0" y2={fade.y + fade.h}>
+          <stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
+          <stop offset=".153" stop-color="#fff"></stop>
+          <stop offset=".847" stop-color="#fff"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+        </linearGradient>
+        <mask id="sign-fade" maskUnits="userSpaceOnUse" x={fade.x} y={fade.y} width={fade.w} height={fade.h}>
+          <rect x={fade.x} y={fade.y} width={fade.w} height={fade.h} fill="url(#sign-ends)"></rect>
+        </mask>
+      </defs>
+    </svg>
+    <Header role={role} back={kind !== 'choice'} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer role={role} />
+    <Cookies />
+    <script>
+      import '../scripts/track';
+      import '../scripts/rise';
+      import '../scripts/glide';
+    </script>
+  </body>
+</html>

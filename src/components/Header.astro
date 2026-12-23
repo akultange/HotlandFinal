@@ -1,0 +1,53 @@
+---
+// The bar at the top: the club's logo at its middle, the ways to reach the club at the right; on a job's page the way back
+// to all the jobs at the left, and the way to the form once the first screen's own button has gone.
+import { site } from '../data/site';
+import { phoneCode } from '../data/phone';
+import { hello, job, ui } from '../data/words';
+import type { Role } from '../data/roles';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  /** The job the page is about. */
+  role?: Role;
+  /** Any page but the first. */
+  back?: boolean;
+}
+const { role, back = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const telegram = `${site.telegram}?text=${encodeURIComponent(hello(role?.one))}`;
+---
+
+<header class="bar" data-bar>
+  <div class="bar-l">
+    {back && (
+      <a class="bar-back" href={`${base}/`} aria-label={job.back}>
+        <Icon name="back" />
+        <span>{job.back}</span>
+      </a>
+    )}
+  </div>
+  <a class="bar-logo" href={`${base}/`} aria-label={ui.home}>
+    <Logo />
+  </a>
+  <div class="bar-r">
+    {role && (
+      <a class="btn btn-main btn-sm bar-apply" href="#apply">
+        {ui.apply}
+      </a>
+    )}
+    <a class="key bar-tg" href={telegram} target="_blank" rel="noopener" aria-label={ui.telegram}>
+      <Icon name="telegram" />
+    </a>
+    <a class="bar-tel" href="#" data-tel={phoneCode} data-tel-text hidden aria-label={ui.call}></a>
+    <a class="key bar-call" href="#" data-tel={phoneCode} hidden aria-label={`${ui.call}: ${site.name}`}>
+      <Icon name="phone" />
+    </a>
+  </div>
+</header>
+
+<script>
+  import '../scripts/call';
+  import '../scripts/bar';
+</script>

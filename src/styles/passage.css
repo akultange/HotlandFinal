@@ -1,0 +1,147 @@
+/* From the first screen to a job's page and back, where the browser can carry a picture from one page to the next (view
+   transitions between documents; elsewhere the page simply opens). The door that was chosen opens into the page's picture,
+   and the others close to a slit; on the way back they open again. What stands in the moving box: scripts/passage.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+.bar {
+  view-transition-name: bar;
+}
+/* its place is not quite the same on every page: it goes over, it does not fade */
+.bar-logo {
+  view-transition-name: logo;
+}
+.door,
+.job-pic {
+  view-transition-class: door;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.85s;
+  animation-timing-function: var(--ease-door);
+}
+/* the one that is carried passes over the others (scripts/passage.ts) */
+::view-transition-group(.carried) {
+  z-index: 1;
+}
+::view-transition-group(bar),
+::view-transition-group(logo),
+::view-transition-group(name) {
+  z-index: 2;
+}
+::view-transition-old(logo) {
+  display: none;
+}
+::view-transition-new(logo) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-old(bar) {
+  animation: out 0.22s ease both;
+}
+::view-transition-new(root),
+::view-transition-new(bar) {
+  animation: in 0.4s ease 0.12s both;
+}
+/* the job's name lies over its picture, and comes and goes where it stands */
+.job-name {
+  view-transition-name: name;
+}
+::view-transition-group(name) {
+  animation: none;
+}
+::view-transition-old(name) {
+  animation: out 0.18s ease both;
+}
+::view-transition-new(name) {
+  animation: none;
+}
+::view-transition-image-pair(.door) {
+  overflow: clip;
+}
+::view-transition-old(.door),
+::view-transition-new(.door) {
+  width: auto;
+  height: auto;
+  mix-blend-mode: normal;
+  transform-origin: 0 0;
+}
+
+/* into a job's page: its own picture is there from the first moment, and the door's words go */
+html.at-job::view-transition-new(.door) {
+  animation: none;
+}
+html.at-job::view-transition-old(.door) {
+  z-index: 1;
+  animation: out 0.26s ease both;
+}
+/* back: the page's picture shrinks to its door, and the door's words come */
+html.at-choice::view-transition-old(.door) {
+  animation: none;
+}
+html.at-choice::view-transition-new(.door) {
+  z-index: 1;
+  animation: in 0.4s ease 0.45s both;
+}
+/* the doors that were not chosen */
+html.at-job::view-transition-old(.door):only-child {
+  animation: shut 0.6s var(--ease-door) both;
+}
+html.at-choice::view-transition-new(.door):only-child {
+  animation: ajar 0.85s var(--ease-door) both;
+}
+html.at-job::view-transition-new(.door):only-child {
+  animation: in 0.5s ease 0.2s both;
+}
+@media not all and (min-aspect-ratio: 1/1) {
+  html.at-job::view-transition-old(.door):only-child {
+    animation-name: shut-down;
+  }
+  html.at-choice::view-transition-new(.door):only-child {
+    animation-name: ajar-down;
+  }
+}
+@keyframes shut {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 50%);
+  }
+}
+@keyframes shut-down {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(50% 0);
+  }
+}
+
+/* where the page opens by itself, its picture opens from the slit */
+html.motion.at-job:not(.came, .again) .job-box {
+  animation: unfold 1.2s var(--ease-out) both;
+}
+@keyframes unfold {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media not all and (min-aspect-ratio: 1/1) {
+  html.motion.at-job:not(.came, .again) .job-box {
+    animation-name: unfold-down;
+  }
+}
+@keyframes unfold-down {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

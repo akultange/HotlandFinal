@@ -1,0 +1,495 @@
+/* The jobs as doors (components/Doors.astro): where the screen is wide, tall pictures side by side; where it is upright,
+   bands one under another. Under the pointer or the keyboard a door opens: the picture is not drawn larger, more of it is
+   seen, and the light comes out along its edges. */
+
+/* ---------- A picture in its box ----------
+   --iw: how wide it is drawn (always enough to fill the box); --px, --py: the point of it that matters, as shares of its
+   sides; --ax, --ay: where in the box that point should stand. The edges of the picture never come into the box. */
+.pic {
+  --ih: calc(var(--iw) * var(--r));
+  position: absolute;
+  left: clamp(100% - var(--iw), var(--ax) - var(--px) * var(--iw), 0px);
+  top: clamp(100% - var(--ih), var(--ay) - var(--py) * var(--ih), 0px);
+  width: var(--iw);
+  max-width: none;
+  height: var(--ih);
+  user-select: none;
+}
+/* a browser that can't measure by the box (before 2023): the picture simply fills it */
+@supports not (width: 1cqw) {
+  .pic {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    object-position: calc(var(--x) * 100%) calc(var(--y) * 100%);
+  }
+}
+
+/* ---------- The first screen ---------- */
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100svh;
+  padding-top: var(--hdr);
+  overflow: clip;
+}
+.choice-head {
+  display: grid;
+  gap: 8px;
+  padding: 10px var(--pad) 20px;
+}
+.choice-head h1 {
+  font-size: clamp(21px, 6.2vw, 44px);
+  line-height: 1.22;
+  letter-spacing: 0.13em;
+  text-wrap: balance;
+}
+.choice-head p {
+  font-size: clamp(12px, 3.3vw, 18px);
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  color: var(--ash);
+}
+.choice-title {
+  display: none;
+}
+
+/* ---------- The doors ---------- */
+.doors {
+  --gap: 2px;
+  --any: 0; /* one of them is open */
+  position: relative;
+  container-type: size;
+}
+.choice > .doors {
+  grid-row: 2;
+}
+.door {
+  --on: 0;
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  z-index: var(--on);
+  -webkit-tap-highlight-color: transparent;
+}
+.door:is(:focus-visible, :active) {
+  --on: 1;
+  outline: none;
+}
+.doors:has(.door:is(:focus-visible, :active)) {
+  --any: 1;
+}
+@media (hover: hover) {
+  .door:hover {
+    --on: 1;
+  }
+  .doors:has(.door:hover) {
+    --any: 1;
+  }
+}
+.door-box {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: #0d0c0c;
+}
+/* a shade at the words' side; and, while another door is open, over the whole of this one */
+.door-box::before,
+.door-box::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.door-box::after {
+  background: var(--ground);
+  opacity: calc(var(--any) * (1 - var(--on)) * 0.52);
+  transition: opacity 0.7s var(--ease-on);
+}
+.door-words {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+}
+.door-name {
+  line-height: 1.22;
+  letter-spacing: 0.14em;
+}
+.door-name > span {
+  display: block;
+}
+.door-light {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+.door-light::before,
+.door-light::after {
+  content: '';
+  position: absolute;
+  background: var(--light);
+  box-shadow:
+    0 0 9px 1px rgb(227 22 11 / 0.7),
+    0 0 44px 7px rgb(227 22 11 / 0.32);
+  transition: transform 0.9s var(--ease-out);
+}
+
+/* ---------- Side by side ---------- */
+@media (min-aspect-ratio: 1/1) {
+  .choice {
+    min-height: 330px;
+  }
+  /* the heading stands in the bar's empty half */
+  .choice-head {
+    position: absolute;
+    z-index: 51;
+    left: var(--pad);
+    top: 0;
+    align-content: center;
+    gap: 3px;
+    height: var(--hdr);
+    padding: 0;
+    pointer-events: none;
+  }
+  .choice-head h1 {
+    font-size: clamp(10px, 1vw, 17px);
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+  }
+  .choice-head p {
+    font-size: clamp(10px, 0.86vw, 15px);
+  }
+
+  .doors {
+    --wide: 2.1; /* an open door against a shut one */
+    --count: 5;
+    --open: calc((100cqw - (var(--count) - 1) * var(--gap)) * var(--wide) / (var(--count) - 1 + var(--wide)));
+    display: flex;
+    gap: var(--gap);
+  }
+  .door {
+    flex: calc(1 + (var(--wide) - 1) * var(--on)) 1 0;
+    transition: flex-grow 1s var(--ease-out);
+  }
+  .door .pic {
+    --iw: max(100cqh / var(--r), var(--open));
+    --px: var(--x);
+    --py: var(--y);
+    --ax: 50%;
+    --ay: 42%;
+  }
+  .door-box::before {
+    background: linear-gradient(180deg, transparent 58%, rgb(7 7 7 / 0.5) 80%, rgb(7 7 7 / 0.88));
+  }
+  .door-words {
+    --more: clamp(76px, 5.9vw, 118px); /* what the line under the name takes */
+    --side: clamp(10px, 1.55vw, 34px);
+    left: var(--side);
+    bottom: 0;
+    align-content: end;
+    padding-bottom: clamp(18px, 3.4vh, 40px);
+    translate: 0 calc((1 - var(--on)) * var(--more));
+    transition: translate 1s var(--ease-out);
+  }
+  .door-name {
+    font-size: clamp(11px, 1.52vw, 32px);
+  }
+  .door-more {
+    height: var(--more);
+    padding-top: clamp(8px, 0.8vw, 16px);
+    font-size: clamp(12px, 1.02vw, 19px);
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--fg-2);
+    opacity: var(--on);
+    transition: opacity 0.45s var(--ease-on);
+  }
+  .door:is(:hover, :focus-visible) .door-more {
+    transition: opacity 0.8s var(--ease-on) 0.22s;
+  }
+  .door-lead {
+    display: block;
+    width: calc(var(--open) - 2 * var(--side));
+  }
+  .door-light::before,
+  .door-light::after {
+    inset-block: 0;
+    width: 2px;
+    transform: scaleY(var(--on));
+  }
+  .door-light::before {
+    left: calc(-1 * var(--gap));
+  }
+  .door-light::after {
+    right: calc(-1 * var(--gap));
+  }
+}
+
+/* ---------- One under another ---------- */
+@media not all and (min-aspect-ratio: 1/1) {
+  .choice {
+    min-height: 588px;
+  }
+  .doors {
+    --near: 1; /* how much of a band's own closeness it takes (data/roles.ts, picture.band) */
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+  .door .pic {
+    --iw: calc(100cqw * (1 + (var(--bz) - 1) * var(--near)));
+    --px: var(--bx);
+    --py: var(--by);
+    --ax: 73%;
+    --ay: 50%;
+  }
+  .door-box::before {
+    background: linear-gradient(90deg, rgb(7 7 7 / 0.86), rgb(7 7 7 / 0.52) 34%, transparent 64%);
+  }
+  .door-words {
+    inset: 0 auto 0 var(--pad);
+    align-content: center;
+  }
+  .door-name {
+    font-size: clamp(15px, 4.5vw, 30px);
+  }
+  .door-more {
+    display: none;
+  }
+  .door-light::before,
+  .door-light::after {
+    inset-inline: 0;
+    height: 2px;
+    transform: scaleX(var(--on));
+  }
+  .door-light::before {
+    top: calc(-1 * var(--gap));
+  }
+  .door-light::after {
+    bottom: calc(-1 * var(--gap));
+  }
+}
+@media (min-width: 600px) and (max-aspect-ratio: 999/1000) {
+  .doors {
+    --near: 0.1;
+  }
+}
+
+/* ---------- The other jobs, at the foot of a job's page ---------- */
+.doors-small {
+  height: clamp(210px, 25vw, 420px);
+}
+@media (min-aspect-ratio: 1/1) {
+  .doors-small {
+    --count: 4;
+    --wide: 1.7;
+  }
+  .doors-small .door .pic {
+    --ay: 36%;
+    --py: calc(var(--y) - 0.06);
+  }
+  .doors-small .door-words {
+    --more: 0px;
+    --side: clamp(10px, 1vw, 22px);
+    padding-bottom: clamp(12px, 1.2vw, 24px);
+  }
+  .doors-small .door-name {
+    font-size: clamp(10px, 0.94vw, 18px);
+    letter-spacing: 0.1em;
+  }
+}
+@media not all and (min-aspect-ratio: 1/1) {
+  .doors-small {
+    height: auto;
+    container-type: inline-size;
+    grid-auto-rows: clamp(92px, 25vw, 170px);
+    margin-inline: calc(-1 * var(--pad));
+  }
+}
+
+/* ---------- The first time ----------
+   Five lines of light are struck over the page's name, and part: the doors open. The classes on <html> come from
+   scripts/inline/head.ts (first) and scripts/choice.ts (open, once the pictures are there). */
+@media (min-aspect-ratio: 1/1) {
+  html.first .choice-title {
+    position: absolute;
+    inset: var(--hdr) 0 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    font-size: clamp(26px, 5.3vw, 118px);
+    line-height: 1.24;
+    letter-spacing: 0.2em;
+  }
+  .choice-title > span {
+    overflow: clip;
+    padding-left: 0.2em;
+  }
+  .choice-title > span > span {
+    display: block;
+    color: var(--steel-hi);
+    background: var(--steel-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: up 0.95s var(--ease-out) 0.08s both;
+  }
+  .choice-title > span + span > span {
+    animation-delay: 0.17s;
+  }
+  html.first .door-box {
+    clip-path: inset(0 50%);
+  }
+  html.first .door-light {
+    --half: calc((100cqw - 4 * var(--gap)) / 10 + var(--gap) / 2); /* from a door's edge to its middle */
+  }
+  html.first .door-light::before {
+    translate: var(--half);
+  }
+  html.first .door-light::after {
+    translate: calc(-1 * var(--half));
+  }
+  html.first.open .door-box {
+    animation: ajar 1.15s var(--ease-out) var(--then) both;
+  }
+  html.first.open .door-light::before {
+    animation:
+      strike 0.42s var(--ease-out) var(--now) both,
+      part 1.15s var(--ease-out) var(--then) both,
+      out 0.5s ease calc(var(--then) + 0.5s) forwards;
+  }
+  html.first.open .door-light::after {
+    animation:
+      strike 0.42s var(--ease-out) var(--now) both,
+      part 1.15s var(--ease-out) var(--then) both,
+      out 0.5s ease calc(var(--then) + 0.5s) forwards;
+  }
+}
+@media not all and (min-aspect-ratio: 1/1) {
+  html.first .door-box {
+    clip-path: inset(50% 0);
+  }
+  html.first .door-light {
+    --half: calc((100cqh - 4 * var(--gap)) / 10 + var(--gap) / 2);
+  }
+  html.first .door-light::before {
+    translate: 0 var(--half);
+  }
+  html.first .door-light::after {
+    translate: 0 calc(-1 * var(--half));
+  }
+  html.first.open .door-box {
+    animation: ajar-down 1.05s var(--ease-out) var(--then) both;
+  }
+  html.first.open .door-light::before {
+    animation:
+      strike-over 0.42s var(--ease-out) var(--now) both,
+      part 1.05s var(--ease-out) var(--then) both,
+      out 0.5s ease calc(var(--then) + 0.45s) forwards;
+  }
+  html.first.open .door-light::after {
+    animation:
+      strike-over 0.42s var(--ease-out) var(--now) both,
+      part 1.05s var(--ease-out) var(--then) both,
+      out 0.5s ease calc(var(--then) + 0.45s) forwards;
+  }
+}
+html.first .door {
+  --far: max(var(--i) - 2, 2 - var(--i)); /* from the middle one */
+  --now: calc(var(--far) * 45ms);
+  --then: calc(0.36s + var(--far) * 75ms);
+}
+html.first .door-words {
+  opacity: 0;
+}
+html.first.open .door-words {
+  animation: in 0.8s ease calc(0.95s + var(--i) * 60ms) both;
+}
+html.first.open .door .pic {
+  animation: settle 1.7s var(--ease-out) var(--then) both;
+}
+@media (min-aspect-ratio: 1/1) {
+  html.first .choice-head {
+    opacity: 0;
+  }
+  html.first.open .choice-head {
+    animation: in 0.8s ease 1.05s both;
+  }
+}
+
+@keyframes up {
+  from {
+    translate: 0 105%;
+  }
+}
+@keyframes in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ajar {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes ajar-down {
+  from {
+    clip-path: inset(50% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes strike {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes strike-over {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes part {
+  to {
+    translate: 0;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door,
+  .door *,
+  .door *::before,
+  .door *::after {
+    transition: none !important;
+  }
+}

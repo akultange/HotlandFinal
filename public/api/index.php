@@ -1,0 +1,460 @@
+<?php
+// The page's server part: the application, and the anonymous counts. Plain PHP (7.4 or later), one file, no database.
+//
+//   POST /api/start     a pass for one request, asked for when someone begins on the form
+//   POST /api/apply     an application
+//   POST /api/event     a page view or a tap, with nothing about the person
+//   POST /api/outbox    for the relay only (it knows the secret): the applications waiting for Telegram
+//   GET  /api/health    whether the form works
+//
+// public/.htaccess sends these addresses here; the settings are in secrets.php (secrets.example.php says which).
+//
+// The way of an application. It is first written to the outbox, a private folder, so it is never lost; then it goes by
+// e-mail (MAIL_TO), by Telegram, or both. Servers in Russia can't reach Telegram, so there the main site's relay, a small
+// Cloudflare Worker, comes for the outbox once a minute and reports what it has posted. The person reads «sent» only when
+// the application is really on its way; otherwise the form keeps every word and offers to send it again.
+//
+// What is kept (the outbox, the counts, the limits) is in api/private: the web server refuses that folder, and every
+// file in it is a PHP file that shows nothing even if it is run. Where api/private can't be written, it is
+// hotland-private, next to the site's folder.
+
+declare(strict_types=1);
+ini_set('display_errors', '0');
+header_remove('X-Powered-By');
+
+const MAX_BODY = 8192;               // bytes: the longest real request is under 3 KB
+const LOG_CAP = 20 * 1024 * 1024;    // a month's counts stop growing past 20 MB
+const EVENTS_PER_MIN = 60;
+// How many applications are taken, as seconds => how many; every line holds at once. A person sends one or two.
+const FROM_ONE = [600 => 4, 3600 => 8, 86400 => 15];   // from one address
+const FOR_ONE_PHONE = [86400 => 5];                    // naming one phone number, whatever the address
+const FROM_ALL = [3600 => 90, 86400 => 500];           // from everyone together: more is a flood from many addresses
+const PASSES = [600 => 40];                            // passes given to one address
+const PASS_FROM = 3;                                   // seconds: nobody fills the form in sooner
+const PASS_FOR = 3 * 3600;                             // seconds: how long the form may stand open (then the page asks for a new pass)
+const COLLECTED_WITHIN = 600;        // seconds: the relay counts as collecting if it came this recently
+const OUTBOX_MAX = 500;              // requests waiting at most (spam can't fill the disk)
+const OUTBOX_DAYS = 30;              // and for how long: a person's name and number are not kept longer
+
+function reply($data, int $status = 200): void
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+set_exception_handler(function (): void { reply(['ok' => false, 'error' => 'server'], 500); });
+
+/** The first line of every file kept here: run as a page, the file shows nothing. */
+const GUARD = "<?php exit; ?>\n";
+
+/** Where things are kept (see the top); '' when nowhere can be written. */
+function store(): string
+{
+    static $root = null;
+    if ($root !== null) return $root;
+    $root = '';
+    foreach ([__DIR__ . '/private', dirname(__DIR__, 2) . '/hotland-private'] as $dir) {
+        if ((@is_dir($dir) || @mkdir($dir, 0700, true)) && @is_writable($dir)) { $root = $dir; break; }
+    }
+    if ($root === __DIR__ . '/private' && !is_file($root . '/.htaccess')) @file_put_contents($root . '/.htaccess', "Require all denied\n");
+    return $root;
+}
+
+/** A folder in the store ('' when there is no store). */
+function privateDir(string $sub): string
+{
+    $root = store();
+    if ($root === '') return '';
+    $dir = $root . '/' . $sub;
+    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    return $dir;
+}
+
+/** A kept file's contents, without its first line. */
+function readKept(string $file): string
+{
+    $s = (string) @file_get_contents($file);
+    return strncmp($s, GUARD, strlen(GUARD)) === 0 ? substr($s, strlen(GUARD)) : $s;
+}
+
+function settings(): array
+{
+    static $s = null;
+    if ($s === null) {
+        $s = [];
+        // a file that is there but can't be opened is passed over: a failed include would stop the whole request
+        foreach ([__DIR__ . '/secrets.php', __DIR__ . '/private/secrets.php', dirname(__DIR__, 2) . '/hotland-private/secrets.php'] as $file) {
+            if (!@is_file($file) || !@is_readable($file)) continue;
+            $v = @include $file;
+            if (is_array($v)) { $s = $v; break; }
+        }
+    }
+    return $s;
+}
+
+function setting(string $key): string
+{
+    return trim((string) (settings()[$key] ?? ''));
+}
+
+/** Plain, single-line, length-limited text from what a visitor sent. */
+function clean($v, int $max = 300): string
+{
+    if (is_bool($v)) $v = $v ? 'true' : 'false';
+    $s = is_scalar($v) ? (string) $v : '';
+    $s = (string) preg_replace('/[\x00-\x1F\x7F]/u', ' ', $s);
+    $s = trim((string) preg_replace('/\s+/u', ' ', $s));
+    return preg_match('/^.{0,' . $max . '}/us', $s, $m) ? $m[0] : '';
+}
+
+/** Escaped for Telegram's HTML mode. */
+function esc(string $s): string
+{
+    return str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $s);
+}
+
+/** Words that hold a link. In the managers' chat they are shown and never made pressable: nobody can lead the staff to a
+ *  page of theirs. A portfolio's address is there to copy. */
+const LINK = '~https?:|www\.|[\w-]+\.(?:ru|com|net|org|su|info|xyz|top|site|online|shop|store|club|pro|app|link|io|me|cc|ly|рф)(?![\w-])~iu';
+
+function line(string $label, string $value): string
+{
+    if ($value === '') return '';
+    return "<b>{$label}:</b> " . (preg_match(LINK, $value) ? '<code>' . esc($value) . '</code>' : esc($value));
+}
+
+/** The visitor's address, or addresses. Behind the host's front server it comes in a header: the last one in
+ *  X-Forwarded-For (whatever stands before it is only claimed), or X-Real-IP. Where the two differ, both are counted, so
+ *  that claiming another address gains nothing. An IPv6 address counts by its network: one line has billions of them. */
+function visitors(): array
+{
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $all = [$ip];
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        $chain = explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+        $told = array_filter([trim((string) end($chain)), trim((string) ($_SERVER['HTTP_X_REAL_IP'] ?? ''))], function ($a) { return filter_var($a, FILTER_VALIDATE_IP) !== false; });
+        if ($told) $all = array_values($told);
+    }
+    return array_values(array_unique(array_map(function ($a) {
+        $bin = @inet_pton($a);
+        return $bin !== false && strlen($bin) === 16 ? bin2hex(substr($bin, 0, 8)) . '/64' : $a;
+    }, $all)));
+}
+
+/** Sent from anywhere but the site's own pages (a browser always says from where). */
+function foreign(): bool
+{
+    $own = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    $from = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+    if ($from === '') $from = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+    return $own === '' || strtolower((string) parse_url($from, PHP_URL_HOST)) !== $own;
+}
+
+/** Counts one hit by $who, unless one of the limits (seconds => how many) is reached already. */
+function allowed(string $kind, string $who, array $limits): bool
+{
+    $dir = privateDir('limits');
+    if ($dir === '') return true;
+    $h = @fopen($dir . '/' . $kind . '-' . substr(hash('sha256', $who . '|' . $kind), 0, 24) . '.php', 'c+');
+    if (!$h) return true;
+    flock($h, LOCK_EX);
+    $now = time();
+    $raw = (string) stream_get_contents($h);
+    if (strncmp($raw, GUARD, strlen(GUARD)) === 0) $raw = substr($raw, strlen(GUARD));
+    $within = function (array $hits, int $window) use ($now): array { return array_values(array_filter($hits, function ($t) use ($now, $window) { return $t > $now - $window; })); };
+    $hits = $within(array_map('intval', explode(',', $raw)), max(array_keys($limits)));
+    $ok = true;
+    foreach ($limits as $window => $max) if (count($within($hits, $window)) >= $max) $ok = false;
+    if ($ok) $hits[] = $now;
+    ftruncate($h, 0);
+    rewind($h);
+    fwrite($h, GUARD . implode(',', $hits));
+    flock($h, LOCK_UN);
+    fclose($h);
+    if (mt_rand(1, 200) === 1) {   // now and then, forget what hasn't been seen for a day
+        foreach ([$dir, privateDir('passes')] as $d) foreach ((array) glob($d . '/*.php') as $old) if (is_file($old) && filemtime($old) < $now - 86400) @unlink($old);
+        foreach ((array) glob(privateDir('outbox') . '/r-*.php') as $old) if (is_file($old) && filemtime($old) < $now - OUTBOX_DAYS * 86400) @unlink($old);
+    }
+    return $ok;
+}
+
+/** The same, for every address the visitor may be at. */
+function allowedHere(string $kind, array $limits): bool
+{
+    $ok = true;
+    foreach (visitors() as $who) if (!allowed($kind, $who, $limits)) $ok = false;
+    return $ok;
+}
+
+/** The passes' seal: a key made here once and kept in the private folder. */
+function seal(string $words): string
+{
+    static $key = null;
+    if ($key === null) {
+        $file = privateDir('keys') . '/pass.php';
+        $key = trim(readKept($file));
+        if (strlen($key) !== 64) {
+            $new = bin2hex(random_bytes(32));
+            $h = @fopen($file, 'x');
+            if ($h) { fwrite($h, GUARD . $new); fclose($h); $key = $new; } else { usleep(100000); $key = trim(readKept($file)); }
+        }
+    }
+    return substr(hash_hmac('sha256', $words, $key), 0, 32);
+}
+
+/** What is wrong with a request's pass; '' when it is good, and then it is used up. */
+function passWrong(string $pass): string
+{
+    $dir = privateDir('passes');
+    if ($dir === '') return '';   // nothing can be kept here at all: /api/health says so
+    if (!preg_match('/^(\d{10})\.([a-f0-9]{16})\.([a-f0-9]{32})$/', $pass, $m) || !hash_equals(seal("{$m[1]}.{$m[2]}"), $m[3])) return 'pass';
+    $age = time() - (int) $m[1];
+    if ($age < PASS_FROM) return 'early';
+    if ($age > PASS_FOR) return 'pass';
+    $h = @fopen("{$dir}/{$m[2]}.php", 'x');
+    if (!$h) return 'used';
+    fwrite($h, GUARD);
+    fclose($h);
+    return '';
+}
+
+/** A pass, good for one request, from three seconds after it is given to three hours. The page asks for it when a form
+ *  is begun (src/scripts/send.ts): a script that only knows the form's address gets nowhere, a request can't be sent twice,
+ *  and how long the form was open is the server's word, not the visitor's. */
+function handleStart(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(['ok' => false, 'error' => 'method'], 405);
+    if (foreign()) reply(['ok' => false, 'error' => 'origin'], 403);
+    if (!allowedHere('start', PASSES)) reply(['ok' => false, 'error' => 'too-many'], 429);
+    $words = time() . '.' . bin2hex(random_bytes(8));
+    reply(['ok' => true, 'pass' => $words . '.' . seal($words)]);
+}
+
+/** The request's body as JSON, refusing anything long. */
+function body(): array
+{
+    if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > MAX_BODY) reply(['ok' => false, 'error' => 'too-large'], 413);
+    $raw = (string) file_get_contents('php://input', false, null, 0, MAX_BODY + 1);
+    if (strlen($raw) > MAX_BODY) reply(['ok' => false, 'error' => 'too-large'], 413);
+    $b = json_decode($raw, true);
+    return is_array($b) ? $b : [];
+}
+
+function post(string $url, string $json, array $headers = []): int
+{
+    if (function_exists('curl_init')) {
+        $c = curl_init($url);
+        curl_setopt_array($c, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $json,
+            CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $headers),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT => 6,
+        ]);
+        curl_exec($c);
+        $code = (int) curl_getinfo($c, CURLINFO_HTTP_CODE);
+        curl_close($c);
+        return $code;
+    }
+    $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => implode("\r\n", array_merge(['Content-Type: application/json'], $headers)) . "\r\n", 'content' => $json, 'timeout' => 6, 'ignore_errors' => true]]);
+    @file_get_contents($url, false, $ctx);
+    return isset($http_response_header[0]) && preg_match('/\s(\d{3})\s?/', $http_response_header[0], $m) ? (int) $m[1] : 0;
+}
+
+/** Telegram directly: for a server outside Russia. */
+function viaTelegram(string $text): ?bool
+{
+    $token = setting('TELEGRAM_BOT_TOKEN');
+    $chat = setting('TELEGRAM_CHAT_ID');
+    if ($token === '' || $chat === '') return null;
+    $code = post("https://api.telegram.org/bot{$token}/sendMessage", (string) json_encode(['chat_id' => $chat, 'text' => $text, 'parse_mode' => 'HTML', 'disable_web_page_preview' => true], JSON_UNESCAPED_UNICODE));
+    return $code >= 200 && $code < 300;
+}
+
+/** The outbox: one file per request, until it has gone. The same request sent again replaces its waiting copy. */
+function outboxPut(string $kind, string $text): string
+{
+    $dir = privateDir('outbox');
+    if ($dir === '') return '';
+    $id = substr(hash('sha256', $text), 0, 16);
+    if (!is_file("{$dir}/r-{$id}.php") && count((array) glob($dir . '/r-*.php')) >= OUTBOX_MAX) return '';
+    $ok = @file_put_contents("{$dir}/r-{$id}.php", GUARD . json_encode(['id' => $id, 'at' => time(), 'kind' => $kind, 'text' => $text], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    return $ok === false ? '' : $id;
+}
+
+function outboxDrop(string $id): void
+{
+    $dir = privateDir('outbox');
+    if ($dir !== '' && preg_match('/^[a-f0-9]{16}$/', $id)) @unlink("{$dir}/r-{$id}.php");
+}
+
+/** The requests waiting, oldest first. */
+function outboxWaiting(int $max = 20): array
+{
+    $dir = privateDir('outbox');
+    if ($dir === '') return [];
+    $items = [];
+    foreach ((array) glob($dir . '/r-*.php') as $file) {
+        $item = json_decode(readKept($file), true);
+        if (is_array($item) && isset($item['id'], $item['text'])) $items[] = $item;
+    }
+    usort($items, function ($a, $b) { return ($a['at'] ?? 0) <=> ($b['at'] ?? 0); });
+    return array_slice($items, 0, $max);
+}
+
+/** The relay is at work: it came within ten minutes, and nothing has waited longer than that. */
+function collecting(): bool
+{
+    $dir = privateDir('outbox');
+    if (setting('RELAY_SECRET') === '' || $dir === '') return false;
+    $seen = (int) @filemtime($dir . '/collected.php');
+    if ($seen < time() - COLLECTED_WITHIN) return false;
+    $oldest = outboxWaiting(1)[0]['at'] ?? time();
+    return $oldest >= time() - COLLECTED_WITHIN;
+}
+
+/** The relay's call: {ack: [the requests it has posted]}. Those are removed; the answer is what still waits. */
+function handleOutbox(): void
+{
+    $secret = setting('RELAY_SECRET');
+    if ($secret === '') reply(['ok' => false, 'error' => 'not-found'], 404);
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(['ok' => false, 'error' => 'method'], 405);
+    if (!hash_equals($secret, (string) ($_SERVER['HTTP_X_RELAY_SECRET'] ?? ''))) reply(['ok' => false, 'error' => 'forbidden'], 403);
+    $b = body();
+    foreach ((array) ($b['ack'] ?? []) as $id) outboxDrop((string) $id);
+    $dir = privateDir('outbox');
+    if ($dir !== '') @file_put_contents($dir . '/collected.php', GUARD);
+    $items = array_map(function ($i) { return ['id' => $i['id'], 'text' => $i['text']]; }, outboxWaiting());
+    reply(['ok' => true, 'items' => $items]);
+}
+
+/** E-mail through the host. The sender goes to the mail server too (-f): without it the letter leaves from the server's
+ *  own technical address, and mail services put such letters into spam. */
+function viaMail(string $subject, string $text): ?bool
+{
+    $to = setting('MAIL_TO');
+    if ($to === '' || !function_exists('mail')) return null;
+    $host = preg_replace('/[^a-z0-9.-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    $from = filter_var(setting('MAIL_FROM'), FILTER_VALIDATE_EMAIL) ?: "noreply@{$host}";
+    $plain = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $headers = implode("\r\n", ["From: HOTLAND <{$from}>", 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: 8bit']);
+    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $plain, $headers, '-f' . $from);
+}
+
+/** Gone by a way that needs no collecting: Telegram directly, or the e-mail where there is no relay. */
+function gone(array $tried): bool
+{
+    return ($tried['telegram'] ?? null) === true || (($tried['mail'] ?? null) === true && setting('RELAY_SECRET') === '');
+}
+
+/** One line in a monthly file in the private folder. */
+function keep(string $name, array $entry): void
+{
+    $dir = privateDir('logs');
+    if ($dir === '') return;
+    $file = $dir . '/' . $name . '-' . gmdate('Y-m') . '.php';
+    if (is_file($file) && filesize($file) > LOG_CAP) return;
+    $line = json_encode(['at' => gmdate('c')] + $entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
+    @file_put_contents($file, (is_file($file) ? '' : GUARD) . $line, FILE_APPEND | LOCK_EX);
+}
+
+/** Whether requests can be kept and where, whether the settings are found, whether the relay is collecting, how the
+ *  visitor's address comes. Never a setting itself; once there is a RELAY_SECRET, only to those who send it
+ *  (X-Relay-Secret): anyone else learns that the form is there. */
+function handleHealth(): void
+{
+    $secret = setting('RELAY_SECRET');
+    if ($secret !== '' && !hash_equals($secret, (string) ($_SERVER['HTTP_X_RELAY_SECRET'] ?? ''))) reply(['ok' => true]);
+    $root = store();
+    reply([
+        'ok' => true,
+        'store' => $root === '' ? 'none' : ($root === __DIR__ . '/private' ? 'inside' : 'outside'),
+        'settings' => setting('RELAY_SECRET') !== '' || setting('MAIL_TO') !== '' || setting('TELEGRAM_BOT_TOKEN') !== '',
+        'collecting' => collecting(),
+        'address' => filter_var((string) ($_SERVER['REMOTE_ADDR'] ?? ''), FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false ? 'direct'
+            : (count(visitors()) > 1 ? 'two headers that differ' : (isset($_SERVER['HTTP_X_FORWARDED_FOR']) || isset($_SERVER['HTTP_X_REAL_IP']) ? 'header' : 'unknown')),
+    ]);
+}
+
+/** More applications than a club ever gets: the managers are told, once an hour, and no more are taken for a while. */
+function flood(): void
+{
+    if (!allowed('flood', 'all', [3600 => 1])) return;
+    $at = (new DateTime('now', new DateTimeZone('Europe/Moscow')))->format('d.m, H:i');
+    $text = "⚠️ <b>Слишком много анкет с сайта — HOTLAND</b>\nБольше " . FROM_ALL[3600] . " за час, похоже на спам. Новые анкеты временно не принимаются, приём откроется сам.\n<i>{$at}</i>";
+    $id = outboxPut('flood', $text);
+    if (gone(['telegram' => viaTelegram($text), 'mail' => viaMail('Слишком много анкет с сайта — HOTLAND', $text)])) outboxDrop($id);
+}
+
+function handleApply(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(['ok' => false, 'error' => 'method'], 405);
+    $type = (string) ($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
+    if (strpos($type, 'application/json') === false) reply(['ok' => false, 'error' => 'type'], 415);
+    if (foreign()) reply(['ok' => false, 'error' => 'origin'], 403);
+    $b = body();
+    if (!$b) reply(['ok' => false, 'error' => 'json'], 400);
+
+    // From the cheapest check to the dearest: a hidden field that people never fill; a name with a link in it; no
+    // consent; a pass that is missing, too young, too old or used; then the limits: from this address, for this phone
+    // number, from everyone together.
+    if (clean($b['website'] ?? '') !== '') reply(['ok' => true]);
+    $role = clean($b['role'] ?? '', 60);
+    $name = clean($b['name'] ?? '', 80);
+    $phone = clean($b['phone'] ?? '', 40);
+    $digits = (string) preg_replace('/\D/', '', $phone);
+    if ($role === '' || $name === '' || strlen($digits) < 6 || preg_match('~https?:|www\.|\w\.\w+/~iu', $name)) reply(['ok' => false, 'error' => 'fields'], 422);
+    if (($b['consent'] ?? null) !== true) reply(['ok' => false, 'error' => 'consent'], 422);
+    $wrong = passWrong(clean($b['pass'] ?? '', 80));
+    if ($wrong !== '') reply(['ok' => false, 'error' => $wrong], 403);
+    if (!allowedHere('form', FROM_ONE) || !allowed('phone', substr($digits, -10), FOR_ONE_PHONE)) reply(['ok' => false, 'error' => 'too-many'], 429);
+    if (!allowed('all', 'all', FROM_ALL)) { flood(); reply(['ok' => false, 'error' => 'too-many'], 429); }
+
+    $subject = "Анкета: {$role} — HOTLAND";
+    $text = implode("\n", array_values(array_filter([
+        '💼 <b>' . esc($subject) . '</b>',
+        line('Имя', $name),
+        line('Телефон', $phone),
+        line('Ответить', clean($b['way'] ?? '', 30)),
+        line('О себе', clean($b['about'] ?? '', 800)),
+    ], function ($l) { return $l !== ''; })));
+
+    // into the outbox first, so that nothing is lost whatever happens next; out of it once the application has gone
+    $id = outboxPut('apply', $text);
+    $tried = ['telegram' => viaTelegram($text), 'mail' => viaMail($subject, $text)];
+    if (gone($tried)) outboxDrop($id);
+    $tried['outbox'] = $id !== '' && !gone($tried) && collecting() ? true : null;
+    $sent = in_array(true, $tried, true);
+    $set = $tried['telegram'] !== null || $tried['mail'] !== null || setting('RELAY_SECRET') !== '';
+    $result = $sent ? 'sent' : ($set ? 'failed' : 'not-configured');
+    keep('events', ['t' => 'form', 'result' => $result, 'via' => implode(',', array_keys(array_filter($tried, function ($r) { return $r === true; })))]);
+    if ($sent) reply(['ok' => true]);
+    // not on its way yet: it waits in the outbox, and the person is asked to send it again
+    reply(['ok' => false, 'error' => $result], $result === 'not-configured' ? 503 : 502);
+}
+
+const EVENTS = ['view', 'apply_open', 'apply_sent', 'apply_failed', 'call', 'telegram', 'route', 'main', 'consent_yes', 'consent_no'];
+
+function handleEvent(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit; }
+    $b = body();
+    $name = clean($b['e'] ?? '', 30);
+    if (in_array($name, EVENTS, true) && !foreign() && allowedHere('event', [60 => EVENTS_PER_MIN])) {
+        keep('events', ['t' => 'event', 'e' => $name, 'page' => clean($b['p'] ?? '', 120), 'from' => clean($b['r'] ?? '', 120), 'mobile' => !empty($b['m'])]);
+    }
+    http_response_code(204);
+    exit;
+}
+
+$route = (string) ($_GET['route'] ?? '');
+if ($route === 'apply') handleApply();
+if ($route === 'start') handleStart();
+if ($route === 'event') handleEvent();
+if ($route === 'outbox') handleOutbox();
+if ($route === 'health') handleHealth();
+reply(['ok' => false, 'error' => 'not-found'], 404);
