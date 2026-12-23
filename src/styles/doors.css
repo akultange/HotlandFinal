@@ -7,9 +7,10 @@
    sides; --ax, --ay: where in the box that point should stand. The edges of the picture never come into the box. */
 .pic {
   --ih: calc(var(--iw) * var(--r));
+  --down: calc(var(--ay) - var(--py) * var(--ih));
   position: absolute;
   left: clamp(100% - var(--iw), var(--ax) - var(--px) * var(--iw), 0px);
-  top: clamp(100% - var(--ih), var(--ay) - var(--py) * var(--ih), 0px);
+  top: clamp(100% - var(--ih), var(--down), 0px);
   width: var(--iw);
   max-width: none;
   height: var(--ih);
@@ -168,16 +169,22 @@
   .doors {
     --wide: 2.1; /* an open door against a shut one */
     --count: 5;
-    --open: calc((100cqw - (var(--count) - 1) * var(--gap)) * var(--wide) / (var(--count) - 1 + var(--wide)));
+    --all: calc(100cqw - (var(--count) - 1) * var(--gap));
+    --shut: calc(var(--all) / var(--count));
+    /* the pictures are drawn as wide as an open door: where the screen is very wide it opens less, or they would be too tall
+       for it */
+    --open: max(var(--shut), min(var(--all) * var(--wide) / (var(--count) - 1 + var(--wide)), 85cqh));
     display: flex;
     gap: var(--gap);
   }
   .door {
-    flex: calc(1 + (var(--wide) - 1) * var(--on)) 1 0;
-    transition: flex-grow 1s var(--ease-out);
+    flex: 1 1 calc(var(--on) * (var(--open) - var(--shut)) * var(--count) / (var(--count) - 1));
+    transition: flex-basis 1s var(--ease-out);
   }
   .door .pic {
     --iw: max(100cqh / var(--r), var(--open));
+    /* in a low window, too, a raised hand or a head stays whole */
+    --down: max(var(--ay) - var(--py) * var(--ih), 2.4cqh - var(--t) * var(--ih));
     --px: var(--x);
     --py: var(--y);
     --ax: 50%;

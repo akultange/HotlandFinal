@@ -37,6 +37,8 @@ export interface Role {
     alt: string;
     /** The middle of what matters, across and down, as a share of the picture. */
     focus: [x: number, y: number];
+    /** Where the figure begins, down from the picture's edge: a raised hand, a head. A door never cuts it. */
+    top: number;
     /** On a phone's first screen the job is a band across the picture: how much nearer, and what stands in it. */
     band: { zoom: number; focus: [x: number, y: number] };
     /** The detail the job's page comes closer to as it is read: a hand, a glass. */
@@ -101,6 +103,7 @@ export const roles: Role[] = [
       large: artistsL,
       alt: 'Артистка в чёрных перчатках на красном фоне: голова запрокинута, рука вытянута вверх',
       focus: [0.585, 0.42],
+      top: 0.095,
       band: { zoom: 1.22, focus: [0.69, 0.601] },
       detail: [0.6, 0.156],
     },
@@ -128,6 +131,7 @@ export const roles: Role[] = [
       large: hostessL,
       alt: 'Хостес в чёрном атласном платье и длинных перчатках, рядом вертикальная линия красного света',
       focus: [0.515, 0.339],
+      top: 0.058,
       band: { zoom: 1.56, focus: [0.525, 0.168] },
       detail: [0.66, 0.717],
     },
@@ -149,6 +153,7 @@ export const roles: Role[] = [
       large: waitersL,
       alt: 'Официант в профиль с серебряным подносом и бокалами шампанского у бетонной стены',
       focus: [0.57, 0.386],
+      top: 0.093,
       band: { zoom: 1.26, focus: [0.485, 0.212] },
       detail: [0.74, 0.521],
     },
@@ -170,6 +175,7 @@ export const roles: Role[] = [
       large: bartendersL,
       alt: 'Бармен в чёрной рубашке льёт тонкую струю из шейкера в бокал',
       focus: [0.55, 0.436],
+      top: 0.083,
       band: { zoom: 1.34, focus: [0.565, 0.421] },
       detail: [0.5, 0.925],
     },
@@ -191,6 +197,7 @@ export const roles: Role[] = [
       large: managersL,
       alt: 'Менеджер зала в сером двубортном костюме на тёмно-красном фоне',
       focus: [0.48, 0.398],
+      top: 0.095,
       band: { zoom: 1.3, focus: [0.48, 0.218] },
       detail: [0.34, 0.639],
     },

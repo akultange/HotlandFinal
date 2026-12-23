@@ -12,11 +12,12 @@ interface Props {
   small?: boolean;
 }
 const { role, alt = '', small = false } = Astro.props;
-const { small: m, large: l, focus, band, detail } = role.picture;
+const { small: m, large: l, focus, top, band, detail } = role.picture;
 const numbers = {
   r: ratio(role),
   x: focus[0],
   y: focus[1],
+  t: top,
   bz: band.zoom,
   bx: band.focus[0],
   by: band.focus[1],

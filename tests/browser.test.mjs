@@ -157,6 +157,32 @@ test('a door opens under the pointer and under the keyboard, and leads to its jo
   await page.context().close();
 });
 
+// the windows people really have: the screen without the browser's own bars
+for (const [width, height] of [
+  [1366, 625],
+  [1536, 703],
+  [1920, 945],
+  [3440, 1300],
+])
+  test(`no door cuts a head or a raised hand, shut or open: ${width}×${height}`, { skip }, async () => {
+    const page = await open('/', { viewport: { width, height } });
+    const whole = async () => {
+      for (const job of JOBS) {
+        const door = page.locator(`[data-role="${job}"]`);
+        const around = await box(door.locator('.door-box')),
+          picture = await box(door.locator('.pic'));
+        const begins = await door.locator('.pic').evaluate((el) => Number(el.style.getPropertyValue('--t')));
+        assert.ok(begins > 0 && picture.top + begins * (picture.bottom - picture.top) > around.top + 6, job);
+        covers(picture, around, job);
+      }
+    };
+    await whole();
+    await page.hover('[data-role="bartenders"]');
+    await page.waitForTimeout(1200);
+    await whole();
+    await page.context().close();
+  });
+
 test('from job to job and back: every page is whole when it is there', { skip }, async () => {
   const page = await open('/');
   const whole = async (path) => {
