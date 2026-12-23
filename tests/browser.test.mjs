@@ -79,6 +79,23 @@ for (const [screen, options] of [
   });
 }
 
+test('the bare address leads to the Russian site, and shows nothing but its dark on the way', { skip }, async () => {
+  const context = await browser.newContext(PHONE);
+  const page = await context.newPage();
+  const ground = (selector) =>
+    page.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, selector);
+  // the page as it stands while the next one is on its way: without the line that moves it on
+  const standing = fs.readFileSync('dist/index.html', 'utf8').replace(/<meta http-equiv="refresh"[^>]*>/, '');
+  await page.route('**/standing/', (route) => route.fulfill({ contentType: 'text/html', body: standing }));
+  await page.goto(`${site.address}/standing/`);
+  assert.ok(!(await page.getByText('English').isVisible()));
+  const dark = await ground('body');
+  await page.goto(`${site.address}/`, { waitUntil: 'commit' });
+  await page.waitForURL('**/ru/');
+  assert.equal(await ground('.gk'), dark);
+  await context.close();
+});
+
 test('the 18+ door stands until the key is pressed, and is not asked again on the visit', { skip }, async () => {
   const page = await open('/ru/', { answered: false });
   const door = page.locator('#gate');

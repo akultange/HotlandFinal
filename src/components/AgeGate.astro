@@ -54,98 +54,9 @@ const shape = (h: { paths: string[]; width: number }) =>
   data-lenis-prevent
   style={`--wr:${wr.toFixed(5)};--wl:${nm.land.width};--ngu:${nm.gap};--nsu:${nm.axis}`}
 >
-  {/* The door as a place, as a picture (html.d3 only: gate.css, The door as a place): the poster for this shape
-       of window, dark (only the sign burning) and lit, shown as soon as each has arrived. */}
-  <div class="d3-poster" aria-hidden="true">
-    {(['dark', 'lit'] as const).map((kind) => (
-      <picture>
-        {FRAMES.slice(0, -1).map((f) => (
-          <source media={`(max-aspect-ratio: ${ratio(f.upTo)})`} srcset={posterUrl(f.id, kind)} />
-        ))}
-        <img
-          class={`d3-${kind}`}
-          data-d3={kind}
-          src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          fetchpriority="low"
-        />
-      </picture>
-    ))}
-  </div>
-  <script is:inline set:html={stills} />
-  <div class="gate-slab gate-slab-l" aria-hidden="true">
-    <div class="gate-clip">
-      <div class="gate-face"></div>
-      {/* the club's flower, tall and faint on the wall at its left edge (the club's own sheet sets it so); it is
-         on the left slab, so it leaves with it */}
-      <svg class="gate-flower" viewBox={FLOWER.box} focusable="false">
-        <path d={FLOWER.d} />
-      </svg>
-    </div>
-    <i class="gate-shade"></i>
-  </div>
-  <div class="gate-slab gate-slab-r" aria-hidden="true">
-    <div class="gate-clip">
-      <div class="gate-face"></div>
-    </div>
-    <i class="gate-shade"></i>
-  </div>
-  <div class="gate-in">
-    <div class="gate-flare gate-flare-l" aria-hidden="true">
-      <i></i>
-    </div>
-    <div class="gate-flare gate-flare-r" aria-hidden="true">
-      <i></i>
-    </div>
-    {/* the light on the slabs' edges */}
-    <div class="gate-lights" aria-hidden="true">
-      <div class="gate-edge gate-edge-l">
-        <i></i>
-      </div>
-      <div class="gate-edge gate-edge-r">
-        <i></i>
-      </div>
-    </div>
-    {/* The club's sign in the joint: its light on the wall, its aura, and its needle with the core (pictures of
-         their own, so each can arrive on its own: gate.css, Arriving). */}
-    <div class="gate-sign" aria-hidden="true">
-      <i class="gate-sign-wash"></i>
-      <svg class="gate-sign-aura" viewBox={SIGN_BOX} focusable="false" set:html={art.aura} />
-      <div class="gate-sign-blade">
-        <svg viewBox={SIGN_BOX} focusable="false" set:html={art.sign + art.core} />
-      </div>
-    </div>
-    <div class="gate-name" aria-hidden="true">
-      {/* Each half: a box the size of its word, one small picture per letter laid over it (--i: how many letters
-           from the line). */}
-      <span class="gate-half gate-half-l" style={`--hw:${nm.hot.width}`}>
-        {nm.hot.paths.map((d, i) => (
-          <svg viewBox={nm.box(nm.hot.width)} focusable="false" style={`--i:${nm.hot.paths.length - 1 - i}`}>
-            <path d={d} />
-          </svg>
-        ))}
-        <span class="gate-heat" style={`--m:${shape(nm.hot)}`}></span>
-        <span class="gate-glint" style={`--m:${shape(nm.hot)}`}>
-          <i></i>
-        </span>
-      </span>
-      <span class="gate-half gate-half-r" style={`--hw:${nm.land.width}`}>
-        {nm.land.paths.map((d, i) => (
-          <svg viewBox={nm.box(nm.land.width)} focusable="false" style={`--i:${i}`}>
-            <path d={d} />
-          </svg>
-        ))}
-        <span class="gate-heat" style={`--m:${shape(nm.land)}`}></span>
-        <span class="gate-glint" style={`--m:${shape(nm.land)}`}>
-          <i></i>
-        </span>
-      </span>
-    </div>
-  </div>
   {/* The key: the entrance begins here, before the door. A film: her lips, and a key that slides out of them on
-       its chain and stops (the club's own key: its bow is the lily). */}
+       its chain and stops (the club's own key: its bow is the lily). It comes first in the page too, and the
+       languages after it: a slow phone draws what it has read so far, and the door must not be seen before her. */}
   <div class="gk" data-gk>
     <div class="gk-stage">
       {/* the picture and its key, together: the camera drifts slowly in on the key the whole time, so the
@@ -238,6 +149,96 @@ const shape = (h: { paths: string[]; width: number }) =>
     >
       <Fragment set:html={FLAGS.zh} />
     </a>
+  </div>
+  {/* The door as a place, as a picture (html.d3 only: gate.css, The door as a place): the poster for this shape
+       of window, dark (only the sign burning) and lit, shown as soon as each has arrived. */}
+  <div class="d3-poster" aria-hidden="true">
+    {(['dark', 'lit'] as const).map((kind) => (
+      <picture>
+        {FRAMES.slice(0, -1).map((f) => (
+          <source media={`(max-aspect-ratio: ${ratio(f.upTo)})`} srcset={posterUrl(f.id, kind)} />
+        ))}
+        <img
+          class={`d3-${kind}`}
+          data-d3={kind}
+          src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          fetchpriority="low"
+        />
+      </picture>
+    ))}
+  </div>
+  <script is:inline set:html={stills} />
+  <div class="gate-slab gate-slab-l" aria-hidden="true">
+    <div class="gate-clip">
+      <div class="gate-face"></div>
+      {/* the club's flower, tall and faint on the wall at its left edge (the club's own sheet sets it so); it is
+         on the left slab, so it leaves with it */}
+      <svg class="gate-flower" viewBox={FLOWER.box} focusable="false">
+        <path d={FLOWER.d} />
+      </svg>
+    </div>
+    <i class="gate-shade"></i>
+  </div>
+  <div class="gate-slab gate-slab-r" aria-hidden="true">
+    <div class="gate-clip">
+      <div class="gate-face"></div>
+    </div>
+    <i class="gate-shade"></i>
+  </div>
+  <div class="gate-in">
+    <div class="gate-flare gate-flare-l" aria-hidden="true">
+      <i></i>
+    </div>
+    <div class="gate-flare gate-flare-r" aria-hidden="true">
+      <i></i>
+    </div>
+    {/* the light on the slabs' edges */}
+    <div class="gate-lights" aria-hidden="true">
+      <div class="gate-edge gate-edge-l">
+        <i></i>
+      </div>
+      <div class="gate-edge gate-edge-r">
+        <i></i>
+      </div>
+    </div>
+    {/* The club's sign in the joint: its light on the wall, its aura, and its needle with the core (pictures of
+         their own, so each can arrive on its own: gate.css, Arriving). */}
+    <div class="gate-sign" aria-hidden="true">
+      <i class="gate-sign-wash"></i>
+      <svg class="gate-sign-aura" viewBox={SIGN_BOX} focusable="false" set:html={art.aura} />
+      <div class="gate-sign-blade">
+        <svg viewBox={SIGN_BOX} focusable="false" set:html={art.sign + art.core} />
+      </div>
+    </div>
+    <div class="gate-name" aria-hidden="true">
+      {/* Each half: a box the size of its word, one small picture per letter laid over it (--i: how many letters
+           from the line). */}
+      <span class="gate-half gate-half-l" style={`--hw:${nm.hot.width}`}>
+        {nm.hot.paths.map((d, i) => (
+          <svg viewBox={nm.box(nm.hot.width)} focusable="false" style={`--i:${nm.hot.paths.length - 1 - i}`}>
+            <path d={d} />
+          </svg>
+        ))}
+        <span class="gate-heat" style={`--m:${shape(nm.hot)}`}></span>
+        <span class="gate-glint" style={`--m:${shape(nm.hot)}`}>
+          <i></i>
+        </span>
+      </span>
+      <span class="gate-half gate-half-r" style={`--hw:${nm.land.width}`}>
+        {nm.land.paths.map((d, i) => (
+          <svg viewBox={nm.box(nm.land.width)} focusable="false" style={`--i:${i}`}>
+            <path d={d} />
+          </svg>
+        ))}
+        <span class="gate-heat" style={`--m:${shape(nm.land)}`}></span>
+        <span class="gate-glint" style={`--m:${shape(nm.land)}`}>
+          <i></i>
+        </span>
+      </span>
+    </div>
   </div>
 </div>
 {/* the key picture carried on under the window's foot, for Safari 26's floating bar (gate.css, .gk-under): after

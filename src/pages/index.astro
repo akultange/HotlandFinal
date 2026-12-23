@@ -1,5 +1,7 @@
 ---
-// The bare address: the server sends it on to the Russian site (public/.htaccess); where it can't, this page does.
+// The bare address: the server sends it on to the Russian site (public/.htaccess); where it can't, this page does. It
+// is seen for a blink, so it is the entrance's own dark (gate.css, .gk) and nothing else; the languages show only in a
+// browser that is still here after five seconds.
 import { site } from '../data/site';
 const abs = (p: string) => new URL(p, Astro.site).href;
 const noindex = !site.listed || Astro.site?.origin !== site.url;
@@ -12,7 +14,7 @@ const noindex = !site.listed || Astro.site?.origin !== site.url;
     <meta http-equiv="refresh" content="0; url=/ru/" />
     <link rel="canonical" href="/ru/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#141414" />
+    <meta name="theme-color" content="#070707" />
     <meta name="color-scheme" content="dark" />
     {noindex && <meta name="robots" content="noindex" />}
     <title>HOTLAND · Только между нами</title>
@@ -28,11 +30,39 @@ const noindex = !site.listed || Astro.site?.origin !== site.url;
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style is:inline>
+      body {
+        margin: 24px;
+        background: #070606;
+        font:
+          16px/1.5 'Helvetica Neue',
+          Arial,
+          sans-serif;
+      }
+      nav {
+        visibility: hidden;
+        animation: stayed 0s 5s forwards;
+      }
+      a {
+        margin-right: 16px;
+        color: #ececed;
+      }
+      @keyframes stayed {
+        to {
+          visibility: visible;
+        }
+      }
+    </style>
   </head>
-  <body style="background:#141414;color:#ecece8;font-family:'Helvetica Neue',Arial,sans-serif">
-    <a href="/ru/">Русский</a> · <a href="/en/">English</a> ·{' '}
-    <a href="/zh/" lang="zh-Hans">
-      中文
-    </a>
+  <body>
+    <nav>
+      <a href="/ru/">Русский</a>
+      <a href="/en/" lang="en">
+        English
+      </a>
+      <a href="/zh/" lang="zh-Hans">
+        中文
+      </a>
+    </nav>
   </body>
 </html>
