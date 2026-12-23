@@ -1,7 +1,5 @@
-/* The 18+ question: the club's door (AgeGate.astro). A wall of dark concrete in two slabs, the name across it in
-   steel, and in the joint the club's glowing sign; the key opens it. Where the name and the question stand is
-   the first screen's shared skeleton (first-screen.css). Here: the wall, the light, the small links, the key,
-   and how the door arrives. */
+/* The 18+ question (AgeGate.astro): her lips and the club's key over the whole screen, with the page held still behind,
+   and the ways in once the key is pressed (scripts/gate.ts). */
 .gate {
   display: none;
   position: fixed;
@@ -10,23 +8,22 @@
   overflow: clip;
   isolation: isolate;
   color: var(--fg);
-  container-type: size; /* a slab's face is as wide as the whole door: 100cqw */
-  touch-action: pinch-zoom; /* a finger on the door does not scroll the page behind it */
+  background: #070606;
+  container-type: size;
+  touch-action: pinch-zoom; /* a finger on it does not scroll the page behind */
 }
 html.js:not(.age-ok) .gate {
   display: block;
 }
+/* it holds the focus while it shows; its links and its key keep their ring */
 .gate:focus {
   outline: none;
-} /* it holds the focus while it shows; its links and its key keep their ring */
-/* the page behind the door holds still until the door has gone (the page after "No" has no door: it scrolls) */
+}
 html.js:not(.age-ok) body {
   overflow: hidden;
 }
-/* While the door is shut, the page behind it does not run: its slow loops (the header's drifting light, the
-   artists' pictures) cost the door its frames on a slow phone, for nothing anyone can see. */
-/* Keyed on the page's own classes: .has-gate where the door is in the page (Base.astro), .gate-run once the page
-   is given back (scripts/gate.ts). */
+/* The page behind it is not drawn until there is time for it (.door-set), and does not run until it is given back
+   (.gate-run): its slow loops would cost a slow phone its frames, for nothing anyone can see. */
 html.js.has-gate:not(.door-set, .gate-run) body > :not(.gate, .gk-under, .svg-defs) {
   visibility: hidden;
 }
@@ -36,779 +33,62 @@ html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *::befo
 html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *::after {
   animation-play-state: paused !important;
 }
-/* A page change while the door is shut (its language links, its privacy link). No names until the door has gone. */
+/* A page change while the question stands (its language links): no names until it has gone. */
 html.js:not(.age-ok) :is(.hdr-bar, .hdr-in, .hdr-light, .mbar) {
   view-transition-name: none;
 }
-/* Where scrollbars take room (Windows), that room is kept beside the door too (global.css) and the door cannot
-   cover it: it shows the page's ground, one flat colour. */
-html {
-  --gate-end: #080808;
-}
+/* Where scrollbars take room (Windows), that room is kept beside the question too (global.css), and nothing fixed can
+   cover it: it shows the page's ground. */
 html.js:not(.age-ok) {
-  background-color: var(--gate-end);
+  background-color: #080808;
 }
 
-/* ---------- The wall ----------
-   Each slab is half the screen and carries the whole wall (a face as wide as the door, held under its half), so the
-   wall reads as one while the door is shut. The wall is almost black. */
-.gate-slab {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  will-change: transform;
-}
-.gate-slab-l {
-  left: 0;
-  width: calc(50% + 1px);
-} /* a hair under the right slab: no line of the page between them */
-.gate-slab-r {
-  right: 0;
-}
-.gate-clip {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.gate-face {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 100cqw;
-  background-color: #08090a;
-  background-image:
-    /* the wall's last pixels on the right settle into the tone the window's edge has (above) */
-    linear-gradient(270deg, var(--gate-end) 0, rgba(8, 8, 8, 0) 56px),
-    /* the corners fall away */ radial-gradient(130% 105% at 34% 30%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.7) 100%),
-    /* the stone: its grain at two scales (fine, and a coarser pass that keeps it from reading as a smooth
-       gradient where the light falls), then its clouds */
-    url('/img/concrete/concrete.webp'),
-    url('/img/concrete/concrete.webp'),
-    url('/img/concrete/mottle.webp'),
-    /* The light from the upper left */
-    radial-gradient(
-        ellipse 58% 56% at 2% 2%,
-        rgba(236, 238, 244, 0.09) 0%,
-        rgba(236, 238, 244, 0.042) 36%,
-        rgba(236, 238, 244, 0.012) 66%,
-        rgba(236, 238, 244, 0) 100%
-      ),
-    linear-gradient(115deg, #111214 0%, #0a0b0c 52%, #070708 100%);
-  background-size:
-    auto,
-    auto,
-    430px auto,
-    610px auto,
-    1500px auto,
-    auto,
-    auto;
-  background-position:
-    0 0,
-    0 0,
-    0 0,
-    137px 211px,
-    0 0,
-    0 0,
-    0 0;
-  background-blend-mode: normal, normal, overlay, overlay, overlay, normal, normal;
-}
-.gate-slab-l .gate-face {
-  left: 0;
-}
-/* the club's flower on the wall: a tall, faint mark at the left edge, a third of it past the edge; lighter than
-   the stone by a breath, as if cast into it */
-.gate-flower {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: min(118%, 1100px);
-  width: auto;
-  translate: -34% -50%;
-  fill: rgba(255, 255, 255, 0.034);
-  pointer-events: none;
-}
-@media (max-width: 899px) {
-  .gate-flower {
-    height: 96%;
-    translate: -46% -50%;
-    fill: rgba(255, 255, 255, 0.03);
-  }
-}
-.gate-slab-r .gate-face {
-  right: 0;
-}
-/* what a slab casts on the page once it has left the line (the script fades it in) */
-.gate-shade {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 40px;
-  opacity: 0;
-  pointer-events: none;
-}
-.gate-slab-l .gate-shade {
-  left: 100%;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0));
-}
-.gate-slab-r .gate-shade {
-  right: 100%;
-  background: linear-gradient(270deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0));
-}
-
-/* ---------- What stands on the wall: the skeleton's box ---------- */
-.gate-in {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  pointer-events: none;
-  --ny: calc((var(--lt) + var(--lb)) / 2 - 0.44 * var(--nh)); /* the middle of the name's box */
-}
-
-/* ---------- Where the logo stands ----------
-   The door carries the club's whole logo: the name, and through its L the sign, a needle of light ten times the
-   name's height (of the name's box, --nh: 4.59 above its middle and 5.47 below). */
-/* An upright phone: the name stands at the height the header's own will have, in the middle of the gap; there is room to
-   spare above the question. */
-@media (max-width: 899px) and (orientation: portrait) {
-  .gate-in {
-    --nh: max(var(--nh0), min(36px, calc((50cqw - 22px) * 735 / var(--wl))));
-    --ny: calc(var(--mh) / 2);
-  }
-}
-
-/* The name in fine steel capitals set wide, one outline per letter (data/wordmark.ts, nameHalves), either side of the joint:
-   the T stands one letter-space (--ngu, in the outlines' units) before it, and the L begins on it. */
-.gate-name {
-  --ng: calc(var(--nh) * var(--ngu) / 735);
-  /* where the light stands from the L's left edge: in the club's logo the sign's needle runs along the stem's
-     outer edge, a hair to its left, so --nsu is a small negative number: nameHalves() .axis */
-  --ns: calc(var(--nh) * var(--nsu, -6) / 735);
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  top: var(--ny);
-  height: 0;
-  pointer-events: none;
-}
-.gate-name svg {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: url(#g-steel);
-  filter: drop-shadow(1px 1.5px 1px rgba(0, 0, 0, 0.85)) drop-shadow(2px 6px 10px rgba(0, 0, 0, 0.55));
-}
-.gate-half {
-  position: absolute;
-  top: 0;
-  height: var(--nh);
-  aspect-ratio: var(--hw) / 735;
-  translate: 0 -50%;
-  will-change: transform, opacity;
-}
-.gate-half-l {
-  right: calc(50% + var(--ns) + var(--ng));
-}
-.gate-half-r {
-  left: calc(50% - var(--ns));
-  opacity: 0.88;
-}
-.gate-heat {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat;
-  mask: var(--m) 0 0 / 100% 100% no-repeat;
-  --heat: #fff1d5 0, #ffbb90 7%, rgba(255, 91, 67, 0.8) 30%, rgba(255, 40, 30, 0.3) 60%, rgba(255, 0, 0, 0) 100%;
-}
-.gate-half-l .gate-heat {
-  background: radial-gradient(ellipse 38.47% 79.5% at 119.95% 94.9%, var(--heat));
-}
-.gate-half-r .gate-heat {
-  background: radial-gradient(ellipse 27.76% 79.5% at 0.32% 94.9%, var(--heat));
-}
-/* The steel catches the light. The band is a plain strip moved by transform; the letters' own shapes are its
-   mask (--m, AgeGate.astro), so it shows only on the steel. At rest it is not there. */
-.gate-glint {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat;
-  mask: var(--m) 0 0 / 100% 100% no-repeat;
-}
-.gate-glint i {
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  width: 34%;
-  opacity: 0.9;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 50%, rgba(255, 255, 255, 0));
-}
-/* at rest the strip stands just outside its box, on the far side, where the box clips it */
-.gate-half-l .gate-glint i {
-  right: 0;
-  translate: -300% 0;
-}
-.gate-half-r .gate-glint i {
-  left: 0;
-  translate: 300% 0;
-}
-
-/* ---------- The sign ----------
-   While the door is shut, the light in the joint is the club's sign, exactly as the logo has it (the artwork's own
-   shapes and gradients, AgeGate.astro): a soft red aura on the wall. */
-.gate-sign {
-  --u: calc(var(--nh) * 0.020236);
-  position: absolute;
-  z-index: 2;
-  left: calc(50% - 58.85 * var(--u));
-  top: calc(var(--ny) + 0.4796 * var(--nh) - 304.5 * var(--u));
-  width: calc(127.8 * var(--u));
-  height: calc(596.58 * var(--u));
-  pointer-events: none;
-  will-change: opacity;
-}
-.gate-sign svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.gate-sign-wash {
-  position: absolute;
-  left: 46.1%;
-  top: 51.04%;
-  width: calc(250 * var(--u));
-  height: calc(640 * var(--u));
-  translate: -50% -50%;
-  background: radial-gradient(closest-side, rgb(232 32 20 / 0.24) 0%, rgb(150 12 8 / 0.1) 40%, rgb(150 12 8 / 0) 100%);
-}
-/* the needle grows from where the spur leaves it: 304.5 of 596.58 down */
-.gate-sign-blade {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 51.04%;
-  will-change: transform;
-}
-
-/* ---------- The light in the open joint ----------
-   "Yes": the light runs the length of the joint. */
-.gate-lights {
-  position: absolute;
-  inset: 0;
-  isolation: isolate;
-  pointer-events: none;
-  opacity: 0;
-  transform-origin: 50% var(--ny);
-  will-change: transform, opacity;
-}
-.gate-edge {
-  --line-h: calc(var(--cy) + var(--mh) / 2 + var(--hv-gap));
-  --tail: 0px;
-  position: absolute;
-  top: 0;
-  height: var(--line-h);
-  left: calc(50% - 90px);
-  width: 180px;
-  pointer-events: none;
-  will-change: transform, opacity;
-  /* it dies away at both ends, as on the board: full only round the name, and out before the question */
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0,
-    #000 calc(var(--ny) - 14cqh),
-    #000 calc(var(--ny) + 6cqh),
-    transparent calc(100% - var(--tail))
-  );
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0,
-    #000 calc(var(--ny) - 14cqh),
-    #000 calc(var(--ny) + 6cqh),
-    transparent calc(100% - var(--tail))
-  );
-}
-.gate-edge i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1.5px;
-  background: linear-gradient(
-    180deg,
-    rgb(232 32 20 / 0.75) 0,
-    var(--light) calc(var(--ny) - 20cqh),
-    var(--light-core) calc(var(--ny) - 4cqh),
-    #fff var(--ny),
-    var(--light-core) calc(var(--ny) + 4cqh),
-    var(--light) calc(var(--ny) + 14cqh),
-    rgb(232 32 20 / 0.75) 100%
-  );
-  box-shadow:
-    0 0 4px 1px rgb(232 32 20 / 0.9),
-    0 0 14px 2px rgb(214 18 11 / 0.44),
-    0 0 38px 7px rgb(150 12 8 / 0.22);
-}
-@media (max-width: 899px) {
-  .gate-edge i {
-    box-shadow:
-      0 0 3px 0.5px rgb(232 32 20 / 0.9),
-      0 0 11px 2px rgb(214 18 11 / 0.42),
-      0 0 28px 5px rgb(150 12 8 / 0.2);
-  }
-}
-.gate-edge-l i {
-  right: 90px;
-}
-.gate-edge-r i {
-  left: 90px;
-}
-/* The light answering: it swells along the line as "Yes" is pressed (the script), and a little under the
-   pointer. */
-.gate-flare {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  transition: opacity 0.5s ease;
-  will-change: transform, opacity;
-}
-.gate-flare-l {
-  left: 0;
-}
-.gate-flare-r {
-  right: 0;
-}
-.gate-flare i {
-  position: absolute;
-  top: var(--ny);
-  width: min(70cqw, 420px);
-  height: min(150cqh, 1100px);
-  background: radial-gradient(
-    closest-side,
-    rgb(232 32 20 / 0.34) 0%,
-    rgb(214 18 11 / 0.17) 30%,
-    rgb(150 12 8 / 0.06) 62%,
-    rgb(150 12 8 / 0) 100%
-  );
-}
-.gate-flare-l i {
-  right: 0;
-  translate: 50% -50%;
-}
-.gate-flare-r i {
-  left: 0;
-  translate: -50% -50%;
-}
-.gate:not(.out):has([data-gate-yes]:is(:hover, :focus-visible)) .gate-flare {
-  opacity: 0.26;
-}
-.gate.out .gate-flare {
-  transition: none;
-}
-
-/* ---------- The small links: the language, the privacy page ---------- */
+/* ---------- The languages ----------
+   At the top right corner, over the picture and clear of the key and of her face. */
 .gate-foot {
-  /* at the top right corner, over the key's picture and clear of the key and of her face */
   position: absolute;
   z-index: 6;
   top: 16px;
   right: 22px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 6px;
 }
-/* the languages: the current one in white, the others in ash */
-.gate-foot a {
+.gate-lang {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 40px;
   min-height: 44px;
-  font: 400 12px/1 var(--f-text);
-  color: var(--ash);
-  transition: color 0.3s;
-  white-space: nowrap;
+  padding: 0 9px;
   -webkit-tap-highlight-color: transparent;
 }
-.gate-foot a:hover,
-.gate-foot a:active,
-.gate-foot a[aria-current] {
-  color: var(--fg);
-}
-/* The three languages as their flags: the page's own at full strength, the others dim */
-.gate-foot .gate-lang {
-  min-width: 40px;
-  padding: 0 9px;
-}
-.gate-foot .gate-lang .lgf-flag {
+/* the page's own at full strength, the others dim */
+.gate-lang .lgf-flag {
   opacity: 0.45;
   transition: opacity 0.3s;
 }
-.gate-foot .gate-lang:is(:hover, :active, :focus-visible, [aria-current]) .lgf-flag {
+.gate-lang:is(:hover, :active, :focus-visible, [aria-current]) .lgf-flag {
   opacity: 1;
 }
-
 @media (max-width: 899px) {
   .gate-foot {
     top: env(safe-area-inset-top, 0px);
     right: max(4px, env(safe-area-inset-right, 0px));
     height: 56px;
-    text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
   }
 }
-/* the narrowest phones: the three links a step tighter, so they clear the screen's edges */
+/* the narrowest phones: a step tighter, clear of the screen's edges */
 @media (max-width: 389px) {
   .gate-foot {
     gap: 2px;
   }
-  .gate-foot a {
-    font-size: 11px;
-  }
-}
-/* an upright phone: the line is as tall as the header's gap */
-@media (max-width: 899px) and (orientation: portrait) {
-  .gate-edge {
-    --line-h: var(--mh);
-    --tail: 44px;
-  }
-}
-
-/* ---------- Arriving (motion only) ----------
-   The sign is struck in the joint: its needle catches, falters once and holds, and shoots out along the joint to
-   its length, up and down from the L's foot; its aura comes up on the wall round it. */
-@keyframes gate-strike {
-  0% {
-    opacity: 0.01;
-  }
-  9% {
-    opacity: 1;
-  }
-  15% {
-    opacity: 0.3;
-  }
-  24% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes gate-grow {
-  from {
-    scale: 1 0.05;
-  }
-  to {
-    scale: 1 1;
-  }
-}
-@keyframes gate-breathe {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.76;
-  }
-}
-@keyframes gate-lit {
-  from {
-    opacity: 0.01;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes gate-glint-l {
-  0% {
-    translate: 105% 0;
-  }
-  100% {
-    translate: -300% 0;
-  }
-}
-@keyframes gate-glint-r {
-  0% {
-    translate: -105% 0;
-  }
-  100% {
-    translate: 300% 0;
-  }
-}
-@keyframes gate-fade {
-  from {
-    opacity: 0.01;
-  }
-}
-/* No cuts and no strobe in the flat door's light: it breathes, slowly, as the scene's does. */
-html.motion .gate-sign-wash {
-  animation: gate-lit 1.5s var(--ease-out) 0.16s backwards;
-}
-html.motion .gate-sign-blade svg {
-  animation: gate-strike 1.25s linear 0.12s backwards;
-}
-html.motion .gate-sign-blade {
-  animation: gate-grow 1.3s cubic-bezier(0.16, 0.8, 0.2, 1) 0.12s backwards;
-}
-html.motion .gate-sign-aura {
-  animation: gate-lit 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.22s backwards;
-}
-html.motion .gate-sign {
-  animation: gate-breathe 5.5s ease-in-out 2.6s infinite;
-}
-html.motion .gate-half svg {
-  animation: gate-lit 0.95s cubic-bezier(0.3, 0.6, 0.3, 1) calc(0.4s + var(--i) * 100ms) backwards;
-}
-html.motion .gate-heat {
-  animation: gate-lit 1.1s cubic-bezier(0.3, 0.6, 0.3, 1) 0.5s backwards;
-}
-html.motion .gate-half-l .gate-glint i {
-  animation: gate-glint-l 1.05s cubic-bezier(0.45, 0.05, 0.35, 1) 1.5s both;
-}
-html.motion .gate-half-r .gate-glint i {
-  animation: gate-glint-r 1.05s cubic-bezier(0.45, 0.05, 0.35, 1) 1.5s both;
-}
-html.motion .gate-foot {
-  animation: gate-fade 1s ease 1.05s backwards;
-}
-.gate.out {
-  pointer-events: none;
-}
-.gate.out :is(.gate-sign, .gate-sign-blade, .gate-sign-blade svg, .gate-sign-aura, .gate-sign-wash, .gate-heat) {
-  animation: none;
-}
-/* The door again after its own language link (.door-still, set in the page's head and kept): the same door in
-   the other language, simply there. The wall, the light and the name are not struck a second time; the light
-   only breathes. */
-html.door-still .gate-half svg,
-html.door-still .gate-glint i,
-html.door-still .gate-foot {
-  animation: none !important;
-}
-html.door-still :is(.gate-sign-blade, .gate-sign-blade svg, .gate-sign-aura, .gate-sign-wash, .gate-heat) {
-  animation: none !important;
-}
-html.door-still.motion .gate:not(.out) .gate-sign {
-  animation: gate-breathe 5.5s ease-in-out 0.6s infinite;
-}
-
-/* ---------- The door as a place (src/scenes/door) ----------
-   Html .d3: this browser gets the door as a scene drawn in three dimensions, shown first as a picture of itself (the
-   poster, .d3-poster: the scene's own frame for this shape of window). */
-html.d3:not(.age-ok) .gate {
-  background: #020203;
-}
-html.d3:is(.d3-on, .d3-split):not(.age-ok) .gate {
-  background: none;
-}
-html.d3 .gate .gate-slab {
-  display: none;
-} /* its concrete is not fetched where the flat door is not shown */
-html.d3 .gate .gate-in {
-  visibility: hidden;
-}
-html.d3 .gate::before {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  top: 24%;
-  height: 44%;
-  width: 2px;
-  translate: -50% 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgb(232 32 20 / 0), var(--light) 35%, var(--light) 65%, rgb(232 32 20 / 0));
-  box-shadow: 0 0 22px 2px rgb(232 32 20 / 0.35);
-  opacity: 0.55;
-  transition: opacity 0.3s ease;
-  animation: d3-wait 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-html.d3 .gate:is(.d3-dark-in, .d3-lit-in)::before,
-html.d3.d3-on .gate::before {
-  opacity: 0;
-}
-@keyframes d3-wait {
-  from {
-    scale: 1 0;
-    opacity: 0;
-  }
-}
-.d3-poster {
-  display: none;
-}
-html.d3 .d3-poster {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-/* the poster is the scene's own picture, and the two must match exactly */
-.d3-poster picture {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-.d3-poster img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;
-  opacity: 0;
-}
-html:is(.d3-seen, .door-still) .d3-poster .d3-dark {
-  display: none;
-}
-.gate.d3-dark-in .d3-dark {
-  animation: d3-strike 0.7s linear 0.06s both;
-}
-.gate:is(.d3-dark-in, .d3-dark-x).d3-lit-in .d3-lit {
-  animation: d3-lamp 1.15s cubic-bezier(0.45, 0, 0.2, 1) 0.55s both;
-}
-html:is(.d3-seen, .door-still) .gate.d3-lit-in .d3-lit {
-  animation: d3-lamp 0.4s ease both;
-}
-html:not(.d3-seen, .door-still) .gate.d3-dark-in .d3-poster {
-  animation: d3-near 2.4s cubic-bezier(0.25, 0.6, 0.2, 1) both;
-}
-html.d3-live .d3-poster {
-  visibility: hidden;
-}
-/* the sign catching: on, out, on, faltering once, and holding */
-@keyframes d3-strike {
-  0% {
-    opacity: 0;
-  }
-  9% {
-    opacity: 0.9;
-  }
-  17% {
-    opacity: 0.12;
-  }
-  27% {
-    opacity: 1;
-  }
-  38% {
-    opacity: 0.5;
-  }
-  50%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes d3-lamp {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes d3-near {
-  from {
-    scale: 1.04;
-  }
-}
-.d3-scene {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-html.d3-on .d3-scene {
-  opacity: 1;
-  transition: opacity 0.6s ease;
-}
-.gate.d3-out {
-  pointer-events: none;
-}
-/* the key's flight: the gate is answered at the press (scripts/gate.ts, prime), but nothing behind it may be
-   touched until the door has opened: its canvas takes the pointer */
-.gate.keyed .d3-scene {
-  pointer-events: auto;
-}
-/* "Yes" before the scene has taken the poster's place: the poster parts in two along the joint
-   (scripts/gate.ts, part), each half carrying the light on its edge */
-.d3-half {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: #020203 center / cover no-repeat;
-  will-change: transform;
-  pointer-events: none;
-}
-.d3-half-l {
-  clip-path: inset(0 50% 0 0);
-}
-.d3-half-r {
-  clip-path: inset(0 0 0 50%);
-}
-.d3-half::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--light);
-  animation: d3-edge 1s ease-out both;
-  box-shadow:
-    0 0 14px 3px rgb(232 32 20 / 0.75),
-    0 0 70px 16px rgb(232 32 20 / 0.38);
-}
-.d3-half-l::after {
-  left: calc(50% - 3px);
-}
-.d3-half-r::after {
-  left: 50%;
-}
-@keyframes d3-edge {
-  0% {
-    opacity: 0.6;
-  }
-  12% {
-    opacity: 1;
-    filter: brightness(1.6);
-  }
-  100% {
-    opacity: 0.85;
-  }
-}
-html.d3-split .d3-poster,
-html.d3-split .d3-scene {
-  visibility: hidden;
-}
-html.d3-split .gate .gate-foot {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-/* the small links at the foot stand over the scene, so they can be seen and pressed */
-html.d3 .gate-foot {
-  opacity: var(--d3-ui, 1);
-  animation: none;
 }
 
 /* ---------- The key ----------
-   Her lips and the key (AgeGate.astro): a film played once over its first frame, its last frame standing once it
-   has played. */
+   A film played once over its first frame, its last frame standing once it has played. */
 /* (half a pixel short of the window: a picture that covers all of it is taken for a background, and the browser would time
-   the page's first big picture by something behind the door) */
+   the page's first big picture by something behind it) */
 .gk {
   position: absolute;
   inset: 0 0 0 0.5px;
@@ -824,7 +104,7 @@ html.d3 .gate-foot {
   --kx1: 53.65%;
   --ky0: 55.65%;
   --ky1: 92.13%;
-  /* A screen wider than tall (cq: the door's own box, gate.css): narrower than 16:9, the picture as tall as the
+  /* A screen wider than tall (cq: the question's own box): narrower than 16:9, the picture as tall as the
      screen, cut at the sides. */
   --W: max(177.778cqh, min(100cqw, 222.222cqh));
   /* Standing on the screen's foot. The line still fits under the key */
@@ -856,7 +136,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
 .gk.gk-shards {
   background: transparent;
 }
-.gk.gk-shards :is(.gk-stage, .gk-fly) {
+.gk.gk-shards .gk-stage {
   visibility: hidden;
 }
 /* A screen taller than wide: the upright cut, filling the screen to its foot: as tall as the screen (a tablet's
@@ -914,7 +194,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   height: 100%;
 }
 /* The picture carried on under its foot, where it stands higher than the screen's (--lift): filled in from its
-   last rows. As the key is pressed it fades, the flight's film growing over it. */
+   last rows. */
 .gk-foot {
   position: absolute;
   left: 0;
@@ -929,11 +209,6 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
     background-image: url('/img/key/key-under-p.webp');
   }
 }
-.gk.gk-flying .gk-foot {
-  visibility: visible;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-}
 .gk-first img,
 .gk-rest img,
 .gk-film {
@@ -941,8 +216,8 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   height: 100%;
   object-fit: cover;
 }
-/* the film shows once it plays, over its own first frame, and keeps its last frame when it has played; the last
-   frame as a picture stands only where no film has played */
+/* the film shows once it plays, over its own first frame, and keeps its last frame when it has played; the last frame as
+   a picture comes over it where the film can't play, or not to its end (.is-still) */
 .gk-film {
   opacity: 0;
 }
@@ -950,9 +225,14 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   opacity: 1;
 }
 .gk-rest {
+  display: none; /* and so not asked for */
   opacity: 0;
+  transition: opacity 0.5s ease;
 }
-.gk.is-rest:not(.is-playing) .gk-rest {
+.gk.is-here .gk-rest {
+  display: block;
+}
+.gk.is-still .gk-rest {
   opacity: 1;
 }
 /* The key, a real button over the film; its light lies over the key itself in light alone (screen: only
@@ -1002,6 +282,10 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   content: '';
   position: absolute;
   inset: -14px -26px;
+}
+/* until it has dropped, the key can be pressed where it is: at her lips, and on its way down */
+.gk:not(.is-rest) .gk-key::before {
+  top: -200%;
 }
 .gk-halo,
 .gk-shine {
@@ -1083,7 +367,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
     opacity 0.8s ease,
     translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.gk.is-rest .gk-words {
+.gk:is(.is-rest, .is-told) .gk-words {
   opacity: 1;
   translate: -50% 0;
 }
@@ -1105,8 +389,9 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
     text-wrap: balance;
   }
 }
-/* Pressed (.keyed): the key's light goes, and the flight's film (AgeGate.astro, flight) takes the key picture's
-   place: the same picture, its first frame being the key film's last. */
+
+/* ---------- Pressed (.keyed) ----------
+   The key's light goes, and the words with it. */
 .gate.keyed .gk {
   pointer-events: none;
 }
@@ -1115,71 +400,119 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   opacity: 0;
   transition: opacity 0.2s ease;
 }
-/* The door comes in on the dark, not over the page. */
-.gate.keyed:not(.out) {
-  background: #050404;
-}
-.gate.keyed .gk-words,
-.gate.keyed .gate-foot {
+.gate.keyed :is(.gk-words, .gate-foot) {
   opacity: 0;
   transition: opacity 0.25s ease;
 }
-.gk-fly {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: 0 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.gk-fly video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-}
-/* the page's push on the film over its last second, about its middle: the script */
-.gk-fly-zoom {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 50%;
-}
-.gk.gk-flying .gk-fly {
-  visibility: visible;
-}
-.gk.gk-flying .gk-stage {
-  visibility: hidden;
-}
-/* Its edges going into the dark as the key picture's do (gate.css above: those are masks onto this same dark;
-   here the dark is laid over the film's edges instead, so it can lift). */
-.gk-fly-edge {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    #070606 0,
-    rgb(7 6 6 / 0) var(--fade),
-    rgb(7 6 6 / 0) calc(100% - var(--fade)),
-    #070606 100%
-  );
-}
-/* the scene is made ready under the film, framed as its last frame: no fading in from the poster */
-.gate.gk-door-3d .d3-poster {
-  opacity: 0;
-}
-html.d3-on .gate.gk-door-3d .d3-scene {
-  transition: none;
-  opacity: 1;
-}
-/* with no scene, the door's picture parts in two in place of the film's last frame: where the door is flat, its
-   own slabs stay out of it */
-.gate.gk-split :is(.gate-slab, .gate-in) {
-  visibility: hidden;
-}
 .gk.gk-gone {
   display: none;
+}
+/* the page can be seen behind it from here on */
+.gate.is-open {
+  background: none;
+}
+
+/* The scene (scenes/door), over which she breaks. */
+.d3-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.gate.is-open .d3-scene {
+  opacity: 1;
+}
+
+/* The short way: the club's light comes on in the key's ring, and the camera goes through it (scripts/gate.ts, throughRing).
+   --opening: the ring's opening, less what hangs in it, the chain's last link; --shine: the light in it. --rx, --ry: the
+   ring's middle on the screen; --ru: a point of her picture there. */
+.gate {
+  --opening: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M15.5-43.7A46.4 46.4 0 1 1-14.5-44.1V-35.5A15 15 0 0 0 15.5-35.5Z'/%3E%3C/svg%3E");
+  --shine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3CradialGradient id='g' cy='1.02' r='1'%3E%3Cstop stop-color='%23f2492c'/%3E%3Cstop offset='.3' stop-color='%23c4180c'/%3E%3Cstop offset='.68' stop-color='%23680a05'/%3E%3Cstop offset='1' stop-color='%231c0302'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M15.5-43.7A46.4 46.4 0 1 1-14.5-44.1V-35.5A15 15 0 0 0 15.5-35.5Z'/%3E%3C/svg%3E");
+}
+/* the ring, lit from its opening, over the ring in her picture; drawn before it is asked for */
+.gk-lit {
+  position: absolute;
+  left: 50.36%;
+  top: 15.86%;
+  width: 151.4%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease-out;
+}
+.gk.is-rest .gk-lit {
+  will-change: opacity;
+}
+.gk-lit img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gk.is-lit .gk-lit {
+  opacity: 1;
+}
+.gk.is-lit .gk-age {
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+.gk.is-lit .gk-rest {
+  transition-duration: 0.2s;
+}
+/* she goes into the dark as the ring comes near, and the ring does not */
+.gk-dusk {
+  position: absolute;
+  inset: 0;
+  background: #050404;
+  opacity: 0;
+  pointer-events: none;
+}
+.gk.gk-through {
+  --x: calc(var(--rx) - 0.5px);
+  transform-origin: var(--x) var(--ry);
+  will-change: transform;
+}
+.gk.gk-cut {
+  --at: calc(var(--x) - 50 * var(--ru)) calc(var(--ry) - 50 * var(--ru)) / calc(100 * var(--ru)) calc(100 * var(--ru));
+  -webkit-mask:
+    var(--opening) var(--at) no-repeat,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    var(--opening) var(--at) no-repeat,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* the light itself: behind the opening, where that is cut, clearing as the ring comes near; else over it */
+.gk-light {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  left: calc(var(--rx) - 50 * var(--ru));
+  top: calc(var(--ry) - 50 * var(--ru));
+  width: calc(100 * var(--ru));
+  height: calc(100 * var(--ru));
+  background: var(--shine);
+  will-change: transform, opacity;
+}
+.gk-through + .gk-light {
+  display: block;
+}
+.gk-cut + .gk-light {
+  z-index: 4;
+}
+@media (max-aspect-ratio: 1/1) {
+  .gate {
+    --opening: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M13.6-44.4A46.4 46.4 0 1 1-14.3-44.1V-38.6A13.95 13.95 0 0 0 13.6-38.6Z'/%3E%3C/svg%3E");
+    --shine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3CradialGradient id='g' cy='1.02' r='1'%3E%3Cstop stop-color='%23f2492c'/%3E%3Cstop offset='.3' stop-color='%23c4180c'/%3E%3Cstop offset='.68' stop-color='%23680a05'/%3E%3Cstop offset='1' stop-color='%231c0302'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M13.6-44.4A46.4 46.4 0 1 1-14.3-44.1V-38.6A13.95 13.95 0 0 0 13.6-38.6Z'/%3E%3C/svg%3E");
+  }
+  .gk-lit {
+    left: 51.59%;
+    top: 12.95%;
+    width: 155.8%;
+  }
 }

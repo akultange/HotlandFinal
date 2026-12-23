@@ -3,13 +3,12 @@
 //   js, motion             scripts run; the visitor has not asked for less motion
 //   age-ok, gate-…         the 18+ question was answered within the last half hour
 //   door-unasked           a page without the door (data-door="none"), opened before the question was answered
-//   d3, d3-seen            the 18+ door is drawn in three dimensions; this visitor has seen it before
 //   gl-wall                the wall behind the page is drawn by the graphics card
 //   lang-in, door-still    just come from the same page in another language
 import { bitmapsOk } from '../bitmap';
 import { around, plain } from '../click';
+import { early, fetchEarly } from '../early';
 import { hardwareGL } from '../gpu';
-import { saving } from '../line';
 
 const root = document.documentElement;
 const has = (name: string) => root.classList.contains(name);
@@ -112,7 +111,6 @@ function pageChange() {
 function motion() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   add('motion');
-  if (!has('age-ok') && window.WebGL2RenderingContext && !saving() && !/[?&]door=2d\b/.test(location.search)) add('d3');
   const arm = () =>
     setTimeout(() => {
       if (!has('motion-ready')) root.classList.remove('motion');
@@ -158,51 +156,18 @@ function language() {
   }
 }
 
-/** What to fetch early (layouts/Base.astro). */
-type Early = {
-  page: { href: string; media?: string }[];
-  frames?: [upTo: number, lit: string, dark: string][];
-  /** The scene's files; in development, a word in their place: the scene asks for them itself. */
-  files?: { full: string[]; small: string[] } | string;
-};
-
-const fetchEarly = (href: string, kind: 'picture' | 'texture' | 'script', priority: 'high' | 'low' = 'low') => {
-  const link = document.createElement('link');
-  link.rel = kind === 'script' ? 'modulepreload' : 'preload';
-  if (kind !== 'script') link.as = 'image';
-  if (kind === 'texture') link.crossOrigin = 'anonymous';
-  link.href = href;
-  link.setAttribute('fetchpriority', priority);
-  document.head.append(link);
-};
-
-/** The first pictures: the page's own, or, with the door in front of it, the door's for this shape of window. Returns
- *  the files of the door's scene. */
-function pictures(): string[] {
-  const data = document.getElementById('first')?.textContent;
-  if (!data) return [];
-  const { page, frames, files } = JSON.parse(data) as Early;
-  if (has('age-ok')) {
-    for (const { href, media } of page) if (!media || matchMedia(media).matches) fetchEarly(href, 'picture', 'high');
-    return [];
-  }
-  if (!frames || !has('d3')) return [];
-  if (stored('localStorage', 'hl-door-seen')) add('d3-seen');
-  const shape = innerWidth / Math.max(1, innerHeight);
-  const [, lit, dark] = frames.find(([upTo]) => shape <= upTo) ?? frames[frames.length - 1];
-  if (!has('d3-seen') && !has('door-still')) fetchEarly(dark, 'picture');
-  fetchEarly(lit, 'picture');
-  if (!files || typeof files === 'string') return [];
-  return Math.min(innerWidth, innerHeight) < 600 ? files.small : files.full;
+/** The page's own first pictures, where the door does not stand in front of it. */
+function pictures() {
+  if (!has('age-ok')) return;
+  for (const { href, media } of early()?.page ?? [])
+    if (!media || matchMedia(media).matches) fetchEarly(href, 'picture', 'high');
 }
 
-/** What a graphics card draws: the wall, and the door's scene. Asking takes a phone a moment, so with the door in front
- *  of the page it is asked once the door's first picture is on the screen. */
-function graphics(scene: string[]) {
+/** The wall behind the page, where a graphics card can draw it. Asking takes a phone a moment, so with the door in front of
+ *  the page it is asked once the door's first picture is on the screen. */
+function graphics() {
   const ask = () => {
-    if (!has('motion') || !hardwareGL()) return;
-    if (bitmapsOk()) add('gl-wall');
-    for (const file of scene) fetchEarly(file, file.endsWith('.js') ? 'script' : 'texture');
+    if (has('motion') && hardwareGL() && bitmapsOk()) add('gl-wall');
   };
   if (has('age-ok')) ask();
   else requestAnimationFrame(() => setTimeout(ask));
@@ -213,4 +178,5 @@ entrance();
 pageChange();
 motion();
 language();
-graphics(pictures());
+pictures();
+graphics();

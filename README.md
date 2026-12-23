@@ -64,18 +64,19 @@ Photographs and films: [docs/content.md](docs/content.md).
 ## How a page comes up
 
 1. A small script in the head (`src/scripts/inline/head.ts`) settles what the stylesheets need before anything is drawn:
-   whether the 18+ question was answered in the last half hour, whether the visitor asked for less motion, what the
-   graphics card can do. It also fetches early what the first screen needs.
+   whether the 18+ question was answered in the last half hour, whether the visitor asked for less motion, whether a
+   graphics card draws the wall. It also fetches early what the first screen needs.
 2. With the question unanswered the page stands behind the door (`AgeGate.astro`, `src/scripts/gate.ts`), out of reach of
    the keyboard and of screen readers, and is set up piece by piece in the browser's idle moments
-   (`src/scripts/door.ts`), so that pressing the key is one light step.
+   (`src/scripts/door.ts`), so that pressing the key is one light step. The line carries first what the door needs, its film
+   and its scene, then the page's own film.
 3. Behind the door the 3D scenes' files are fetched into the cache (`src/scripts/warm.ts`). A scene starts only near the
    screen, draws no faster than it needs to, and lowers its own resolution when a device can't keep up.
 
 Without scripts every page can be read. With less motion asked for, everything is simply there.
 
-To look at it in a test browser: `?gl=3d` draws the 3D scenes even without a graphics card, `?door=2d` shows the door
-without them.
+To look at it in a test browser: `?gl=3d` draws the 3D scenes even without a graphics card, `?gl=off` shows the site as it is
+without one.
 
 Made for Safari 16.4, Chrome and Edge 117, Firefox 128 and newer.
 

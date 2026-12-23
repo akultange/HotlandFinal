@@ -14,15 +14,18 @@ as the mark in a list.
 
 ## The 18+ door
 
-The question is asked on every visit, once in half an hour, by a key: pressing it confirms the age. She breaks as porcelain,
-the camera goes through the cracks, the wall and the door are drawn line by line as in a game, turn real from the edges to
-the red joint, and the door opens on the page. One shot, without a cut. Its pieces:
+The question is asked on every visit, once in half an hour, by a key: a girl holds it in her lips, and pressing it confirms
+the age. There are two ways in from there, and both are one shot without a cut.
 
-|            | With a graphics card            | Without                                               | Less motion                   |
-| ---------- | ------------------------------- | ----------------------------------------------------- | ----------------------------- |
-| the key    | film                            | film                                                  | picture                       |
-| the way in | `src/scenes/door`: one 3D scene | a film of it, where the browser has no WebGL 2 at all |                               |
-| the door   | opens in the scene              | its picture parts in two                              | the concrete door slides open |
+- **The scene** (`src/scenes/door`), where a graphics card draws it and the line has brought it in time. She breaks as
+  porcelain, the camera goes through the cracks, the wall and the door are drawn line by line as in a game, turn real from the
+  edges to the red joint, and the door opens on the page.
+- **The short way**, for everyone else: no graphics card, a slow line, data being saved, an old browser. The club's light comes
+  on in the key's ring, and the camera goes through the ring into the page. It needs nothing but her picture, so it begins at
+  the press, whatever has come by then.
+
+Asked for less motion, her picture simply gives way to the page. On a slow line her film is left out too: she is there with the
+key already hanging, and the page's own film comes in its light copy.
 
 ## The ground
 

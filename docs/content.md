@@ -43,13 +43,21 @@ python3 tools/grade/grade.py film.mov  public/media/name.mp4      # --room: for 
 Short, silent, H.264 in MP4, up to 1280 px wide, a megabyte or two. A film replaces a photograph only while it plays, so
 its first frame should be that photograph's.
 
-## The 3D scenes and their stills
+The film on the home page's first screen has a light copy beside each cut (`hero-d-light.mp4`, `hero-m-light.mp4`), for a slow
+line. When that film changes, so do they:
 
-A still of each scene stands in for it until it is drawn. After a change to a scene, or to the first resident's portrait:
+```sh
+ffmpeg -i hero-d.mp4 -vf scale=960:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-d-light.mp4
+ffmpeg -i hero-m.mp4 -vf scale=480:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-m-light.mp4
+```
+
+## The residents' room and its still
+
+A picture of the room stands in for it until it is drawn. After a change to the room, or to the first resident's portrait:
 
 ```sh
 npm run dev                                 # in one terminal
-node tools/pictures/scenes.mjs door         # or: residents
+node tools/pictures/residents.mjs           # in another
 ```
 
 The icons and the link preview are drawn from the club's own artwork: `node tools/pictures/icons.mjs`,

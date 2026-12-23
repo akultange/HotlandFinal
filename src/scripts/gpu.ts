@@ -5,9 +5,12 @@
 
 /** ?gl=3d: the rooms are drawn even in software, however slowly, for a test browser without a graphics card. */
 export const forced = () => /[?&]gl=3d\b/.test(location.search);
+/** ?gl=off: the page as it is without one. */
+const off = () => /[?&]gl=off\b/.test(location.search);
 
 export function hardwareGL(): boolean {
   if (window.__hlGL !== undefined) return window.__hlGL;
+  if (off()) return (window.__hlGL = false);
   const force = forced();
   // the answer is kept for the tab: a context made only to be asked costs a moment each time
   let kept: string | null = null;

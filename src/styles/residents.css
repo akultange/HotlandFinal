@@ -208,7 +208,7 @@
 .mco.is-3d .mco-flat {
   display: none;
 }
-/* The room's own still (tools/pictures/scenes.mjs; scripts/still.ts): where the 3D is coming, it stands in the
+/* The room's own still (tools/pictures/residents.mjs; scripts/still.ts): where the 3D is coming, it stands in the
    3D's place until then. */
 .mco-still {
   position: absolute;

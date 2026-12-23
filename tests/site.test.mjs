@@ -114,15 +114,6 @@ test('only the scripts named in the content policy stand in the pages', () => {
   }
 });
 
-test('the girl with the key comes before the door in the page: a slow phone never shows the door first', () => {
-  const doors = pages.filter((p) => p.html.includes('id="gate"'));
-  assert.ok(doors.length);
-  for (const { file, html } of doors) {
-    const [door, key, behind] = ['id="gate"', 'data-gk', 'class="d3-poster"'].map((part) => html.indexOf(part));
-    assert.ok(door < key && key < behind, file);
-  }
-});
-
 test('structured data can be read', () => {
   const blocks = full.flatMap((p) => all(p.html, /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g));
   assert.ok(blocks.length);

@@ -1,46 +1,26 @@
 ---
-// The 18+ question, as the club's door. Two slabs of concrete meet in the middle of the screen; HOTLAND runs across
-// them in the logo's capitals, and in the joint, where the L begins, burns the club's sign: the logo's own glowing
-// artwork (data/art.ts), its aura on the wall, its needle of light, its white-hot core, the L's foot lit as its spur
-// and the letters beside it catching the light.
+// The 18+ question: a girl with the club's key in her lips, on the club's dark. Pressing the key answers it and leads in
+// (scripts/gate.ts says how). Styles: styles/gate.css.
 import { type Lang, ui, altPath } from '../data/i18n';
 import { FLAGS } from '../data/flags';
-import { line, nameHalves, FLOWER } from '../data/wordmark';
-import { signGlow as art } from '../data/art';
-import { inlineScript } from '../data/inline';
-import { FRAMES, posterUrl } from '../scenes/door/frames.js';
-import '../styles/first-screen.css';
 import '../styles/gate.css';
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const path = Astro.url.pathname;
-const nm = nameHalves();
-const stills = await inlineScript('doorstills');
-// the big word's proportions (the header's HOTLAND): the skeleton places the name and the words around it
-const wr = 735 / line('HOTLAND').width;
-// the box of the sign's picture
-const SIGN_BOX = art.box.join(' ');
-// the door's posters (scenes/door/frames.js): the first whose shape the window is no wider than
-const ratio = (v: number) => `${Math.round(v * 1000)}/1000`;
-// The key's film and its stills (public/img/key): w for a screen wider than tall (1920 x 1080), p for one taller
-// (1080 x 1920); the film's first frame shows at once, its last stands once it has played.
+// Her film and its stills (public/img/key): w for a screen wider than tall (1920 x 1080), p for one taller (1080 x 1920).
+// The film's first frame shows at once; its last stands once it has played, or in its place.
 const KEY = {
   film: { w: '/img/key/key-film-w.mp4', p: '/img/key/key-film-p.mp4' },
   first: { w: '/img/key/key-first-w.webp', p: '/img/key/key-first-p.webp' },
   last: { w: '/img/key/key-last-w.webp', p: '/img/key/key-last-p.webp' },
+  // the key's ring with the club's light in it: the short way in
+  ring: { w: '/img/key/key-ring-w.webp', p: '/img/key/key-ring-p.webp' },
 };
-// The flight as a film, where there is no scene to draw it (scripts/gate.ts, film): when it arrives at the door, the
-// movement it arrives with, and the door's picture that takes its place.
-const FLY = {
-  w: { film: '/img/key/fly-w.mp4', at: 3.5417, picture: posterUrl('w', 'lit') },
-  p: { film: '/img/key/fly-p.mp4', at: 3.7083, picture: posterUrl('p', 'lit') },
-};
-const way = (cut: 'w' | 'p') =>
-  JSON.stringify({ at: FLY[cut].at, push: { rate: 0.26, ramp: 1 }, drift: { zoom: 0.02 }, picture: FLY[cut].picture });
-// a half's letters as one shape, for the band of light that crosses the steel once the name is lit: it shows only where
-// there is a letter (a mask: gate.css, .gate-glint)
-const shape = (h: { paths: string[]; width: number }) =>
-  `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${nm.box(h.width)}'><path d='${h.paths.join(' ')}'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23')}")`;
+const LANGUAGES = [
+  { lang: 'ru', tag: 'ru', name: 'Русский' },
+  { lang: 'en', tag: 'en', name: 'English' },
+  { lang: 'zh', tag: 'zh-Hans', name: '中文' },
+] as const;
 ---
 
 <div
@@ -52,15 +32,10 @@ const shape = (h: { paths: string[]; width: number }) =>
   aria-describedby="gate-text"
   tabindex="-1"
   data-lenis-prevent
-  style={`--wr:${wr.toFixed(5)};--wl:${nm.land.width};--ngu:${nm.gap};--nsu:${nm.axis}`}
 >
-  {/* The key: the entrance begins here, before the door. A film: her lips, and a key that slides out of them on
-       its chain and stops (the club's own key: its bow is the lily). It comes first in the page too, and the
-       languages after it: a slow phone draws what it has read so far, and the door must not be seen before her. */}
   <div class="gk" data-gk>
     <div class="gk-stage">
-      {/* the picture and its key, together: the camera drifts slowly in on the key the whole time, so the
-           picture never stands still once the film has stopped: gate.css, .gk-cam */}
+      {/* the picture and its key, together */}
       <div class="gk-cam">
         <picture class="gk-first" aria-hidden="true">
           <source media="(max-aspect-ratio: 1/1)" srcset={KEY.first.p} />
@@ -77,8 +52,9 @@ const shape = (h: { paths: string[]; width: number }) =>
         ></video>
         <picture class="gk-rest" aria-hidden="true">
           <source media="(max-aspect-ratio: 1/1)" srcset={KEY.last.p} />
-          <img src={KEY.last.w} alt="" decoding="async" fetchpriority="low" />
+          <img src={KEY.last.w} alt="" loading="lazy" decoding="async" fetchpriority="high" />
         </picture>
+        <i class="gk-dusk" aria-hidden="true"></i>
         <button class="gk-key" type="button" data-gate-yes aria-label={t.gate.keyLabel} aria-describedby="gate-text">
           <i class="gk-halo"></i>
           <i class="gk-shine"></i>
@@ -86,6 +62,10 @@ const shape = (h: { paths: string[]; width: number }) =>
           <span class="gk-age" aria-hidden="true">
             18+
           </span>
+          <picture class="gk-lit" aria-hidden="true">
+            <source media="(max-aspect-ratio: 1/1)" srcset={KEY.ring.p} />
+            <img src={KEY.ring.w} alt="" decoding="async" fetchpriority="low" />
+          </picture>
         </button>
       </div>
       <i class="gk-foot" aria-hidden="true"></i>
@@ -96,149 +76,26 @@ const shape = (h: { paths: string[]; width: number }) =>
         </p>
       </div>
     </div>
-    {/* The flight (FLY above): over the key's picture once the key is pressed, in its box to begin with; the
-         script moves the box to the door's as it plays. Its edges go into the dark as the key picture's do, and
-         come out of it. */}
-    <div class="gk-fly" aria-hidden="true">
-      <div class="gk-fly-zoom">
-        <video
-          muted
-          playsinline
-          preload="none"
-          data-w={FLY.w.film}
-          data-p={FLY.p.film}
-          data-way-w={way('w')}
-          data-way-p={way('p')}
-        ></video>
-        <i class="gk-fly-edge"></i>
-      </div>
-    </div>
     <h2 id="gate-title" class="sr-only">
       HOTLAND · 18+
     </h2>
   </div>
+  {/* the light in the ring's opening, behind her */}
+  <i class="gk-light" aria-hidden="true"></i>
   <div class="gate-foot">
     {/* The languages as their flags, the header's own. */}
-    <a
-      class="gate-lang"
-      href={altPath(path, 'ru')}
-      hreflang="ru"
-      lang="ru"
-      aria-label="Русский"
-      aria-current={lang === 'ru' ? 'true' : undefined}
-    >
-      <Fragment set:html={FLAGS.ru} />
-    </a>
-    <a
-      class="gate-lang"
-      href={altPath(path, 'en')}
-      hreflang="en"
-      lang="en"
-      aria-label="English"
-      aria-current={lang === 'en' ? 'true' : undefined}
-    >
-      <Fragment set:html={FLAGS.en} />
-    </a>
-    <a
-      class="gate-lang"
-      href={altPath(path, 'zh')}
-      hreflang="zh-Hans"
-      lang="zh-Hans"
-      aria-label="中文"
-      aria-current={lang === 'zh' ? 'true' : undefined}
-    >
-      <Fragment set:html={FLAGS.zh} />
-    </a>
-  </div>
-  {/* The door as a place, as a picture (html.d3 only: gate.css, The door as a place): the poster for this shape
-       of window, dark (only the sign burning) and lit, shown as soon as each has arrived. */}
-  <div class="d3-poster" aria-hidden="true">
-    {(['dark', 'lit'] as const).map((kind) => (
-      <picture>
-        {FRAMES.slice(0, -1).map((f) => (
-          <source media={`(max-aspect-ratio: ${ratio(f.upTo)})`} srcset={posterUrl(f.id, kind)} />
-        ))}
-        <img
-          class={`d3-${kind}`}
-          data-d3={kind}
-          src={posterUrl(FRAMES[FRAMES.length - 1].id, kind)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          fetchpriority="low"
-        />
-      </picture>
+    {LANGUAGES.map(({ lang: to, tag, name }) => (
+      <a
+        class="gate-lang"
+        href={altPath(path, to)}
+        hreflang={tag}
+        lang={tag}
+        aria-label={name}
+        aria-current={lang === to ? 'true' : undefined}
+      >
+        <Fragment set:html={FLAGS[to]} />
+      </a>
     ))}
-  </div>
-  <script is:inline set:html={stills} />
-  <div class="gate-slab gate-slab-l" aria-hidden="true">
-    <div class="gate-clip">
-      <div class="gate-face"></div>
-      {/* the club's flower, tall and faint on the wall at its left edge (the club's own sheet sets it so); it is
-         on the left slab, so it leaves with it */}
-      <svg class="gate-flower" viewBox={FLOWER.box} focusable="false">
-        <path d={FLOWER.d} />
-      </svg>
-    </div>
-    <i class="gate-shade"></i>
-  </div>
-  <div class="gate-slab gate-slab-r" aria-hidden="true">
-    <div class="gate-clip">
-      <div class="gate-face"></div>
-    </div>
-    <i class="gate-shade"></i>
-  </div>
-  <div class="gate-in">
-    <div class="gate-flare gate-flare-l" aria-hidden="true">
-      <i></i>
-    </div>
-    <div class="gate-flare gate-flare-r" aria-hidden="true">
-      <i></i>
-    </div>
-    {/* the light on the slabs' edges */}
-    <div class="gate-lights" aria-hidden="true">
-      <div class="gate-edge gate-edge-l">
-        <i></i>
-      </div>
-      <div class="gate-edge gate-edge-r">
-        <i></i>
-      </div>
-    </div>
-    {/* The club's sign in the joint: its light on the wall, its aura, and its needle with the core (pictures of
-         their own, so each can arrive on its own: gate.css, Arriving). */}
-    <div class="gate-sign" aria-hidden="true">
-      <i class="gate-sign-wash"></i>
-      <svg class="gate-sign-aura" viewBox={SIGN_BOX} focusable="false" set:html={art.aura} />
-      <div class="gate-sign-blade">
-        <svg viewBox={SIGN_BOX} focusable="false" set:html={art.sign + art.core} />
-      </div>
-    </div>
-    <div class="gate-name" aria-hidden="true">
-      {/* Each half: a box the size of its word, one small picture per letter laid over it (--i: how many letters
-           from the line). */}
-      <span class="gate-half gate-half-l" style={`--hw:${nm.hot.width}`}>
-        {nm.hot.paths.map((d, i) => (
-          <svg viewBox={nm.box(nm.hot.width)} focusable="false" style={`--i:${nm.hot.paths.length - 1 - i}`}>
-            <path d={d} />
-          </svg>
-        ))}
-        <span class="gate-heat" style={`--m:${shape(nm.hot)}`}></span>
-        <span class="gate-glint" style={`--m:${shape(nm.hot)}`}>
-          <i></i>
-        </span>
-      </span>
-      <span class="gate-half gate-half-r" style={`--hw:${nm.land.width}`}>
-        {nm.land.paths.map((d, i) => (
-          <svg viewBox={nm.box(nm.land.width)} focusable="false" style={`--i:${i}`}>
-            <path d={d} />
-          </svg>
-        ))}
-        <span class="gate-heat" style={`--m:${shape(nm.land)}`}></span>
-        <span class="gate-glint" style={`--m:${shape(nm.land)}`}>
-          <i></i>
-        </span>
-      </span>
-    </div>
   </div>
 </div>
 {/* the key picture carried on under the window's foot, for Safari 26's floating bar (gate.css, .gk-under): after

@@ -109,6 +109,31 @@ test('the 18+ door stands until the key is pressed, and is not asked again on th
   await page.context().close();
 });
 
+test('without a graphics card, on a slow line or saving data, the key opens the page at once', { skip }, async () => {
+  const visitors = {
+    'no graphics card': {},
+    'a slow line': { card: true, line: { effectiveType: '3g', downlink: 0.7 } },
+    'saving data': { card: true, line: { effectiveType: '4g', saveData: true } },
+  };
+  for (const [name, visitor] of Object.entries(visitors)) {
+    const context = await browser.newContext(PHONE);
+    await context.addInitScript(({ card, line }) => {
+      if (card) window.__hlGL = true;
+      if (line) Object.defineProperty(Navigator.prototype, 'connection', { get: () => line });
+    }, visitor);
+    const page = await context.newPage();
+    const asked = [];
+    page.on('request', (r) => asked.push(r.url()));
+    await page.goto(`${site.address}/ru/`);
+    await page.locator('.gk.is-rest').waitFor();
+    await page.locator('[data-gate-yes]').click();
+    await page.waitForFunction(() => document.documentElement.classList.contains('age-ok'), null, { timeout: 4000 });
+    assert.ok(!(await page.locator('#gate').isVisible()), name);
+    assert.ok(!asked.some((url) => /three\.module|slab-/.test(url)), `${name}: the 3D scene was asked for`);
+    await context.close();
+  }
+});
+
 test('the page can be read without scripts', { skip }, async () => {
   const page = await open('/ru/about/', { javaScriptEnabled: false, answered: false });
   assert.ok(await page.locator('h1').isVisible());

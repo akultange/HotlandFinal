@@ -78,7 +78,7 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
     sharp = false,
     sharpOk = true;
   const budget = () => {
-    if (window.hlStill) return window.hlStill.dpr; // for tools/pictures/scenes.mjs
+    if (window.hlStill) return window.hlStill.dpr; // for tools/pictures/residents.mjs
     const dpr = devicePixelRatio || 1,
       area = Math.max(1, (canvas.clientWidth || 1) * (canvas.clientHeight || 1));
     return sharp ? Math.min(dpr, 2, Math.sqrt(5.2e6 / area)) : quality * Math.min(dpr, 1.25, Math.sqrt(1.6e6 / area));

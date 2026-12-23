@@ -27,10 +27,9 @@ import { site } from '../data/site';
 import { type Lang, altPath, ui, langTag, say } from '../data/i18n';
 import fonts from '../data/fonts.json';
 import { LILY_MARK, LILY_MARK_BOX } from '../data/lily';
-import { flowerGlow, signGlow } from '../data/art';
+import { flowerGlow } from '../data/art';
 import { logoSteel } from '../data/art-steel';
 import { inlineScript } from '../data/inline';
-import { FRAMES, posterUrl } from '../scenes/door/frames.js';
 
 interface Props {
   lang: Lang;
@@ -60,16 +59,11 @@ const {
   waContext,
 } = Astro.props;
 const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
-// What the head's script fetches early: with the door in front of the page, the door's own picture for this shape of
-// window and its scene's files (written in by the build, tools/build/assets.mjs); without it, what the page shows first.
+// What is fetched early (scripts/early.ts): what the page shows first, and, with the door in front of it, the files of the
+// door's scene (written in by the build, tools/build/assets.mjs).
 const early = {
   page: [{ href: '/img/concrete/concrete.webp' }, { href: '/img/concrete/mottle.webp' }, ...first],
-  ...(gate
-    ? {
-        frames: FRAMES.map((f) => [f.upTo === Infinity ? 99 : f.upTo, posterUrl(f.id, 'lit'), posterUrl(f.id, 'dark')]),
-        files: '__DOOR_FILES__',
-      }
-    : {}),
+  ...(gate ? { door: '__DOOR_FILES__' } : {}),
 };
 // the scripts that run before the page is drawn
 const [head, arrive] = await Promise.all([inlineScript('head'), inlineScript('arrive')]);
@@ -203,7 +197,7 @@ const fade = (() => {
         </linearGradient>
         {/* The club's logo: the gradients its glowing sign is drawn with (Logo.astro, the door), and the fade that
              shortens the sign where the whole needle has no room. */}
-        <Fragment set:html={signGlow.defs + logoSteel.defs + flowerGlow.defs} />
+        <Fragment set:html={logoSteel.defs + flowerGlow.defs} />
         <linearGradient id="hx-fade" gradientUnits="userSpaceOnUse" x1="0" y1={fade.y} x2="0" y2={fade.y + fade.h}>
           <stop offset="0" stop-color="#fff" stop-opacity="0" />
           <stop offset={fade.stop} stop-color="#fff" />

@@ -64,3 +64,13 @@ export function behindDoor() {
   started = true;
   begin();
 }
+
+/* ---------- The line ----------
+   While the door stands it carries first what the door itself needs (its film, its scene), then the page's own films. */
+let free: () => void;
+/** The door has all it needs, or does without. */
+export const lineFree = new Promise<void>((r) => {
+  free = r;
+});
+export const freeLine = () => free();
+if (open) freeLine();

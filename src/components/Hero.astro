@@ -1,12 +1,10 @@
 ---
-// The home page's first screen: the club's film across the whole screen, the steel logo where the 18+ door's name
-// stood, «Men's Club & Karaoke» under it, one button and the lily at the foot. As the page moves on, the film sinks
-// and dims while the logo climbs into the header. Styles: styles/first-screen.css (shared with the door), hero.css.
+// The home page's first screen: the club's film across the whole screen, the steel logo over it, «Men's Club & Karaoke» under
+// it, one button and the lily at the foot. As the page moves on, the film sinks
+// and dims while the logo climbs into the header. Styles: styles/hero.css.
 import { type Lang, ui, say } from '../data/i18n';
 import Logo from './Logo.astro';
 import { inlineScript } from '../data/inline';
-import { line, nameHalves } from '../data/wordmark';
-import '../styles/first-screen.css';
 import '../styles/hero.css';
 interface Props {
   lang: Lang;
@@ -14,8 +12,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 
-// the name's proportions, from which the first screen's skeleton places everything
-const skeleton = `--wl:${nameHalves().land.width};--wr:${(735 / line('HOTLAND').width).toFixed(5)}`;
 const film = {
   label: say(
     lang,
@@ -30,7 +26,7 @@ const film = {
 const poster = await inlineScript('poster');
 ---
 
-<section class="hero" style={skeleton}>
+<section class="hero">
   <h1 class="sr-only">
     {say(lang, 'HOTLAND, мужской клуб в Москве', 'HOTLAND, a gentlemen’s club in Moscow', 'HOTLAND，莫斯科绅士俱乐部')}
   </h1>
@@ -45,6 +41,8 @@ const poster = await inlineScript('poster');
         data-poster-phone="/video/hero-m.webp"
         data-src="/video/hero-d.mp4"
         data-src-phone="/video/hero-m.mp4"
+        data-light="/video/hero-d-light.mp4"
+        data-light-phone="/video/hero-m-light.mp4"
         aria-label={film.label}
       ></video>
       <script is:inline set:html={poster} />
@@ -80,9 +78,9 @@ const poster = await inlineScript('poster');
   import { follow, pageY, screen } from '../scripts/place';
   import { warmRooms } from '../scripts/warm';
   import { glitchIn } from '../scripts/logoGlitch';
-  import { setUp } from '../scripts/door';
+  import { lineFree, setUp } from '../scripts/door';
   import { idle } from '../scripts/idle';
-  import { frugal } from '../scripts/line';
+  import { frugal, saving, slow } from '../scripts/line';
   import { player } from '../scripts/play';
 
   const root = document.documentElement;
@@ -110,10 +108,11 @@ const poster = await inlineScript('poster');
   document.querySelector('[data-gate-yes]')?.addEventListener('click', () => setTimeout(run, 0));
   addEventListener('hotland:gate', () => setTimeout(run, 0));
 
-  // The upright cut for a phone held upright, the wide one anywhere else; fetched once the page has loaded and
-  // someone is there (a first move, touch, key or scroll), or at the answer.
+  // The upright cut for a phone held upright, the wide one anywhere else, each in a light copy for a slow line; fetched
+  // once the page has loaded and someone is there (a first move, touch, key or scroll), or at the answer.
   const phoneCut = matchMedia(PHONE);
-  const cutFor = (v: HTMLVideoElement) => (phoneCut.matches && v.dataset.srcPhone) || v.dataset.src || '';
+  const cutFor = ({ dataset: d }: HTMLVideoElement) =>
+    (slow() ? (phoneCut.matches ? d.lightPhone : d.light) : phoneCut.matches ? d.srcPhone : d.src) ?? '';
   let loaded = document.readyState === 'complete';
   const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
   const someone = () => {
@@ -197,8 +196,10 @@ const poster = await inlineScript('poster');
     const perMs = p.got / Math.max(1, performance.now() - p.t0);
     return (p.total - p.got) / perMs / 1000;
   };
-  function prefetch() {
-    if (!doorHere || answered() || reduce || frugal()) return;
+  async function prefetch() {
+    if (!doorHere) return;
+    await lineFree;
+    if (answered() || reduce || slow()) return;
     const url = video && !video.getAttribute('src') ? cutFor(video) : '';
     if (!url) {
       warmRooms();
@@ -237,6 +238,15 @@ const poster = await inlineScript('poster');
         else warmRooms();
       });
   }
+  // On a slow line it gathers in the player itself, from the moment the key calls (scripts/gate.ts): it then plays as soon
+  // as there is enough of it.
+  if (doorHere)
+    void lineFree.then(() => {
+      if (!video || reduce || answered() || saving() || !slow()) return;
+      video.src ||= cutFor(video);
+      video.preload = 'auto';
+      video.load();
+    });
   function run() {
     if (!video) return;
     if (wants(video)) {

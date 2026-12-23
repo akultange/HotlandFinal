@@ -1,5 +1,4 @@
-/* The home hero (Hero.astro): exactly one screen tall. The logo and the button stand where the 18+ door's name and
-   question stood (first-screen.css), over the club's film. */
+/* The home hero (Hero.astro): exactly one screen tall, the logo and the button over the club's film. */
 .hero {
   position: relative;
 }
@@ -7,11 +6,43 @@
   position: relative;
   overflow: clip;
   isolation: isolate;
-  /* The logo as big, and where, the door's name stands: its capitals (--ch, 714 of the box's 735), its width (--lw, as the
-     club's file has it, 544.8 by 34.1) and the middle of its letters (--ny); its stem at the screen's middle. */
+  height: 100svh;
+  min-height: 600px;
+  container-type: size;
+  /* the side margins (the page's own column on very wide screens), the space under the last line, the gap above the words,
+     and how tall the words are (a close guess) */
+  --inl: max(var(--pad), calc((100cqw - var(--max)) / 2 + var(--pad)));
+  --hv-pb: clamp(28px, 2.8vw, 40px);
+  --hv-gap: clamp(26px, 3.2vw, 46px);
+  --copy-h: clamp(160px, 12.5vw, 190px);
+  /* the name's line: as wide as the column, 0.14753 as tall as it is wide, its middle at --cy (the free room over and under
+     it and the words split two to one) */
+  --mw: calc(100cqw - 2 * var(--inl));
+  --mh: calc(var(--mw) * 0.14753);
+  --cy: calc(
+    var(--hdr) + max(0px, 100cqh - var(--hdr) - var(--mh) - var(--hv-gap) - var(--copy-h)) * 2 / 3 + var(--mh) / 2
+  );
+  /* the logo's room, from --lt to --lb, and the height of its name in it (--nh, the name's box; the sign through the L is
+     ten times as tall) */
+  --lt: max(12px, 2.4cqh);
+  --lb: calc(var(--cy) + var(--mh) / 2 + var(--hv-gap) - max(10px, 1.6cqh));
+  --nh: min(clamp(20px, 4.3cqw, 96px), calc((50cqw - var(--inl)) * 735 / 6043), calc((var(--lb) - var(--lt)) / 10.06));
+  /* its capitals (--ch, 714 of the box's 735), its width (--lw, as the club's file has it, 544.8 by 34.1) and the middle of
+     its letters (--ny); its stem at the screen's middle */
   --ch: calc(var(--nh) * 714 / 735);
   --lw: calc(var(--ch) * 544.8 / 34.1);
   --ny: calc((var(--lt) + var(--lb)) / 2 - 0.44 * var(--nh) + clamp(40px, 11cqh, 130px));
+}
+@media (max-width: 899px) {
+  /* It ends where the phone's action dock begins: what lies under the dock is already the next section, so once the page
+     moves there is no empty band between the name and Афиша. Never shorter than 480px: on a 320 x 568 phone the screen's
+     496px above the dock then hold it all. */
+  .hv {
+    height: calc(100svh - var(--dock));
+    min-height: 480px;
+    --hv-pb: 24px;
+    --hv-gap: 22px;
+  }
 }
 @media (max-width: 899px) and (orientation: portrait) {
   /* an upright phone: as big as LAND, the longer side, fits between the break and the screen's edge (8.6 capitals), in the
@@ -21,9 +52,20 @@
     --ny: calc((100cqh - var(--hv-pb) - 60px) * 0.53);
   }
 }
+/* a phone held sideways, or any screen as short: the name's line 34% of the height at most */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hv {
+    height: 100svh;
+    min-height: 300px;
+    --hv-pb: max(14px, env(safe-area-inset-bottom, 0px));
+    --hv-gap: 12px;
+    --copy-h: 116px;
+    --mw: min(calc(100cqw - 2 * var(--inl)), calc(34cqh / 0.14753));
+  }
+}
 
 /* ---------- The film ----------
-   Across the screen from the moment the door opens; the hero is the first of the page's dark rooms, and the film goes at its
+   Across the screen from the first moment; the hero is the first of the page's dark rooms, and the film goes at its
    foot into the stone. A shade keeps the logo and the button clear of the film's light. As the page moves on (--away,
    Hero.astro) the film sinks a little and dims. */
 .hv-film,
