@@ -109,29 +109,51 @@ test('the 18+ door stands until the key is pressed, and is not asked again on th
   await page.context().close();
 });
 
+/** A phone at the 18+ door. card: with a graphics card; line: what the browser says of its line; slow: a line that is. */
+async function atDoor({ card = false, line, slow = false }) {
+  const context = await browser.newContext(PHONE);
+  await context.addInitScript(
+    (says) => {
+      if (says.card) window.__hlGL = true;
+      if (says.line) Object.defineProperty(Navigator.prototype, 'connection', { get: () => says.line });
+    },
+    { card, line },
+  );
+  const page = await context.newPage();
+  if (slow) {
+    const speed = 1_500_000 / 8;
+    const conditions = { offline: false, latency: 100, downloadThroughput: speed, uploadThroughput: speed };
+    await (await context.newCDPSession(page)).send('Network.emulateNetworkConditions', conditions);
+  }
+  page.asked = [];
+  page.on('request', (r) => page.asked.push(r.url()));
+  await page.goto(`${site.address}/ru/`, { waitUntil: 'commit' });
+  return page;
+}
+const SCENE = /three\.module|slab-/;
+
 test('without a graphics card, on a slow line or saving data, the key opens the page at once', { skip }, async () => {
   const visitors = {
     'no graphics card': {},
-    'a slow line': { card: true, line: { effectiveType: '3g', downlink: 0.7 } },
+    'a slow line': { card: true, slow: true },
     'saving data': { card: true, line: { effectiveType: '4g', saveData: true } },
   };
   for (const [name, visitor] of Object.entries(visitors)) {
-    const context = await browser.newContext(PHONE);
-    await context.addInitScript(({ card, line }) => {
-      if (card) window.__hlGL = true;
-      if (line) Object.defineProperty(Navigator.prototype, 'connection', { get: () => line });
-    }, visitor);
-    const page = await context.newPage();
-    const asked = [];
-    page.on('request', (r) => asked.push(r.url()));
-    await page.goto(`${site.address}/ru/`);
+    const page = await atDoor(visitor);
     await page.locator('.gk.is-rest').waitFor();
     await page.locator('[data-gate-yes]').click();
     await page.waitForFunction(() => document.documentElement.classList.contains('age-ok'), null, { timeout: 4000 });
     assert.ok(!(await page.locator('#gate').isVisible()), name);
-    assert.ok(!asked.some((url) => /three\.module|slab-/.test(url)), `${name}: the 3D scene was asked for`);
-    await context.close();
+    assert.ok(!page.asked.some((url) => SCENE.test(url)), `${name}: the 3D scene was asked for`);
+    await page.context().close();
   }
+});
+
+test('a line the browser has not measured yet is not taken for a slow one', { skip }, async () => {
+  // what Chrome says of any line until then
+  const page = await atDoor({ card: true, line: { effectiveType: '4g', downlink: 1.45 } });
+  await page.waitForRequest(SCENE);
+  await page.context().close();
 });
 
 test('the page can be read without scripts', { skip }, async () => {

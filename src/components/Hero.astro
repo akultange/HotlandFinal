@@ -111,8 +111,11 @@ const poster = await inlineScript('poster');
   // The upright cut for a phone held upright, the wide one anywhere else, each in a light copy for a slow line; fetched
   // once the page has loaded and someone is there (a first move, touch, key or scroll), or at the answer.
   const phoneCut = matchMedia(PHONE);
-  const cutFor = ({ dataset: d }: HTMLVideoElement) =>
-    (slow() ? (phoneCut.matches ? d.lightPhone : d.light) : phoneCut.matches ? d.srcPhone : d.src) ?? '';
+  let light: boolean | undefined;
+  const cutFor = ({ dataset: d }: HTMLVideoElement) => {
+    light ??= slow(); // decided once: what has begun to come is not asked for again in another cut
+    return (light ? (phoneCut.matches ? d.lightPhone : d.light) : phoneCut.matches ? d.srcPhone : d.src) ?? '';
+  };
   let loaded = document.readyState === 'complete';
   const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
   const someone = () => {
@@ -136,8 +139,9 @@ const poster = await inlineScript('poster');
     idle(prefetch, 600);
   }
 
-  /** Makes the film ready behind the shut door, unless the line is slow or metered. */
-  function warm() {
+  /** Makes the film ready behind the shut door, once that has all it needs, unless the line is slow or metered. */
+  async function warm() {
+    await lineFree;
     if (reduce || answered()) return;
     if (pre && !pre.failed) return;
     if (frugal()) return;

@@ -27,6 +27,13 @@ html.js:not(.age-ok) body {
 html.js.has-gate:not(.door-set, .gate-run) body > :not(.gate, .gk-under, .svg-defs) {
   visibility: hidden;
 }
+/* Nor are its pictures asked for before she and the key are here (.page-go): on a slow line they would come first. */
+html.js.has-gate:not(.page-go, .gate-run) body > :not(.gate) img[loading='lazy'] {
+  display: none;
+}
+html.js.has-gate:not(.page-go, .gate-run) .mbar-call {
+  background-image: none;
+}
 html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs),
 html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *,
 html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *::before,

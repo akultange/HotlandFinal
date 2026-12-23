@@ -24,8 +24,11 @@ the age. There are two ways in from there, and both are one shot without a cut.
   on in the key's ring, and the camera goes through the ring into the page. It needs nothing but her picture, so it begins at
   the press, whatever has come by then.
 
-Asked for less motion, her picture simply gives way to the page. On a slow line her film is left out too: she is there with the
-key already hanging, and the page's own film comes in its light copy.
+Asked for less motion, her picture simply gives way to the page.
+
+What the line can carry is judged by what has come over it so far (`src/scripts/line.ts`). Her two pictures come first, then
+her film, then the scene, and the page's own pictures wait for them. Under about 5 Mbit/s the scene is left out, under about 3
+her film too: she is there with the key already hanging, and the page's own film comes in its light copy.
 
 ## The ground
 

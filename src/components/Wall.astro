@@ -129,9 +129,9 @@
       measure();
       ask();
     });
-    // not before the page has loaded, and not while the shut 18+ door keeps the stone away: wall.css, .wall-go
+    // not before the page has loaded, and not while the shut 18+ door keeps the stone away: wall.css, .page-go
     const root = document.documentElement;
-    const seen = () => !root.classList.contains('has-gate') || /\b(age-ok|gate-out|wall-go)\b/.test(root.className);
+    const seen = () => !root.classList.contains('has-gate') || /\b(age-ok|gate-out|page-go)\b/.test(root.className);
     const soon = () => idle(make, 2000, 300);
     const start = () => {
       if (seen()) return soon();

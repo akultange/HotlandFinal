@@ -42,9 +42,9 @@
     );
   }
 }
-/* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.wall-go,
+/* Behind the shut 18+ door the wall is not seen: its stone waits until the page has loaded (.page-go,
    scripts/gate.ts) or the door opens, so the door's own pictures and words have the line to themselves */
-html.has-gate:not(.gate-past, .wall-go) .wall-stone {
+html.has-gate:not(.gate-past, .page-go) .wall-stone {
   background-image: none;
 }
 /* A phone (480px across or less) sees only the middle of the strip, so it gets only that: the same pixels as the

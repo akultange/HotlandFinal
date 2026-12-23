@@ -10,7 +10,7 @@ import { behindDoor, freeLine, setUp } from './door';
 import { early, fetchEarly } from './early';
 import { forced, hardwareGL } from './gpu';
 import { idle } from './idle';
-import { holdsUp, saving, slow } from './line';
+import { holdsUp, saving, slow, under } from './line';
 
 const root = document.documentElement;
 const gate = document.getElementById('gate');
@@ -27,13 +27,13 @@ function ask(gate: HTMLElement) {
   film.disablePictureInPicture = true;
   /** The question is answered: the key has been pressed. */
   let pressed = false;
+  /** One way in or the other has been taken: what of her film and of the scene comes now comes too late. */
+  let taken = false;
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
   /** The next frame, drawn. */
   const drawn = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r)));
   /** A picture, here and ready to be drawn; one that can't come holds nothing up. */
   const here = (img: HTMLImageElement) => img.decode().catch(() => {});
-  // the last one is asked for once the first is on the screen, not beside it (gate.css)
-  void here(first).then(() => key.classList.add('is-here'));
 
   /* ---------- The page behind the question ----------
      Hidden at first (gate.css). Once drawn, it is out of reach (inert): the keyboard and screen readers stay in the
@@ -55,54 +55,68 @@ function ask(gate: HTMLElement) {
   if (!gate.contains(document.activeElement)) gate.focus({ preventScroll: true });
   if (!is('motion') || is('door-still')) draw();
   else loaded(() => setTimeout(() => setUp(draw), 800));
-  // the wall's stone, on a phone the first screen's heaviest picture, is not fetched along with her
-  loaded(() => setUp(() => root.classList.add('wall-go')));
+  // the line is hers first: the page's pictures and the wall's stone are asked for in their turn (gate.css, wall.css)
+  loaded(() => setUp(() => root.classList.add('page-go')));
 
   /* ---------- Her film ----------
-     Played once; then the key calls. Where it can't play, or not without stopping, its last frame comes as a picture
-     instead, and the line is left to the page. */
+     Over the line in this order: her first picture, her last, and the film between them, so that whatever the line, the key
+     hangs there to be pressed. The film plays once; then the key calls. Where it can't play, or not without stopping, the
+     last picture stands in for it, and the line is left to the page. */
   let settled = false;
+  const over = () => settled || taken;
   const rest = () => {
     settled = true;
     key.classList.add('is-rest');
     readyShatter();
     behindDoor();
   };
+  /** Without the film, or without the rest of it: the words at once, and the last picture as soon as it is here. */
   async function still() {
-    if (settled) return;
+    if (over()) return;
     settled = true;
+    key.classList.add('is-told');
     film.pause();
     await here(last);
     key.classList.add('is-still');
     rest();
     void scene();
-    await wait(600);
+    await wait(300);
     film.removeAttribute('src');
     film.load();
   }
-  /** The line can't bring it in time: the words come at once, before the picture. */
+  /** The line can't bring the film in time. */
   const late = () => {
-    if (settled) return;
+    if (over()) return;
     holdsUp();
-    key.classList.add('is-told');
     void still();
   };
-  if (!is('motion') || saving()) void still();
-  else play();
+  void arrive();
+
+  async function arrive() {
+    // opened in a tab behind the others, she waits to be seen
+    if (document.hidden) await new Promise((r) => document.addEventListener('visibilitychange', r, { once: true }));
+    void wait(2500).then(() => first.complete || late());
+    await here(first);
+    // the last one is asked for once the first is on the screen, not beside it (gate.css)
+    key.classList.add('is-here');
+    if (!is('motion') || saving()) return still();
+    if (!slow()) await Promise.race([here(last), wait(1000)]);
+    if (slow() || !last.complete) late();
+    else if (!over()) play();
+  }
 
   function play() {
     film.src = (matchMedia('(max-aspect-ratio: 1/1)').matches ? film.dataset.p : film.dataset.w) || '';
-    const playing = () => key.classList.contains('is-playing');
     const whole = () => film.buffered.length > 0 && film.buffered.end(film.buffered.length - 1) > film.duration - 0.1;
     let at = 0,
       since = 0;
     const watch = (now: number) => {
-      if (settled) return;
+      if (over()) return;
       if (film.currentTime !== at || !since) {
         at = film.currentTime;
         since = now;
       }
-      if (whole() || at > 1.5) void scene();
+      if (whole() || at > 2.5) void scene();
       // the key calls as it comes to rest, a third of a second before the film's end, not after it
       if (film.duration && at >= film.duration - 0.35) rest();
       else if (now - since > 500 && !document.hidden && !whole()) late();
@@ -113,25 +127,26 @@ function ask(gate: HTMLElement) {
     film.addEventListener(
       'playing',
       () => {
-        if (settled) return;
+        if (over()) return;
         key.classList.add('is-playing');
         behindDoor();
         requestAnimationFrame(watch);
       },
       { once: true },
     );
-    film.addEventListener('ended', () => settled || rest(), { once: true });
+    film.addEventListener('ended', () => over() || rest(), { once: true });
     film.addEventListener('error', () => void still(), { once: true });
     film.play()?.catch(() => void still());
-    // given a second and a half once she is on the screen, or no time at all where the line is known to be slow
-    void Promise.race([here(first), wait(2500)]).then(async () => {
-      if (!slow()) await wait(1500);
-      if (!playing()) late();
-    });
+    void begun();
+    async function begun() {
+      do await wait(1500);
+      while (document.hidden);
+      if (!key.classList.contains('is-playing')) late();
+    }
   }
 
   /* ---------- The scene ----------
-     Asked for once her film has all it needs, so that neither holds the other up; on a slow line not at all. */
+     Asked for once her film is here, so that neither holds the other up, and by then it is known what the line can carry. */
   let door: Door | null = null;
   let shatter: Shatter | null = null;
   let shattering: Promise<void> | null = null;
@@ -141,7 +156,10 @@ function ask(gate: HTMLElement) {
   async function scene() {
     if (asked) return;
     asked = true;
-    const can = is('motion') && Boolean(window.WebGL2RenderingContext) && hardwareGL() && (forced() || !slow());
+    // a megabyte or two: worth it only where it can be here by the time the key is pressed. How fast her film came, the best
+    // measure there is, is known a moment after it.
+    await wait(150);
+    const can = is('motion') && Boolean(window.WebGL2RenderingContext) && hardwareGL() && (forced() || !under(5));
     if (pressed || !can) return freeLine();
     const canvas = document.createElement('canvas');
     canvas.id = 'd3-scene';
@@ -207,8 +225,6 @@ function ask(gate: HTMLElement) {
     else give();
   });
 
-  /** One way or the other has been taken: what of the scene comes now comes too late. */
-  let taken = false;
   async function enter() {
     gate.classList.add('keyed');
     // pressed early, on a slow phone: its files here, the scene is a moment away
