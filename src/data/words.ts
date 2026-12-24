@@ -16,8 +16,11 @@ export const club = {
 
 /** The first screen. */
 export const choice = {
-  title: 'Собираем первый состав',
+  title: 'Собираем первый\u00a0состав',
   ask: 'Выберите свою роль', // said to a screen reader
+  /** Beside the street, where the screen is wide: the button down to the jobs, and what it takes. */
+  go: 'Выбрать роль',
+  takes: 'Анкета на минуту, ответ в\u00a0течение двух дней',
 };
 
 /** The headings of a job's page, and the line of facts under its first words. */
@@ -70,6 +73,7 @@ export const footer = {
 
 /** What stands on the page's own controls. */
 export const ui = {
+  about: 'Работа в клубе',
   apply: 'Заполнить анкету',
   telegram: 'Telegram',
   call: 'Позвонить',

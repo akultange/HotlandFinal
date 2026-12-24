@@ -114,7 +114,7 @@ function tower(house: number, place: number, floors: number, points: number) {
       .map((z) => `M${p(corner(z))}L${p(back(z))}`)
       .join(''),
     corner: `M${p(corner(HEIGHT))}L${ground(corner(BASE)[0])}`,
-    windows: windows.join(''),
+    windows,
     fold,
     from: roof[0][0],
     to: back(HEIGHT)[0],

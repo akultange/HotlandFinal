@@ -1,11 +1,7 @@
 /* From the first screen to a job's page and back, where the browser can carry a picture from one page to the next (view
    transitions between documents; elsewhere the page simply opens). The door that was chosen opens into the page's picture,
-   and the others close to a slit; on the way back they open again. What stands in the moving box: scripts/passage.ts. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
+   and the others close to a slit; on the way back they open again. What stands in the moving box: scripts/passage.ts.
+   That there are passages at all is said at the head of the page (layouts/Base.astro). */
 .bar {
   view-transition-name: bar;
 }
@@ -17,9 +13,24 @@
 .bar-logo {
   view-transition-name: logo;
 }
+.choice .door {
+  view-transition-name: var(--role);
+}
 .door,
 .job-pic {
   view-transition-class: door;
+}
+/* where a door's name stands over its picture, the picture alone is what moves */
+@media (min-aspect-ratio: 1/1) {
+  .choice .door {
+    view-transition-name: none;
+  }
+  .choice .door-box {
+    view-transition-name: var(--role);
+  }
+  .door-box {
+    view-transition-class: door;
+  }
 }
 
 ::view-transition-group(*) {
@@ -35,6 +46,12 @@
 ::view-transition-group(sky),
 ::view-transition-group(name) {
   z-index: 2;
+}
+/* on a wide screen the picture passes in front of the street */
+@media (min-aspect-ratio: 1/1) {
+  ::view-transition-group(sky) {
+    z-index: auto;
+  }
 }
 ::view-transition-old(logo) {
   display: none;

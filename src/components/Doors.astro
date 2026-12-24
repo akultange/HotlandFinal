@@ -1,7 +1,8 @@
 ---
-// The jobs as doors: on a wide screen tall pictures side by side, on an upright one bands under one another. Each is a
-// link to its job's page, and opens into it (styles/doors.css, styles/passage.css).
+// The jobs as doors: on a wide screen pictures side by side, each under its name, on an upright one bands under one another.
+// Each is a link to its job's page, and opens into it (styles/doors.css, styles/passage.css).
 import type { Role } from '../data/roles';
+import Icon from './Icon.astro';
 import RolePicture from './RolePicture.astro';
 
 interface Props {
@@ -14,13 +15,13 @@ const { roles, label, small = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<nav class:list={['doors', small && 'doors-small']} aria-label={label}>
+<nav class:list={['doors', small && 'doors-small']} id={small ? undefined : 'roles'} aria-label={label}>
   {roles.map((role, i) => (
     <a
       class="door"
       href={`${base}/${role.slug}/`}
       data-role={role.slug}
-      style={`--i:${i}${small ? '' : `;view-transition-name:role-${role.slug}`}`}
+      style={`--i:${i}${small ? '' : `;--role:role-${role.slug}`}`}
     >
       <span class="door-box">
         <RolePicture role={role} small={small} />
@@ -33,6 +34,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <span>{word}</span>{' '}
             </Fragment>
           ))}
+          <Icon name="back" />
         </span>
         {!small && (
           <span class="door-more">

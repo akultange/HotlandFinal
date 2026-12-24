@@ -114,7 +114,7 @@ html.motion:not(.came, .again) .sky.draws .sky-spark {
 }
 html.motion:not(.came, .again) .sky.draws .sky-tower,
 html.motion:not(.came, .again) .sky.draws .sky-house {
-  animation: in 0.7s ease calc(var(--wait) + var(--at) * var(--run)) both;
+  animation: sky-in 0.7s ease calc(var(--wait) + var(--at) * var(--run)) both;
 }
 html.motion:not(.came, .again) .sky.draws .sky-warm {
   animation: in 0.8s ease calc(var(--wait) + var(--pass) * var(--run)) both;
@@ -122,6 +122,12 @@ html.motion:not(.came, .again) .sky.draws .sky-warm {
 html.motion:not(.came, .again) .sky.draws .sky-light {
   transform-origin: 50% 0;
   animation: strike 0.55s var(--ease-out) calc(var(--wait) + var(--pass) * var(--run)) both;
+}
+/* up to what it is: a far tower is fainter */
+@keyframes sky-in {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes sky-run {
   from {

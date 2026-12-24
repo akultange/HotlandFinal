@@ -67,6 +67,7 @@ const words = (locator) =>
       if (!texts.currentNode.data.trim()) continue;
       range.selectNodeContents(texts.currentNode);
       const { left, top, right, bottom } = range.getBoundingClientRect();
+      if (right === left) continue; // not shown on this screen
       at.left = Math.min(at.left, left);
       at.top = Math.min(at.top, top);
       at.right = Math.max(at.right, right);
@@ -96,16 +97,20 @@ for (const [screen, options] of Object.entries(SCREENS)) {
     }
   });
 
-  test(`the five jobs are all on the first screen, each picture fills its box: ${screen}`, { skip }, async () => {
+  test(`the five jobs are all named on the first screen, each picture fills its box: ${screen}`, { skip }, async () => {
     const page = await open('/', options);
     const doors = page.locator('.doors > .door');
     assert.equal(await doors.count(), 5);
     const height = Math.max(options.viewport.height, 588); // under that the smallest phones scroll a little
+    // on a wide screen the pictures begin on the first screen and go on under it
+    const wide = options.viewport.width >= options.viewport.height;
     for (let i = 0; i < 5; i++) {
       const door = doors.nth(i);
-      const at = await box(door);
-      assert.ok(at.bottom <= height + 1 && at.top >= 0, `${JOBS[i]}: ${JSON.stringify(at)}`);
-      covers(await box(door.locator('.pic')), await box(door.locator('.door-box')), JOBS[i]);
+      const at = await box(door),
+        picture = await box(door.locator('.door-box'));
+      const seen = wide ? picture.top + 40 : at.bottom - 1;
+      assert.ok(at.top >= 0 && seen <= height, `${JOBS[i]}: ${JSON.stringify({ at, picture })}`);
+      covers(await box(door.locator('.pic')), picture, JOBS[i]);
       const name = await words(door.locator('.door-name'));
       assert.ok(name.right <= at.right && name.bottom <= at.bottom + 1, `the name of ${JOBS[i]} is whole`);
     }
@@ -115,13 +120,41 @@ for (const [screen, options] of Object.entries(SCREENS)) {
       logo = await box(page.locator('.bar-logo .logo'));
     const { top } = await box(doors.first());
     assert.ok(Math.abs(street.bottom - top) < 1.5 && street.left >= 0 && street.right <= options.viewport.width);
-    assert.ok(who.bottom <= top && (who.right < logo.left - 8 || who.top > logo.bottom), JSON.stringify({ who, logo }));
+    assert.ok(street.top > logo.bottom, 'the bar is a bar: nothing is drawn in it');
+    assert.ok(who.bottom <= top && who.top > logo.bottom, JSON.stringify({ who, logo }));
+    assert.deepEqual(await page.evaluate(touching), [], 'the words are clear of the towers, the names of their arrows');
+    if (wide) {
+      const beyond = await page.locator('h1').evaluate((el) => el.scrollWidth - el.clientWidth);
+      assert.ok(beyond <= 0, `the heading is ${beyond}px longer than its place, and its last letter is cut`);
+      const wall = await box(page.locator('.choice-head .sky-side').last()),
+        card = await box(doors.last().locator('.door-box'));
+      assert.ok(Math.abs(wall.right - card.right) < 2, 'the street ends where the cards end');
+    }
 
     await page.goto(`${site.address}/hostess/`);
     await page.waitForTimeout(100);
     covers(await box(page.locator('.job-box .pic')), await box(page.locator('.job-box')), "the job's own page");
     await page.context().close();
   });
+}
+/** In the page: the first screen's lines of text that come too near a tower, and the names that reach their arrow. */
+function touching() {
+  const lines = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return [...range.getClientRects()].filter((r) => r.width > 1);
+  };
+  const meet = (a, b) => a.left < b.right + 5 && a.right > b.left - 5 && a.top < b.bottom && a.bottom > b.top;
+  const shown = (selector) => [...document.querySelectorAll(selector)].filter((el) => el.checkVisibility());
+  const towers = shown('.choice-head .sky-tower').map((el) => el.getBoundingClientRect());
+  const found = shown('.choice-head :is(h1, p, .btn)')
+    .filter((el) => lines(el).some((line) => towers.some((tower) => meet(line, tower))))
+    .map((el) => el.textContent.trim());
+  for (const arrow of shown('.choice .door-name > svg')) {
+    const name = [...arrow.parentElement.querySelectorAll('span')].flatMap(lines);
+    if (name.some((r) => r.right > arrow.getBoundingClientRect().left - 2)) found.push(arrow.parentElement.textContent);
+  }
+  return found;
 }
 function covers(picture, around, what) {
   for (const [side, sign] of Object.entries({ left: 1, top: 1, right: -1, bottom: -1 }))
@@ -133,15 +166,22 @@ test('the first time the doors open over the name of the page; after that they a
     const page = await open('/', { ...options, opening: true });
     const root = page.locator('html');
     assert.match(await root.getAttribute('class'), /\bfirst\b/);
-    const written = await page.evaluate(async () => {
-      const all = document.getAnimations().filter((a) => a.effect.target.closest('.sky-large, .choice-title'));
-      await Promise.all(all.map((a) => a.finished));
-      return performance.now();
-    });
-    await page.waitForSelector('html.open', { state: 'attached' });
-    assert.ok((await page.evaluate(() => performance.now())) - written > 1500, 'there is time to read who the club is');
+    // on a phone what is said goes away as the doors open: there is time to read it. On a computer it stays
+    if (options === PHONE) {
+      const written = await page.evaluate(async () => {
+        const all = document.getAnimations().filter((a) => a.effect.target.closest('.sky-large, .choice-title'));
+        await Promise.all(all.map((a) => a.finished));
+        return performance.now();
+      });
+      await page.waitForSelector('html.open', { state: 'attached' });
+      assert.ok((await page.evaluate(() => performance.now())) - written > 1500, 'time to read who the club is');
+    }
     await page.waitForFunction(() => !document.documentElement.classList.contains('first'), null, { timeout: 8000 });
-    assert.deepEqual(await box(page.locator('.door-box').first()), await box(page.locator('.door').first()));
+    const opened = await page.locator('.door-box').evaluateAll((all) => all.map((el) => getComputedStyle(el).clipPath));
+    assert.deepEqual(opened, Array(5).fill('none'));
+    for (const said of ['h1', '.choice-words p', '.choice-head .sky-line', '.door-name'])
+      assert.ok(await page.locator(said).first().isVisible(), said);
+    assert.equal(await page.locator('.choice-more').isVisible(), options === COMPUTER);
     await page.reload();
     assert.doesNotMatch(await root.getAttribute('class'), /\bfirst\b/);
     assert.deepEqual(page.wrong, []);
@@ -149,17 +189,48 @@ test('the first time the doors open over the name of the page; after that they a
   }
 });
 
+// Chrome offers to translate the page, and the words grow longer
+for (const [width, height] of [
+  [1280, 620],
+  [1440, 789],
+  [1536, 703],
+  [1920, 945],
+])
+  test(`translated by the browser the first screen still holds: ${width}×${height}`, { skip }, async () => {
+    const page = await open('/', { viewport: { width, height } });
+    await page.evaluate(() => {
+      const say = (selector, text) => {
+        const [first, ...rest] = document.querySelectorAll(selector);
+        first.innerHTML = `<font><font>${text}</font></font>`;
+        rest.forEach((el) => el.remove());
+      };
+      say('.choice-head h1', 'We are assembling the first team');
+      say('.choice-words > p > span:first-child', "New men's club and karaoke");
+      say('.choice-more .btn-main', 'Choose a role');
+      say('.choice-more p', 'A one-minute questionnaire, a response within two days');
+      say('[data-role="managers"] .door-name > span', 'Hall managers');
+    });
+    const { top } = await box(page.locator('.choice > .doors'));
+    assert.ok((await words(page.locator('.choice-words'))).bottom < top && top < height - 60);
+    assert.deepEqual(await page.evaluate(touching), []);
+    await page.context().close();
+  });
+
 test('the first time says who the club is before anything else, and a touch is enough to go on', { skip }, async () => {
   for (const options of [COMPUTER, PHONE]) {
     const page = await open('/', { ...options, opening: true });
-    await page.waitForSelector('html.told .sky-large');
+    // on a computer it is said where it stays; on a phone over the whole screen, and then it goes up to its place
+    const wide = options === COMPUTER;
+    await page.waitForSelector(wide ? 'html.told .choice-head .sky.draws' : 'html.told .sky-large');
     await page.waitForTimeout(2000);
-    const street = await box(page.locator('.sky-large')),
-      title = await box(page.locator('.choice-what')),
+    const street = await box(page.locator(wide ? '.choice-head .sky' : '.sky-large')),
+      title = await box(page.locator(wide ? '.choice-words' : '.choice-what')),
       { height, width } = options.viewport;
-    assert.match(await page.locator('.choice-what').innerText(), /мужской клуб\s+и\s+караоке/i);
-    assert.ok(street.left >= 0 && street.right <= width && street.bottom < title.top && title.bottom < height);
-    assert.ok(title.left >= 0 && title.right <= width);
+    const said = page.locator(wide ? '.choice-words' : '.choice-what');
+    assert.match(await said.innerText(), /мужской клуб\s+и\s+караоке/i);
+    assert.ok(street.left >= 0 && street.right <= width && title.left >= 0 && title.right <= width);
+    assert.ok(wide ? title.top < street.bottom : street.bottom < title.top);
+    assert.ok(title.bottom < height && street.bottom < height);
     const counted = await page.evaluate(
       () =>
         new Promise((r) => {
@@ -179,28 +250,42 @@ test('the first time says who the club is before anything else, and a touch is e
   }
 });
 
-test('a door opens under the pointer and under the keyboard, and leads to its job', { skip }, async () => {
-  const page = await open('/');
-  const width = async (job) => (await page.locator(`[data-role="${job}"]`).boundingBox()).width;
-  const usual = await width('waiters');
-  await page.hover('[data-role="waiters"]');
-  await page.waitForTimeout(1200);
-  assert.ok((await width('waiters')) > usual * 1.5);
-  assert.ok((await width('hostess')) < usual);
+test(
+  'a card is lit under the pointer and under the keyboard, moves nothing, and leads to its job',
+  { skip },
+  async () => {
+    const page = await open('/');
+    const places = () =>
+      page.locator('.choice .door').evaluateAll((all) =>
+        all.map((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return [x, y, width, height].map(Math.round);
+        }),
+      );
+    const lit = (job) =>
+      page
+        .locator(`.choice [data-role="${job}"] .door-light`)
+        .evaluate((el) => new DOMMatrix(getComputedStyle(el, '::before').transform).a > 0.98);
+    const usual = await places();
+    await page.hover('[data-role="waiters"] .door-name');
+    await page.waitForTimeout(1300);
+    assert.deepEqual([await lit('waiters'), await lit('hostess')], [true, false]);
+    assert.deepEqual(await places(), usual, 'the others stay where they are');
 
-  await page.mouse.move(5, 5);
-  for (let i = 0; i < 12; i++) {
-    await page.keyboard.press('Tab');
-    if (await page.evaluate(() => document.activeElement?.matches('[data-role="managers"]'))) break;
-  }
-  await page.waitForTimeout(1200);
-  assert.ok((await width('managers')) > usual * 1.5);
-  await page.keyboard.press('Enter');
-  await page.waitForURL('**/managers/');
-  assert.equal((await page.locator('h1').textContent()).trim().replace(/\s+/g, ' '), 'Менеджеры зала');
-  assert.deepEqual(page.wrong, []);
-  await page.context().close();
-});
+    await page.mouse.move(5, 5);
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement?.matches('[data-role="managers"]'))) break;
+    }
+    await page.waitForTimeout(1300);
+    assert.deepEqual([await lit('managers'), await lit('waiters')], [true, false]);
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/managers/');
+    assert.equal((await page.locator('h1').textContent()).trim().replace(/\s+/g, ' '), 'Менеджеры зала');
+    assert.deepEqual(page.wrong, []);
+    await page.context().close();
+  },
+);
 
 // the windows people really have: the screen without the browser's own bars
 for (const [width, height] of [
@@ -209,24 +294,28 @@ for (const [width, height] of [
   [1920, 945],
   [3440, 1300],
 ])
-  test(`no door cuts a head or a raised hand, shut or open: ${width}×${height}`, { skip }, async () => {
-    const page = await open('/', { viewport: { width, height } });
-    const whole = async () => {
+  test(
+    `the button leads to the jobs, and no picture cuts a head or a raised hand: ${width}×${height}`,
+    { skip },
+    async () => {
+      const page = await open('/', { viewport: { width, height } });
+      await page.waitForTimeout(100);
+      await page.click('.choice-more .btn-main');
+      await page.waitForTimeout(1500);
+      const bar = await box(page.locator('.bar'));
       for (const job of JOBS) {
-        const door = page.locator(`[data-role="${job}"]`);
+        const door = page.locator(`.choice [data-role="${job}"]`);
         const around = await box(door.locator('.door-box')),
           picture = await box(door.locator('.pic'));
         const begins = await door.locator('.pic').evaluate((el) => Number(el.style.getPropertyValue('--tip')));
         assert.ok(begins > 0 && picture.top + begins * (picture.bottom - picture.top) > around.top + 6, job);
         covers(picture, around, job);
+        const name = await words(door.locator('.door-name'));
+        assert.ok(name.top > bar.bottom && around.bottom <= height, `${job} is not whole on the screen`);
       }
-    };
-    await whole();
-    await page.hover('[data-role="bartenders"]');
-    await page.waitForTimeout(1200);
-    await whole();
-    await page.context().close();
-  });
+      await page.context().close();
+    },
+  );
 
 test("a job's picture comes closer as its page is read, and never leaves its box", { skip }, async () => {
   const page = await open('/hostess/');

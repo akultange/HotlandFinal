@@ -51,12 +51,16 @@ const glow = [
       </linearGradient>
     </defs>
     {towers.map((t, i) => (
-      <g class="sky-tower" style={`--at:${passes[i].toFixed(3)}`}>
+      <g class="sky-tower" style={`--at:${passes[i].toFixed(3)};--near:${(i / 3).toFixed(2)}`}>
         <path class="sky-floors" d={t.floors} />
         <path class="sky-between" d={t.between} />
         <path class="sky-side" d={t.side} />
         <path class="sky-corner" d={t.corner} />
-        <path class="sky-lit" d={t.windows} />
+        <g class="sky-lit">
+          {t.windows.map((d) => (
+            <path d={d} />
+          ))}
+        </g>
       </g>
     ))}
     <path class="sky-line" d={line} pathLength="1000"></path>

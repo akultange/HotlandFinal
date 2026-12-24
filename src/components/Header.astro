@@ -1,6 +1,7 @@
 ---
-// The bar at the top: the club's logo at its middle, the ways to reach the club at the right; on a job's page the way back
-// to all the jobs at the left, and the way to the form once the first screen's own button has gone.
+// The bar at the top: the club's logo at its middle, the ways to reach the club at the right; at the left what the site is,
+// or, on every page but the first, the way back to all the jobs; on a job's page also the way to the form, once the first
+// screen's own button has gone.
 import { site } from '../data/site';
 import { phoneCode } from '../data/phone';
 import { hello, job, ui } from '../data/words';
@@ -21,11 +22,13 @@ const telegram = `${site.telegram}?text=${encodeURIComponent(hello(role?.one))}`
 
 <header class="bar" data-bar>
   <div class="bar-l">
-    {back && (
+    {back ? (
       <a class="bar-back" href={`${base}/`} aria-label={job.back}>
         <Icon name="back" />
         <span>{job.back}</span>
       </a>
+    ) : (
+      <span class="bar-about">{ui.about}</span>
     )}
   </div>
   <a class="bar-logo" href={`${base}/`} aria-label={ui.home}>

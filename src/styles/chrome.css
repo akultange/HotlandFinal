@@ -98,6 +98,12 @@
     translate: -5px 0;
   }
 }
+.bar-about {
+  font-size: 12px;
+  letter-spacing: var(--track-s);
+  white-space: nowrap;
+  color: var(--fg-2);
+}
 .bar-r {
   display: flex;
   align-items: center;
@@ -158,6 +164,7 @@
 @media (max-width: 899px) {
   .bar-tel,
   .bar-apply,
+  .bar-about,
   .bar-back span {
     display: none !important;
   }

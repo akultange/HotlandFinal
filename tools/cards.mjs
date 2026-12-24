@@ -9,13 +9,18 @@ import { chromium } from 'playwright-core';
 const DIST = path.resolve('dist');
 const OUT = path.resolve('public/cards');
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' };
-// the page with nothing on it but its pictures, the club's logo and the job's name
+// the page with nothing on it but its pictures, side by side and as tall as there is room for, the club's logo and the job's
+// name
 const LOOK = `
   .bar-l, .bar-r, .choice-head, .door-words, .job-under, .dock, .skip { display: none !important }
+  .choice > .doors { --gap: 2px !important; margin: 0 !important }
+  .choice .door-box { aspect-ratio: auto !important; height: 512px !important }
+  .choice .pic { --iw: max(512px / var(--r), 85cqw * 2.1 / 6.1) !important;
+    --down: max(var(--ay) - var(--py) * var(--ih), 12px - var(--tip) * var(--ih)) !important }
   .bar { height: 118px !important; grid-template-columns: 1fr !important; justify-items: center }
   .bar::before, .door-box::before, .job-box::after { display: none !important }
   .logo { height: 19px !important }
-  .choice { padding-top: 118px !important }
+  .choice { padding: 118px 0 0 !important }
   .at-job .bar { left: var(--pic-w); padding: 0 !important }
   .job-first { padding: 118px 0 72px !important }
   .job-name { font-size: 70px !important }

@@ -12,14 +12,20 @@ interface Lie {
   y: number;
   wide: number;
 }
+const roleOf = (box: HTMLElement) => box.closest<HTMLElement>('[data-role]')!.dataset.role!;
 const lie = (box: HTMLElement): Lie => {
   const at = box.getBoundingClientRect(),
     picture = box.querySelector('.pic')!.getBoundingClientRect();
-  return { role: box.dataset.role!, x: picture.left - at.left, y: picture.top - at.top, wide: picture.width };
+  return { role: roleOf(box), x: picture.left - at.left, y: picture.top - at.top, wide: picture.width };
 };
 
 const own = () => document.querySelector<HTMLElement>('.job-pic');
-const door = (role: string) => document.querySelector<HTMLElement>(`.door[data-role="${role}"]`);
+/** What moves of a door: all of it, or the picture alone where the name stands over it (styles/passage.css). */
+const doors = (which = '') => {
+  const picture = matchMedia('(min-aspect-ratio: 1/1)').matches ? ' .door-box' : '';
+  return [...document.querySelectorAll<HTMLElement>(`.door${which}${picture}`)];
+};
+const door = (role: string) => doors(`[data-role="${role}"]`)[0];
 const seen = (el: HTMLElement) => {
   const { top, bottom } = el.getBoundingClientRect();
   return bottom > 0 && top < innerHeight;
@@ -29,8 +35,7 @@ const seen = (el: HTMLElement) => {
 function carry(box: HTMLElement | null) {
   const page = own();
   if (!page) return;
-  for (const el of [page, ...document.querySelectorAll<HTMLElement>('.door')])
-    el.style.viewTransitionName = el === box ? `role-${el.dataset.role}` : 'none';
+  for (const el of [page, ...doors()]) el.style.viewTransitionName = el === box ? `role-${roleOf(el)}` : 'none';
 }
 
 addEventListener('pageswap', (e) => {
@@ -65,7 +70,7 @@ addEventListener('pagereveal', (e) => {
   }
   const page = own();
   const back = from && door(from.role);
-  const box = page && page.dataset.role === from?.role ? page : back && (!page || seen(back)) ? back : null;
+  const box = page && roleOf(page) === from?.role ? page : back && (!page || seen(back)) ? back : null;
   carry(box ?? page);
   if (!from || !box) return;
   box.style.setProperty('view-transition-class', 'door carried');

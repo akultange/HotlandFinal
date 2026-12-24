@@ -74,6 +74,15 @@ const fade = { x: logoSteel.stem - 52, w: 112, y: middle - 1.793 * cap, h: 2 * 1
     {['cyr.90e60659', 'lat.752fe24f'].map((f) => (
       <link rel="preload" as="font" type="font/woff2" href={`${base}/fonts/tenor-sans-${f}.woff2`} crossorigin />
     ))}
+    {/* that one page passes into the next (styles/passage.css) has to be said before anything runs: said by the
+         stylesheet, it now and then came too late, and the page simply opened */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <script is:inline set:html={head} />
     {/* a job's page is fetched as the pointer comes to its door (Chrome), so that it opens at once */}
     <script is:inline type="speculationrules" set:html={ahead} />

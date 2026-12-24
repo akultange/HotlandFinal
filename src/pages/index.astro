@@ -1,11 +1,15 @@
 ---
-// The first screen, and all there is to it: where the club is and what it is, in one line, and the five jobs to choose from.
+// The first screen: who the club is and where, and the five jobs to choose from. On a phone all of it is on one screen;
+// where the screen is wide the jobs begin on the first one and go on under it (styles/doors.css).
 import Doors from '../components/Doors.astro';
 import Skyline from '../components/Skyline.astro';
 import { roles } from '../data/roles';
+import { site } from '../data/site';
 import { told } from '../data/told';
-import { choice, club, head } from '../data/words';
+import { choice, club, head, hello, ui } from '../data/words';
 import Base from '../layouts/Base.astro';
+
+const telegram = `${site.telegram}?text=${encodeURIComponent(hello())}`;
 ---
 
 <Base title={head.title} description={head.description} kind="choice">
@@ -18,9 +22,21 @@ import Base from '../layouts/Base.astro';
           <span>{club.what.join(' ')}</span>
           <span>{told(club.where)}</span>
         </p>
+        {/* where the screen is wide */}
+        <div class="choice-more">
+          <div class="btns">
+            <a class="btn btn-main" href="#roles">
+              {choice.go}
+            </a>
+            <a class="btn" href={telegram} target="_blank" rel="noopener">
+              {ui.telegram}
+            </a>
+          </div>
+          <p>{choice.takes}</p>
+        </div>
       </div>
     </header>
-    {/* the same, large, for the first time the page is seen (styles/doors.css, scripts/choice.ts) */}
+    {/* on an upright screen, the same, large, for the first time the page is seen (styles/doors.css, scripts/choice.ts) */}
     <p class="choice-title" aria-hidden="true">
       <span class="choice-what">
         {club.what.map((line) => (

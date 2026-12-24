@@ -3,8 +3,10 @@
 The jobs page of the HOTLAND club, Moscow, for **https://hotlandjob.ru**, separate from the club's main site and leading to
 it. In Russian.
 
-The first screen asks one thing: which job. The five of them stand on it side by side, as doors, and the one that is chosen
-opens into a page of its own: what the club gives, what it asks, how it goes, a short application, the questions people have.
+The first page asks one thing: which job. On a computer it says at the left who the club is and shows its street at the
+right; the five jobs begin under them, a card each, and are read by going on. On a phone all of it is on one screen, the
+jobs as bands one under another. The one that is chosen opens into a page of its own: what the club gives, what it asks, how
+it goes, a short application, the questions people have.
 Nobody has to read about somebody else's work, and an advertisement for one job leads straight to its page:
 
 |                |                |
@@ -52,8 +54,8 @@ After a new picture or a job's new name: `npm run build`, then `npm run cards`.
 
 ## How it works
 
-- **One picture a job.** The same file is the door on the first screen, the strip a phone shows, the large picture on the
-  job's page and the close-up it comes to. The numbers beside it in `roles.ts` say which point of it matters; the stylesheet
+- **One picture a job.** The same file is the card on the first page, the strip a phone shows, the large picture on the job's
+  page and the close-up it comes to. The numbers beside it in `roles.ts` say which point of it matters; the stylesheet
   (`doors.css`) works out from them where the picture stands in any box, so that its edge never shows.
 - **From page to page.** Where the browser can (Chrome, Safari), the chosen door opens into the job's page and closes again
   on the way back: view transitions between documents, with the picture inside the moving box carried by
@@ -63,9 +65,10 @@ After a new picture or a job's new name: `npm run build`, then `npm run cards`.
   page say it in one line of words and one of drawing: Novy Arbat, its four towers like open books, and the light in the
   club's own, number 21. The street is modelled in metres and drawn in perspective as the pages are built
   (`data/skyline.ts`, `components/Skyline.astro`, `styles/skyline.css`).
-- **The first time** the first screen is seen, the street is drawn large, over what the club is; then it goes up to its place
-  and the doors open. A touch, a key or a turn of the wheel is enough to go on: `doors.css`, «The first time», and
-  `scripts/choice.ts`.
+- **The first time** the first page is seen, a light draws the street. On a computer it does so where the street stands, and
+  then the cards are lit one after another; on a phone the street is drawn large, over what the club is, and goes up to its
+  place as the doors open. A touch, a key or a turn of the wheel is enough to go on: `doors.css`, «The first
+  time», and `scripts/choice.ts`.
 - **The form** (`components/Apply.astro`, `scripts/form.ts`, `public/api/index.php`): [docs/launch.md](docs/launch.md).
 - **The last step of a build** (`tools/guard.ts`) leaves no mail and no phone number for robots to collect, and names the
   scripts that may run in the server's content policy.
