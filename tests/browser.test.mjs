@@ -133,6 +133,13 @@ test('the first time the doors open over the name of the page; after that they a
     const page = await open('/', { ...options, opening: true });
     const root = page.locator('html');
     assert.match(await root.getAttribute('class'), /\bfirst\b/);
+    const written = await page.evaluate(async () => {
+      const all = document.getAnimations().filter((a) => a.effect.target.closest('.sky-large, .choice-title'));
+      await Promise.all(all.map((a) => a.finished));
+      return performance.now();
+    });
+    await page.waitForSelector('html.open', { state: 'attached' });
+    assert.ok((await page.evaluate(() => performance.now())) - written > 1500, 'there is time to read who the club is');
     await page.waitForFunction(() => !document.documentElement.classList.contains('first'), null, { timeout: 8000 });
     assert.deepEqual(await box(page.locator('.door-box').first()), await box(page.locator('.door').first()));
     await page.reload();
@@ -153,6 +160,14 @@ test('the first time says who the club is before anything else, and a touch is e
     assert.match(await page.locator('.choice-what').innerText(), /мужской клуб\s+и\s+караоке/i);
     assert.ok(street.left >= 0 && street.right <= width && street.bottom < title.top && title.bottom < height);
     assert.ok(title.left >= 0 && title.right <= width);
+    const counted = await page.evaluate(
+      () =>
+        new Promise((r) => {
+          new PerformanceObserver(() => r(true)).observe({ type: 'largest-contentful-paint', buffered: true });
+          setTimeout(r, 500, false);
+        }),
+    );
+    assert.ok(counted, 'to the browser it is what the page shows: without it Lighthouse has nothing to measure');
     await page.mouse.click(width / 2, height - 20);
     assert.match(await page.locator('html').getAttribute('class'), /\bopen\b/);
     await page.waitForFunction(() => !document.documentElement.classList.contains('first'), null, { timeout: 4000 });

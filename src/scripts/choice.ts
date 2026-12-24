@@ -43,7 +43,9 @@ if (root.classList.contains('first') && !root.classList.contains('open') && scre
     for (const type of ['pointerdown', 'keydown', 'wheel', 'touchmove'])
       addEventListener(type, r, { once: true, passive: true });
   });
-  Promise.race([touched, Promise.all([wait(2900), Promise.race([ready, wait(4400)])])])
+  // the street is drawn and all is written in 2.4 s, and the rest is for reading it; pictures that are late get 1.5 s more
+  const shown = 4350;
+  Promise.race([touched, Promise.all([wait(shown), Promise.race([ready, wait(shown + 1500)])])])
     .then(() => {
       street.classList.remove('draws');
       root.classList.add('open');

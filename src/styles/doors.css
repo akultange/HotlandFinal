@@ -482,7 +482,7 @@ html.told .choice-what > span > span {
   animation: up 0.95s var(--ease-out) 0.55s both;
 }
 html.told .choice-now {
-  animation: in 0.9s ease 1.5s both;
+  animation: dawn 0.9s ease 1.5s both;
 }
 html.open .choice-title {
   opacity: 0;
@@ -604,6 +604,13 @@ html.first.open .choice-head :is(h1, p) {
   }
   to {
     opacity: 1;
+  }
+}
+/* the same, but never wholly transparent: a browser tells how soon a page shows itself by the words it has painted, and
+   those that can't be seen at all don't count */
+@keyframes dawn {
+  from {
+    opacity: 0.01;
   }
 }
 @keyframes out {
