@@ -67,14 +67,14 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     fitBig(b);
     fitName(b);
   }
-  /** Her name, big, behind her (styles/artist-story.css): it fills the width right of the portrait, no taller
-   *  than a third of the screen. */
+  /** Her name, big, behind her (styles/artist-story.css): over two thirds of the width right of the portrait, no
+   *  taller than a quarter of the screen. */
   function fitBig(b = box()) {
     if (phoneQ.matches) return;
     const room = innerWidth - (b.left + b.width + gapOf()) - Math.max(24, innerWidth * 0.033);
     big.style.setProperty('--bs', '100px');
     const w = big.scrollWidth || 1;
-    const size = Math.max(60, Math.min((100 * room) / w, innerHeight * 0.34, 400));
+    const size = Math.max(48, Math.min((70 * room) / w, innerHeight * 0.24, 280));
     big.style.setProperty('--bs', `${size.toFixed(1)}px`);
     dlg.style.setProperty('--bt', `${(b.top - size * 0.04).toFixed(1)}px`);
   }

@@ -90,7 +90,7 @@ html.js .gxn-walk {
 .gxn-name {
   position: relative;
   margin-right: -0.2em;
-  font: 400 16px/1 var(--f-text);
+  font: 400 var(--item-s)/1 var(--f-text);
   letter-spacing: 0.2em;
 }
 .gxn-sub {
@@ -226,7 +226,7 @@ html.motion.gate-past .gxn-top {
     padding-inline-end: 64px;
   }
   .gxn-name {
-    font-size: 15px;
+    font-size: 13px;
   }
   .gxn-sub {
     font-size: 10px;
@@ -533,7 +533,7 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item {
 }
 .gxf-lead {
   max-width: 56ch;
-  font: 400 clamp(17px, 1.25vw, 18px)/1.6 var(--f-text);
+  font: 400 var(--lead)/1.6 var(--f-text);
   color: var(--fg-2);
   text-wrap: pretty;
 }
@@ -879,7 +879,7 @@ html.gx-lock {
   pointer-events: none;
 }
 .gxv-n b {
-  font: 400 48px/0.8 var(--f-text);
+  font: 400 34px/0.8 var(--f-text);
   font-variant-numeric: lining-nums tabular-nums;
 }
 /* the controls: square plates, smoked and solid, inside one hairline (never round, never blurred glass); under
@@ -984,13 +984,13 @@ html.gx-lock {
   pointer-events: none;
 }
 .gxv-t {
-  font: 400 clamp(21px, 1.89vw, 31px)/1.05 var(--f-text);
+  font: 400 clamp(16px, 1.35vw, 22px)/1.1 var(--f-text);
   text-wrap: balance;
 }
 /* its lines even, so the last is never one word */
 .gxv-d {
   margin-top: 8px;
-  font: 400 16px/1.5 var(--f-text);
+  font: 400 var(--text)/1.5 var(--f-text);
   color: var(--ash);
   text-wrap: balance;
 }
@@ -1003,7 +1003,7 @@ html.gx-lock {
     translate: -50% 0;
   }
   .gxv-n b {
-    font-size: 44px;
+    font-size: 31px;
   }
   .gxv-nav {
     top: auto;
@@ -1011,10 +1011,10 @@ html.gx-lock {
     margin-top: 0;
   }
   .gxv-t {
-    font-size: 26px;
+    font-size: 18px;
   }
   .gxv-d {
-    font-size: 15px;
+    font-size: var(--text-s);
   }
 }
 /* a short phone: the film keeps the room, its name alone under it */
@@ -1035,7 +1035,7 @@ html.gx-lock {
     translate: none;
   }
   .gxv-n b {
-    font-size: 40px;
+    font-size: 28px;
   }
   .gxv-nav {
     top: 50%;
@@ -1059,7 +1059,7 @@ html.gx-lock {
     box-shadow: inset 0 0 0 1px var(--rule-2);
   }
   .gxv-t {
-    font-size: 22px;
+    font-size: 16px;
   }
   .gxv-d {
     display: none;
@@ -1078,6 +1078,6 @@ html.gx-lock {
   text-align: center;
 }
 .gnext-kick {
-  font: 400 clamp(16px, 1.2vw, 18px)/1.5 var(--f-text);
+  font: 400 var(--lead)/1.5 var(--f-text);
   color: var(--fg-2);
 }

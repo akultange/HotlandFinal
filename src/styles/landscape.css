@@ -15,7 +15,7 @@
   }
   /* a section's heading at the size it has on an upright phone */
   .t-l {
-    font-size: clamp(24px, 7svh, 32px);
+    font-size: clamp(18px, 5svh, 22px);
   }
   .btn {
     height: 46px;
@@ -41,8 +41,9 @@
   }
   .mnav-links a {
     column-gap: 12px;
+    min-height: 40px;
     padding: 4px 10px;
-    font-size: clamp(26px, 8.4svh, 34px);
+    font-size: clamp(18px, 5.9svh, 24px);
   }
 }
 

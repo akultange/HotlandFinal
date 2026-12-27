@@ -67,7 +67,7 @@ import LineArt from '../components/LineArt.astro';
   /* the three words stand a little apart, so they never run into one */
   .lost .t-xl {
     text-wrap: balance;
-    font-size: min(clamp(40px, 6.4vw, 96px), calc((100vw - 2 * var(--pad)) / 6.4));
+    font-size: min(clamp(28px, 4.5vw, 67px), calc((100vw - 2 * var(--pad)) / 6.4));
     line-height: 1.12;
   }
   .lost-lead {
@@ -79,7 +79,7 @@ import LineArt from '../components/LineArt.astro';
     white-space: nowrap;
   }
   .lost-en {
-    font-size: 16px;
+    font-size: var(--text);
     line-height: 1.5;
     color: var(--ash);
   }

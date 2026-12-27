@@ -197,6 +197,11 @@ function headline(h: HTMLElement) {
         duration: 1.25,
         ease: 'expo.out',
         stagger: 0.1,
+        // the light over its steel (motion.css)
+        onStart: () => {
+          h.classList.add('is-struck');
+          setTimeout(() => h.classList.remove('is-struck'), 2200);
+        },
         scrollTrigger: { trigger: h, start: 'top 88%', once: true },
       });
     },

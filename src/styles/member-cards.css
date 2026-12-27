@@ -254,7 +254,7 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) {
 }
 .vtier-sub {
   margin-top: 4px;
-  font: 400 16px/1.45 var(--f-text);
+  font: 400 var(--text)/1.45 var(--f-text);
   color: rgba(230, 231, 233, 0.8);
 }
 .vtier .lily-list {
@@ -276,7 +276,7 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) {
   flex: none;
 }
 .vtier-price {
-  font: 400 14px/1.45 var(--f-text);
+  font: 400 13px/1.45 var(--f-text);
   color: rgba(230, 231, 233, 0.64);
 }
 
@@ -398,7 +398,7 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) {
 }
 /* what it is, quietly, in the text face; then what to know, larger */
 .mem-k {
-  font: 400 15px/1.4 var(--f-text);
+  font: 400 var(--text-s)/1.4 var(--f-text);
   color: var(--ash);
 }
 .mem-v {

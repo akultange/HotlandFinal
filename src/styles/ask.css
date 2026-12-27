@@ -91,7 +91,7 @@ html.ask-lock {
   flex: 1 1 auto;
   height: 48px;
   padding: 0 20px;
-  font: 400 16px/1 var(--f-text);
+  font: 400 var(--text)/1 var(--f-text);
   color: var(--fg-2);
   white-space: nowrap;
   box-shadow: var(--plate-edge);
@@ -158,18 +158,18 @@ html.ask-lock {
   gap: 8px;
 }
 .ask-h {
-  font: 400 clamp(25px, 2.46vw, 31px)/1.05 var(--f-text);
+  font: 400 clamp(19px, 1.72vw, 22px)/1.16 var(--f-text);
   text-wrap: balance;
 }
 .ask .field label {
-  font: 400 16px/1.4 var(--f-text);
+  font: 400 var(--text)/1.4 var(--f-text);
   color: var(--ash);
 }
 .ask-h:focus {
   outline: none;
 }
 .ask-lead {
-  font: 400 16px/1.55 var(--f-text);
+  font: 400 var(--text)/1.55 var(--f-text);
   color: var(--fg-2);
   text-wrap: pretty;
 }
@@ -266,7 +266,7 @@ html.ask-lock {
   .ask-switch button {
     height: 44px;
     padding: 0 14px;
-    font-size: 14px;
+    font-size: 13px;
   }
   .ask-x {
     width: 44px;

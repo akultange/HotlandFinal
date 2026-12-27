@@ -1,9 +1,9 @@
 ---
 // «Резиденты»: the club's artists, a slider one screen tall that the page scrolls straight past. The room comes up as
-// the section arrives (the lamp struck, the camera walking in); the artists change by the two big buttons, by a name
-// in the cast, by the arrow keys, or by sliding the room sideways (a finger, a trackpad, a mouse held down), the
-// column turning under the hand and coming to rest on whoever is nearest. In 3D where a graphics card can draw it
-// (scenes/residents), flat portraits where not. Styles: styles/residents.css.
+// the section arrives (the lamp struck, the camera walking in); the artists change by the two big buttons, by the arrow
+// keys, or by sliding the room sideways (a finger, a trackpad, a mouse held down), the column turning under the hand and
+// coming to rest on whoever is nearest. In 3D where a graphics card can draw it (scenes/residents), flat portraits where
+// not. Styles: styles/residents.css.
 import { tr, say, type Lang } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { artists } from '../data/artists';
@@ -92,25 +92,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
               {meet}
             </button>
           </div>
-          <p class="mco-cast" data-cast role="group" aria-label={say(lang, 'Труппа', 'The troupe', '艺人阵容')}>
-            {data.map((a, i) => (
-              <span class="mco-ci">
-                <button
-                  type="button"
-                  class:list={['mco-c', { on: i === 0 }]}
-                  data-go={i}
-                  aria-current={i === 0 ? 'true' : undefined}
-                >
-                  {a.name}
-                </button>
-                {i < data.length - 1 && (
-                  <span class="mco-dot" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-              </span>
-            ))}
-          </p>
         </div>
         {/* The arrow before and the arrow after (round the troupe: after the last, the first), cut in the logo's
              steel, and between them the club's lily */}
@@ -166,7 +147,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
       const nameEl = sec.querySelector<HTMLButtonElement>('[data-name]')!;
       const roleEl = sec.querySelector<HTMLElement>('[data-role]')!;
       const meetEl = sec.querySelector<HTMLButtonElement>('[data-meet]')!;
-      const cast = Array.from(sec.querySelectorAll<HTMLButtonElement>('.mco-c'));
       const flats = Array.from(sec.querySelectorAll<HTMLElement>('.mco-pic'));
       const data = JSON.parse(sec.querySelector('[data-mco-data]')?.textContent || '[]') as A[];
       const N = data.length;
@@ -209,7 +189,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
           f.classList.toggle('next', N > 1 && i === wrapI(k + 1));
         });
         show(k);
-        if (dragging) mark(k);
       }
       /* The arrows and the lily under her: under her portrait, centred, following it as the room walks in and
        staying put while the column turns (it comes to rest where it was) */
@@ -256,7 +235,7 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
         dock();
       };
 
-      /* ---------- the slider: the two buttons, the cast, the arrow keys and the hand all come here ---------- */
+      /* ---------- the slider: the two buttons, the arrow keys and the hand all come here ---------- */
       const STEP = 1.85; // seconds for one close, turn and open: the lamp's heavy pace, never a flick
       const inOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2; // a cosine: a cubic whips through the middle
       const easeIn = (t: number) => t * t * t;
@@ -287,7 +266,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
       function goTo(i: number, dir = 0) {
         const t = wrapI(i);
         cur = t;
-        mark(t);
         if (!ctl || still) {
           stop();
           setPos(t);
@@ -312,7 +290,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
       }
       sec.querySelector('[data-prev]')?.addEventListener('click', () => goTo(cur - 1, -1));
       sec.querySelector('[data-next]')?.addEventListener('click', () => goTo(cur + 1, 1));
-      cast.forEach((c, i) => c.addEventListener('click', () => goTo(i)));
       sec.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         if ((e.target as HTMLElement).closest('input, textarea, select')) return;
@@ -385,7 +362,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
         }
         const t = want;
         cur = t;
-        mark(t);
         tween(t, STEP * Math.max(0.35, Math.min(1, Math.abs(t - pos))), easeOut);
       };
       stage.addEventListener('pointerup', release);
@@ -409,14 +385,13 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
             }
             const t = clamp(Math.round(pos), 0, N - 1);
             cur = t;
-            mark(t);
             tween(t, STEP * Math.max(0.35, Math.abs(t - pos)), easeOut);
           }, 160);
         },
         { passive: false },
       );
 
-      /* ---------- her words on the left; her name lit in the cast ---------- */
+      /* ---------- her words on the left ---------- */
       function show(i: number) {
         if (i === active) return;
         const first = active < 0;
@@ -435,7 +410,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
             sec.classList.remove('swap');
           }, 200);
         }
-        if (first) mark(i);
         [i, wrapI(i + 1)].forEach((k) => {
           const img = flats[k]?.querySelector('img');
           if (img?.dataset.src) {
@@ -443,27 +417,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
             delete img.dataset.src;
           }
         });
-      }
-      let marked = -1;
-      function mark(i: number) {
-        if (i === marked) return;
-        const first = marked < 0;
-        marked = i;
-        cast.forEach((c, k) => {
-          c.classList.toggle('on', k === i);
-          if (k === i) c.setAttribute('aria-current', 'true');
-          else c.removeAttribute('aria-current');
-        });
-        // on a phone the cast is one line that scrolls sideways: her name is brought into view
-        const row = cast[i]?.closest<HTMLElement>('.mco-cast');
-        if (row && row.scrollWidth > row.clientWidth + 2) {
-          const c = cast[i].getBoundingClientRect(),
-            r = row.getBoundingClientRect();
-          row.scrollTo({
-            left: row.scrollLeft + c.left - r.left - (r.width - c.width) / 2,
-            behavior: first || still ? 'auto' : 'smooth',
-          });
-        }
       }
 
       /* ---------- her story: her portrait flies out of her niche ---------- */
@@ -492,7 +445,6 @@ const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
           jump: (i) => {
             stop();
             cur = i;
-            mark(i);
             setPos(i);
           },
           photo: () => {

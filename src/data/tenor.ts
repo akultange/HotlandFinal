@@ -155,7 +155,8 @@ const TENOR: Record<string, number> = {
   '%': 0.742,
 };
 
-/** Each capital's side bearings in em, [left, right]: the room the face leaves between a sign's box and its ink. */
+/** The side bearings of the capitals and the figures in em, [left, right]: the room the face leaves between a sign's box
+ *  and its ink. */
 export const TENOR_SB: Record<string, [number, number]> = {
   A: [0.03, 0.03],
   B: [0.12, 0.05],
@@ -229,8 +230,20 @@ export const TENOR_SB: Record<string, [number, number]> = {
 };
 
 /** The width of a line in em, as the site sets it: in capitals by default (headings), each sign followed by
- *  `track` em of letter-spacing (as CSS adds it, after every sign). An unknown sign counts as a wide capital. */
+ *  `track` em of letter-spacing (as CSS adds it, after every sign). A Chinese sign fills its square; an unknown one counts
+ *  as a wide capital. */
 export const tenorWidth = (s: string, track = 0, caps = true): number =>
-  [...(caps ? s.toUpperCase() : s)].reduce((w, c) => w + (TENOR[c] ?? 0.85) + track, 0);
+  [...(caps ? s.toUpperCase() : s)].reduce(
+    (w, c) => w + (TENOR[c] ?? (/\p{Script=Han}/u.test(c) ? 1 : 0.85)) + track,
+    0,
+  );
+
+/** The same line's ink, for lines that share their edges: its width from the first sign's stem to the last one's, and the
+ *  room before it. */
+export const tenorInk = (s: string, track = 0) => {
+  const signs = [...s.toUpperCase()];
+  const left = TENOR_SB[signs[0]]?.[0] ?? 0;
+  return { left, width: tenorWidth(s, track) - track - left - (TENOR_SB[signs[signs.length - 1]]?.[1] ?? 0) };
+};
 
 export const TRACK = { h: 0.36, hPhone: 0.24, n: 0.26 };

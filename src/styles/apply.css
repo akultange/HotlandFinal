@@ -191,7 +191,7 @@ html.apl-lock {
   float: none;
   width: 100%;
   padding: 0;
-  font: 400 clamp(26px, 2.7vw, 44px)/1.12 var(--f-text);
+  font: 400 clamp(20px, 1.9vw, 31px)/1.16 var(--f-text);
   text-wrap: balance;
 }
 .apl-h:focus {
@@ -199,7 +199,7 @@ html.apl-lock {
 }
 .apl-lead {
   max-width: 46ch;
-  font: 400 17px/1.55 var(--f-text);
+  font: 400 var(--lead)/1.55 var(--f-text);
   color: var(--fg-2);
   text-wrap: pretty;
 }
@@ -237,7 +237,7 @@ html.apl-lock {
   min-height: 68px;
   padding: 12px 6px 12px 22px;
   border-bottom: 1px solid var(--rule);
-  font: 400 clamp(19px, 1.45vw, 22px)/1.2 var(--f-text);
+  font: 400 clamp(15px, 1.05vw, 16px)/1.2 var(--f-text);
   color: var(--fg-2);
   transition: color 0.25s ease;
 }
@@ -286,7 +286,7 @@ html.apl-lock {
 
 /* 2: the chosen role, the two fields, where to reply */
 .apl-chosen {
-  font: 400 16px/1.4 var(--f-text);
+  font: 400 var(--text)/1.4 var(--f-text);
   color: var(--ash);
 }
 .apl-chosen b {
@@ -322,7 +322,7 @@ html.apl-lock {
   margin-top: 8px;
 }
 .apl-fields .field input {
-  font-size: 20px;
+  font-size: 16px;
 }
 .apl-via {
   display: grid;
@@ -330,11 +330,11 @@ html.apl-lock {
   margin-top: 6px;
 }
 .apl-via-l {
-  font: 400 16px/1.4 var(--f-text);
+  font: 400 var(--text)/1.4 var(--f-text);
   color: var(--ash);
 }
 .apl .field label {
-  font: 400 16px/1.4 var(--f-text);
+  font: 400 var(--text)/1.4 var(--f-text);
   color: var(--ash);
 }
 .apl-pills {
@@ -361,7 +361,7 @@ html.apl-lock {
   justify-content: center;
   height: 48px;
   padding: 0 20px;
-  font: 400 16px/1 var(--f-text);
+  font: 400 var(--text)/1 var(--f-text);
   color: var(--fg-2);
   white-space: nowrap;
   background: none;
@@ -389,10 +389,10 @@ html.apl-lock {
 /* 3: a few words, the pointer to Telegram, the consent */
 .apl-step .field textarea {
   min-height: calc(4 * 1.4em + 18px);
-  font-size: 18px;
+  font-size: 16px;
 }
 .apl-hint {
-  font: 400 16px/1.5 var(--f-text);
+  font: 400 var(--text)/1.5 var(--f-text);
   color: var(--ash);
 }
 .apl-hint a {
@@ -429,7 +429,7 @@ html.apl-lock {
   border-bottom: 1px solid var(--rule-2);
   border-radius: 0;
   color: var(--fg);
-  font: 400 18px/1.4 var(--f-text);
+  font: 400 16px/1.4 var(--f-text);
   appearance: none;
   -webkit-appearance: none;
   caret-color: var(--light);
@@ -572,7 +572,7 @@ html.apl-lock {
   flex: 1 0 100%;
   padding-left: 12px;
   border-left: var(--seam) solid var(--light);
-  font: 400 16px/1.4 var(--f-text);
+  font: 400 var(--text)/1.4 var(--f-text);
   color: var(--shirt);
 }
 .apl-box[data-step='1'] .apl-foot,
@@ -636,7 +636,7 @@ html.apl-lock {
   }
   .apl-pill span {
     padding: 0 6px;
-    font-size: 16px;
+    font-size: var(--text);
   }
   /* not sent: the three ways on, one under another at the row's full width (side by side they wrapped as their
      words fell); sent: the one button keeps its own width */
@@ -672,12 +672,8 @@ html.apl-lock {
   }
 }
 @media (max-width: 339px) {
-  .apl-lead {
-    font-size: 16px;
-    line-height: 1.5;
-  }
   .apl-pill span {
-    font-size: 14px;
+    font-size: 12.5px;
   }
 }
 

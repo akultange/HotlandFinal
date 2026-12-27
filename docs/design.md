@@ -42,15 +42,16 @@ CSS layers; where a graphics card can, one WebGL canvas draws the same (`src/scr
 
 ## Type
 
-One face, Tenor Sans, one weight, in capitals; an e-mail address, a form's fields and the legal pages as written. The order
-comes from size, spacing and colour: an overline, the heading, one line, the action. Names never break inside a word:
-`src/data/tenor.ts` knows how wide each letter is, and the build sizes a name to its place. Chinese is set in the reader's
-own system face.
+One face, Tenor Sans, one weight, in capitals; an e-mail address, a form's fields and the legal pages as written. It is set
+small: the order comes from spacing, colour and steel before size: an overline, the heading, one line, the action. Headings
+are cut in the brandbook's steel, and a light crosses each once as it comes in (`src/styles/type.css`, `motion.css`). Names
+never break inside a word: `src/data/tenor.ts` knows how wide each letter is, and the build sizes a name to its place. Chinese
+is set in the reader's own system face.
 
 |          |                                                                |
 | -------- | -------------------------------------------------------------- |
 | Words    | `#ececed`; long reading `#d3d6d8`; quieter `#9aa1a6`           |
-| Steel    | a gradient, in the logo and the large figures; flat, `#a7aeb3` |
+| Steel    | a gradient, in the logo, headings and figures; flat, `#a7aeb3` |
 | Red      | `#9f0d14`, the main action only                                |
 | Light    | `#e3160b`, its core `#ffe2d4`                                  |
 | Bordeaux | `#3e0005`, velvet: membership                                  |

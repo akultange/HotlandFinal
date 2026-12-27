@@ -7,8 +7,8 @@
 }
 
 /* ---------- The names ----------
-   As large as their box holds: --fit, a name's width in em (data/tenor.ts); --share, how much of the row is its own;
-   --nmax, the most a part allows. */
+   A long one takes seven tenths of its box, more only to stay readable: --fit, a name's width in em (data/tenor.ts);
+   --share, how much of the row is its own; --nmax, the most a part allows. */
 :is(.sp-hero-h, .spi-head, .spi-pair-one, .spk-one, .spk-dawn-in, .spk-song-in, .sp-next-words) {
   container-type: inline-size;
 }
@@ -20,34 +20,37 @@
 }
 .sp-title,
 .spk-dawn-name {
-  font-size: min(var(--fs-display), calc(100cqw / var(--fit, 6)));
+  --row: calc(100cqw / var(--fit, 6)); /* the size at which it fills its row */
+  font-size: min(var(--fs-display), max(0.7 * var(--row), min(28px, var(--row))));
 }
 .sp-title {
-  line-height: 0.92;
+  margin-block: -0.12em;
+  line-height: 1.16;
 }
 .sp-name {
-  font-size: min(var(--nmax, var(--fs-h2)), var(--fs-h2), calc(var(--share, 100) * 1cqw / var(--fit, 6)));
-  line-height: 1.02;
+  --row: calc(var(--share, 100) * 1cqw / var(--fit, 6));
+  font-size: min(var(--nmax, var(--fs-h2)), var(--fs-h2), max(0.7 * var(--row), min(24px, var(--row))));
+  line-height: 1.16;
   color: var(--shirt);
 }
 .sp-name--huge {
-  font-size: min(var(--fs-display), calc(var(--share, 100) * 1cqw / var(--fit, 6)));
+  font-size: min(var(--fs-display), 0.7 * var(--row));
 }
 @media (max-width: 599px) {
   /* a room's name may take a line a word, its longest word fitted to the screen beside the line of light (--fit-ph) */
   .sp-name {
     white-space: normal;
-    font-size: min(var(--nmax, 34px), 34px, calc((100vw - 2 * var(--pad) - 30px) / var(--fit-ph, 8)));
+    font-size: min(var(--nmax, 24px), 24px, calc((100vw - 2 * var(--pad) - 30px) / var(--fit-ph, 8)));
   }
   .sp-title {
-    font-size: min(var(--fs-display), calc((100vw - 2 * var(--pad)) / var(--fit-ph, 6)));
+    font-size: min(var(--fs-display), calc(0.7 * (100vw - 2 * var(--pad)) / var(--fit-ph, 6)));
   }
 }
 /* a room's words: a size up from the text */
 .sp-words {
   display: block;
   max-width: 32ch;
-  font: 400 clamp(15px, 1.15vw, 19px)/1.55 var(--f-text);
+  font: 400 var(--lead)/1.6 var(--f-text);
   color: var(--shirt);
   text-wrap: pretty;
 }
@@ -143,7 +146,7 @@
 .sp-hero-sub {
   display: block;
   margin: 0;
-  font: 400 clamp(18px, 1.7vw, 28px)/1.3 var(--f-text);
+  font: 400 clamp(14px, 1.2vw, 20px)/1.4 var(--f-text);
   color: var(--shirt);
   text-wrap: balance;
 }
@@ -198,7 +201,7 @@
   /* the name in the middle by its ink, what is under it as wide as the name (--ink-…, SpaceHero.astro) */
   .sp-hero--full .sp-hero-in {
     container-type: inline-size;
-    --ink-px: calc(min(var(--fs-display), 100cqw / var(--fit-t, 6)) * var(--ink-w, 6));
+    --ink-px: calc(min(var(--fs-display), 70cqw / var(--fit-t, 6)) * var(--ink-w, 6));
   }
   .sp-hero--full .sp-title {
     width: max-content;
@@ -207,7 +210,7 @@
   .sp-hero--full .sp-hero-foot {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    width: min(100%, var(--ink-px));
+    width: min(100%, max(var(--ink-px), 340px));
     margin-inline: auto;
   }
 }
@@ -226,8 +229,11 @@
   outline-offset: -1px;
 }
 @media (max-width: 899px) {
+  /* as tall as leaves the name and its line on the first screen, over the phone's bar */
   .sp-hero--split .sp-hero-media {
+    width: calc(100% - 2 * var(--pad));
     aspect-ratio: 4 / 5;
+    max-height: max(240px, calc(100svh - var(--hdr) - var(--dock) - var(--fs-display) - 74px));
     margin: calc(var(--hdr) + 8px) var(--pad) 0;
   }
   .sp-hero--split .sp-hero-in {
@@ -367,7 +373,7 @@ html.motion .sp.is-live .spi-line-head {
   width: calc(var(--rgap) - 10px);
   height: 10px;
   margin-top: -5px;
-  font-size: clamp(34px, 4.6vw, 84px); /* the names' size: the mark stands at their first line's middle */
+  font-size: clamp(27px, 3.15vw, 52px); /* the names' size: the mark stands at their first line's middle */
   background: url('../assets/light/mark.svg?inline') 0 0 / 100% 100% no-repeat;
   filter: drop-shadow(0 0 2px rgb(227 22 11 / 0.85)) drop-shadow(0 0 7px rgb(227 22 11 / 0.35));
   transform-origin: 0 50%;
@@ -407,7 +413,7 @@ html.motion .sp.is-live .spi-line-head {
   align-content: start;
 }
 .spi-pair-one .sp-name {
-  --nmax: clamp(28px, 3.2vw, 56px);
+  --nmax: clamp(20px, 2.24vw, 39px);
 }
 
 @media (max-width: 899px) {
@@ -421,7 +427,7 @@ html.motion .sp.is-live .spi-line-head {
   .spi-mark {
     left: calc(var(--pad) * 0.55);
     width: calc(var(--pad) * 0.45 + var(--rgap) - 8px);
-    font-size: clamp(34px, 10vw, 52px);
+    font-size: 24px;
   }
   /* a booth by the stage: its name first, then the stage, then the table */
   .spi-stage-side {
@@ -573,7 +579,7 @@ html.motion .sp.is-live .spi-line-head {
   position: relative;
 }
 .spk-song-text {
-  font-size: min(28px, calc(100cqw / var(--fitw, 6)));
+  font-size: min(20px, calc(100cqw / var(--fitw, 6)));
   line-height: 1.2;
   letter-spacing: 0;
   color: var(--shirt);
@@ -629,7 +635,7 @@ html.motion .sp.is-live .spk-ball.is-on {
 }
 @media (min-width: 900px) {
   .spk-song-text {
-    font-size: min(clamp(34px, 6vw, 108px), calc(100cqw / var(--fitw, 6)));
+    font-size: min(clamp(24px, 4.2vw, 76px), calc(100cqw / var(--fitw, 6)));
     line-height: 1.12;
   }
   html.motion .sp.is-live .spk-song {
@@ -657,7 +663,7 @@ html.motion .sp.is-live .spk-ball.is-on {
   align-content: start;
 }
 .spk-one .sp-name {
-  --nmax: clamp(30px, 3.6vw, 64px);
+  --nmax: clamp(21px, 2.5vw, 45px);
 }
 /* until morning: its name over the film, its words under it */
 .spk-dawn-in {
@@ -665,8 +671,8 @@ html.motion .sp.is-live .spk-ball.is-on {
   grid-template-columns: minmax(0, 1fr);
 }
 .spk-dawn-name {
-  margin-bottom: clamp(22px, 2.6vw, 40px);
-  line-height: 0.94;
+  margin: -0.11em 0 calc(clamp(22px, 2.6vw, 40px) - 0.11em);
+  line-height: 1.16;
 }
 .spk-dawn-words {
   display: grid;

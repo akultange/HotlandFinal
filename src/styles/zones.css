@@ -30,7 +30,7 @@
 }
 .zone-text {
   grid-area: text;
-  font: 400 16px/1.6 var(--f-text);
+  font: 400 var(--text)/1.6 var(--f-text);
   color: var(--fg-2);
   max-width: 40ch;
   text-wrap: pretty;

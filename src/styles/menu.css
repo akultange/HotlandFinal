@@ -29,7 +29,7 @@
 .bm-note {
   grid-area: note;
   margin-top: clamp(4px, 1vw, 14px);
-  font: 400 16px/1.5 var(--f-text);
+  font: 400 var(--text)/1.5 var(--f-text);
   color: var(--ash);
   text-wrap: balance;
 }
@@ -198,7 +198,7 @@
 .mrow .ds {
   grid-column: 1 / -1;
   margin-top: 4px;
-  font: 400 16px/1.45 var(--f-text);
+  font: 400 var(--text-s)/1.45 var(--f-text);
   color: var(--ash);
 }
 .mrow .ds .own {
@@ -351,14 +351,11 @@
     column-gap: 10px;
     padding: 13px 0 14px;
   }
-  .mrow .nm {
-    font-size: 17px;
-  }
 }
 /* the narrowest phones: closer, so a drink's name, its volume and a long price share one line */
 @media (max-width: 374px) {
   .mrow .nm {
-    font-size: 16px;
+    font-size: 13.5px;
   }
   .mrow,
   .mgroup {

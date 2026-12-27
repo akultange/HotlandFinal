@@ -66,7 +66,6 @@ export const ui = {
       termsTitle: 'Коротко об условиях',
       terms: [
         'Депозит и минимальный счёт назовёт менеджер, когда подтвердит бронь.',
-        'Телефон остаётся у входа в запечатанном чехле до конца вечера.',
         'Фото и видео в зале запрещены. Без исключений.',
         'Вход строго 18+, с паспортом. Дресс-код: элегантно, без\u00a0спортивного.',
       ],
@@ -131,7 +130,6 @@ export const ui = {
       termsTitle: 'Terms in short',
       terms: [
         'Your manager will tell you the deposit and minimum spend when confirming.',
-        'Your phone stays at the door, sealed in a pouch, until you leave.',
         'No photos or video inside. No exceptions.',
         'Strictly 18+, with ID. Dress code: smart, no sportswear.',
       ],
@@ -196,7 +194,6 @@ export const ui = {
       termsTitle: '简要条款',
       terms: [
         '押金和最低消费将由经理在确认预订时告知。',
-        '手机在入口处封入密封袋，保存至当晚结束。',
         '场内禁止拍照和录像，没有例外。',
         '仅限18岁以上，凭护照入场。着装要求：优雅得体，谢绝运动装。',
       ],

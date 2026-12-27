@@ -73,7 +73,7 @@
     justify-self: stretch;
     padding-bottom: 13px;
     border-bottom: 1px solid var(--rule);
-    font: 400 clamp(19px, 5.4vw, 23px)/1.15 var(--f-text);
+    font: 400 clamp(14px, 3.8vw, 16.5px)/1.15 var(--f-text);
     color: var(--shirt);
   }
   .rail-name::after {
@@ -100,7 +100,7 @@
   }
   .rail-cap .body {
     max-width: 40ch;
-    font-size: 16px;
+    font-size: var(--text);
     line-height: 1.55;
     text-wrap: pretty;
   }

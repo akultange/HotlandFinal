@@ -154,14 +154,27 @@
   outline-offset: 4px;
 }
 
-/* the hours, large in the letters' steel, with the nights that close later under them, and the booking */
+/* the hours, large in the letters' steel; under them the nights that close later and the booking, as wide as each other
+   (--h-ink, --l-ink: the two lines' ink in em, --h-in, --l-in: the room before it, Footer.astro) */
+.ftg-night {
+  --hf: clamp(38px, 3.5vw, 58px);
+  --hgap: clamp(12px, 1.2vw, 18px);
+  --hdash: clamp(22px, 2.2vw, 36px);
+  --hours: calc(var(--hf) * var(--h-ink) + 2 * var(--hgap) + var(--hdash));
+  --later: 240px;
+}
 .ftg-hours {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.2vw, 18px);
-  font: 400 clamp(38px, 3.5vw, 58px)/1 var(--f-text);
+  gap: var(--hgap);
+  width: var(--hours);
+  font: 400 var(--hf)/1 var(--f-text);
   font-variant-numeric: lining-nums;
   text-box: trim-both cap alphabetic;
+}
+/* the first figure's stem on the line's own edge */
+.ftg-hours time:first-child {
+  margin-left: calc(-1em * var(--h-in));
 }
 .ftg-hours time {
   color: var(--steel-hi);
@@ -172,19 +185,31 @@
 }
 /* between the two hours, the night: a short line of the needle's light */
 .ftg-dash {
-  width: clamp(22px, 2.2vw, 36px);
+  width: var(--hdash);
   height: var(--needle-line-h);
   background: var(--needle-line);
   flex: none;
 }
-/* the nights that close later, in the labels' spaced capitals: «пт–сб до 07:00» */
+/* the nights that close later, a second line of the hours in the same steel: «пт–сб до 07:00» */
 .ftg-also {
-  margin: clamp(12px, 1.8vh, 16px) 0 0;
-  font: 400 11px/1.2 var(--f-text);
-  color: var(--fg-2);
+  width: var(--later);
+  margin: clamp(16px, 2.4vh, 24px) 0 -0.14em;
+  padding-bottom: 0.14em; /* the feet of «Д» */
+  font: 400 calc(var(--later) / var(--l-ink)) / 1 var(--f-text);
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-indent: calc(-1em * var(--l-in));
+  text-box: trim-both cap alphabetic;
+  color: var(--steel-hi);
+  background: var(--steel-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
 }
 .ftg-book {
-  margin-top: clamp(16px, 2.6vh, 26px);
+  width: var(--later);
+  margin-top: clamp(20px, 3vh, 30px);
 }
 /* the ways to reach the club: the email, then the round icons (controls.css, .ic-btn) */
 .ftg-ics {
@@ -298,9 +323,14 @@ html.motion .ftg-pol[open] .ftg-pol-list {
     display: contents;
   }
   .ftg-night {
+    --hf: clamp(28px, 8.2vw, 34px);
+    --hgap: 10px;
+    --hdash: 20px;
+    --later: var(--hours); /* no button here: the line goes with the hours */
     grid-area: night;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
     text-align: left;
   }
   .ftg-night .ftg-k {
@@ -310,18 +340,11 @@ html.motion .ftg-pol[open] .ftg-pol-list {
   .ftg-hours {
     grid-column: 2;
     grid-row: 1;
-    gap: 10px;
-    font-size: clamp(28px, 8.2vw, 34px);
-  }
-  .ftg-dash {
-    width: 20px;
   }
   .ftg-also {
     grid-column: 2;
     grid-row: 2;
-    justify-self: end;
-    margin: 8px 0 0;
-    font-size: 10px;
+    margin: 14px 0 -0.14em;
   }
   .ftg-book {
     display: none;
@@ -394,6 +417,16 @@ html.motion .ftg-pol[open] .ftg-pol-list {
   }
   .ftg-pol-list {
     left: 0;
+  }
+}
+/* the narrowest phones: the icons drawn in, clear of the longest word of the list beside them (Membership) */
+@media (max-width: 374px) {
+  .ftg-ics {
+    gap: 6px;
+  }
+  .ftg-ics .ic-btn {
+    width: 32px;
+    height: 32px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

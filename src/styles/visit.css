@@ -65,11 +65,11 @@
   border-top: 1px solid var(--rule-2);
 }
 .vs-fact dt {
-  font: 400 16px/1.45 var(--f-text);
+  font: 400 var(--text)/1.45 var(--f-text);
   color: var(--ash);
 }
 .vs-fact dd {
-  font: 400 18px/1.45 var(--f-text);
+  font: 400 15px/1.45 var(--f-text);
   color: var(--fg-2);
 }
 .vs-fact dd b {
@@ -141,9 +141,6 @@
     grid-template-columns: 6.6em minmax(0, 1fr);
     gap: 12px;
     padding: 12px 0;
-  }
-  .vs-fact dd {
-    font-size: 16.5px;
   }
   .vs-btns {
     margin-top: 26px;

@@ -1,5 +1,5 @@
 /* «Резиденты» (Residents.astro): the residents' room, edge to edge, one screen tall; her words on the left, the
-   cast under them, the arrows under her portrait. */
+   arrows under her portrait. */
 .mco {
   --mco-col: clamp(250px, 24vw, 400px);
   position: relative;
@@ -94,7 +94,7 @@
   max-width: var(--mco-col);
 }
 
-/* her name, held to the column by the longest name (--name-len) */
+/* her name, a step under the section's heading: the longest of them (--name-len) takes seven tenths of the column */
 .mco-her > * {
   transition:
     opacity 0.2s ease,
@@ -106,13 +106,13 @@
 }
 .mco-name {
   display: block;
-  margin: 0;
-  padding: 0.1em 0;
+  margin: -0.12em 0 -0.04em;
+  padding: 0.22em 0 0.14em;
   text-align: left;
   font-family: var(--f-text);
   line-height: 1;
   color: var(--shirt);
-  font-size: min(clamp(36px, 3.6vw, 62px), calc(var(--mco-col) / var(--name-len, 7.4)));
+  font-size: clamp(22px, calc(0.7 * var(--mco-col) / var(--name-len, 7.4)), 31px);
   text-box: trim-both cap alphabetic;
 }
 .mco-name:focus-visible {
@@ -132,71 +132,6 @@
 }
 .mco-meet {
   margin-top: clamp(20px, 3vh, 30px);
-}
-
-/* the troupe, as a programme names it: names as written, a dot between, hers white with the rupture's light
-   under it */
-.mco-cast {
-  margin: clamp(26px, 4.4vh, 44px) 0 0;
-  padding-top: clamp(16px, 2.4vh, 22px);
-  border-top: 1px solid var(--rule-2, rgb(255 255 255 / 0.1));
-  font: 400 15px/1.9 var(--f-text);
-  color: var(--ash);
-}
-.mco-ci {
-  white-space: nowrap;
-}
-.mco-c {
-  position: relative;
-  margin: 0;
-  padding: 2px 0;
-  transition: color 0.3s ease;
-}
-/* Hers lit as the header lights the current page (nav.css, A): the logo's needle upright at the name's left, its
-   notch turned to the name, in the header's deeper red, rising from its foot. */
-.mco-c::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  left: -12.5px;
-  top: 50%;
-  height: 28px;
-  width: auto;
-  aspect-ratio: 127.8 / 596.58;
-  translate: 0 -54%;
-  pointer-events: none;
-  background: var(--needle) 50% 50% / 100% 100% no-repeat;
-  filter: brightness(0.8) saturate(1.2) drop-shadow(0 0 2px rgb(150 6 16 / 0.85))
-    drop-shadow(0 0 6px rgb(120 4 12 / 0.5));
-  opacity: 0;
-  transform: scaleY(0.15);
-  transform-origin: 50% 100%;
-  transition:
-    opacity 0.35s var(--ease-on),
-    transform 0.5s var(--ease-on);
-}
-.mco-c.on {
-  color: var(--shirt);
-}
-.mco-c.on::after {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.3s var(--ease-on),
-    transform 0.8s var(--ease-grow) 0.03s;
-}
-.mco-dot {
-  transition: opacity 0.3s ease;
-  margin: 0 0.55em;
-  opacity: 0.5;
-}
-.mco-ci:has(+ .mco-ci > .mco-c.on) > .mco-dot {
-  opacity: 0;
-}
-@media (hover: hover) {
-  .mco-c:not(.on):hover {
-    color: var(--fg);
-  }
 }
 
 /* without the 3D: her portrait flat where her niche would be, on the velvet within the steel hairline, and the
@@ -264,8 +199,8 @@
   .mco-top {
     padding-top: clamp(76px, 10vh, 100px);
   }
-  /* The shade her words stand in rises behind her name and goes again under the cast, into the stone, on the
-     curve the room's own picture fades by at its top and its foot, prints.css --fade-room. */
+  /* The shade her words stand in rises behind her name and goes again under them, into the stone, on the curve the
+     room's own picture fades by at its top and its foot, prints.css --fade-room. */
   /* Clear of the phone's bar: --dock is its height with the iPhone's bottom inset already in it. */
   .mco-foot {
     padding-bottom: calc(var(--dock, 76px) + 12px);
@@ -282,7 +217,7 @@
     );
   }
   .mco-name {
-    font-size: min(clamp(30px, 9.6vw, 46px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4)));
+    font-size: min(clamp(22px, 6.4vw, 32px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4)));
   }
   .mco-role {
     font-size: 12px;
@@ -291,38 +226,17 @@
   .mco-meet {
     display: none;
   }
-  .mco-foot > .mco-cast {
-    max-width: none;
-  }
-  .mco-cast {
-    margin-top: 16px;
-    padding-top: 12px;
-    padding-bottom: 8px;
-    font-size: 13px;
-    line-height: 1.8;
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-    margin-inline: calc(-1 * var(--pad));
-    padding-inline: var(--pad) calc(var(--pad) + 40px);
-    -webkit-mask-image: var(--peek-fade);
-    mask-image: var(--peek-fade);
-  }
-  .mco-cast::-webkit-scrollbar {
-    display: none;
-  }
   .mco-pic.on {
     left: 50%;
-    top: 42%;
+    top: 48.5%;
     height: auto;
-    width: 74vw;
+    width: min(74vw, 40svh);
   }
   .mco-pic.next {
-    left: 112%;
-    top: 42%;
+    left: calc(50% + min(78vw, 42svh));
+    top: 48.5%;
     height: auto;
-    width: 74vw;
+    width: min(74vw, 40svh);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -454,13 +368,12 @@
   }
 }
 @media (max-width: 899px) {
-  /* a phone: either side of her portrait, the room's middle (the scene's tall shot puts her there); her number
-     is the cast's own line under her (the count stands out) */
+  /* a phone: either side of her portrait, the room's middle (the scene's tall shot puts her there) */
   .mco-arrows {
     left: 10px;
     right: 10px;
     bottom: auto;
-    top: 40%;
+    top: 44.5%;
     translate: 0 -50%;
     justify-content: space-between;
   }

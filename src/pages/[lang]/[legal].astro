@@ -59,25 +59,26 @@ const md = (s: string) =>
   /* the name's words stand a little apart, so the capitals of two lines never touch and one line never reads as
      one word */
   main:has(> .legal) .ptitle-name {
-    line-height: 0.86;
+    line-height: 1.06;
     word-spacing: 0.1em;
   }
   /* The text, as it is written (no capitals), starts on the name's own left edge and runs in lines of a reading width. */
   .prose {
     display: grid;
     gap: 18px;
-    max-width: 640px;
+    max-width: 600px;
+    font-size: 15px;
+    line-height: 1.65;
     text-transform: none;
   }
   @media (min-width: 900px) {
     .prose {
-      font-size: 18px;
-      line-height: 1.6;
+      font-size: 16px;
     }
   }
   .prose h2 {
     margin-top: 24px;
-    font: 400 var(--item)/1.15 var(--f-text);
+    font: 400 clamp(17px, 1.4vw, 21px)/1.2 var(--f-text);
     letter-spacing: 0.01em;
     text-wrap: balance;
     overflow-wrap: break-word;
@@ -116,6 +117,6 @@ const md = (s: string) =>
   }
   .legal-sign {
     margin-top: 32px;
-    font-size: 16px;
+    font-size: 14px;
   }
 </style>

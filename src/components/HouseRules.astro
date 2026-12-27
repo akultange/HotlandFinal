@@ -38,9 +38,9 @@ const drawings = [
     draw: 'rule-manager-draw.webp',
     drift: -12,
     alt: {
-      ru: 'Рисунок пером: менеджер ведёт гостя в пальто по коридору к двери с полосой бордового света',
-      en: 'A pen drawing: the manager leads a guest in an overcoat down the corridor to a door lit by a slit of burgundy light',
-      zh: '钢笔画：经理引领身穿大衣的客人穿过走廊，走向透出一道酒红色光的门',
+      ru: 'Рисунок пером: персональный менеджер, женщина в чёрном платье с открытой спиной, ведёт по коридору к двери с полосой бордового света и оборачивается на гостя',
+      en: 'A pen drawing: the personal manager, a woman in a backless black dress, leads the way down the corridor to a door lit by a slit of burgundy light and looks back at the guest',
+      zh: '钢笔画：专属经理是一位身穿露背黑裙的女士，她沿走廊走向门缝透出酒红光线的门，回头看向客人',
     },
   },
   {
@@ -168,7 +168,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
   .hob-text {
     margin: 10px 0 0;
     max-width: 30ch;
-    font: 400 15px/1.6 var(--f-text);
+    font: 400 var(--text-s)/1.6 var(--f-text);
     color: var(--fg-2);
     text-wrap: pretty;
   }

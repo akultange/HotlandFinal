@@ -66,7 +66,7 @@
   }
   .nta-card-time {
     flex: none;
-    font: 400 clamp(30px, 9vw, 38px)/1 var(--f-text);
+    font: 400 clamp(21px, 6.3vw, 27px)/1 var(--f-text);
     font-variant-numeric: lining-nums;
     letter-spacing: var(--track-n);
     color: var(--steel-hi);
@@ -158,7 +158,7 @@
 }
 /* the hour: a large figure, in the brand's steel */
 .nta-time {
-  font: 400 clamp(30px, 2.6vw, 44px)/1 var(--f-text);
+  font: 400 clamp(21px, 1.85vw, 31px)/1 var(--f-text);
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--steel-hi);
   background: var(--steel-grad);
@@ -169,7 +169,7 @@
   transition: opacity 0.5s var(--ease-out);
 }
 .nta-name {
-  font: 400 clamp(17px, 1.4vw, 22px)/1.15 var(--f-text);
+  font: 400 clamp(14px, 1.05vw, 17px)/1.15 var(--f-text);
   color: inherit;
   transition:
     color 0.5s var(--ease-out),

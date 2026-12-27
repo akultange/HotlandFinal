@@ -67,7 +67,7 @@
 }
 .bs-x {
   max-width: 36ch;
-  font: 400 16px/1.6 var(--f-text);
+  font: 400 var(--text)/1.6 var(--f-text);
   color: var(--fg-2);
   text-wrap: balance;
 }
@@ -90,12 +90,6 @@
   }
   .bs-pt:nth-child(2) {
     border-top-color: var(--rule);
-  }
-  .bs-k {
-    font-size: 19px;
-  }
-  .bs-x {
-    font-size: 15px;
   }
   .bs-txt {
     max-width: 560px;

@@ -520,18 +520,18 @@ html[lang='en'] .hdr-nav {
   gap: clamp(18px, 3.4svh, 32px);
   padding: clamp(2px, 1svh, 10px) var(--pad) calc(clamp(14px, 2.6svh, 28px) + env(safe-area-inset-bottom));
 }
-/* The sections in the text face, large, each over a hairline. */
+/* The sections in the text face, each over a hairline, in rows a thumb can't miss: as tall as the screen has room for
+   (--mn-n, Header.astro: how many). */
 .mnav-links {
-  --mn-y: clamp(5px, 1.3svh, 13px);
+  --mn-row: clamp(36px, (93svh - 188px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8), 60px);
   display: grid;
-  --mn-fit: calc(((93svh - 188px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8) - 2 * var(--mn-y) - 1px) / 1.08);
 }
 .mnav-links a {
   display: flex;
   align-items: center;
-  padding: var(--mn-y) 0;
+  min-height: var(--mn-row);
   border-bottom: 1px solid var(--rule);
-  font: 400 min(clamp(24px, min(8.2vw, 4.6svh), 38px), max(22px, var(--mn-fit)))/1.08 var(--f-text);
+  font: 400 clamp(17px, 5.7vw, 26px)/1.08 var(--f-text);
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;
   transition: color 0.25s ease;
@@ -550,14 +550,6 @@ html[lang='en'] .hdr-nav {
 .mnav-links a:active {
   color: var(--shirt);
 }
-/* a phone held sideways: landscape.css sets the rows' air to 4px; the seam follows it */
-@media (orientation: landscape) and (max-height: 500px) {
-  .mnav-links {
-    --mn-y: 4px;
-    --mn-fit: 999px;
-  }
-}
-
 /* At the foot: the booking and the call side by side, as on the phone's bar. */
 .mnav-info {
   margin-top: auto;
@@ -607,13 +599,10 @@ html[lang='en'] .hdr-nav {
 /* tablets held upright: the same sheet, a size up */
 @media (min-width: 600px) and (min-height: 700px) {
   .mnav-links {
-    --mn-y: clamp(10px, 1.6svh, 16px);
-    --mn-fit: calc(
-      ((97.4svh - 252px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8) - 2 * var(--mn-y) - 1px) / 1.08
-    );
+    --mn-row: clamp(48px, (97.4svh - 252px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8), 84px);
   }
   .mnav-links a {
-    font-size: min(clamp(40px, min(6.4vw, 4.6svh), 56px), max(36px, var(--mn-fit)));
+    font-size: clamp(28px, 4.5vw, 39px);
   }
   .mnav-body {
     gap: 40px;
@@ -671,7 +660,7 @@ html.motion .mnav.closing {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 12px;
+  padding: 8px 10px calc(8px + var(--dock-foot)) 12px;
   /* the header's black, quite solid: the page's words passing under it never show through */
   background: #050506;
   box-shadow: inset 0 1px 0 var(--nav-rule);
@@ -679,6 +668,14 @@ html.motion .mnav.closing {
   transition:
     translate 0.5s var(--ease-out),
     opacity 0.5s var(--ease-out);
+}
+/* and its black goes on below the window, where Safari 26 shows the page under its own floating bar */
+.mbar::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 120px;
+  background: inherit;
 }
 .mbar a.mbar-book {
   flex: 1;
@@ -739,8 +736,16 @@ html.motion .mnav.closing {
   }
 }
 @media (max-width: 899px) {
+  /* --dock-foot: the room under its two buttons, over the browser's own bar */
   :root {
-    --dock: calc(66px + env(safe-area-inset-bottom));
+    --dock-foot: max(6px, env(safe-area-inset-bottom));
+    --dock: calc(66px + var(--dock-foot));
+  }
+  /* Safari on an iPhone lays its address bar right under them: they stand clear of it */
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --dock-foot: max(18px, env(safe-area-inset-bottom));
+    }
   }
   /* room at the end of every page so the bar never covers the last lines; none while the bar has stepped away
      for the page's own button (MobileBar.astro, html.dock-away), or it is an empty band under the footer */

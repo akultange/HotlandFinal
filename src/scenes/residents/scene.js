@@ -670,7 +670,7 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   // ---------- framing ----------
   const SHOTS = {
     wide: { d: 6.4, fov: 29, tx: 0.6, ty: 0.47, eye: 1.45, pull: 3.4 },
-    tall: { d: 7.6, fov: 36, tx: 0.5, ty: 0.4, eye: 1.45, pull: 3.2 },
+    tall: { d: 7.6, fov: 30.8, tx: 0.5, ty: 0.445, eye: 1.45, pull: 3.2 },
   };
   const look = new THREE.Vector3();
   function frame() {

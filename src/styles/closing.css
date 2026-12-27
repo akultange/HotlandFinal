@@ -16,7 +16,7 @@
 /* the title: two lines of spaced capitals, each held to the half's width: the longest, "is waiting", runs 8.2em at this
    spacing, the half is 38% of the card */
 .cta-card .cta-h {
-  font-size: clamp(28px, 4.5cqw, 64px);
+  font-size: clamp(20px, 3.15cqw, 45px);
   line-height: 1.16;
 }
 .cta-h em {
@@ -88,6 +88,6 @@
 }
 @media (min-width: 600px) and (max-width: 899px) {
   .cta-card .cta-h {
-    font-size: clamp(26px, 10.6cqw, 46px);
+    font-size: clamp(19px, 7.4cqw, 32px);
   }
 }

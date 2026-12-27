@@ -1,6 +1,6 @@
 ---
-// An event night as a poster: its photograph in a frame of glass on the wall, its film while the pointer is on it (on
-// a phone, while it is the one on screen: scripts/films.ts), the night's name at the top. The whole card books.
+// An event night as a poster: its photograph, its film while the pointer is on it (on a phone, while it is the one on
+// screen: scripts/films.ts), the night's name at the top. The whole card books.
 // Styles: styles/posters.css.
 import { photo, dims } from '../data/images';
 import { type Lang, tr, say } from '../data/i18n';
@@ -17,8 +17,7 @@ const { e, lang, row = [] } = Astro.props;
 const title = tr(e.title, lang);
 
 /** The width in em of the row's longest name (data/tenor.ts), without the space after its last letter: the name's
- *  size is worked out from it (posters.css), so every name in the row stands at one size, clear of the glass's
- *  standoffs. */
+ *  size is worked out from it (posters.css), so every name in the row stands at one size. */
 const len = Math.max(...[title, ...row].map((s) => tenorWidth(s, TRACK.n) - TRACK.n), 1).toFixed(3);
 
 // The picture, and how it sits in the frame (content.ts: zoom, drop, pos), so the figures in a row stand level.
@@ -53,12 +52,6 @@ const loop = e.loop ? media(e.loop) : undefined;
       </span>
       <span class="poster-top" aria-hidden="true">
         <span class="poster-name">{title}</span>
-      </span>
-      <span class="poster-pins" aria-hidden="true">
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
       </span>
     </span>
   </a>

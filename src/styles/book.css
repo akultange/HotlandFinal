@@ -23,10 +23,10 @@ html.bk-lock {
   align-content: center;
   container-type: inline-size;
 }
-/* «ЗАБРОНИРОВАТЬ» in spaced capitals is wider than the room beside the cross: the heading comes down to that room, --fit
-   its longest word's width in em (Book.astro) */
+/* «ЗАБРОНИРОВАТЬ» in spaced capitals is wide: the heading keeps to four fifths of the room beside the cross, --fit its
+   longest word's width in em (Book.astro) */
 .bk .ask-head .ask-h {
-  font-size: min(var(--fs-head), 100cqw / var(--fit, 13.6));
+  font-size: min(var(--fs-head), 80cqw / var(--fit, 13.6));
 }
 /* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января» */
 .bk-for {

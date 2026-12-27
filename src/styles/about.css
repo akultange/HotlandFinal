@@ -98,7 +98,7 @@ html.motion [data-rise]:not(.is-in) {
   }
 }
 .ab-room dd {
-  font: 400 16px/1.5 var(--f-text);
+  font: 400 var(--text)/1.55 var(--f-text);
   color: var(--fg-2);
   text-wrap: pretty;
 }
@@ -170,7 +170,7 @@ html.motion [data-rise]:not(.is-in) {
 }
 .ab-rule-x {
   max-width: 40ch;
-  font: 400 16px/1.6 var(--f-text);
+  font: 400 var(--text)/1.6 var(--f-text);
   color: var(--fg-2);
   text-wrap: pretty;
 }
@@ -261,7 +261,7 @@ html.motion [data-rise]:not(.is-in) {
 /* words break only where a line may: between words, or after the @ of the address */
 .ab-way-v {
   margin-top: 6px;
-  font: 400 15px/1.45 var(--f-text);
+  font: 400 var(--text-s)/1.45 var(--f-text);
   color: var(--ash);
   font-variant-numeric: lining-nums;
   overflow-wrap: normal;
@@ -300,20 +300,16 @@ html.motion [data-rise]:not(.is-in) {
     grid-template-rows: repeat(var(--r, 2), auto auto 1fr);
   }
 }
-/* phones: two by two; the names at 16px, the size at which the longest, «Заказать звонок» (8 times its font size
-   wide), keeps to one line in a plate down to a 360px screen */
+/* phones: two by two; the longest name, «Заказать звонок», keeps to one line in its plate from a 390px screen up */
 @media (max-width: 599px) {
   .ab-way {
-    padding: 16px 14px 18px;
+    padding: 16px 12px 18px;
   }
   .ab-way-ic {
     margin-bottom: 12px;
   }
-  .ab-way-k {
-    font-size: 16px;
-  }
   .ab-way-v {
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -358,7 +354,7 @@ html.motion [data-rise]:not(.is-in) {
   display: grid;
   gap: 6px;
   margin-top: 16px;
-  font: 400 15px/1.55 var(--f-text);
+  font: 400 var(--text-s)/1.55 var(--f-text);
   color: var(--fg-2);
 }
 .ab-entry-k {

@@ -122,6 +122,31 @@ html.motion :where(.t-xl, .t-l):not(.split, .hero *, .gate *, .mnav *, dialog *)
   margin: -0.18em -0.05em -0.3em -0.06em;
 }
 
+/* A light crosses its steel once, as it comes to rest (motion.ts, .is-struck: only while it does). */
+@keyframes steel-light {
+  from {
+    background-position:
+      -75% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      175% 0,
+      0 0;
+  }
+}
+@supports (height: 1lh) {
+  html.motion .split-l.is-struck:not(.spk-song-text) .sl {
+    background-image:
+      linear-gradient(100deg, transparent 22%, rgb(255 255 255 / 0.9) 50%, transparent 78%), var(--steel-lines);
+    background-size:
+      40% 100%,
+      100% 1lh;
+    background-repeat: no-repeat, repeat-y;
+    animation: steel-light 1.5s cubic-bezier(0.4, 0, 0.3, 1) 0.35s both;
+  }
+}
+
 /* a picture drifts inside its frame (a computer; motion.ts sets --py) */
 html.motion .px > img {
   top: -9%;

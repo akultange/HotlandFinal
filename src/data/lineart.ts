@@ -246,9 +246,9 @@ export const lineArt: Record<LineArtName, Drawing> = {
   door: {
     box: [600, 400],
     alt: {
-      ru: 'Дверь клуба приоткрыта, внутри красная игла света; рядом стойка менеджера: запечатанные чехлы для телефонов, книга гостей, лампа',
-      en: 'The club door ajar, the red needle of light inside; beside it the manager’s desk: sealed phone pouches, the guest book, a lamp',
-      zh: '俱乐部的门半掩着，门内是一道红色的光；旁边是经理的接待台：密封的手机袋、宾客登记簿和一盏台灯',
+      ru: 'Дверь клуба приоткрыта, внутри красная игла света; рядом стойка менеджера, на ней лампа и книга гостей',
+      en: 'The club door ajar, the red needle of light inside; beside it the manager’s desk, a lamp and the guest book on it',
+      zh: '俱乐部的门半掩着，门内是一道红色的光；旁边是经理的接待台，上面放着台灯和宾客登记簿',
     },
     lines: {
       contour: [

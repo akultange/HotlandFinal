@@ -333,6 +333,7 @@ main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-tim
 .lily-list {
   display: grid;
   margin-top: 14px;
+  font-size: var(--text);
   color: var(--fg-2);
 }
 .lily-list li {

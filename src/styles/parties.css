@@ -125,7 +125,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .pty-name {
-  font: 400 clamp(21px, 1.9vw, 31px)/1.12 var(--f-text);
+  font: 400 clamp(15px, 1.35vw, 22px)/1.12 var(--f-text);
   color: inherit;
   transition:
     color 0.5s var(--ease-out),

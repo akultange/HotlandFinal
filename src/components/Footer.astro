@@ -4,6 +4,7 @@
 import { type Lang, ui, say } from '../data/i18n';
 import { site, usualNight, hoursOther } from '../data/site';
 import { documents, sections } from '../data/links';
+import { tenorInk } from '../data/tenor';
 import Address from './Address.astro';
 import PhoneIcon from './PhoneIcon.astro';
 import Channels from './Channels.astro';
@@ -15,6 +16,11 @@ const t = ui[lang];
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href) ? 'page' : undefined);
 const otherNights = hoursOther(lang);
+// the later nights stand edge to edge with the button, on a phone with the hours (footer.css): the two lines' ink, in em
+const usual = tenorInk(`${usualNight.open}${usualNight.close}`);
+const later = tenorInk(otherNights, 0.1);
+const em = (n: number) => n.toFixed(3);
+const lines = `--h-ink:${em(usual.width)};--h-in:${em(usual.left)};--l-ink:${em(later.width)};--l-in:${em(later.left)}`;
 ---
 
 <footer class="ft">
@@ -37,7 +43,7 @@ const otherNights = hoursOther(lang);
               ))}
             </ul>
           </nav>
-          <div class="ftg-col ftg-night">
+          <div class="ftg-col ftg-night" style={lines}>
             <p class="ftg-k">{say(lang, 'Время работы', 'Opening hours', '营业时间')}</p>
             <p class="ftg-hours">
               <time>{usualNight.open}</time>

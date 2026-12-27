@@ -19,16 +19,16 @@ export const manifesto = {
 export const houseRulesTitle: L = { ru: 'Правила дома', en: 'House rules', zh: '场内规则' };
 /** A short name for each house rule (О нас, the home page). */
 export const houseRuleNames: L[] = [
-  { ru: 'Телефон в чехле', en: 'Phone in a pouch', zh: '手机封存' },
   { ru: 'Конфиденциальность', en: 'Confidentiality', zh: '保密' },
+  { ru: 'Без съёмки', en: 'No cameras', zh: '禁止拍摄' },
   { ru: 'Свой менеджер', en: 'Your own manager', zh: '专属经理' },
   { ru: '18+ и дресс-код', en: '18+ and dress code', zh: '18+与着装要求' },
 ];
 export const houseRules: L[] = [
   {
-    ru: 'Телефон остаётся у входа в запечатанном чехле до конца вечера.',
-    en: 'Your phone stays at the door, sealed in a pouch, until you leave.',
-    zh: '手机在入口处封入密封袋，保存至当晚结束。',
+    ru: 'Кто был и что было, остаётся за этой дверью.',
+    en: 'Who was here and what happened stays behind this door.',
+    zh: '谁来过、发生过什么，都留在这扇门内。',
   },
   {
     ru: 'Фото и видео в зале запрещены. Без исключений.',
@@ -391,9 +391,9 @@ export const occasions: Occasion[] = [
     slug: 'bachelor',
     title: { ru: 'Мальчишник', en: 'Bachelor party', zh: '单身派对' },
     text: {
-      ru: 'Отдельный кабинет и программа для жениха, в конце машина до дома. Без телефонов и фотографий.',
-      en: 'A private room and a programme for the groom, then a car home. No phones, no photographs.',
-      zh: '私人包间和为新郎准备的节目，结束后专车送回家。没有手机，也没有照片。',
+      ru: 'Отдельный кабинет и программа для жениха, в конце машина до дома. Без фото и видео.',
+      en: 'A private room and a programme for the groom, then a car home. No photos, no video.',
+      zh: '私人包间和为新郎准备的节目，结束后专车送回家。谢绝拍照和录像。',
     },
     img: 'party-scene-2-bachelor.webp',
     alt: {

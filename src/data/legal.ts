@@ -252,7 +252,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
             h: 'Посещение клуба',
             body: [
               'Вход — только с 18 лет и по документу, удостоверяющему личность.',
-              `В клубе действуют [правила дома](${p('about')}#rules): телефон остаётся у входа в запечатанном чехле, фото- и видеосъёмка запрещены, действует дресс-код.`,
+              `В клубе действуют [правила дома](${p('about')}#rules): фото- и видеосъёмка запрещены, действует дресс-код.`,
               'Клуб вправе не пустить или попросить покинуть клуб гостя, который младше 18 лет, не предъявил документ, находится в состоянии сильного опьянения, нарушает правила дома или общественный порядок.',
             ],
           },
@@ -565,7 +565,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
             h: 'Visiting the club',
             body: [
               'Entry is for persons aged 18 and over only, with an identity document.',
-              `The club’s [house rules](${p('about')}#rules) apply: phones stay at the door in a sealed pouch, photos and video are not allowed, and there is a dress code.`,
+              `The club’s [house rules](${p('about')}#rules) apply: photos and video are not allowed, and there is a dress code.`,
               'The club may refuse entry to, or ask to leave, a guest who is under 18, has no identity document, is heavily intoxicated, or breaks the house rules or public order.',
             ],
           },
@@ -869,7 +869,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
             h: '到访俱乐部',
             body: [
               '仅限年满18岁并持有身份证件的人士入场。',
-              `俱乐部的[会所规则](${p('about')}#rules)适用：手机在门口装入密封袋保管，禁止拍照和录像，并有着装要求。`,
+              `俱乐部的[会所规则](${p('about')}#rules)适用：禁止拍照和录像，并有着装要求。`,
               '对于未满18岁、未携带身份证件、严重醉酒或违反会所规则或公共秩序的宾客，俱乐部可拒绝其入场或请其离开。',
             ],
           },

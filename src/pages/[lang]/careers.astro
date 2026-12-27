@@ -422,7 +422,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     padding: 20px 48px 20px 0;
     list-style: none;
     cursor: pointer;
-    font: 400 18px/1.45 var(--f-text);
+    font: 400 15px/1.45 var(--f-text);
     transition: color 0.25s ease;
     -webkit-tap-highlight-color: transparent;
   }
@@ -453,6 +453,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   .faq details p {
     max-width: 52ch;
     padding: 0 0 24px;
+    font-size: var(--text);
     color: var(--fg-2);
     text-wrap: pretty;
   }
@@ -470,7 +471,6 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     }
     .faq summary {
       padding-block: 17px;
-      font-size: 17px;
     }
   }
   /* the answer slides open, where the browser can */
