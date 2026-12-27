@@ -43,6 +43,16 @@
   pointer-events: none; /* only the bar and what stands on it take clicks (.hdr-bar, .hdr-in > *) */
   transition: translate 0.4s var(--ease-out);
 }
+/* Safari 26 on an iPhone paints the strip under the clock in the colour of what is fixed along the window's top, and where that
+   names none, in what it finds behind it: the wall's bare grey. So the header names its bar's black, for Safari alone: clipped
+   to letters, none of it is drawn, and the first screen's film stays clear under the bar. */
+@supports (-webkit-touch-callout: none) {
+  .hdr {
+    background-color: #050506;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
 /* Tucked away on the way down the page, back on the way up (scripts/motion.ts, header): far enough up that the glow of
    the current page's slit, which reaches a little below the line, goes with it. No view-transition-name here: it would
    make the header a backdrop of its own and switch off the bar's smoke. */
