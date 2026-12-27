@@ -1,9 +1,10 @@
 // The 18+ question (components/AgeGate.astro), with the page held behind it, and the ways in once the key is pressed.
+//   She lets the key go from her lips: her film, half a second to its chain's end and two more until it hangs still and calls.
 //   With a graphics card, and the scene here in time: she cracks as porcelain and the camera goes through her cracks to the
 //   club's door, which is drawn, made out of the dark and opened: one shot, all of it one scene (scenes/door).
 //   For everyone else, whether without a graphics card, on a slow line, saving data or in an old browser, the short way: the
 //   club's light comes on in the key's ring, and the camera goes through the ring into the page. It waits for nothing.
-//   Asked for less motion: her picture gives way to the page.
+//   Asked for less motion: the key hangs there from the start, and her picture gives way to the page.
 import type { Door } from '../scenes/door/scene';
 import type { Shatter } from '../scenes/door/shatter';
 import { behindDoor, freeLine, setUp } from './door';
@@ -23,7 +24,7 @@ function ask(gate: HTMLElement) {
   const key = find('[data-gk]');
   const film = find<HTMLVideoElement>('.gk-film');
   const first = find<HTMLImageElement>('.gk-first img');
-  const last = find<HTMLImageElement>('.gk-rest img');
+  const last = find<HTMLImageElement>('.gk-last img');
   film.disablePictureInPicture = true;
   /** The question is answered: the key has been pressed. */
   let pressed = false;
@@ -59,37 +60,14 @@ function ask(gate: HTMLElement) {
   loaded(() => setUp(() => root.classList.add('page-go')));
 
   /* ---------- Her film ----------
-     Over the line in this order: her first picture, her last, and the film between them, so that whatever the line, the key
-     hangs there to be pressed. The film plays once; then the key calls. Where it can't play, or not without stopping, the
-     last picture stands in for it, and the line is left to the page. */
+     Over the line in this order: her first picture, the film, her last picture. The film plays once, and the key can be pressed
+     at any moment of it. Where it can't play, or not without stopping, the last picture stands in for it, and the line is left
+     to the page. */
+  /** By then the key is at its chain's end, seconds into the film. */
+  const DOWN = 0.5;
   let settled = false;
-  const over = () => settled || taken;
-  const rest = () => {
-    settled = true;
-    key.classList.add('is-rest');
-    readyShatter();
-    behindDoor();
-  };
-  /** Without the film, or without the rest of it: the words at once, and the last picture as soon as it is here. */
-  async function still() {
-    if (over()) return;
-    settled = true;
-    key.classList.add('is-told');
-    film.pause();
-    await here(last);
-    key.classList.add('is-still');
-    rest();
-    void scene();
-    await wait(300);
-    film.removeAttribute('src');
-    film.load();
-  }
-  /** The line can't bring the film in time. */
-  const late = () => {
-    if (over()) return;
-    holdsUp();
-    void still();
-  };
+  /** The film has played, or is done without. */
+  let over = false;
   void arrive();
 
   async function arrive() {
@@ -97,29 +75,60 @@ function ask(gate: HTMLElement) {
     if (document.hidden) await new Promise((r) => document.addEventListener('visibilitychange', r, { once: true }));
     void wait(2500).then(() => first.complete || late());
     await here(first);
-    // the last one is asked for once the first is on the screen, not beside it (gate.css)
-    key.classList.add('is-here');
-    if (!is('motion') || saving()) return still();
-    if (!slow()) await Promise.race([here(last), wait(1000)]);
-    if (slow() || !last.complete) late();
-    else if (!over()) play();
+    if (over || pressed) return;
+    if (!is('motion') || saving()) void still();
+    else if (slow()) late();
+    else play();
   }
 
+  /** The key is at its place: its words come, and it can wait. */
+  function rest() {
+    if (settled) return;
+    settled = true;
+    key.classList.add('is-rest');
+    readyShatter();
+    behindDoor();
+  }
+
+  /** The last picture, in the film's place as soon as it is here. */
+  async function hang() {
+    over = true;
+    key.classList.add('is-here');
+    await here(last);
+    key.classList.add('is-still');
+  }
+  /** Without the film, or without the rest of it. */
+  async function still() {
+    if (over || taken) return;
+    film.pause();
+    rest();
+    await hang();
+    void scene();
+    await wait(300);
+    film.removeAttribute('src');
+    film.load();
+  }
+  /** The line can't bring the film in time. */
+  const late = () => {
+    if (over || taken) return;
+    holdsUp();
+    void still();
+  };
+
   function play() {
-    film.src = (matchMedia('(max-aspect-ratio: 1/1)').matches ? film.dataset.p : film.dataset.w) || '';
+    film.src = film.dataset.src!;
     const whole = () => film.buffered.length > 0 && film.buffered.end(film.buffered.length - 1) > film.duration - 0.1;
     let at = 0,
       since = 0;
     const watch = (now: number) => {
-      if (over()) return;
+      if (over || taken) return;
       if (film.currentTime !== at || !since) {
         at = film.currentTime;
         since = now;
       }
-      if (whole() || at > 2.5) void scene();
-      // the key calls as it comes to rest, a third of a second before the film's end, not after it
-      if (film.duration && at >= film.duration - 0.35) rest();
-      else if (now - since > 500 && !document.hidden && !whole()) late();
+      if (whole()) void scene();
+      if (at >= DOWN) rest();
+      if (now - since > 500 && !document.hidden && !whole()) late();
       // all of it here, and yet it stands still: a device too busy to play it, given longer
       else if (now - since > 2500 && !document.hidden) void still();
       else requestAnimationFrame(watch);
@@ -127,14 +136,21 @@ function ask(gate: HTMLElement) {
     film.addEventListener(
       'playing',
       () => {
-        if (over()) return;
-        key.classList.add('is-playing');
+        if (over || taken) return;
+        key.classList.add('is-playing', 'is-here');
         behindDoor();
         requestAnimationFrame(watch);
       },
       { once: true },
     );
-    film.addEventListener('ended', () => over() || rest(), { once: true });
+    film.addEventListener(
+      'ended',
+      () => {
+        rest();
+        void hang();
+      },
+      { once: true },
+    );
     film.addEventListener('error', () => void still(), { once: true });
     film.play()?.catch(() => void still());
     void begun();
@@ -195,7 +211,10 @@ function ask(gate: HTMLElement) {
     shattering = new Promise<void>((done) => {
       const go = () => {
         import('../scenes/door/shatter.js')
-          .then((m) => m.prepare(d.renderer, { img: last, age: find('.gk-age') }))
+          .then(async (m) => {
+            await last.decode();
+            return m.prepare(d.renderer, last.currentSrc);
+          })
           .then((s) => {
             if (door === d && !taken) shatter = s;
             else s.dispose();
@@ -227,6 +246,13 @@ function ask(gate: HTMLElement) {
 
   async function enter() {
     gate.classList.add('keyed');
+    // pressed while it falls or swings, the key is brought to where it hangs in her last picture (gate.css, .keyed .gk-last)
+    const stands = key.classList.contains('is-still')
+      ? Promise.resolve()
+      : Promise.race([hang(), wait(400)])
+          .then(() => wait(140))
+          .then(() => film.pause());
+    rest();
     // pressed early, on a slow phone: its files here, the scene is a moment away
     for (const t0 = performance.now(); coming() && performance.now() - t0 < 2500;) await wait(50);
     if (door && !shatter) {
@@ -234,10 +260,10 @@ function ask(gate: HTMLElement) {
       await Promise.race([shattering, wait(900)]);
     }
     taken = true;
-    if (door && shatter) through(door, shatter);
+    if (door && shatter) through(door, shatter, stands);
     else {
       door?.stop();
-      void throughRing();
+      void throughRing(stands);
     }
   }
 
@@ -278,14 +304,13 @@ function ask(gate: HTMLElement) {
 
   /** The scene's way, one shot from the press: its first frame, drawn on its canvas, takes the place of the key's picture in
    *  the same moment, so that nothing changes but the key's light going. */
-  function through(d: Door, s: Shatter) {
+  function through(d: Door, s: Shatter, stands: Promise<unknown>) {
     const canvas = find('#d3-scene');
-    film.pause();
     // the strip the page keeps for its scrollbar comes back as she bursts round the camera (gate.css)
     s.gone = () => key.classList.add('gk-strip');
     // the page's own work first, so that the flight's clock starts after it
     prime();
-    void drawn().then(async () => {
+    void Promise.all([drawn(), stands]).then(async () => {
       const built = d.build({
         overlay: s,
         box: canvas.getBoundingClientRect(),
@@ -305,14 +330,11 @@ function ask(gate: HTMLElement) {
   /** The short way (gate.css): the light comes on in the key's ring, and the camera goes through the ring. The page shows in
    *  its opening, cut out of her picture; without a graphics card, where such a cut costs half the frames, the opening stays
    *  full of light until the page is there. */
-  async function throughRing() {
-    film.pause();
-    // the key hangs in this picture: pressed before it has dropped, it is there in a blink, or there is no ring to go through
-    await Promise.race([here(last), wait(400)]);
-    if (!last.naturalWidth) return give();
-    key.classList.add('is-still', 'is-lit', 'gk-strip');
-    // the light is on the screen before the page's own work begins
-    await drawn();
+  async function throughRing(stands: Promise<unknown>) {
+    key.classList.add('is-lit', 'gk-strip');
+    // the key stands, and the light is on the screen, before the page's own work begins
+    await Promise.all([drawn(), stands]);
+    if (!last.naturalWidth) return give(); // no ring to go through
     prime();
     await drawn();
     const cut = hardwareGL();
@@ -321,16 +343,16 @@ function ask(gate: HTMLElement) {
       light = find('.gk-light');
     const x = ring.left + ring.width / 2 - box.left,
       y = ring.top + ring.height / 2 - box.top,
-      unit = ring.width / 200; // a point of her picture: the ring's own picture shows 200 of them
+      unit = ring.width / 200; // a point of the lit ring's picture, which shows 200 of them
     for (const [name, px] of Object.entries({ '--rx': x, '--ry': y, '--ru': unit }))
       gate.style.setProperty(name, `${px}px`);
     gate.classList.add('is-open');
     key.classList.add('gk-through');
     key.classList.toggle('gk-cut', cut);
     begin();
-    // near enough for the opening, 46 points from its middle to its edge, to have passed the screen's far corner
+    // near enough for the opening, 43 points from its middle to its nearer side, to have passed the screen's far corner
     const far = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
-    const near = far / (45 * unit),
+    const near = far / (42 * unit),
       steps = 36,
       time = { duration: 1050, fill: 'both' } as const;
     const nearer = Array.from({ length: steps + 1 }, (_, i) => ({
@@ -343,11 +365,7 @@ function ask(gate: HTMLElement) {
     find('.gk-dusk').animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 0.8 }], time);
     light.animate(nearer, time);
     light.animate(
-      [
-        { opacity: 0 },
-        { opacity: 1, offset: 0.1 },
-        ...(cut ? [{ opacity: 0, offset: 0.62 }, { opacity: 0 }] : melting.slice(1)),
-      ],
+      cut ? [{ opacity: 1 }, { opacity: 1, offset: 0.1 }, { opacity: 0, offset: 0.62 }, { opacity: 0 }] : melting,
       time,
     );
     end(flight.finished, 1800);

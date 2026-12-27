@@ -30,6 +30,7 @@ import { LILY_MARK, LILY_MARK_BOX } from '../data/lily';
 import { flowerGlow } from '../data/art';
 import { logoSteel } from '../data/art-steel';
 import { inlineScript } from '../data/inline';
+import { KEY } from '../data/key';
 
 interface Props {
   lang: Lang;
@@ -144,24 +145,20 @@ const fade = (() => {
       <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
     ))}
 
-    {/* The 18+ door (AgeGate.astro): its first picture, and what the head's script has to fetch for its scene */}
+    {/* The 18+ door (AgeGate.astro): its first picture, for a wide screen or a tall one, and what the head's script has to fetch
+         for its scene */}
     {gate && (
-      <link
-        rel="preload"
-        as="image"
-        href="/img/key/key-first-w.webp"
-        media="(min-aspect-ratio: 1/1)"
-        fetchpriority="high"
-      />
-    )}
-    {gate && (
-      <link
-        rel="preload"
-        as="image"
-        href="/img/key/key-first-p.webp"
-        media="(max-aspect-ratio: 1/1)"
-        fetchpriority="high"
-      />
+      <>
+        <link
+          rel="preload"
+          as="image"
+          imagesrcset={KEY.first.w}
+          imagesizes={KEY.sizes}
+          media={KEY.wide}
+          fetchpriority="high"
+        />
+        <link rel="preload" as="image" href={KEY.first.p} media={KEY.tall} fetchpriority="high" />
+      </>
     )}
     <script is:inline type="application/json" id="first" set:html={JSON.stringify(early)} />
     {/* what the stylesheets have to know before anything is drawn (scripts/inline/head.ts) */}

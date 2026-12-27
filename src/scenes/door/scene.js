@@ -233,11 +233,11 @@ const SQ = 'float sq(float v) { return v * v; }';
 // ---------- the key's flight, one shot from the press to the doorway.
 const B = {
   crash: [0, 0.8],
-  ground: [0.56, 0.94],
-  wall: [0.94, 1.6],
-  reveal: [1.64, 2.26],
-  light: [2.18, 2.44],
-  end: 2.5,
+  ground: [0.5, 0.8],
+  wall: [0.8, 1.32],
+  reveal: [1.27, 1.8],
+  light: [1.7, 1.88],
+  end: 1.9,
 };
 const WALL_TOP = 19.2; // the top of the drawing (the wall's panels run up to 19 m)
 // (The front climbs to the top the camera sees as it sets out, if that is lower: none of its time spent off the
@@ -252,7 +252,7 @@ const tall = () => smooth(1.05, 0.62, camera.aspect); // 0 wide, 1 a phone held 
 const flightK = () => mix(FLIGHT, FLIGHT_UP, tall());
 // And all of it, from the press to the door opening, played SLOW times slower than its moments are written: B, the
 // flight, the picture breaking, every stroke.
-const SLOW = 1.8;
+const SLOW = 1.3;
 const T_PASS = 0.672; // when the camera goes into her crack, her picture's plane: shatter.js PASS x STRETCH
 const BUILD = { front: { value: -1 }, band: { value: 0 }, floor: { value: -1 } };
 const INK = {
@@ -1706,7 +1706,7 @@ function flight(t, stand) {
 // drift: the camera's way on from the key's flight, as the door opens
 const story = { t0: 0, yes: -1, done: null, drift: null, build: null, built: null, overlay: null };
 // from the flight, as far as the doorway (THROUGH) in WAY seconds, quickening as WAY_P
-const WAY = 1.1,
+const WAY = 0.94,
   WAY_P = 2.6;
 const view = { v: null, footY: 0, w: 1280, h: 800, sd: 0 };
 /** The light in the joint, breathing as a lit room's lamps do: a few per cent either way, slowly and a little
@@ -1730,10 +1730,10 @@ function layout() {
 
 /** The opening, second by second from "yes". */
 const T = {
-  part: [0.14, 0.68], // the slabs, once loose (0.05 to 0.12), slide into the wall: start, length
-  go: [0.18, 0.92], // we go in: start, length
-  clear: [0.34, 0.62], // the light in the doorway clears from the middle: start, length
-  fade: [1.0, 1.2], // the last of the picture (the light in the air) goes
+  part: [0.1, 0.58], // the slabs, once loose (0.05 to 0.12), slide into the wall: start, length
+  go: [0.12, 0.82], // we go in: start, length
+  clear: [0.24, 0.55], // the light in the doorway clears from the middle: start, length
+  fade: [0.84, 1.02], // the last of the picture (the light in the air) goes
 };
 
 function update(t) {

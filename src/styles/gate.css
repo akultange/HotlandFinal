@@ -8,7 +8,7 @@
   overflow: clip;
   isolation: isolate;
   color: var(--fg);
-  background: #070606;
+  background: #000;
   container-type: size;
   touch-action: pinch-zoom; /* a finger on it does not scroll the page behind */
 }
@@ -93,84 +93,39 @@ html.js:not(.age-ok) {
 }
 
 /* ---------- The key ----------
-   A film played once over its first frame, its last frame standing once it has played. */
+   Her picture over the whole screen, and in the middle of it the film in which the key falls. All of it is placed in
+   points of the shot, --u of them each: from its top, and from its middle, where the key hangs. */
 /* (half a pixel short of the window: a picture that covers all of it is taken for a background, and the browser would time
    the page's first big picture by something behind it) */
 .gk {
+  /* A wide screen shows the shot's whole height, 565.33 points; a tall one as much of its width as her face takes, the key
+     well above the screen's foot and the dark under it. */
+  --u: min(max(100cqh / 640, 100cqw / 330), 100cqh / 565.33);
   position: absolute;
   inset: 0 0 0 0.5px;
   z-index: 5;
   overflow: hidden;
-  background: #070606;
-  /* Its sides going into the dark only as far as the screen is wider than the picture: up to 7% of it, and none
-   while the picture is as wide as the screen. */
-  --fade: clamp(0px, (100cqw - 222.222cqh) * 2, 222.222cqh * 0.07);
+  background: #000;
 }
 .gk-stage {
-  --kx0: 46.77%;
-  --kx1: 53.65%;
-  --ky0: 55.65%;
-  --ky1: 92.13%;
-  /* A screen wider than tall (cq: the question's own box): narrower than 16:9, the picture as tall as the
-     screen, cut at the sides. */
-  --W: max(177.778cqh, min(100cqw, 222.222cqh));
-  /* Standing on the screen's foot. The line still fits under the key */
-  --lift: 0px;
   position: absolute;
   left: 50%;
-  top: calc(100cqh - var(--W) * 0.5625 - var(--lift));
-  width: var(--W);
-  height: calc(var(--W) * 0.5625);
-  translate: -50% 0;
-}
-.gk-cam > :is(.gk-first, .gk-film, .gk-rest),
-.gk-stage > .gk-foot {
-  -webkit-mask: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 var(--fade),
-    #000 calc(100% - var(--fade)),
-    transparent 100%
-  );
-  mask: linear-gradient(90deg, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+  top: 0;
+  height: 100%;
 }
 /* The key's screen to the window's right edge: the page keeps a strip there for its scrollbar (global.css,
    scrollbar-gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges. */
 html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   scrollbar-gutter: auto;
 }
-/* the key broken: the scene's canvas under the key's box draws the picture (scripts/gate.ts, flyThrough) */
+/* the key broken: the scene's canvas under the key's box draws the picture (scripts/gate.ts, through) */
 .gk.gk-shards {
   background: transparent;
 }
 .gk.gk-shards .gk-stage {
   visibility: hidden;
 }
-/* A screen taller than wide: the upright cut, filling the screen to its foot: as tall as the screen (a tablet's
-   a little taller, its sides then going into the dark rather than her lips off the top), its foot on the
-   screen's foot or below it. */
-@media (max-aspect-ratio: 1/1) {
-  .gk {
-    --H: max(100cqh, min(177.62cqw, 106cqh));
-    /* How far the picture's sides go into the dark: only as far as the screen is wider than the picture (a
-       tablet's dark sides), so never on a phone, where the picture is as wide as the screen or a little wider. */
-    --fade: clamp(0px, (100cqw - var(--H) * 0.563) * 2, var(--H) * 0.563 * 0.06);
-  }
-  .gk-stage {
-    /* The upright cut's own key box, key-mask-p.png. */
-    --kx0: 43.98%;
-    --kx1: 55.74%;
-    --ky0: 66.46%;
-    --ky1: 87.97%;
-    /* Not lifted: the picture fills the screen to its foot, the line under the key on her dress. */
-    --lift: 0px;
-    height: var(--H);
-    width: calc(var(--H) * 0.563);
-    top: calc(max(100cqh - var(--H), min(0px, 100cqh - var(--H) * 0.8797 - 16px)) - var(--lift));
-  }
-}
-/* Safari 26 on an iPhone shows what lies under its floating bar, below the window: the picture's foot goes on
-   there, not a black band. */
+/* Safari 26 on an iPhone shows what lies under its floating bar, below the window: her dark goes on there. */
 .gk-under {
   display: none;
 }
@@ -184,103 +139,76 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
     width: 100%;
     height: 55.6vw;
     pointer-events: none;
-    background: #070606 url('/img/key/key-under-p.webp') 50% 0 / 100% auto no-repeat;
+    background: #000;
     transition: opacity 0.2s ease;
   }
   html.js:not(.age-ok) .gate:is(.keyed, .out) ~ .gk-under {
     opacity: 0;
   }
 }
-.gk-cam,
+
+/* The two pictures: the key at her lips, and hanging (data/key.ts). */
 .gk-first,
-.gk-rest,
-.gk-film {
+.gk-last {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: calc(-628.15 * var(--u));
+  top: 0;
+  width: calc(1256.3 * var(--u));
+  height: calc(565.33 * var(--u));
 }
-/* The picture carried on under its foot, where it stands higher than the screen's (--lift): filled in from its
-   last rows. */
-.gk-foot {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  width: 100%;
-  height: 40%;
-  pointer-events: none;
-  background: #070606 url('/img/key/key-under-w.webp') 50% 0 / 100% auto no-repeat;
-}
-@media (max-aspect-ratio: 1/1) {
-  .gk-foot {
-    background-image: url('/img/key/key-under-p.webp');
+@media (max-aspect-ratio: 3/4) {
+  .gk-first,
+  .gk-last {
+    left: calc(-216 * var(--u));
+    width: calc(432 * var(--u));
+    height: calc(648 * var(--u));
   }
 }
-.gk-first img,
-.gk-rest img,
-.gk-film {
+:is(.gk-first, .gk-last) img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-/* the film shows once it plays, over its own first frame, and keeps its last frame when it has played; the last frame as
-   a picture comes over it where the film can't play, or not to its end (.is-still) */
+/* The film, from the one to the other: her mouth, her chin and the key, as they were filmed. The two pictures are its own first
+   and last frames; only on her cheeks, at its sides, does it melt into them. It shows once it plays. */
 .gk-film {
+  position: absolute;
+  left: calc(-121.33 * var(--u));
+  top: 0;
+  width: calc(242.67 * var(--u));
+  max-width: none;
+  height: calc(541.33 * var(--u));
+  -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
   opacity: 0;
 }
 .gk.is-playing .gk-film {
   opacity: 1;
 }
-.gk-rest {
+/* The last picture, over the film once that has played, or in its place (.is-still). */
+.gk-last {
   display: none; /* and so not asked for */
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.3s ease;
 }
-.gk.is-here .gk-rest {
+.gk.is-here .gk-last {
   display: block;
 }
-.gk.is-still .gk-rest {
+.gk.is-still .gk-last {
   opacity: 1;
 }
-/* The key, a real button over the film; its light lies over the key itself in light alone (screen: only
-   lighter), the glow shaped as the key and a little beyond it */
+
+/* A real button where the key hangs. */
 .gk-key {
   position: absolute;
-  left: var(--kx0);
-  top: var(--ky0);
-  width: calc(var(--kx1) - var(--kx0));
-  height: calc(var(--ky1) - var(--ky0));
+  left: calc(-39 * var(--u));
+  top: calc(313 * var(--u));
+  width: calc(75 * var(--u));
+  height: calc(195 * var(--u));
   margin: 0;
   border: 0;
   border-radius: 40px;
   -webkit-tap-highlight-color: transparent;
-  container-type: inline-size;
-}
-/* 18+ in the key's ring: white, its size the key's (cqi: the key's box), so it stays inside the ring at any
-   size. */
-.gk-age {
-  position: absolute;
-  left: 52.13%;
-  top: 17.5%;
-  translate: calc(-50% + 0.03em) calc(-50% + 0.01em);
-  font: 400 27cqi/1 var(--f-text);
-  color: #fff;
-  white-space: nowrap;
-  pointer-events: none;
-  text-shadow:
-    0 0 2px rgb(0 0 0 / 0.9),
-    0 0 8px rgb(0 0 0 / 0.7);
-  opacity: 0;
-  transition: opacity 0.8s ease 0.1s;
-}
-.gk.is-rest .gk-age {
-  opacity: 1;
-}
-@media (max-aspect-ratio: 1/1) {
-  .gk-age {
-    left: 50.85%;
-    top: 15.4%;
-  }
 }
 .gk-key:focus-visible {
   outline-offset: 10px;
@@ -294,42 +222,35 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
 .gk:not(.is-rest) .gk-key::before {
   top: -200%;
 }
-.gk-halo,
-.gk-shine {
+/* Its light, in light alone (screen: only lighter): over the key itself, and a glow of its shape, 30 points beyond it on every
+   side. Once it is still it pulses, slowly, as a call. */
+.gk-shine,
+.gk-halo {
   position: absolute;
+  left: calc(-40 * var(--u));
+  top: calc(312 * var(--u));
+  width: calc(75 * var(--u));
+  height: calc(197 * var(--u));
   pointer-events: none;
   background: #fff;
   mix-blend-mode: screen;
   opacity: 0;
+  -webkit-mask: url('/img/key/shape.webp') 0 0 / 100% 100% no-repeat;
+  mask: url('/img/key/shape.webp') 0 0 / 100% 100% no-repeat;
 }
-.gk-shine {
-  inset: 0;
-  -webkit-mask: url('/img/key/key-mask-w.png') center / 100% 100% no-repeat;
-  mask: url('/img/key/key-mask-w.png') center / 100% 100% no-repeat;
-}
-/* the glow is the key's shape widened and blurred, 50 px of the film's 1080 beyond its box on every side */
 .gk-halo {
-  inset: -12.69% -37.879%;
-  -webkit-mask: url('/img/key/key-glow-w.png') center / 100% 100% no-repeat;
-  mask: url('/img/key/key-glow-w.png') center / 100% 100% no-repeat;
+  left: calc(-70 * var(--u));
+  top: calc(282 * var(--u));
+  width: calc(135 * var(--u));
+  height: calc(257 * var(--u));
+  -webkit-mask-image: url('/img/key/glow.webp');
+  mask-image: url('/img/key/glow.webp');
 }
-@media (max-aspect-ratio: 1/1) {
-  .gk-shine {
-    -webkit-mask-image: url('/img/key/key-mask-p.png');
-    mask-image: url('/img/key/key-mask-p.png');
-  }
-  .gk-halo {
-    inset: -12.107% -39.37%;
-    -webkit-mask-image: url('/img/key/key-glow-p.png');
-    mask-image: url('/img/key/key-glow-p.png');
-  }
+.gk.is-still .gk-halo {
+  animation: gk-pulse 2.4s ease-in-out infinite both;
 }
-/* the key's light pulses, slowly, as a call */
-.gk.is-rest .gk-halo {
-  animation: gk-pulse 2.4s ease-in-out -0.5s infinite both;
-}
-.gk.is-rest .gk-shine {
-  animation: gk-pulse-shine 2.4s ease-in-out -0.5s infinite both;
+.gk.is-still .gk-shine {
+  animation: gk-pulse-shine 2.4s ease-in-out infinite both;
 }
 @keyframes gk-pulse {
   0%,
@@ -352,15 +273,14 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   }
 }
 /* under the pointer, or in the keyboard's focus, the key's light brightens */
-.gk.is-rest .gk-key:is(:hover, :focus-visible) .gk-halo {
+.gk.is-still .gk-stage:has(.gk-key:is(:hover, :focus-visible)) .gk-halo {
   filter: brightness(1.7);
 }
-/* On an upright screen a step smaller, over her skin, with a deeper shadow. */
+/* The words under the key: white, whole, with a firm shadow for where they cross her shoulders (a phone on its side). */
 .gk-words {
   position: absolute;
-  left: calc((var(--kx0) + var(--kx1)) / 2);
-  top: calc(var(--ky1) + clamp(10px, 1.6cqh, 16px));
-  /* White, whole, with a firmer shadow. */
+  left: 0;
+  top: calc(506 * var(--u) + clamp(10px, 1.6cqh, 16px));
   margin: 0;
   color: #fff;
   text-align: center;
@@ -371,24 +291,21 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   opacity: 0;
   translate: -50% 6px;
   transition:
-    opacity 0.8s ease,
-    translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.gk:is(.is-rest, .is-told) .gk-words {
+.gk.is-rest .gk-words {
   opacity: 1;
   translate: -50% 0;
 }
 .gk-note {
   font: 400 clamp(14px, 0.95vw, 16px)/1.4 var(--f-text);
 }
-/* on an upright phone the whole sentence, in capitals, is wider than the screen: it takes two lines */
+/* on an upright phone the whole sentence is wider than the screen: it takes two lines */
 @media (max-aspect-ratio: 1/1) {
   .gk-words {
     width: min(88cqw, 25em);
     white-space: normal;
-    text-shadow:
-      0 0 2px rgb(0 0 0 / 0.9),
-      0 1px 10px rgb(0 0 0 / 0.9);
   }
   .gk-note {
     font-size: min(12px, 3.2cqw);
@@ -409,7 +326,11 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
 }
 .gate.keyed :is(.gk-words, .gate-foot) {
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.2s ease;
+}
+/* pressed while it falls or swings, the key is where it hangs in no time (scripts/gate.ts, hang) */
+.gate.keyed .gk-last {
+  transition-duration: 0.13s;
 }
 .gk.gk-gone {
   display: none;
@@ -435,46 +356,36 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
 
 /* The short way: the club's light comes on in the key's ring, and the camera goes through it (scripts/gate.ts, throughRing).
    --opening: the ring's opening, less what hangs in it, the chain's last link; --shine: the light in it. --rx, --ry: the
-   ring's middle on the screen; --ru: a point of her picture there. */
+   ring's middle on the screen; --ru: a point of the lit ring's picture there, 46 of them from
+   its middle to the opening's side. */
 .gate {
-  --opening: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M15.5-43.7A46.4 46.4 0 1 1-14.5-44.1V-35.5A15 15 0 0 0 15.5-35.5Z'/%3E%3C/svg%3E");
-  --shine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3CradialGradient id='g' cy='1.02' r='1'%3E%3Cstop stop-color='%23f2492c'/%3E%3Cstop offset='.3' stop-color='%23c4180c'/%3E%3Cstop offset='.68' stop-color='%23680a05'/%3E%3Cstop offset='1' stop-color='%231c0302'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M15.5-43.7A46.4 46.4 0 1 1-14.5-44.1V-35.5A15 15 0 0 0 15.5-35.5Z'/%3E%3C/svg%3E");
+  --opening: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -60 120 120'%3E%3Cpath d='M22.3-42.0C24.6-40.5 29.3-37.3 31.9-34.3 34.6-31.2 36.6-27.5 38.3-23.9 39.9-20.3 40.8-16.5 41.6-12.7 42.4-9 42.8-5.2 42.9-1.5 43.1 2.3 43 6 42.4 9.8 41.8 13.5 40.8 17.3 39.3 20.9 37.9 24.5 35.9 28 33.6 31.3 31.3 34.6 28.6 37.9 25.5 40.7 22.3 43.6 18.7 46.4 14.8 48.4 10.9 50.3 6.3 51.9 1.8 52.4-2.6 52.9-7.5 52.4-11.8 51.2-16.1 49.9-20.3 47.6-23.9 45-27.5 42.5-30.7 39.1-33.4 35.8-36.1 32.5-38.4 28.9-40.3 25.2-42.1 21.4-43.5 17.5-44.3 13.5-45.1 9.6-45.3 5.5-45.1 1.6-44.9-2.3-44-6.2-43-9.9-41.9-13.6-40.4-17.2-38.7-20.6-36.9-23.9-35.9-26.5-32.4-30.2-28.8-33.9-20.6-40.8-17.4-42.9-14.2-45-14.5-43.2-13.4-42.8-12.3-42.4-11.8-40.8-10.8-40.3-9.8-39.8-8.3-40.2-7.6-39.6-6.9-39-7-37.4-6.5-36.4-6-35.4-5.9-34.5-4.6-33.9-3.2-33.3-0.7-32.5 1.6-32.8 3.9-33.1 7.5-34.7 9.2-35.5 10.8-36.3 10.9-36.9 11.5-37.8 12.1-38.7 12-40.1 12.5-41 13-41.9 13.6-42.8 14.6-43.2 15.6-43.6 17.1-43.8 18.4-43.6 19.7-43.4 20.1-43.6 22.3-42Z'/%3E%3C/svg%3E");
+  --shine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -60 120 120'%3E%3CradialGradient id='g' cy='1.02' r='1'%3E%3Cstop stop-color='%23f2492c'/%3E%3Cstop offset='.3' stop-color='%23c4180c'/%3E%3Cstop offset='.68' stop-color='%23680a05'/%3E%3Cstop offset='1' stop-color='%231c0302'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M22.3-42.0C24.6-40.5 29.3-37.3 31.9-34.3 34.6-31.2 36.6-27.5 38.3-23.9 39.9-20.3 40.8-16.5 41.6-12.7 42.4-9 42.8-5.2 42.9-1.5 43.1 2.3 43 6 42.4 9.8 41.8 13.5 40.8 17.3 39.3 20.9 37.9 24.5 35.9 28 33.6 31.3 31.3 34.6 28.6 37.9 25.5 40.7 22.3 43.6 18.7 46.4 14.8 48.4 10.9 50.3 6.3 51.9 1.8 52.4-2.6 52.9-7.5 52.4-11.8 51.2-16.1 49.9-20.3 47.6-23.9 45-27.5 42.5-30.7 39.1-33.4 35.8-36.1 32.5-38.4 28.9-40.3 25.2-42.1 21.4-43.5 17.5-44.3 13.5-45.1 9.6-45.3 5.5-45.1 1.6-44.9-2.3-44-6.2-43-9.9-41.9-13.6-40.4-17.2-38.7-20.6-36.9-23.9-35.9-26.5-32.4-30.2-28.8-33.9-20.6-40.8-17.4-42.9-14.2-45-14.5-43.2-13.4-42.8-12.3-42.4-11.8-40.8-10.8-40.3-9.8-39.8-8.3-40.2-7.6-39.6-6.9-39-7-37.4-6.5-36.4-6-35.4-5.9-34.5-4.6-33.9-3.2-33.3-0.7-32.5 1.6-32.8 3.9-33.1 7.5-34.7 9.2-35.5 10.8-36.3 10.9-36.9 11.5-37.8 12.1-38.7 12-40.1 12.5-41 13-41.9 13.6-42.8 14.6-43.2 15.6-43.6 17.1-43.8 18.4-43.6 19.7-43.4 20.1-43.6 22.3-42Z'/%3E%3C/svg%3E");
 }
-/* the ring, lit from its opening, over the ring in her picture; drawn before it is asked for */
+/* the ring lit from its opening, over the ring as it hangs, the light standing in it (18+ goes with it); asked for once the key
+   is down */
 .gk-lit {
   position: absolute;
-  left: 50.36%;
-  top: 15.86%;
-  width: 151.4%;
+  left: calc(-54.03 * var(--u));
+  top: calc(298.72 * var(--u));
+  width: calc(106.87 * var(--u));
   aspect-ratio: 1;
-  translate: -50% -50%;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.16s ease-out;
 }
 .gk.is-rest .gk-lit {
   will-change: opacity;
-}
-.gk-lit img {
-  display: block;
-  width: 100%;
-  height: 100%;
+  background: url('/img/key/ring-lit.webp') 0 0 / 100% 100%;
 }
 .gk.is-lit .gk-lit {
   opacity: 1;
 }
-.gk.is-lit .gk-age {
-  opacity: 0;
-  transition: opacity 0.12s linear;
-}
-.gk.is-lit .gk-rest {
-  transition-duration: 0.2s;
-}
 /* she goes into the dark as the ring comes near, and the ring does not */
 .gk-dusk {
   position: absolute;
-  inset: 0;
-  background: #050404;
+  inset: 0 -50cqw;
+  background: #010101;
   opacity: 0;
   pointer-events: none;
 }
@@ -484,7 +395,7 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   will-change: transform;
 }
 .gk.gk-cut {
-  --at: calc(var(--x) - 50 * var(--ru)) calc(var(--ry) - 50 * var(--ru)) / calc(100 * var(--ru)) calc(100 * var(--ru));
+  --at: calc(var(--x) - 60 * var(--ru)) calc(var(--ry) - 60 * var(--ru)) / calc(120 * var(--ru)) calc(120 * var(--ru));
   -webkit-mask:
     var(--opening) var(--at) no-repeat,
     linear-gradient(#000 0 0);
@@ -499,10 +410,10 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   display: none;
   position: absolute;
   z-index: 5;
-  left: calc(var(--rx) - 50 * var(--ru));
-  top: calc(var(--ry) - 50 * var(--ru));
-  width: calc(100 * var(--ru));
-  height: calc(100 * var(--ru));
+  left: calc(var(--rx) - 60 * var(--ru));
+  top: calc(var(--ry) - 60 * var(--ru));
+  width: calc(120 * var(--ru));
+  height: calc(120 * var(--ru));
   background: var(--shine);
   will-change: transform, opacity;
 }
@@ -511,15 +422,4 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
 }
 .gk-cut + .gk-light {
   z-index: 4;
-}
-@media (max-aspect-ratio: 1/1) {
-  .gate {
-    --opening: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M13.6-44.4A46.4 46.4 0 1 1-14.3-44.1V-38.6A13.95 13.95 0 0 0 13.6-38.6Z'/%3E%3C/svg%3E");
-    --shine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3CradialGradient id='g' cy='1.02' r='1'%3E%3Cstop stop-color='%23f2492c'/%3E%3Cstop offset='.3' stop-color='%23c4180c'/%3E%3Cstop offset='.68' stop-color='%23680a05'/%3E%3Cstop offset='1' stop-color='%231c0302'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M13.6-44.4A46.4 46.4 0 1 1-14.3-44.1V-38.6A13.95 13.95 0 0 0 13.6-38.6Z'/%3E%3C/svg%3E");
-  }
-  .gk-lit {
-    left: 51.59%;
-    top: 12.95%;
-    width: 155.8%;
-  }
 }

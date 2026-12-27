@@ -2,11 +2,10 @@
 // starts on its one way in (scene.js, build and flight). Pressed, she breaks as porcelain does, and only she: the
 // dark behind her stays whole.
 import * as THREE from 'three';
-// for each cut of the key's picture (wide, upright): her outline, and her face as it is under the key
+// for each cut of the picture (wide, upright): her outline, and the key's with its chain; and her face as it is under them
 import crackW from './assets/crack-w.png?url';
 import crackP from './assets/crack-p.png?url';
-import underW from './assets/crack-under-w.webp?url';
-import underP from './assets/crack-under-p.webp?url';
+import crackUnder from './assets/crack-under.webp?url';
 
 const FOV = 52; // the camera's lens: wide, so a piece coming at us or falling back shows it
 // the times, in the door's seconds from the press (it plays them SLOW times slower, scene.js)
@@ -22,12 +21,15 @@ const PASS = 0.42; // the camera at her plane, into the crack: the world beyond 
 const END = 0.5; // nothing left to draw by then (the red inside her gone)
 // All of the above played STRETCH times slower again.
 const STRETCH = 1.6;
-// For each cut (w: 1920 x 1080, p: 1080 x 1920): the box of her face filled in under the key and chain (frame pixels:
-// x, y, width, height).
+// Her picture's two cuts (data/key.ts), in the pixels it is broken in: its size, how much of its width a window shows (a 16:9
+// one, a phone), how many points of the shot stand in its height.
 const CUT = {
-  w: { under: [866, 222, 196, 804], aim: [962, 468], hang: [950, 270], ring: [964, 655] },
-  p: { under: [442, 350, 192, 1370], aim: [541, 572], hang: [525, 400], ring: [538, 1330] },
+  w: { W: 2400, H: 1080, seen: 0.8, points: 565.33 },
+  p: { W: 1296, H: 1944, seen: 0.72, points: 648 },
 };
+// Where things are in the shot, in its points, from its middle and its top (styles/gate.css): the box of the key and its chain
+// (x, y, width, height), the point on her chin the camera goes into, where the chain hangs from, the middle of the key's ring.
+const SHOT = { hung: [-42, 80, 84, 432], aim: [-16, 184], hang: [1.2, 88], ring: [-0.6, 352.2] };
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const NO = [0, 0, 0, 0];
@@ -538,61 +540,22 @@ const load = (src) =>
     im.src = src;
   });
 
-/** Makes her ready to break (at the key's rest, while nothing is asked of the page): the picture with its 18+,
- *  her outline and her cracks, the shaders built and the pictures on the graphics card. img: the key's last frame
- *  on the page. */
-export async function prepare(renderer, { img, age }) {
-  if (!img.complete || !img.naturalWidth) await img.decode();
-  const W = img.naturalWidth,
-    H = img.naturalHeight,
-    upright = H > W,
-    cut = CUT[upright ? 'p' : 'w'];
-  const [maskImg, underImg] = await Promise.all([load(upright ? crackP : crackW), load(upright ? underP : underW)]);
-  // the picture as it stands, its 18+ drawn into it as the page sets it (gate.css .gk-age)
-  const pic = document.createElement('canvas');
-  pic.width = W;
-  pic.height = H;
-  const g = pic.getContext('2d');
-  g.drawImage(img, 0, 0, W, H);
-  const ir = img.getBoundingClientRect(),
-    k = W / ir.width;
-  if (age && ir.width) {
-    const cs = getComputedStyle(age),
-      ar = age.getBoundingClientRect();
-    const fs = parseFloat(cs.fontSize) * k;
-    try {
-      await document.fonts.load(`400 ${Math.round(fs)}px ${cs.fontFamily}`);
-    } catch {
-      /* the page's fallback face */
-    }
-    g.font = `400 ${fs}px ${cs.fontFamily}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    try {
-      g.letterSpacing = `${(0.02 * fs).toFixed(2)}px`;
-    } catch {
-      /* not everywhere */
-    }
-    const x = (ar.left + ar.width / 2 - ir.left) * k,
-      y = (ar.top + ar.height / 2 - ir.top) * k;
-    // its two shadows alone (the letters drawn far off, their shadows thrown back onto the place), then the letters
-    // once
-    g.fillStyle = '#fff';
-    const off = 4 * W;
-    for (const [c, b] of [
-      ['rgba(0,0,0,.7)', 8],
-      ['rgba(0,0,0,.9)', 2],
-    ]) {
-      g.shadowColor = c;
-      g.shadowBlur = b * k;
-      g.shadowOffsetX = off;
-      g.fillText('18+', x - off, y);
-    }
-    g.shadowColor = 'transparent';
-    g.shadowBlur = 0;
-    g.shadowOffsetX = 0;
-    g.fillText('18+', x, y);
-  }
+/** Makes her ready to break (at the key's rest, while nothing is asked of the page): her outline and her cracks, the shaders
+ *  built and the pictures on the graphics card. src: the picture the page shows, the key hanging in it (its element there
+ *  won't do: with a srcset, its size is not the file's). */
+export async function prepare(renderer, src) {
+  const img = await load(src);
+  if (!img) throw new Error(`no picture to break: ${src}`);
+  const upright = img.naturalHeight > img.naturalWidth,
+    { W, H, seen, points } = CUT[upright ? 'p' : 'w'],
+    V = W * seen;
+  const pt = H / points, // a point of the shot
+    at = ([x, y]) => [W / 2 + x * pt, y * pt];
+  const hung = [...at(SHOT.hung), SHOT.hung[2] * pt, SHOT.hung[3] * pt],
+    chin = at(SHOT.aim),
+    hang = at(SHOT.hang),
+    ring = at(SHOT.ring);
+  const [maskImg, underImg] = await Promise.all([load(upright ? crackP : crackW), load(crackUnder)]);
   // her, read back at half size (red), for the cracks; without the file, all of the picture is her and the key stays
   let mw = 1,
     mh = 1,
@@ -621,7 +584,7 @@ export async function prepare(renderer, { img, age }) {
   small.width = sw;
   small.height = sh;
   const sg = small.getContext('2d', { willReadFrequently: true });
-  sg.drawImage(pic, 0, 0, sw, sh);
+  sg.drawImage(img, 0, 0, sw, sh);
   const spx = sg.getImageData(0, 0, sw, sh).data;
   const bright = (x, y) => {
     const o = (clamp(Math.round((y / H) * sh), 0, sh - 1) * sw + clamp(Math.round((x / W) * sw), 0, sw - 1)) * 4;
@@ -631,16 +594,16 @@ export async function prepare(renderer, { img, age }) {
   const rand = rng(upright ? 20261223 : 20261222);
   // The strain: from a few places spread over her (none at the key's ring, where she was pressed: no one point of
   // force), each from its own moment.
-  const L = Math.max(W, H),
+  const L = Math.max(V, H),
     starts = [];
   for (let tries = 0; starts.length < (upright ? 6 : 7) && tries < 8000; tries++) {
-    const x = rand() * W,
+    const x = (W - V) / 2 + rand() * V,
       y = rand() * H,
       skin = bright(x, y) > 0.42;
     if (starts.length < 2 && !skin && tries < 4000) continue;
     if (
       her(x, y) < 0.85 ||
-      Math.hypot(x - cut.ring[0], y - cut.ring[1]) < 0.2 * L ||
+      Math.hypot(x - ring[0], y - ring[1]) < 0.2 * L ||
       starts.some((o) => Math.hypot(o[0] - x, o[1] - y) < 0.2 * L)
     )
       continue;
@@ -652,22 +615,22 @@ export async function prepare(renderer, { img, age }) {
     for (const o of starts) t = Math.min(t, o[2] + Math.hypot(x - o[0], y - o[1]) / (L / STRESS));
     return CRACK + t;
   };
-  const S = W / (upright ? 8.5 : 15);
+  const S = V / (upright ? 8.5 : 15);
   const { pieces, cracks } = craze(W, H, her, S, rand, strain);
   const vCrack = L / RUN;
   const pass = timing(cracks, vCrack, rand, strain);
   // the crack the camera goes into: the corner of the cracks nearest the point on her chin
-  let aim = cut.aim,
+  let aim = chin,
     best = Infinity;
   for (const P of pieces)
     for (const p of P.v) {
-      const d = Math.hypot(p[0] - cut.aim[0], p[1] - cut.aim[1]);
+      const d = Math.hypot(p[0] - chin[0], p[1] - chin[1]);
       if (d < best && her(p[0], p[1]) > 0.7) {
         best = d;
         aim = p;
       }
     }
-  const far = Math.hypot(W, H) / 2;
+  const far = Math.hypot(V, H) / 2;
   const wobble = wobbler();
 
   // the pieces, one buffer: per piece its face (a fan from its middle, a triangle to each edge: each edge its own
@@ -915,7 +878,8 @@ export async function prepare(renderer, { img, age }) {
   geo.setIndex(new THREE.BufferAttribute(order, 1).setUsage(THREE.DynamicDrawUsage));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e7); // never culled: it moves on the card
 
-  const tex = new THREE.CanvasTexture(pic);
+  const tex = new THREE.Texture(img);
+  tex.needsUpdate = true;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const mtex = new THREE.CanvasTexture(maskCanvas);
@@ -927,11 +891,10 @@ export async function prepare(renderer, { img, age }) {
   utex.colorSpace = THREE.SRGBColorSpace;
   utex.generateMipmaps = false;
   utex.minFilter = THREE.LinearFilter;
-  const ur = cut.under;
-  // the key falls, and her face under it shows, only with both pictures: else the key stays part of her
-  const both = !!maskImg && !!underImg;
-  const uRect = both
-    ? new THREE.Vector4(ur[0] / W, 1 - (ur[1] + ur[3]) / H, ur[2] / W, ur[3] / H)
+  // the key falls, and her face under it shows, only with both pictures: else it stays part of her
+  const falls = !!maskImg && !!underImg;
+  const uRect = falls
+    ? new THREE.Vector4(hung[0] / W, 1 - (hung[1] + hung[3]) / H, hung[2] / W, hung[3] / H)
     : new THREE.Vector4(2, 2, 1, 1);
   const common = {
     uTime: { value: 0 },
@@ -945,7 +908,7 @@ export async function prepare(renderer, { img, age }) {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       ...common,
-      uThick: { value: Math.max(W, H) * 0.004 },
+      uThick: { value: L * 0.004 },
       uDist: { value: 1 },
       uFar: { value: far },
       uAim: { value: new THREE.Vector2(aim[0] - W / 2, H / 2 - aim[1]) },
@@ -1003,8 +966,8 @@ export async function prepare(renderer, { img, age }) {
   bg.renderOrder = 0;
   // the key and chain: the box of them (her face under it), in front
   const kg = new THREE.BufferGeometry();
-  const kx = [ur[0], ur[0] + ur[2]],
-    ky = [ur[1], ur[1] + ur[3]];
+  const kx = [hung[0], hung[0] + hung[2]],
+    ky = [hung[1], hung[1] + hung[3]];
   const kP = [],
     kU = [];
   for (const [x, y] of [
@@ -1029,7 +992,7 @@ export async function prepare(renderer, { img, age }) {
       uCenter: common.uCenter,
       uNear0: common.uNear0,
       uNear1: common.uNear1,
-      uHang: { value: new THREE.Vector2(cut.hang[0] - W / 2, H / 2 - cut.hang[1]) },
+      uHang: { value: new THREE.Vector2(hang[0] - W / 2, H / 2 - hang[1]) },
       uMap: { value: tex },
       uMask: { value: mtex },
     },
@@ -1048,7 +1011,7 @@ export async function prepare(renderer, { img, age }) {
   const key = new THREE.Mesh(kg, keyMat);
   key.frustumCulled = false;
   key.renderOrder = 2;
-  key.visible = both;
+  key.visible = falls;
   // the dust
   const nd = dust.length,
     dO = new Float32Array(nd * 4),
@@ -1106,8 +1069,8 @@ export async function prepare(renderer, { img, age }) {
   return {
     /** nothing is left to draw after this many seconds */
     end: END * STRETCH,
-    /** Ready for the first frame: the key's last frame exactly as the page shows it (box: the door's canvas on
-     *  the screen; shown: the picture's own box there, the key's picture). The renderer as sharp as the page
+    /** Ready for the first frame: the picture exactly as the page shows it (box: the door's canvas on the screen;
+     *  shown: the picture's own box there). The renderer as sharp as the page
      *  draws it. */
     start(box, shown) {
       saved = { pr: renderer.getPixelRatio(), size: renderer.getSize(new THREE.Vector2()) };
@@ -1117,7 +1080,7 @@ export async function prepare(renderer, { img, age }) {
       renderer.setSize(box.width, box.height, false);
       dmat.uniforms.uPx.value = mat.uniforms.uPx.value = renderer.getPixelRatio();
       renderer.getDrawingBufferSize(mat.uniforms.uRes.value);
-      // the picture as the page draws it: covering its box, centred (gate.css .gk-rest img)
+      // the picture as the page draws it
       const cw = W * Math.max(shown.width / W, shown.height / H);
       const cx = shown.left + shown.width / 2,
         cy = shown.top + shown.height / 2;
@@ -1223,7 +1186,6 @@ export async function prepare(renderer, { img, age }) {
       keyMat.dispose();
       dgeo.dispose();
       dmat.dispose();
-      pic.width = pic.height = 0;
       maskCanvas.width = maskCanvas.height = 0;
       const f = this.gone;
       this.gone = null;
