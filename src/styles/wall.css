@@ -155,11 +155,6 @@ body:has(.legal) .mist {
     height: 76px;
   }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .mist {
-    display: none;
-  }
-}
 
 /* printed, the page is black on white: no wall */
 @media print {
