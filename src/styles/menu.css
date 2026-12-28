@@ -1,158 +1,217 @@
-/* The menu page (menu.astro). Under the page's head, the bar's card: three tabs, the chosen list, and that tab's drawing;
-   then the hookah lounge. Each tab is as long as its own list. */
+/* The menu page (pages/[lang]/menu.astro): the bar card and the hookah lounge. */
 
-/* ---------- The card ---------- */
-.bm-in {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'media' 'tabs' 'panels' 'note';
+/* ---------- The card ----------
+   Three words in the title's face, the chosen one with her stroke under it; the chosen list on the page's left edge; beside it the tab's
+   drawing, which runs off the screen's right side; what doesn't fit beside it follows under both, in columns. */
+.bm {
+  --list-w: clamp(400px, 33.5vw, 540px);
+  --art-h: clamp(560px, 53vw, 920px);
+  --off: max(var(--pad), calc((100vw - var(--max)) / 2)); /* from the page's column to the screen's edge */
 }
-.bm-media {
-  grid-area: media;
-}
-.bm-tabs {
-  grid-area: tabs;
-}
-/* a mark with no size standing where the tabs start: menu.astro watches it to know when the tabs are stuck */
 .bm-pin {
-  grid-area: tabs;
-  align-self: start;
-  height: 0;
-  pointer-events: none;
-}
-.bm-panels {
-  grid-area: panels;
-  min-width: 0;
-  margin-top: 18px;
-}
-/* the price note: the list's last line */
-.bm-note {
-  grid-area: note;
-  margin-top: clamp(4px, 1vw, 14px);
-  font: 400 var(--text)/1.5 var(--f-text);
-  color: var(--ash);
-  text-wrap: balance;
+  display: block;
 }
 
-/* ---------- The drawing: one for each tab ----------
-   The three stand in one 4:5 place, each fitted whole into it (the glass is square, the cigar 4:5, the bottle 1:2),
-   standing on its foot; the chosen one shows and draws itself again (menu.astro), the others wait unseen. */
-.bm-draw {
-  display: grid;
-  aspect-ratio: 4 / 5;
-}
-.bm-draw .bm-art {
-  grid-area: 1 / 1;
-  height: 100%;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.5s ease,
-    visibility 0s 0.5s;
-}
-.bm-draw .bm-art.on {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.5s ease;
-}
-
-/* ---------- The tabs ----------
-   Plain words in capitals over one hairline the list's width. The chosen one is white, and the needle lies on the line
-   under it, its red risen over the word, as the current page is lit in the header; it slides from tab to tab (--x, --w:
-   menu.astro). */
-.bm-tabs {
-  position: relative;
-  z-index: 5;
+/* ---------- The three words ---------- */
+.bm-words {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat;
+  gap: clamp(30px, 3.6vw, 64px);
 }
-.tabs {
+.bm-words [role='tab'] {
   position: relative;
-  display: flex;
-  gap: clamp(28px, 3vw, 44px);
-  max-width: 100%;
-}
-.tabs button {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  height: 52px;
-  font: 400 13px/1 var(--f-text);
-  color: var(--ash);
+  min-width: 44px;
+  font: 900 var(--fs-head)/1 var(--f-title);
+  text-transform: uppercase;
+  word-spacing: 0.08em;
   white-space: nowrap;
-  transition:
-    color 0.3s var(--ease-out),
-    scale 0.2s ease;
+  color: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.16s linear;
 }
-.tabs button:active {
-  scale: 0.98;
+.bm-words span {
+  position: relative;
+  display: block;
+  padding-block: 0.06em 0.12em;
 }
-.tabs button:hover {
-  color: var(--fg);
-}
-.tabs button[aria-selected='true'] {
-  color: #fff;
-}
-.tabs button:focus-visible {
-  outline-offset: 6px;
-}
-.tabs button::before {
+.bm-words span::after {
   content: '';
   position: absolute;
-  inset: 0 -14px;
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 0.45s var(--ease-on);
-  background: radial-gradient(
-    60% 80% at 50% 100%,
-    color-mix(in srgb, var(--needle-red) 34%, transparent),
-    color-mix(in srgb, var(--needle-red) 9%, transparent) 52%,
-    transparent 84%
-  );
+  left: -0.06em;
+  right: -0.14em;
+  bottom: -0.04em;
+  height: 0.18em;
+  background: var(--stroke-red) 0 50% / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.42s var(--ease-out);
 }
-.tabs button[aria-selected='true']::before {
-  opacity: 1;
+.bm-words [aria-selected='true'] span::after {
+  clip-path: inset(0);
 }
-.tabs-ink {
-  position: absolute;
-  z-index: 2;
-  bottom: 0;
-  left: 0;
-  width: calc(var(--w, 0px) * 1.5);
-  aspect-ratio: 596.58 / 127.8;
-  pointer-events: none;
-  translate: calc(var(--x, 0px) - var(--w, 0px) * 0.25) 46%;
-  background: var(--needle-h) 0 0 / 100% 100% no-repeat;
-  filter: brightness(1.35) drop-shadow(0 0 2px rgb(240 46 30 / 0.9)) drop-shadow(0 0 7px rgb(214 18 11 / 0.55));
-  transition:
-    translate 0.6s var(--ease-on),
-    width 0.6s var(--ease-on);
-}
-@media (max-width: 599px) {
-  .tabs {
-    gap: 28px;
-  }
-  .tabs button {
-    height: 48px;
-    font-size: 12px;
+@media (hover: hover) {
+  .bm-words [aria-selected='false']:hover {
+    color: var(--red-lit);
   }
 }
 
-/* without scripts: no tabs, the three lists one after another, each under its own heading */
-.bm-panel-h {
-  margin: 0 0 18px;
-  font: 400 var(--item)/1.15 var(--f-text);
+/* ---------- The lists ----------
+   Name, volume, price: the volumes and the prices each in a column of their own, set flush right in figures of one width. */
+.mgroup + .mgroup {
+  margin-top: clamp(38px, 3.4vw, 56px);
 }
+.mgroup-h {
+  padding-bottom: 12px;
+  font: 900 clamp(29px, 2.35vw, 40px)/1 var(--f-title);
+  text-transform: uppercase;
+  word-spacing: 0.08em;
+}
+.mlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: clamp(12px, 1.4vw, 20px);
+  width: 100%;
+  border-top: 1px solid var(--rule-2);
+}
+.mrow {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  padding: 12px 0 11px;
+  border-bottom: 1px solid var(--rule);
+}
+.nm {
+  grid-column: 1;
+  font: 500 clamp(18px, 1.35vw, 21px)/1.3 var(--f-text);
+  color: var(--paper);
+  text-wrap: balance;
+}
+.own {
+  margin-left: 0.7em;
+  font: 600 14px/1 var(--f-text);
+  white-space: nowrap;
+  color: var(--red-lit);
+}
+.vol {
+  grid-column: 2;
+  justify-self: end;
+  font: 400 15.5px/1.3 var(--f-text);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.pr {
+  grid-column: 3;
+  justify-self: end;
+  font: 700 clamp(18px, 1.35vw, 21px)/1.3 var(--f-text);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  color: var(--paper);
+}
+.pr-cur,
+.pr-from,
+.pr.req {
+  font-weight: 400;
+}
+.pr-from,
+.pr.req {
+  font-size: 15.5px;
+  color: var(--muted);
+}
+.ds {
+  grid-column: 1 / 3;
+  margin-top: 2px;
+  font: 400 15.5px/1.4 var(--f-text);
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+/* the short list, entry and shows, is set larger, its names in the title's face */
+#entry .mrow {
+  padding-block: clamp(17px, 1.6vw, 26px) clamp(16px, 1.5vw, 24px);
+}
+#entry .nm {
+  font: 900 clamp(29px, 2.35vw, 40px)/1 var(--f-title);
+  text-transform: uppercase;
+  word-spacing: 0.08em;
+}
+#entry .pr:not(.req) {
+  font-size: clamp(21px, 1.7vw, 27px);
+}
+#entry .ds {
+  margin-top: 8px;
+}
+.bm-note {
+  margin-top: clamp(28px, 2.6vw, 42px);
+  font: 400 15px/1.5 var(--f-text);
+  color: var(--muted);
+}
+
+/* ---------- The drawings ----------
+   Three in one place. The chosen one is drawn over the last in a straight wipe, from the side its word stands on (scripts/inline/menu.ts:
+   .is-back, to a word on the left). */
+.bm-stage {
+  aspect-ratio: auto;
+}
+.bm-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--ink);
+  visibility: hidden;
+  clip-path: inset(0 0 0 100%);
+  transition:
+    clip-path 0s 0.42s,
+    visibility 0s 0.42s;
+}
+.is-back .bm-art {
+  clip-path: inset(0 100% 0 0);
+}
+.bm-stage .bm-art.on {
+  z-index: 2;
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path 0.4s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.bm-art img {
+  position: absolute;
+  max-width: none;
+}
+.bm-art.is-bar img {
+  aspect-ratio: 1440 / 552;
+}
+.bm-art.is-entry img {
+  aspect-ratio: 1067 / 1600;
+}
+.bm-art.is-kitchen img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 32% 100%;
+}
+.bm-art .shade {
+  --sh: 18%;
+}
+.bm-art .shade.is-top {
+  --sh: 16%;
+}
+.bm-art.is-entry .shade,
+.bm-art.is-bar .shade:not(.is-left) {
+  display: none;
+}
+
+/* ---------- Without scripts: the three lists one under another, no words to choose by ---------- */
 .bm:not(.tabbed) .bm-tabs {
   display: none;
 }
 .bm:not(.tabbed) .bm-panel + .bm-panel {
-  margin-top: 56px;
+  margin-top: var(--sec-y);
 }
-/* with them, each panel's own heading is for screen readers only (the tab says it on screen), and the chosen list rises in */
+.bm-panel-h {
+  margin-bottom: var(--head-gap);
+  font: 900 var(--fs-head)/1 var(--f-title);
+  text-transform: uppercase;
+}
 .bm.tabbed .bm-panel-h {
   position: absolute;
   width: 1px;
@@ -162,245 +221,159 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .bm.tabbed .bm-panel:not([hidden]) {
-    animation: bm-panel 0.6s var(--ease-out) both;
-  }
-}
-@keyframes bm-panel {
-  from {
-    opacity: 0;
-    translate: 0 10px;
-  }
-}
 
-/* ---------- The lists ---------- */
-.mgroup-h {
-  font: 400 var(--item)/1.15 var(--f-text);
-}
-/* A row: the name on the left, the price on the right, and for a drink its volume in a column of its own before the
-   price; the few words under a name run the whole width of the row. */
-.mrows {
-  display: grid;
-}
-.mrow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 14px;
-  align-items: baseline;
-  padding: 14px 0 15px;
-  border-bottom: 1px solid var(--rule);
-}
-.mrow .nm {
-  font: 400 var(--lead)/1.4 var(--f-text);
-  color: var(--fg);
-}
-.mrow .ds {
-  grid-column: 1 / -1;
-  margin-top: 4px;
-  font: 400 var(--text-s)/1.45 var(--f-text);
-  color: var(--ash);
-}
-.mrow .ds .own {
-  color: var(--steel-hi);
-}
-.mrow .ds .desc + .own::before {
-  content: '·';
-  margin: 0 0.45em;
-  color: var(--ash);
-}
-/* the price, in white; «по запросу» in ash; «от» before the figure in ash, the rouble sign a little smaller and dimmer
-   after it */
-.mrow .pr {
-  justify-self: end;
-  font: 400 13px/1.05 var(--f-text);
-  font-variant-numeric: lining-nums tabular-nums;
-  white-space: nowrap;
-  color: var(--fg);
-}
-.mrow .pr.req {
-  color: var(--ash);
-}
-.mrow .pr-from {
-  margin-right: 0.4em;
-  color: var(--ash);
-}
-.mrow .pr-from-after {
-  margin: 0 0 0 0.25em;
-}
-.mrow .pr-cur {
-  font-size: 0.86em;
-  opacity: 0.62;
-}
-/* the volume: a size down and in ash, so the eye takes the price first */
-.mrow .vol {
-  justify-self: end;
-  font: 400 12px/1.05 var(--f-text);
-  font-variant-numeric: tabular-nums lining-nums;
-  white-space: nowrap;
-  color: var(--ash);
-}
-
-/* A group of the bar is one grid, and its rows share the group's columns: the volumes line up, right-aligned, whatever the
-   widths of the prices after them, and a volume never drops under its name. */
-.mgroup {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 14px;
-  break-inside: avoid;
-  padding-bottom: clamp(36px, 4vw, 60px);
-}
-.mgroup > * {
-  grid-column: 1 / -1;
-}
-.mgroup > .mgroup-h {
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--rule-2);
-}
-.mgroup > .mrow {
-  grid-template-columns: subgrid;
-}
-.mgroup .vol {
-  grid-column: 2;
-}
-.mgroup .pr {
-  grid-column: 3;
-}
-/* the kitchen's and the door's lists have no group names: a fine rule opens them all the same (with the tabs, their hairline
-   is that rule); a dish never splits between the two columns */
-.bm:not(.tabbed) :is(#kitchen .bm-cols, #entry .mrows) {
-  border-top: 1px solid var(--rule-2);
-}
-.bm-cols > .mrow {
-  break-inside: avoid;
-}
-
-/* ---------- Tablets and up: two columns where a list is long ---------- */
-@media (min-width: 600px) {
-  :is(#bar, #kitchen) .bm-cols {
-    columns: 2;
-    column-gap: clamp(40px, 4.4vw, 76px);
-  }
-  #entry .mrows {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(40px, 4.4vw, 76px);
-  }
-}
-
-/* ---------- A computer: the tabs and the list on the left, the drawing on the right, staying in view ---------- */
 @media (min-width: 900px) {
-  .bm-in {
-    grid-template-columns: minmax(0, 1fr) clamp(300px, 31vw, 460px);
-    grid-template-areas: 'tabs media' 'panels media' 'note media';
-    grid-template-rows: auto auto 1fr;
-    column-gap: clamp(44px, 5.5vw, 96px);
+  .bm-tabs {
+    margin-bottom: clamp(40px, 4vw, 64px);
   }
-  .bm-media {
-    align-self: start;
-    position: sticky;
-    top: calc(var(--hdr) + 24px);
+  .bm-card {
+    position: relative;
   }
-  .bm-panels {
-    margin-top: clamp(22px, 2.6vw, 40px);
+  .bm-first {
+    width: var(--list-w);
+    min-height: var(--art-h);
+  }
+  .bm-rest {
+    columns: 3 330px;
+    column-gap: clamp(40px, 4.4vw, 72px);
+  }
+  .bm-rest .mgroup {
+    break-inside: avoid;
+    margin: 0;
+    padding-top: clamp(38px, 3.4vw, 56px);
+  }
+  .bm-stage {
+    position: absolute;
+    top: 0;
+    left: calc(var(--list-w) + clamp(24px, 2.6vw, 44px));
+    right: calc(-1 * var(--off));
+    height: var(--art-h);
+  }
+  .bm-art.is-bar img {
+    left: -23%;
+    bottom: 9%;
+    width: max(86vw, 1000px);
+  }
+  .bm-art.is-entry img {
+    right: -1%;
+    top: -10%;
+    height: 118%;
   }
 }
 
-/* ---------- Phones: the drawing, then the tabs across the screen, then the list ----------
-   The tabs stay under the header while the list scrolls. */
+/* ---------- A phone ----------
+   The words stay under the header while the lists are read; the drawing stands after a list's first part, so the prices follow the words at
+   once. */
 @media (max-width: 899px) {
-  /* a little wider than tall, so the drawing leaves the tabs on the first screen */
-  .bm-draw {
-    aspect-ratio: 6 / 5;
-    max-height: 42svh;
-    margin-inline: auto;
-  }
-  .bm-media {
-    margin-bottom: 22px;
-  }
   .bm-tabs {
     position: sticky;
     top: var(--hdr);
-    margin: 0 calc(-1 * var(--pad));
-    padding: 0 var(--pad);
-    transition: translate 0.4s var(--ease-out);
-  }
-  /* stuck under the header, the tabs and the header's row above them take one black, so the two are one bar */
-  .bm-tabs.is-stuck {
-    background: var(--chrome);
-  }
-  .bm-tabs.is-stuck::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 100%;
-    height: var(--hdr);
-    background: var(--chrome);
-    pointer-events: none;
+    z-index: 5;
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    background: var(--ink);
+    border-bottom: 1px solid var(--rule);
+    transition: translate 0.32s var(--ease-out);
   }
   html.hdr-hide .bm-tabs.is-stuck {
     translate: 0 calc(-1 * var(--hdr));
   }
-  .mgroup {
-    column-gap: 10px;
+  .bm-words {
+    justify-content: space-between;
+    gap: 0;
   }
-  .mgroup > .mgroup-h {
-    padding-bottom: 12px;
+  .bm-words [role='tab'] {
+    padding-block: 9px 10px;
+    font-size: min(40px, calc((100vw - 2 * var(--pad) - 44px) / var(--fit)));
+  }
+  .bm-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 30px;
+  }
+  .bm.tabbed .bm-card {
+    grid-template-rows: auto auto auto;
+  }
+  .bm.tabbed .bm-panel {
+    grid-area: 1 / 1 / 4 / 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    align-content: start;
+  }
+  .bm-first {
+    grid-row: 1;
+  }
+  .bm-rest {
+    grid-row: 3;
+  }
+  .bm-stage {
+    grid-area: 2 / 1;
+    height: 76vw;
+    margin: 34px calc(-1 * var(--pad));
+  }
+  .bm-stage[data-on='kitchen'] {
+    height: 88vw;
+  }
+  .bm-stage[data-on='entry'] {
+    height: 130vw;
+  }
+  .bm-art.is-bar img {
+    left: -62vw;
+    bottom: 0;
+    width: 190vw;
+  }
+  .bm-art.is-entry img {
+    right: 0;
+    top: -8%;
+    width: 100%;
+  }
+  /* the words' own rule heads a list that has no title */
+  .mlist:first-child {
+    border-top: 0;
   }
   .mrow {
-    column-gap: 10px;
-    padding: 13px 0 14px;
+    padding-block: 13px 12px;
+  }
+  .ds {
+    grid-column: 1 / -1;
   }
 }
-/* the narrowest phones: closer, so a drink's name, its volume and a long price share one line */
-@media (max-width: 374px) {
-  .mrow .nm {
-    font-size: 13.5px;
-  }
-  .mrow,
-  .mgroup {
-    column-gap: 8px;
+/* sideways, or on any screen as short, the words go with the page */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bm-tabs {
+    position: static;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bm-tabs {
+  .bm-words span::after,
+  .bm-art,
+  .bm-stage .bm-art.on {
     transition: none;
   }
 }
 
-/* ---------- A phone held sideways, or any screen as short (landscape.css): the drawing no taller than the screen ---------- */
-@media (orientation: landscape) and (max-height: 500px) {
-  .bm-draw {
-    aspect-ratio: auto;
-    height: calc(100svh - var(--hdr) - 72px);
-  }
+/* ---------- «Паровые коктейли» ----------
+   The drawing stands a size larger than its frame, so that the armchair runs off the screen's left side. */
+.hk .spread-art > img {
+  scale: 1.16;
+  transform-origin: 94% 34%;
 }
-
-/* ---------- The hookah lounge: its picture (4:5), its words, the flavours and what it costs beside it ---------- */
-.hk {
-  align-items: center;
-}
-.hk-pic {
-  grid-column: 1 / span 5;
-}
-.hk-words {
-  grid-column: 7 / span 6;
-}
-.hk-words > .body {
-  text-wrap: pretty;
-}
-.hk-list,
-.hk-offers {
+.hk-tastes {
   width: 100%;
+  margin-top: var(--act-gap);
 }
-.hk-list > .mgroup-h {
-  margin-bottom: 6px;
+.hk-tastes ul {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+  gap: 6px clamp(28px, 3vw, 48px);
+  margin-top: 12px;
+  font: 400 var(--text)/1.5 var(--f-text);
+  color: var(--fg-2);
 }
 .hk-offers {
-  border-top: 1px solid var(--rule-2);
+  margin-top: var(--act-gap);
 }
-@media (min-width: 900px) {
-  .hk-pic {
-    margin-bottom: -12.5%;
-  }
+.hk .btn {
+  margin-top: var(--act-gap);
 }

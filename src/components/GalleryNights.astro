@@ -1,36 +1,25 @@
 ---
-// The nights on Медиа: the photographs by event. A row of names, «Все вечера» and then every night that has
-// photographs, the newest first, its date under it; the one chosen has the logo's slit through it, as the header
-// marks the page you are on. The walk (GalleryDepth.astro) then goes past that night's pictures alone, and the
-// full-screen viewer turns only through them.
+// The nights on «Медиа», under the page's name: «Все вечера», then every night that has drawings, the newest first, with its date; her
+// lipstick under the one chosen. GalleryIssue.astro lays the page of it.
 import { type Lang, tr } from '../data/i18n';
-import { galleryNights, galleryText, openingNight } from '../data/gallery';
+import { galleryNights, galleryText } from '../data/gallery';
 import { nightDate } from '../data/format';
-import '../styles/gallery.css';
 
 interface Props {
   lang: Lang;
-  place: 'top' | 'walk';
 }
-const { lang, place } = Astro.props;
+const { lang } = Astro.props;
 const list = [
-  { slug: '', name: tr(galleryText.allNights, lang), sub: '' }, // how many there are is said beside the page's name
-  ...galleryNights.map((e) => ({ slug: e.slug, name: tr(e.name, lang), sub: nightDate(e.date, lang, e.year) })),
+  { slug: '', name: tr(galleryText.allNights, lang), date: '' },
+  ...galleryNights.map((e) => ({ slug: e.slug, name: tr(e.name, lang), date: nightDate(e.date, lang, e.year) })),
 ];
 ---
 
-{galleryNights.length > 1 && (
-  <div class:list={['gxn', `gxn-${place}`]} data-gxn={place} role="group" aria-label={tr(galleryText.byNight, lang)}>
-    {list.map((e) => (
-      <button class="gxn-b" type="button" data-night={e.slug} aria-pressed={e.slug === openingNight ? 'true' : 'false'}>
-        <span class="gxn-name">{e.name}</span>
-        {e.sub && (
-          <>
-            {' '}
-            <span class="gxn-sub">{e.sub}</span>
-          </>
-        )}
-      </button>
-    ))}
-  </div>
-)}
+<div class="gxn" role="group" aria-label={tr(galleryText.byNight, lang)}>
+  {list.map(({ slug, name, date }) => (
+    <button class="gxn-b" type="button" data-night={slug} aria-pressed={slug ? 'false' : 'true'}>
+      <span class="gxn-name">{name}</span>
+      {date && <span class="gxn-date">{date}</span>}
+    </button>
+  ))}
+</div>

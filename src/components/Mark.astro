@@ -1,0 +1,29 @@
+---
+// One of the marks the night has left on the wall: a crack that spreads as it comes into view, or her lipstick, put on as it was made
+// (scripts/marks.ts). They stand at a section's edges behind everything in it (styles/ground.css), placed by the part that has them:
+//   <Mark name="crack-corner-1" style="--x:0; --y:-40px; --w:46vw" />
+// Decoration only: a screen reader passes it by, and without scripts there is none.
+import marks from '../data/marks.json';
+interface Props {
+  name: keyof typeof marks;
+  /** Its place and size: --x --r --y --b --w --turn, and for a phone --mx --mr --my --mb --mw --mturn. */
+  style?: string;
+  flip?: boolean;
+  class?: string;
+}
+const { name, style, flip = false, class: cls } = Astro.props;
+const [w, h] = marks[name];
+const crack = name.startsWith('crack-');
+---
+
+<span
+  class:list={['mark', crack ? 'crack' : 'lip', { 'is-flipped': flip }, cls]}
+  data-crack={crack ? `/img/ink/${name}.svg` : undefined}
+  data-lip={crack ? undefined : name}
+  {style}
+  aria-hidden="true"
+>
+  {!crack && (
+    <img src={`/img/ink/${name}.webp`} width={w} height={h} alt="" loading="lazy" decoding="async" draggable="false" />
+  )}
+</span>

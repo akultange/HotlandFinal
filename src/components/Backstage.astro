@@ -1,11 +1,12 @@
 ---
-// «За кулисами»: the club as its team sees it. On Вакансии it follows the roles; on О нас it comes before the casting
-// call, so the page's last two rooms run from backstage into the dressing room.
-import { type Lang, tr } from '../data/i18n';
+// «За кулисами» (styles in styles/backstage.css): the club as its team sees it, on О нас and on Работа. The empty dressing room across the
+// screen, the title in its mirror; under it the four points of what the club gives its team.
+import Vista from './Vista.astro';
+import { type Lang, tr, say } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { careers } from '../data/content';
-import Chains from './Chains.astro';
-import { headClass, keepShort } from '../data/format';
+import { keepShort } from '../data/format';
+import { titleWidth } from '../data/face';
 import '../styles/backstage.css';
 
 interface Props {
@@ -15,28 +16,36 @@ interface Props {
 const { lang, id = 'backstage' } = Astro.props;
 const b = careers.backstage;
 const title = tr(b.title, lang);
+// the title's two parts are its two lines; the wider, in em, sets its size: the mirror's glass holds it (backstage.css, --w)
+const wide = Math.max(...title.split(/<\/?em>/).map((s) => titleWidth(s.replace(/&nbsp;/g, ' ').trim()))).toFixed(2);
 ---
 
-<section class="sec bs" id={id} aria-labelledby={`${id}-h`}>
-  <div class="wrap bs-in">
-    {/* the stage, hung with the club's chains */}
-    <Chains class="bs-curtain" />
-    <div class="bs-txt">
-      <div class="bighead">
-        <p class="ovl">{tr(ovl.backstage, lang)}</p>
-        <h2 class={headClass(title)} id={`${id}-h`} set:html={title} />
-        <div class="bighead-side">
-          <p class="body" set:html={keepShort(tr(b.lead, lang), lang)} />
-        </div>
-      </div>
-      <ul class="bs-list">
-        {b.points.map((p) => (
-          <li class="bs-pt">
-            <h3 class="bs-k">{tr(p.name, lang)}</h3>
-            <p class="bs-x" set:html={keepShort(tr(p.text, lang), lang)} />
-          </li>
-        ))}
-      </ul>
+<Vista
+  id={id}
+  class="bs"
+  src="/media/ink-casting.webp"
+  alt={say(
+    lang,
+    'Рисунок тушью: пустая гримёрка, зеркало в лампах, на столе помады, кисти и бокал, поодаль складное кресло',
+    'An ink drawing: the empty dressing room, a mirror ringed in bulbs, lipsticks, brushes and a glass on the table, a folding chair further off',
+    '墨线画：空无一人的化妆间，环绕灯泡的镜子，桌上放着口红、化妆刷和酒杯，一旁是折叠椅',
+  )}
+  pos="50% 30%"
+  posM="97% 30%"
+>
+  <div class="bs-head" style={`--w:${wide}`}>
+    <div class="bs-glass">
+      <p class="ovl">{tr(ovl.backstage, lang)}</p>
+      <h2 class="t-l" set:html={title} />
     </div>
+    <p class="lead" set:html={keepShort(tr(b.lead, lang), lang)} />
   </div>
-</section>
+  <ul class="bs-list">
+    {b.points.map((p) => (
+      <li class="bs-pt">
+        <h3 class="t-m">{tr(p.name, lang)}</h3>
+        <p class="body bs-x" set:html={keepShort(tr(p.text, lang), lang)} />
+      </li>
+    ))}
+  </ul>
+</Vista>

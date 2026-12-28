@@ -1,0 +1,44 @@
+/* The ground: plain black, and on it what the night has left: cracks in the wall and her lipstick (Mark.astro). They stand at the
+   edges of a section, behind everything in it, and never under words that are read. */
+.mark {
+  position: absolute;
+  z-index: 0;
+  left: var(--x, auto);
+  right: var(--r, auto);
+  top: var(--y, auto);
+  bottom: var(--b, auto);
+  width: var(--w, 40vw);
+  pointer-events: none;
+  user-select: none;
+  rotate: var(--turn, 0deg);
+}
+.mark > :is(img, svg) {
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+.mark.is-flipped > :is(img, svg) {
+  scale: -1 1;
+}
+/* a piece of lipstick waits unseen until it is put on (scripts/marks/paint.ts) */
+.mark[data-wait] > img {
+  visibility: hidden;
+}
+@media (max-width: 899px) {
+  .mark {
+    left: var(--mx, var(--x, auto));
+    right: var(--mr, var(--r, auto));
+    top: var(--my, var(--y, auto));
+    bottom: var(--mb, var(--b, auto));
+    width: var(--mw, var(--w, 70vw));
+    rotate: var(--mturn, var(--turn, 0deg));
+  }
+  .mark.not-phone {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .mark.only-phone {
+    display: none;
+  }
+}

@@ -1,24 +1,40 @@
 ---
-// A photograph in its own frame. With `loop`, a short film of the same shot plays over it: under the pointer, or, on a
-// touch screen, while it is the one most in view (scripts/films.ts).
+// An ink picture on the page's black (panels.css); ruled round only where it stands in a strip of panels.
+import { filmOf } from '../data/films';
 import { photo } from '../data/images';
 interface Props {
   src: string;
   alt: string;
-  /** width / height; the frame's own where it isn't said (styles/prints.css) */
+  /** width / height; 4/5 where it isn't said */
   ratio?: string;
   /** which part of it a frame of another shape keeps (CSS object-position) */
   pos?: string;
-  loop?: string;
+  /** a thin line round it */
+  ruled?: boolean;
+  /** the narrator's box in its corner */
+  cap?: string;
   /** On the first screen: fetched with the page. */
   eager?: boolean;
+  /** how wide it shows (the `sizes` of its copies) */
+  sizes?: string;
+  class?: string;
 }
-const { src, alt, ratio, pos, loop, eager = false } = Astro.props;
-const copies = await photo(src, '(max-width: 899px) 95vw, 52vw', !eager);
+const {
+  src,
+  alt,
+  ratio,
+  pos,
+  ruled = false,
+  cap,
+  eager = false,
+  sizes = '(max-width: 899px) 95vw, 52vw',
+  class: cls,
+} = Astro.props;
+const copies = await photo(src, sizes, !eager);
 ---
 
-<figure class="fig">
-  <div class="photo" style={ratio && `aspect-ratio:${ratio}`} data-loop={loop}>
+<figure class:list={['fig', cls]}>
+  <div class:list={['photo', { 'is-ruled': ruled }]} style={ratio && `aspect-ratio:${ratio}`} data-film={filmOf(src)}>
     <img
       src={src}
       {...copies}
@@ -27,5 +43,6 @@ const copies = await photo(src, '(max-width: 899px) 95vw, 52vw', !eager);
       decoding="async"
       style={pos && `object-position:${pos}`}
     />
+    {cap && <figcaption class="cap">{cap}</figcaption>}
   </div>
 </figure>

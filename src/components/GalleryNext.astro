@@ -1,7 +1,8 @@
 ---
-// The way back from the gallery, the last thing before the footer: a link to the part of the page that brought the
-// visitor here. Hidden from everyone who came another way.
-import { type Lang } from '../data/i18n';
+// The last word of «Медиа», and the way on: the rest is seen in person, on the nights of the Афиша.
+import { tr, ui, type Lang } from '../data/i18n';
+import { galleryText } from '../data/gallery';
+import Mark from './Mark.astro';
 
 interface Props {
   lang: Lang;
@@ -9,42 +10,12 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<nav class="gnext" data-gnext hidden aria-labelledby="gnext-kick">
-  <div class="wrap gnext-in">
-    <p class="gnext-kick" id="gnext-kick"></p>
-    <a class="lnk" href={`/${lang}/`} data-gnext-go>
-      <span class="gnext-name"></span>
+<section class="gx-end sec-t">
+  <Mark name="crack-corner-3" flip style="--r:-2vw; --y:-10%; --w:34vw; --mr:-16vw; --my:-6%; --mw:62vw" />
+  <div class="wrap gx-end-in">
+    <p class="t-l" set:html={tr(galleryText.end, lang)} />
+    <a class="lnk" href={`/${lang}/program/`}>
+      {ui[lang].nav.program}
     </a>
   </div>
-</nav>
-
-<script>
-  type From = { path: string; next: string; label: string; kick: string; t: number };
-  const sec = document.querySelector<HTMLElement>('[data-gnext]');
-  if (sec) back(sec);
-
-  function back(sec: HTMLElement) {
-    // this page's own note first (a reload, or back here later); else the one the block has just left
-    let from: From | null = (history.state && history.state.hlFrom) || null;
-    if (!from) {
-      try {
-        const note = JSON.parse(sessionStorage.getItem('hl-from') || 'null');
-        sessionStorage.removeItem('hl-from');
-        if (note && Date.now() - note.t < 15000) from = note;
-      } catch {
-        from = null;
-      }
-      if (from) history.replaceState({ ...(history.state || {}), hlFrom: from }, '');
-    }
-    // The button's own address is this language's home page: only a page under it counts
-    const link = sec.querySelector<HTMLAnchorElement>('[data-gnext-go]')!;
-    const home = new URL(link.getAttribute('href')!, location.href).pathname;
-    if (!from || typeof from.path !== 'string' || !from.path.startsWith(home) || !/^[a-z0-9-]*$/.test(from.next || ''))
-      return;
-
-    link.href = from.path + (from.next ? `#${from.next}` : '');
-    sec.querySelector('.gnext-kick')!.textContent = from.kick;
-    sec.querySelector('.gnext-name')!.textContent = from.label;
-    sec.hidden = false;
-  }
-</script>
+</section>

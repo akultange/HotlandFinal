@@ -1,38 +1,39 @@
 ---
-// The club's rooms (membership page; styles in styles/zones.css): a plain list, the way a good hotel lists its rooms,
-// beside the rooms drawn on the wall. Each row: the room's name and its one line, and the link that opens the booking form
-// with its own choice made (`book`), whose words name what you book.
-import RoomArt from './RoomArt.astro';
+// The club's five places (membership page; styles/zones.css): a strip of tall story panels across the whole screen, each a drawing with the
+// place's name large on its foot, its line, and the way to book it. The whole panel is the link; it opens the booking with that place's own
+// choice made (`book`).
 import { ovl } from '../data/overlines';
 import { tr, say, type Lang } from '../data/i18n';
-import { zones } from '../data/content';
-import { holdHyphens, keepShort } from '../data/format';
+import { zones, media } from '../data/content';
+import { dims, photo } from '../data/images';
+import { holdShort, keepShort } from '../data/format';
 import '../styles/zones.css';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const title = say(lang, 'Зоны клуба', 'The club’s rooms', '俱乐部空间');
-// each room's drawing, in the list's order: a table and its lamp; a guest in his armchair by the stage's light; the
-// door, closed; the singer's microphone in its spotlight; the hookah
-const arts = ['lamp', 'guest', 'door', 'mic', 'hookah'] as const;
-// a phone's cards: each room's words under its drawing
-const items = zones.map((z) => ({
-  name: holdHyphens(tr(z.title, lang)),
-  text: keepShort(holdHyphens(tr(z.text, lang)), lang),
-  href: `/${lang}/booking/?type=${z.book}`,
-  cta: tr(z.cta, lang),
-  label: tr(z.title, lang),
-}));
+/** Which part of each drawing its narrow panel shows (CSS object-position), in the list's order: the round stage under the beams, the singer,
+ *  the lamp and the face, the face and the microphone, the face and the steam. */
+const cuts = ['30% 50%', '55% 0', '84% 50%', '76% 40%', '52% 30%'];
+/** The width a drawing is laid out at, for the copy it needs: its panel's height tells it, not the panel's width. */
+const sizes = (wide: boolean) =>
+  wide ? '(max-width: 899px) 190vw, (max-width: 1199px) 92vw, 73vw' : '(max-width: 899px) 86vw, (max-width: 1199px) 42vw, 34vw';
+const panels = await Promise.all(
+  zones.map(async (z, i) => {
+    const src = media(z.img);
+    const size = await dims(src);
+    return { ...z, src, pos: cuts[i], copies: await photo(src, sizes(Boolean(size && size.width > size.height)), false) };
+  }),
+);
 ---
 
-<section class="sec zones" id="zones" aria-labelledby="zones-h" data-ra-host>
+<section class="sec zones" id="zones" aria-labelledby="zones-h">
   <div class="wrap">
     <div class="bighead">
       <p class="ovl">{tr(ovl.zones, lang)}</p>
       <h2 class="t-l" id="zones-h">
-        {title}
+        {say(lang, 'Зоны клуба', 'The club’s rooms', '俱乐部空间')}
       </h2>
       <div class="bighead-side">
         <p class="body">
@@ -45,36 +46,21 @@ const items = zones.map((z) => ({
         </p>
       </div>
     </div>
-    <div class="zones-in">
-      <ol class="rows zones-list">
-        {zones.map((z, i) => (
-          <li class="row zone" data-ra-i={i}>
-            <h3 class="zone-name">{holdHyphens(tr(z.title, lang))}</h3>
-            <p class="zone-text" set:html={keepShort(holdHyphens(tr(z.text, lang)), lang)} />
-            <a class="btn btn-sm zone-go" href={`/${lang}/booking/?type=${z.book}`}>
-              {tr(z.cta, lang)}
-              <span class="sr-only">: {tr(z.title, lang)}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <div class="zones-pic">
-        <RoomArt names={[...arts]} class="zones-art" items={items} label={title} />
-      </div>
-    </div>
   </div>
+  <ol class="strip is-bleed zones-strip" data-lenis-prevent-horizontal>
+    {panels.map((z) => (
+      <li class="panel is-ruled zone">
+        <img src={z.src} {...z.copies} alt={tr(z.alt, lang)} style={`object-position:${z.pos}`} loading="lazy" decoding="async" draggable="false" />
+        <i class="shade" aria-hidden="true"></i>
+        <div class="zone-words">
+          <h3 class="zone-name">{holdShort(tr(z.title, lang), lang)}</h3>
+          <p class="zone-text" set:html={keepShort(tr(z.text, lang), lang)} />
+          <a class="zone-go" href={`/${lang}/booking/?type=${z.book}`}>
+            <span class="lnk">{tr(z.cta, lang)}</span>
+            <span class="sr-only">: {tr(z.title, lang)}</span>
+          </a>
+        </div>
+      </li>
+    ))}
+  </ol>
 </section>
-
-<script>
-  // The whole row answers: a click anywhere on a room's row follows its link (the link itself stays the one thing the
-  // keyboard and a screen reader meet). A selection of the words is left alone.
-  document.querySelectorAll<HTMLElement>('.zone').forEach((row) => {
-    const go = row.querySelector<HTMLAnchorElement>('.zone-go');
-    if (!go) return;
-    row.addEventListener('click', (e) => {
-      if ((e.target as Element).closest('a') || String(getSelection() ?? '')) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return void window.open(go.href, '_blank');
-      go.click();
-    });
-  });
-</script>

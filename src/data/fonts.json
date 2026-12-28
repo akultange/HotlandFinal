@@ -1,5 +1,9 @@
 {
-  "tenor-sans-cyr": "/fonts/tenor-sans-cyr.90e60659.woff2",
-  "tenor-sans-lat": "/fonts/tenor-sans-lat.752fe24f.woff2",
-  "tenor-sans-latx": "/fonts/tenor-sans-latx.76648a39.woff2"
+  "ink-title-cyr": "/fonts/ink-title-cyr.02dfa378.woff2",
+  "ink-title-lat": "/fonts/ink-title-lat.f833b6ef.woff2",
+  "ink-title-latx": "/fonts/ink-title-latx.7f1449c1.woff2",
+  "ink-text-cyr": "/fonts/ink-text-cyr.07aa4cb9.woff2",
+  "ink-text-lat": "/fonts/ink-text-lat.f19388b2.woff2",
+  "ink-text-latx": "/fonts/ink-text-latx.1cea617a.woff2",
+  "ink-rouble": "/fonts/ink-rouble.98772f09.woff2"
 }

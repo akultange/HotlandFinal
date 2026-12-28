@@ -1,12 +1,11 @@
 ---
-// The Афиша: the special nights as posters, each with the night's own photograph and film (PosterCard.astro), month
-// by month, as a printed programme has them, then every night's own programme: the four acts by the hour, each with
-// its own scene and film on one stage (NightActs.astro). Both are rooms.
+// The Афиша: the special nights as drawn posters (PosterCard.astro), month by month, as a printed programme has them, then every
+// night's own programme: the four acts by the hour (NightActs.astro).
 import Base from '../../../layouts/Base.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import PosterCard from '../../../components/PosterCard.astro';
 import NightActs from '../../../components/NightActs.astro';
-import LineArt from '../../../components/LineArt.astro';
+import Mark from '../../../components/Mark.astro';
 import { ui, tr, langPaths, say, intlLocale, type Lang } from '../../../data/i18n';
 import { events, noNights, type Event } from '../../../data/content';
 import { site } from '../../../data/site';
@@ -55,6 +54,13 @@ const description = say(
     title={t.nav.program}
     sub={say(lang, 'Один вечер, <em>одна тема</em>', 'One night, <em>one theme</em>', '一个夜晚，<em>一个主题</em>')}
   >
+    <Mark
+      slot="ground"
+      name="crack-corner-1"
+      flip
+      style="--r:0; --y:calc(var(--hdr) + 8px); --w:min(43vw,900px)"
+      class="not-phone"
+    />
     <a class="btn btn-crimson" href={`/${lang}/booking/`}>
       {t.bookTable}
     </a>
@@ -66,12 +72,12 @@ const description = say(
       {months.map((m) => (
         <div class="afisha-month" data-event-date={m.last}>
           <div class="wrap">
-            <h2 class="afisha-mname">
+            <h2 class="t-l afisha-mname">
               {m.name}
               <span>{m.year}</span>
             </h2>
           </div>
-          <div class="posters" data-lenis-prevent-horizontal>
+          <div class="strip is-bleed posters" data-lenis-prevent-horizontal>
             {m.nights.map((e) => (
               <PosterCard e={e} lang={lang} row={months.flatMap((x) => x.nights).map((n) => tr(n.title, lang))} />
             ))}
@@ -79,14 +85,35 @@ const description = say(
         </div>
       ))}
     </div>
-    <div class="wrap">
-      <div class="afisha-quiet" data-events-empty hidden>
-        <LineArt name="cigar" class="afisha-quiet-art" />
-        <p class="body" set:html={keepShort(holdHyphens(noNights(lang)), lang)} />
-      </div>
+    <div class="wrap prow-quiet" data-events-empty hidden>
+      <p class="lead" set:html={keepShort(holdHyphens(noNights(lang)), lang)} />
     </div>
   </section>
 
-  {/* 02 Every night: the four acts by the hour, each with its own scene and film, in a room (NightActs.astro) */}
+  {/* 02 Every night: the four acts by the hour, one page of a comic (NightActs.astro) */}
   <NightActs lang={lang} />
+
+  {/* 03 The last words, and where to go from here (styles/night.css) */}
+  <section class="sec afisha-end">
+    <Mark name="crack-corner-1" style="--x:0; --y:0; --w:min(46vw,960px); --mw:74vw" />
+    <div class="wrap">
+      <p
+        class="t-l afisha-end-say"
+        set:html={say(
+          lang,
+          'Два шоу каждую ночь. <em>Начните с&nbsp;ужина.</em>',
+          'Two shows every night. <em>Start with dinner.</em>',
+          '每晚两场演出。<em>先从晚餐开始。</em>',
+        )}
+      />
+      <div class="btns">
+        <a class="btn btn-crimson" href={`/${lang}/booking/`}>
+          {t.bookTable}
+        </a>
+        <a class="lnk" href={`/${lang}/menu/`}>
+          {t.nav.menu}
+        </a>
+      </div>
+    </div>
+  </section>
 </Base>

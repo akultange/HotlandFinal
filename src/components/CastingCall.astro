@@ -1,93 +1,65 @@
 ---
-// The casting call (the artists page, the home page after the faces, and the end of About; styles in
-// styles/casting.css). The company is being cast, and this is where the artists, hosts and the rest of the team find
-// the way in. Behind the words: the dressing room, an empty chair at a bulb-lit mirror.
-import { photo } from '../data/images';
+// The casting call (styles in styles/casting.css), at the end of О нас: the company is being cast. Said in type alone, as large as the page
+// is wide, with her lipstick beside it; then what the club asks, the roles, each a way into the application, and the two buttons.
+import Mark from './Mark.astro';
 import { ovl } from '../data/overlines';
 import { ui, tr, say, type Lang } from '../data/i18n';
 import { careers } from '../data/content';
-import { headClass, holdShort } from '../data/format';
+import { holdShort } from '../data/format';
+import { titleWidth } from '../data/face';
 import '../styles/casting.css';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-// The mirror's bulbs in casting-room.webp: where each one is, as a share of the picture (x, y), and how big (a share
-// of its width), in the order they come on: up the left side, along the top, down the right.
-const BULBS: [number, number, number][] = [
-  [57.77, 53.4, 2.5],
-  [58.01, 39.84, 2.5],
-  [58.18, 26.26, 2.5],
-  [58.47, 12.29, 2.6],
-  [64.91, 9.76, 2.8],
-  [72.56, 7.01, 3.1],
-  [81.79, 3.15, 3.6],
-  [93.65, 0.6, 4],
-  [93.28, 19.83, 4.2],
-  [92.66, 40.28, 4.2],
-  [91.97, 60.55, 4.1],
-];
-const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 100vw');
+// The title's lines, each by its width in em: on a computer its two parts, on a phone its words. The widest sets the title's size
+// (casting.css, --w, --w-m); beside the shortest stands her lipstick, and runs off the screen.
+const title = tr(careers.title, lang);
+const width = (s: string) => titleWidth(s.replace(/\u00a0/g, ' '));
+const parts = title.split(/<\/?em>/).filter((s) => s.trim());
+const wide = parts.map((s) => width(s.trim()));
+const phone = parts.flatMap((s) => s.trim().split(' ')).map(width);
+const beside = (lines: number[]) => lines.indexOf(Math.min(...lines));
+const w = beside(wide);
+const m = beside(phone);
+const lip = [
+  `--x:${(wide[w] + 0.16).toFixed(2)}em; --y:${(0.9 * w - 0.26).toFixed(2)}em; --w:2.94em; --turn:-4deg`,
+  `--mx:${(phone[m] + 0.1).toFixed(2)}em; --my:${(0.9 * m - 0.16).toFixed(2)}em; --mw:2.86em; --mturn:-7deg`,
+].join('; ');
 ---
 
-<section class="cc" id="casting" aria-labelledby="cc-h" data-cc-room>
-  <div class="cc-room" aria-hidden="true">
-    <div class="cc-stage">
-      <img src="/media/casting-room.webp" {...room} alt="" width="2048" height="1152" loading="lazy" decoding="async" />
-      <span class="cc-dark"></span>
-      <span class="cc-spill"></span>
-      {BULBS.map(([x, y, s], i) => (
-        <i class="cc-bulb" style={`--x:${x}%;--y:${y}%;--s:${s};--i:${i}`}></i>
-      ))}
+<section class="sec cc" id="casting" aria-labelledby="cc-h">
+  <div class="wrap">
+    <p class="ovl">{tr(ovl.casting, lang)}</p>
+    <div class="cc-title" style={`--w:${Math.max(...wide).toFixed(2)};--w-m:${Math.max(...phone).toFixed(2)}`}>
+      <Mark name="swipe-1" style={lip} />
+      <h2 class="t-l" id="cc-h" set:html={title} />
     </div>
-  </div>
-  <div class="wrap cc-in">
-    <div class="cc-txt">
-      <p class="ovl">{tr(ovl.casting, lang)}</p>
-      <h2 class={headClass(tr(careers.title, lang))} id="cc-h" set:html={tr(careers.title, lang)} />
-      <p class="body">{holdShort(tr(careers.lead, lang), lang)}</p>
-      <p class="t-label cc-label" id="cc-who">
-        {say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}
-      </p>
-      <ul class="cc-roles" aria-labelledby="cc-who">
-        {careers.roles.map((r, i) => (
-          <li>
-            <a class="cc-role" href={`/${lang}/careers/?role=${i}#apply`} data-apply data-apply-role={i}>
-              <span>{tr(r, lang)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div class="btns">
-        <a class="btn btn-crimson" href={`/${lang}/careers/`}>
-          {ui[lang].more}
-        </a>
-        <a class="btn" href={`/${lang}/careers/#apply`} data-apply>
-          {ui[lang].apply}
-        </a>
+    <div class="cc-in">
+      <div class="cc-say">
+        <p class="lead">{holdShort(tr(careers.lead, lang), lang)}</p>
+        <div class="btns">
+          <a class="btn btn-crimson" href={`/${lang}/careers/`}>
+            {ui[lang].more}
+          </a>
+          <a class="btn" href={`/${lang}/careers/#apply`} data-apply>
+            {ui[lang].apply}
+          </a>
+        </div>
+      </div>
+      <div class="cc-who">
+        <p class="label cc-label" id="cc-who">{say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}</p>
+        <ul class="cc-roles" aria-labelledby="cc-who">
+          {careers.roles.map((r, i) => (
+            <li>
+              <a class="cc-role" href={`/${lang}/careers/?role=${i}#apply`} data-apply data-apply-role={i}>
+                <span>{tr(r, lang)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </div>
 </section>
-
-<script>
-  // The lights come on once, when the room comes into view (straight away with reduced motion).
-  const room = document.querySelector<HTMLElement>('[data-cc-room]');
-  if (room) {
-    const lit = () => room.classList.add('lit');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) lit();
-    else {
-      const io = new IntersectionObserver(
-        ([e]) => {
-          if (e.isIntersecting) {
-            lit();
-            io.disconnect();
-          }
-        },
-        { threshold: 0.35 },
-      );
-      io.observe(room);
-    }
-  }
-</script>

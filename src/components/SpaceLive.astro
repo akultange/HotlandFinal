@@ -1,19 +1,33 @@
 ---
-// How long the karaoke is open yet, or when it opens, by Moscow's clock and the club's own hours (data/site.ts), said again
-// each minute (scripts/spaces.ts). Without the script: the hours, as the footer says them.
+// How long the karaoke is open yet, or when it opens, by Moscow's clock and the club's own hours (data/site.ts), said again each half a
+// minute (scripts/spaces.ts); beside the words a small drawn clock whose hands stand at Moscow's time. Without the script: the hours, as the
+// footer says them, and the clock at the hour the club opens.
 import type { Lang } from '../data/i18n';
-import { site, hoursLine } from '../data/site';
+import { site, hoursLine, usualNight } from '../data/site';
 import { liveWords } from '../data/spaces';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const words = liveWords[lang];
+const [h, m] = usualNight.open.split(':').map(Number);
 ---
 
 <p class="sp-live" data-sp-live data-hours={JSON.stringify(site.hours)} data-say={JSON.stringify(words)}>
-  <i class="sp-live-dot" aria-hidden="true"></i>
+  <svg class="sp-clock" style={`--h:${(h % 12) * 30 + m / 2}deg;--m:${m * 6}deg`} viewBox="0 0 28 28" aria-hidden="true">
+    <path
+      d="M14.6 1.900C7.700 1.500 2.200 6.800 1.900 13.500c-.300 7 5.100 12.500 12 12.700 6.800.100 12.200-5.200 12.300-11.900C26.300 7.600 21.300 2.600 14.900 2"
+    ></path>
+    <path class="sp-clock-h" d="M13.900 15.400 14.100 8.300"></path>
+    <path class="sp-clock-m" d="M14 16.300 14.100 5.200"></path>
+  </svg>
   <span>
     {words.every} {hoursLine(lang)}
   </span>
 </p>
+
+<script>
+  import { setUp } from '../scripts/door';
+  import { live } from '../scripts/spaces';
+  setUp(live);
+</script>

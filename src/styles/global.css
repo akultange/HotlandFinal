@@ -1,66 +1,45 @@
-/* What every page shares: the colours and measures, the type, the buttons, the frames of the pictures, the
-   forms, the motion. The ground is the brandbook's concrete, lit from above; words in its white, the quieter
-   ones in flat steel, the wordmark and the large figures in its steel gradient. */
+/* What every page shares: the three inks, the measures, the base of the page and its layout. The site is drawn as a noir comic: a black
+   page, paper-white drawings and words, one red. The drawings are loud; everything set round them is plain, upright and square
+   (docs/design.md). */
 
 :root {
-  /* the air above and below every section */
-  --sec-y: clamp(88px, 9.6vw, 160px);
-  /* a swipe row on a phone: the next card peeking in at the right fades into the dark */
-  --peek-fade: linear-gradient(90deg, #000 calc(100% - 60px), rgba(0, 0, 0, 0));
+  /* ---------- The three inks ----------
+     The page's black is also the black of every picture, so a picture without a frame has no edge. There is no grey: a tone between
+     black and white is drawn, with hatching (panels.css). */
+  --ink: #050505;
+  --paper: #f2efea;
+  --red: #e3160b; /* lipstick, neon, velvet: fills and marks */
+  --red-plate: #cf120a; /* the red under words: a button */
+  --red-lit: #ff2b18; /* the red where it is a light, and in small words */
+  --red-deep: #8f0b07; /* the red in shadow */
 
-  /* ---------- Colour: the brandbook's ----------
-     The concrete's own greys (sampled from the slides: #0d at the corners to #2d under the glow), the brandbook's
-     white for words (#ececed: 14:1 on the ground), flat steel for the quieter ones (#9aa1a6: 6.4:1). */
-  --leather: #141414; /* the ground: the concrete's mean, under its texture */
-  --lacquer: #070707; /* depth: behind the door, inside a frame */
-  --steel: #2a2c2f; /* blackened steel: controls, the dock, a plate */
-  --steel-hi: #a7aeb3; /* flat steel (the gradient's middle): small marks, arrows, counters */
-  --shirt: #ececed; /* the brandbook's white: the words */
-  --ash: #9aa1a6; /* the quieter words: steel, a step down */
-  /* the brand's two colours (the slide «Фирменные цвета»): bordeaux and red */
-  --wine: #3e0005; /* bordeaux: velvet, the ground of membership and of the club's objects */
-  --wine-2: #2a0004; /* bordeaux in shadow */
-  --crimson: #9f0d14; /* red: the one colour of action (the main button), the enamel of the brooch */
+  /* words on black: the paper itself, and a step under it for long reading and for the small print */
+  --fg: var(--paper);
+  --fg-2: #d6d2cb;
+  --muted: #a9a49c;
+  /* lines: round a button or a field, a rule between two rows */
+  --line: 1.5px;
+  --rule: rgb(242 239 234 / 0.24);
+  --rule-2: rgb(242 239 234 / 0.6);
 
-  /* ---------- Light: the rupture's glow ----------
-     The logo's own red, a light and never a fill behind words. A line of light is drawn in its core colour with its
-     own colour as a bloom (--seam-glow). The logo's gradient, from the core out: #fff1d5, #ff6c62, #d46165,
-     #250409. */
-  --light: #e3160b; /* the slit in the logo, the current page's line, keyboard focus */
-  --light-core: #ffe2d4; /* the white-hot middle of a line of light */
-  --seam: 2px;
-  --seam-glow: 0 0 3px 0 var(--light), 0 0 10px 1px color-mix(in srgb, var(--light) 55%, transparent);
+  /* ---------- The faces (fonts.css) ---------- */
+  --f-title: 'Sofia Sans Extra Condensed', 'Arial Narrow', Impact, sans-serif;
+  --f-text: 'Sofia Sans', 'Helvetica Neue', Arial, sans-serif;
 
-  /* ---------- Steel: the brandbook's gradient (the slide «Фирменные цвета») ----------
-     In a letter it runs from top to bottom, as in the logo's: a bright band above the middle, the dark under it, a
-     light edge. */
-  --steel-grad: linear-gradient(180deg, #8a9399 0%, #b3babd 20%, #e2e5e6 40%, #8e979d 60%, #bcc3c7 80%, #7a8389 100%);
-
-  /* ---------- Surfaces ---------- */
-  --brushed: url('/img/metal/brushed.webp');
-  /* the brandbook's own concrete */
-  --slab: url('/img/brand/concrete.webp');
-  --stone-size: 1800px auto, 640px auto;
-  --smoke: rgba(7, 7, 7, 0.88);
-
-  /* ---------- Type: one face, Tenor Sans ----------
-     The brandbook («Фирменные шрифты»): headings in Tenor, in capitals; the text in Tenor. */
-  --f-text: 'Tenor Sans', 'Helvetica Neue', Arial, sans-serif;
-  --label-track: 0.18em;
-
+  /* ---------- Measures ---------- */
   --max: 1440px;
+  --pad: max(clamp(18px, 4.2vw, 64px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --gap: clamp(14px, 1.8vw, 28px);
-  --hdr-row: 76px;
+  --gutter: clamp(8px, 0.8vw, 12px); /* between two panels of one strip */
+  --sec-y: clamp(80px, 9vw, 148px); /* the black over and under a section */
+  --row-y: clamp(16px, 1.5vw, 22px); /* in a row between two rules */
+  --hdr-row: 72px;
   --hdr: var(--hdr-row);
-  --fg: var(--shirt);
-  --fg-2: #d3d6d8; /* long reading and leads, a step under the white */
-  --muted: var(--ash);
-  --rule: rgba(236, 236, 237, 0.12);
-  --rule-2: rgba(167, 174, 179, 0.38); /* a hairline that frames or heads something: steel */
-  --row-y: clamp(18px, 1.8vw, 26px); /* the air in a row between two hairlines */
-  --room-black: #0e0d0d; /* the black the pictures and the rooms go down to */
-  /* motion: slow and heavy, as the door moves */
+
+  /* ---------- Motion ----------
+     Quick off the mark, long to settle: a stroke of the brush. --ease-on: something heavy moved by hand. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-on: cubic-bezier(0.3, 0.7, 0.1, 1);
   color-scheme: dark;
 }
 @media (max-width: 899px) {
@@ -68,33 +47,10 @@
     --hdr-row: 58px;
   }
 }
-
-/* The wall's bullet holes, on a section set apart (.soot): scattered over a computer's, a strip down each side
-   of a phone's. */
-:root {
-  --holes: url('/img/wall/holes.svg');
-  --holes-l: url('/img/wall/holes-l.svg');
-  --holes-r: url('/img/wall/holes-r.svg');
-}
-.soot {
-  /* the wall's own concrete runs on under these sections */
-  background-color: transparent;
-  background-image: var(--holes);
-  background-size: 1460px 1340px;
-  background-position: 0 0;
-  color: var(--fg);
-}
-/* On a phone the holes keep to the page's margins, a strip down each side, never under the words or the buttons */
-@media (max-width: 899px) {
-  .soot {
-    background-image: var(--holes-l), var(--holes-r);
-    background-size:
-      34px 1900px,
-      38px 1900px;
-    background-position:
-      0 0,
-      100% 620px;
-    background-repeat: repeat-y, repeat-y;
+/* a short laptop screen (1366x768, 1280x720): less black round each section, so it still fits one screen */
+@media (min-width: 900px) and (max-height: 820px) {
+  :root {
+    --sec-y: clamp(60px, 10vh, 88px);
   }
 }
 
@@ -108,12 +64,10 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   overflow-x: clip;
-  /* The page's own colour shows only past the window's edges, where the wall doesn't reach: the strips Safari 26 on an
-     iPhone paints under the clock and round its floating address bar, a page's bounce at either end. */
-  background: var(--lacquer);
+  background: var(--ink);
   /* the scrollbar's room is always kept, so nothing shifts sideways when the 18+ door goes or a window locks the page */
   scrollbar-gutter: stable;
-  scrollbar-color: var(--steel) var(--leather);
+  scrollbar-color: #4a4744 var(--ink);
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -122,19 +76,20 @@ html {
 }
 body {
   margin: 0;
+  overflow-x: clip;
   color: var(--fg);
-  font: 400 16px/1.7 var(--f-text);
-  text-transform: uppercase;
+  font: 400 17px/1.55 var(--f-text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-/* the face has one weight and no italic */
 h1,
 h2,
-h3,
+h3 {
+  font-weight: inherit;
+}
 b,
 strong {
-  font-weight: inherit;
+  font-weight: 700;
 }
 em,
 i {
@@ -160,13 +115,6 @@ button {
   text-transform: inherit;
   cursor: pointer;
 }
-/* what a guest writes, and an address one copies, stand as they are written */
-:is(input, textarea)::placeholder {
-  text-transform: uppercase;
-}
-:is([href^='mailto:'], [data-mail]) {
-  text-transform: none;
-}
 p,
 h1,
 h2,
@@ -185,13 +133,13 @@ ul {
   list-style-type: '';
 }
 ::selection {
-  background: var(--crimson);
-  color: var(--shirt);
+  background: var(--red);
+  color: var(--paper);
 }
-/* keyboard focus is the red line: a line of the light round what holds it */
+/* keyboard focus is a red line round what holds it */
 :focus-visible {
-  outline: var(--seam) solid var(--light);
-  outline-offset: 3px;
+  outline: 2px solid var(--red-lit);
+  outline-offset: 4px;
 }
 main:focus {
   outline: none;
@@ -201,24 +149,6 @@ main:focus {
 }
 [id] {
   scroll-margin-top: calc(var(--hdr) + 32px);
-}
-/* Words carry a soft dark halo of their own, so a line reads wherever the wall's lamp lights the stone; not those on a ground
-   of their own. */
-main {
-  text-shadow:
-    0 0 3px rgb(0 0 0 / 0.72),
-    0 0 14px rgb(0 0 0 / 0.62);
-}
-main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-time):not(.btn-crimson) {
-  text-shadow: none;
-}
-/* the brandbook's steel in the large figures */
-:is(.cr-steps span, .gxv-n b) {
-  color: var(--steel-hi);
-  background: var(--steel-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 .sr-only {
   position: absolute;
@@ -238,9 +168,9 @@ main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-tim
   align-items: center;
   height: 44px;
   padding: 0 18px;
-  font: 400 13px/1 var(--f-text);
-  color: var(--lacquer);
-  background: var(--shirt);
+  font: 600 15px/1 var(--f-text);
+  color: var(--ink);
+  background: var(--paper);
   translate: 0 -80px;
   opacity: 0;
 }
@@ -257,22 +187,18 @@ main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-tim
 
 /* ---------- Layout ---------- */
 .wrap {
+  position: relative;
+  z-index: 1; /* over the section's cracks and smears (ground.css) */
   width: 100%;
-  max-width: var(--max);
+  max-width: calc(var(--max) + 2 * var(--pad));
   margin: 0 auto;
   padding: 0 var(--pad);
 }
-/* a section; .sec-t, one without a heading of its own: the same air as every other */
+/* a section; .sec-t, one without a heading of its own */
 .sec,
 .sec-t {
+  position: relative;
   padding: var(--sec-y) 0;
-}
-/* a short laptop screen (1366x768, 1280x720): less air above and below each section, so a section still fits one screen
-   without its pictures getting smaller */
-@media (min-width: 900px) and (max-height: 820px) {
-  :root {
-    --sec-y: clamp(64px, 10vh, 88px);
-  }
 }
 .g12 {
   display: grid;
@@ -297,10 +223,10 @@ main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-tim
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 14px 16px;
 }
-/* narrower than a laptop: one column, over the columns the parts name for themselves. A phone held sideways (from 640px wide,
-   and short) keeps the columns side by side, a picture beside its words, as on a laptop. */
+/* narrower than a laptop: one column, over the columns the parts name for themselves. A phone held sideways (from 640px wide, and
+   short) keeps the columns side by side, a picture beside its words, as on a laptop. */
 @media (max-width: 639px), (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
   .g12 {
     grid-template-columns: minmax(0, 1fr);
@@ -314,42 +240,39 @@ main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-tim
 /* ---------- Lists ---------- */
 .rows {
   width: 100%;
-  border-top: 1px solid var(--rule-2);
+  border-top: 1px solid var(--rule);
 }
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px 24px;
   align-items: baseline;
-  padding: 18px 0;
+  padding: var(--row-y) 0;
   border-bottom: 1px solid var(--rule);
 }
 .row .k {
-  font: 400 var(--lead)/1.45 var(--f-text);
+  font: 500 var(--lead)/1.35 var(--f-text);
   color: var(--fg);
 }
-
-/* a list marked with the brandbook's lily, in steel */
+/* a list whose marks are short red strokes */
 .lily-list {
   display: grid;
+  gap: 8px;
   margin-top: 14px;
   font-size: var(--text);
+  line-height: 1.45;
   color: var(--fg-2);
 }
 .lily-list li {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 4px;
+  grid-template-columns: 26px minmax(0, 1fr);
 }
 .lily-list li::before {
   content: '';
-  width: 7px;
-  height: 19px;
-  margin-top: 0.08em;
-  justify-self: start;
-  background: var(--steel-grad);
-  -webkit-mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
-  mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
+  width: 12px;
+  height: 2px;
+  margin-top: 0.7em;
+  background: var(--red-lit);
 }
 .lily-list.two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -369,4 +292,38 @@ main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-tim
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* ---------- Old names, for the parts not yet redrawn (to be gone before the branch is done) ---------- */
+:root {
+  --leather: var(--ink);
+  --lacquer: var(--ink);
+  --chrome: var(--ink);
+  --room-black: var(--ink);
+  --smoke: var(--ink);
+  --steel: #1a1918;
+  --steel-hi: var(--paper);
+  --shirt: var(--paper);
+  --ash: var(--muted);
+  --wine: #2a0302;
+  --wine-2: #1a0201;
+  --crimson: var(--red);
+  --light: var(--red);
+  --light-core: var(--paper);
+  --needle-red: var(--red);
+  --seam: 3px;
+  --seam-glow: none;
+  --steel-grad: linear-gradient(var(--paper) 0 0);
+  --brushed: linear-gradient(var(--paper) 0 0);
+  --slab: none;
+  --stone: none;
+  --stone-size: auto;
+  --edge: 2px solid var(--paper);
+  --on-wall: none;
+  --grade: none;
+  --ctl-line: inset 0 0 0 2px var(--paper);
+  --ctl-line-lit: inset 0 0 0 2px var(--paper);
+  --nav-rule: var(--rule);
+  --label-track: 0.04em;
+  --peek-fade: none;
 }

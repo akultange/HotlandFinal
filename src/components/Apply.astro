@@ -5,6 +5,8 @@
 // pointer to Telegram for photos and films, the consent.
 import { photo } from '../data/images';
 import ConsentLine from './ConsentLine.astro';
+import Icon from './Icon.astro';
+import marks from '../data/marks.json';
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
 import { careers } from '../data/content';
@@ -40,6 +42,7 @@ const L = {
     failText: 'Анкета сохранена: попробуйте отправить ещё раз.',
     failWa: ' Или напишите нам в WhatsApp, анкета уже в сообщении.',
     hello: 'Здравствуйте. Хочу работать в HOTLAND.',
+    path: ['Роль', 'Как связаться', 'О себе'],
   },
   en: {
     title: 'Application',
@@ -64,6 +67,7 @@ const L = {
     failText: 'Your application is kept: try sending it again.',
     failWa: ' Or message us on WhatsApp, your application is already in the message.',
     hello: 'Hello. I’d like to work at HOTLAND.',
+    path: ['The role', 'How to reach you', 'About you'],
   },
   zh: {
     title: '申请表',
@@ -88,13 +92,16 @@ const L = {
     failText: '申请已保存：请再次尝试发送。',
     failWa: '或者通过WhatsApp联系我们，申请内容已写在消息中。',
     hello: '您好，我想在HOTLAND工作。',
+    path: ['岗位', '联系方式', '关于您'],
   },
 }[lang];
 const vias = ['WhatsApp', 'Telegram', f.call];
+const kiss = marks['kiss-3'];
 const script = { hello: L.hello, sending: f.sending, needContact: f.needContact, needConsent: f.needConsent };
-// The picture covers a panel as tall as the screen, so a 16:9 photograph is drawn 178vh wide, whatever the panel's
-// width: its copy is chosen by that, not by the panel's own width, which "auto" would measure.
-const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1px', false);
+// The drawing covers a panel as tall as the screen, so a 16:9 one is drawn 178vh wide, whatever the panel's width: its copy is chosen by
+// that, not by the panel's own width, which "auto" would measure. On a tablet held upright it is a band the screen's width; a phone has none.
+const room = '/media/ink-casting.webp';
+const pic = await photo(room, '(min-width: 900px) 178vh, (min-width: 600px) 100vw, 1px', false);
 ---
 
 <dialog
@@ -109,20 +116,21 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
     {L.title}
   </h2>
   <div class="apl-in">
-    <figure class="apl-pic apl-room" aria-hidden="true">
-      <img src="/media/casting-room.webp" {...pic} alt="" loading="lazy" decoding="async" />
+    <figure class="apl-pic" aria-hidden="true">
+      <img src={room} {...pic} alt="" loading="lazy" decoding="async" />
     </figure>
-    <form class="apl-box" novalidate data-step="1">
+    <form class="apl-box on-paper" novalidate data-step="1">
       <header class="apl-top">
-        <button class="apl-x" type="button" data-apl-close aria-label={t.close}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+        {/* where you are in it: the step's own name, underlined with her lipstick (its title says the same to a screen reader) */}
+        <ol class="apl-path" aria-hidden="true">
+          {L.path.map((s) => (
+            <li>{s}</li>
+          ))}
+        </ol>
+        <button class="sheet-x" type="button" data-apl-close aria-label={t.close}>
+          <Icon name="close" />
         </button>
       </header>
-      <span class="apl-line" aria-hidden="true">
-        <i></i>
-      </span>
 
       <div class="apl-steps">
         {/* 1: the role */}
@@ -199,7 +207,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
 
         {/* sent */}
         <div class="apl-step apl-end" data-s="done" role="status" hidden>
-          <span class="apl-mark" aria-hidden="true"></span>
+          <img class="sheet-kiss" src="/img/ink/kiss-3.webp" width={kiss[0]} height={kiss[1]} alt="" loading="lazy" decoding="async" />
           <p class="apl-h" tabindex="-1">
             {L.doneH}
           </p>
@@ -288,13 +296,12 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
       agreed(consent),
     ]);
 
-    /** Show a step: its number above, the line filling, the buttons it needs; the eye (and the keyboard) on it. */
+    /** Show a step: its name marked in the line above, the buttons it needs; the eye (and the keyboard) on it. */
     function show(s: Step, focus = true) {
       step = s;
       form.dataset.step = s;
       const ending = s === 'done' || s === 'fail';
       for (const el of steps) el.hidden = el.dataset.s !== s;
-      dlg.style.setProperty('--apl-p', String(ending ? 1 : Number(s) / 3));
       back.hidden = s === '1' || ending;
       next.hidden = s !== '2';
       button.hidden = s !== '3';

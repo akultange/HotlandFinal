@@ -1,226 +1,69 @@
-/* The footer (Footer.astro). Nothing glossy, no shadow. The only light is the logo's needle and, under a link the pointer is
-   on, a line of the light. */
+/* The footer (Footer.astro): the night's hours in the titles' face, as large as the page; everything else small beside them. */
 .ft {
-  overflow-x: clip;
-} /* the sign's light reaches past its column; it must never widen the page */
-.ft-host {
   position: relative;
-  isolation: isolate;
+  overflow-x: clip;
 }
-
-/* the telephone (PhoneIcon.astro), here, on the phone's bar and in its menu: the line art's pen, 1.25 in 24, round ends,
-   in the colour of the words beside it or the part's own */
+/* the telephone (PhoneIcon.astro), here, on the phone's bar and in its menu */
 .fic {
   flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
-
-/* ---------- «Сетка» ----------
-   Plain words in the brandbook's spaced capitals, no boxes; under the pointer a word comes up white and the line of
-   light is struck under it from its middle (--needle-line), as on every button. */
 .ftg {
-  --ftg-line: rgb(167 174 179 / 0.16);
-  display: flex;
-  flex-direction: column;
-  padding-top: clamp(14px, 2.2vh, 28px);
+  padding-top: clamp(28px, 4vw, 64px);
+  padding-bottom: clamp(18px, 2vw, 28px);
 }
-/* The hours and the booking at the page's middle: the footer's one centre, the button under the figures. */
 .ftg-bill {
-  flex: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  column-gap: var(--gap);
-  align-items: start;
-  padding: clamp(22px, 4.2vh, 52px) 0 clamp(20px, 3.6vh, 44px);
-}
-/* the right side: the address, and under it the ways to reach the club, all to the right edge */
-.ftg-side {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: clamp(24px, 3.6vh, 36px);
-}
-@media (min-width: 900px) {
-  .ftg-side .ftg-reach {
-    align-items: flex-end;
-    text-align: right;
-  }
-}
-/* a narrow computer: the hours and the booking alone at the top, centred; the pages and the rest under them */
-@media (min-width: 900px) and (max-width: 1199px) {
-  .ftg-bill {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'night night' 'nav side';
-    row-gap: clamp(26px, 4vh, 40px);
-  }
-  .ftg-night {
-    grid-area: night;
-    justify-self: center;
-  }
-  .ftg-nav {
-    grid-area: nav;
-  }
-  .ftg-side {
-    grid-area: side;
-  }
-}
-.ftg-col {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 28px clamp(28px, 5vw, 96px);
 }
 .ftg-night {
-  align-items: center;
-  text-align: center;
+  min-width: 0;
 }
-.ftg-where {
-  align-items: flex-end;
-  text-align: right;
+.ftg-night .ovl {
+  margin-bottom: clamp(8px, 0.9vw, 14px);
 }
-.ftg-k {
-  margin: 0 0 clamp(12px, 2vh, 20px);
-  font: 400 11px/1 var(--f-text);
-  color: var(--ash);
-}
-/* The eight pages as two columns of four. */
-.ftg-list {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  grid-template-rows: repeat(4, auto);
-  grid-auto-flow: column;
-  gap: clamp(9px, 1.5vh, 14px) clamp(28px, 3.4vw, 56px);
-  justify-items: start;
-}
-.ftg-a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 2px 0 4px;
-  border: 0;
-  background: none;
-  font: 400 12px/1.25 var(--f-text);
-  white-space: nowrap;
-  color: var(--fg-2);
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.35s var(--ease-on);
-}
-.ftg-mail {
-  font-size: 13px;
-}
-.ftg-a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--needle-line-h) / -2 - 1px);
-  height: var(--needle-line-h);
-  pointer-events: none;
-  background: var(--needle-line);
-  opacity: 0;
-  transform: scaleX(0.04);
-  transition:
-    opacity 0.35s var(--ease-on),
-    transform 0.5s var(--ease-on);
-}
-.ftg-a[aria-current] {
-  color: var(--shirt);
-}
-.ftg-a[aria-current]::after {
-  opacity: 1;
-  transform: none;
-}
-@media (hover: hover) {
-  .ftg-a:hover {
-    color: var(--shirt);
-  }
-  .ftg-a:hover::after {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.3s var(--ease-on),
-      transform 0.9s var(--ease-grow) 0.04s;
-  }
-}
-.ftg-a:focus-visible {
-  outline: 1px solid var(--light);
-  outline-offset: 4px;
-}
-
-/* the hours, large in the letters' steel; under them the nights that close later and the booking, as wide as each other
-   (--h-ink, --l-ink: the two lines' ink in em, --h-in, --l-in: the room before it, Footer.astro) */
-.ftg-night {
-  --hf: clamp(38px, 3.5vw, 58px);
-  --hgap: clamp(12px, 1.2vw, 18px);
-  --hdash: clamp(22px, 2.2vw, 36px);
-  --hours: calc(var(--hf) * var(--h-ink) + 2 * var(--hgap) + var(--hdash));
-  --later: 240px;
-}
+/* «21:00–06:00» is 4.3 of its own size long */
 .ftg-hours {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--hgap);
-  width: var(--hours);
-  font: 400 var(--hf)/1 var(--f-text);
-  font-variant-numeric: lining-nums;
-  text-box: trim-both cap alphabetic;
+  width: max-content;
+  font: 900 clamp(76px, 14.2vw, 230px)/0.8 var(--f-title);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.012em;
+  color: var(--paper);
+  padding-block: 0.06em;
 }
-/* the first figure's stem on the line's own edge */
-.ftg-hours time:first-child {
-  margin-left: calc(-1em * var(--h-in));
-}
-.ftg-hours time {
-  color: var(--steel-hi);
-  background: var(--steel-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-/* between the two hours, the night: a short line of the needle's light */
 .ftg-dash {
-  width: var(--hdash);
-  height: var(--needle-line-h);
-  background: var(--needle-line);
-  flex: none;
+  color: var(--red);
 }
-/* the nights that close later, a second line of the hours in the same steel: «пт–сб до 07:00» */
+.ftg-kiss {
+  position: absolute;
+  z-index: 1;
+  right: -0.1em;
+  top: -0.46em;
+  width: 0.86em;
+  height: auto;
+  rotate: 14deg;
+  pointer-events: none;
+}
+/* the nights that close later */
 .ftg-also {
-  width: var(--later);
-  margin: clamp(16px, 2.4vh, 24px) 0 -0.14em;
-  padding-bottom: 0.14em; /* the feet of «Д» */
-  font: 400 calc(var(--later) / var(--l-ink)) / 1 var(--f-text);
-  letter-spacing: 0.1em;
-  text-align: left;
-  text-indent: calc(-1em * var(--l-in));
-  text-box: trim-both cap alphabetic;
-  color: var(--steel-hi);
-  background: var(--steel-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  white-space: nowrap;
+  margin-top: clamp(10px, 1.2vw, 18px);
+  font: 600 clamp(14px, 1.2vw, 17px)/1.3 var(--f-text);
+  letter-spacing: var(--track-l);
+  text-transform: uppercase;
+  color: var(--red-lit);
 }
-.ftg-book {
-  width: var(--later);
-  margin-top: clamp(20px, 3vh, 30px);
+.ftg-side {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
 }
-/* the ways to reach the club: the email, then the round icons (controls.css, .ic-btn) */
-.ftg-ics {
-  display: flex;
-  gap: 10px;
-  margin-top: clamp(14px, 2.2vh, 20px);
-}
-/* the address, which opens the map: the street and its house on one line, the city under them; it lights as a link does */
 .ftg-addr {
-  font: 400 16px/1.45 var(--f-text);
-  color: var(--fg);
+  font: 500 19px/1.35 var(--f-text);
+  color: var(--paper);
 }
 .ftg-addr .adr-sep {
   display: none;
@@ -228,212 +71,148 @@
 .ftg-addr .adr-city {
   display: block;
 }
+.ftg-mail {
+  font: 500 17px/1.4 var(--f-text);
+  color: var(--paper);
+  border-bottom: 1.5px solid var(--rule-2);
+  transition: border-color 0.16s;
+}
 @media (hover: hover) {
-  .ftg-addr:hover {
-    color: var(--shirt);
+  .ftg-mail:hover {
+    border-color: var(--red-lit);
   }
 }
+.ftg-ics {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.ftg-book {
+  margin-top: 12px;
+}
 
-/* ---------- The print: over a hairline, one line ---------- */
-.ftg-print {
-  flex: none;
+/* the sections, one line of them between two ruled lines */
+.ftg-nav {
+  margin-top: clamp(30px, 3.6vw, 56px);
+  padding: clamp(14px, 1.3vw, 20px) 0;
+  border-block: 1px solid var(--rule);
+}
+.ftg-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  gap: 8px 26px;
+}
+.ftg-a {
+  display: inline-flex;
   align-items: center;
-  gap: 10px 28px;
-  padding: clamp(12px, 1.8vh, 18px) 0;
-  border-top: 1px solid var(--ftg-line);
-  border-bottom: 1px solid var(--ftg-line);
+  min-height: 32px;
+  font: 600 13.5px/1 var(--f-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--paper);
+}
+.ftg-a[aria-current] {
+  color: var(--red-lit);
+}
+@media (hover: hover) {
+  .ftg-a:hover {
+    color: var(--red-lit);
+  }
 }
 .ftg-fine {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 26px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 32px;
+  padding-top: clamp(14px, 1.3vw, 20px);
+  font: 400 14px/1.4 var(--f-text);
+  color: var(--muted);
 }
-.ftg-copy {
-  font: 400 13px/1.4 var(--f-text);
-  color: var(--ash);
+.ftg-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
 }
-/* «Политика конфиденциальности»: quiet, beside the ©; it opens upward onto the four legal pages */
-.ftg-pol {
-  position: relative;
+.ftg-docs a {
+  display: inline-block;
+  padding: 3px 0;
 }
-.ftg-pol > summary {
-  list-style: none;
-  font-size: 11px;
-  color: var(--ash);
-}
-.ftg-pol > summary::-webkit-details-marker {
-  display: none;
-}
-.ftg-pol-v {
-  width: 9px;
-  height: 6px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.3;
-  transition: rotate 0.3s var(--ease-on);
-}
-.ftg-pol[open] > summary {
-  color: var(--shirt);
-}
-.ftg-pol[open] .ftg-pol-v {
-  rotate: 180deg;
-}
-.ftg-pol-list {
-  position: absolute;
-  z-index: 5;
-  left: -18px;
-  bottom: calc(100% + 12px);
-  padding: 16px 18px;
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-  min-width: max-content;
-  background: var(--lacquer);
-  box-shadow: inset 0 0 0 1px var(--rule-2);
-}
-.ftg-pol-list .ftg-a {
-  font-size: 11px;
-}
-html.motion .ftg-pol[open] .ftg-pol-list {
-  animation: rv-fade 0.25s var(--ease-out);
+@media (hover: hover) {
+  .ftg-docs a:hover {
+    color: var(--paper);
+  }
 }
 
-/* A phone: the hours on one line (the label at the left, the figures in steel at the right), the address under
-   them, the email. No labels over the lists: the words say what they are. (The phone's bar books and calls: no
-   button here.) */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .ftg-hours {
+    font-size: 12.4vw;
+  }
+}
+/* A phone: the hours the whole column wide, then the address and the ways to reach the club; the phone's bar books and calls, so there
+   is no button here. */
 @media (max-width: 899px) {
   .ftg {
-    padding-top: 4px;
+    padding-top: 40px;
+    padding-bottom: 26px;
   }
   .ftg-bill {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 18px;
-    column-gap: 12px;
-    grid-template-areas: 'night night' 'mail where' 'nav nav';
-    padding: 16px 0 28px;
-  }
-  .ftg-bill .ftg-k {
-    display: none;
-  }
-  .ftg-side {
-    display: contents;
-  }
-  .ftg-night {
-    --hf: clamp(28px, 8.2vw, 34px);
-    --hgap: 10px;
-    --hdash: 20px;
-    --later: var(--hours); /* no button here: the line goes with the hours */
-    grid-area: night;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 12px;
-    text-align: left;
-  }
-  .ftg-night .ftg-k {
-    display: block;
-    margin: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
   }
   .ftg-hours {
-    grid-column: 2;
-    grid-row: 1;
+    font-size: calc((100vw - 2 * var(--pad)) / 4.4);
   }
-  .ftg-also {
-    grid-column: 2;
+  .ftg-side {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 16px;
+  }
+  .ftg-addr {
+    font-size: 18px;
+  }
+  .ftg-mail {
     grid-row: 2;
-    margin: 14px 0 -0.14em;
+    font-size: 16px;
+  }
+  .ftg-ics {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+  .ftg-ics .ic-btn {
+    width: 46px;
+    height: 46px;
   }
   .ftg-book {
     display: none;
   }
-  .ftg-nav {
-    grid-area: nav;
-    margin-top: 14px;
-  }
   .ftg-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(3, auto);
-    gap: 10px 12px;
-    align-self: stretch;
-  }
-  .ftg-reach {
-    display: contents;
-  }
-  .ftg-mail {
-    grid-area: mail;
-    justify-self: start;
-    align-self: baseline;
-  }
-  .ftg-ics {
-    grid-area: nav;
-    align-self: end;
-    justify-self: end;
-    gap: 8px;
-    margin: 0 0 -3px;
-  }
-  .ftg-ics .ic-btn {
-    width: 36px;
-    height: 36px;
-  }
-  .ftg-ics .ic-btn .fic {
-    width: 17px;
-    height: 17px;
-  }
-  .ftg-where {
-    grid-area: where;
-    justify-self: stretch;
-    align-self: baseline;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 20px;
   }
   .ftg-a {
-    padding: 5px 0 7px;
-    font-size: 11px;
-  }
-  /* the email on the left, the address on the right, one row */
-  .ftg-mail {
-    font-size: min(12.5px, 3.3vw);
-  }
-  .ftg-addr {
-    font-size: min(13px, 3.4vw);
-    line-height: 1.35;
-  }
-  .ftg-print {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 12px 0 0;
-    border-bottom: 0;
+    min-height: 44px;
+    font-size: 14px;
   }
   .ftg-fine {
-    gap: 4px 18px;
+    flex-direction: column;
+    gap: 10px;
   }
-  .ftg-copy {
-    font-size: 12px;
-  }
-  .ftg-pol > summary {
-    font-size: 10px;
-  }
-  .ftg-pol-list {
-    left: 0;
+  .ftg-docs {
+    gap: 4px 20px;
   }
 }
-/* the narrowest phones: the icons drawn in, clear of the longest word of the list beside them (Membership) */
 @media (max-width: 374px) {
+  .ftg-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .ftg-ics {
-    gap: 6px;
-  }
-  .ftg-ics .ic-btn {
-    width: 32px;
-    height: 32px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ftg-a,
-  .ftg-a::after,
-  .ftg-addr,
-  .ftg-pol-v {
-    transition: none;
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 8px;
   }
 }

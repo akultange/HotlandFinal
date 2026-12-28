@@ -1,0 +1,46 @@
+---
+// The language: its two letters at the top left; under them the three, each by its own name. The links keep the reader's place on the
+// page (scripts/site.ts, a[hreflang]). The header's bar and the phone menu's top row both carry one.
+import { type Lang, altPath, langTag, say } from '../data/i18n';
+interface Props {
+  lang: Lang;
+  path: string;
+  class?: string;
+}
+const { lang, path, class: cls } = Astro.props;
+const opts = [
+  { code: 'ru', short: 'RU', name: 'Русский', href: altPath(path, 'ru') },
+  { code: 'en', short: 'EN', name: 'English', href: altPath(path, 'en') },
+  { code: 'zh', short: '中文', name: '中文', href: altPath(path, 'zh') },
+];
+const here = opts.find((o) => o.code === lang)!;
+---
+
+<details class:list={['lgf', cls]} data-lgf>
+  <summary aria-label={`${say(lang, 'Язык', 'Language', '语言')}: ${here.name}`}>
+    <span aria-hidden="true">{here.short}</span>
+    <svg class="lgf-v" viewBox="0 0 10 7" aria-hidden="true" focusable="false">
+      <path d="M1 1l4 4 4-4" />
+    </svg>
+  </summary>
+  <ul class="lgf-list">
+    {opts.map((o) => (
+      <li>
+        <a
+          class="lgf-a"
+          href={o.href}
+          hreflang={langTag(o.code as Lang)}
+          lang={langTag(o.code as Lang)}
+          aria-current={o.code === lang ? 'true' : undefined}
+        >
+          {o.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<script>
+  import { popover } from '../scripts/popover';
+  document.querySelectorAll<HTMLDetailsElement>('[data-lgf]').forEach(popover);
+</script>

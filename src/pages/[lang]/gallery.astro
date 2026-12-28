@@ -1,52 +1,39 @@
 ---
-// The gallery: a short top (the name, big, its line under it, and how much there is to see, each half a way straight
-// to it), then the walk past the photographs (GalleryDepth), by night (GalleryNights), the films (GalleryFilms) and
-// the full-screen viewer that both open into (GalleryViewer).
+// «Медиа»: an issue of the club's own graphic novel. Its pages of ink panels, the first with the page's name and the nights in it
+// (GalleryIssue, GalleryNights); the four films of a night (GalleryFilms); the last word and the way on (GalleryNext); and the full-screen
+// viewer the panels open in (GalleryViewer).
 import Base from '../../layouts/Base.astro';
-import GalleryDepth from '../../components/GalleryDepth.astro';
 import GalleryFilms from '../../components/GalleryFilms.astro';
+import GalleryIssue from '../../components/GalleryIssue.astro';
 import GalleryNext from '../../components/GalleryNext.astro';
-import GalleryViewer from '../../components/GalleryViewer.astro';
 import GalleryNights from '../../components/GalleryNights.astro';
-import { tr, langPaths, say, type Lang } from '../../data/i18n';
-import { galleryText, galleryCount } from '../../data/gallery';
+import GalleryViewer from '../../components/GalleryViewer.astro';
+import { titleWidth } from '../../data/face';
+import { galleryText } from '../../data/gallery';
+import { tr, langPaths, type Lang } from '../../data/i18n';
 import '../../styles/page-title.css';
 import '../../styles/gallery.css';
-import { tenorWidth } from '../../data/tenor';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
-const count = galleryCount(lang);
-const bold = (s: string) => s.replace(/(\d+)/, '<b>$1</b>');
 const name = tr(galleryText.title, lang);
-// the page's name as big as every page's (PageTitle.astro): sized so it fits its column, in Tenor's capitals at the
-// page name's spacing (data/tenor.ts)
-const fit = Math.max(2.4, tenorWidth(name, 0.16)).toFixed(2);
 ---
 
-<Base lang={lang} title={tr(galleryText.title, lang)} description={tr(galleryText.description, lang)}>
-  {/* data-wall-still: the wall behind this page holds still while the page scrolls over it;
-       components/Wall.astro */}
-  <section class="gx-top wrap" data-wall-still>
-    {/* the page's name and its line under it, as on every page (PageTitle.astro) */}
-    <h1 class="ptitle-h gx-title">
-      <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fit}`}>
+<Base lang={lang} title={name} description={tr(galleryText.description, lang)}>
+  <GalleryIssue lang={lang}>
+    <h1 class="ptitle-h">
+      <span class="t-xl gx-name" style={`--fit:${titleWidth(name).toFixed(2)}`}>
         {name}
       </span>
-      <span
-        class="ptitle-sub"
-        set:html={say(lang, 'Клуб <em>изнутри</em>', 'Inside <em>the club</em>', '俱乐部<em>内部</em>')}
-      />
+      <span class="ptitle-sub" set:html={tr(galleryText.sub, lang)} />
     </h1>
-    <p class="gx-count">
-      <a href="#photos" data-gx-photos set:html={bold(count.photos)} />
-      {count.and}
-      <a href="#films" set:html={bold(count.films)} />
-    </p>
-    {/* the photographs by night: a row of names under the page's own */}
-    <GalleryNights lang={lang} place="top" />
-  </section>
-  <GalleryDepth lang={lang} />
+    <div class="gx-index">
+      <GalleryNights lang={lang} />
+      <a class="lnk gx-films" href="#films">
+        {tr(galleryText.films, lang)}
+      </a>
+    </div>
+  </GalleryIssue>
   <GalleryFilms lang={lang} />
   <GalleryNext lang={lang} />
   <GalleryViewer lang={lang} />

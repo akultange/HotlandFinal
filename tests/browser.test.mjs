@@ -244,15 +244,25 @@ test("the menu's tabs are worked with the arrows", { skip }, async () => {
   await page.context().close();
 });
 
-test('a headline that rises out of its mask keeps the tops of its Й and Ё', { skip }, async () => {
+test('the first screen is drawn, and can be stopped from the keyboard', { skip }, async () => {
   const page = await open('/ru/', { reducedMotion: 'no-preference' });
-  // the masks are the text splitter's own, so no page names their class: styles/motion.css
-  await page.waitForSelector('main .sl-mask', { state: 'attached', timeout: 15_000 });
-  const room = await page
-    .locator('main .sl-mask')
-    .first()
-    .evaluate((m) => parseFloat(getComputedStyle(m).paddingTop) / parseFloat(getComputedStyle(m).fontSize));
-  assert.ok(room >= 0.15, `${room}em above the line`);
+  await page.locator('[data-hero-scene].is-live canvas').first().waitFor({ state: 'attached', timeout: 30_000 });
+  const toggle = page.locator('[data-video-toggle]');
+  const says = await toggle.innerText();
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  assert.ok(await toggle.evaluate((b) => b.classList.contains('paused')));
+  assert.notEqual(await toggle.innerText(), says);
+  assert.deepEqual(page.wrong, []);
+  await page.context().close();
+});
+
+test('for less motion every drawing stands still', { skip }, async () => {
+  const page = await open('/ru/', { reducedMotion: 'reduce' });
+  await read(page);
+  assert.ok(await page.locator('.hv-still').isVisible());
+  assert.equal(await page.locator('main video').count(), 0);
+  assert.deepEqual(page.wrong, []);
   await page.context().close();
 });
 

@@ -1,11 +1,14 @@
 ---
-// Finding the club (styles in styles/visit.css): the About page's contacts.
-import Address from './Address.astro';
-import LineArt from './LineArt.astro';
+// «Как нас найти» (styles in styles/visit.css): the club from the street, its address as the largest thing said, when it is open and the
+// way there, then the ways to reach it, each a whole row. The club's number is never shown: "Request a call" and "Ask a question" open the
+// window where a visitor leaves theirs (Ask.astro).
+import Icon from './Icon.astro';
+import Spread from './Spread.astro';
+import type { IconName } from '../data/icons';
 import { visit } from '../data/content';
 import { ovl } from '../data/overlines';
-import { lineArt } from '../data/lineart';
-import { type Lang, ui, tr } from '../data/i18n';
+import { titleWidth } from '../data/face';
+import { type Lang, ui, tr, say } from '../data/i18n';
 import { site } from '../data/site';
 import '../styles/visit.css';
 interface Props {
@@ -15,86 +18,125 @@ interface Props {
 const { lang, id } = Astro.props;
 const t = ui[lang];
 
-// When, and the shows. Each fact: its value up to the first comma, the rest as a note under it ("21:00–06:00" + "пт–сб до 07:00"). A value
-// without spaces (a time range) never breaks, not even at its dash.
+// The street: one line across the page; on a phone two, parted where the longer of them is the shortest it can be. Its width, in em, sets
+// its size (visit.css). In Chinese the city stands before the street and is a line of its own.
+const street = site.street[lang];
+const words = lang === 'zh' ? [street.slice(0, 3), street.slice(3)] : street.split(' ');
+const join = (w: string[]) => w.join(lang === 'zh' ? '' : ' ');
+const widest = (lines: string[]) => Math.max(...lines.map((l) => titleWidth(l)));
+const lines = words
+  .slice(1)
+  .map((_, i) => [join(words.slice(0, i + 1)), join(words.slice(i + 1))])
+  .reduce((best, two) => (widest(two) < widest(best) ? two : best));
+
+// When it is open, and the shows. Each: its value up to the first comma, the rest as a note after it («21:00–06:00», «пт–сб до 07:00»).
 const facts = visit.rows.slice(0, 2).map((r) => {
-  const all = tr(r.v, lang);
-  const m = /[,，]/.exec(all);
-  const i = m ? m.index : -1;
-  const v = i > 0 ? all.slice(0, i) : all;
-  return {
-    k: tr(r.k, lang),
-    v,
-    whole: !/\s/.test(v),
-    sep: m?.[0] === '，' ? '，' : ', ',
-    note: i > 0 ? all.slice(i + 1).trim() : '',
-  };
+  const [v, ...rest] = tr(r.v, lang).split(/[,，]/);
+  return { k: tr(r.k, lang), v, note: rest.join(', ').trim() };
 });
+
+// The sign of WhatsApp, on the same square of 28 as the site's others (data/icons.ts has none of it; from the Simple Icons set, CC0).
+const WHATSAPP =
+  '<path transform="translate(2.6 2.6) scale(.95)" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>';
+type Way = { k: string; v: string; ic: IconName | 'whatsapp'; href?: string; contact?: 'callback' | 'question' };
+const ways: Way[] = (
+  [
+    {
+      k: t.callback,
+      v: say(lang, 'Менеджер перезвонит', 'A manager calls you back', '经理会给您回电'),
+      contact: 'callback',
+      ic: 'phone',
+    },
+    {
+      k: t.ask,
+      v: say(lang, 'Ответим, где удобно', 'Answered where you like', '在您方便的渠道回复'),
+      contact: 'question',
+      ic: 'lips',
+    },
+    {
+      k: t.whatsapp,
+      v: say(lang, 'Написать менеджеру', 'Message a manager', '联系经理'),
+      href: site.whatsapp,
+      ic: 'whatsapp',
+    },
+    { k: t.telegram, v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'), href: site.telegram, ic: 'telegram' },
+  ] satisfies Way[]
+).filter((w) => w.contact || w.href); // a messenger the club doesn't have yet is left out: site.ts
 ---
 
-{/* VISIT: read top to bottom: where, the car at the side entrance across the page, then when and the way there */}
-<section class="sec" id={id} aria-labelledby={`${id}-h`} data-visit>
-  <div class="wrap vs-wrap">
-    <div class="vs-head">
-      <p class="ovl">{tr(ovl.visit, lang)}</p>
-      <h2 class="t-l" id={`${id}-h`} set:html={tr(visit.title, lang)} />
-      {/* --len: how many letters the street has to fit on a phone's line */}
-      <p class="vs-addr" style={`--len:${site.street[lang].length}`}>
-        <Address lang={lang} />
-      </p>
-    </div>
-    <figure class="vs-fig">
-      <div class="vs-plate ab-plate">
-        <LineArt name="car" class="vs-car" label={tr(lineArt.car.alt, lang)} />
-      </div>
-    </figure>
-    {/* --n: how many, for the row */}
-    <dl class="vs-facts" style={`--n:${facts.length}`}>
-      {facts.map((f) => (
-        <div class="vs-fact">
-          <dt>{f.k}</dt>
-          <dd>
-            <b class:list={{ whole: f.whole }}>{f.v}</b>
-            {f.note && (
-              <span>
-                {f.sep}
-                {f.note}
-              </span>
-            )}
-          </dd>
-        </div>
+<Spread
+  id={id}
+  class="vs"
+  src="/media/ink-front.webp"
+  alt={say(
+    lang,
+    'Рисунок тушью: клуб с улицы, высокий дверной проём в красном неоне, над ним красное полотнище с буквой H, ступени и силуэты гостей в дверях',
+    'An ink drawing: the club from the street, a tall doorway edged in red neon, a red banner with an H over it, the steps and the silhouettes of guests in the door',
+    '墨线画：从街上看俱乐部，高大的门廊镶着红色霓虹，上方是印有字母H的红色旗帜，台阶上与门内是宾客的剪影',
+  )}
+  h="clamp(520px, 56vw, 980px)"
+  pos="60% 50%"
+  posM="80% 50%"
+>
+  <div class="vs-head">
+    <p class="ovl">{tr(ovl.visit, lang)}</p>
+    <h2 class="t-l" set:html={tr(visit.title, lang)} />
+  </div>
+  <div class="vs-where" style={`--w:${titleWidth(street).toFixed(2)};--w-m:${widest(lines).toFixed(2)}`}>
+    <p class="vs-street struck worn">
+      {lines.map((l, i) => (
+        <>
+          {i > 0 && lang !== 'zh' && ' '}
+          <span>{l}</span>
+        </>
       ))}
-    </dl>
-    <div class="btns vs-btns">
-      <a class="btn btn-crimson" href={site.mapUrl} target="_blank" rel="noopener">
-        {t.directions}
-      </a>
+    </p>
+    {site.city[lang] && <p class="vs-city struck">{site.city[lang]}</p>}
+  </div>
+  <div class="vs-foot">
+    <div class="vs-when">
+      <dl class="rows">
+        {facts.map((f) => (
+          <div class="row">
+            <dt class="label">{f.k}</dt>
+            <dd>
+              <b class="t-m">{f.v}</b>
+              {f.note && <span class="vs-note">{f.note}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div class="btns">
+        <a class="btn btn-crimson" href={site.mapUrl} target="_blank" rel="noopener">
+          {t.directions}
+        </a>
+      </div>
     </div>
+    <ul class="case vs-ways" aria-label={say(lang, 'Связаться с клубом', 'Reach the club', '联系俱乐部')}>
+      {ways.map((w) => {
+        const Tag = w.contact ? 'button' : 'a';
+        const to = w.contact
+          ? { type: 'button', 'data-contact': w.contact }
+          : { href: w.href, target: '_blank', rel: 'noopener' };
+        return (
+          <li>
+            <Tag class="case-row" {...to}>
+              <span class="case-ic">
+                {w.ic === 'whatsapp' ? (
+                  <svg class="ic" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true" set:html={WHATSAPP} />
+                ) : (
+                  <Icon name={w.ic} />
+                )}
+              </span>
+              <span class="case-words">
+                <span class="case-t">{w.k}</span>
+                <span class="case-x">{w.v}</span>
+              </span>
+              <i class="vs-go" aria-hidden="true" />
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
   </div>
-  <div class="wrap vs-more">
-    <slot />
-  </div>
-</section>
-
-<script>
-  import { onceOpen } from '../scripts/door';
-
-  // Finding us: the block's entrance (visit.css): with motion on, once, when the block comes into view after the 18+
-  // question. Nothing is hidden unless this runs (.vs-wait), and nothing at all without html.motion. It watches the
-  // block itself, not what a page adds under it (About's ways to reach us), so a long section on a short screen still
-  // gets far enough into view. (The drawing draws itself in: LineArt.astro.)
-  const sec = document.querySelector<HTMLElement>('[data-visit]');
-  const root = document.documentElement;
-  if (sec && root.classList.contains('motion')) {
-    sec.classList.add('vs-wait');
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        sec.classList.add('vs-on');
-        io.disconnect();
-      },
-      { threshold: 0.3 },
-    );
-    onceOpen(() => io.observe(sec.querySelector('.vs-wrap') || sec));
-  }
-</script>
+</Spread>

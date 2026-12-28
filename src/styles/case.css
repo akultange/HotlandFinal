@@ -1,0 +1,101 @@
+/* A list of what is chosen, included or kept to. A row: a drawn sign, the thing by name with its line under it, and at the end what can be
+   done with it (a box to tick, an arrow, a price). */
+.case {
+  display: grid;
+  width: 100%;
+  border-top: 1px solid var(--rule);
+}
+.case-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px clamp(18px, 1.5vw, 24px);
+  width: 100%;
+  min-height: 76px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  color: var(--paper);
+}
+/* the sign in its box; .is-bare: without one */
+.case-ic {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 48px;
+  border: 1px solid var(--rule-2);
+  color: var(--paper);
+}
+.case-ic svg {
+  width: 30px;
+  height: 30px;
+}
+.case-ic.is-bare {
+  width: 34px;
+  border: 0;
+}
+.case-row:has(> .case-ic.is-bare) {
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+}
+.case-words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.case-t {
+  font: 600 clamp(15.5px, 1.15vw, 17px)/1.3 var(--f-text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+.case-x {
+  font: 400 15.5px/1.4 var(--f-text);
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+/* the box to tick, with her lipstick */
+.case-box {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--rule-2);
+}
+.case-box::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  bottom: 2px;
+  width: 28px;
+  height: 25px;
+  background: var(--tick) 0 100% / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.26s var(--ease-out);
+}
+:root {
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 27'%3E%3Cpath d='M1.500 14.500c1.800-1.700 3.700-1.700 5 .300 1.500 2.300 2.500 4.300 3.400 6.300C13.500 13.800 18.700 7 27.800.7c1-.4 1.700.300 1 1.300C21.500 9.700 16.800 17 13.300 25c-1 1.900-4.300 2.200-5.400.200C5.900 21.500 4.200 18.400 1.600 16.300c-.700-.600-.700-1.200-.100-1.800Z' fill='%23ff2b18'/%3E%3C/svg%3E");
+}
+.case-row.on .case-box::after,
+.case-row[aria-pressed='true'] .case-box::after,
+.case-row:has(:checked) .case-box::after {
+  clip-path: inset(0);
+}
+@media (hover: hover) {
+  :is(a, button, label).case-row:hover :is(.case-ic, .case-t) {
+    color: var(--red-lit);
+  }
+}
+@media (max-width: 899px) {
+  .case-row {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    min-height: 72px;
+  }
+  .case-ic {
+    width: 56px;
+    height: 44px;
+  }
+  .case-ic svg {
+    width: 27px;
+    height: 27px;
+  }
+}

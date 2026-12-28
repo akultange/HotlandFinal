@@ -7,15 +7,12 @@
         "ru": "Courchevel",
         "en": "Courchevel"
       },
-      "img": "poster-2-courchevel.webp",
-      "loop": "poster-2-courchevel-loop.mp4",
+      "img": "ink-poster-courchevel.webp",
       "alt": {
-        "ru": "блондинка в белом меху и кристаллах, бокал шампанского, падает снег",
-        "en": "Courchevel: a blonde in white fur and crystals, a glass of champagne, falling snow",
-        "zh": "Courchevel：身披白色皮草、佩戴水晶的金发女郎，一杯香槟，雪花飘落"
-      },
-      "zoom": 1.2,
-      "drop": 18
+        "ru": "рисунок тушью: блондинка с длинными волосами в белом меху, красные губы",
+        "en": "an ink drawing: a blonde with long hair in white fur, red lips",
+        "zh": "水墨画：身披白色皮草的长发金发女郎，红唇"
+      }
     },
     {
       "slug": "velvet",
@@ -24,12 +21,11 @@
         "ru": "Velvet",
         "en": "Velvet"
       },
-      "img": "poster-1-velvet.webp",
-      "loop": "poster-1-velvet-loop.mp4",
+      "img": "ink-poster-velvet.webp",
       "alt": {
-        "ru": "артистка в бархатном корсете и длинных перчатках на фоне багрового занавеса",
-        "en": "Velvet: an artist in a velvet corset and opera gloves before a crimson curtain",
-        "zh": "Velvet：身着天鹅绒束身衣、戴长手套的艺人，背后是深红色帷幕"
+        "ru": "рисунок тушью: артистка с тёмными волнами волос перед красным занавесом, красные губы",
+        "en": "an ink drawing: an artist with dark waves of hair before a red curtain, red lips",
+        "zh": "水墨画：红色帷幕前一头深色卷发的艺人，红唇"
       }
     },
     {
@@ -39,12 +35,11 @@
         "ru": "Ritual",
         "en": "Ritual"
       },
-      "img": "poster-3-ritual.webp",
-      "loop": "poster-3-ritual-loop.mp4",
+      "img": "ink-poster-ritual.webp",
       "alt": {
-        "ru": "девушка в кружевной маске среди чёрных свечей и багрового воска",
-        "en": "Ritual: a woman in a lace mask among black candles and crimson wax",
-        "zh": "Ritual：戴蕾丝面具的女子，身处黑色蜡烛与深红蜡油之间"
+        "ru": "рисунок тушью: девушка в кружевной маске, кружево до подбородка, красные губы",
+        "en": "an ink drawing: a woman in a lace mask, lace up to her chin, red lips",
+        "zh": "水墨画：戴蕾丝面具的女子，蕾丝高领，红唇"
       }
     }
   ],

@@ -1,9 +1,11 @@
 ---
-// "Request a call" and "Ask a question" (styles in styles/ask.css; its controls are the booking window's,
-// styles/apply.css). The club's own number is never shown on the site: a visitor leaves theirs, and a manager calls
+// "Request a call" and "Ask a question": a card of paper over the page (styles/ask.css; the paper and its fields, styles/apply.css). The
+// club's own number is never shown on the site: a visitor leaves theirs, and a manager calls
 // back or answers the question. It sends to /api/booking like the booking (the managers' Telegram); if that fails,
 // everything typed stays to send again, and the same words are ready to send in WhatsApp.
 import ConsentLine from './ConsentLine.astro';
+import Icon from './Icon.astro';
+import marks from '../data/marks.json';
 import { ui, say, type Lang } from '../data/i18n';
 import { site } from '../data/site';
 import { keepShort } from '../data/format';
@@ -72,6 +74,7 @@ const L = {
 }[lang];
 // where to answer a question: the booking's three plates
 const vias = ['WhatsApp', 'Telegram', f.call];
+const kiss = marks['kiss-1'];
 const script = {
   hello: L.hello,
   sending: f.sending,
@@ -89,7 +92,7 @@ const script = {
   data-wa={site.whatsapp}
   data-l={JSON.stringify(script)}
 >
-  <form class="ask-box" method="dialog" novalidate data-mode="callback" data-state="form">
+  <form class="ask-box on-paper" method="dialog" novalidate data-mode="callback" data-state="form">
     <header class="ask-top">
       <div
         class="ask-switch"
@@ -104,10 +107,8 @@ const script = {
           {t.ask}
         </button>
       </div>
-      <button class="ask-x" type="button" data-ask-close aria-label={t.close}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+      <button class="sheet-x" type="button" data-ask-close aria-label={t.close}>
+        <Icon name="close" />
       </button>
     </header>
 
@@ -157,7 +158,7 @@ const script = {
 
       {/* sent */}
       <div class="ask-done apl-end" role="status" hidden>
-        <span class="apl-mark" aria-hidden="true"></span>
+        <img class="sheet-kiss" src="/img/ink/kiss-1.webp" width={kiss[0]} height={kiss[1]} alt="" loading="lazy" decoding="async" />
         <p class="ask-h" tabindex="-1">
           <span data-only="callback">{L.doneCallback}</span>
           <span data-only="question" hidden>

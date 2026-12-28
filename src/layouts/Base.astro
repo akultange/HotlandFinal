@@ -6,16 +6,15 @@ import '../styles/global.css';
 import '../styles/type.css';
 import '../styles/motion.css';
 import '../styles/controls.css';
-import '../styles/prints.css';
-import '../styles/wall.css';
+import '../styles/panels.css';
+import '../styles/ground.css';
 import '../styles/nav.css';
-import '../styles/ask.css';
+import '../styles/case.css';
 import '../styles/apply.css';
-import '../styles/book.css';
+import '../styles/ask.css';
 import '../styles/footer.css';
 import '../styles/landscape.css';
 import Header from '../components/Header.astro';
-import Wall from '../components/Wall.astro';
 import Footer from '../components/Footer.astro';
 import AgeGate from '../components/AgeGate.astro';
 import MobileBar from '../components/MobileBar.astro';
@@ -27,8 +26,6 @@ import { site } from '../data/site';
 import { type Lang, altPath, ui, langTag, say } from '../data/i18n';
 import fonts from '../data/fonts.json';
 import { LILY_MARK, LILY_MARK_BOX } from '../data/lily';
-import { flowerGlow } from '../data/art';
-import { logoSteel } from '../data/art-steel';
 import { inlineScript } from '../data/inline';
 import { KEY } from '../data/key';
 
@@ -63,7 +60,7 @@ const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
 // What is fetched early (scripts/early.ts): what the page shows first, and, with the door in front of it, the files of the
 // door's scene (written in by the build, tools/build/assets.mjs).
 const early = {
-  page: [{ href: '/img/concrete/concrete.webp' }, { href: '/img/concrete/mottle.webp' }, ...first],
+  page: first,
   ...(gate ? { door: '__DOOR_FILES__' } : {}),
 };
 // the scripts that run before the page is drawn
@@ -75,25 +72,10 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${line}`
 const card = { title: title || line, text: site.addressCard[lang] };
 const path = Astro.url.pathname;
 const abs = (p: string) => new URL(p, Astro.site).href;
-// The face the first screen needs (styles/fonts.css: Tenor Sans, the brandbook's one face), fetched alongside the
-// page instead of after its stylesheet: the page's own letters, and Latin, where the digits.
-const preload = (lang === 'ru' ? ['tenor-sans-cyr', 'tenor-sans-lat'] : ['tenor-sans-lat']).map(
-  (k) => fonts[k as keyof typeof fonts],
-);
-// The fade that shortens the logo's sign where the whole needle has no room (Logo.astro, sign "tight"), in capitals from
-// the name's middle: whole to 1.245, gone by 1.793.
-const fade = (() => {
-  const cap = logoSteel.foot - logoSteel.top,
-    middle = (logoSteel.top + logoSteel.foot) / 2;
-  const [whole, gone] = [1.245, 1.793];
-  return {
-    x: logoSteel.stem - 52,
-    w: 112,
-    y: +(middle - gone * cap).toFixed(2),
-    h: +(2 * gone * cap).toFixed(2),
-    stop: +((gone - whole) / (2 * gone)).toFixed(3),
-  };
-})();
+// The faces the first screen needs (styles/fonts.css), fetched alongside the page instead of after its stylesheet: the title's and the
+// text's, in the page's own letters.
+const letters = lang === 'ru' ? 'cyr' : 'lat';
+const preload = (['title', 'text'] as const).map((face) => fonts[`ink-${face}-${letters}`]);
 ---
 
 <!doctype html>
@@ -108,7 +90,7 @@ const fade = (() => {
     />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#070707" />
+    <meta name="theme-color" content="#050505" />
     {/* dark from the first moment, before the stylesheet is read: no white flash while a page opens */}
     <meta name="color-scheme" content="dark" />
     {/* iPhone: a time or a price that looks like a phone number stays plain text (the real numbers are links) */}
@@ -169,41 +151,8 @@ const fade = (() => {
     <a class="skip" href="#main">
       {say(lang, 'К содержанию', 'Skip to content', '跳至正文')}
     </a>
-    {/* the wall: the ground of every page, behind everything (Wall.astro, styles/wall.css) */}
-    <Wall />
     <svg class="svg-defs" aria-hidden="true" focusable="false">
       <defs>
-        {/* Steel: the brandbook's (HotLand.pdf, «Фирменные цвета», and the logo's letters, top to bottom: dark
-             at the top, the bright band above the middle, the dark under it, a light edge, dark at the foot). */}
-        <linearGradient id="g-steel" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#747c83" />
-          <stop offset=".2" stop-color="#abb2b5" />
-          <stop offset=".4" stop-color="#e2e5e6" />
-          <stop offset=".6" stop-color="#8e979d" />
-          <stop offset=".8" stop-color="#bcc3c7" />
-          <stop offset="1" stop-color="#737e85" />
-        </linearGradient>
-        {/* the same steel on the slant, for a tall thin piece such as the lily: top to bottom it would be bands */}
-        <linearGradient id="g-steel-d" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#747c83" />
-          <stop offset=".22" stop-color="#b3babd" />
-          <stop offset=".42" stop-color="#eef0f1" />
-          <stop offset=".58" stop-color="#8e979d" />
-          <stop offset=".8" stop-color="#c3c9cc" />
-          <stop offset="1" stop-color="#6f7980" />
-        </linearGradient>
-        {/* The club's logo: the gradients its glowing sign is drawn with (Logo.astro, the door), and the fade that
-             shortens the sign where the whole needle has no room. */}
-        <Fragment set:html={logoSteel.defs + flowerGlow.defs} />
-        <linearGradient id="hx-fade" gradientUnits="userSpaceOnUse" x1="0" y1={fade.y} x2="0" y2={fade.y + fade.h}>
-          <stop offset="0" stop-color="#fff" stop-opacity="0" />
-          <stop offset={fade.stop} stop-color="#fff" />
-          <stop offset={1 - fade.stop} stop-color="#fff" />
-          <stop offset="1" stop-color="#fff" stop-opacity="0" />
-        </linearGradient>
-        <mask id="hx-tight" maskUnits="userSpaceOnUse" x={fade.x} y={fade.y} width={fade.w} height={fade.h}>
-          <rect x={fade.x} y={fade.y} width={fade.w} height={fade.h} fill="url(#hx-fade)" />
-        </mask>
         {/* the brandbook's lily (its second graphic element, the club's secret symbol): drawn once, used where
              it shows */}
         <symbol id="hl-lily-mark" viewBox={LILY_MARK_BOX}>
@@ -230,7 +179,7 @@ const fade = (() => {
       import '../scripts/motion';
     </script>
     <script>
-      import '../scripts/pictures';
+      import '../scripts/marks';
     </script>
     {/* just come from the page in another language: to the same place on it, before it is first drawn */}
     <script is:inline set:html={arrive} />

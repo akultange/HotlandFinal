@@ -1,0 +1,11 @@
+---
+// A drawn sign (data/icons.ts, made from the sprite in tools/ink): a stroke of paper on black, in the size its place gives it.
+import { icons, type IconName } from '../data/icons';
+interface Props {
+  name: IconName;
+  class?: string;
+}
+const { name, class: cls } = Astro.props;
+---
+
+<svg class:list={['ic', cls]} viewBox="0 0 28 28" fill="currentColor" aria-hidden="true" focusable="false" set:html={icons[name]} />

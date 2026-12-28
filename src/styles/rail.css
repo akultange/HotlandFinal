@@ -1,11 +1,9 @@
-/* A row of cards to swipe (scripts/rail.ts): how a phone shows a set that a computer shows as a list beside its
-   picture (the show's numbers, the parties' scenes, the night's acts, the club's rooms). So on a phone each item
-   is a card of its own: its picture (or its drawing) and under it its name and its words, one card in front, the
-   next one showing at the screen's edge, as the club's cards do (member-cards.css). */
+/* A row of cards to swipe (scripts/rail.ts): how a phone shows a set that a computer shows side by side. One card in front, the next one
+   showing at the screen's edge. Under the row its marks: one short line for each card, the one in front red. */
 @media (max-width: 899px) {
   .rail {
-    --rail-card: min(calc(100vw - 2 * var(--pad) - 40px), 420px);
-    --rail-gap: 14px;
+    --rail-card: min(calc(100vw - 2 * var(--pad) - 36px), 440px);
+    --rail-gap: 10px;
     display: flex;
     align-items: flex-start;
     gap: var(--rail-gap);
@@ -35,121 +33,33 @@
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
-  .rail-card:focus-visible {
-    outline: var(--seam) solid var(--light);
-    outline-offset: 4px;
-  }
-
-  /* the picture: at full light in front, back in the dark at the edge */
-  .rail-pic {
-    position: relative;
-    overflow: hidden;
-    transition: opacity 0.45s ease;
-  }
-  .rail-card:not(.is-front) .rail-pic {
-    opacity: 0.42;
-  }
   .rail-card:not(.is-front) {
     cursor: pointer;
   }
-
-  /* the name over its line, then the words; only the card in front shows them */
+  .rail-pic {
+    position: relative;
+    overflow: hidden;
+  }
+  /* the name, then the words */
   .rail-cap {
     display: grid;
     justify-items: start;
-    gap: 12px;
-    padding-top: 18px;
-    transition: opacity 0.35s ease;
-  }
-  .rail-card:not(.is-front) .rail-cap {
-    opacity: 0;
-    pointer-events: none;
+    gap: 10px;
+    padding-top: 16px;
   }
   .rail-cap .btn {
-    margin-top: 6px;
+    margin-top: 8px;
   }
   .rail-name {
-    position: relative;
-    justify-self: stretch;
-    padding-bottom: 13px;
-    border-bottom: 1px solid var(--rule);
-    font: 400 clamp(14px, 3.8vw, 16.5px)/1.15 var(--f-text);
-    color: var(--shirt);
-  }
-  .rail-name::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(var(--needle-line-h) / -2 - 0.5px);
-    height: var(--needle-line-h);
-    background: var(--needle-line);
-    pointer-events: none;
-    opacity: 0;
-    transform: scaleX(0.04);
-    transition:
-      opacity 0.35s var(--ease-on),
-      transform 0.5s var(--ease-on);
-  }
-  .rail-card.is-front .rail-name::after {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.3s var(--ease-on) 0.1s,
-      transform 0.9s var(--ease-grow) 0.14s;
-  }
-  .rail-cap .body {
-    max-width: 40ch;
-    font-size: var(--text);
-    line-height: 1.55;
-    text-wrap: pretty;
-  }
-
-  /* the marks: one short hairline for each card, the one in front long and white (scripts/rail.ts makes them,
-     one button each, named for its card); each mark is a finger's width to press */
-  .rail-dots {
-    display: flex;
-    align-items: center;
-    margin: 12px 0 0 -6px;
-  }
-  .rail-dot {
-    position: relative;
-    flex: none;
-    width: 34px;
-    height: 34px;
-    -webkit-tap-highlight-color: transparent;
-    transition: width 0.5s var(--ease-out);
-  }
-  .rail-dot::before {
-    content: '';
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    top: 50%;
-    height: 2px;
-    margin-top: -1px;
-    background: rgb(230 231 233 / 0.26);
-    transition:
-      background-color 0.4s ease,
-      box-shadow 0.4s ease;
-  }
-  .rail-dot.is-on {
-    width: 58px;
-  }
-  .rail-dot.is-on::before {
-    background: var(--shirt);
-    box-shadow: 0 0 7px rgb(255 241 213 / 0.45);
-  }
-  .rail-dot:focus-visible {
-    outline: none;
-  }
-  .rail-dot:focus-visible::before {
-    box-shadow: 0 0 0 1px var(--light);
+    font: 900 34px/1 var(--f-title);
+    text-transform: uppercase;
+    word-spacing: 0.08em;
+    color: var(--paper);
   }
 
   /* the first time the row is in sight, it leans toward the next card and back: there is more to see */
   html.motion .rail.is-hint .rail-card {
-    animation: rail-hint 1.3s cubic-bezier(0.45, 0, 0.2, 1) 0.2s 1 both;
+    animation: rail-hint 0.9s cubic-bezier(0.45, 0, 0.2, 1) 0.2s 1 both;
   }
   @keyframes rail-hint {
     0%,
@@ -161,17 +71,33 @@
     }
   }
 }
+
+/* the marks (scripts/rail.ts makes them, one button each, named for its card): each a finger's height to press */
+.rail-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rail-dot {
+  position: relative;
+  flex: 0 1 36px;
+  height: 40px;
+  -webkit-tap-highlight-color: transparent;
+}
+.rail-dot::before {
+  content: '';
+  position: absolute;
+  inset: 19px 0;
+  background: var(--rule-2);
+  transition: background-color 0.2s linear;
+}
+.rail-dot.is-on::before {
+  inset-block: 18px;
+  background: var(--red-lit);
+}
 @media (min-width: 900px) {
   .rail-dots {
     display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rail-pic,
-  .rail-cap,
-  .rail-name::after,
-  .rail-dot,
-  .rail-dot::before {
-    transition: none;
   }
 }

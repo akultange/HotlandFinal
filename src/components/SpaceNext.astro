@@ -1,35 +1,30 @@
 ---
-// The way on from Интерьер to Караоке and back (data/spaces.ts, next): the other section's name in the headings'
-// capitals, its words and the way there, beside its picture hung on the wall; the whole of it one link.
+// The way on from Интерьер to Караоке and back (data/spaces.ts, next): the other section's drawing and, on its foot, its name, its words and
+// the way there; the whole of it one link.
 import { type Lang, ui, tr } from '../data/i18n';
-import { tenorWidth } from '../data/tenor';
 import { keepShort } from '../data/format';
-import SpacePrint from './SpacePrint.astro';
 import type { SpaceNext } from '../data/spaces';
+import SpaceArt from './SpaceArt.astro';
 interface Props {
   lang: Lang;
   next: SpaceNext;
+  /** how wide the drawing shows (the `sizes` of its copies) */
+  sizes: string;
+  /** the sides where it is cut (SpaceArt.astro) */
+  shade?: ('top' | 'left' | 'right' | 'foot')[];
+  class?: string;
 }
-const { lang, next } = Astro.props;
-const name = tr(next.name, lang);
-const fit = [`--fit:${Math.max(2, tenorWidth(name, 0.12)).toFixed(2)}`].join(';');
+const { lang, next, sizes, shade = [], class: cls } = Astro.props;
 ---
 
-<a class="sp-next" href={`/${lang}/${next.page}/`}>
-  <span class="sp-next-words">
-    <span class="t-l sp-name sp-next-name" style={fit} data-rise>
-      {name}
-    </span>
-    <span class="sp-words" data-rise set:html={keepShort(tr(next.line, lang), lang)} />
-    <span class="lnk sp-next-go" data-rise>
-      {ui[lang].more}
-    </span>
-  </span>
-  <SpacePrint
-    lang={lang}
-    shot={next.shot}
-    ratio="16 / 10"
-    sizes="(max-width: 899px) 92vw, 52vw"
-    class="sp-next-print"
-  />
+<a class:list={['sp-next', cls]} href={`/${lang}/${next.page}/`}>
+  <div class="sp-next-crop">
+    <SpaceArt lang={lang} art={next.art} sizes={sizes} />
+    {shade.map((side) => <i class:list={['shade', side !== 'foot' && `is-${side}`]} aria-hidden="true" />)}
+  </div>
+  <div class="sp-next-words">
+    <span class="t-l sp-name">{tr(next.name, lang)}</span>
+    <span class="lead" set:html={keepShort(tr(next.line, lang), lang)} />
+    <span class="lnk">{ui[lang].more}</span>
+  </div>
 </a>

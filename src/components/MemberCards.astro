@@ -1,313 +1,134 @@
 ---
-// The club's three cards (membership; styles in styles/member-cards.css). Each is set as a real club card: the club's logo
-// across its middle, whole, the sign through the L from near the card's top edge to just above its foot line, the
-// card's name in small capitals at the foot and a member's number beside it.
-import { type Lang, ui, tr } from '../data/i18n';
-import { keepShort } from '../data/format';
-import { tiers, membership } from '../data/content';
-import { logoDark } from '../data/art';
-import { LILY_MARK } from '../data/lily';
+// The club's three cards (styles/member-cards.css). Each stands straight, a real card's shape, printed flat in one of the site's inks: paper
+// with her kiss on it, black ruled in white, red. The light on it is hatched. Beside the card its name, large, what it opens and what comes
+// with it. The older the whisky it is named for, the larger the card.
 import Logo from './Logo.astro';
+import marks from '../data/marks.json';
+import { tr, type Lang } from '../data/i18n';
+import { keepShort } from '../data/format';
+import { titleWidth } from '../data/face';
+import { tiers, membership } from '../data/content';
 import '../styles/member-cards.css';
-const { lang } = Astro.props as { lang: Lang };
-const finish = ['silver', 'black', 'bordeaux'];
-const hasHead = Astro.slots.has('head');
-// The club's lily over the whole face of each card in clear varnish (spot UV): a tile of two lilies, the second half
-// a step over and down, used as the varnish's mask (member-cards.css, .vcard-uv).
-const uvTile = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 48'><g fill='#fff'><path transform='translate(4 2) scale(.145)' d='${LILY_MARK}'/><path transform='translate(19 26) scale(.145)' d='${LILY_MARK}'/></g></svg>`;
-const uv = `url("data:image/svg+xml,${encodeURIComponent(uvTile)}")`;
-/** The tiers' names: under the section's own heading when it has one, else straight under the page's title. */
-const Title = hasHead ? 'h3' : 'h2';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+/* The light on a card, in strokes of the pen: on the slant the drawings are hatched on, none quite like the next. */
+const W = 856;
+const H = 540;
+const LEAN = 0.364; // how far a stroke runs sideways for each unit it climbs
+const f = (n: number) => String(Math.round(n * 10) / 10);
+const random = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+/** A corner in shadow: strokes that stand on the card's foot, closed into black where they stand and drawn out to a point. They begin at
+ *  `from` along the foot and reach `top` at the card's right side. */
+function shadow(seed: number, from: number, top: number, closed: number) {
+  const rnd = random(seed);
+  const step = 13;
+  const rise = (H - top) / (W - from);
+  let d = '';
+  for (let x = from - 40, i = 0; x < W + 20; x += step, i++) {
+    const full = ((x - from + 60) * rise) / (1 - LEAN * rise);
+    if (full < 8) continue;
+    const tall = full * ((i % 2 ? 0.72 : 1) + (rnd() - 0.5) * 0.3);
+    const foot = tall * closed;
+    const bow = (rnd() - 0.5) * 2.4;
+    const at = (y: number, dx: number) => `${f(x + y * LEAN + dx)} ${f(H + 2 - y)}`;
+    const mid = (foot + tall) / 2;
+    d += `M${at(0, -0.8)}L${at(foot, -0.8)}Q${at(mid, bow)} ${at(tall, step / 2)}Q${at(mid, step * 0.62 + bow)} ${at(foot, step + 0.8)}L${at(0, step + 0.8)}Z`;
+  }
+  return d;
+}
+/** A corner in light: slivers, pointed at both ends, from the card's top edge down, longest at its left side. */
+function light(seed: number) {
+  const rnd = random(seed);
+  const step = 12;
+  const n = 27;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    const y1 = -10 + rnd() * 34;
+    const y2 = 60 + 330 * (1 - t) - rnd() * 34;
+    const x = (y: number) => -150 + i * step + (H - y) * LEAN;
+    const thick = step * 0.62 * (0.35 + Math.sin(Math.PI * t) ** 0.7 * 0.75) * (0.8 + rnd() * 0.4);
+    const mid = y1 + (y2 - y1) * (0.4 + rnd() * 0.2);
+    d += `M${f(x(y1))} ${f(y1)}Q${f(x(mid) + thick)} ${f(mid)} ${f(x(y2))} ${f(y2)}Q${f(x(mid) - thick)} ${f(mid)} ${f(x(y1))} ${f(y1)}Z`;
+  }
+  return d;
+}
+const cards = [
+  { ink: 'paper', strokes: shadow(5, 250, 250, 0.42) },
+  { ink: 'black', strokes: light(31) },
+  { ink: 'red', strokes: shadow(15, 190, 305, 0.4) },
+];
+const kiss = marks['kiss-1'];
 ---
 
-<div class="vfield" style={`--uv: ${uv}`}>
-  {/* the gradients of the logo for light ground, for the steel card: Logo.astro */}
-  <svg class="svg-defs" aria-hidden="true" focusable="false">
-    <defs set:html={logoDark.defs} />
-  </svg>
-  {hasHead && <slot name="head" />}
-  <div class="vdeck" data-deal data-lenis-prevent-horizontal>
-    {tiers.map((p, i) => (
-      <article class:list={['vtier', `vtier-${finish[i % finish.length]}`]}>
-        <div class="vcard" aria-hidden="true">
-          <div class="vcard-in">
-            <span class="vcard-uv"></span>
-            <Logo class="vcard-logo" tone={finish[i % finish.length] === 'silver' ? 'dark' : 'steel'} />
-            <span class="vcard-foot">
-              <span class="vcard-tier">{tr(p.name, lang)}</span>
-              <span class="vcard-no">№&nbsp;0001</span>
-            </span>
-            <span class="vcard-sheen"></span>
-            <span class="vcard-glint"></span>
-            <span class="vcard-glare"></span>
+<div class="mcards">
+  {tiers.map((p, i) => {
+    const name = tr(p.name, lang);
+    const card = cards[i % cards.length];
+    return (
+      <article class="mrow">
+        <div class={`mcard inked is-${card.ink}`} aria-hidden="true" data-card>
+          <div class="mcard-face">
+            <svg class="mcard-strokes" viewBox={`0 0 ${W} ${H}`} focusable="false">
+              <path d={card.strokes} />
+            </svg>
+            <Logo class="mcard-logo" sign="full" />
+            {card.ink === 'paper' && (
+              <img
+                class="mcard-kiss"
+                src="/img/ink/kiss-1.webp"
+                width={kiss[0]}
+                height={kiss[1]}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <p class="mcard-foot">
+              <span>{name}</span>
+              <span class="mcard-no">№&nbsp;0001</span>
+            </p>
           </div>
         </div>
-        <div class="vtier-body">
-          <Title class="card-title">{tr(p.name, lang)}</Title>
-          <p class="vtier-sub" set:html={keepShort(tr(p.sub, lang), lang)} />
-          <ul class="lily-list">
+        <div class="mrow-words">
+          <h3 class="t-l mrow-name" style={`--fit:${titleWidth(name).toFixed(2)}`}>
+            {name}
+          </h3>
+          <p class="ptitle-sub">{tr(p.sub, lang)}</p>
+          <ul class="body lily-list">
             {p.items.map((x) => (
               <li>
                 <span set:html={keepShort(tr(x, lang), lang)} />
               </li>
             ))}
           </ul>
-          <div class="vtier-foot">
-            <a
-              class="btn btn-sm"
-              href={`/${lang}/booking/?type=card`}
-              aria-label={`${tr(membership.request, lang)}: ${tr(p.name, lang)}`}
-            >
+          <div class="btns">
+            <a class="btn" href={`/${lang}/booking/?type=card`} aria-label={`${tr(membership.request, lang)}: ${name}`}>
               {tr(membership.request, lang)}
             </a>
-            <span class="vtier-price">{ui[lang].priceOnRequest}</span>
           </div>
         </div>
       </article>
-    ))}
-  </div>
-  <div class="vmeter" aria-hidden="true">
-    <span class="vmeter-bar">
-      <i></i>
-    </span>
-  </div>
+    );
+  })}
 </div>
 
 <script>
-  import { gsap } from 'gsap';
-  import { box as place, follow, pageY, screen } from '../scripts/place';
-  import { onceOpen } from '../scripts/door';
-
-  const root = document.documentElement;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  // The cards' finishes are pictures (the brushed steel, the brandbook's concrete: a quarter of a megabyte between
-  // them).
-  document.querySelectorAll<HTMLElement>('.vfield').forEach((field) => {
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          field.classList.add('is-near');
-          io.disconnect();
-        }
-      },
-      { rootMargin: '150% 0px' },
-    );
-    io.observe(field);
-  });
-
-  /** After the 18+ question, once the page has loaded and its web fonts are in (never waiting long for either),
-   *  so the cards are dealt where they end up and never behind the curtain. */
-  function whenSettled(fn: () => void) {
-    const wait = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
-    const loaded = new Promise((r) =>
-      document.readyState === 'complete' ? r(0) : addEventListener('load', r, { once: true }),
-    );
-    onceOpen(() =>
-      wait(loaded, 1500)
-        .then(() => wait(document.fonts.ready, 900))
-        .then(() => requestAnimationFrame(() => fn())),
-    );
-  }
-
-  /** Phones: the meter under the row says how far along it is and which card is in front. When a swipe comes to
-   *  rest on another card, `settle` gets its number (a band of light then crosses that card). */
-  function meter(field: HTMLElement, deck: HTMLElement, tiers: HTMLElement[], settle?: (i: number) => void) {
-    const thumb = field.querySelector<HTMLElement>('.vmeter i');
-    if (!thumb) return;
-    let queued = 0;
-    let front = 0;
-    let rest = 0;
-    const frontNow = () => {
-      const step = tiers.length > 1 ? tiers[1].offsetLeft - tiers[0].offsetLeft : 0;
-      return step > 0 ? Math.max(0, Math.min(tiers.length - 1, Math.round(deck.scrollLeft / step))) : 0;
-    };
-    const measure = () => {
-      queued = 0;
-      const max = deck.scrollWidth - deck.clientWidth;
-      const seen = Math.min(1, deck.clientWidth / Math.max(1, deck.scrollWidth));
-      const p = max > 0 ? deck.scrollLeft / max : 0;
-      thumb.style.setProperty('--w', `${(seen * 100).toFixed(2)}%`);
-      thumb.style.setProperty('--x', `${(seen < 1 ? ((1 - seen) / seen) * p * 100 : 0).toFixed(2)}%`);
-      const now = frontNow();
-      // only the card in front shows its words: member-cards.css
-      tiers.forEach((t, i) => t.classList.toggle('is-front', i === now));
-    };
-    const queue = () => {
-      if (!queued) queued = requestAnimationFrame(measure);
-    };
-    deck.addEventListener(
-      'scroll',
-      () => {
-        queue();
-        clearTimeout(rest);
-        rest = window.setTimeout(() => {
-          const i = frontNow();
-          if (i !== front) {
-            front = i;
-            settle?.(i);
-          }
-        }, 160);
-      },
-      { passive: true },
-    );
-    addEventListener('resize', queue);
-    measure();
-  }
-
-  /** A mouse: the card tilts under the pointer and the light follows it. */
-  function tilt(cards: HTMLElement[]) {
-    cards.forEach((card) => {
-      const metal = card.querySelector<HTMLElement>('.vcard-in');
-      if (!metal) return;
+  // With a mouse a card turns a little towards the pointer, as a card does in the hand.
+  if (
+    matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    document.documentElement.classList.contains('motion')
+  )
+    document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
+      const face = card.firstElementChild as HTMLElement;
       card.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
         const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        card.classList.add('tilting');
-        metal.style.setProperty('--ry', `${((x - 0.5) * 16).toFixed(2)}deg`);
-        metal.style.setProperty('--rx', `${((0.5 - y) * 12).toFixed(2)}deg`);
-        metal.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-        metal.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+        face.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 6).toFixed(2)}deg`);
+        face.style.setProperty('--rx', `${((0.5 - (e.clientY - r.top) / r.height) * 5).toFixed(2)}deg`);
       });
-      card.addEventListener('pointerleave', () => {
-        card.classList.remove('tilting');
-        metal.style.removeProperty('--rx');
-        metal.style.removeProperty('--ry');
-      });
+      card.addEventListener('pointerleave', () => face.removeAttribute('style'));
     });
-  }
-
-  /** The room's light over the metal as the page moves: each card lies tipped back a little while it is low on
-   *  the screen and comes square as it rises to the middle (--sx), and a soft band of light crosses its face. */
-  function light(cards: HTMLElement[]) {
-    const faces = cards.map((c) => c.querySelector<HTMLElement>('.vcard-in'));
-    // All three measured before any is written, and only while they are near the screen.
-    const lights = cards.map((c) => Array.from(c.querySelectorAll<HTMLElement>('.vcard-sheen, .vcard-uv')));
-    const was: string[] = [];
-    cards.forEach((card) => place(card));
-    const draw = (y: number) => {
-      const vh = screen().h || 1;
-      cards.forEach((card, i) => {
-        const face = faces[i];
-        const r = place(card, y);
-        if (!face || r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
-        const k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
-        const sx = `${(k * 8).toFixed(2)}deg`,
-          sheen = `${((1 - k) * 50).toFixed(1)}%`;
-        if (sx + sheen === was[i]) return;
-        was[i] = sx + sheen;
-        face.style.setProperty('--sx', sx);
-        lights[i].forEach((el) => el.style.setProperty('--sheen', sheen));
-      });
-    };
-    const part = follow(draw);
-    if (cards[0]?.parentElement)
-      new IntersectionObserver(([e]) => part.near(e.isIntersecting), { rootMargin: '50% 0px' }).observe(
-        cards[0].parentElement,
-      );
-    addEventListener('resize', part.ask);
-    draw(pageY());
-  }
-
-  /** The entrance, once, as the field arrives. Desktop: the cards are dealt out of one fanned stack on the middle
-   *  card. Phones: they rise into the row. Then the words follow and a band of light crosses the metal. */
-  function entrance(deck: HTMLElement, cards: HTMLElement[], bodies: HTMLElement[], glints: HTMLElement[]) {
-    gsap.matchMedia().add({ wide: '(min-width: 1024px)', narrow: '(max-width: 1023px)' }, (ctx) => {
-      if (deck.getBoundingClientRect().bottom < 0) return; // already scrolled past: leave them in place
-      const wide = Boolean(ctx.conditions?.wide);
-      gsap.set(cards, { opacity: 0 });
-      gsap.set(bodies, { opacity: 0, y: 26 });
-      // recorded in the context (so a change of layout reverts it) but run only when the field arrives
-      const play = ctx.add('deal', () => {
-        const tl = gsap.timeline({ onComplete: () => gsap.set([...cards, ...bodies], { clearProps: 'all' }) });
-        if (wide) {
-          const mid = Math.floor(cards.length / 2);
-          const centre = (el: HTMLElement) => {
-            const r = el.getBoundingClientRect();
-            return r.left + r.width / 2;
-          };
-          const xs = cards.map(centre);
-          gsap.set(cards, {
-            x: (i: number) => xs[mid] - xs[i],
-            y: 44,
-            rotation: (i: number) => (i - mid) * 6,
-            scale: 0.94,
-            zIndex: (i: number) => (i === mid ? 3 : 1),
-            transformOrigin: '50% 85%',
-          });
-          // the hand rises into the middle, then the outer cards are dealt to their places
-          tl.to(cards, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0)
-            .to(
-              cards,
-              { x: 0, rotation: 0, scale: 1, duration: 0.8, ease: 'expo.out', stagger: { each: 0.04, from: 'center' } },
-              0.14,
-            )
-            .to(bodies, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.06 }, 0.3);
-        } else {
-          // the row to swipe: only the card in front has words to bring in; the others' wait unseen, member-cards.css
-          gsap.set(cards, { y: 34 });
-          tl.to(cards, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06 }, 0).to(
-            bodies.slice(0, 1),
-            { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' },
-            0.12,
-          );
-        }
-        tl.fromTo(
-          glints,
-          { backgroundPosition: '105% 0%' },
-          { backgroundPosition: '-5% 0%', duration: 1.05, ease: 'power2.inOut', stagger: 0.08 },
-          wide ? 0.45 : 0.3,
-        );
-      });
-      // as soon as a sliver of the row is on screen: a reader who stops with the field just in view must not look at
-      // an empty one
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((e) => e.isIntersecting)) return;
-          io.disconnect();
-          play();
-        },
-        { rootMargin: '0px 0px -6% 0px' },
-      );
-      let live = true;
-      whenSettled(() => live && io.observe(deck));
-      return () => {
-        live = false;
-        io.disconnect();
-      };
-    });
-  }
-
-  document.querySelectorAll<HTMLElement>('.vfield').forEach((field) => {
-    try {
-      const deck = field.querySelector<HTMLElement>('[data-deal]');
-      if (!deck) return;
-      const tiers = Array.from(deck.querySelectorAll<HTMLElement>('.vtier'));
-      const pick = (s: string) =>
-        tiers.map((t) => t.querySelector<HTMLElement>(s)).filter((el): el is HTMLElement => Boolean(el));
-      const cards = pick('.vcard');
-      const glints = pick('.vcard-glint');
-      const shine = (i: number) => {
-        if (still || !glints[i]) return;
-        gsap.fromTo(
-          glints[i],
-          { backgroundPosition: '105% 0%' },
-          { backgroundPosition: '-5% 0%', duration: 1.05, ease: 'power2.inOut', overwrite: true },
-        );
-      };
-      meter(field, deck, tiers, shine);
-      if (still) return;
-      light(cards);
-      if (mouse) tilt(cards);
-      if (root.classList.contains('motion')) entrance(deck, cards, pick('.vtier-body'), glints);
-    } catch (err) {
-      console.error(err);
-      field.querySelectorAll('.vcard, .vtier-body').forEach((el) => el.removeAttribute('style'));
-    } finally {
-      field.classList.add('vf-ready');
-    }
-  });
 </script>

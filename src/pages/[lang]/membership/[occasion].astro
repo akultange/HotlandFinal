@@ -1,18 +1,18 @@
 ---
-// An occasion's page (birthday, bachelor, corporate, the whole club). Under the title, the occasion's photograph as a
-// band; then what comes with a party, beside the occasion's picture (content.ts, `scene`); the club's three cards;
-// three more photographs; and the request.
+// An occasion's page: a birthday, a bachelor party, a corporate night, the whole club (styles/occasion.css). The first screen is the page: its
+// name and the evening point by point, to tick, beside a drawing that runs off the screen. What is ticked goes along with the request
+// (Book.astro). Then what comes with every party, beside a second drawing, and the request.
 import Base from '../../../layouts/Base.astro';
-import { ovl } from '../../../data/overlines';
-import Photo from '../../../components/Photo.astro';
 import PageTitle from '../../../components/PageTitle.astro';
-import MemberCards from '../../../components/MemberCards.astro';
-import LineArt from '../../../components/LineArt.astro';
-import { type LineArtName } from '../../../data/lineart';
-import { holdHyphens, holdShort } from '../../../data/format';
+import Spread from '../../../components/Spread.astro';
+import Mark from '../../../components/Mark.astro';
+import Icon from '../../../components/Icon.astro';
+import { ovl } from '../../../data/overlines';
+import { keepShort } from '../../../data/format';
 import { ui, tr, langs, say, type Lang } from '../../../data/i18n';
 import { site } from '../../../data/site';
-import { occasions, parties, membership, bookingFine, media, type Occasion } from '../../../data/content';
+import { occasions, parties, evening, bookingFine, media, type Occasion } from '../../../data/content';
+import '../../../styles/occasion.css';
 
 export function getStaticPaths() {
   return langs.flatMap((lang) => occasions.map((o) => ({ params: { lang, occasion: o.slug }, props: { o } })));
@@ -21,237 +21,163 @@ const lang = Astro.params.lang as Lang;
 const { o } = Astro.props as { o: Occasion };
 const t = ui[lang];
 const title = tr(o.title, lang);
-// the three more pictures: 4:3, 1:1 and 3:4, side by side at one height (.trio)
-const ratios = ['4/3', '1/1', '3/4'];
-const keep = (s: string) => holdHyphens(holdShort(s, lang));
-// The request is the booking dialog (Book.astro), opened by a link to the booking page with a party and this occasion
-// chosen. Beside the request's words, its three steps, the first already done.
-const occasion = (t.form.occasions as Record<string, string>)[o.slug];
-const bookHref = `/${lang}/booking/?type=event${occasion ? `&occasion=${o.slug}` : ''}`;
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-const art: Record<Occasion['slug'], LineArtName> = {
-  birthday: 'glass',
-  bachelor: 'cigar',
-  corporate: 'bottle',
-  hire: 'door',
+const words = o.own ?? evening;
+const still = { img: o.still, alt: o.filmAlt };
+const [first, second] = o.own ? [o.other, still] : [still, o.other];
+/** The part of each drawing that shows (CSS object-position): on the first screen and beside what a party includes, on a computer and on a
+ *  phone. */
+const cuts: Record<Occasion['slug'], { first: [string, string]; second: [string, string] }> = {
+  birthday: { first: ['58% 50%', '56% 50%'], second: ['62% 50%', '58% 50%'] },
+  bachelor: { first: ['0 0', '50% 0'], second: ['70% 40%', '62% 40%'] },
+  corporate: { first: ['63% 50%', '50% 50%'], second: ['60% 46%', '60% 46%'] },
+  hire: { first: ['50% 50%', '50% 50%'], second: ['30% 50%', '30% 50%'] },
 };
-const requestSteps = [
-  `${say(lang, 'Праздник', 'A party', '庆典')}: ${lower(occasion ?? title)}`,
+const cut = cuts[o.slug];
+const bookHref = `/${lang}/booking/?type=event&occasion=${o.slug}`;
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const steps = [
+  `${say(lang, 'Праздник', 'A party', '庆典')}: ${lower(t.form.occasions[o.slug])}`,
   say(lang, 'Сколько гостей и ваши пожелания', 'How many guests, and your wishes', '宾客人数与您的需求'),
   say(lang, 'Как с вами связаться', 'How to reach you', '如何联系您'),
 ];
 ---
 
 <Base lang={lang} title={title} description={tr(o.text, lang)} waContext={title}>
-  <PageTitle title={title} lead={tr(o.text, lang)} band={{ src: media(o.img), alt: tr(o.alt, lang) }}>
-    <a class="btn btn-crimson" href={bookHref}>
-      {tr(parties.cta, lang)}
-    </a>
-  </PageTitle>
-
-  {/* 01 What comes with a party: the heading and the four rows on the left; the occasion's photograph on the
-       right, its top level with the heading's */}
-  <section class="sec" aria-labelledby="occ-in-h">
-    <div class="wrap">
-      <div class="g12">
-        <div class="occ-words">
-          <p class="ovl">{tr(ovl.included, lang)}</p>
-          <h2
-            class="t-l"
-            id="occ-in-h"
-            set:html={say(lang, 'Что входит <em>в&nbsp;праздник</em>', 'What’s <em>included</em>', '庆典<em>包含</em>')}
-          />
-          <div class="rows">
-            {parties.included.map((x) => (
-              <div class="row">
-                <span class="k">{keep(tr(x, lang))}</span>
-                <span></span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div class="occ-pic">
-          <Photo src={media(o.scene.img)} alt={tr(o.scene.alt, lang)} ratio="4/3" pos={o.scene.pos} />
-        </div>
+  <PageTitle
+    title={title}
+    sub={tr(words.sub, lang)}
+    lead={tr(words.lead ?? o.text, lang)}
+    art={{ src: media(first.img), alt: tr(first.alt, lang), pos: cut.first[0], posM: cut.first[1] }}
+  >
+    <div class:list={['occ', { 'is-far': o.own }]} data-plan data-of={o.own ? undefined : say(lang, 'из', 'of', '/')}>
+      <div class="occ-run">
+        <h2 class="label" id="occ-h">
+          {tr(words.run, lang)}
+        </h2>
+        <output class="label" data-share>
+          {o.own ? '0%' : `0 ${say(lang, 'из', 'of', '/')} ${o.plan.length}`}
+        </output>
+        <i class="occ-line" aria-hidden="true">
+          <i data-line></i>
+        </i>
+      </div>
+      <ul class="case" aria-labelledby="occ-h">
+        {o.plan.map((p) => (
+          <li>
+            <label class="case-row">
+              <span class="case-ic">
+                <Icon name={p.icon} />
+              </span>
+              <span class="case-words">
+                <span class="case-t">{tr(p.name, lang)}</span>
+                <span class="case-x" set:html={keepShort(tr(p.text, lang), lang)} />
+              </span>
+              <input class="sr-only" type="checkbox" value={p.key} />
+              <span class="case-box" aria-hidden="true" />
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div class="occ-foot">
+        <p class="occ-end">
+          {words.endK && <span class="label">{tr(words.endK, lang)}</span>}
+          <strong class="t-m">{tr(words.end, lang)}</strong>
+        </p>
+        <a class="btn btn-crimson" href={bookHref} data-with-wishes>
+          {tr(words.cta, lang)}
+          <i class="go" aria-hidden="true" />
+        </a>
       </div>
     </div>
-  </section>
+  </PageTitle>
 
-  {/* 02 Membership: the three cards as on the home page, with the heading row (title, note and the link to the
-       membership page) inside the field */}
-  <section class="sec">
-    <div class="wrap">
-      <MemberCards lang={lang}>
-        <div slot="head" class="bighead">
-          <p class="ovl">{tr(ovl.card, lang)}</p>
-          <h2 class="t-l" set:html={tr(membership.title, lang)} />
-          <div class="bighead-side">
-            <p class="body">{keep(tr(membership.lead, lang))}</p>
-            <a class="lnk" href={`/${lang}/membership/`}>
-              {t.nav.membership}
-            </a>
-          </div>
-        </div>
-      </MemberCards>
-    </div>
-  </section>
-
-  {/* 03 Three more photographs of such a night, side by side at one height */}
-  <section class="sec-t">
-    <h2 class="sr-only">{say(lang, 'Как это выглядит', 'How it looks', '现场图片')}</h2>
-    <div class="wrap trio">
-      {o.more.map((f, i) => (
-        <Photo src={media(f.img)} alt={tr(f.alt, lang)} ratio={ratios[i]} pos={f.pos} />
+  {/* 01 What comes with every party */}
+  <Spread
+    class="occ-in"
+    side="left"
+    src={media(second.img)}
+    alt={tr(second.alt, lang)}
+    pos={cut.second[0]}
+    posM={cut.second[1]}
+  >
+    <p class="ovl">{tr(ovl.included, lang)}</p>
+    <h2
+      class="t-l"
+      set:html={say(lang, 'Что входит <em>в&nbsp;праздник</em>', 'What’s <em>included</em>', '庆典<em>包含</em>')}
+    />
+    {o.own && <p class="lead">{tr(o.text, lang)}</p>}
+    <ul class="rows">
+      {parties.included.map((x) => (
+        <li class="row">
+          <span class="k" set:html={keepShort(tr(x, lang), lang)} />
+        </li>
       ))}
-    </div>
-  </section>
+    </ul>
+  </Spread>
 
-  {/* 04 Request: the words, and under them the occasion's drawing; the three steps with the main button; the
-       messengers. */}
-  <section class="sec soot" id="request" aria-labelledby="rq-h">
-    <div class="wrap">
-      <div class="g12">
-        <div class="stack rq-words">
-          <p class="ovl">{tr(ovl.request, lang)}</p>
-          <h2
-            class="t-l"
-            id="rq-h"
-            set:html={say(lang, 'Заявка <em>на&nbsp;праздник</em>', 'Request <em>a party</em>', '庆典<em>预约</em>')}
-          />
-          <p class="body">{tr(bookingFine, lang)}</p>
-          <LineArt name={art[o.slug]} class={`rq-art rq-art-${art[o.slug]}`} />
-        </div>
-        <div class="stack rq-steps">
-          <div class="rows">
-            {requestSteps.map((s, i) => (
-              <div class="row" aria-current={i === 0 ? 'step' : undefined}>
-                <span class="k">{keep(s)}</span>
-                <span></span>
-              </div>
-            ))}
-          </div>
-          <div class="btns">
-            <a class="btn btn-crimson" href={bookHref}>
-              {tr(parties.cta, lang)}
+  {/* 02 The request: what it takes, the button, the messengers */}
+  <section class="sec occ-ask" id="request" aria-labelledby="rq-h">
+    <div class="wrap occ-ask-in">
+      <div class="occ-ask-words">
+        <p class="ovl">{tr(ovl.request, lang)}</p>
+        <h2
+          class="t-l"
+          id="rq-h"
+          set:html={say(lang, 'Заявка <em>на&nbsp;праздник</em>', 'Request <em>a party</em>', '庆典<em>预约</em>')}
+        />
+        <p class="lead">{tr(bookingFine, lang)}</p>
+      </div>
+      <div class="occ-ask-act">
+        <ol class="rows">
+          {steps.map((s) => (
+            <li class="row">
+              <span class="k" set:html={keepShort(s, lang)} />
+            </li>
+          ))}
+        </ol>
+        <div class="btns">
+          <a class="btn btn-crimson" href={bookHref} data-with-wishes>
+            {tr(parties.cta, lang)}
+          </a>
+          {site.whatsapp && (
+            <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">
+              WhatsApp
             </a>
-          </div>
+          )}
+          {site.telegram && (
+            <a class="btn" href={site.telegram} target="_blank" rel="noopener">
+              Telegram
+            </a>
+          )}
         </div>
-        {(site.whatsapp || site.telegram) && (
-          <div class="btns rq-msg">
-            {site.whatsapp && (
-              <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">
-                WhatsApp
-              </a>
-            )}
-            {site.telegram && (
-              <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">
-                Telegram
-              </a>
-            )}
-          </div>
-        )}
       </div>
     </div>
   </section>
 </Base>
 
-<style>
-  /* What comes with a party: the heading and the four rows under it on the left; the occasion's photograph on
-     the right (4:3), its top level with the heading's. One column: the heading, the rows, then the photograph. */
-  .occ-words {
-    grid-column: 1 / span 5;
-    display: grid;
-    align-content: start;
-    gap: var(--head-gap);
+<script>
+  // The evening, point by point: each tick fills the line and counts, the last one turns the end red; and the ticked points go along with
+  // the request, in its address.
+  const plan = document.querySelector<HTMLElement>('[data-plan]');
+  if (plan) {
+    const boxes = [...plan.querySelectorAll<HTMLInputElement>('input')];
+    const share = plan.querySelector<HTMLElement>('[data-share]')!;
+    const line = plan.querySelector<HTMLElement>('[data-line]')!;
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-with-wishes]')];
+    const plain = links.map((a) => a.getAttribute('href')!);
+    const count = () => {
+      const on = boxes.filter((b) => b.checked);
+      const part = on.length / boxes.length;
+      share.textContent = plan.dataset.of
+        ? `${on.length} ${plan.dataset.of} ${boxes.length}`
+        : `${Math.round(part * 100)}%`;
+      line.style.scale = `${part} 1`;
+      plan.classList.toggle('is-whole', part === 1);
+      const keys = on.map((b) => b.value).join(',');
+      links.forEach((a, i) => a.setAttribute('href', plain[i] + (keys ? `&wishes=${keys}` : '')));
+    };
+    plan.addEventListener('change', count);
+    addEventListener('pageshow', count); // a page come back to keeps its ticks
+    count();
   }
-  .occ-words .rows {
-    text-wrap: pretty;
-  }
-  .occ-pic {
-    grid-column: 7 / span 6;
-    align-self: start;
-  }
-  /* The three more pictures, 4:3, 1:1 and 3:4: columns in that proportion (16:12:9), so all three stand the same height; on
-     phones the wide one goes on top and the other two share a row. */
-  .trio {
-    display: grid;
-    grid-template-columns: 16fr 12fr 9fr;
-    gap: var(--gap);
-    align-items: start;
-  }
-  @media (max-width: 899px) {
-    .trio {
-      grid-template-columns: 12fr 9fr;
-    }
-    .trio > :global(:first-child) {
-      grid-column: 1 / -1;
-    }
-  }
-  /* The request block. A wide screen: the words and, under them, the messengers on the left; the steps and the
-     main button on the right, beside both. One column: the words, the steps and the main button, then the
-     messengers. */
-  .rq-words {
-    grid-column: 1 / span 4;
-  }
-  .rq-steps {
-    grid-column: 6 / span 7;
-    grid-row: 1 / span 2;
-  }
-  .rq-msg {
-    grid-column: 1 / span 4;
-    grid-row: 2;
-    align-self: start;
-    margin-top: 24px;
-  }
-  /* the occasion's drawing, an accent under the words: small, in chalk on the concrete, no frame; each sized by
-     its own shape, so the four stand at about one weight (the bottle is tall, the cigar mostly smoke, the door a
-     piece of wall) */
-  .rq-words :global(.rq-art) {
-    width: clamp(104px, 9.4vw, 136px);
-    margin: 8px 0 0 -6px;
-  }
-  .rq-words :global(.rq-art-cigar) {
-    width: clamp(136px, 12vw, 176px);
-  }
-  .rq-words :global(.rq-art-bottle) {
-    width: clamp(64px, 5.6vw, 84px);
-    margin-left: 0;
-  }
-  .rq-words :global(.rq-art-door) {
-    width: clamp(160px, 14vw, 216px);
-    margin-left: 0;
-  }
-  @media (max-width: 639px),
-    (max-width: 899px) and (orientation: portrait),
-    (max-width: 899px) and (min-height: 501px) {
-    .rq-steps,
-    .rq-msg {
-      grid-row: auto;
-    }
-    .rq-msg {
-      margin-top: 0;
-    }
-    /* a phone: the steps and the main button come straight after the words; the drawing waits for a wider screen */
-    .rq-words :global(.rq-art) {
-      display: none;
-    }
-  }
-  /* the step you are on: white over the needle along its rule (--needle-line), as a chosen thing is
-     marked everywhere on the site; the two to come are quieter */
-  .rq-steps .row {
-    position: relative;
-  }
-  .rq-steps .row[aria-current]::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(var(--needle-line-h) / -2 - 0.5px);
-    height: var(--needle-line-h);
-    background: var(--needle-line);
-    pointer-events: none;
-  }
-  .rq-steps .row:not([aria-current]) .k {
-    color: var(--fg-2);
-  }
-</style>
+</script>

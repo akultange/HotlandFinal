@@ -1,153 +1,127 @@
 ---
-// Караоке (data/spaces.ts, karaoke; styles/spaces.css; scripts/spaces.ts): the room told as a song. The first screen:
-// the page's name and its words on the wall, the microphone beside them, a tall print with its film playing
-// (SpaceHero, split).
+// Караоке (words and drawings: data/spaces.ts; styles/spaces.css). A splash and a song: the singer at her microphone, larger than the screen;
+// what the club says of the room, set as wide as the page, her lipstick running on from its last word; the stage, the voice and the bar,
+// three drawings hung together; the morning across the whole screen; the booking, and beside it the way on to Интерьер.
 import Base from '../layouts/Base.astro';
-import SpaceHero from './SpaceHero.astro';
-import SpacePrint from './SpacePrint.astro';
-import SpaceNext from './SpaceNext.astro';
+import PageTitle from './PageTitle.astro';
+import Vista from './Vista.astro';
+import Mark from './Mark.astro';
+import SpaceArt from './SpaceArt.astro';
 import SpaceLive from './SpaceLive.astro';
-import LineArt from './LineArt.astro';
+import SpaceNext from './SpaceNext.astro';
 import { type Lang, ui, tr } from '../data/i18n';
-import { bookingFine } from '../data/content';
+import { bookingFine, media } from '../data/content';
 import { ovl } from '../data/overlines';
-import { tenorWidth, TRACK } from '../data/tenor';
-import { keepShort } from '../data/format';
-import { karaoke as page } from '../data/spaces';
+import { titleWidth } from '../data/face';
+import { holdShort, keepShort } from '../data/format';
+import { karaoke as page, whole } from '../data/spaces';
 import '../styles/spaces.css';
-import '../styles/closing.css';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = ui[lang];
 const title = tr(page.title, lang);
+const { stage, voice, bar, dawn } = page;
 // Booked as «Караоке»: the line under the form's «Забронировать», and what the managers read.
 const book = `/${lang}/booking/?type=karaoke`;
-// a name's width in em, for sizing it to its column (a heading at the headings' spacing; the song's words on the wall
-// are a statement, said at the face's own spacing)
-const fit = (s: string, prop = 'fit', track = TRACK.h, trackPh = TRACK.hPhone) =>
-  [
-    `--${prop}:${Math.max(1, tenorWidth(s, track)).toFixed(2)}`,
-    `--${prop}-ph:${Math.max(1, ...s.split(/\s+/).map((w) => tenorWidth(w, trackPh))).toFixed(2)}`,
-  ].join(';');
-// the song's words: Chinese a word at a time (its words, not its signs, so no word breaks between lines); in Russian
-// a short word holds to the next (never alone at a line's end)
-const song = tr(page.song, lang);
-const words = lang === 'zh' ? page.songZh : song.split(/\s+/);
-const short = /^(в|во|на|за|до|по|с|со|к|ко|и|а|о|у|не|ни|от|из|для|без)$/i;
-const gap = (w: string) => (lang === 'zh' ? '' : lang === 'ru' && short.test(w) ? ' ' : ' ');
-const longest = words.reduce((a, w) => (w.length > a.length ? w : a), '');
-const dawn = page.dawn;
+// What the club says of the room, line by line («|»: a phone breaks the line here too), and each length in em (data/face.ts): the longest
+// line fills the page's width, and the stroke starts where the last one ends.
+const say = page.say[lang].map((line) => line.split('|'));
+const joint = lang === 'zh' ? '' : ' ';
+const lines = say.map((parts) => titleWidth(parts.join(joint)));
+const parts = say.flat().map((part) => titleWidth(part));
+const em = (n: number) => n.toFixed(2);
+const measures = [
+  `--fit:${em(Math.max(...lines))}`,
+  `--fit-m:${em(Math.max(...parts))}`,
+  `--end:${em(lines[lines.length - 1])}`,
+  `--end-m:${em(parts[parts.length - 1])}`,
+].join(';');
 ---
 
 <Base lang={lang} title={title} description={tr(page.lead, lang)}>
-  <div class="sp" data-sp>
-    <SpaceHero
-      lang={lang}
-      title={page.title}
-      sub={page.sub}
-      lead={page.lead}
-      shot={page.hero}
-      layout="split"
-      live
-      book={{ href: book, label: t.bookTable }}
-    />
+  <div class="sp kar">
+    <PageTitle
+      title={title}
+      sub={tr(page.sub, lang)}
+      lead={tr(page.lead, lang)}
+      art={{ src: whole(page.hero), alt: tr(page.hero.alt, lang) }}
+    >
+      <Mark slot="ground" name="crack-corner-1" class="kar-crack-1" />
+      <SpaceLive lang={lang} />
+      <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
+    </PageTitle>
 
-    <section class="spk-song" data-song aria-label={song}>
-      <div class="spk-song-stage">
-        <div class="wrap spk-song-in">
-          <p class="t-xl spk-song-text" style={fit(longest, 'fitw', 0, 0)} aria-hidden="true">
-            {words.map((w) => (
-              <>
-                <span class="w" data-w={w}>
-                  {w}
-                </span>
-                {gap(w)}
-              </>
-            ))}
-          </p>
-          <i class="spk-ball" aria-hidden="true"></i>
-        </div>
+    <section class="kar-say" style={measures}>
+      <Mark name="drag-1" class="kar-say-mark" />
+      <div class="wrap">
+        <p class="kar-say-text">
+          {say.map((line, i) => (
+            <>
+              {i > 0 && joint}
+              <span class="t-xl kar-say-line">
+                {line.map((part, k) => (
+                  <>
+                    {k > 0 && joint}
+                    <span>{holdShort(part, lang)}</span>
+                  </>
+                ))}
+              </span>
+            </>
+          ))}
+        </p>
       </div>
     </section>
 
-    <section class="spk-trio" aria-label={page.trio.map((x) => tr(x.name, lang)).join(', ')}>
-      <div class="wrap spk-trio-in">
-        {page.trio.map((x, i) => (
-          <div class:list={['spk-one', `spk-one--${i}`]}>
-            <h2 class="t-l sp-name" style={fit(tr(x.name, lang))} data-rise>
-              {tr(x.name, lang)}
-            </h2>
-            {x.line && (
-              <p class="sp-words" data-rise>
-                {tr(x.line, lang)}
-              </p>
-            )}
-            <SpacePrint
-              lang={lang}
-              shot={x}
-              ratio={i === 1 ? '3 / 4' : '2 / 3'}
-              sizes="(max-width: 899px) 86vw, 34vw"
-            />
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section class="spk-dawn" aria-labelledby="spk-dawn-h">
-      <div class="wrap spk-dawn-in">
-        <h2 class="t-xl spk-dawn-name" id="spk-dawn-h" style={fit(tr(dawn.name, lang))} data-rise>
-          {tr(dawn.name, lang)}
-        </h2>
-        <SpacePrint
+    <section class="kar-trio">
+      <div class="kar-one is-stage">
+        <SpaceArt
           lang={lang}
-          shot={dawn.shot}
-          ratio="16 / 9"
-          sizes="(max-width: 899px) 92vw, 80vw"
-          class="spk-dawn-print"
+          art={stage.art}
+          sizes="(max-width: 899px) 118vw, 54vw"
+          shade={['top', 'right', 'foot']}
         />
-        <div class="spk-dawn-words">
-          <p class="lead" data-rise set:html={keepShort(tr(dawn.line, lang), lang)} />
-          <div data-rise>
-            <SpaceLive lang={lang} />
-          </div>
+        <h2 class="t-l sp-name">{tr(stage.name, lang)}</h2>
+      </div>
+      <div class="kar-one is-voice">
+        <SpaceArt lang={lang} art={voice.art} sizes="(max-width: 899px) 130vw, 44vw" />
+        <h2 class="t-l sp-name">{tr(voice.name, lang)}</h2>
+      </div>
+      <div class="kar-one is-bar">
+        <SpaceArt lang={lang} art={bar.art} sizes="(max-width: 899px) 120vw, 40vw" />
+        <div class="kar-one-words">
+          <h2 class="t-l sp-name">{tr(bar.name, lang)}</h2>
+          {bar.line && <p class="lead">{tr(bar.line, lang)}</p>}
         </div>
       </div>
     </section>
 
-    <section class="spk-on" aria-label={tr(page.next.name, lang)}>
-      <div class="wrap">
-        <SpaceNext lang={lang} next={page.next} />
+    <Vista
+      class="sp-room"
+      src={media(dawn.art.img)}
+      alt={tr(dawn.art.alt, lang)}
+      posM="50% 50%"
+      h="clamp(56vw, 96svh, 63vw)"
+    >
+      <h2 class="t-xl">{tr(dawn.name, lang)}</h2>
+      <div class="kar-dawn-side">
+        <p class="lead" set:html={keepShort(tr(dawn.line, lang), lang)} />
+        <SpaceLive lang={lang} />
       </div>
-    </section>
+    </Vista>
 
-    <section class="sec sp-close" aria-labelledby="sp-rq-h">
-      <div class="wrap">
-        <div class="cta-card">
-          <div class="cta-words">
-            <p class="ovl">{tr(ovl.request, lang)}</p>
-            <h2 class="t-l cta-h" id="sp-rq-h" set:html={tr(page.request, lang)} />
-            <div class="cta-act">
-              <p class="lead">{tr(bookingFine, lang)}</p>
-              <div class="btns">
-                <a class="btn btn-crimson" href={book}>
-                  {t.bookTable}
-                </a>
-              </div>
-            </div>
-          </div>
-          <div class="cta-art">
-            <LineArt name="mic" class="cta-guest" />
-          </div>
+    <div class="sp-end">
+      <Mark name="crack-corner-4" class="kar-crack-2" flip />
+      <SpaceNext lang={lang} next={page.next} sizes="(max-width: 899px) 180vw, 100vw" shade={['top', 'right', 'foot']} class="kar-next" />
+      <section class="sp-book" aria-labelledby="sp-rq-h">
+        <p class="ovl">{tr(ovl.request, lang)}</p>
+        <h2 class="t-l" id="sp-rq-h" set:html={tr(page.request, lang)} />
+        <p class="lead">{tr(bookingFine, lang)}</p>
+        <div class="btns">
+          <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
-
-  <script>
-    import { setUp } from '../scripts/door';
-    import { spaces } from '../scripts/spaces';
-    setUp(spaces);
-  </script>
 </Base>

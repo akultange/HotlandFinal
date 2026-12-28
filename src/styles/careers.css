@@ -1,0 +1,316 @@
+/* Работа (pages/[lang]/careers.astro): the roles, the questions, the way to apply. */
+
+/* ---------- The roles ----------
+   Five names, very large, one under another on the page's left edge, and beside them one tall figure, from the head's foot to the section's:
+   the work of the name in front, which has her stroke under it. Each row is one link and holds its own drawing; the five drawings stand
+   in one place, the front one on top. */
+.crew-in {
+  --edge-l: max(var(--pad), calc((100% - var(--max)) / 2));
+  position: relative;
+  z-index: 1;
+}
+.crew-role {
+  color: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+}
+.crew-fig {
+  display: block;
+  aspect-ratio: auto;
+}
+/* the strokes' first row of dots is their last one over again, where the tile is not a whole number of dots high: left out */
+.crew-fig > .shade {
+  clip-path: inset(1px 0 0);
+}
+.crew-fig > .shade.is-left {
+  clip-path: inset(0 1px 0 0);
+}
+/* --at: the part of its width that shows; --tall: its height, as a share of the frame's */
+.crew-fig.panel > img {
+  inset: auto 0 0;
+  height: var(--tall, 100%);
+  object-position: var(--at, 50%) 50%;
+}
+.crew-name {
+  position: relative;
+  justify-self: start;
+  text-wrap: nowrap;
+}
+.crew-name::after {
+  content: '';
+  position: absolute;
+  left: -0.04em;
+  right: -0.1em;
+  top: 0.87em;
+  height: 0.16em;
+  background: var(--stroke-red) 0 50% / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s var(--ease-out);
+}
+.crew-role.is-on .crew-name::after {
+  clip-path: inset(0);
+}
+/* «Откликнуться» */
+.crew-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 13.5px/1.2 var(--f-text);
+  letter-spacing: var(--track-l);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: color 0.16s linear;
+}
+.crew-arrow {
+  flex: none;
+  width: 28px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--arrow) 50% 50% / contain no-repeat;
+  mask: var(--arrow) 50% 50% / contain no-repeat;
+  transition: translate 0.35s var(--ease-out);
+}
+.crew-role.is-on .crew-go {
+  color: var(--paper);
+}
+@media (min-width: 900px) {
+  .crew {
+    --fig: 37vw;
+    --between: clamp(24px, 3vw, 56px);
+    --go: 176px;
+    /* the longest name and «Откликнуться» share the column; on a low screen the five rows share its height */
+    --size: min(
+      calc((100vw - max(var(--pad), (100vw - var(--max)) / 2) - var(--fig) - var(--between) - var(--go) - 24px) / (var(--fit) + 0.12)),
+      11.2svh,
+      124px
+    );
+  }
+  .crew-in {
+    padding: 0 calc(var(--fig) + var(--between)) 0 var(--edge-l);
+  }
+  .crew-list {
+    border-top: 1px solid var(--rule);
+  }
+  .crew-role {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 24px;
+    padding-block: calc(var(--size) * 0.2) calc(var(--size) * 0.24);
+    border-bottom: 1px solid var(--rule);
+  }
+  .crew-name {
+    font-size: var(--size);
+  }
+  .crew-fig {
+    position: absolute;
+    right: 0;
+    top: calc(var(--sec-y) * -0.45);
+    bottom: calc(var(--sec-y) * -0.45);
+    width: var(--fig);
+  }
+  .crew-role.is-on .crew-fig {
+    z-index: 1;
+  }
+  .crew-fig > .shade {
+    --sh: 14%;
+  }
+  .crew-fig > .shade.is-top {
+    --sh: 8%;
+  }
+  .crew-fig > .shade.is-left {
+    --sh: 18%;
+  }
+}
+@media (hover: hover) {
+  .crew-role:hover .crew-arrow {
+    translate: 6px 0;
+  }
+}
+.crew-role:active .crew-go {
+  color: var(--red-lit);
+}
+/* a phone: a row to swipe, one tall drawing and the edge of the next, the name on its foot */
+@media (max-width: 899px) {
+  .crew-h {
+    margin-inline: var(--pad);
+  }
+  .crew-list {
+    --slide: min(84vw, 460px);
+    display: flex;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .crew-list::-webkit-scrollbar {
+    display: none;
+  }
+  .crew-list > li {
+    flex: 0 0 var(--slide);
+    scroll-snap-align: start;
+  }
+  /* the last one comes to rest where the first one does */
+  .crew-list::after {
+    content: '';
+    flex: 0 0 max(1px, calc(100vw - var(--slide)));
+  }
+  .crew-role {
+    display: grid;
+    height: 100%;
+    grid-template-rows: auto 1fr auto;
+  }
+  .crew-fig {
+    height: min(140vw, 64svh, 720px);
+  }
+  .crew-fig > .shade {
+    --sh: 26%;
+  }
+  .crew-fig > .shade.is-top {
+    --sh: 8%;
+  }
+  .crew-fig > .shade.is-left {
+    display: none;
+  }
+  .crew-name {
+    z-index: 3;
+    align-self: end;
+    margin: -1.2em 0 0 var(--pad);
+    width: min-content;
+    font-size: min(17.2vw, 92px);
+    line-height: 0.92;
+    text-wrap: wrap;
+    word-break: keep-all;
+  }
+  /* under the last of its lines, as wide as the longest */
+  .crew-name::after {
+    top: auto;
+    bottom: -0.17em;
+  }
+  .crew-go {
+    min-height: 44px;
+    margin: 20px var(--pad) 0;
+  }
+}
+
+/* ---------- The questions ----------
+   The title on the left; beside it, in one column of a comfortable measure, the questions, large, each opening its answer in place. The sign
+   at its end, a plus drawn with the pen, loses its upright stroke as it opens. */
+.faq-head {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+.faq-head > .lead {
+  max-width: 32ch;
+  margin-top: var(--h-gap);
+}
+.faq {
+  border-top: 1px solid var(--rule);
+}
+.faq details {
+  border-bottom: 1px solid var(--rule);
+}
+.faq summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 20px;
+  min-height: clamp(76px, 6.4vw, 98px);
+  padding-block: 14px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq-q {
+  font: 800 clamp(29px, 2.6vw, 42px)/1.02 var(--f-title);
+  text-transform: uppercase;
+  word-spacing: 0.08em;
+  text-wrap: balance;
+  transition: color 0.16s linear;
+}
+.faq-sign {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  color: var(--red-lit);
+}
+.faq-sign svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.faq-sign svg:last-child {
+  transition: clip-path 0.3s var(--ease-out);
+  clip-path: inset(0);
+}
+.faq details[open] .faq-sign svg:last-child {
+  clip-path: inset(48% 0 44%);
+}
+.faq details > .body {
+  max-width: 58ch;
+  padding: 0 50px 30px 0;
+}
+@media (hover: hover) {
+  .faq summary:hover .faq-q {
+    color: var(--red-lit);
+  }
+}
+@media (min-width: 900px) {
+  .faq-in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(28px, 4vw, 72px);
+    align-items: start;
+  }
+}
+@media (max-width: 899px) {
+  .faq-head {
+    margin-bottom: var(--head-gap);
+  }
+}
+/* the answer slides open, where the browser can */
+@supports (interpolate-size: allow-keywords) {
+  .faq details {
+    interpolate-size: allow-keywords;
+  }
+  .faq details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.45s var(--ease-out),
+      content-visibility 0.45s allow-discrete;
+  }
+  .faq details[open]::details-content {
+    height: auto;
+  }
+}
+
+/* ---------- The application ----------
+   What it asks, in one quiet line of words, a red stroke between them. */
+.cr-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 1em;
+  font: 500 var(--text)/1.4 var(--f-text);
+  color: var(--fg-2);
+}
+.cr-steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cr-steps li + li::before {
+  content: '';
+  width: 16px;
+  height: 2px;
+  background: var(--red-lit);
+}
+.spread-words > .cr-call {
+  margin-top: 22px;
+}

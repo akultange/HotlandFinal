@@ -1,0 +1,33 @@
+---
+// A room across the whole screen, and what is said of it standing on its foot, where the drawing closes into black (styles/panels.css).
+//   <Vista src="/media/ink-laser.webp" alt="…"> <h2 class="t-l">…</h2> <p class="lead">…</p> </Vista>
+// `ground`: a slot for the section's cracks and lipstick (Mark.astro).
+import { filmOf } from '../data/films';
+import { photo } from '../data/images';
+interface Props {
+  src: string;
+  alt: string;
+  /** which part of the drawing shows, on a computer and on a phone (CSS object-position) */
+  pos?: string;
+  posM?: string;
+  /** the drawing's height: --h (a CSS length); without it, the usual one */
+  h?: string;
+  id?: string;
+  class?: string;
+}
+const { src, alt, pos, posM, h, id, class: cls } = Astro.props;
+const copies = await photo(src, '100vw');
+const style = [pos && `--pos:${pos}`, posM && `--pos-m:${posM}`, h && `--h:${h}`].filter(Boolean).join(';');
+---
+
+<section class:list={['sec', 'vista', cls]} id={id} style={style || undefined}>
+  <slot name="ground" />
+  <figure class="panel vista-art" data-film={filmOf(src)}>
+    <img src={src} {...copies} alt={alt} loading="lazy" decoding="async" />
+    <i class="shade is-top" aria-hidden="true"></i>
+    <i class="shade" aria-hidden="true"></i>
+  </figure>
+  <div class="wrap vista-words">
+    <slot />
+  </div>
+</section>

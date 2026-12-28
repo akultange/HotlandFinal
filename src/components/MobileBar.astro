@@ -1,20 +1,15 @@
 ---
-// Phone action dock (styles: nav.css, "Phone dock"). It is the page's one booking button from the first screen on: on
-// a phone the home header carries no buttons of its own (hero.css). Hidden from 900px up. The bar steps down
-// while the page's own red «Забронировать» is on screen (the Афиша's head, the closing invitation, a party's, the
-// hookah lounge's), so there are never two at once, and while you type in a form.
+// The phone's bar (styles: nav.css, "Phone bar"): the page's one booking button from the first screen on, and the call. Hidden from
+// 900px up. The bar steps down while the page's own red «Забронировать» is on screen, so there are never two at once, and while you
+// type in a form.
 import { say, type Lang } from '../data/i18n';
 import CallButton from './CallButton.astro';
 const { lang } = Astro.props as { lang: Lang };
-const label = say(lang, 'Забронировать', 'Book now', '预订');
 ---
 
 <nav class="mbar" aria-label={say(lang, 'Быстрые действия', 'Quick actions', '快捷操作')}>
-  {/* its letters set out across the red block, as the header's name spreads its own: nav.css */}
-  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}>
-    <span class="mbar-word" aria-hidden="true">
-      {[...label].map((c) => (c === ' ' ? <i> </i> : <span>{c}</span>))}
-    </span>
+  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>
+    {say(lang, 'Забронировать', 'Book now', '预订')}
   </a>
   <CallButton lang={lang} />
 </nav>

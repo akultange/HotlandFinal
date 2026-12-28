@@ -1,0 +1,158 @@
+/* An occasion's page (membership/[occasion].astro). Its first screen is the splash every page has (page-title.css), and in it the evening point
+   by point: a line that fills, the points to tick (case.css), what the last tick brings, and the button. */
+
+/* ---------- The first screen ---------- */
+.ptitle:has(.occ) .ptitle-act {
+  display: block;
+  width: 100%;
+}
+.ptitle:has(.occ) .lead {
+  text-wrap: balance;
+}
+.occ-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.occ-run > .label {
+  font-size: 14px;
+}
+/* the line: a hair of paper, filled from the left with red */
+.occ-line {
+  position: relative;
+  flex: 0 0 100%;
+  height: 2px;
+  background: var(--rule);
+}
+.occ-line > i {
+  position: absolute;
+  inset: 0;
+  background: var(--red-lit);
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale 0.6s var(--ease-out);
+}
+.occ .case {
+  border-top: 0;
+}
+.occ .case-row {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.occ .case-row:has(:focus-visible) {
+  outline: 2px solid var(--red-lit);
+  outline-offset: 2px;
+}
+.occ-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 24px;
+  margin-top: 22px;
+}
+.occ-end {
+  display: grid;
+  gap: 6px;
+}
+.occ-end > .t-m {
+  font-weight: 800;
+  transition: color 0.3s linear;
+}
+.occ.is-whole .occ-end > .t-m {
+  color: var(--red-lit);
+}
+@media (min-width: 900px) {
+  /* the words' column, and right after it the drawing, from the header's line to the foot of the screen */
+  .ptitle.has-art:has(.occ) {
+    --words: clamp(400px, 36.5vw, 600px);
+  }
+  .ptitle:has(.occ) .ptitle-art {
+    inset: var(--hdr) 0 0 calc(max(var(--pad), (100vw - var(--max)) / 2) + var(--words) - 2vw);
+    width: auto;
+  }
+  .ptitle:has(.occ) .ptitle-art .shade.is-left {
+    --sh: 15%;
+  }
+  .ptitle:has(.occ) .ptitle-art .shade:not(.is-left) {
+    --sh: 15%;
+  }
+  .ptitle.has-art:has(.occ) .ptitle-in {
+    padding-block: 22px;
+  }
+  /* the name runs a little way over the drawing's edge, and further where the drawing is black there */
+  .ptitle.has-art:has(.occ) .ptitle-name {
+    --fit-size: calc((var(--words) + var(--over, 2.6vw)) / (var(--fit, 4) + 0.12));
+  }
+  .ptitle.has-art:has(.occ.is-far) {
+    --over: 7vw;
+  }
+  .ptitle.has-art:has(.occ) .ptitle-sub {
+    margin-top: 12px;
+  }
+  .ptitle.has-art:has(.occ) .ptitle-foot {
+    gap: 22px;
+    width: var(--words);
+    max-width: none;
+    margin-top: 16px;
+  }
+  .occ .case-row {
+    min-height: 55px;
+    padding: 5px 0;
+  }
+  .occ .case-ic {
+    height: 40px;
+  }
+  .occ .case-words {
+    gap: 1px;
+  }
+  .occ-foot {
+    flex-wrap: nowrap;
+  }
+}
+@media (min-width: 900px) and (max-width: 1279px) {
+  .occ .case-ic {
+    width: 52px;
+  }
+  .occ .case-row {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 899px) {
+  .ptitle:has(.occ) .ptitle-art {
+    margin-top: var(--hdr);
+    height: min(124vw, 60svh);
+  }
+  .occ {
+    margin-top: 6px;
+  }
+  .occ .case-row {
+    column-gap: 16px;
+    padding: 11px 0;
+  }
+}
+
+/* ---------- What comes with every party ---------- */
+.occ-in .spread-art > .shade.is-inner {
+  --sh: 14%;
+}
+
+/* ---------- The request ---------- */
+.occ-ask-in {
+  display: grid;
+  gap: 40px clamp(40px, 7vw, 120px);
+}
+.occ-ask-words > .lead {
+  margin-top: var(--h-gap);
+}
+.occ-ask-act > .btns {
+  margin-top: var(--act-gap);
+}
+@media (min-width: 900px) {
+  .occ-ask-in {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    align-items: end;
+  }
+}

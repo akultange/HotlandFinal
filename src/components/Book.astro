@@ -1,22 +1,23 @@
 ---
-// The booking: a short card over the page, the same card as «Заказать звонок» (Ask.astro, styles/ask.css; and
-// styles/book.css for the little it adds). The same card for every way to book: the header's, the phone menu's, the
+// The booking: a card of paper over the page, the same card as «Заказать звонок» (Ask.astro, styles/ask.css). The same card for every way to book: the header's, the phone menu's, the
 // phone's bar, the footer's, every page's own.
-import CloakTag from './CloakTag.astro';
 import ConsentLine from './ConsentLine.astro';
+import Icon from './Icon.astro';
+import marks from '../data/marks.json';
 import { ui, tr, intlLocale, type Lang } from '../data/i18n';
 import { site } from '../data/site';
 import { bookingTypes, events } from '../data/content';
 import { keepShort } from '../data/format';
-import { tenorWidth, TRACK } from '../data/tenor';
+import { titleWidth } from '../data/face';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = ui[lang];
-// the heading's longest word in em, in spaced capitals: it comes down to the room beside the cross (book.css)
-const headFit = Math.max(4, ...t.book.split(/\s+/).map((w) => tenorWidth(w, TRACK.h))).toFixed(2);
+// the heading's longest word in em: it comes down to the room beside the cross (ask.css)
+const headFit = Math.max(4, ...t.book.split(/\s+/).map((w) => titleWidth(w))).toFixed(2);
+const kiss = marks['kiss-2'];
 const f = t.form;
 // the nights a poster can book (date → name), the kinds (id → name) and the occasions (key → name), for the line
 // under the heading, and in Russian for the request: the managers read Russian whatever the guest's language
@@ -65,12 +66,10 @@ const script = {
   data-names={JSON.stringify(namesIn(lang))}
   data-ru={JSON.stringify(namesIn('ru'))}
 >
-  <form class="ask-box" method="dialog" novalidate data-state="form">
+  <form class="ask-box on-paper" method="dialog" novalidate data-state="form">
     <header class="ask-top">
-      <button class="ask-x" type="button" data-bk-close aria-label={t.close}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+      <button class="sheet-x" type="button" data-bk-close aria-label={t.close}>
+        <Icon name="close" />
       </button>
     </header>
 
@@ -104,11 +103,9 @@ const script = {
         <ConsentLine lang={lang} />
       </div>
 
-      {/* sent: the club's cloakroom tag (the brandbook's «Номерок»), swinging to rest */}
+      {/* sent: sealed with a kiss */}
       <div class="ask-done apl-end" role="status" hidden>
-        <div class="bk-done-tag" aria-hidden="true">
-          <CloakTag id="bk-tg" />
-        </div>
+        <img class="sheet-kiss" src="/img/ink/kiss-2.webp" width={kiss[0]} height={kiss[1]} alt="" loading="lazy" decoding="async" />
         <p class="ask-h" tabindex="-1">
           {L.doneH}
         </p>

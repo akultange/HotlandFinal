@@ -1,50 +1,64 @@
 ---
-// An inner page's head: the page's own name, big, a second line under it, then the lead and the actions in one row
-// (styles/page-title.css).
+// An inner page's head: the page's own name, very large, a second line under it in red, then the lead and the actions
+// (styles/page-title.css). With `art`, a splash: the words on the left, and on the right a drawing that runs off the screen.
+import { filmOf } from '../data/films';
+import { photo } from '../data/images';
+import type { Lang } from '../data/i18n';
 import { keepShort } from '../data/format';
-import { tenorWidth, TRACK } from '../data/tenor';
+import { titleWidth, widestWord } from '../data/face';
 import '../styles/page-title.css';
 interface Props {
   title: string;
   /** A second line under the page's name (may contain <em>). */
   sub?: string;
   lead?: string;
-  /** A photograph as a wide band under the header. */
+  /** A line over the name, as on a case file: «HOTLAND // » and this. */
+  slug?: string;
+  /** An ink picture, wide, under the head. */
   band?: { src: string; alt: string };
+  /** The splash's drawing. `pos`, `posM`: the part of it that shows, on a computer and on a phone (CSS object-position). */
+  art?: { src: string; alt: string; pos?: string; posM?: string };
 }
-const { title, sub, lead, band } = Astro.props;
+const { title, sub, lead, slug, band, art } = Astro.props;
+const lang = (Astro.params.lang ?? 'ru') as Lang;
 const hasActions = Astro.slots.has('default');
-// Size the name so it always fits its column: Tenor's capitals, spaced as the page's name is spaced (.t-xl: the
-// heading's spacing, data/tenor.ts TRACK; on a phone a step closer).
+// Size the name so it always fits its column: up to three words on one line on a computer, its longest word on a phone.
 const plain = title
   .replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;|&#160;/gi, '\u00a0')
-  .replace(/&[a-z#0-9]+;/gi, ' ');
-const T = TRACK.h;
-const words = plain
-  .split(/[ \t\n\r\f\v–-]+/)
-  .filter(Boolean)
-  .map((w) => w.replace(/\u00a0/g, ' '));
-const longest = Math.max(...words.map((w) => tenorWidth(w, T)));
-const whole =
-  plain.trim().split(/\s+/).length <= 3
-    ? tenorWidth(
-        plain
-          .trim()
-          .replace(/\s+/g, ' ')
-          .replace(/\u00a0/g, ' '),
-        T,
-      )
-    : 0;
-const fit = Math.max(2.4, longest, whole).toFixed(2);
-const fitM = Math.max(2.4, ...words.map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2);
+  .replace(/&[a-z#0-9]+;/gi, ' ')
+  .trim()
+  .replace(/[ \t\n\r]+/g, ' ');
+const word = widestWord(plain);
+const whole = plain.split(' ').length <= 3 ? titleWidth(plain) : word;
+const fit = Math.max(2, whole).toFixed(2);
+const fitM = Math.max(2, word).toFixed(2);
 // The lead is plain text. In Russian a short word stays on the line of the word after it ("не обязательно").
-const leadHtml =
-  lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), /[а-яё]/i.test(lead) ? 'ru' : 'en');
+const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), lang);
+const artCopies = art && (await photo(art.src, '(max-width: 899px) 100vw, 64vw', false));
 ---
 
-<section class:list={['ptitle', { 'has-band': band }]}>
-  <div class:list={['wrap ptitle-in', { 'is-short': hasActions && !lead }]}>
+<section class:list={['ptitle', { 'has-band': band, 'has-art': art }]}>
+  <slot name="ground" />
+  {art && (
+    <figure
+      class="ptitle-art"
+      style={[art.pos && `--pos:${art.pos}`, art.posM && `--pos-m:${art.posM}`].filter(Boolean).join(';')}
+    >
+      <div class="panel" data-film={filmOf(art.src)}>
+        <img src={art.src} {...artCopies} alt={art.alt} fetchpriority="high" decoding="async" />
+        <i class="shade is-left" aria-hidden="true"></i>
+        <i class="shade" aria-hidden="true"></i>
+      </div>
+    </figure>
+  )}
+  <div class="wrap ptitle-in">
+    {slug && (
+      <p class="slug">
+        HOTLAND<i aria-hidden="true">//</i>
+        {slug}
+      </p>
+    )}
     <h1 class="ptitle-h">
       <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fitM}`} set:html={title} />
       {sub && <span class="ptitle-sub" set:html={sub} />}
@@ -61,8 +75,10 @@ const leadHtml =
     )}
   </div>
   {band && (
-    <figure class="ptitle-media ptitle-band">
-      <img src={band.src} alt={band.alt} decoding="async" />
+    <figure class="wrap ptitle-band">
+      <div class="panel">
+        <img src={band.src} alt={band.alt} decoding="async" />
+      </div>
     </figure>
   )}
 </section>

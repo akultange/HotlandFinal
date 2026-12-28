@@ -1,10 +1,9 @@
 ---
-// The footer: the sections, the hours with the booking under them, the address and the ways to reach the club, and at
-// the foot the legal pages and the copyright line. Styles: styles/footer.css.
+// The footer, words alone: the hours, as large as the page has room for, with her kiss on them; the address, the ways to reach the club
+// and the booking beside them; under them the sections, the documents and the copyright line. Styles: styles/footer.css.
 import { type Lang, ui, say } from '../data/i18n';
 import { site, usualNight, hoursOther } from '../data/site';
 import { documents, sections } from '../data/links';
-import { tenorInk } from '../data/tenor';
 import Address from './Address.astro';
 import PhoneIcon from './PhoneIcon.astro';
 import Channels from './Channels.astro';
@@ -16,105 +15,65 @@ const t = ui[lang];
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href) ? 'page' : undefined);
 const otherNights = hoursOther(lang);
-// the later nights stand edge to edge with the button, on a phone with the hours (footer.css): the two lines' ink, in em
-const usual = tenorInk(`${usualNight.open}${usualNight.close}`);
-const later = tenorInk(otherNights, 0.1);
-const em = (n: number) => n.toFixed(3);
-const lines = `--h-ink:${em(usual.width)};--h-in:${em(usual.left)};--l-ink:${em(later.width)};--l-in:${em(later.left)}`;
 ---
 
 <footer class="ft">
-  <div class="wrap">
-    <div class="ft-host">
-      <div class="ftg" data-ftg>
-        <div class="ftg-bill">
-          <nav
-            class="ftg-col ftg-nav"
-            aria-label={say(lang, 'Разделы внизу страницы', 'Sections, at the foot of the page', '页脚栏目')}
-          >
-            <p class="ftg-k">{t.sections}</p>
-            <ul class="ftg-list">
-              {sections(lang).map((l) => (
-                <li>
-                  <a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div class="ftg-col ftg-night" style={lines}>
-            <p class="ftg-k">{say(lang, 'Время работы', 'Opening hours', '营业时间')}</p>
-            <p class="ftg-hours">
-              <time>{usualNight.open}</time>
-              <span class="ftg-dash" aria-hidden="true"></span>
-              <span class="sr-only">{say(lang, ' до ', ' to ', '至')}</span>
-              <time>{usualNight.close}</time>
-            </p>
-            {otherNights && <p class="ftg-also">{otherNights}</p>}
-            <a class="btn btn-crimson ftg-book" href={`/${lang}/booking/`}>
-              {t.bookTable}
-            </a>
-          </div>
-          <div class="ftg-side">
-            <div class="ftg-col ftg-where">
-              <p class="ftg-k">{say(lang, 'Адрес', 'Address', '地址')}</p>
-              <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">
-                <Address lang={lang} />
-              </a>
-            </div>
-            <div class="ftg-col ftg-reach">
-              <p class="ftg-k">{say(lang, 'Связаться', 'Reach us', '联系')}</p>
-              <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>
-                {site.email}
-              </a>
-              <div class="ftg-ics">
-                <button class="ic-btn" type="button" data-contact="callback" aria-label={t.callback}>
-                  <PhoneIcon />
-                </button>
-                <Channels lang={lang} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="ftg-print">
-          <div class="ftg-fine">
-            <p class="ftg-copy">
-              © {new Date().getFullYear()} {site.name}
-            </p>
-            <details class="ftg-pol" data-ftg-pol>
-              <summary class="ftg-a">
-                {say(lang, 'Политика конфиденциальности', 'Privacy policy', '隐私政策')}
-                <svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
-                  <path d="M1 5 5 1l4 4" />
-                </svg>
-              </summary>
-              <ul class="ftg-pol-list">
-                {documents(lang).map((l) => (
-                  <li>
-                    <a class="ftg-a" href={l.href}>
-                      {l.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </div>
-        </div>
+  <div class="wrap ftg">
+    <div class="ftg-bill">
+      <div class="ftg-night">
+        <p class="ovl">{say(lang, 'Время работы', 'Opening hours', '营业时间')}</p>
+        <p class="ftg-hours">
+          <time>{usualNight.open}</time>
+          <span class="ftg-dash" aria-hidden="true">–</span>
+          <span class="sr-only">{say(lang, ' до ', ' to ', '至')}</span>
+          <time>{usualNight.close}</time>
+          <img class="ftg-kiss" src="/img/ink/kiss-1.webp" alt="" width="600" height="600" loading="lazy" decoding="async" />
+        </p>
+        {otherNights && <p class="ftg-also">{otherNights}</p>}
       </div>
+      <div class="ftg-side">
+        <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">
+          <Address lang={lang} />
+        </a>
+        <a class="ftg-mail" href={`mailto:${site.email}`}>
+          {site.email}
+        </a>
+        <div class="ftg-ics">
+          <button class="ic-btn" type="button" data-contact="callback" aria-label={t.callback}>
+            <PhoneIcon />
+          </button>
+          <Channels lang={lang} />
+        </div>
+        <a class="btn btn-crimson ftg-book" href={`/${lang}/booking/`}>
+          {t.bookTable}
+        </a>
+      </div>
+    </div>
+    <nav
+      class="ftg-nav"
+      aria-label={say(lang, 'Разделы внизу страницы', 'Sections, at the foot of the page', '页脚栏目')}
+    >
+      <ul class="ftg-list">
+        {sections(lang).map((l) => (
+          <li>
+            <a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="ftg-fine">
+      <p class="ftg-copy">
+        © {new Date().getFullYear()} {site.name}
+      </p>
+      <ul class="ftg-docs">
+        {documents(lang).map((l) => (
+          <li>
+            <a href={l.href}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </footer>
-
-<script>
-  import { popover } from '../scripts/popover';
-  // the legal pages open over the foot; a choice among them closes the list
-  document.querySelectorAll<HTMLDetailsElement>('[data-ftg-pol]').forEach((d) => {
-    popover(d);
-    d.querySelectorAll('a').forEach((a) =>
-      a.addEventListener('click', () => {
-        d.open = false;
-      }),
-    );
-  });
-</script>

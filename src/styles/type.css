@@ -1,240 +1,131 @@
-/* The type. One face, Tenor Sans, which has one weight and no italic; in capitals, by style, so the words stay as written
-   for a screen reader and for search. From the top of a section: the overline (.ovl), what the section is, in a word or
-   two, a short hairline before it; the heading; its line; its buttons. */
+/* The type: one family in two widths. Titles in heavy narrow capitals, upright, printed in worn ink; words as written, in a plain
+   readable face; labels in small spaced capitals of that same face. From the top of a section: its caption (.ovl), its title, its
+   line, its buttons. */
 
 :root {
   /* the scale, from a phone to a computer */
-  --fs-display: clamp(40px, 6.7vw, 106px); /* a page's name */
-  --fs-h2: clamp(27px, 3.15vw, 52px); /* a room's name (Интерьер, Караоке) */
-  --fs-head: clamp(20px, 2.2vw, 35px); /* a section's heading */
-  --fs-ovl: clamp(11px, 0.84vw, 12.5px); /* an overline */
-  --statement: clamp(17px, 1.55vw, 24px);
-  --item: clamp(15px, 1.15vw, 19px); /* a name in a list */
-  --item-s: 14px;
-  --lead: clamp(14px, 1.05vw, 16px);
-  --text: 14px; /* the words */
-  --text-s: 13.5px; /* the words under a name, in a row of cards */
-  /* the spacing of capitals (data/tenor.ts TRACK: the parts that size a name to fit read the same values) */
-  --track-h: 0.36em; /* headings */
-  --track-n: 0.26em; /* names */
-  --track-s: 0.14em; /* labels */
-  --track-nav: 0.16em; /* the header's words, as tight as the bar's width needs */
-  /* the colours of the quieter words */
-  --c-quiet: #8f989e; /* a heading's quiet half */
-  --c-ovl: #bcc2c6; /* the overline: steel, a step up from ash, for small words */
+  --fs-display: clamp(72px, 10.4vw, 176px); /* a page's name */
+  --fs-h2: clamp(56px, 7vw, 116px); /* a room's name (Интерьер, Караоке) */
+  --fs-head: clamp(46px, 5.7vw, 96px); /* a section's title */
+  --statement: clamp(30px, 3.1vw, 54px); /* a line said large */
+  --item: clamp(24px, 1.9vw, 31px); /* a name in a list, in the title's face */
+  --item-s: 22px;
+  --fs-ovl: 13px; /* a caption, a label */
+  --lead: clamp(17px, 1.3vw, 20px);
+  --text: 17px;
+  --text-s: 15.5px;
+  /* spacing: the heavy face stands as it is drawn; small capitals wide apart */
+  --track-h: 0;
+  --track-l: 0.12em;
+  --c-quiet: var(--red-lit); /* a title's second half */
+  /* the wear in the titles' ink: a tile of scuffs and lost flecks (tools/ink/worn.mjs) */
+  --worn: url('/img/ink/worn.webp');
   /* the space */
-  --ovl-gap: clamp(14px, 1.25vw, 20px); /* overline → heading */
-  --h-gap: clamp(16px, 1.6vw, 26px); /* heading → its line */
+  --ovl-gap: clamp(14px, 1.3vw, 20px); /* caption → title */
+  --h-gap: clamp(16px, 1.6vw, 24px); /* title → its line */
   --act-gap: clamp(24px, 2.3vw, 36px); /* the line → its buttons or link */
-  --head-gap: clamp(40px, 4.2vw, 68px); /* a heading row → what it heads */
+  --head-gap: clamp(32px, 3.6vw, 56px); /* a title row → what it heads */
   font-synthesis: none;
 }
+/* a phone: a title's longest word always fits the screen: thirteen capitals, «ЗАБРОНИРОВАТЬ», are 6.2em */
 @media (max-width: 599px) {
   :root {
-    --track-h: 0.24em;
-    --track-n: 0.2em;
-    --track-s: 0.12em;
-    /* a heading's longest word always fits the screen: thirteen capitals, «ЗАБРОНИРОВАТЬ», are about 12.6em */
-    --fs-head: min(21px, calc((100vw - 2 * var(--pad)) / 12.6));
+    --fs-head: min(52px, calc((100vw - 2 * var(--pad)) / 6.4));
+    --text: 16.5px;
   }
 }
-:root[lang='en'] {
-  --track-nav: 0.085em;
-}
-@media (max-width: 1439px) {
-  :root {
-    --track-nav: 0.11em;
-  }
-  :root[lang='en'] {
-    --track-nav: 0.04em;
-  }
-}
-@media (max-width: 1279px) {
-  :root[lang='ru'] {
-    --track-nav: 0.07em;
-  }
-}
-/* short screens keep the room under a heading as small as their sections' padding asks: a laptop under 820 px tall, a
-   phone on its side */
 @media (min-width: 900px) and (max-height: 820px) {
   :root {
-    --head-gap: clamp(16px, 1.8vw, 24px);
+    --head-gap: clamp(20px, 2vw, 30px);
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   :root {
-    --head-gap: 16px;
+    --head-gap: 18px;
+    --fs-head: clamp(34px, 10svh, 46px);
   }
 }
-/* Tenor draws no Chinese: its signs come from the reader's system, a Hei sans as Tenor is a sans; the Latin and the
-   figures stay in Tenor */
+/* Neither width draws Chinese: its signs come from the reader's own system. */
 :root[lang='zh-Hans'] {
-  --f-text:
-    'Tenor Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
-    'Source Han Sans SC', sans-serif;
+  --han: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC';
+  --f-title: 'Sofia Sans Extra Condensed', var(--han), sans-serif;
+  --f-text: 'Sofia Sans', var(--han), sans-serif;
+  --fs-display: clamp(54px, 7.4vw, 124px);
+  --fs-h2: clamp(42px, 5.2vw, 84px);
+  --fs-head: clamp(34px, 4.1vw, 68px);
+  --item: clamp(19px, 1.5vw, 24px);
+  font-synthesis: weight;
 }
 
 /* ---------- The roles ---------- */
-/* a page's name */
+/* a page's name, a section's title, a name in a list */
+:is(.t-xl, .t-l, .t-m) {
+  font-family: var(--f-title);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: var(--track-h);
+  word-spacing: 0.08em;
+  color: var(--paper);
+  font-variant-numeric: lining-nums;
+}
 .t-xl {
-  font-family: var(--f-text);
-  color: var(--fg);
+  font-size: var(--fs-display);
+  line-height: 0.92;
 }
-/* a section's heading */
 .t-l {
-  font: 400 var(--fs-head)/1.16 var(--f-text);
-  color: var(--fg);
+  font-size: var(--fs-head);
+  line-height: 0.98;
   text-wrap: balance;
 }
-/* an item: a step above the words */
 .t-m {
-  font: 400 var(--item)/1.3 var(--f-text);
+  font-size: var(--item);
+  font-weight: 800;
+  line-height: 1.05;
   text-wrap: balance;
+}
+/* the ink of the two large ones is worn. The mask is let out over the box, for the sign over a Й and the foot of a Щ. */
+:is(.t-xl, .t-l),
+.worn {
+  -webkit-mask: var(--worn) 0 0 / 11em auto;
+  mask: var(--worn) 0 0 / 11em auto;
+  -webkit-mask-clip: no-clip;
+  mask-clip: no-clip;
+}
+/* Two-part titles («Один вечер, одна тема») say their second half in her red. */
+:is(.t-xl, .t-l, .t-m, .ptitle-sub) em {
+  color: var(--c-quiet);
 }
 .t-s {
-  font: 400 var(--lead)/1.7 var(--f-text);
+  font: 400 var(--lead)/1.5 var(--f-text);
 }
 .lead {
-  font: 400 var(--lead)/1.7 var(--f-text);
-  color: var(--fg-2);
+  font: 400 var(--lead)/1.5 var(--f-text);
+  color: var(--fg);
   max-width: 46ch;
+  text-wrap: pretty;
 }
 .body {
-  font: 400 var(--text)/1.7 var(--f-text);
+  font: 400 var(--text)/1.55 var(--f-text);
   color: var(--fg-2);
   max-width: 60ch;
+  text-wrap: pretty;
 }
 .t-l + .body {
   font-size: var(--lead);
 }
-.label {
-  font: 400 14px/1.5 var(--f-text);
-}
-.t-label {
-  font: 400 12px/1.3 var(--f-text);
-  font-variant-numeric: tabular-nums lining-nums;
+/* a label: small capitals, wide apart */
+:is(.label, .t-label) {
+  font: 600 13px/1.4 var(--f-text);
+  letter-spacing: var(--track-l);
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
 }
 /* Chinese reads best a touch taller between its lines */
 html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
-  line-height: 1.8;
+  line-height: 1.75;
 }
-:is(.t-xl, .t-l, .mrow .pr) {
-  font-variant-numeric: lining-nums;
-}
-
-/* The spacing of capitals: headings as «ИНТЕРЬЕР», the names in a list, the small labels. */
-:is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name) {
-  letter-spacing: var(--track-h);
-}
-:is(
-  .pty-name,
-  .rail-name,
-  .card-title,
-  .zone-name,
-  .mgroup-h,
-  .bm-panel-h,
-  .hob-name,
-  .nta-name,
-  .ab-rule-t,
-  .gxv-t,
-  .gxf-t,
-  .cr-k,
-  .cc-role,
-  .mnav-links a,
-  .ftg-a,
-  .tabs button,
-  .poster-name
-) {
-  letter-spacing: var(--track-n);
-}
-:is(.ovl, .t-label, .btn, .lnk, .skip, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) {
-  letter-spacing: var(--track-s);
-}
-/* spaced capitals carry their spacing past the last letter: a centred line gives some of it back */
-.center :is(.t-xl, .t-l) {
-  margin-right: -0.12em;
-}
-
-/* ---------- Steel ----------
-   The headings are cut in the brandbook's steel, as the logo is: its gradient over each line of capitals, from their tops
-   to their feet (Tenor's capitals stand from 0.365em over a line's middle to 0.335em under it). A heading brought in line
-   by line (scripts/motion.ts) wears it on its lines. The names in a list, small, in a lighter steel, or they would stand
-   darker than their own words.
-   The steel is painted inside the heading's own box, so the box has to hold the marks over «Й» and «Ё» and the feet of
-   «Д» and «Ц»: a line of 1.16 does; a name trimmed to its capitals takes the room as padding and gives it back as margin. */
-:root {
-  --steel-lines: linear-gradient(
-    180deg,
-    #8a9399 calc(0.5lh - 0.365em),
-    #b3babd calc(0.5lh - 0.225em),
-    #e2e5e6 calc(0.5lh - 0.085em),
-    #8e979d calc(0.5lh + 0.055em),
-    #bcc3c7 calc(0.5lh + 0.195em),
-    #7a8389 calc(0.5lh + 0.335em)
-  );
-  --steel-names: linear-gradient(
-    180deg,
-    #f4f6f7 calc(0.5lh - 0.365em),
-    #d9dee0 calc(0.5lh - 0.12em),
-    #a3acb1 calc(0.5lh + 0.05em),
-    #cfd5d8 calc(0.5lh + 0.2em),
-    #98a1a6 calc(0.5lh + 0.335em)
-  );
-}
-/* a Chinese sign fills its square, past the Latin capitals above and below: a name in steel keeps the whole line */
-:root[lang='zh-Hans'] :is(.sp-title, .spk-dawn-name, .ptitle-name, .mco-name, .ftg-also) {
-  line-height: 1.16;
-  text-box: normal;
-}
-:root[lang='zh-Hans'] {
-  --steel-lines: linear-gradient(
-    180deg,
-    #8a9399 calc(0.5lh - 0.45em),
-    #b3babd calc(0.5lh - 0.27em),
-    #e2e5e6 calc(0.5lh - 0.09em),
-    #8e979d calc(0.5lh + 0.09em),
-    #bcc3c7 calc(0.5lh + 0.27em),
-    #7a8389 calc(0.5lh + 0.45em)
-  );
-}
-@supports (height: 1lh) {
-  :is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name, .poster-name):not(.spk-song-text, .split-l),
-  .split-l:not(.spk-song-text) .sl {
-    background: var(--steel-lines) 0 0 / 100% 1lh repeat-y content-box;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: none;
-  }
-  :is(.mgroup-h, .card-title, .zone-name, .ab-rule-t, .hob-name, .cr-k, .rail-name, .bs-k, .mnav-links a > span) {
-    background: var(--steel-names) 0 0 / 100% 1lh repeat-y content-box;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: none;
-  }
-  /* those trimmed to their capitals wear it from edge to edge */
-  @supports (text-box: trim-both cap alphabetic) {
-    :is(.mco-name, .poster-name) {
-      background: var(--steel-grad) content-box;
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-  }
-}
-/* Two-part titles («Частная территория», «Ваш стол уже ждёт») say their second half more quietly: the same steel, in
-   shade. */
-:is(.t-xl, .t-l, .apl-h, .ask-h, .ptitle-sub) em {
-  color: var(--c-quiet);
-  -webkit-text-fill-color: currentColor;
-}
-@supports (height: 1lh) {
-  :is(.t-xl, .t-l, .apl-h, .ask-h) em {
-    background: linear-gradient(rgb(6 6 7 / 0.32) 0 0);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
+html[lang='zh-Hans'] :is(.t-xl, .t-l, .t-m) {
+  line-height: 1.12;
 }
 
 /* a street never parts from its house number (Address.astro) */
@@ -242,85 +133,39 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
   white-space: nowrap;
 }
 
-/* ---------- The overline: one per section heading, the word that says what the section is ---------- */
+/* ---------- The caption over a title: a label in her red ---------- */
 .ovl {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  display: block;
   margin: 0 0 var(--ovl-gap);
-  font: 400 var(--fs-ovl)/1.2 var(--f-text);
-  color: var(--c-ovl);
-  font-variant-numeric: lining-nums;
+  font: 600 var(--fs-ovl)/1.3 var(--f-text);
+  letter-spacing: var(--track-l);
+  text-transform: uppercase;
+  color: var(--red-lit);
 }
-.ovl::before {
-  content: '';
-  flex: none;
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
+/* the address of a page, as on a case file: HOTLAND // Мальчишник */
+.slug {
+  display: block;
+  font: 600 clamp(13px, 1vw, 15px)/1.3 var(--f-text);
+  letter-spacing: var(--track-l);
+  text-transform: uppercase;
+  color: var(--paper);
 }
-/* centred: a hairline either side, and the spacing after the last letter given back */
-:is(.center, .bs) .ovl {
-  justify-content: center;
+.slug i {
+  margin: 0 0.35em;
+  color: var(--red-lit);
 }
-:is(.center, .bs) .ovl::after {
-  content: '';
-  flex: none;
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
-  margin-left: -0.22em;
-}
-@media (max-width: 599px) {
-  .ovl {
-    gap: 12px;
-  }
-  .ovl::before {
-    width: 22px;
-  }
-}
-/* In a part that spaces its children with a grid's gap, the gap would stand between the overline and its heading on top
-   of the overline's own step: it is taken back (--ovl-pull, the part's gap). */
+/* In a part that spaces its children with a grid's gap, the gap would stand between the caption and its title on top of the
+   caption's own step: it is taken back (--ovl-pull, the part's gap). */
 .stack {
   --ovl-pull: 24px;
 }
-.cc-txt {
-  --ovl-pull: clamp(18px, 1.8vw, 26px);
-}
-.gxf-head {
-  --ovl-pull: clamp(14px, 1.3vw, 20px);
-}
-.occ-words {
-  --ovl-pull: var(--head-gap);
-}
-.cr-apply-head {
-  --ovl-pull: clamp(12px, 1.6cqw, 20px);
-}
-.bs .bighead {
-  --ovl-pull: clamp(14px, 1.4vw, 20px);
-}
-.vs-head {
-  --ovl-pull: clamp(10px, 1vw, 14px);
-}
-.cta-words {
-  --ovl-pull: clamp(18px, 2cqw, 26px);
-}
-@media (max-width: 899px) {
-  .cta-words {
-    --ovl-pull: 22px;
-  }
-}
-:is(.stack, .cc-txt, .gxf-head, .occ-words, .cr-apply-head, .bs .bighead, .vs-head, .cta-words)
-  > .ovl
-  + :is(h2, h3, .t-l) {
+:is(.stack, .has-pull) > .ovl + :is(h2, h3, .t-l) {
   margin-top: calc(-1 * var(--ovl-pull));
 }
 
-/* ---------- A section's heading row (.bighead) ----------
-   One column on one left edge: the overline, the heading, a step to its line, a larger step to its link, then a wide step
-   to what the row heads. */
+/* ---------- A section's title row (.bighead) ----------
+   One column on one left edge: the caption, the title, a step to its line, a larger step to its link, then a wide step to what the
+   row heads. On a computer the link stands at the row's right, on the title's foot. */
 .bighead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -338,8 +183,7 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
 .bighead-side .body {
   max-width: 46ch;
   font-size: var(--lead);
-  line-height: 1.65;
-  text-wrap: pretty;
+  line-height: 1.5;
 }
 @media (min-width: 900px) {
   .bighead:has(> .bighead-side > .lnk) {
@@ -353,8 +197,4 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
   .bighead:has(> .bighead-side > .lnk) > .bighead-side .body {
     max-width: min(46ch, calc(100vw - 2 * var(--pad) - 280px));
   }
-}
-/* the backstage's row centres its lines on a gap of its own: its line keeps the heading's one step, not two */
-.bs .bighead > :is(h2, .t-l) + * {
-  margin-top: calc(var(--h-gap) - var(--ovl-pull));
 }

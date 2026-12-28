@@ -1,0 +1,106 @@
+/* The booking page under its window (pages/[lang]/booking/index.astro): words on black, very large. */
+
+/* a mark that runs off the screen ends at its edge */
+.bkp {
+  overflow-x: clip;
+}
+/* how a booking goes, in one breath */
+.bkp-say {
+  max-width: 21ch;
+  font: 500 var(--statement)/1.16 var(--f-text);
+  text-wrap: balance;
+}
+
+/* ---------- The other ways to ask ----------
+   A word the size of a title is the way itself, its arrow after it, on the same line; what it brings stands beside it. The two messengers
+   share a row. */
+.bkp-ways {
+  margin-top: clamp(48px, 5.6vw, 92px);
+  border-top: 1px solid var(--rule);
+}
+.bkp-ways > li {
+  padding-block: clamp(24px, 2.7vw, 44px);
+  border-bottom: 1px solid var(--rule);
+}
+.bkp-ways > li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em clamp(36px, 5vw, 88px);
+}
+.bkp-way {
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.16s linear;
+}
+.bkp-way i {
+  display: inline-block;
+  width: 0.86em;
+  height: 0.43em;
+  vertical-align: 0.13em;
+  background: var(--red-lit);
+  -webkit-mask: var(--arrow) 50% 50% / contain no-repeat;
+  mask: var(--arrow) 50% 50% / contain no-repeat;
+  transition: translate 0.35s var(--ease-out);
+}
+@media (hover: hover) {
+  .bkp-way:hover {
+    color: var(--red-lit);
+  }
+  .bkp-way:hover i {
+    translate: 8px 0;
+  }
+}
+.bkp-way:active {
+  color: var(--red-lit);
+}
+@media (min-width: 900px) {
+  .bkp-ways > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    align-items: center;
+    column-gap: 40px;
+  }
+  .bkp-ways .lead {
+    text-wrap: balance;
+  }
+}
+@media (max-width: 899px) {
+  .bkp-ways .lead {
+    margin-top: 10px;
+  }
+}
+
+/* ---------- The terms, in short ---------- */
+.bkp-fine {
+  display: grid;
+  justify-items: start;
+}
+.bkp-fine > .lnk {
+  margin-top: var(--act-gap);
+}
+.bkp-terms {
+  width: 100%;
+  border-top: 1px solid var(--rule);
+}
+.bkp-terms > li {
+  padding-block: clamp(20px, 2vw, 32px);
+  border-bottom: 1px solid var(--rule);
+  font: 400 clamp(18px, 1.55vw, 25px)/1.42 var(--f-text);
+  text-wrap: pretty;
+}
+@media (min-width: 900px) {
+  /* the title and the link on the left, the terms beside them */
+  .bkp-fine {
+    grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(28px, 4vw, 72px);
+    align-items: start;
+  }
+  .bkp-terms {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+@media (max-width: 899px) {
+  .bkp-terms {
+    margin-top: var(--head-gap);
+  }
+}

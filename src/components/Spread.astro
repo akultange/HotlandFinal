@@ -1,0 +1,39 @@
+---
+// Words beside an ink drawing that runs off the screen: the site's usual spread (styles/panels.css). The words stand on the page's left
+// edge, the drawing takes the rest of the screen's width to its right edge; `side="left"`, the other way round. On a phone the drawing
+// comes first, the screen's width, and the words stand on its foot. The drawing closes into the page's black in strokes of the pen.
+//   <Spread src="/media/ink-sofa.webp" alt="…"> <p class="ovl">…</p> <h2 class="t-l">…</h2> <p class="lead">…</p> <div class="btns">…</div> </Spread>
+// `ground`: a slot for the section's cracks and lipstick (Mark.astro).
+import { filmOf } from '../data/films';
+import { photo } from '../data/images';
+interface Props {
+  src: string;
+  alt: string;
+  side?: 'right' | 'left';
+  /** which part of the drawing shows, on a computer and on a phone (CSS object-position) */
+  pos?: string;
+  posM?: string;
+  /** the drawing's height: --h (a CSS length); without it, the usual one */
+  h?: string;
+  id?: string;
+  class?: string;
+}
+const { src, alt, side = 'right', pos, posM, h, id, class: cls } = Astro.props;
+const copies = await photo(src, '(max-width: 899px) 100vw, 62vw');
+const style = [pos && `--pos:${pos}`, posM && `--pos-m:${posM}`, h && `--h:${h}`].filter(Boolean).join(';');
+---
+
+<section class:list={['sec', 'spread', { 'is-left': side === 'left' }, cls]} id={id} style={style || undefined}>
+  <slot name="ground" />
+  <div class="spread-in">
+    <figure class="panel spread-art" data-film={filmOf(src)}>
+      <img src={src} {...copies} alt={alt} loading="lazy" decoding="async" />
+      <i class="shade is-top" aria-hidden="true"></i>
+      <i class:list={['shade', 'is-inner', side === 'left' ? 'is-right' : 'is-left']} aria-hidden="true"></i>
+      <i class="shade" aria-hidden="true"></i>
+    </figure>
+    <div class="spread-words">
+      <slot />
+    </div>
+  </div>
+</section>

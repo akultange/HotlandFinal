@@ -1,0 +1,256 @@
+/* The pictures. A picture is ink on black (tools/ink), and its black is the page's black: it has no frame and no edge, the drawing simply
+   stands on the page. Where a drawing would be cut off by its own edge, it closes into black in strokes of the pen (.shade). Only a
+   strip tells a story in panels: side by side, square, ruled with a thin line, as on a comic's page. */
+
+:root {
+  --gut: clamp(8px, 0.8vw, 12px); /* the gutter between two panels */
+  /* leaning strokes that close into black, towards the foot and towards a side (tools/ink/shade.mjs) */
+  --shade: url('/img/ink/shade.svg');
+  --shade-l: url('/img/ink/shade-l.svg');
+}
+
+/* ---------- A picture (Photo.astro, and any part that shows one) ---------- */
+.photo,
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--ink);
+}
+:is(.photo, .panel) > :is(img, video, canvas, picture) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* its last dots all round are left out: where a screen's own dots fall between, they would show past the shade as a thin line */
+  clip-path: inset(1px);
+}
+/* ruled round, in a strip or where a picture has to end square */
+:is(.photo, .panel).is-ruled::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid var(--paper);
+  pointer-events: none;
+}
+
+/* ---------- The shade: a picture closes into black ----------
+   <i class="shade"> at the foot; .is-left, .is-right, .is-top: at that side. --sh: how much of the picture it takes; the strokes stand in
+   the inner part of it, the rest is black. */
+.shade {
+  position: absolute;
+  inset: auto 0 -1px;
+  z-index: 2;
+  height: var(--sh, 46%);
+  pointer-events: none;
+  /* (the strokes begin a hair outside: a browser joins a tile's last row to its first, which would draw a line there) */
+  background:
+    var(--shade) 0 -3px / auto calc(62% + 6px) repeat-x,
+    linear-gradient(var(--ink) 0 0) 0 100% / 100% calc(38% + 1px) no-repeat;
+}
+.shade.is-top {
+  inset: -1px 0 auto;
+  rotate: 180deg;
+}
+.shade.is-left,
+.shade.is-right {
+  inset: 0 auto 0 -1px;
+  width: var(--sh, 34%);
+  height: auto;
+  background:
+    var(--shade-l) calc(100% + 3px) 0 / calc(74% + 6px) auto repeat-y,
+    linear-gradient(var(--ink) 0 0) 0 0 / calc(26% + 1px) 100% no-repeat;
+}
+.shade.is-right {
+  inset: 0 -1px 0 auto;
+  rotate: 180deg;
+}
+
+/* ---------- A strip of panels ----------
+   Side by side, one gutter between them. --h: its height; a panel takes its share of the width by --f. .is-bleed: from one edge of the screen
+   to the other. */
+.strip {
+  display: flex;
+  gap: var(--gut);
+  height: var(--h, clamp(420px, 44vw, 680px));
+}
+.strip.is-bleed {
+  padding-inline: var(--gut);
+}
+.strip > * {
+  flex: var(--f, 1) 1 0;
+  min-width: 0;
+}
+.strip :is(.photo, .panel) {
+  height: 100%;
+  aspect-ratio: auto;
+}
+/* strips one under another: a page of the comic */
+.cpage {
+  display: grid;
+  gap: var(--gut);
+}
+
+/* ---------- Words beside a drawing that runs off the screen (Spread.astro) ----------
+   A drawing brings black of its own at its edges, so these sections stand closer together than the others. */
+:is(.spread, .vista).sec {
+  padding-block: calc(var(--sec-y) * 0.5);
+}
+.spread-in {
+  --edge-l: max(var(--pad), calc((100vw - var(--max)) / 2));
+  position: relative;
+  z-index: 1;
+  display: grid;
+}
+.spread-words {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-width: 0;
+}
+/* in a column of words: the title, a step to its line, a larger one to its buttons */
+:is(.spread-words, .vista-words) > :is(.t-l, .t-m) + * {
+  margin-top: var(--h-gap);
+}
+:is(.spread-words, .vista-words) > * + :is(.btns, .lnk, .rows, .case) {
+  margin-top: var(--act-gap);
+}
+:is(.spread-words, .vista-words) > :is(.lead, .body) + :is(.lead, .body) {
+  margin-top: 1em;
+}
+.spread-art {
+  aspect-ratio: auto;
+}
+:is(.spread-art, .vista-art) > :is(img, video) {
+  object-position: var(--pos, 50% 30%);
+}
+.spread-art > .shade {
+  --sh: 18%;
+}
+:is(.spread-art, .vista-art) > .shade.is-top {
+  --sh: 10%;
+}
+.spread-art > .shade.is-inner {
+  --sh: 24%;
+}
+@media (min-width: 900px) {
+  .spread-in {
+    grid-template-columns: minmax(400px, 5fr) minmax(0, 8fr);
+    column-gap: clamp(20px, 2.4vw, 44px);
+    padding-left: var(--edge-l);
+  }
+  .spread.is-left .spread-in {
+    grid-template-columns: minmax(0, 8fr) minmax(400px, 5fr);
+    padding: 0 var(--edge-l) 0 0;
+  }
+  .spread-art {
+    grid-area: 1 / 2;
+    height: var(--h, clamp(540px, 50vw, 880px));
+  }
+  .spread.is-left .spread-art {
+    grid-area: 1 / 1;
+  }
+  .spread-words {
+    grid-area: 1 / 1;
+  }
+  .spread.is-left .spread-words {
+    grid-area: 1 / 2;
+  }
+}
+@media (max-width: 899px) {
+  :is(.spread-art, .vista-art) {
+    aspect-ratio: auto;
+    height: min(112vw, 64svh);
+  }
+  :is(.spread-art, .vista-art) > :is(img, video) {
+    object-position: var(--pos-m, var(--pos, 50% 25%));
+  }
+  .spread-art > .shade.is-inner {
+    display: none;
+  }
+  :is(.spread-art, .vista-art) > .shade:not(.is-top) {
+    --sh: 30%;
+  }
+  .spread-words {
+    margin-top: -48px;
+    padding-inline: var(--pad);
+  }
+}
+
+/* ---------- A room across the whole screen, its words on its foot (Vista.astro) ---------- */
+.vista-art {
+  aspect-ratio: auto;
+}
+.vista-words {
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+}
+.vista-art > .shade {
+  --sh: 34%;
+}
+@media (min-width: 900px) {
+  .vista-art {
+    height: var(--h, clamp(560px, 54vw, 960px));
+  }
+  /* the words begin where the last strokes end */
+  .vista-words {
+    margin-top: calc(-0.125 * var(--h, clamp(560px, 54vw, 960px)));
+  }
+}
+@media (max-width: 899px) {
+  .vista-words {
+    margin-top: -48px;
+  }
+}
+
+/* ---------- What a panel says ----------
+   .cap: the narrator's box in its corner, black words on paper. .panel-name: a name at its foot, large, over the shade. */
+.cap {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  max-width: calc(100% - 40px);
+  padding: 11px 16px 10px;
+  font: 600 14.5px/1.3 var(--f-text);
+  color: var(--ink);
+  background: var(--paper);
+}
+.cap.is-foot {
+  top: auto;
+  bottom: 0;
+}
+.panel-name {
+  position: absolute;
+  z-index: 4;
+  left: clamp(18px, 2vw, 32px);
+  right: 12px;
+  bottom: clamp(18px, 1.8vw, 28px);
+  font: 900 var(--name, clamp(44px, 5vw, 84px)) / 0.92 var(--f-title);
+  text-transform: uppercase;
+  word-spacing: 0.08em;
+  color: var(--paper);
+}
+
+/* its film, laid over it from the film's first picture on (scripts/films.ts) */
+[data-film] > video:not(.is-live) {
+  opacity: 0;
+}
+
+/* ---------- On a phone a strip is a row to swipe (rail.css) or panels one under another (.is-stack) ---------- */
+@media (max-width: 899px) {
+  .strip.is-stack {
+    display: grid;
+    height: auto;
+  }
+  .strip.is-stack :is(.photo, .panel) {
+    height: auto;
+    aspect-ratio: var(--ar, 4 / 5);
+  }
+}

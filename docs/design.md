@@ -1,75 +1,76 @@
 # The design
 
-Made from the club's brandbook (HotLand.pdf). What each part of it became, and the rules that follow.
+The site is one noir comic: a black page, drawings in white ink, one red. Nothing on it belongs to another style. The rules
+below keep it so.
 
 ## The idea
 
-The brandbook has one gesture: dark matter, concrete, black steel, velvet, with a crack in it and light coming from inside.
-The L of the logo is that crack. So the site has one light, the logo's red, and it always means something: the slit in the
-logo, the joint of the door, the line under the page you are on, the edge of what is chosen. It is never a fill behind
-words.
+Night, rain, a lit door. Everything the site shows is drawn: the street before the club, its rooms, its residents, its
+parties. What the night leaves on the wall, cracks and her lipstick, is the ground they stand on.
 
-The second thing is the lily, the club's secret symbol. It stands small, where one finds it: in the tab, in the concrete,
-as the mark in a list.
+**The drawings are loud; everything set round them is quiet.** Titles, words, buttons, labels and bars are upright, straight
+and flat. No slanted shapes, no glow round a control, no frames at an angle: those make a game of it, and this is a club.
 
-## The 18+ door
+## Three inks
 
-The question is asked on every visit, once in half an hour, by a key: a girl holds it in her lips on a thin chain and lets it
-go, and pressing it confirms the age. She is there with the page, in a picture of some forty kilobytes; the fall is a film of
-her mouth, her chin and the key, laid over the picture's middle (`public/img/key/drop.mp4`), half a second to the chain's end,
-and one for every screen; the two pictures are its own first and last frames. The key can be pressed at any moment of it.
-Everything is placed in points of that shot (`src/styles/gate.css`). There are two ways in from there, and both are one shot
-without a cut.
+|       |                                                                                                                                         |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Black | `--ink #050505`: the page, and the black in every drawing, so a drawing has no edge                                                     |
+| Paper | `--paper #f2efea`: lines, words. Long reading a step under it, `--fg-2`, `--muted`                                                      |
+| Red   | `--red #e3160b`: lipstick, neon, velvet. `--red-plate` under words, `--red-lit` for a light and for small words, `--red-deep` in shadow |
 
-- **The scene** (`src/scenes/door`), where a graphics card draws it and the line has brought it in time. She breaks as
-  porcelain, the camera goes through the cracks, the wall and the door are drawn line by line as in a game, turn real from the
-  edges to the red joint, and the door opens on the page: three and a half seconds in all.
-- **The short way**, for everyone else: no graphics card, a slow line, data being saved, an old browser. The club's light comes
-  on in the key's ring, and the camera goes through the ring into the page. It needs nothing but her picture, so it begins at
-  the press, whatever has come by then.
-
-Asked for less motion, her picture simply gives way to the page.
-
-What the line can carry is judged by what has come over it so far (`src/scripts/line.ts`). Her picture comes first, then her
-film, then the scene, and the page's own pictures wait for them. Under about 5 Mbit/s the scene is left out; under about 3 her
-film is too, the key simply hanging there, and the page's own film comes in its light copy.
-
-## The ground
-
-Every page stands on one wall of the brandbook's concrete, black and lit from above, with the lilies set in it. A lamp
-crosses it as the page scrolls, and each picture on the page lights the stone round it in its own colours. The wall is five
-CSS layers; where a graphics card can, one WebGL canvas draws the same (`src/scripts/wallgl.ts`).
+There is no grey area and no gradient: a tone between black and white is drawn, with hatching. Red has three meanings, and
+only these: the main action (one red button to a view), what is chosen or current (her stroke under it), and the light in a
+drawing.
 
 ## Type
 
-One face, Tenor Sans, one weight, in capitals; an e-mail address, a form's fields and the legal pages as written. It is set
-small: the order comes from spacing, colour and steel before size: an overline, the heading, one line, the action. Headings
-are cut in the brandbook's steel, and a light crosses each once as it comes in (`src/styles/type.css`, `motion.css`). Names
-never break inside a word: `src/data/tenor.ts` knows how wide each letter is, and the build sizes a name to its place. Chinese
-is set in the reader's own system face.
+One family in two widths (`src/styles/type.css`). Titles in Sofia Sans Extra Condensed, the heaviest weight, capitals, printed in worn
+ink; everything else in Sofia Sans as written; labels and buttons in its small spaced capitals. One size leads in every section, one
+line follows it, then the action. Chinese is set in the reader's own system face.
 
-|          |                                                                |
-| -------- | -------------------------------------------------------------- |
-| Words    | `#ececed`; long reading `#d3d6d8`; quieter `#9aa1a6`           |
-| Steel    | a gradient, in the logo, headings and figures; flat, `#a7aeb3` |
-| Red      | `#9f0d14`, the main action only                                |
-| Light    | `#e3160b`, its core `#ffe2d4`                                  |
-| Bordeaux | `#3e0005`, velvet: membership                                  |
-| Ground   | `#141414` under the stone; a dark room, `#0e0d0d`              |
+## The ground
 
-## Pictures
+Black. A section has at most two marks at its edges, half off the screen, never under words and never across the first
+screen's drawing: a crack that spreads as it comes into view, or a print of lips, a smear, put on as it was made
+(`Mark.astro`, `src/scripts/marks.ts`; how a mark stands: `src/styles/ground.css`). Two marks of one kind don't follow each
+other, and the same print is not used twice on a page.
 
-On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the stone
-at its top and its foot. Black and white, or with the club's red kept. Drawings are of two kinds: thin steel lines
-(`src/data/lineart.ts`), and ink with burgundy, drawn live as they come into view (`InkArt.astro`, `HouseRules.astro`).
+## Drawings
+
+Every picture on the site is a drawing by one hand: a photograph put through the ink program (`tools/ink`,
+[content.md](content.md)) or drawn in code (`src/scenes`). They stand straight on the black without a frame, and where one
+meets words its edge is closed by hatched shade (`.shade`). Only a strip that tells a story has thin rules between its
+panels (`.is-ruled`).
+
+- `Photo` is one drawing in a grid, `Spread` a drawing beside words, `Vista` one as wide as the screen with words over it,
+  `PosterCard` a night's poster, `PageTitle` a page's opening.
+- Some of them move: a film of the same shot, drawn frame by frame in the same ink at eight drawings a second
+  (`src/data/films.ts`). It plays while it is on the screen.
+- What a drawing says in words is in its description (`alt`), and nothing is written inside it.
 
 ## Motion
 
-Slow and heavy, as a door moves. Things come in once, as light coming on over them; nothing loops for its own sake. Only
-transforms and opacity move. A visitor who asked for less motion gets everything in place.
+Drawings are hatched in, in nine steps, as a pen would fill them; titles are struck once, as type is; her stroke is drawn
+under what is chosen. That is all that moves by itself, except the first screen and the drawn films. Only transforms,
+opacity and masks move, and nothing waits for them: words are readable at once. Asked for less motion, everything is simply
+in its place and the drawings stand still.
+
+## The first screen
+
+A splash panel drawn in code (`src/scenes/hero`): the street in the rain, a man with his back to us, the club's door. No
+picture is loaded for it but one still, for a visitor without scripts or with less motion. It begins when the 18+ question is
+answered; lightning, neon, rain, passers-by and the smoke of a cigarette run at twelve drawings a second; as the page moves
+on, the street steps closer to the door. It can be stopped from the keyboard.
+
+## Controls
+
+A button is a flat rectangle: red for the main action, a paper line round it for the second (`src/styles/controls.css`).
+Links in a line of text have a scratched line under them. Under the pointer a red button is lit and a line one is filled; on
+a phone nothing depends on hovering. A window (booking, a question, an application) is a sheet of paper with black words.
 
 ## For everyone
 
-Every control can be reached and worked with a keyboard, and shows it by the red line. Windows keep the focus and give it
-back. Words keep at least 4.5:1 against the stone. Every picture that says something is described. A button is 44 px tall
+Every control can be reached and worked with a keyboard, and shows it by a red line round it. Windows keep the focus and give it back.
+Words keep at least 4.5:1 against what is under them. Every drawing that says something is described. A button is 44 px tall
 or more, and nothing to press is under 24.

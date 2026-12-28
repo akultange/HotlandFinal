@@ -1,19 +1,21 @@
 ---
-// Интерьер (data/spaces.ts, interior; styles/spaces.css; scripts/spaces.ts): the walk in, from the door. The first
-// screen is the door: the hostess opens it (SpaceHero, full).
+// Интерьер (words and drawings: data/spaces.ts; styles/spaces.css): a walk through the house, in the order a guest walks it. The hostess
+// opens the doors; the main room, as large as the screen; a booth, the table in front and the stage beyond it; the bar, tall, at the left
+// side; a private room, alone in the dark; the steam cocktails, close by; the staircase and the red arches, side by side; the way on to
+// Караоке, and the booking.
 import Base from '../layouts/Base.astro';
-import SpaceHero from './SpaceHero.astro';
-import SpacePrint from './SpacePrint.astro';
+import PageTitle from './PageTitle.astro';
+import Vista from './Vista.astro';
+import Mark from './Mark.astro';
+import SpaceArt from './SpaceArt.astro';
 import SpaceNext from './SpaceNext.astro';
-import InkArt from './InkArt.astro';
-import { ui, tr, say, type Lang } from '../data/i18n';
-import { bookingFine } from '../data/content';
+import { type L, type Lang, ui, tr } from '../data/i18n';
+import { bookingFine, media } from '../data/content';
 import { ovl } from '../data/overlines';
-import { tenorWidth, TRACK } from '../data/tenor';
-import { keepShort } from '../data/format';
-import { interior as page } from '../data/spaces';
+import { titleWidth } from '../data/face';
+import { holdShort, keepShort } from '../data/format';
+import { interior as page, whole } from '../data/spaces';
 import '../styles/spaces.css';
-import '../styles/closing.css';
 interface Props {
   lang: Lang;
 }
@@ -21,238 +23,103 @@ const { lang } = Astro.props;
 const t = ui[lang];
 const title = tr(page.title, lang);
 const book = `/${lang}/booking/`;
-// a name's width in em in each face, as a section's heading sets it (spaced capitals), for sizing it to its column
-const fit = (s: string) =>
-  [
-    `--fit:${Math.max(2, tenorWidth(s, TRACK.h)).toFixed(2)}`,
-    `--fit-ph:${Math.max(2, ...s.split(/\s+/).map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2)}`,
-  ].join(';');
-const keep = (s: string) => keepShort(s, lang);
-const next = page.next;
+const { hall, booth, bar, private: room, hookah, stairs, arches } = page;
+const name = (l: L) => holdShort(tr(l, lang), lang);
+const keep = (l: L) => keepShort(tr(l, lang), lang);
+// a word's width in em (data/face.ts), by which the bar's name and the private room's two lines take the room they have
+const fit = (...s: string[]) => `--fit:${Math.max(...s.map((x) => titleWidth(x))).toFixed(2)}`;
+const barName = tr(bar.name, lang);
+// what is said of the private room, a sentence on a line
+const alone = tr(room.line!, lang).match(/[^.。]+[.。]/g)!.map((s) => s.trim());
 ---
 
 <Base lang={lang} title={title} description={tr(page.lead, lang)}>
-  <div class="sp" data-sp>
-    <SpaceHero
-      lang={lang}
-      title={page.title}
-      sub={page.sub}
-      shot={page.hero}
-      layout="full"
-      book={{ href: book, label: t.bookTable }}
-    />
+  <div class="sp int">
+    <PageTitle
+      title={title}
+      sub={tr(page.sub, lang)}
+      lead={tr(page.lead, lang)}
+      art={{ src: whole(page.hero), alt: tr(page.hero.alt, lang) }}
+    >
+      <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
+    </PageTitle>
 
-    <div class="spi-route" data-route>
-      <div class="wrap spi-line-wrap" aria-hidden="true">
-        <div class="spi-line">
-          <i class="spi-line-lit"></i>
-          <i class="spi-line-head"></i>
-          {/* the crack the line becomes once the script has measured the walk (scripts/crack.ts): the stone
-             splitting down the wall as the page goes down, sharp at both ends and at its running tip */}
-          <svg class="spi-crack" focusable="false">
-            <defs>
-              <clipPath id="spi-crack-cut">
-                <rect x="-40" y="0" width="80" height="0" />
-              </clipPath>
-            </defs>
-            <g clip-path="url(#spi-crack-cut)">
-              <path class="spi-crack-d" />
-              <path class="spi-crack-o" />
-              <path class="spi-crack-tw" />
-              <path class="spi-crack-i" />
-            </g>
-            <path class="spi-crack-d spi-crack-tip-d" />
-            <path class="spi-crack-o spi-crack-tip" />
-            <path class="spi-crack-i spi-crack-tip-i" />
-          </svg>
-        </div>
+    <Vista
+      class="sp-room int-hall"
+      src={media(hall.art.img)}
+      alt={tr(hall.art.alt, lang)}
+      pos="50% 50%"
+      posM="14% 50%"
+      h="max(100svh, 56.25vw)"
+    >
+      <h2 class="t-xl">{tr(hall.name, lang)}</h2>
+      <p class="lead" set:html={keep(hall.line!)} />
+    </Vista>
+
+    <section class="int-booth">
+      <div class="int-booth-words">
+        <h2 class="t-l sp-name">{name(booth.name)}</h2>
+        <p class="lead" set:html={keep(booth.line)} />
       </div>
+      <SpaceArt lang={lang} art={booth.stage} sizes="(max-width: 639px) 150vw, 76vw" shade={['left']} class="int-stage" />
+      <SpaceArt lang={lang} art={booth.table} sizes="(max-width: 639px) 200vw, 100vw" shade={['foot']} class="int-table" />
+    </section>
 
-      {page.stations.map((s) => {
-        const name = s.name ? tr(s.name, lang) : '';
-        return (
-          <section
-            class:list={['spi-st', `spi-st--${s.kind}`]}
-            data-st
-            aria-label={name || s.shots.map((x) => (x.name ? tr(x.name, lang) : '')).join(', ')}
-          >
-            <div class="wrap spi-st-in">
-              <i class="spi-mark" aria-hidden="true"></i>
-              {s.kind === 'hall' && (
-                <>
-                  <div class="spi-head spi-head--row">
-                    <h2 class="t-l sp-name" style={fit(name)} data-rise>
-                      {name}
-                    </h2>
-                    {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
-                  </div>
-                  <SpacePrint
-                    lang={lang}
-                    shot={s.shots[0]}
-                    ratio="2 / 1"
-                    sizes="(max-width: 899px) 92vw, 90vw"
-                    class="spi-hall-print"
-                  />
-                </>
-              )}
-              {s.kind === 'stage' && (
-                <>
-                  <SpacePrint
-                    lang={lang}
-                    shot={s.shots[0]}
-                    ratio="4 / 5"
-                    sizes="(max-width: 899px) 92vw, 38vw"
-                    class="spi-stage-film"
-                  />
-                  <div class="spi-stage-side">
-                    <div class="spi-head">
-                      <h2 class="t-l sp-name" style={fit(name)} data-rise>
-                        {name}
-                      </h2>
-                      {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
-                    </div>
-                    <SpacePrint
-                      lang={lang}
-                      shot={s.shots[1]}
-                      ratio="16 / 10"
-                      sizes="(max-width: 899px) 92vw, 50vw"
-                      class="spi-stage-photo"
-                    />
-                  </div>
-                </>
-              )}
-              {s.kind === 'bar' && (
-                <>
-                  <div class="spi-head spi-head--row spi-head--bar">
-                    <h2 class="t-l sp-name sp-name--huge" style={fit(name)} data-rise>
-                      {name}
-                    </h2>
-                    {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
-                  </div>
-                  <SpacePrint
-                    lang={lang}
-                    shot={s.shots[1]}
-                    ratio="2 / 3"
-                    sizes="(max-width: 899px) 60vw, 26vw"
-                    class="spi-bar-photo"
-                  />
-                  <SpacePrint
-                    lang={lang}
-                    shot={s.shots[0]}
-                    ratio="4 / 5"
-                    sizes="(max-width: 899px) 92vw, 44vw"
-                    class="spi-bar-film"
-                  />
-                </>
-              )}
-              {s.kind === 'private' && (
-                <>
-                  <div class="spi-head spi-head--row">
-                    <h2 class="t-l sp-name" style={fit(name)} data-rise>
-                      {name}
-                    </h2>
-                    {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
-                  </div>
-                  <SpacePrint
-                    lang={lang}
-                    shot={s.shots[0]}
-                    ratio="3 / 4"
-                    sizes="(max-width: 899px) 80vw, 30vw"
-                    class="spi-private-print"
-                  />
-                </>
-              )}
-              {s.kind === 'hookah' && (
-                <>
-                  <div class="spi-head spi-hookah-head">
-                    <h2 class="t-l sp-name" style={fit(name)} data-rise>
-                      {name}
-                    </h2>
-                    {s.line && <p class="sp-words" data-rise set:html={keep(tr(s.line, lang))} />}
-                  </div>
-                  <SpacePrint
-                    lang={lang}
-                    shot={s.shots[0]}
-                    ratio="4 / 5"
-                    sizes="(max-width: 899px) 92vw, 40vw"
-                    class="spi-hookah-film"
-                  />
-                </>
-              )}
-              {s.kind === 'pair' &&
-                s.shots.map((x, i) => (
-                  <div class:list={['spi-pair-one', `spi-pair-one--${i}`]}>
-                    {x.name &&
-                      (i === 0 ? (
-                        <h2 class="t-l sp-name" style={fit(tr(x.name, lang))} data-rise>
-                          {tr(x.name, lang)}
-                        </h2>
-                      ) : (
-                        <h3 class="t-l sp-name" style={fit(tr(x.name, lang))} data-rise>
-                          {tr(x.name, lang)}
-                        </h3>
-                      ))}
-                    <SpacePrint
-                      lang={lang}
-                      shot={x}
-                      ratio={i === 0 ? '2 / 3' : '3 / 4'}
-                      sizes="(max-width: 899px) 86vw, 36vw"
-                    />
-                  </div>
-                ))}
-            </div>
-          </section>
-        );
-      })}
+    <section class="int-bar" style={fit(barName)}>
+      <SpaceArt lang={lang} art={bar.art} sizes="(max-width: 639px) 112vw, 52vw" shade={['top']} />
+      <div class="int-bar-words">
+        <h2 class="t-xl int-bar-name">{barName}</h2>
+        <p class="lead" set:html={keep(bar.line!)} />
+      </div>
+    </section>
 
-      <section class="spi-st spi-st--next" data-st aria-label={tr(next.name, lang)}>
-        <div class="wrap spi-st-in">
-          <i class="spi-mark" aria-hidden="true"></i>
-          <SpaceNext lang={lang} next={next} />
+    <section class="int-room" style={fit(...alone)}>
+      <div class="int-room-words">
+        <h2 class="ovl">{tr(room.name, lang)}</h2>
+        <p class="t-l int-room-say">
+          {alone.map((s, i) => (
+            <>
+              {i > 0 && ' '}
+              <span>{holdShort(s, lang)}</span>
+            </>
+          ))}
+        </p>
+      </div>
+      <SpaceArt lang={lang} art={room.art} sizes="(max-width: 639px) 110vw, 42vw" />
+    </section>
+
+    <section class="int-hookah">
+      <div class="int-hookah-crop">
+        <SpaceArt lang={lang} art={hookah.art} sizes="(max-width: 639px) 150vw, 90vw" />
+        <i class="shade" aria-hidden="true"></i>
+      </div>
+      <div class="int-hookah-words">
+        <h2 class="t-l sp-name">{name(hookah.name)}</h2>
+        <p class="lead" set:html={keep(hookah.line!)} />
+      </div>
+    </section>
+
+    <section class="int-pair">
+      <div class="int-one is-stairs">
+        <SpaceArt lang={lang} art={stairs.art} sizes="(max-width: 639px) 100vw, 44vw" />
+        <h2 class="t-l sp-name">{name(stairs.name)}</h2>
+      </div>
+      <div class="int-one is-arches">
+        <SpaceArt lang={lang} art={arches.art} sizes="(max-width: 639px) 112vw, 48vw" shade={['top', 'left', 'foot']} />
+        <h2 class="t-l sp-name">{name(arches.name)}</h2>
+      </div>
+    </section>
+
+    <div class="sp-end">
+      <SpaceNext lang={lang} next={page.next} sizes="(max-width: 639px) 160vw, 90vw" shade={['foot']} class="int-next" />
+      <section class="sp-book wrap" aria-labelledby="sp-rq-h">
+        <p class="ovl">{tr(ovl.request, lang)}</p>
+        <h2 class="t-l" id="sp-rq-h" set:html={tr(page.request, lang)} />
+        <p class="lead">{tr(bookingFine, lang)}</p>
+        <div class="btns">
+          <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
         </div>
       </section>
     </div>
-
-    <section class="sec sp-close" aria-labelledby="sp-rq-h">
-      <div class="wrap">
-        <div class="cta-card">
-          <div class="cta-words">
-            <p class="ovl">{tr(ovl.request, lang)}</p>
-            <h2 class="t-l cta-h" id="sp-rq-h" set:html={tr(page.request, lang)} />
-            <div class="cta-act">
-              <p class="lead">{tr(bookingFine, lang)}</p>
-              <div class="btns">
-                <a class="btn btn-crimson" href={book}>
-                  {t.bookTable}
-                </a>
-              </div>
-            </div>
-          </div>
-          <div class="cta-art">
-            <InkArt
-              class="ink-end"
-              src="comic-table.webp"
-              boil="comic-table-boil.webp"
-              draw="comic-table-draw.webp"
-              fx="dust"
-              w={896}
-              h={1120}
-              alt={say(
-                lang,
-                'Рисунок тушью: лампа под чёрным куполом светит на столик, на нём виски и спички, рядом красное бархатное кресло',
-                'An ink drawing: a black dome lamp lights a small table with a whisky and matches, a red velvet armchair beside it',
-                '墨线画：黑色圆顶台灯照亮小桌，桌上有威士忌和火柴，旁边是红色天鹅绒扶手椅',
-              )}
-            />
-          </div>
-        </div>
-      </div>
-    </section>
   </div>
-
-  <script>
-    import { setUp } from '../scripts/door';
-    import { spaces } from '../scripts/spaces';
-    setUp(spaces);
-  </script>
 </Base>

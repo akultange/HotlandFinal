@@ -1,16 +1,15 @@
 ---
-// The booking page. The booking itself is the full-screen dialog (Book.astro), which opens straight away here; the
-// page under it is what stays when it is closed: the page's name with what the form asks and the button that opens
-// the dialog again, then an evening at a table (the club's photograph, the dialog's own picture) beside the call-back
-// card and the terms in short.
+// The booking page. The booking itself is the window (Book.astro), which opens straight away here; the page under it is what stays when
+// it is closed: the page's name on a drawing of a table by the stage, with the button that opens the window again; how a booking goes and
+// the other ways to ask, a call back or a message; the terms in short. Styles: styles/booking.css.
 import Base from '../../../layouts/Base.astro';
-import Logo from '../../../components/Logo.astro';
 import PageTitle from '../../../components/PageTitle.astro';
-import Photo from '../../../components/Photo.astro';
-import { ui, langPaths, say, type Lang } from '../../../data/i18n';
+import Mark from '../../../components/Mark.astro';
+import { ui, tr, langPaths, say, type Lang } from '../../../data/i18n';
 import { site } from '../../../data/site';
-import { media } from '../../../data/content';
+import { media, parties } from '../../../data/content';
 import { keepShort } from '../../../data/format';
+import '../../../styles/booking.css';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -19,155 +18,97 @@ const f = t.form;
 const L = {
   ru: {
     title: 'Бронь',
+    name: t.book,
     description: 'Бронь стола, ложи у сцены или отдельного кабинета в HOTLAND: имя и телефон, затем звонок менеджера.',
     sub: 'Стол в зале, ложа у сцены <em>или отдельный кабинет</em>',
+    go: tr(parties.cta, lang),
     lead: 'Оставьте имя и телефон. Менеджер перезвонит и подтвердит бронь.',
-    alt: 'За столом: руки в тёмных костюмах поднимают бокалы виски над ведром со льдом',
+    alt: 'Рисунок тушью: стол у красного светильника, ведро с шампанским на льду, бокалы, за ним диваны и сцена',
     ask: 'Менеджер может перезвонить вам сам.',
   },
   en: {
     title: 'Booking',
+    name: 'Booking',
     description:
       'Book a table, a booth by the stage or a private room at HOTLAND: your name and phone, then a call from your manager.',
     sub: 'A table in the main room, a booth by the stage <em>or a private room</em>',
+    go: t.bookTable,
     lead: 'Leave your name and phone. Your manager calls back to confirm.',
-    alt: 'At the table: hands in dark suits raise glasses of whisky over the ice bucket',
+    alt: 'An ink drawing: a table by a red lamp, a bucket of champagne on ice, glasses, sofas and the stage behind it',
     ask: 'Your manager can call you back.',
   },
   zh: {
     title: '预订',
+    name: '预订',
     description: '在HOTLAND预订大厅桌位、舞台边包厢或私人包间：留下姓名和电话，经理会给您回电。',
     sub: '大厅桌位、舞台边包厢<em>或私人包间</em>',
+    go: t.bookTable,
     lead: '留下姓名和电话，经理会回电确认预订。',
-    alt: '桌边：身着深色西装的手举起威士忌酒杯，下方是冰桶',
+    alt: '墨线画：红色台灯旁的桌子，冰桶里的香槟，酒杯，后面是沙发和舞台',
     ask: '经理可以给您回电。',
   },
 }[lang];
+// The two messengers the club has (site.ts).
+const messengers = [
+  { name: 'WhatsApp', href: site.whatsapp },
+  { name: 'Telegram', href: site.telegram },
+].filter((m) => m.href);
+// a short word in the title stands on the next one's line («об условиях»)
+const terms = f.termsTitle.replace(/ (\S{1,2}) /, ' $1\u00a0');
 ---
 
 <Base lang={lang} title={L.title} description={L.description}>
-  {/* Closed, the button under the page's name opens it again. */}
-  <PageTitle title={L.title} sub={L.sub} lead={L.lead}>
+  <PageTitle title={L.name} sub={L.sub} art={{ src: media('ink-table.webp'), alt: L.alt, pos: '6% 50%', posM: '22% 50%' }}>
     <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">
-      {t.book}
+      {L.go}
     </button>
   </PageTitle>
 
-  <section class="sec">
-    <h2 class="sr-only">{say(lang, 'Заявка на бронь', 'Your booking request', '预订申请')}</h2>
-    <div class="wrap g12">
-      {/* an evening at a table: the page's picture */}
-      <div class="bkp-shot">
-        <Photo src={media('party-2-bachelor.webp')} alt={L.alt} eager />
-      </div>
-      <aside class="stack bkp-side">
-        <div class="invite">
-          <Logo height={13} sign="tight" />
-          <p class="t-s" set:html={keepShort(L.ask, lang)} />
-          <div class="btns">
-            {/* a dark button: «Забронировать» stays the page's one main action */}
-            <button class="btn btn-sm" type="button" data-contact="callback">
-              {t.callback}
+  {/* How a booking goes, said large; then the other ways to ask, each a word the size of a title */}
+  <section class="sec bkp" aria-labelledby="bkp-h">
+    <Mark name="kiss-4" style="--r:-7vw; --y:0; --w:27vw; --turn:14deg; --mr:-20vw; --my:-11vw; --mw:48vw" />
+    <div class="wrap">
+      <h2 class="ovl" id="bkp-h">
+        {say(lang, 'Заявка на бронь', 'Your booking request', '预订申请')}
+      </h2>
+      <p class="bkp-say" set:html={keepShort(L.lead, lang)} />
+      <ul class="bkp-ways">
+        <li>
+          <div>
+            <button class="t-l bkp-way" type="button" data-contact="callback">
+              {t.callback}&nbsp;<i aria-hidden="true"></i>
             </button>
           </div>
-          {(site.whatsapp || site.telegram) && <p class="t-s">{f.faster}</p>}
-          {(site.whatsapp || site.telegram) && (
-            <div class="btns invite-msg">
-              {site.whatsapp && (
-                <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">
-                  WhatsApp
+          <p class="lead" set:html={keepShort(L.ask, lang)} />
+        </li>
+        {messengers.length > 0 && (
+          <li>
+            <div>
+              {messengers.map((m) => (
+                <a class="t-l bkp-way" href={m.href} target="_blank" rel="noopener">
+                  {m.name}&nbsp;<i aria-hidden="true"></i>
                 </a>
-              )}
-              {site.telegram && (
-                <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">
-                  Telegram
-                </a>
-              )}
+              ))}
             </div>
-          )}
-        </div>
-        <div class="stack fine">
-          <h2 class="t-m">{f.termsTitle}</h2>
-          <div class="rows">
-            {f.terms.map((x) => (
-              <div class="row">
-                <span class="k" set:html={keepShort(x, lang)} />
-              </div>
-            ))}
-          </div>
-          <a class="lnk" href={`/${lang}/terms/`}>
-            {f.allTerms}
-          </a>
-        </div>
-      </aside>
+            <p class="lead">{f.faster}</p>
+          </li>
+        )}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec bkp" aria-labelledby="bkp-terms">
+    <Mark name="crack-run-1" style="--x:0; --y:-6.5vw; --w:78vw; --mx:0; --my:-34px; --mw:112vw" />
+    <div class="wrap bkp-fine">
+      <h2 class="t-l" id="bkp-terms">{terms}</h2>
+      <ul class="bkp-terms">
+        {f.terms.map((x) => (
+          <li set:html={keepShort(x, lang)} />
+        ))}
+      </ul>
+      <a class="lnk" href={`/${lang}/terms/`}>
+        {f.allTerms}
+      </a>
     </div>
   </section>
 </Base>
-
-<style>
-  /* The page's picture and the card beside it, right under the page's name. */
-  .bkp-shot {
-    grid-column: 1 / span 7;
-  }
-  .bkp-side {
-    grid-column: 9 / span 4;
-    gap: 56px;
-  }
-  /* an upright photograph in a frame a little wider than tall: the frame keeps its middle band, the raised
-     glasses with the ice bucket under them and the lamp behind */
-  .bkp-shot :global(.photo) {
-    aspect-ratio: 5 / 4;
-  }
-  .bkp-shot :global(.photo img) {
-    object-position: 50% 42%;
-  }
-  @media (min-width: 900px) and (min-height: 600px) {
-    .bkp-shot {
-      position: sticky;
-      top: calc(var(--hdr) + 24px);
-      align-self: start;
-    }
-  }
-  /* The card beside the picture, square-cut, as wide as its column: the club's logo and the ways to ask. Its buttons stand
-     in one column of one width: the two requests one under the other, the two messengers side by side under them, each
-     half that width. */
-  .invite {
-    position: relative;
-    display: grid;
-    gap: 20px;
-    justify-items: center;
-    justify-self: stretch;
-    text-align: center;
-    padding: clamp(36px, 4vw, 52px) clamp(24px, 3vw, 40px);
-    background: var(--lacquer);
-    border: 1px solid var(--rule-2);
-  }
-  .invite > :global(.logo) {
-    margin: 8px 0 12px;
-  }
-  .invite .t-s {
-    text-wrap: balance;
-  }
-  .invite .btns {
-    display: grid;
-    gap: 10px;
-    width: min(100%, 264px);
-  }
-  .invite .invite-msg {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .invite .btn {
-    padding-inline: 10px;
-  }
-  /* the terms in short, at the reading size */
-  .fine {
-    gap: 20px;
-  }
-  .fine .row {
-    padding: 13px 0;
-  }
-  .fine .row .k {
-    font-size: var(--text);
-    color: var(--fg-2);
-  }
-</style>

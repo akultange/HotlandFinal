@@ -1,0 +1,25 @@
+---
+// An ink drawing of Караоке or Интерьер, standing on the page's black (its place and size: styles/spaces.css). Where the drawing itself is
+// cut, by its own edge or by its box, that side closes into black in strokes of the pen: `shade` (panels.css).
+import { media } from '../data/content';
+import { filmOf } from '../data/films';
+import { type Lang, tr } from '../data/i18n';
+import { photo } from '../data/images';
+import type { Art } from '../data/spaces';
+interface Props {
+  lang: Lang;
+  art: Art;
+  /** how wide it shows (the `sizes` of its copies) */
+  sizes: string;
+  shade?: ('top' | 'left' | 'right' | 'foot')[];
+  class?: string;
+}
+const { lang, art, sizes, shade = [], class: cls } = Astro.props;
+const src = media(art.img);
+const copies = await photo(src, sizes);
+---
+
+<figure class:list={['panel', 'sp-art', cls]} data-film={filmOf(src)}>
+  <img src={src} {...copies} alt={tr(art.alt, lang)} loading="lazy" decoding="async" />
+  {shade.map((side) => <i class:list={['shade', side !== 'foot' && `is-${side}`]} aria-hidden="true" />)}
+</figure>

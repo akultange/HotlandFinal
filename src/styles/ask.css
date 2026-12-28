@@ -1,34 +1,38 @@
-/* "Request a call" and "Ask a question" (Ask.astro). A card in the middle of the screen (a sheet rising from the
-   bottom on phones): matte lacquer inside one hairline, square, over the page smoked (solid, never blurred). It
-   speaks the booking window's language (apply.css: the plates, what is chosen framed in shirt white over its lit
-   seam, the fields, the consent, the message at the foot, the sign that it is sent). */
+/* The call back, the question (Ask.astro) and the booking (Book.astro): a card of paper in the middle of the screen, the page behind it
+   hatched over with ink; on a phone, a sheet from the bottom. The paper, the fields and the consent are apply.css's. */
 
-html.ask-lock {
+html.ask-lock,
+html.bk-lock {
   overflow: hidden;
 }
 .ask {
-  width: min(520px, calc(100vw - 24px));
+  width: min(560px, calc(100vw - 24px));
   max-width: none;
   max-height: none;
   padding: 0;
   margin: auto;
   border: 0;
+  color: inherit;
   background: transparent;
-  color: var(--fg);
   overflow: visible;
+  overscroll-behavior: contain;
 }
+/* the page behind: strokes of ink, closing it nearly to black */
 .ask::backdrop {
-  background: var(--smoke);
+  --inked: 0.86;
+  background: repeating-linear-gradient(
+    110deg,
+    var(--ink) 0 calc(var(--inked) * 11px),
+    transparent calc(var(--inked) * 11px + 0.5px) 11px
+  );
 }
 .ask-box {
-  --ask-pad: clamp(20px, 3vw, 32px);
+  --ask-pad: clamp(20px, 3vw, 44px);
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 18px var(--ask-pad) var(--ask-pad);
-  background: var(--lacquer);
-  box-shadow: inset 0 0 0 1px var(--rule-2);
+  gap: 26px;
+  padding: 34px var(--ask-pad) var(--ask-pad);
 }
 /* the screen's height as it is now, so the card ends above a phone's keyboard */
 @supports (height: 100dvh) {
@@ -36,104 +40,71 @@ html.ask-lock {
     max-height: calc(100dvh - 32px);
   }
 }
-/* The card and the dark behind it come together and go together: the card rises a little as it arrives and sinks
-   as it leaves (Ask.astro adds .ask-out, then closes the window when the dark has gone). */
+/* the ink closes over the page and the card is put down on it; it is taken away as quickly (Ask.astro adds .ask-out, then closes the window
+   when it has gone) */
 .ask[open] .ask-box {
-  animation: ask-in 0.3s var(--ease-out);
+  animation: ask-in 0.38s var(--ease-out) 0.08s backwards;
 }
 .ask[open]::backdrop {
-  animation: ask-veil 0.3s ease-out;
+  animation: ask-hatch 0.32s steps(6);
 }
 .ask.ask-out .ask-box {
-  animation: ask-out 0.2s ease-in forwards;
+  animation: ask-out 0.18s ease-in forwards;
 }
 .ask.ask-out::backdrop {
-  animation: ask-unveil 0.2s ease-in forwards;
+  animation: ask-unhatch 0.24s steps(5) forwards;
 }
 @keyframes ask-in {
   from {
     opacity: 0;
-    translate: 0 14px;
+    translate: 0 26px;
   }
 }
 @keyframes ask-out {
   to {
     opacity: 0;
-    translate: 0 8px;
+    translate: 0 12px;
   }
 }
-@keyframes ask-veil {
+@keyframes ask-hatch {
   from {
-    opacity: 0;
+    --inked: 0;
   }
 }
-@keyframes ask-unveil {
+@keyframes ask-unhatch {
   to {
-    opacity: 0;
+    --inked: 0;
   }
 }
 
-/* the top: the two ways in and the cross on one row; where a narrow phone has no room for both, the cross takes
-   a row of its own above */
+/* the cross in the card's corner */
 .ask-top {
-  display: flex;
-  flex-wrap: wrap-reverse;
-  align-items: center;
-  gap: 8px;
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
 }
+/* the two ways in, where a page offers both */
 .ask-switch {
   display: flex;
-  flex: 0 1 auto;
-  gap: 8px;
-  min-width: 0;
+  gap: 24px;
 }
 .ask-switch button {
-  flex: 1 1 auto;
-  height: 48px;
-  padding: 0 20px;
-  font: 400 var(--text)/1 var(--f-text);
-  color: var(--fg-2);
+  position: relative;
+  height: 44px;
+  font: 600 14px/1 var(--f-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: var(--plate-edge);
-  transition:
-    box-shadow 0.25s ease,
-    color 0.25s ease;
 }
-@media (hover: hover) {
-  .ask-switch button[aria-pressed='false']:hover {
-    color: var(--fg);
-    box-shadow: var(--plate-edge-lit);
-  }
-}
-/* the one you are in: framed in shirt white over its lit seam, as every chosen thing on the site */
-.ask-switch button[aria-pressed='true'] {
-  color: var(--fg);
-  box-shadow: var(--chosen);
-}
-.ask-x {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 48px;
-  height: 48px;
-  margin-left: auto;
-  color: var(--fg-2);
-  box-shadow: var(--ctl-line);
-  transition:
-    box-shadow 0.2s ease,
-    color 0.2s ease;
-}
-@media (hover: hover) {
-  .ask-x:hover {
-    color: var(--fg);
-  }
-}
-.ask-x svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.25;
+.ask-switch button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 4px;
+  height: 9px;
+  background: var(--stroke-red) 0 50% / 100% 100% no-repeat;
 }
 
 .ask-body {
@@ -141,43 +112,48 @@ html.ask-lock {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  margin: -12px calc(-1 * var(--ask-pad)) -22px;
-  padding: 12px var(--ask-pad) 22px;
+  margin: -12px calc(-1 * var(--ask-pad)) -26px;
+  padding: 12px var(--ask-pad) 26px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(230, 231, 233, 0.2) transparent;
+  scrollbar-color: var(--rule-2) transparent;
 }
-/* Its one column is never wider than the card: on its own it grew to the three ways to answer side by side, so
-   on a 390px phone «Звонок» and the consent ran off the card's right edge. */
+/* its one column is never wider than the card */
 .ask-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
+  gap: 26px;
 }
 .ask-head {
   display: grid;
-  gap: 8px;
+  gap: 12px;
+  padding-right: 44px;
+  container-type: inline-size;
 }
+/* --fit: its longest word's width in em (Book.astro) */
 .ask-h {
-  font: 400 clamp(19px, 1.72vw, 22px)/1.16 var(--f-text);
+  font: 900 min(64px, 98cqw / var(--fit, 6.2)) / 0.96 var(--f-title);
+  text-transform: uppercase;
+  word-spacing: 0.08em;
   text-wrap: balance;
-}
-.ask .field label {
-  font: 400 var(--text)/1.4 var(--f-text);
-  color: var(--ash);
 }
 .ask-h:focus {
   outline: none;
 }
 .ask-lead {
-  font: 400 var(--text)/1.55 var(--f-text);
+  max-width: 40ch;
+  font: 400 17px/1.5 var(--f-text);
   color: var(--fg-2);
   text-wrap: pretty;
 }
-/* The name over the phone, on every screen */
+/* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января» */
+.bk-for {
+  font: 600 17px/1.4 var(--f-text);
+  color: var(--red-lit);
+}
 .ask-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 22px;
 }
 .ask .field textarea {
   min-height: 84px;
@@ -189,36 +165,28 @@ html.ask-lock {
 /* the foot: what is wrong, in a row of its own, then the button */
 .ask-foot {
   display: grid;
-  gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
+  gap: 14px;
 }
 .ask-send {
   width: 100%;
 }
 
-/* sent, or not sent: the words and the ways on, in place of the form. The two ways in and the foot go, and the
-   cross keeps its corner without a row of its own: the sign that it is sent (or the heading) stands level with
-   it. */
+/* sent, or not sent: the words and the ways on, in place of the form */
 .ask-done,
 .ask-fail {
   display: grid;
-  gap: 12px;
-  padding-bottom: 4px;
+  gap: 14px;
+  justify-items: start;
+  container-type: inline-size;
 }
-.ask-box:not([data-state='form']) .ask-top {
-  position: absolute;
-  z-index: 1;
-  top: 18px;
-  right: var(--ask-pad);
+:is(.ask-done, .ask-fail) .ask-h {
+  padding-right: 44px;
+  font-size: min(56px, 14cqw);
 }
-.ask-fail .ask-h {
-  min-height: 48px;
-  padding-right: 60px;
-  align-content: center;
+:is(.ask-done, .ask-fail) .btns {
+  margin-top: 12px;
 }
-/* on the card the three ways on are one plate across and two side by side: in a row the third fell to a line of
-   its own */
+/* on the card the three ways on are one plate across and two side by side: in a row the third fell to a line of its own */
 @media (min-width: 600px) {
   .ask-fail .btns {
     display: grid;
@@ -232,12 +200,6 @@ html.ask-lock {
     padding-inline: 14px;
   }
 }
-:is(.ask-done, .ask-fail) .ask-lead {
-  max-width: 40ch;
-}
-:is(.ask-done, .ask-fail) .btns {
-  margin-top: 10px;
-}
 
 /* phones: a sheet from the bottom, under the thumb */
 @media (max-width: 599px) {
@@ -246,6 +208,7 @@ html.ask-lock {
     margin: auto 0 0;
   }
   .ask-box {
+    padding-top: 26px;
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
   @supports (height: 100dvh) {
@@ -255,37 +218,13 @@ html.ask-lock {
   }
   .ask[open] .ask-box {
     animation-name: ask-up;
-    animation-duration: 0.34s;
   }
   .ask.ask-out .ask-box {
     animation-name: ask-down;
   }
-  .ask-switch {
-    flex: 1 1 auto;
-  }
-  .ask-switch button {
-    height: 44px;
-    padding: 0 14px;
-    font-size: 13px;
-  }
-  .ask-x {
-    width: 44px;
-    height: 44px;
-  }
-  .ask-h {
-    font-size: var(--fs-head);
-  }
-  .ask-fail .ask-h {
-    min-height: 44px;
-    padding-right: 56px;
-  }
-  .ask-fields {
-    gap: 16px;
-  }
-}
-@media (max-width: 374px) {
-  .ask-switch button {
-    padding: 0 10px;
+  .ask-top {
+    top: 8px;
+    right: 6px;
   }
 }
 @keyframes ask-up {
@@ -298,14 +237,14 @@ html.ask-lock {
     translate: 0 100%;
   }
 }
-/* less motion: the card and the dark still come and go in a short fade, but nothing moves */
+/* less motion: the card and the ink behind it still come and go in a short fade, but nothing moves */
 @media (prefers-reduced-motion: reduce) {
   .ask[open] .ask-box,
   .ask[open]::backdrop {
-    animation: ask-veil 0.15s ease-out;
+    animation: rv-fade 0.15s ease-out;
   }
   .ask.ask-out .ask-box,
   .ask.ask-out::backdrop {
-    animation: ask-unveil 0.15s ease-in forwards;
+    animation: fade-out 0.15s ease-in forwards;
   }
 }

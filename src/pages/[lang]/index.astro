@@ -5,8 +5,7 @@ import Parties from '../../components/Parties.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import Residents from '../../components/Residents.astro';
 import HouseRules from '../../components/HouseRules.astro';
-import LineArt from '../../components/LineArt.astro';
-import WallMark from '../../components/WallMark.astro';
+import Mark from '../../components/Mark.astro';
 import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
 import { address, site, usualNight, hoursOther } from '../../data/site';
@@ -25,10 +24,10 @@ const description = say(
   `HOTLAND，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${usualNight.open}至${usualNight.close}${also && `（${also}）`}。大厅桌位、舞台边包厢、私人包间。18+`,
 );
 
-// the hero's poster, fetched along with the page
+// the hero's still, fetched along with the page
 const first = [
-  { href: '/video/hero-m.webp', media: PHONE },
-  { href: '/video/hero-d.webp', media: `not all and ${PHONE}` },
+  { href: '/img/hero/still-p.webp', media: PHONE },
+  { href: '/img/hero/still-w.webp', media: `not all and ${PHONE}` },
 ];
 
 const schema = {
@@ -52,21 +51,21 @@ const schema = {
 <Base lang={lang} description={description} schema={schema} first={first}>
   <Hero lang={lang} />
 
-  {/* WHAT'S ON: the weekend's three nights as large posters, each with its night's name, the way to book it */}
+  {/* WHAT'S ON: the weekend's three nights across the whole screen, a face and a name each; the whole of it books */}
   <section class="sec" id="program">
+    <Mark name="crack-corner-2" style="--r:0; --y:0; --w:clamp(300px,27vw,470px); --mw:46vw" />
     <div class="wrap">
       <div class="bighead">
         <h2 class="t-l">{t.nav.program}</h2>
       </div>
-      <div class="posters in-wrap" data-events data-lenis-prevent-horizontal>
-        {events.map((e) => (
-          <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />
-        ))}
-      </div>
-      <div class="prow-quiet" data-events-empty hidden>
-        <LineArt name="cigar" class="prow-quiet-art" />
-        <p class="body" set:html={keepShort(noNights(lang), lang)} />
-      </div>
+    </div>
+    <div class="strip is-bleed posters" data-events data-lenis-prevent-horizontal>
+      {events.map((e) => (
+        <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />
+      ))}
+    </div>
+    <div class="wrap prow-quiet" data-events-empty hidden>
+      <p class="lead" set:html={keepShort(noNights(lang), lang)} />
     </div>
   </section>
 
@@ -76,35 +75,6 @@ const schema = {
   {/* THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules */}
   <Parties lang={lang} />
 
-  <WallMark />
-
   {/* THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseRules.astro) */}
   <HouseRules lang={lang} />
 </Base>
-
-<style>
-  /* The Афиша with no nights left on it: the drawing beside the line, standing on the same floor as the words
-     (on a phone, the drawing over the line). Hairlines on black, no frame: the drawing is the picture. */
-  .prow-quiet {
-    display: grid;
-    grid-template-columns: minmax(170px, 320px) minmax(0, 46ch);
-    align-items: end;
-    gap: clamp(24px, 3vw, 48px);
-    padding-top: clamp(8px, 1.4vw, 20px);
-  }
-  .prow-quiet > p {
-    padding-bottom: clamp(18px, 2.4vw, 34px);
-  }
-  @media (max-width: 599px) {
-    .prow-quiet {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
-    .prow-quiet :global(.prow-quiet-art) {
-      width: min(58vw, 220px);
-    }
-    .prow-quiet > p {
-      padding-bottom: 0;
-    }
-  }
-</style>

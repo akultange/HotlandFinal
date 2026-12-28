@@ -1,12 +1,13 @@
-/* The motion every page shares: how things come in, and how one page gives way to the next.
-   Entrances happen only under html.motion: the page's head adds it (scripts/inline/head.ts) unless the visitor prefers
-   less motion, and takes it away again if scripts/motion.ts doesn't start. What is to enter waits out of sight until
-   motion.ts marks it .is-in; each entrance runs once (fill: backwards), so afterwards the element is back to its own
-   styles. --d: the delay of one after another. */
+/* The motion every page shares: how things come in, and how one page gives way to the next. Titles are put down in one stroke from left to
+   right, pictures are hatched in, words follow.
+   Entrances happen only under html.motion: the page's head adds it (scripts/inline/head.ts) unless the visitor prefers less motion,
+   and takes it away again if scripts/motion.ts doesn't start. What is to enter waits out of sight until motion.ts marks it .is-in;
+   each entrance runs once (fill: backwards), so afterwards the element is back to its own styles. --d: the delay of one after
+   another. */
 @keyframes rv-up {
   from {
     opacity: 0;
-    translate: 0 34px;
+    translate: 0 22px;
   }
 }
 @keyframes rv-fade {
@@ -20,11 +21,11 @@
   }
 }
 
-/* Text, rows and cards rise into view. scripts/motion.ts reads this list from here (astro.config.ts), so it stays in this
-   form. */
+/* Text, rows and cards come in. scripts/motion.ts reads this list from here (astro.config.ts), so it stays in this form. */
 html.motion
   :where(
     .ovl,
+    .slug,
     .ptitle-sub,
     .lead,
     .body,
@@ -34,7 +35,6 @@ html.motion
     .t-s,
     .prose > *,
     .ptitle-act,
-    .poster,
     .rows > .row,
     .faq details,
     .field,
@@ -47,7 +47,7 @@ html.motion
   opacity: 0;
 }
 html.motion .is-in {
-  animation: rv-up 1.1s var(--ease-out) var(--d, 0s) backwards;
+  animation: rv-up 0.62s var(--ease-out) var(--d, 0s) backwards;
 }
 /* arriving from another language, what is on screen is simply there: motion.ts marks it .is-now */
 html.motion .is-now,
@@ -55,130 +55,100 @@ html.motion .is-now > img {
   animation: none !important;
 }
 
-/* a picture enters as light coming on over it from above, the dark sliding off it (.rv-shade, put on by motion.ts) */
-html.motion
-  :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage):not(
-    .is-in,
-    .hero *,
-    .gate *,
-    .mnav *,
-    dialog *
-  ) {
+/* ---------- A title, a name and a caption are put down, from left to right ---------- */
+html.motion :where(.t-xl, .t-l, .struck):not(.is-in, .hero *, .gate *, .mnav *, dialog *) {
   opacity: 0;
 }
-html.motion :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage).is-in {
-  animation: rv-fade 0.45s var(--ease-out) calc(var(--d, 0s) * 0.6) backwards;
-}
-html.motion :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph).is-in > img,
-html.motion .poster-frame.is-in .poster-shot > img {
-  animation: rv-settle 1.9s var(--ease-out) calc(var(--d, 0s) * 0.6) backwards;
-}
-@keyframes rv-settle {
+@keyframes strike-in {
   from {
-    scale: 1.07;
-  }
-}
-.rv-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  overflow: hidden;
-  pointer-events: none;
-}
-.rv-shade::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 250%;
-  background: linear-gradient(180deg, transparent 0 38%, rgb(7 7 7 / 0.55) 47%, rgb(7 7 7 / 0.93) 56%, #070707 62%);
-  translate: 0 -60%;
-  animation: rv-light 1.45s cubic-bezier(0.45, 0, 0.15, 1) var(--rd, 0s) both;
-}
-@keyframes rv-light {
-  to {
-    translate: 0 0;
-  }
-}
-
-/* ---------- Headlines rise out of a mask, line by line ----------
-   Not inside the parts motion.ts leaves alone: the first screen, the door, the phone's menu, the windows. */
-html.motion :where(.t-xl, .t-l):not(.split, .hero *, .gate *, .mnav *, dialog *) {
-  opacity: 0;
-}
-/* The split lines stand one under another, their masks' margins summed, never collapsed; and only while they are there:
-   when the heading is split again (a window resized, a font arriving late), its words are measured in its own flow. The
-   masks are SplitText's (its linesClass, 'sl', and '-mask'), so nothing in the pages' code names them. */
-:is(h1, h2, h3, p).split-l:has(> .sl-mask) {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-}
-/* a mask reaches past its line: the tops of Й and Ё and what hangs under a line aren't cut */
-.sl-mask {
-  padding: 0.18em 0.05em 0.3em 0.06em;
-  margin: -0.18em -0.05em -0.3em -0.06em;
-}
-
-/* A light crosses its steel once, as it comes to rest (motion.ts, .is-struck: only while it does). */
-@keyframes steel-light {
-  from {
-    background-position:
-      -75% 0,
-      0 0;
+    clip-path: inset(-0.2em 100% -0.2em -0.1em);
   }
   to {
-    background-position:
-      175% 0,
-      0 0;
+    clip-path: inset(-0.2em -0.1em -0.2em -0.1em);
   }
 }
-@supports (height: 1lh) {
-  html.motion .split-l.is-struck:not(.spk-song-text) .sl {
-    background-image:
-      linear-gradient(100deg, transparent 22%, rgb(255 255 255 / 0.9) 50%, transparent 78%), var(--steel-lines);
-    background-size:
-      40% 100%,
-      100% 1lh;
-    background-repeat: no-repeat, repeat-y;
-    animation: steel-light 1.5s cubic-bezier(0.4, 0, 0.3, 1) 0.35s both;
-  }
+html.motion :where(.t-xl, .t-l, .struck, .ovl).is-in {
+  animation: strike-in 0.9s var(--ease-out) var(--d, 0s) backwards;
+}
+html.motion :where(.ovl).is-in {
+  animation-duration: 0.5s;
 }
 
-/* a picture drifts inside its frame (a computer; motion.ts sets --py) */
-html.motion .px > img {
-  top: -9%;
-  height: 118%;
-  translate: 0 var(--py, 0);
-}
-
-/* ---------- Turns and pulses ----------
-   --run: the time left before the night's acts, or the parties' scenes, take their next turn. --hp: the one pulse of a word
-   under the pointer (scripts/pulse.ts). */
-@property --run {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-@property --hp {
+/* ---------- A picture is hatched in ----------
+   Strokes of the pen, on the slant the drawings are hatched on, thickening on twos until they meet. --inked: from the first hairline, 0, to the whole picture, 1.
+   (.is-inking, put on by motion.ts and taken off at the end, so that a finished picture is a plain one again.) */
+@property --inked {
   syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
+  inherits: false;
+  initial-value: 1;
 }
-@keyframes run-light {
+@keyframes hatch-in {
   from {
-    --run: 0%;
+    --inked: 0;
   }
   to {
-    --run: 100%;
+    --inked: 1;
+  }
+}
+html.motion :where(.photo, .panel, .inked):not(.is-in, .hero *, .gate *, .mnav *, dialog *) {
+  opacity: 0;
+}
+html.motion :where(.photo, .panel, .inked).is-in {
+  animation: hatch-in 0.8s steps(9) calc(var(--d, 0s) * 0.7) backwards;
+}
+/* the same for what comes over another picture: a film over its drawing (scripts/films.ts), one scene over the last (Parties.astro) */
+html.motion :is(video, .pty-shot).is-inking {
+  animation: hatch-in 0.55s steps(9) both;
+}
+html.motion .is-inking {
+  --step: 13px;
+  -webkit-mask-image: repeating-linear-gradient(
+    110deg,
+    #000 0 calc(var(--inked) * var(--step)),
+    transparent calc(var(--inked) * var(--step) + 0.5px) var(--step)
+  );
+  mask-image: repeating-linear-gradient(
+    110deg,
+    #000 0 calc(var(--inked) * var(--step)),
+    transparent calc(var(--inked) * var(--step) + 0.5px) var(--step)
+  );
+}
+
+/* A line drawn by hand never stands quite still: two drawings of it, one after the other. For a small mark, never for words. */
+@keyframes boil {
+  0%,
+  49.9% {
+    transform: none;
+  }
+  50%,
+  100% {
+    transform: translate(0.6px, -0.8px) rotate(0.35deg);
+  }
+}
+/* neon: it catches, falters once, holds */
+@keyframes neon-on {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  18% {
+    opacity: 0.08;
+  }
+  36% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.45;
+  }
+  58%,
+  100% {
+    opacity: 1;
   }
 }
 
-/* ---------- The door opens (AgeGate.astro): the page's own fixed pieces follow it in ----------
-   Only when the door has just been answered (not on every page after it): the header's plates come down into place
-   as the slabs clear them, and the phone's dock comes up. */
+/* ---------- The 18+ question answered: the page's own fixed pieces follow it in ---------- */
 @keyframes hdr-drop {
   from {
     opacity: 0;
@@ -187,21 +157,14 @@ html.motion .px > img {
 }
 @keyframes dock-rise {
   from {
-    opacity: 0;
     translate: 0 calc(100% + 24px);
   }
 }
 html.motion.gate-out .hdr-in > * {
-  animation: hdr-drop 0.9s var(--ease-out) 0.92s backwards;
-}
-html.motion.gate-out .hdr-in > :nth-child(2) {
-  animation-delay: 1s;
-}
-html.motion.gate-out .hdr-in > :nth-child(3) {
-  animation-delay: 1.08s;
+  animation: hdr-drop 0.6s var(--ease-out) 0.7s backwards;
 }
 html.motion.gate-out .mbar {
-  animation: dock-rise 1s var(--ease-out) 1s backwards;
+  animation: dock-rise 0.7s var(--ease-out) 0.75s backwards;
 }
 
 /* ---------- Smooth scrolling (Lenis, desktop) ---------- */
@@ -219,7 +182,8 @@ html.lenis {
   overscroll-behavior: contain;
 }
 
-/* ---------- Between pages: the dark, then the new page; the header and the phone's bar stay put ---------- */
+/* ---------- Between pages: the next page is laid over this one from the right, as a page is turned; the header and the phone's bar stay
+   put ---------- */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -228,47 +192,41 @@ html.lenis {
 .mbar {
   view-transition-name: mbar;
 }
-/* The parts kept still are pictured on their own while the page changes, and Safari paints such a picture's
-   glass blur as a square, out past its round edge: a dark square behind the lily, a band behind the dock. */
-html.vt .mbar {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
 /* The plain change, for a browser that can't tell one kind of change from another. */
 ::view-transition-old(root) {
   animation: fade-out 0.18s ease-in both;
 }
 ::view-transition-new(root) {
-  animation: rv-fade 0.34s var(--ease-out) both;
+  animation: rv-fade 0.3s var(--ease-out) both;
 }
-@keyframes vt-dark {
+@keyframes page-under {
   to {
-    opacity: 0;
-  }
-}
-@keyframes vt-up {
-  from {
-    opacity: 0;
+    translate: -3% 0;
     filter: brightness(0.35);
   }
-  55% {
-    opacity: 1;
+}
+@keyframes page-over {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 html:not(:active-view-transition-type(lang, lens))::view-transition-old(root) {
   mix-blend-mode: normal;
-  animation: vt-dark 0.14s ease-in both;
+  animation: page-under 0.42s cubic-bezier(0.6, 0, 0.2, 1) both;
 }
 html:not(:active-view-transition-type(lang, lens))::view-transition-new(root) {
   mix-blend-mode: normal;
-  animation: vt-up 0.62s cubic-bezier(0.22, 0.61, 0.36, 1) 0.06s both;
+  animation: page-over 0.42s cubic-bezier(0.6, 0, 0.2, 1) both;
 }
 /* switching language: the page stays where it is and only its words change, in a soft cross-fade */
 html:active-view-transition-type(lang)::view-transition-old(root) {
-  animation: fade-out 0.3s ease both;
+  animation: fade-out 0.24s ease both;
 }
 html:active-view-transition-type(lang)::view-transition-new(root) {
-  animation: rv-fade 0.3s ease both;
+  animation: rv-fade 0.24s ease both;
 }
 
 @media print {

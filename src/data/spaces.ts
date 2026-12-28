@@ -1,49 +1,31 @@
-// Караоке and Интерьер: the club's two sections reached from the menu only. Интерьер (InteriorPage.astro): the walk
-// in, from the door. The doors open on the first screen; then the rooms one after another, each hung on the wall as a
-// print, the red line of light running down the wall from the door to each of them (the line that leads to the door
-// on О нас), and each room's light coming on as the line reaches it.
+// Караоке and Интерьер (KaraokePage.astro, InteriorPage.astro): the club's two sections reached from the menu only. Their words, and the ink
+// drawings they are told in. Интерьер is the walk in: the hostess opens the door, then the rooms in the order a guest comes to them.
 import type { L, Lang } from './i18n';
 
-/** A picture: a photograph (`img`, in public/media), or a short film with it as its poster (`film`); a phone may
- *  have its own cut of either. `pos`: where the picture's middle is when its frame cuts it. */
-export type SpaceShot = { img: string; imgPhone?: string; film?: string; filmPhone?: string; alt: L; pos?: string };
-/** One room on the walk. */
-type Station = {
-  kind: 'hall' | 'stage' | 'bar' | 'private' | 'hookah' | 'pair';
-  name?: L;
-  line?: L;
-  shots: (SpaceShot & { name?: L })[];
-};
-/** The way on to the other section: its name, its words, its picture. */
-export type SpaceNext = { page: 'karaoke' | 'interior'; name: L; line: L; shot: SpaceShot };
+/** An ink drawing (public/media) and what is in it. */
+export type Art = { img: string; alt: L };
+/** The address of a drawing that shows larger than the screen: the drawing itself, without the smaller copies that every /media/ picture is
+ *  given (data/images.ts), for the head of a page asks for one 64% as wide as the screen (PageTitle.astro). */
+export const whole = (art: Art) => `/media/./${art.img}`;
+/** A room: its name, what is said of it, its drawing. */
+type Room = { name: L; line?: L; art: Art };
+/** The way on to the other section: its name, its words, its drawing. */
+export type SpaceNext = { page: 'karaoke' | 'interior' } & Required<Room>;
 
-const doors: SpaceShot = {
-  img: 'night-1-2200-doors.webp',
-  imgPhone: 'night-1-2200-doors-phone.webp',
-  film: 'night-1-2200-doors.mp4',
-  filmPhone: 'night-1-2200-doors-phone.mp4',
+const hall: Art = {
+  img: 'ink-laser.webp',
   alt: {
-    ru: 'Хостес в чёрном атласе распахивает двери клуба и с улыбкой приглашает внутрь',
-    en: 'A hostess in black satin opens the club doors and invites you in with a smile',
-    zh: '身着黑色缎面礼服的女接待推开俱乐部的大门，微笑着邀请您入内',
+    ru: 'Главный зал: белые лучи лазеров, хрустальные люстры, круглые сцены в красном свете',
+    en: 'The main room: white laser beams, crystal chandeliers, round stages in red light',
+    zh: '主厅：白色激光束、水晶吊灯、红光中的圆形舞台',
   },
 };
-const hall: SpaceShot = {
-  img: 'gallery-20-laser-hall.webp',
-  pos: '50% 56%',
+const mic: Art = {
+  img: 'ink-mic.webp',
   alt: {
-    ru: 'Главный зал во время шоу: лазеры, круглые сцены, люстры',
-    en: 'The main room during the show: lasers, round stages, chandeliers',
-    zh: '演出中的主厅：激光、圆形舞台、吊灯',
-  },
-};
-const singer: SpaceShot = {
-  img: 'gallery-09-singer.webp',
-  pos: '50% 26%',
-  alt: {
-    ru: 'Певица в платье с пайетками у винтажного микрофона',
-    en: 'A singer in a sequin gown at a vintage microphone',
-    zh: '身着亮片礼服的歌手站在复古麦克风前',
+    ru: 'Певица в профиль у винтажного микрофона: лицо выходит из темноты, губы красные, рука лежит на микрофоне',
+    en: 'A singer in profile at a vintage microphone: her face comes out of the dark, her lips are red, her hand is on the microphone',
+    zh: '歌手的侧脸贴近复古麦克风：面孔从黑暗中浮现，红唇，手扶着麦克风',
   },
 };
 
@@ -55,139 +37,110 @@ export const interior = {
     en: 'Inside: the stage, dinner and the bar until morning. The rest is between us.',
     zh: '门内是舞台、晚餐和营业至清晨的酒吧。其余，只在你我之间。',
   } as L,
-  hero: doors,
-  // The walk in the order a guest walks it: through the doors into the main room, a booth by the stage, the bar, then
-  // the rooms behind closed doors.
-  stations: [
-    {
-      kind: 'hall',
-      name: { ru: 'Главный зал', en: 'The main room', zh: '主厅' },
-      line: { ru: 'Вся сцена перед вами.', en: 'The whole stage in front of you.', zh: '整个舞台尽在眼前。' },
-      shots: [hall],
+  hero: {
+    img: 'ink-doors.webp',
+    alt: {
+      ru: 'Хостес с улыбкой открывает двери клуба, за её спиной красный свет',
+      en: 'A smiling hostess opens the club’s doors, red light behind her',
+      zh: '女接待微笑着打开俱乐部的大门，身后是红色灯光',
     },
-    {
-      kind: 'stage',
-      name: { ru: 'Ложа у сцены', en: 'A booth by the stage', zh: '舞台边包厢' },
-      line: {
-        ru: 'Ближе к сцене только артистки.',
-        en: 'Only the artists are closer to the stage.',
-        zh: '比这里更靠近舞台的，只有艺人。',
+  } as Art,
+  hall: {
+    name: { ru: 'Главный зал', en: 'The main room', zh: '主厅' },
+    line: { ru: 'Вся сцена перед вами.', en: 'The whole stage in front of you.', zh: '整个舞台尽在眼前。' },
+    art: hall,
+  } as Room,
+  // two drawings that make one: the table in front, the stage beyond it
+  booth: {
+    name: { ru: 'Ложа у сцены', en: 'A booth by the stage', zh: '舞台边包厢' } as L,
+    line: {
+      ru: 'Ближе к сцене только артистки.',
+      en: 'Only the artists are closer to the stage.',
+      zh: '比这里更靠近舞台的，只有艺人。',
+    } as L,
+    stage: {
+      img: 'ink-eclipse.webp',
+      alt: {
+        ru: 'Сцена: три танцовщицы силуэтами в белом круге света, внизу красный дым',
+        en: 'The stage: three dancers in silhouette in a white disc of light, red smoke below',
+        zh: '舞台：白色光圈中三位舞者的剪影，脚下是红色烟雾',
       },
-      shots: [
-        {
-          img: 'bar-menu-entry.webp',
-          film: 'bar-menu-entry-loop.mp4',
-          pos: '50% 40%',
-          alt: {
-            ru: 'Сцена: артистка танцует у пилона на круглой сцене, позади красный занавес, на столах свечи',
-            en: 'The stage: an artist dances at the pole on the round stage, a red curtain behind her, candles on the tables',
-            zh: '舞台：艺人在圆形舞台的钢管旁起舞，身后是红色大幕，桌上点着蜡烛',
-          },
-        },
-        {
-          img: 'invite-table.webp',
-          pos: '50% 60%',
-          alt: {
-            ru: 'Стол у сцены: шампанское во льду, бокал и свеча на белой скатерти, за ними красный свет сцены',
-            en: 'A table by the stage: champagne on ice, a glass and a candle on the white cloth, the stage’s red light beyond',
-            zh: '舞台边的桌位：冰镇香槟、酒杯和白色桌布上的蜡烛，远处是舞台的红光',
-          },
-        },
-      ],
-    },
-    {
-      kind: 'bar',
-      name: { ru: 'Бар', en: 'The bar', zh: '酒吧' },
-      line: { ru: 'Открыт до утра.', en: 'Open until morning.', zh: '营业至清晨。' },
-      shots: [
-        {
-          img: 'bar-menu-bar.webp',
-          film: 'bar-menu-bar-loop.mp4',
-          pos: '50% 40%',
-          alt: {
-            ru: 'Бар: артистка в чёрном кружеве и чулках сидит на стойке и льёт шампанское из бутылки',
-            en: 'The bar: an artist in black lace and stockings sits on the bar and pours champagne from the bottle',
-            zh: '酒吧：身着黑色蕾丝和长筒袜的艺人坐在吧台上，从瓶中倒出香槟',
-          },
-        },
-        {
-          img: 'gallery-21-flame-bar.webp',
-          pos: '50% 38%',
-          alt: {
-            ru: 'Бармен поджигает коктейль у стойки',
-            en: 'The barman sets a cocktail alight at the bar',
-            zh: '调酒师在吧台点燃一杯鸡尾酒',
-          },
-        },
-      ],
-    },
-    {
-      kind: 'private',
-      name: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' },
-      line: {
-        ru: 'Дверь закрыта. Вечер ваш.',
-        en: 'The door is closed. The evening is yours.',
-        zh: '门已关上。夜晚属于您。',
+    } as Art,
+    table: {
+      img: 'ink-table.webp',
+      alt: {
+        ru: 'Стол у сцены: шампанское в ведре со льдом, бокал, стакан и свеча',
+        en: 'A table by the stage: champagne in an ice bucket, a flute, a tumbler and a candle',
+        zh: '舞台边的桌位：冰桶里的香槟、香槟杯、玻璃杯和蜡烛',
       },
-      shots: [
-        {
-          img: 'gallery-03-vip-sofa.webp',
-          pos: '50% 40%',
-          alt: {
-            ru: 'Отдельный кабинет: девушка в атласном платье на багровом бархатном диване, рядом лампа',
-            en: 'A private room: a woman in a satin dress on a crimson velvet sofa beside a lamp',
-            zh: '私人包间：身着缎面裙的女子坐在台灯旁的深红色天鹅绒沙发上',
-          },
-        },
-      ],
-    },
-    {
-      kind: 'hookah',
-      name: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' },
-      line: {
-        ru: 'Диваны и мягкий свет между двумя шоу.',
-        en: 'Sofas and low light between the two shows.',
-        zh: '两场演出之间，沙发与柔和的灯光。',
+    } as Art,
+  },
+  bar: {
+    name: { ru: 'Бар', en: 'The bar', zh: '酒吧' },
+    line: { ru: 'Открыт до утра.', en: 'Open until morning.', zh: '营业至清晨。' },
+    art: {
+      img: 'ink-flame.webp',
+      alt: {
+        ru: 'Бармен и коктейль в огне: пламя поднимается вдоль полок с бутылками',
+        en: 'The barman and a cocktail on fire: the flame climbs past the shelves of bottles',
+        zh: '调酒师与燃烧的鸡尾酒：火焰沿着摆满酒瓶的酒架升起',
       },
-      shots: [
-        {
-          img: 'hookah-lounge.webp',
-          film: 'hookah-lounge-loop.mp4',
-          pos: '50% 36%',
-          alt: {
-            ru: 'Девушка в чёрном атласе выдыхает пар на красном бархатном диване',
-            en: 'A woman in black satin breathes out vapour on a red velvet banquette',
-            zh: '身着黑色缎面服装的女子坐在红色天鹅绒卡座上吐出蒸汽',
-          },
-        },
-      ],
     },
-    {
-      kind: 'pair',
-      shots: [
-        {
-          name: { ru: 'Лестница', en: 'The staircase', zh: '楼梯' },
-          img: 'gallery-12-staircase.webp',
-          pos: '50% 50%',
-          alt: {
-            ru: 'Девушка в длинном чёрном платье на винтовой лестнице',
-            en: 'A woman in a long black gown on the spiral staircase',
-            zh: '身着黑色长裙的女子站在旋转楼梯上',
-          },
-        },
-        {
-          name: { ru: 'Красные арки', en: 'The red arches', zh: '红色拱门' },
-          img: 'gallery-19-red-arches.webp',
-          pos: '50% 34%',
-          alt: {
-            ru: 'Девушка в красном платье с пайетками под красными арками и хрустальной люстрой',
-            en: 'A woman in a red sequin dress under red arches and a crystal chandelier',
-            zh: '身着红色亮片裙的女子站在红色拱门和水晶吊灯下',
-          },
-        },
-      ],
+  } as Room,
+  private: {
+    name: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' },
+    line: {
+      ru: 'Дверь закрыта. Вечер ваш.',
+      en: 'The door is closed. The evening is yours.',
+      zh: '门已关上。夜晚属于您。',
     },
-  ] as Station[],
+    art: {
+      img: 'ink-sofa.webp',
+      alt: {
+        ru: 'Девушка в чёрном на красном диване под большой лампой, рядом столик с шампанским',
+        en: 'A woman in black on a red sofa under a large lamp, a small table with champagne beside her',
+        zh: '黑衣女子倚在大台灯下的红色沙发上，旁边的小桌上放着香槟',
+      },
+    },
+  } as Room,
+  hookah: {
+    name: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' },
+    line: {
+      ru: 'Диваны и мягкий свет между двумя шоу.',
+      en: 'Sofas and low light between the two shows.',
+      zh: '两场演出之间，沙发与柔和的灯光。',
+    },
+    art: {
+      img: 'ink-hookah.webp',
+      alt: {
+        ru: 'Девушка в красном кресле смотрит на вас и выдыхает облако пара',
+        en: 'A woman in a red armchair looks at you and breathes out a cloud of steam',
+        zh: '坐在红色扶手椅上的女子望着您，吐出一团蒸汽',
+      },
+    },
+  } as Room,
+  stairs: {
+    name: { ru: 'Лестница', en: 'The staircase', zh: '楼梯' },
+    art: {
+      img: 'ink-stairs.webp',
+      alt: {
+        ru: 'Девушка в длинном чёрном платье спускается по винтовой лестнице под красным кругом света',
+        en: 'A woman in a long black gown comes down the spiral staircase under a red ring of light',
+        zh: '身着黑色长裙的女子在红色光环下走下旋转楼梯',
+      },
+    },
+  } as Room,
+  arches: {
+    name: { ru: 'Красные арки', en: 'The red arches', zh: '红色拱门' },
+    art: {
+      img: 'ink-arches.webp',
+      alt: {
+        ru: 'Смеющаяся девушка в красном платье с пайетками, за ней неоновые арки и люстра',
+        en: 'A laughing woman in a red sequinned dress, neon arches and a chandelier behind her',
+        zh: '身着红色亮片裙、开怀而笑的女子，身后是霓虹拱门和吊灯',
+      },
+    },
+  } as Room,
   next: {
     page: 'karaoke',
     name: { ru: 'Караоке', en: 'Karaoke', zh: '卡拉OK' },
@@ -196,7 +149,7 @@ export const interior = {
       en: 'A room for your company only. The playlist is yours.',
       zh: '只属于您和朋友的包间。歌单由您决定。',
     },
-    shot: singer,
+    art: mic,
   } as SpaceNext,
   request: { ru: 'Забронировать <em>стол</em>', en: 'Book <em>a table</em>', zh: '预订<em>桌位</em>' } as L,
 };
@@ -209,75 +162,70 @@ export const karaoke = {
     en: 'A karaoke room for your company only, and the bar until closing.',
     zh: '只属于您和朋友的卡拉OK包间，酒吧营业至打烊。',
   } as L,
-  hero: {
-    img: 'artist-5-live-vocal.webp',
-    film: 'artist-5-live-vocal-loop.mp4',
-    pos: '50% 30%',
-    alt: {
-      ru: 'Винтажный серебряный микрофон в руках в атласных перчатках',
-      en: 'A vintage silver microphone in satin-gloved hands',
-      zh: '戴缎面手套的双手握着复古银色麦克风',
-    },
-  } as SpaceShot,
-  // the words lit as a karaoke screen lights a song's: the club's own about its room (the zones on the membership
-  // page)
-  song: {
-    ru: 'Зал только для вашей компании. Плейлист ваш.',
-    en: 'A room for your company only. The playlist is yours.',
-    zh: '只属于您和朋友的包间。歌单由您决定。',
-  } as L,
-  // Chinese lit a word at a time, as its karaoke screens light a phrase: never a word broken between two lines
-  songZh: ['只属于', '您和朋友的', '包间。', '歌单', '由您决定。'],
-  trio: [
-    {
-      name: { ru: 'Сцена', en: 'The stage', zh: '舞台' },
-      img: 'gallery-22-teal-singer.webp',
-      pos: '50% 30%',
+  hero: mic,
+  // What the club says of its room (the zones on the membership page), a line at a time; «|»: a phone breaks the line here too. Her
+  // lipstick runs on from the last word.
+  say: {
+    ru: ['Зал только', 'для вашей|компании.', 'Плейлист|ваш.'],
+    en: ['A room|for your', 'company|only.', 'The playlist', 'is yours.'],
+    zh: ['只属于您和', '朋友的包间。', '歌单由您|决定。'],
+  } as Record<Lang, string[]>,
+  stage: {
+    name: { ru: 'Сцена', en: 'The stage', zh: '舞台' },
+    art: {
+      img: 'ink-stage-singer.webp',
       alt: {
-        ru: 'Певица у микрофона в лучах прожекторов, за ней артистки',
-        en: 'A singer at the microphone in the spotlights, artists behind her',
-        zh: '聚光灯下站在麦克风前的歌手，身后是艺人们',
+        ru: 'Певица в длинном платье с блёстками поёт на сцене, подняв руку в лучах прожекторов',
+        en: 'A singer in a long sequinned gown on the stage, her hand raised in the beams of light',
+        zh: '身着亮片长裙的歌手在舞台上演唱，手举向聚光灯束',
       },
     },
-    { name: { ru: 'Голос', en: 'The voice', zh: '嗓音' }, ...singer },
-    {
-      name: { ru: 'Бар', en: 'The bar', zh: '酒吧' },
-      line: { ru: 'До закрытия.', en: 'Until closing.', zh: '营业至打烊。' },
-      img: 'gallery-21-flame-bar.webp',
-      pos: '50% 38%',
+  } as Room,
+  voice: {
+    name: { ru: 'Голос', en: 'The voice', zh: '嗓音' },
+    art: {
+      img: 'ink-singer.webp',
       alt: {
-        ru: 'Бармен поджигает коктейль у стойки',
-        en: 'The barman sets a cocktail alight at the bar',
-        zh: '调酒师在吧台点燃一杯鸡尾酒',
+        ru: 'Певица с закрытыми глазами держит стойку винтажного микрофона',
+        en: 'A singer with her eyes closed holds the stand of a vintage microphone',
+        zh: '闭着双眼的歌手握着复古麦克风的支架',
       },
     },
-  ] as (SpaceShot & { name: L; line?: L })[],
-  // until morning: the night's last act, its film and its words (content.ts, night)
+  } as Room,
+  bar: {
+    name: { ru: 'Бар', en: 'The bar', zh: '酒吧' },
+    line: { ru: 'До закрытия.', en: 'Until closing.', zh: '营业至打烊。' },
+    art: {
+      img: 'ink-glove.webp',
+      alt: {
+        ru: 'Рука в чёрной перчатке поднимает бокал шампанского, за ней красные огни бара',
+        en: 'A hand in a black glove raises a champagne coupe, the red lights of the bar behind it',
+        zh: '戴黑色手套的手举起香槟杯，身后是酒吧的红色灯光',
+      },
+    },
+  } as Room,
+  // until morning: the night's last act and its words (content.ts, night)
   dawn: {
-    name: { ru: 'До утра', en: 'Until morning', zh: '直到清晨' } as L,
+    name: { ru: 'До утра', en: 'Until morning', zh: '直到清晨' },
     line: {
       ru: 'Караоке, отдельные кабинеты и бар до закрытия. Машину вызовем мы.',
       en: 'Karaoke, the private rooms and the bar until closing. We will call your car.',
       zh: '卡拉OK、私人包间和酒吧，营业至打烊。我们为您叫车。',
-    } as L,
-    shot: {
-      img: 'night-4-0600-till-morning.webp',
-      imgPhone: 'night-4-0600-till-morning-phone.webp',
-      film: 'night-4-0600-till-morning.mp4',
-      filmPhone: 'night-4-0600-till-morning-phone.mp4',
-      pos: '50% 40%',
+    },
+    art: {
+      img: 'ink-morning.webp',
       alt: {
-        ru: 'До утра: девушка в пайетках у бара, туфли в одной руке, шампанское в другой, за окном рассвет',
-        en: 'Till morning: a woman in sequins at the bar, heels in one hand and champagne in the other, dawn in the window',
-        zh: '直到清晨：身着亮片礼服的女子站在吧台边，一手拎着高跟鞋，一手端着香槟，窗外天色渐亮',
+        ru: 'Раннее утро в клубе: девушка улыбается между лампами, в руке туфля, за окном светает',
+        en: 'Early morning in the club: a woman smiles between the lamps, a shoe in her hand, first light in the window',
+        zh: '俱乐部的清晨：女子在灯间微笑，手里拎着鞋，窗外天色渐亮',
       },
-    } as SpaceShot,
-  },
+    },
+  } as Required<Room>,
   next: {
     page: 'interior',
     name: { ru: 'Интерьер', en: 'Interior', zh: '空间' },
     line: { ru: 'Город остаётся за дверью', en: 'The city stays outside', zh: '城市留在门外' },
-    shot: hall,
+    art: hall,
   } as SpaceNext,
   request: { ru: 'Забронировать <em>караоке</em>', en: 'Book <em>the karaoke</em>', zh: '预订<em>卡拉OK</em>' } as L,
 };

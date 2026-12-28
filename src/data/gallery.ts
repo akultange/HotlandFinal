@@ -1,433 +1,527 @@
-// The gallery page's pictures and films, in the order they are walked past (`order`). Three of the pictures come to
-// life when the walk stops in front of them. The alternative texts describe each for screen readers.
-import type { L } from './i18n';
+// «Медиа» is an issue of the club's own graphic novel: pages of ink drawings in ruled panels. Here: the drawings and what is in them, the
+// pages they make, the page of each night, the four drawings of «Фильмы ночи», and the page's words.
 import { night, pastEvents, type Event } from './content';
+import type { L } from './i18n';
+import { dims, photo } from './images';
+import { PHONE } from './screens';
+import { usualNight } from './site';
 
-export type GalleryPhoto = {
-  /** The picture at full size. */
-  src: string;
-  /** A 720 px wide copy, for phones and the grid. */
-  thumb?: string;
-  /** Width of the full-size file in pixels (for srcset). */
-  w: number;
-  /** Width / height, as CSS aspect-ratio. */
-  ratio: string;
-  alt: L;
-  /** A short film of the same scene: it comes to life when the picture is in focus. */
-  film?: string;
-  /** A wide picture, shown centred as a big moment. */
-  wide?: boolean;
-  /** The night it was taken on: that night's slug among the Афиша's (data/events.json); none for the club
-   *  itself. */
-  night?: string;
-};
-
-type GalleryFilm = {
-  src: string;
-  poster: string;
-  ratio: string;
-  /** The same film cut for a portrait screen. */
-  srcPhone?: string;
-  posterPhone?: string;
-  ratioPhone?: string;
-  /** The hour of the night, for the four acts. */
-  time?: string;
-  cap: L;
-  alt: L;
-};
-
-const m = (file: string) => `/media/${file}`;
-const shot = (name: string, w: number, ratio: string, alt: L, more: Partial<GalleryPhoto> = {}): GalleryPhoto => ({
-  src: m(`${name}.webp`),
-  thumb: m(`${name}-thumb.webp`),
-  w,
-  ratio,
-  alt,
-  ...more,
-});
-
-/** Every picture of the walk: the club's new set of photographs, and the bar card's three films (the menu page's
- *  tabs) as pictures that come to life when you stop in front of them. */
-const pictures: GalleryPhoto[] = [
-  shot('gal-01-pole-red-smoke', 1152, '2/3', {
-    ru: 'Артистка вниз головой на пилоне, вокруг красный дым и бархатный занавес',
-    en: 'An artist upside down on the pole, red smoke and a velvet curtain around her',
-    zh: '艺人倒挂在钢管上，四周是红色烟雾和天鹅绒大幕',
-  }),
-  shot('gal-02-duet-red-blue', 1152, '2/3', {
-    ru: 'Две артистки в чёрном кружеве обнимаются в красном свете',
-    en: 'Two artists in black lace embrace in red light',
-    zh: '两位身着黑色蕾丝的艺人在红光中相拥',
-  }),
-  shot('gal-03-on-the-bar', 1152, '2/3', {
-    ru: 'Артистка в прозрачном чёрном боди лежит на мраморной стойке бара, ноги вверх',
-    en: 'An artist in a sheer black bodysuit lies on the marble bar, legs raised',
-    zh: '身着透明黑色连体衣的艺人躺在大理石吧台上，双腿抬起',
-  }),
-  shot('gal-04-blue-velvet-chair', 1152, '2/3', {
-    ru: 'Артистка с татуировками, в чёрном корсете и чулках, на красном бархатном стуле',
-    en: 'A tattooed artist in a black corset and stockings on a red velvet chair',
-    zh: '身着黑色束身衣和长筒袜、带有纹身的艺人坐在红色天鹅绒椅上',
-  }),
-  shot('gal-05-foam-from-above', 1152, '2/3', {
-    ru: 'Вид сверху: артистка лежит в белой пене, руки раскинуты',
-    en: 'From above: an artist lies in white foam, arms spread',
-    zh: '俯视：艺人躺在白色泡沫中，双臂展开',
-  }),
-  shot('gal-06-dressing-room', 1152, '2/3', {
-    ru: 'За кулисами: две артистки у зеркала в гримёрке, позади вешалка с костюмами',
-    en: 'Backstage: two artists at the dressing-room mirror, a rail of costumes behind them',
-    zh: '后台：两位艺人在化妆间镜前，身后挂着一排演出服',
-  }),
-  shot('gal-07-red-stripes', 1152, '2/3', {
-    ru: 'Артистка в полосах красного света у бархатного занавеса и пилона',
-    en: 'An artist in stripes of red light by a velvet curtain and the pole',
-    zh: '艺人站在天鹅绒大幕和钢管旁，身上落着红色光影条纹',
-  }),
-  shot('gal-08-over-the-shoulder', 1408, '1/1', {
-    ru: 'Артистка спиной, в длинных чёрных кружевных перчатках, смотрит через плечо',
-    en: 'An artist seen from behind in long black lace gloves, looking over her shoulder',
-    zh: '背对镜头的艺人，戴着黑色蕾丝长手套，回眸一望',
-  }),
-  shot('gal-09-duet-curtain', 1152, '2/3', {
-    ru: 'Две артистки в чёрном белье и чулках у красного занавеса и пилона',
-    en: 'Two artists in black lingerie and stockings by the red curtain and the pole',
-    zh: '两位身着黑色内衣和长筒袜的艺人站在红色大幕和钢管旁',
-  }),
-  shot('gal-10-red-light', 1152, '2/3', {
-    ru: 'Артистка в красном латексе, с косами, на зеркальном полу под красным прожектором',
-    en: 'An artist in red latex, her hair in braids, on a mirrored floor under a red spotlight',
-    zh: '身着红色乳胶装、梳着辫子的艺人站在红色聚光灯下的镜面地板上',
-  }),
-  shot('gal-11-foam-bath', 1152, '2/3', {
-    ru: 'Артистка в пенной ванне, позади огни бара',
-    en: 'An artist in a foam bath, the lights of the bar behind her',
-    zh: '泡沫浴中的艺人，身后是酒吧的灯光',
-  }),
-  shot('gal-12-corset-chair', 1152, '2/3', {
-    ru: 'Брюнетка в чёрном корсете и чулках на красном бархатном стуле',
-    en: 'A brunette in a black corset and stockings on a red velvet chair',
-    zh: '身着黑色束身衣和长筒袜的黑发女子坐在红色天鹅绒椅上',
-  }),
-  shot('gal-13-blue-stripes', 1152, '2/3', {
-    ru: 'Артистка с поднятыми руками, по телу полосы красного света',
-    en: 'An artist with her arms raised, stripes of red light across her body',
-    zh: '举起双臂的艺人，红色光束掠过身体',
-  }),
-  shot('gal-14-armchair-duet', 1152, '2/3', {
-    ru: 'Две артистки в чёрных корсетах: рыжая стоит за креслом, брюнетка сидит в нём',
-    en: 'Two artists in black corsets: a redhead stands behind the armchair, a brunette sits in it',
-    zh: '两位身着黑色束身衣的艺人：红发女子站在扶手椅后，黑发女子坐在椅中',
-  }),
-  shot('gal-15-behind-the-curtain', 1152, '2/3', {
-    ru: 'Артистка выглядывает из-за красного бархатного занавеса',
-    en: 'An artist looks out from behind the red velvet curtain',
-    zh: '艺人从红色天鹅绒大幕后探出身来',
-  }),
-  shot(
-    'bar-menu-bar',
-    848,
-    '4/5',
-    {
-      ru: 'Бар: артистка в чёрном кружеве и чулках сидит на стойке и льёт шампанское из бутылки',
-      en: 'The bar: an artist in black lace and stockings sits on the bar and pours champagne from the bottle',
-      zh: '酒吧：身着黑色蕾丝和长筒袜的艺人坐在吧台上，从瓶中倒出香槟',
+/** A drawing (public/media/ink-<its name here>.webp): what is in it, for those who don't see it, and what the narrator says in its corner,
+ *  in words the site has elsewhere. */
+type Drawing = { alt: L; cap?: L };
+const drawings = {
+  'poster-velvet': {
+    alt: {
+      ru: 'Женщина с тёмными волнами волос смотрит прямо на нас, за ней красный занавес',
+      en: 'A woman with dark waves of hair looks straight at us, a red curtain behind her',
+      zh: '一头深色波浪长发的女子直视我们，身后是红色大幕',
     },
-    { film: m('bar-menu-bar-loop.mp4') },
-  ),
-  shot(
-    'bar-menu-kitchen',
-    848,
-    '4/5',
-    {
-      ru: 'Кухня: артистка в чёрном атласе на красном бархатном диване ест клубнику в шоколаде; торт, свечи и бокалы',
-      en: 'The kitchen: an artist in black satin on a red velvet banquette eats a chocolate strawberry; cake, candles and coupes',
-      zh: '厨房：身着黑色缎面服装的艺人坐在红色天鹅绒卡座上吃巧克力草莓；蛋糕、蜡烛和香槟杯',
+  },
+  reception: {
+    alt: {
+      ru: 'Ресепшен клуба: вывеска HOTLAND, стойка из камня с прожилками и лампа',
+      en: 'The club’s reception: the HOTLAND sign, a desk of veined stone and a lamp',
+      zh: '俱乐部前台：HOTLAND招牌、纹理石台面与台灯',
     },
-    { film: m('bar-menu-kitchen-loop.mp4') },
-  ),
-  shot(
-    'bar-menu-entry',
-    848,
-    '4/5',
-    {
-      ru: 'Сцена: артистка танцует у пилона на круглой сцене, позади красный занавес, на столах свечи',
-      en: 'The stage: an artist dances at the pole on the round stage, a red curtain behind her, candles on the tables',
-      zh: '舞台：艺人在圆形舞台的钢管旁起舞，身后是红色大幕，桌上点着蜡烛',
+  },
+  glove: {
+    alt: {
+      ru: 'Рука в длинной атласной перчатке держит бокал шампанского',
+      en: 'A hand in a long satin glove holds a coupe of champagne',
+      zh: '戴缎面长手套的手举着一杯香槟',
     },
-    { film: m('bar-menu-entry-loop.mp4') },
-  ),
+  },
+  front: {
+    alt: {
+      ru: 'Фасад клуба ночью: высокий вход, над ним красное полотнище с буквой H, на ступенях люди',
+      en: 'The club’s front at night: a tall doorway, a red banner with an H above it, people on the steps',
+      zh: '夜色中的俱乐部正门：高大的入口，上方是印有字母H的红色旗帜，台阶上站着人',
+    },
+    cap: {
+      ru: `Москва, ${usualNight.open}`,
+      en: `Moscow, ${usualNight.open}`,
+      zh: `莫斯科，${usualNight.open}`,
+    },
+  },
+  hostess: {
+    alt: {
+      ru: 'Хостес встречает у каната на входе',
+      en: 'The hostess waits at the rope by the entrance',
+      zh: '女接待站在入口的隔离绳旁迎候',
+    },
+  },
+  'res-04': {
+    alt: {
+      ru: 'Артистка Марлен: короткие светлые волосы, красные губы, взгляд из тени',
+      en: 'The artist Marlene: short fair hair, red lips, a look out of the shadow',
+      zh: '艺人玛琳：浅色短发，红唇，目光藏在阴影里',
+    },
+  },
+  whisky: {
+    alt: {
+      ru: 'Стакан виски под красной лампой, рядом вьётся дым',
+      en: 'A tumbler of whisky under a red lamp, smoke curling beside it',
+      zh: '红灯下的一杯威士忌，旁边烟雾缭绕',
+    },
+  },
+  laser: {
+    alt: {
+      ru: 'Главный зал во время шоу: лазеры, люстры, круглые сцены',
+      en: 'The main room during the show: lasers, chandeliers, round stages',
+      zh: '演出中的主厅：激光、吊灯、圆形舞台',
+    },
+    cap: { ru: 'Главный зал', en: 'The main room', zh: '主厅' },
+  },
+  stairs: {
+    alt: {
+      ru: 'Женщина в длинном платье на лестнице, над ней большая люстра',
+      en: 'A woman in a long gown on the staircase, a great chandelier above her',
+      zh: '身着长裙的女子站在楼梯上，头顶是一盏巨大的吊灯',
+    },
+  },
+  'res-08': {
+    alt: {
+      ru: 'Артистка оглядывается через плечо, у неё красные губы',
+      en: 'An artist looks back over her shoulder, her lips red',
+      zh: '艺人回眸一望，唇色鲜红',
+    },
+  },
+  table: {
+    alt: {
+      ru: 'Стол у сцены: шампанское во льду и бокалы, над ними красный дым',
+      en: 'A table by the stage: champagne on ice and glasses, red smoke above them',
+      zh: '舞台边的桌位：冰镇香槟与酒杯，上方红烟弥漫',
+    },
+  },
+  singer: {
+    alt: {
+      ru: 'Певица с закрытыми глазами у винтажного микрофона',
+      en: 'A singer at a vintage microphone, her eyes closed',
+      zh: '歌手闭着双眼，站在复古麦克风前',
+    },
+  },
+  'poster-newyear': {
+    alt: {
+      ru: 'Женщина в белом платье с бокалом в руке оборачивается к нам, летит конфетти',
+      en: 'A woman in a white dress, a glass in her hand, turns to us as confetti falls',
+      zh: '身着白裙的女子手持酒杯转身望来，彩屑飘落',
+    },
+  },
+  arches: {
+    alt: {
+      ru: 'Смеющаяся женщина в красном платье с пайетками под неоновыми арками',
+      en: 'A laughing woman in a red sequin dress under neon arches',
+      zh: '身着红色亮片裙的女子在霓虹拱门下欢笑',
+    },
+  },
+  'stage-singer': {
+    alt: {
+      ru: 'Певица в длинном платье на сцене, над ней лучи прожекторов',
+      en: 'A singer in a long gown on the stage, beams of light above her',
+      zh: '身着长裙的女歌手站在舞台上，头顶是道道聚光',
+    },
+    cap: {
+      ru: `${night.acts[1].time}. ${night.acts[1].title.ru}`,
+      en: `${night.acts[1].time}. ${night.acts[1].title.en}`,
+      zh: `${night.acts[1].time}，${night.acts[1].title.zh}`,
+    },
+  },
+  flame: {
+    alt: {
+      ru: 'Бармен смотрит на высокое пламя над коктейлем, за ним полки с бутылками',
+      en: 'The barman watches a tall flame over a cocktail, shelves of bottles behind him',
+      zh: '调酒师注视着鸡尾酒上高高的火焰，身后是摆满酒瓶的架子',
+    },
+    cap: { ru: 'Бар. Открыт до утра.', en: 'The bar. Open until morning.', zh: '酒吧。营业至清晨。' },
+  },
+  tower: {
+    alt: {
+      ru: 'Девушка за баром наливает шампанское в башню из бокалов',
+      en: 'A woman behind the bar pours champagne over a tower of glasses',
+      zh: '吧台后的女子将香槟倒入酒杯塔',
+    },
+  },
+  'res-05': {
+    alt: {
+      ru: 'Артистка Рэйвен вполоборота: тёмные волосы, красные губы',
+      en: 'The artist Raven, half turned away: dark hair, red lips',
+      zh: '艺人瑞雯的半侧面：深色长发，红唇',
+    },
+  },
+  glass: {
+    alt: {
+      ru: 'Стакан виски и пепельница с сигаретой на круглом столе',
+      en: 'A tumbler of whisky and an ashtray with a cigarette on a round table',
+      zh: '圆桌上的一杯威士忌和搁着香烟的烟灰缸',
+    },
+  },
+  'res-10': {
+    alt: {
+      ru: 'Артистка Венера запрокинула голову, глаза прикрыты',
+      en: 'The artist Venus, her head thrown back, her eyes half closed',
+      zh: '艺人维纳斯仰着头，双眼微闭',
+    },
+  },
+  entrance: {
+    alt: {
+      ru: 'Вход в клуб: вывеска HOTLAND, сквозь неё вертикальный луч красного света',
+      en: 'The way in: the HOTLAND sign, a line of red light running down through it',
+      zh: '俱乐部入口：HOTLAND招牌，一道红光自上而下穿过',
+    },
+  },
+  'poster-ritual': {
+    alt: {
+      ru: 'Женщина в кружевной маске и высоком кружевном воротнике',
+      en: 'A woman in a lace mask and a high lace collar',
+      zh: '戴蕾丝面具、身着蕾丝高领的女子',
+    },
+  },
+  sofa: {
+    alt: {
+      ru: 'Отдельный кабинет: женщина на красном бархатном диване под лампой',
+      en: 'A private room: a woman on a red velvet sofa under a lamp',
+      zh: '私人包间：台灯下，一位女子靠在红色天鹅绒沙发上',
+    },
+    cap: { ru: 'Дверь закрыта. Вечер ваш.', en: 'The door is closed. The evening is yours.', zh: '门已关上。夜晚属于您。' },
+  },
+  eclipse: {
+    alt: {
+      ru: 'Номер на сцене: три танцовщицы, чёрные силуэты в круге белого света',
+      en: 'An act on the stage: three dancers, black silhouettes in a disc of white light',
+      zh: '舞台节目：三位舞者，白色光轮中的黑色剪影',
+    },
+  },
+  doors: {
+    alt: {
+      ru: 'Хостес с улыбкой открывает двери клуба',
+      en: 'A smiling hostess opens the doors of the club',
+      zh: '女接待微笑着打开俱乐部的大门',
+    },
+  },
+  mic: {
+    alt: {
+      ru: 'Профиль певицы у самого микрофона, ладонь поднята',
+      en: 'A singer’s profile close to the microphone, her hand raised',
+      zh: '歌手的侧脸贴近麦克风，一只手抬起',
+    },
+  },
+  hookah: {
+    alt: {
+      ru: 'Женщина в красном кресле выдыхает облако пара',
+      en: 'A woman in a red armchair breathes out a cloud of vapour',
+      zh: '坐在红色扶手椅上的女子吐出一团蒸汽',
+    },
+  },
+  morning: {
+    alt: {
+      ru: 'Под утро за столом смеются, горят лампы, за окном светает',
+      en: 'Near morning: laughter at the table, the lamps still lit, light in the window',
+      zh: '将近清晨，桌边笑声不断，灯还亮着，窗外已泛白',
+    },
+  },
+} satisfies Record<string, Drawing>;
+type Name = keyof typeof drawings;
+const drawing = (name: Name): Drawing => drawings[name];
+
+/* ---------- The pages ---------- */
+
+/** A row of a page: how high it is, and whose place each of its columns is, a letter to a panel. */
+type Row = [height: number, places: string];
+/** A page of panels, drawn in rows as it is seen. On a computer it has twelve columns, and a row's height is in twelfths of the screen's; on a
+ *  phone (`m`) six columns, and the height is in twelfths of the screen's width. `T`: the page's own name and the nights, as high as they are
+ *  on a phone (0). `p`: the panels, in the order they are read: the drawing, and which part of it shows (CSS object-position; the second for a
+ *  phone, where it differs). */
+type Sheet = { d: Row[]; m: Row[]; p: Record<string, [name: Name, pos?: string, posPhone?: string]> };
+
+/** The issue, from the street to the last act. Beside a wide drawing a close one, beside a face a thing; no two alike side by side; the red in
+ *  every page, and in one of its panels more than in the others. */
+const issue: Sheet[] = [
+  {
+    d: [
+      [7, 'TTTTTaaaabbb'],
+      [5, 'TTTTTaaaaccc'],
+    ],
+    m: [
+      [0, 'TTTTTT'],
+      [13.5, 'aaaaaa'],
+      [7, 'bbbccc'],
+    ],
+    p: { a: ['poster-velvet', '56% 50%'], b: ['reception', '20% 20%'], c: ['glove', '50% 45%'] },
+  },
+  {
+    d: [
+      [7, 'aaaaaaabbbbb'],
+      [5, 'aaaaaaacccdd'],
+    ],
+    m: [
+      [12, 'aaaaaa'],
+      [7.5, 'cccddd'],
+      [9.5, 'bbbbbb'],
+    ],
+    p: {
+      a: ['front', '64% 50%'],
+      b: ['hostess', '50% 20%'],
+      c: ['res-04', '50% 60%'],
+      d: ['whisky', '68% 40%'],
+    },
+  },
+  {
+    d: [
+      [7, 'aaaaaaaaaaaa'],
+      [5, 'bbbbcccccddd'],
+    ],
+    m: [
+      [7, 'aaaaaa'],
+      [12, 'bbbbbb'],
+      [8.5, 'cccddd'],
+    ],
+    p: {
+      a: ['laser', '50% 58%'],
+      b: ['res-08', '50% 38%'],
+      c: ['table', '20% 80%', '24% 50%'],
+      d: ['singer', '55% 22%', '62% 30%'],
+    },
+  },
+  {
+    d: [[12, 'aaabbbbbcccc']],
+    m: [
+      [14, 'bbbbbb'],
+      [11, 'aaaccc'],
+    ],
+    p: { a: ['poster-newyear', '52% 50%'], b: ['arches', '60% 50%'], c: ['stage-singer', '45% 50%'] },
+  },
+  {
+    d: [
+      [7, 'aaaabbbbbccc'],
+      [5, 'aaaadddeeeee'],
+    ],
+    m: [
+      [15, 'aaaaaa'],
+      [7.5, 'bbbbbb'],
+      [9, 'cccddd'],
+      [4.6, 'eeeeee'],
+    ],
+    p: {
+      a: ['flame', '100% 50%', '100% 40%'],
+      b: ['tower', '46% 45%'],
+      c: ['stairs', '40% 30%'],
+      d: ['res-05', '50% 85%'],
+      e: ['glass', '62% 50%', '50% 50%'],
+    },
+  },
+  {
+    d: [
+      [5, 'aaabbcccdddd'],
+      [7, 'eeeeeeeedddd'],
+    ],
+    m: [
+      [13, 'dddddd'],
+      [7.5, 'aaabbb'],
+      [12, 'cccccc'],
+      [7, 'eeeeee'],
+    ],
+    p: {
+      a: ['res-10', '50% 100%'],
+      b: ['entrance', '40% 50%'],
+      c: ['poster-ritual', '50% 70%', '50% 60%'],
+      d: ['sofa', '96% 50%', '80% 60%'],
+      e: ['eclipse', '50% 55%'],
+    },
+  },
 ];
 
-/** The walk's order: shuffled, with the three films spread through it (the first picture is one, so the walk
- *  shows at once that its pictures can come to life), no two duets and no two foam pictures side by side. */
-const order = [
-  'bar-menu-kitchen',
-  'gal-06-dressing-room',
-  'gal-08-over-the-shoulder',
-  'gal-01-pole-red-smoke',
-  'gal-15-behind-the-curtain',
-  'gal-03-on-the-bar',
-  'bar-menu-entry',
-  'gal-05-foam-from-above',
-  'gal-09-duet-curtain',
-  'gal-13-blue-stripes',
-  'gal-07-red-stripes',
-  'gal-02-duet-red-blue',
-  'gal-10-red-light',
-  'gal-04-blue-velvet-chair',
-  'bar-menu-bar',
-  'gal-11-foam-bath',
-  'gal-12-corset-chair',
-  'gal-14-armchair-duet',
-];
-
-/** Which night each picture was taken on: a night's slug (data/events.json, «past»), and its pictures by
- *  name. A picture in no list here is seen under «Все вечера» only; a night with no pictures is not offered. */
-const takenOn: Record<string, string[]> = {
-  silver: ['gal-03-on-the-bar', 'gal-05-foam-from-above', 'gal-08-over-the-shoulder', 'gal-11-foam-bath'],
-  neon: [
-    'gal-02-duet-red-blue',
-    'gal-07-red-stripes',
-    'gal-09-duet-curtain',
-    'gal-10-red-light',
-    'gal-13-blue-stripes',
-  ],
-  pink: ['gal-12-corset-chair', 'gal-14-armchair-duet', 'gal-15-behind-the-curtain'],
-  blue: [
-    'bar-menu-kitchen',
-    'gal-06-dressing-room',
-    'gal-01-pole-red-smoke',
-    'bar-menu-entry',
-    'gal-04-blue-velvet-chair',
-    'bar-menu-bar',
-  ],
+/** The nights the drawings are from, by the night's slug (events.json, «past»), and the page its drawings make round the page's name when it is
+ *  chosen. A drawing on no page here is the club's own, and is seen under «Все вечера» only. */
+const takenOn: Record<string, Sheet> = {
+  silver: {
+    d: [
+      [7, 'TTTTTaaabbbb'],
+      [5, 'TTTTTaaacccc'],
+      [7.5, 'ddddddddeeee'],
+    ],
+    m: [
+      [0, 'TTTTTT'],
+      [14, 'aaaaaa'],
+      [7.5, 'bbbccc'],
+      [7, 'dddddd'],
+      [12, 'eeeeee'],
+    ],
+    p: {
+      a: ['poster-newyear', '55% 50%', '50% 30%'],
+      b: ['res-08', '50% 40%'],
+      c: ['glove', '50% 40%'],
+      d: ['eclipse', '50% 50%'],
+      e: ['res-04', '50% 60%'],
+    },
+  },
+  neon: {
+    d: [
+      [12, 'TTTTTaaaaaaa'],
+      [7, 'bbbccccccddd'],
+    ],
+    m: [
+      [0, 'TTTTTT'],
+      [14, 'aaaaaa'],
+      [7, 'cccccc'],
+      [8, 'bbbddd'],
+    ],
+    p: {
+      a: ['arches', '50% 40%', '60% 50%'],
+      b: ['table', '26% 50%'],
+      c: ['laser', '60% 50%'],
+      d: ['poster-ritual', '50% 60%'],
+    },
+  },
+  pink: {
+    d: [
+      [4.5, 'TTTTTaaaaaaa'],
+      [7.5, 'TTTTTbbbbccc'],
+      [8, 'dddddeeeeeee'],
+    ],
+    m: [
+      [0, 'TTTTTT'],
+      [13.5, 'bbbbbb'],
+      [5, 'aaaaaa'],
+      [9, 'cccddd'],
+      [11, 'eeeeee'],
+    ],
+    p: {
+      a: ['glass', '50% 50%'],
+      b: ['poster-velvet', '55% 50%'],
+      c: ['singer', '55% 40%'],
+      d: ['sofa', '80% 40%', '92% 50%'],
+      e: ['res-10', '50% 82%'],
+    },
+  },
+  blue: {
+    d: [
+      [7, 'TTTTTaaacccc'],
+      [5, 'TTTTTbbbcccc'],
+      [8.5, 'ddddeeeeeeee'],
+    ],
+    m: [
+      [0, 'TTTTTT'],
+      [14, 'cccccc'],
+      [8, 'aaabbb'],
+      [7, 'eeeeee'],
+      [14, 'dddddd'],
+    ],
+    p: {
+      a: ['stairs', '45% 20%'],
+      b: ['res-05', '50% 85%'],
+      c: ['stage-singer', '45% 50%', '50% 20%'],
+      d: ['flame', '100% 60%', '100% 40%'],
+      e: ['tower', '50% 45%', '45% 45%'],
+    },
+  },
 };
-const nightOf = (name: string) => Object.keys(takenOn).find((slug) => takenOn[slug].includes(name));
 
-export const galleryPhotos: GalleryPhoto[] = order.map((name) => {
-  const p = pictures.find((x) => x.src === m(`${name}.webp`));
-  if (!p) throw new Error(`gallery: no picture ${name}`);
-  return { ...p, night: nightOf(name) };
-});
+const file = (name: Name) => `/media/ink-${name}.webp`;
+/** A page's places as the stylesheet reads them (gallery.css). */
+const places = ({ d, m, p }: Sheet) => {
+  const areas = (rows: Row[]) =>
+    rows.map(([, line]) => `"${[...line].map((c) => (c === 'T' ? 'title' : p[c][0])).join(' ')}"`).join(' ');
+  const heights = (rows: Row[]) => rows.map(([h]) => (h ? `calc(var(--r) * ${h})` : 'auto')).join(' ');
+  return { '--d': areas(d), '--dr': heights(d), '--m': areas(m), '--mr': heights(m) };
+};
+/** A panel's width and height in hundredths of the screen's width, on a computer (of a screen of 16 by 10) and on a phone. */
+type Box = [computer: { w: number; h: number }, phone: { w: number; h: number }];
+/** The box of a page's panel: the columns and the rows its letter has. */
+const span = (rows: Row[], letter: string, twelfth: number) => {
+  const own = rows.filter(([, line]) => line.includes(letter));
+  const [, line] = own[0];
+  return {
+    w: (100 * [...line].filter((c) => c === letter).length) / line.length,
+    h: twelfth * own.reduce((sum, [h]) => sum + h, 0),
+  };
+};
+/** What the <img> of a drawing in such a panel is given. It fills the panel, so where the panel is the taller of the two it is drawn wider than
+ *  the panel is: the copy the browser takes has to be as wide as that. */
+export async function drawn(src: string, box: Box) {
+  const own = await dims(src);
+  const [computer, phone] = box.map(({ w, h }) => Math.ceil(Math.max(w, own ? (h * own.width) / own.height : 0)));
+  return { src, ...(await photo(src, `${PHONE} ${phone}vw, ${computer}vw`, false)), ...own };
+}
 
-/** The nights the photographs can be seen by, the newest first (GalleryNights.astro); `year`: its date is said
- *  with the year, as it is not the latest night's. */
-type GalleryNight = { slug: string; name: Event['title']; date: string; year: boolean };
+export type GalleryPanel = Drawing & {
+  name: Name;
+  src: string;
+  /** Which part of the drawing shows, on a computer and on a phone. */
+  pos: [string, string];
+  box: Box;
+};
+const panelsOf = ({ d, m, p }: Sheet): GalleryPanel[] =>
+  Object.entries(p).map(([letter, [name, pos = '50% 50%', posPhone = pos]]) => ({
+    ...drawing(name),
+    name,
+    src: file(name),
+    pos: [pos, posPhone],
+    box: [span(d, letter, 5.1), span(m, letter, 100 / 12)],
+  }));
+
+export type GalleryPage = { places: Record<string, string>; panels: GalleryPanel[] };
+const page = (sheet: Sheet): GalleryPage => ({ places: places(sheet), panels: panelsOf(sheet) });
+export const galleryPages: GalleryPage[] = issue.map(page);
+
+/** The nights the drawings can be seen by, the newest first (GalleryNights.astro), and the page each makes. `year`: its date is said with the
+ *  year, as it is not the latest night's. */
+type GalleryNight = { slug: string; name: Event['title']; date: string; year: boolean; page: GalleryPage };
 export const galleryNights: GalleryNight[] = pastEvents
-  .filter((e) => galleryPhotos.some((p) => p.night === e.slug))
+  .filter((e) => e.slug in takenOn)
   .sort((a, b) => b.date.localeCompare(a.date))
   .map((e, _, all) => ({
     slug: e.slug,
     name: e.title,
     date: e.date,
     year: e.date.slice(0, 4) !== all[0].date.slice(0, 4),
+    page: page(takenOn[e.slug]),
   }));
 
-/** What the page opens on: every photograph ('') while there are few enough to walk past, and from more than this
- *  the newest night. */
-const FEW = 60;
-export const openingNight = galleryPhotos.length > FEW ? (galleryNights[0]?.slug ?? '') : '';
+/* ---------- «Фильмы ночи» ---------- */
 
-const loop = (name: string, ratio: string, cap: L, alt: L): GalleryFilm => ({
-  src: m(`${name}-loop.mp4`),
-  poster: m(`${name}-thumb.webp`),
-  ratio,
-  cap,
-  alt,
-});
-/** One of the night's four acts (content.ts, night), under its own name and hour. */
-const act = (name: string, { time, title: cap }: (typeof night.acts)[number], alt: L): GalleryFilm => ({
-  src: m(`${name}.mp4`),
-  poster: m(`${name}.webp`),
-  ratio: '16/9',
-  srcPhone: m(`${name}-phone.mp4`),
-  posterPhone: m(`${name}-phone.webp`),
-  ratioPhone: '4/5',
+/** Four scenes of one night, from the doors until morning: the drawing, its name and, for an act of the night (content.ts), its hour. `f`: its
+ *  share of the strip's width on a computer (gallery.css, where the strip's height is). */
+type Scene = { src: string; alt: L; name: L; time?: string; pos: string; f: number; box: Box };
+const scene = (name: Name, title: L, pos: string, f: number, phone: Box[1], time?: string): Scene => ({
+  src: file(name),
+  alt: drawing(name).alt,
+  name: title,
   time,
-  cap,
-  alt,
+  pos,
+  f,
+  box: [{ w: 19.3 * f, h: 41 }, phone],
 });
-
-export const galleryFilms: GalleryFilm[] = [
-  {
-    src: '/video/hero-d.mp4',
-    poster: '/video/hero-d.webp',
-    ratio: '16/9',
-    srcPhone: '/video/hero-m.mp4',
-    posterPhone: '/video/hero-m.webp',
-    ratioPhone: '9/16',
-    cap: { ru: 'Ночь в HOTLAND', en: 'A night at HOTLAND', zh: 'HOTLAND之夜' },
-    alt: {
-      ru: 'Артистка на круглой сцене, лучи прожекторов, пилон и лазеры; в конце палец у губ: только между нами',
-      en: 'An artist on the round stage, spotlights, the pole and lasers; at the end a finger to the lips: just between us',
-      zh: '圆形舞台上的艺人、聚光灯光束、钢管和激光；最后，手指抵在唇边：只在你我之间',
-    },
-  },
-  act('night-1-2200-doors', night.acts[0], {
-    ru: 'Хостес в чёрном атласе открывает двери клуба и приглашает внутрь',
-    en: 'A hostess in black satin opens the club’s doors and asks you in',
-    zh: '身着黑色缎面礼服的女接待打开俱乐部大门，请您入内',
-  }),
-  act('night-2-2330-first-show', night.acts[1], {
-    ru: 'Артистка в кристаллах делает шаг к залу, за ней раскрываются чёрные веера из перьев',
-    en: 'An artist in crystals steps towards the room as black feather fans open behind her',
-    zh: '一身水晶装饰的艺人走向观众，身后展开黑色羽毛扇',
-  }),
-  act('night-3-0130-second-show', night.acts[2], {
-    ru: 'Артистка в кристаллах на краю сцены у пилона смотрит в камеру',
-    en: 'An artist in crystals on the edge of the stage by the pole looks into the camera',
-    zh: '一身水晶装饰的艺人站在舞台边缘的钢管旁，望向镜头',
-  }),
-  act('night-4-0600-till-morning', night.acts[3], {
-    ru: 'Девушка в пайетках у бара: туфли в одной руке, шампанское в другой, за окном рассвет',
-    en: 'A woman in sequins at the bar, her heels in one hand and champagne in the other, dawn in the window',
-    zh: '身着亮片礼服的女子站在吧台边：一手拎着高跟鞋，一手端着香槟，窗外天色渐亮',
-  }),
-  loop(
-    'poster-1-velvet',
-    '9/16',
-    { ru: 'Velvet', en: 'Velvet', zh: 'Velvet' },
-    {
-      ru: 'Артистка в бархатном корсете и длинных перчатках перед багровым занавесом',
-      en: 'An artist in a velvet corset and opera gloves before a crimson curtain',
-      zh: '身着天鹅绒束身衣、戴长手套的艺人站在深红色大幕前',
-    },
-  ),
-  loop(
-    'poster-2-courchevel',
-    '9/16',
-    { ru: 'Courchevel', en: 'Courchevel', zh: 'Courchevel' },
-    {
-      ru: 'Блондинка в белом меху и кристаллах, бокал шампанского, падает снег',
-      en: 'A blonde in white fur and crystals, a glass of champagne, falling snow',
-      zh: '身披白色皮草、点缀水晶的金发女子，手持香槟，雪花飘落',
-    },
-  ),
-  loop(
-    'poster-3-ritual',
-    '9/16',
-    { ru: 'Ritual', en: 'Ritual', zh: 'Ritual' },
-    {
-      ru: 'Девушка в кружевной маске среди чёрных свечей и багрового воска',
-      en: 'A woman in a lace mask among black candles and crimson wax',
-      zh: '戴蕾丝面具的女子置身黑色蜡烛和深红色蜡液之间',
-    },
-  ),
-  loop(
-    'poster-4-new-year',
-    '9/16',
-    { ru: 'Silver', en: 'Silver', zh: 'Silver' },
-    {
-      ru: 'Девушка в серебряных пайетках с бокалом, вокруг конфетти',
-      en: 'A woman in silver sequins with a glass, confetti all around',
-      zh: '身着银色亮片服装、手持酒杯的女子，四周彩屑纷飞',
-    },
-  ),
-  loop(
-    'artist-1-pole',
-    '3/4',
-    { ru: 'Пилон', en: 'Pole', zh: '钢管舞' },
-    {
-      ru: 'Артистка в чёрном бархатном боди у серебряного пилона',
-      en: 'An artist in a black velvet bodysuit at the silver pole',
-      zh: '身着黑色天鹅绒连体衣的艺人站在银色钢管旁',
-    },
-  ),
-  loop(
-    'artist-3-aerial',
-    '3/4',
-    { ru: 'Акробатика', en: 'Aerial', zh: '空中杂技' },
-    {
-      ru: 'Артистка в багровом на воздушном кольце высоко над сценой',
-      en: 'An artist in crimson on an aerial hoop high above the stage',
-      zh: '身着深红色服装的艺人在舞台高处的空中吊环上',
-    },
-  ),
-  loop(
-    'artist-5-live-vocal',
-    '3/4',
-    { ru: 'Живой вокал', en: 'Live vocals', zh: '现场演唱' },
-    {
-      ru: 'Винтажный серебряный микрофон в руках в атласных перчатках',
-      en: 'A vintage silver microphone in satin-gloved hands',
-      zh: '戴缎面手套的双手握着复古银色麦克风',
-    },
-  ),
-  loop(
-    'bar-menu-bar',
-    '4/5',
-    { ru: 'Бар', en: 'The bar', zh: '酒吧' },
-    {
-      ru: 'Артистка в чёрном кружеве и чулках сидит на стойке и льёт шампанское из бутылки',
-      en: 'An artist in black lace and stockings sits on the bar and pours champagne from the bottle',
-      zh: '身着黑色蕾丝和长筒袜的艺人坐在吧台上，从瓶中倒出香槟',
-    },
-  ),
-  loop(
-    'bar-menu-kitchen',
-    '4/5',
-    { ru: 'Кухня до утра', en: 'The kitchen until morning', zh: '厨房营业至清晨' },
-    {
-      ru: 'Артистка в чёрном атласе на красном бархатном диване ест клубнику в шоколаде; торт, свечи и бокалы',
-      en: 'An artist in black satin on a red velvet banquette eats a chocolate strawberry; cake, candles and coupes',
-      zh: '身着黑色缎面服装的艺人坐在红色天鹅绒卡座上吃巧克力草莓；蛋糕、蜡烛和香槟杯',
-    },
-  ),
-  loop(
-    'bar-menu-entry',
-    '4/5',
-    { ru: 'Сцена', en: 'The stage', zh: '舞台' },
-    {
-      ru: 'Артистка танцует у пилона на круглой сцене, позади красный занавес, на столах свечи',
-      en: 'An artist dances at the pole on the round stage, a red curtain behind her, candles on the tables',
-      zh: '艺人在圆形舞台的钢管旁起舞，身后是红色大幕，桌上点着蜡烛',
-    },
-  ),
-  loop(
-    'hookah-lounge',
-    '4/5',
-    { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' },
-    {
-      ru: 'Девушка в чёрном атласе выдыхает пар на красном бархатном диване',
-      en: 'A woman in black satin breathes out vapour on a red velvet banquette',
-      zh: '身着黑色缎面服装的女子坐在红色天鹅绒卡座上吐出蒸汽',
-    },
-  ),
+const [doors, , , morning] = night.acts;
+export const galleryFilms: Scene[] = [
+  scene('doors', doors.title, '50% 50%', 1.1, { w: 100, h: 116 }, doors.time),
+  scene('mic', { ru: 'Живой вокал', en: 'Live vocals', zh: '现场演唱' }, '36% 30%', 0.95, { w: 50, h: 84 }),
+  scene('hookah', { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' }, '70% 40%', 1.05, { w: 50, h: 84 }),
+  scene('morning', morning.title, '72% 50%', 1.9, { w: 100, h: 108 }, morning.time),
 ];
 
-export function galleryCount(lang: 'ru' | 'en' | 'zh') {
-  const p = galleryPhotos.length;
-  const f = galleryFilms.length;
-  if (lang === 'en') return { photos: `${p} photos`, and: ', ', films: `${f} films` };
-  if (lang === 'zh') return { photos: `${p}张照片`, and: '，', films: `${f}部影片` };
-  const n10 = f % 10;
-  const n100 = f % 100;
-  const films =
-    n10 === 1 && n100 !== 11 ? 'фильм' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'фильма' : 'фильмов';
-  return { photos: `${p}\u00a0фото`, and: ' и ', films: `${f}\u00a0${films}` };
-}
+/* ---------- The words ---------- */
 
 export const galleryText = {
   title: { ru: 'Медиа', en: 'Media', zh: '影像' } as L,
+  sub: { ru: 'Клуб <em>изнутри</em>', en: 'Inside <em>the club</em>', zh: '俱乐部<em>内部</em>' } as L,
   description: {
-    ru: 'Фото и фильмы из HOTLAND: сцена, артистки, бар и ночь до утра. В зале не снимают, остальное только вживую.',
-    en: 'Photographs and films from HOTLAND: the stage, the artists, the bar and the night until morning. No cameras inside: the rest, in person only.',
-    zh: 'HOTLAND的照片与影片：舞台、艺人、酒吧，以及直到清晨的夜晚。场内禁止拍摄，其余只能亲临体验。',
+    ru: 'HOTLAND в рисунках и фильмах: сцена, артистки, бар и ночь до утра. В зале не снимают, остальное только вживую.',
+    en: 'HOTLAND in drawings and films: the stage, the artists, the bar and the night until morning. No cameras inside: the rest, in person only.',
+    zh: '画笔与影片中的HOTLAND：舞台、艺人、酒吧，以及直到清晨的夜晚。场内禁止拍摄，其余只能亲临体验。',
   } as L,
-  photos: { ru: 'Фото', en: 'Photos', zh: '照片' } as L,
+  drawings: { ru: 'Рисунки', en: 'Drawings', zh: '画作' } as L,
   allNights: { ru: 'Все вечера', en: 'All nights', zh: '全部' } as L,
-  byNight: { ru: 'Фото по вечерам', en: 'Photos by night', zh: '按活动查看照片' } as L,
+  byNight: { ru: 'Рисунки по вечерам', en: 'Drawings by night', zh: '按活动查看画作' } as L,
   films: { ru: 'Фильмы ночи', en: 'Films of\u00a0the night', zh: '夜之影片' } as L,
   filmsLead: {
     ru: 'Короткие сцены из клуба, от дверей до утра. Любую можно открыть на весь экран.',
     en: 'Short scenes from the club, from the doors until morning. Any of them opens full screen.',
     zh: '俱乐部的短片，从开门到清晨。每一段都可以全屏观看。',
   } as L,
-  /** The page's last word before the footer's invitation. */
+  /** The page's last word, before the way on. */
   end: {
-    ru: 'Остальное только вживую: в\u00a0зале не\u00a0снимают.',
-    en: 'The rest, in person only: no cameras inside.',
-    zh: '其余只能亲临体验：场内禁止拍摄。',
+    ru: 'Остальное только вживую: <em>в\u00a0зале не\u00a0снимают.</em>',
+    en: 'The rest, in person only: <em>no cameras inside.</em>',
+    zh: '其余只能亲临体验：<em>场内禁止拍摄。</em>',
   } as L,
 };

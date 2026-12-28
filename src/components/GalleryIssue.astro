@@ -1,0 +1,163 @@
+---
+// «Медиа»: the drawings, as an issue of the club's own graphic novel. Pages of ruled panels from one edge of the screen to the other, each laid
+// in a way of its own (data/gallery.ts) and about as high as the screen. The page's name and the nights (the slot) stand in the first, as a
+// comic's title does. With a night chosen (GalleryNights.astro) that page is laid from the night's own drawings, and the others step aside.
+// A panel opens full screen (GalleryViewer.astro). Styles: styles/gallery.css.
+import { tr, type Lang } from '../data/i18n';
+import { filmOf } from '../data/films';
+import { drawn, galleryNights, galleryPages, galleryText } from '../data/gallery';
+import Mark from './Mark.astro';
+import '../styles/gallery.css';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const pages = await Promise.all(
+  galleryPages.map(async ({ places, panels }) => ({
+    places,
+    panels: await Promise.all(panels.map(async (p) => ({ ...p, img: await drawn(p.src, p.box) }))),
+  })),
+);
+/** For the script: each night's page, its places and its panels in order. */
+const nights = Object.fromEntries(
+  await Promise.all(
+    galleryNights.map(async ({ slug, page: { places, panels } }) => [
+      slug,
+      {
+        places,
+        panels: await Promise.all(
+          panels.map(async ({ name, src, pos, box }) => ({ name, pos, sizes: (await drawn(src, box)).sizes })),
+        ),
+      },
+    ]),
+  ),
+);
+---
+
+<section class="gx" id="photos" aria-labelledby="gx-h" data-gx data-views>
+  {pages.map(({ places, panels }, i) => (
+    <>
+      {i === 2 && (
+        <div class="gx-wall" data-gx-more>
+          <Mark name="crack-run-1" style="--x:-3vw; --y:14%; --w:112vw; --mx:-30vw; --my:22%; --mw:170vw" />
+        </div>
+      )}
+      {i === 4 && (
+        <div class="gx-wall is-kissed" data-gx-more>
+          <Mark name="kiss-3" style="--x:61vw; --y:-6%; --w:24vw; --turn:-9deg; --mx:44vw; --my:4%; --mw:52vw" />
+        </div>
+      )}
+      <div class="gx-page" style={places} data-gx-more={i > 0 ? '' : undefined}>
+        {i === 0 && (
+          <>
+            <div class="gx-title">
+              <slot />
+            </div>
+            <h2 class="sr-only" id="gx-h">
+              {tr(galleryText.drawings, lang)}
+            </h2>
+          </>
+        )}
+        {panels.map((p) => (
+          <figure class="gx-p" style={{ '--a': p.name, '--pos': p.pos[0], '--pos-m': p.pos[1] }} data-gx-p={p.name}>
+            <button class="panel is-ruled" type="button" aria-haspopup="dialog" data-view data-film={filmOf(p.src)}>
+              <img
+                {...p.img}
+                alt={tr(p.alt, lang)}
+                loading={i ? 'lazy' : 'eager'}
+                decoding="async"
+                draggable="false"
+              />
+              {p.cap && <span class="cap">{tr(p.cap, lang)}</span>}
+            </button>
+          </figure>
+        ))}
+      </div>
+    </>
+  ))}
+</section>
+<script type="application/json" id="gx-nights" is:inline set:html={JSON.stringify(nights)} />
+
+<script>
+  type Night = { places: Record<string, string>; panels: { name: string; pos: [string, string]; sizes: string }[] };
+
+  const issue = document.querySelector<HTMLElement>('[data-gx]');
+  const written = document.getElementById('gx-nights')?.textContent;
+  if (issue && written) byNight(issue, JSON.parse(written));
+
+  function byNight(issue: HTMLElement, nights: Record<string, Night>) {
+    const names = Array.from(issue.querySelectorAll<HTMLButtonElement>('[data-night]'));
+    const others = issue.querySelectorAll<HTMLElement>('[data-gx-more]');
+    const first = issue.querySelector<HTMLElement>('.gx-page')!;
+    const moving = document.documentElement.classList.contains('motion');
+    // the issue as it was printed, to lay it so again
+    const printed = Array.from(issue.querySelectorAll<HTMLElement>('.gx-page'), (page) => ({
+      page,
+      style: page.style.cssText,
+      panels: Array.from(page.querySelectorAll<HTMLElement>('.gx-p'), (el) => ({
+        el,
+        style: el.style.cssText,
+        sizes: el.querySelector('img')!.sizes,
+      })),
+    }));
+    const panel = new Map(printed.flatMap(({ panels }) => panels.map(({ el }) => [el.dataset.gxP!, el])));
+
+    /** The page of this night; without one, the whole issue. */
+    function lay(slug: string) {
+      const night = nights[slug] as Night | undefined;
+      for (const { page, style, panels } of printed) {
+        page.style.cssText = style;
+        for (const { el, style, sizes } of panels) {
+          el.style.cssText = style;
+          el.hidden = Boolean(night) && page === first;
+          el.querySelector('img')!.sizes = sizes;
+          page.append(el);
+        }
+      }
+      others.forEach((el) => (el.hidden = Boolean(night)));
+      if (night) {
+        for (const [name, value] of Object.entries(night.places)) first.style.setProperty(name, value);
+        for (const { name, pos, sizes } of night.panels) {
+          const el = panel.get(name)!;
+          el.style.setProperty('--pos', pos[0]);
+          el.style.setProperty('--pos-m', pos[1]);
+          el.hidden = false;
+          el.querySelector('img')!.sizes = sizes;
+          first.append(el);
+        }
+      }
+      names.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.night === (night ? slug : ''))));
+    }
+
+    /** The panels of the page just laid are uncovered one after another, each from its left side. */
+    function uncover() {
+      first.querySelectorAll<HTMLElement>('.gx-p:not([hidden])').forEach((el, i) => {
+        el.querySelector('.panel')!.classList.add('is-in', 'is-now'); // no hatching in as well (motion.css)
+        if (moving)
+          el.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], {
+            duration: 420,
+            delay: i * 55,
+            easing: 'cubic-bezier(.6,0,.2,1)',
+            fill: 'backwards',
+          });
+      });
+    }
+
+    for (const b of names)
+      b.addEventListener('click', () => {
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        const slug = b.dataset.night!;
+        lay(slug);
+        uncover();
+        const url = new URL(location.href);
+        if (slug) url.searchParams.set('event', slug);
+        else url.searchParams.delete('event');
+        history.replaceState(history.state, '', url);
+      });
+    // an address may name a night: /gallery/?event=silver
+    const asked = new URLSearchParams(location.search).get('event');
+    if (asked && asked in nights) lay(asked);
+  }
+</script>
