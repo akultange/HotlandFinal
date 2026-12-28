@@ -136,13 +136,16 @@ export function shape(lines: Line[], size: number, seed: number, bare: (x: numbe
         rand(),
       );
   };
-  /** The light on the wall along it: the red it lets out, and what falls there from outside. */
+  /** The light on the wall along it: the red it lets out, and what falls there from outside, in patches, more where it stands
+   *  open. */
   const shine = (line: Line, red: number, lit: number) => {
-    const { p, s, e } = line,
+    const { p, s, w, e } = line,
       hop = Math.max(1, Math.round((9 * size) / step));
     for (let i = 0; i < p.length - 1; i += hop) {
       const j = Math.min(p.length - 1, i + hop);
-      glows.push(...p[i], ...p[j], s[i], s[j], e[i], e[j], red, lit);
+      const patch = drift(p[i][0] / (170 * size), p[i][1] / (170 * size), seed + 40),
+        there = Math.min(1, 0.22 + w[i] / (4 * size)) * (0.25 + 1.1 * patch);
+      glows.push(...p[i], ...p[j], s[i], s[j], e[i], e[j], red, lit * there);
     }
   };
 
