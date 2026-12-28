@@ -43,7 +43,7 @@ await page.evaluate(
   ({ name, light, ends }) => {
     const H = 630,
       size = 1.5;
-    const plan = { w: 1200, h: H, vh: H, covers: [], size };
+    const plan = { w: 1200, h: H, vh: H, covers: [], rising: [], size };
     // from the picture's top down to the light, and from its foot up to it (found upside down, then turned over)
     const over = (b) => ({ l: b.l, r: b.r, t: H - b.b, b: H - b.t });
     const a = globalThis.breaks.findBreak({

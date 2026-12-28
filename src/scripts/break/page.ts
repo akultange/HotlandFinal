@@ -6,18 +6,23 @@ const FILMS = '.hv-film, .sp-hero--full .sp-hero-media';
 /** Pictures that hang on the wall and hide it. */
 const COVERS =
   '.poster-frame, .photo, .ptitle-media, .pty-stage, .nta-stage, .mco-pic, .sp-hero--split .sp-hero-media, .sp-print, .ab-entry-ph, .gxd-ph, .gxf-media, .cc-room, .vcard, main video, main iframe';
-/** What is on the wall with the wall showing through it: a crack behind it would cross it. A row of a list is one thing, its
- *  words and the room between them. */
+/** Those of them that come up out of the dark where they hang: a break drawn under one would show until it has. */
+const RISING = '.poster-frame, .photo, .ptitle-media, .pty-stage, .sp-hero-media, .sp-print, .ab-entry-ph';
+/** What is on the wall with the wall showing through it: a crack behind it would cross it. */
 const THINGS =
   'main svg, main img, main canvas, main :is(input, textarea, select, button, li, details, .btn, .lnk, .row, .mrow), .ft :is(svg, li, .btn, .ic-btn)';
+/** A list is one thing, its rows and the room beside their words; one of pictures is not. */
+const LISTS = ':is(main, .ft) :is(ul, ol, dl, .rows, .mrows, .mgroup, .bm-tabs, .vs-fact, .invite)';
+const PICTURES = 'img, canvas, video';
 /** Words that are not on the wall. */
 const ELSEWHERE = '.sr-only, script, style, template, dialog, noscript, [hidden], details:not([open]) > :not(summary)';
 
 type Offset = [x: number, y: number];
 
-export function standing(): { words: Box[]; covers: Box[] } {
+export function standing(): { words: Box[]; covers: Box[]; rising: Box[] } {
   const words: Box[] = [],
-    covers: Box[] = [];
+    covers: Box[] = [],
+    rising: Box[] = [];
   const y = scrollY;
 
   // What is still to come in stands aside from its place, by a transform: it is taken where it will be.
@@ -46,10 +51,11 @@ export function standing(): { words: Box[]; covers: Box[] } {
   };
   const add = (list: Box[], el: Element, r: DOMRect) => {
     if (r.width < 2 || r.height < 2) return;
-    const [dx, dy] = list === words ? moved(el) : [0, 0];
+    const [dx, dy] = list === words || el.matches(RISING) ? moved(el) : [0, 0];
     const box = { l: r.left - dx, t: r.top - dy, r: r.right - dx, b: r.bottom - dy };
     if (box.r < 0 || box.l > innerWidth) return;
     const h = holder(el);
+    if (list === covers && !h && el.matches(RISING)) rising.push({ ...box, t: box.t + y, b: box.b + y });
     if (h?.parentElement) {
       const on = h.getBoundingClientRect(),
         run = h.parentElement.getBoundingClientRect();
@@ -66,10 +72,10 @@ export function standing(): { words: Box[]; covers: Box[] } {
   };
   hung.forEach((el) => add(covers, el, el.getBoundingClientRect()));
   document.querySelectorAll(FILMS).forEach((el) => add(words, el, el.getBoundingClientRect()));
-  document.querySelectorAll<HTMLElement>(THINGS).forEach((el) => {
+  document.querySelectorAll<HTMLElement>(`${THINGS}, ${LISTS}`).forEach((el) => {
     if (hung.has(el) || over(el) || el.closest(ELSEWHERE)) return;
-    // a row that holds pictures is not one thing: its words stand under them
-    if (el.matches('li') && el.querySelector('img, canvas')) return;
+    // the words of a row that holds pictures stand under them
+    if (el.matches(`li, ${LISTS}`) && el.querySelector(PICTURES)) return;
     add(words, el, el.getBoundingClientRect());
   });
   // the header, whole: the break comes out from under it
@@ -87,7 +93,7 @@ export function standing(): { words: Box[]; covers: Box[] } {
       add(words, el, range.getBoundingClientRect());
     }
   }
-  return { words, covers };
+  return { words, covers, rising };
 }
 
 /** Where the logo's light stands in it: the L's stem, a share of the logo's width (data/art-steel.ts, stem). */

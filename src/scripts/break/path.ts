@@ -14,9 +14,10 @@ export interface Plan {
   w: number;
   h: number;
   vh: number;
-  /** Words and drawings, never crossed; pictures, passed behind. */
+  /** Words and drawings, never crossed; pictures, passed behind; those of them that nothing is to be drawn under. */
   words: Box[];
   covers: Box[];
+  rising: Box[];
   from: [number, number];
   to: [number, number];
   /** 1 on a computer; the size of everything on a phone. */
@@ -404,5 +405,15 @@ export function findBreak(plan: Plan): Break {
     chips.push(b[0] + Math.cos(o) * r * 0.55, b[1] + Math.sin(o) * r * 0.55, r, 0.35 + 0.4 * rand(), s[i] + 20);
   }
 
-  return { pieces: new Float32Array(pieces), chips: new Float32Array(chips), first: s[0], last: s[N - 1] };
+  // ---------- under a picture still to come up, nothing but a little inside its edge ----------
+  const edge = 12 * size;
+  const under = (x: number, y: number) =>
+    plan.rising.some((b) => x > b.l + edge && x < b.r - edge && y > b.t + edge && y < b.b - edge);
+  const bared = (list: number[], step: number, x: number, y: number) => {
+    const kept: number[] = [];
+    for (let i = 0; i < list.length; i += step)
+      if (!under(list[i], list[i + 1]) || !under(list[i + x], list[i + y])) kept.push(...list.slice(i, i + step));
+    return new Float32Array(kept);
+  };
+  return { pieces: bared(pieces, PIECE, 2, 3), chips: bared(chips, CHIP, 0, 1), first: s[0], last: s[N - 1] };
 }

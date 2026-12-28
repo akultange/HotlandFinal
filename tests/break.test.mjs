@@ -22,7 +22,7 @@ function page(w, wide) {
     covers.push({ l: wide ? 16 : w * 0.52, t: y + (wide ? 220 : 0), r: w - 16, b: y + (wide ? 520 : 460) });
     y += wide ? 700 : 620;
   }
-  return { w, h: y + 500, vh: 800, words, covers, from: [w / 2, 80], to: [w * 0.46, y + 380], seed: 7 };
+  return { w, h: y + 500, vh: 800, words, covers, rising: [], from: [w / 2, 80], to: [w * 0.46, y + 380], seed: 7 };
 }
 const pages = { 'a computer': { ...page(1440, false), size: 1 }, 'a phone': { ...page(390, true), size: 0.72 } };
 
@@ -54,6 +54,21 @@ for (const [name, plan] of Object.entries(pages))
     });
     assert.ok(first <= last && last <= plan.h - plan.vh, 'it is all there by the end of the page');
   });
+
+test('nothing is drawn under a picture still to come up', () => {
+  const plan = pages['a computer'];
+  const inside = ({ pieces }) => {
+    let n = 0;
+    for (let i = 0; i < pieces.length; i += PIECE) {
+      const x = (pieces[i] + pieces[i + 2]) / 2,
+        y = (pieces[i + 1] + pieces[i + 3]) / 2;
+      if (plan.covers.some((b) => x > b.l + 24 && x < b.r - 24 && y > b.t + 24 && y < b.b - 24)) n++;
+    }
+    return n;
+  };
+  assert.ok(inside(findBreak(plan)) > 0, 'the break never comes to a picture: the test says nothing');
+  assert.equal(inside(findBreak({ ...plan, rising: plan.covers })), 0);
+});
 
 test('a page always breaks in the same way', () => {
   const plan = pages['a computer'];
