@@ -12,6 +12,8 @@ const COPIES = [
   { branch: 'phase-1', folder: 'phase' },
   // the jobs page, a site of its own: hotlandjob.ru
   { branch: 'job', folder: 'job' },
+  // the site redrawn as a noir comic
+  { branch: 'comic', folder: 'v2' },
 ];
 const github = process.env.GITHUB_ACTIONS === 'true';
 // a copy's own build makes no copies
