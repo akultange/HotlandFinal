@@ -623,6 +623,37 @@ export function column(canvas: HTMLCanvasElement, inks: Inks) {
       fill(inks.paper);
     };
 
+    /** Its light as the halves part: it stays on their two broken edges and dies there, `left` of it still burning. */
+    const embered = (k: number, left: number) => {
+      if (!seen(0, k ? -HALF : HALF, looks[k])) return;
+      const s = k ? back : front;
+      if (open < 0.08) {
+        const z = k ? -HALF : HALF;
+        c.beginPath();
+        path([...breakOf(-1, s, z), ...breakOf(1, s, z).reverse()]);
+        fill(inks.lit);
+      }
+      for (const side of [-1, 1]) {
+        shift = (side * open * place.gap) / 2;
+        const strip = (wide: number, colour: string) => {
+          const off = (by: number) => s.y.map((y, i) => on[k](s.x[i] + side * by, y));
+          c.beginPath();
+          path([...off(0), ...off(wide).reverse()]);
+          fill(colour);
+        };
+        strip(30 * left, inks.ink);
+        c.beginPath();
+        for (const [y, x, l, r] of glow[k].strokes) {
+          const long = 74 * Math.sqrt(clamp((TALL - y) / 260)) * (side < 0 ? l : r) * left;
+          const a = on[k](x, y);
+          const b = on[k](x + side * long, y + 3);
+          tooth(a[0], a[1], b[0], b[1], step * size * 0.8);
+        }
+        fill(inks.red);
+        strip((pen * 1.9 * left) / size, inks.lit);
+      }
+    };
+
     c.setTransform(dots, 0, 0, dots, 0, 0);
     c.clearRect(0, 0, W, H);
 
@@ -677,8 +708,11 @@ export function column(canvas: HTMLCanvasElement, inks: Inks) {
     }
 
     // ---------- the crack, on the shut column: it heals on the face that turns away and runs down the one that comes
-    if (open <= 0.05) {
-      const now = even ? 0 : 1;
+    const now = even ? 0 : 1;
+    const dying = 1 - ease(0.03, 0.3, open);
+    if (open > 0.002) {
+      if (dying > 0) embered(f < 0.5 ? now : 1 - now, dying);
+    } else {
       if (m.intro < 1 && f === 0) split(leap((m.intro - 0.25) / 0.2), now);
       else {
         split(leap(1 - (f - 0.3) / 0.16), now);

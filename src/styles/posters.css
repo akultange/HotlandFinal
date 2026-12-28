@@ -111,6 +111,68 @@
 }
 
 /* ---------- The Афиша page: the nights month by month (program/index.astro) ---------- */
+.afisha-nights {
+  display: none;
+}
+@media (min-width: 900px) {
+  /* the nearest month and its nights stand at the right of the page's name, from its top to the button's foot, over the third poster */
+  .ptitle-in:has(.afisha-nights) {
+    z-index: 2; /* the black over the hair comes up behind the button */
+  }
+  .afisha-nights {
+    display: block;
+    position: absolute;
+    inset: 0 0 0 calc(66.7vw - max(var(--pad), (100vw - var(--max)) / 2) + clamp(18px, 2.4vw, 40px));
+    container-type: size;
+  }
+  .afisha-nights > div {
+    display: grid;
+    align-content: space-between;
+    height: 100%;
+  }
+  .afisha-nights > div[hidden],
+  .afisha-nights > div:not([hidden]) ~ div {
+    display: none;
+  }
+  .afisha-nights .ptitle-sub {
+    margin-top: 0;
+  }
+  .afisha-nights a {
+    display: block;
+    /* as large as its place allows: the rows share the height under the month's line */
+    font: 900 min(calc((100cqh - 46px) / var(--n) / 0.98), 104px) / 0.98 var(--f-title);
+    text-transform: uppercase;
+    letter-spacing: var(--track-h);
+    white-space: nowrap;
+    color: var(--paper);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .afisha-nights .lip {
+    --lip-y: 0.86em;
+    --lip-h: 0.17em;
+    --lip-l: -0.04em;
+    --lip-r: -0.1em;
+    display: inline-block;
+  }
+  .afisha-nights a:is(:hover, :active, :focus-visible) .lip {
+    --lip: 1;
+  }
+  /* so its name is not said again over its row; the later months keep theirs */
+  .afisha-mname {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .afisha-month:not([hidden]) ~ .afisha-month .afisha-mname {
+    position: static;
+    clip-path: none;
+  }
+  .afisha-month .posters {
+    margin-top: calc(-1 * clamp(56px, 3.6vw + 5.5svh, 124px));
+  }
+  .afisha-month:not([hidden]) ~ .afisha-month .posters {
+    margin-top: calc(-1 * clamp(28px, 3.6vw, 64px));
+  }
+}
 .afisha-month + .afisha-month {
   margin-top: clamp(56px, 6vw, 96px);
 }

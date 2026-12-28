@@ -56,12 +56,14 @@ function light(seed: number) {
   }
   return d;
 }
+/** Each card's ink, its strokes, a number to show where a member's own is printed (the higher the card, the fewer have it), and where its
+ *  name is worn, so that three names alike are not worn alike. */
 const cards = [
-  { ink: 'paper', strokes: shadow(5, 250, 250, 0.42) },
-  { ink: 'black', strokes: light(31) },
-  { ink: 'red', strokes: shadow(15, 190, 305, 0.4) },
+  { ink: 'paper', strokes: shadow(5, 250, 250, 0.42), no: '0147', worn: '0em' },
+  { ink: 'black', strokes: light(31), no: '0032', worn: '-3.7em' },
+  { ink: 'red', strokes: shadow(15, 190, 305, 0.4), no: '0007', worn: '-7.1em' },
 ];
-const kiss = marks['kiss-1'];
+const kiss = marks['kiss-5'];
 ---
 
 <div class="mcards">
@@ -79,7 +81,7 @@ const kiss = marks['kiss-1'];
             {card.ink === 'paper' && (
               <img
                 class="mcard-kiss"
-                src="/img/ink/kiss-1.webp"
+                src="/img/ink/kiss-5.webp"
                 width={kiss[0]}
                 height={kiss[1]}
                 alt=""
@@ -89,12 +91,12 @@ const kiss = marks['kiss-1'];
             )}
             <p class="mcard-foot">
               <span>{name}</span>
-              <span class="mcard-no">№&nbsp;0001</span>
+              <span class="mcard-no">№&nbsp;{card.no}</span>
             </p>
           </div>
         </div>
         <div class="mrow-words">
-          <h3 class="t-l mrow-name" style={`--fit:${titleWidth(name).toFixed(2)}`}>
+          <h3 class="t-l mrow-name" style={`--fit:${titleWidth(name).toFixed(2)};--worn-x:${card.worn}`}>
             {name}
           </h3>
           <p class="ptitle-sub">{tr(p.sub, lang)}</p>

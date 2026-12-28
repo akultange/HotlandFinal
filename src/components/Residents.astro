@@ -44,10 +44,10 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
 >
   <div class="res-stage" data-res-stage data-lenis-prevent-horizontal>
     <div class="res-pic" data-res-pic>
-      {artists.map(({ alt, face, foot, chin, crown, side }, i) => (
+      {artists.map(({ alt, face, foot, chin, crown, side, over }, i) => (
         <figure
           class:list={['res-one', { on: i === 0, 'is-chin': chin, 'is-crown': crown }]}
-          style={`--fx:${face.x};--fy:${face.eyes};--fz:${face.zoom};--foot:${foot * 100}%`}
+          style={`--fx:${face.x};--fy:${face.eyes};--fz:${face.zoom};--foot:${foot * 100}%${over ? `;--over:${over * 100}%` : ''}`}
           data-res-one
         >
           <img {...portraits[i]} alt={alt[lang]} loading="lazy" decoding="async" draggable="false" />
@@ -111,7 +111,6 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
 
   const STEP = 1.85; // seconds for the column to shut, turn and open: slow and heavy, never a flick
   const inOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2; // a cosine: a cubic whips through the middle
-  const speedUp = (t: number) => t * t * t;
   const slowDown = (t: number) => 1 - (1 - t) ** 3;
   const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (a: number, b: number, v: number) => {
@@ -141,8 +140,10 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       lit: ink('--red-lit'),
     });
 
-    let pos = 0; // where the slider is: an artist's number, between two while the column turns from one to the next
-    let cur = 0; // the artist it is going to, or standing on
+    let pos = 0; // where the column is: whole numbers are its places, one half turn apart; it runs on past the last artist, and before the first
+    let goal = 0; // the place it is going to, or standing at
+    let shift = 0; // who is at a place: its number and this
+    let owed = 0; // how many further on she is than who is at the goal now: keys pressed before the column has opened there
     let shown = 0; // the artist whose portrait and name are up
     let into = calm ? 1 : 0; // how far the section has come up the screen
     let tilt = 0; // the pointer's few degrees, and where they are going
@@ -153,6 +154,7 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
     let raf = 0;
     let most = 10e6; // the canvas's dots at most: fewer where the change is found to stumble
     const around = (i: number) => ((i % N) + N) % N;
+    const who = (place: number) => around(place + shift);
 
     /* ---------- one frame ---------- */
     function draw(now = performance.now()) {
@@ -170,7 +172,11 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       const now = into > 0.5 && away < 0.78;
       if (now && !open) parted = performance.now();
       open = now;
-      const i = around(Math.round(pos));
+      if (owed && Math.abs(goal - pos) < 0.5) {
+        shift += owed;
+        owed = 0;
+      }
+      const i = who(Math.round(pos));
       if (i !== shown) show(i);
     }
     function show(i: number) {
@@ -194,10 +200,10 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       cross(next, (at, own) => `inset(-30% -30% -30% ${at - own.left}px)`);
       cross(last, (at, own) => `inset(-30% ${own.right - at}px -30% -30%)`).finally(() => last.classList.remove('was'));
     }
-    /** The two beside her are fetched and unpacked before they are asked for. */
+    /** The one it will open on and the two beside her are fetched and unpacked before they are seen. */
     function ahead() {
-      for (const i of [shown, around(shown + 1), around(shown - 1)]) {
-        const img = ones[i].querySelector('img')!;
+      for (const by of [0, 1, -1]) {
+        const img = ones[who(goal + owed + by)].querySelector('img')!;
         img.loading = 'eager';
         img.decode().catch(() => {});
       }
@@ -210,12 +216,17 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       t0: number;
       ms: number;
       ease: (t: number) => number;
-      then?: () => void;
+      /** How fast it was moving as this began, so that nothing ever starts from a standstill in the middle of a turn. */
+      speed: number;
       /** Its drawings, and how many of them came late. */
       all: number;
       late: number;
     };
     let way: Way | null = null;
+    const along = (w: Way, now: number) => {
+      const t = clamp((now - w.t0) / w.ms);
+      return w.from + (w.to - w.from) * w.ease(t) + w.speed * w.ms * t * (1 - t) ** 2;
+    };
     let before = 0;
     function frame(now: number) {
       raf = 0;
@@ -223,17 +234,15 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       before = now;
       if (way) {
         const w = way;
-        const t = clamp((now - w.t0) / w.ms);
-        pos = w.from + (w.to - w.from) * w.ease(t);
+        pos = along(w, now);
         w.all++;
         if (gap > 26 && gap < 200) w.late++;
-        if (t === 1) {
+        if (now - w.t0 >= w.ms) {
           way = null;
           if (w.late > w.all / 2 && most > 2.5e6) {
             most /= 2;
             fit();
           }
-          w.then?.();
         }
         words();
       }
@@ -245,8 +254,13 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
     const go = () => {
       if (!raf && visible) raf = requestAnimationFrame(frame);
     };
-    function to(p: number, seconds: number, ease: Way['ease'], then?: () => void) {
-      way = { from: pos, to: p, t0: performance.now(), ms: seconds * 1000, ease, then, all: 0, late: 0 };
+    /** To a place: at the pace the column has now, and then at its own. */
+    function to(place: number, seconds: number, ease: Way['ease'], thrown = false) {
+      const now = performance.now();
+      const speed = way && !thrown ? (along(way, now + 8) - along(way, now)) / 8 : 0;
+      goal = place;
+      way = { from: pos, to: place, t0: now, ms: seconds * 1000, ease, speed, all: 0, late: 0 };
+      ahead();
       go();
     }
     const at = (p: number) => {
@@ -255,32 +269,31 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       words();
       go();
     };
-    /** To artist i. The next or the one before: shut, turn, open. Round the end: the column shuts and turns, and side-on, where it looks the
-     *  same whoever is inside, it is set to the turn before her; then it opens on her. */
-    function turn(i: number, by = 0) {
-      const t = around(i);
-      const d = t - pos;
-      cur = t;
-      if (calm || Math.abs(d) < 1e-3) return at(t);
-      const side = by || Math.sign(d);
-      if (Math.sign(d) === side && Math.abs(d) <= 1.001) return to(t, STEP * Math.max(0.5, Math.abs(d)), inOut);
-      const mid = Math.round(pos) + 0.5 * side;
-      to(mid, STEP * Math.max(0.25, Math.abs(mid - pos)), speedUp, () => {
-        pos = t - 0.5 * side;
-        to(t, STEP * 0.55, slowDown);
-      });
+    /** Shut, turn, open on the next one or on the one before. Pressed again before she is seen, it only changes whom it will open on. */
+    function turn(by: number) {
+      const left = goal - pos;
+      if (!calm && way && Math.abs(left) > 0.34 && (owed || Math.sign(left) === by)) {
+        owed += by;
+        words();
+        ahead();
+        return;
+      }
+      if (calm) {
+        goal += by;
+        at(goal);
+      } else to(goal + by, STEP * Math.max(0.5, Math.abs(left + by)), inOut);
     }
 
     /* ---------- the keys, the arrows of the keyboard ---------- */
     sec.querySelectorAll<HTMLElement>('[data-res-way]').forEach((key) => {
       const by = Number(key.dataset.resWay);
-      key.addEventListener('click', () => turn(cur + by, by));
+      key.addEventListener('click', () => turn(by));
     });
     sec.addEventListener('keydown', (e) => {
       const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!by) return;
       e.preventDefault();
-      turn(cur + by, by);
+      turn(by);
     });
 
     /* ---------- the hand: the column turns under it, and let go it comes to rest on whoever is nearest, or on the next one if it was
@@ -313,7 +326,9 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       }
       const now = performance.now();
       last = { x: e.clientX, t: now, speed: (e.clientX - last.x) / Math.max(1, now - last.t) };
-      if (!calm) at(clamp(held.p - (e.clientX - held.x) / reach(), -0.4, N - 0.6));
+      if (calm) return;
+      owed = 0;
+      at(held.p - (e.clientX - held.x) / reach());
     });
     const release = (e: PointerEvent) => {
       if (!held || e.pointerId !== held.id) return;
@@ -331,11 +346,11 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       lean = 0;
       go();
     });
-    /** From wherever the hand has left it, to this one; past the last to the first, and back. */
-    function rest(i: number) {
-      if (calm || i < 0 || i >= N) return turn(i, Math.sign(i - pos));
-      cur = i;
-      to(i, STEP * clamp(Math.abs(i - pos), 0.35, 1), slowDown);
+    /** From wherever the hand has left it, to this place. */
+    function rest(place: number) {
+      if (!calm) return to(place, STEP * clamp(Math.abs(place - pos), 0.35, 1), slowDown, true);
+      goal = place;
+      at(place);
     }
     // a trackpad's sideways swipe turns it the same way; when the swipe stops, it comes to rest
     let still = 0;
@@ -345,9 +360,10 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1 || calm) return;
         e.preventDefault();
         e.stopPropagation();
-        at(clamp(pos + e.deltaX / reach(), -0.3, N - 0.7));
+        owed = 0;
+        at(pos + e.deltaX / reach());
         clearTimeout(still);
-        still = window.setTimeout(() => rest(pos > N - 0.8 ? N : pos < -0.2 ? -1 : Math.round(pos)), 160);
+        still = window.setTimeout(() => rest(Math.round(pos)), 160);
       },
       { passive: false },
     );
@@ -357,8 +373,9 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       picture: (i) => ones[i].querySelector('img')!,
       place: () => tap.getBoundingClientRect(),
       turn: (i) => {
-        cur = i;
-        at(i);
+        shift = i - goal;
+        owed = 0;
+        at(goal);
         if (!visible) draw();
       },
     });
@@ -414,7 +431,7 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       visible = e.isIntersecting;
       part.near(visible);
       if (visible) go();
-      else if (way) at(cur);
+      else if (way) at(goal);
     }).observe(stage);
   }
 </script>

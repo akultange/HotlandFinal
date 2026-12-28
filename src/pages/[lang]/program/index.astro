@@ -54,16 +54,28 @@ const description = say(
     title={t.nav.program}
     sub={say(lang, 'Один вечер, <em>одна тема</em>', 'One night, <em>one theme</em>', '一个夜晚，<em>一个主题</em>')}
   >
-    <Mark
-      slot="ground"
-      name="crack-corner-1"
-      flip
-      style="--r:0; --y:calc(var(--hdr) + 8px); --w:min(43vw,900px)"
-      class="not-phone"
-    />
     <a class="btn btn-crimson" href={`/${lang}/booking/`}>
       {t.bookTable}
     </a>
+    {/* on a computer the month and its nights by name, beside the page's own: the faces come up into the first screen */}
+    <nav class="afisha-nights" aria-label={say(lang, 'Особые вечера', 'Special nights', '特别之夜')}>
+      {months.map((m) => (
+        <div data-event-date={m.last} style={`--n:${m.nights.length}`}>
+          <p class="ptitle-sub">
+            {m.name} {m.year}
+          </p>
+          <ul>
+            {m.nights.map((e) => (
+              <li data-event-date={e.date}>
+                <a href={`/${lang}/booking/`}>
+                  <span class="lip">{tr(e.title, lang)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
   </PageTitle>
 
   {/* 01 Event nights: month by month, the month's name over its row of posters */}

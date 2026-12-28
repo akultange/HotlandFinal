@@ -98,6 +98,10 @@ const signs: Record<Occasion['slug'], IconName> = {
       const labels: string[] = JSON.parse(stage.dataset.labels || '[]');
       const motion = document.documentElement.classList.contains('motion');
       const films = motion && !saving();
+      // while a guest points at the words, or is among them with the keyboard, the scene stays: a button never changes under the hand
+      const words = root.querySelector<HTMLElement>('.pty-words')!;
+      const mouse = matchMedia('(hover: hover)').matches;
+      const near = () => words.matches(mouse ? ':hover, :focus-within' : ':focus-within');
       let on = 0;
       let held = !films; // a guest has chosen, or nothing moves: the scene stays
       let seen = false;
@@ -115,7 +119,7 @@ const signs: Record<Occasion['slug'], IconName> = {
           it.loop = false;
           it.addEventListener('ended', () => {
             if (n !== on) return;
-            if (held) play();
+            if (held || near()) play();
             else show(n + 1);
           });
           shots[n].append(it);
@@ -149,7 +153,9 @@ const signs: Record<Occasion['slug'], IconName> = {
         const run = it ? it.currentTime / (it.duration || Infinity) : Math.max(0, (now - since) / STAND);
         if (!held) strokes[on].style.setProperty('--lip', Math.min(1, run).toFixed(3));
         raf = requestAnimationFrame(tick);
-        if (!it && !held && run >= 1) show(on + 1);
+        if (it || held || run < 1) return;
+        if (near()) since = now;
+        else show(on + 1);
       };
 
       /** The two links lead to the occasion chosen: to its own page, and to the form with it filled in. */

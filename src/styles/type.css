@@ -88,8 +88,15 @@
 .worn {
   margin-top: calc(var(--up, 0px) - 0.12em);
   padding-top: 0.12em;
-  -webkit-mask: var(--worn) 0 0 / 11em auto;
-  mask: var(--worn) 0 0 / 11em auto;
+  -webkit-mask: var(--worn) var(--worn-x, 0) 0 / 11em auto;
+  mask: var(--worn) var(--worn-x, 0) 0 / 11em auto;
+}
+/* each section's title is worn in other places than the last one's */
+main > :nth-child(3n + 2) {
+  --worn-x: -3.7em;
+}
+main > :nth-child(3n) {
+  --worn-x: -7.1em;
 }
 /* Two-part titles («Один вечер, одна тема») say their second half in her red. */
 :is(.t-xl, .t-l, .t-m, .ptitle-sub) em {

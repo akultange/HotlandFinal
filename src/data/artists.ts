@@ -25,6 +25,8 @@ type Artist = {
   crown?: boolean;
   /** Her shoulder is cut by the drawing's left side: it closes into black there too. */
   side?: boolean;
+  /** How much of the drawing's top is seen between the halves of the column only, and not in her story, which would cut it (a share). */
+  over?: number;
 };
 
 export const artists: Artist[] = [
@@ -37,9 +39,9 @@ export const artists: Artist[] = [
       en: 'An ink drawing. Camilla in three-quarter view: long wavy dark hair, heavy brows, red lips, a red coat on her shoulders',
       zh: '水墨画。侧身的卡米拉：深色长卷发，浓眉，红唇，肩披红色大衣',
     },
-    ru: ['Красное пальто.', 'Бокал шампанского.'],
-    en: ['A red coat.', 'A glass of champagne.'],
-    zh: ['红色大衣。', '一杯香槟。'],
+    ru: ['Красное пальто.', 'Взгляд вполоборота.'],
+    en: ['A red coat.', 'A sidelong glance.'],
+    zh: ['红色大衣。', '侧身一瞥。'],
     face: { x: 0.5, eyes: 0.431, zoom: 1 },
     foot: 0.17,
     crown: true,
@@ -53,9 +55,9 @@ export const artists: Artist[] = [
       en: 'An ink drawing. Malvina looks straight at you: long light hair combed up high, heavily shadowed eyes, red lips',
       zh: '水墨画。马尔维娜直视着您：浅色长发高高蓬起，眼妆浓重，红唇',
     },
-    ru: ['Голубые волосы.', 'Её узнают с\u00a0порога.'],
-    en: ['Blue hair.', 'Known from the door.'],
-    zh: ['蓝色长发。', '一进门就认得出她。'],
+    ru: ['Высокий начёс.', 'Её узнают с\u00a0порога.'],
+    en: ['Hair combed high.', 'Known from the door.'],
+    zh: ['高高蓬起的长发。', '一进门就认得出她。'],
     face: { x: 0.5, eyes: 0.565, zoom: 0.93 },
     foot: 0.24,
     chin: true,
@@ -90,6 +92,7 @@ export const artists: Artist[] = [
     zh: ['红色霓虹。', '钢管上从不失误。'],
     face: { x: 0.5, eyes: 0.432, zoom: 1 },
     foot: 0.2,
+    over: 0.086,
   },
   {
     portrait: 'ink-res-04',
