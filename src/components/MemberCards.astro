@@ -1,7 +1,7 @@
 ---
 // The club's three cards (membership; styles in styles/member-cards.css). Each is set as a real club card: the club's logo
 // across its middle, whole, the sign through the L from near the card's top edge to just above its foot line, the
-// card's name in small capitals at the foot and a member's number beside it.
+// card's name at the foot and a member's number beside it.
 import { type Lang, ui, tr } from '../data/i18n';
 import { keepShort } from '../data/format';
 import { tiers, membership } from '../data/content';
@@ -82,8 +82,8 @@ const Title = hasHead ? 'h3' : 'h2';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // The cards' finishes are pictures (the brushed steel, the brandbook's concrete: a quarter of a megabyte between
-  // them).
+  // The cards' finishes are pictures (the brushed steel, the brandbook's concrete: a quarter of a megabyte between them),
+  // asked for as the cards come near.
   document.querySelectorAll<HTMLElement>('.vfield').forEach((field) => {
     const io = new IntersectionObserver(
       ([e]) => {

@@ -1,13 +1,14 @@
 ---
-// The footer: the sections, the hours with the booking under them, the address and the ways to reach the club, and at
-// the foot the legal pages and the copyright line. Styles: styles/footer.css.
+// The footer: the hours and the booking, the sections, the ways to reach the club; under them the club's name on the wall. The
+// break that runs down the page (scripts/break) ends in its L and lights it. At the foot the copyright line and the legal
+// pages. Styles: styles/footer.css.
 import { type Lang, ui, say } from '../data/i18n';
 import { site, usualNight, hoursOther } from '../data/site';
 import { documents, sections } from '../data/links';
-import { tenorInk } from '../data/tenor';
 import Address from './Address.astro';
 import PhoneIcon from './PhoneIcon.astro';
 import Channels from './Channels.astro';
+import Logo from './Logo.astro';
 interface Props {
   lang: Lang;
 }
@@ -16,92 +17,77 @@ const t = ui[lang];
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href) ? 'page' : undefined);
 const otherNights = hoursOther(lang);
-// the later nights stand edge to edge with the button, on a phone with the hours (footer.css): the two lines' ink, in em
-const usual = tenorInk(`${usualNight.open}${usualNight.close}`);
-const later = tenorInk(otherNights, 0.1);
-const em = (n: number) => n.toFixed(3);
-const lines = `--h-ink:${em(usual.width)};--h-in:${em(usual.left)};--l-ink:${em(later.width)};--l-in:${em(later.left)}`;
 ---
 
 <footer class="ft">
   <div class="wrap">
-    <div class="ft-host">
-      <div class="ftg" data-ftg>
-        <div class="ftg-bill">
-          <nav
-            class="ftg-col ftg-nav"
-            aria-label={say(lang, 'Разделы внизу страницы', 'Sections, at the foot of the page', '页脚栏目')}
-          >
-            <p class="ftg-k">{t.sections}</p>
-            <ul class="ftg-list">
-              {sections(lang).map((l) => (
-                <li>
-                  <a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div class="ftg-col ftg-night" style={lines}>
-            <p class="ftg-k">{say(lang, 'Время работы', 'Opening hours', '营业时间')}</p>
-            <p class="ftg-hours">
-              <time>{usualNight.open}</time>
-              <span class="ftg-dash" aria-hidden="true"></span>
-              <span class="sr-only">{say(lang, ' до ', ' to ', '至')}</span>
-              <time>{usualNight.close}</time>
-            </p>
-            {otherNights && <p class="ftg-also">{otherNights}</p>}
-            <a class="btn btn-crimson ftg-book" href={`/${lang}/booking/`}>
-              {t.bookTable}
-            </a>
-          </div>
-          <div class="ftg-side">
-            <div class="ftg-col ftg-where">
-              <p class="ftg-k">{say(lang, 'Адрес', 'Address', '地址')}</p>
-              <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">
-                <Address lang={lang} />
+    <div class="ftg-row">
+      <div class="ftg-night">
+        <p class="sr-only">{say(lang, 'Время работы', 'Opening hours', '营业时间')}</p>
+        <p class="ftg-hours">
+          <time>{usualNight.open}</time>
+          <span aria-hidden="true">–</span>
+          <span class="sr-only">{say(lang, ' до ', ' to ', '至')}</span>
+          <time>{usualNight.close}</time>
+        </p>
+        {otherNights && <p class="ftg-also">{otherNights}</p>}
+        <a class="btn btn-crimson ftg-book" href={`/${lang}/booking/`}>
+          {t.bookTable}
+        </a>
+      </div>
+      <nav
+        class="ftg-nav"
+        aria-label={say(lang, 'Разделы внизу страницы', 'Sections, at the foot of the page', '页脚栏目')}
+      >
+        <ul class="ftg-list">
+          {sections(lang).map((l) => (
+            <li>
+              <a class="ftg-a" href={l.href} aria-current={isHere(l.href)}>
+                {l.label}
               </a>
-            </div>
-            <div class="ftg-col ftg-reach">
-              <p class="ftg-k">{say(lang, 'Связаться', 'Reach us', '联系')}</p>
-              <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>
-                {site.email}
-              </a>
-              <div class="ftg-ics">
-                <button class="ic-btn" type="button" data-contact="callback" aria-label={t.callback}>
-                  <PhoneIcon />
-                </button>
-                <Channels lang={lang} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="ftg-print">
-          <div class="ftg-fine">
-            <p class="ftg-copy">
-              © {new Date().getFullYear()} {site.name}
-            </p>
-            <details class="ftg-pol" data-ftg-pol>
-              <summary class="ftg-a">
-                {say(lang, 'Политика конфиденциальности', 'Privacy policy', '隐私政策')}
-                <svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
-                  <path d="M1 5 5 1l4 4" />
-                </svg>
-              </summary>
-              <ul class="ftg-pol-list">
-                {documents(lang).map((l) => (
-                  <li>
-                    <a class="ftg-a" href={l.href}>
-                      {l.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </div>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="ftg-reach">
+        <a class="ftg-addr" href={site.mapUrl} target="_blank" rel="noopener">
+          <Address lang={lang} />
+        </a>
+        <a class="ftg-a ftg-mail" href={`mailto:${site.email}`}>
+          {site.email}
+        </a>
+        <div class="ftg-ics">
+          <button class="ic-btn" type="button" data-contact="callback" aria-label={t.callback}>
+            <PhoneIcon />
+          </button>
+          <Channels lang={lang} />
         </div>
       </div>
+    </div>
+    <a class="ftg-name" href={`/${lang}/`} aria-label={`${site.name}, ${say(lang, 'главная', 'home', '首页')}`}>
+      <Logo sign="tight" />
+    </a>
+    <div class="ftg-fine">
+      <p class="ftg-copy">
+        © {new Date().getFullYear()} {site.name}
+      </p>
+      <details class="ftg-pol" data-ftg-pol>
+        <summary class="ftg-a">
+          {say(lang, 'Политика конфиденциальности', 'Privacy policy', '隐私政策')}
+          <svg class="ftg-pol-v" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
+            <path d="M1 5 5 1l4 4" />
+          </svg>
+        </summary>
+        <ul class="ftg-pol-list">
+          {documents(lang).map((l) => (
+            <li>
+              <a class="ftg-a" href={l.href}>
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   </div>
 </footer>

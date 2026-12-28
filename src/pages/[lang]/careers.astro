@@ -3,14 +3,13 @@
 // roles, each a card with a picture of that work in the club, which opens the application with its role chosen
 // (Apply.astro); backstage; how applying goes, in three steps.
 import Base from '../../layouts/Base.astro';
-import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
 import { site, hoursLine } from '../../data/site';
 import { photo } from '../../data/images';
 import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
 import { careers, media } from '../../data/content';
 import { keepShort } from '../../data/format';
-import InkArt from '../../components/InkArt.astro';
+import LineArt from '../../components/LineArt.astro';
 import Backstage from '../../components/Backstage.astro';
 import CareersCall from '../../components/CareersCall.astro';
 import '../../styles/closing.css';
@@ -93,7 +92,6 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   <section class="sec" id="questions" aria-labelledby="cr-faq-h">
     <div class="wrap">
       <div class="bighead">
-        <p class="ovl">{tr(ovl.faq, lang)}</p>
         <h2 class="t-l" id="cr-faq-h" set:html={tr(careers.faqTitle, lang)} />
         <div class="bighead-side">
           <p class="body" set:html={keepShort(tr(careers.faqLead, lang), lang)} />
@@ -121,7 +119,6 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
       <div class="cta-card cr-apply">
         <div class="cta-words">
           <div class="cr-apply-head">
-            <p class="ovl">{tr(ovl.apply, lang)}</p>
             <h2
               class="t-l cta-h"
               set:html={say(lang, 'Отправить <em>анкету</em>', 'Apply <em>in private</em>', '提交<em>申请</em>')}
@@ -160,20 +157,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
           </div>
         </div>
         <div class="cta-art">
-          <InkArt
-            src="comic-door.webp"
-            boil="comic-door-boil.webp"
-            draw="comic-door-draw.webp"
-            fx="snow"
-            w={896}
-            h={1120}
-            alt={say(
-              lang,
-              'Рисунок тушью: дверь клуба приоткрыта, из щели льётся красный свет по мокрой брусчатке, бархатный канат, снег',
-              'An ink drawing: the club’s door ajar, red light pouring from the gap across the wet cobbles, the velvet rope, falling snow',
-              '墨线画：俱乐部的门半开，红光从门缝流到湿漉漉的石板路上，天鹅绒围绳，飘雪',
-            )}
-          />
+          <LineArt name="door" class="cta-guest" />
         </div>
       </div>
     </div>
@@ -230,7 +214,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     align-items: center;
     gap: 8px;
     margin-top: 2px;
-    font: 400 12px/1.2 var(--f-text);
+    font: 400 15px/1.2 var(--f-text);
     color: var(--fg-2);
     transition:
       color 0.3s ease,
@@ -296,8 +280,8 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     max-width: 30ch;
     text-wrap: pretty;
   }
-  /* The three steps as one way: a hairline of steel through the three marks, each step's name under its mark in
-     spaced capitals. They say what the form asks; they are not fields to fill. */
+  /* The three steps as one way: a hairline of steel through the three marks, each step's name under its mark. They
+     say what the form asks; they are not fields to fill. */
   .cr-steps {
     --mark: 52px;
     position: relative;
@@ -368,7 +352,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   }
   .cr-steps span {
     display: block;
-    font: 400 11px/1.45 var(--f-text);
+    font: 400 14.5px/1.45 var(--f-text);
     color: var(--fg-2);
     text-wrap: balance;
   }
@@ -422,7 +406,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     padding: 20px 48px 20px 0;
     list-style: none;
     cursor: pointer;
-    font: 400 15px/1.45 var(--f-text);
+    font: 400 16.5px/1.45 var(--f-text);
     transition: color 0.25s ease;
     -webkit-tap-highlight-color: transparent;
   }

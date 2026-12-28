@@ -4,7 +4,7 @@
 .bs {
   position: relative;
 }
-/* On Работа, straight after the roles: a breath of stone between the roles' last line and the chains' rail,
+/* On Работа, straight after the roles: a breath of bare wall between the roles' last line and the chains' rail,
    which hung from the very foot of the cards' words. */
 .cr-sec + .bs {
   margin-top: clamp(36px, 3.6vw, 60px);

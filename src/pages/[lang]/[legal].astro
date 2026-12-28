@@ -56,20 +56,13 @@ const md = (s: string) =>
 </Base>
 
 <style is:global>
-  /* the name's words stand a little apart, so the capitals of two lines never touch and one line never reads as
-     one word */
-  main:has(> .legal) .ptitle-name {
-    line-height: 1.06;
-    word-spacing: 0.1em;
-  }
-  /* The text, as it is written (no capitals), starts on the name's own left edge and runs in lines of a reading width. */
+  /* The text starts on the name's own left edge and runs in lines of a reading width. */
   .prose {
     display: grid;
     gap: 18px;
     max-width: 600px;
-    font-size: 15px;
+    font-size: 16.5px;
     line-height: 1.65;
-    text-transform: none;
   }
   @media (min-width: 900px) {
     .prose {
@@ -117,6 +110,6 @@ const md = (s: string) =>
   }
   .legal-sign {
     margin-top: 32px;
-    font-size: 14px;
+    font-size: 16px;
   }
 </style>

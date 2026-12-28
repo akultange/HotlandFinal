@@ -2,7 +2,6 @@
 // «За кулисами»: the club as its team sees it. On Вакансии it follows the roles; on О нас it comes before the casting
 // call, so the page's last two rooms run from backstage into the dressing room.
 import { type Lang, tr } from '../data/i18n';
-import { ovl } from '../data/overlines';
 import { careers } from '../data/content';
 import Chains from './Chains.astro';
 import { headClass, keepShort } from '../data/format';
@@ -23,7 +22,6 @@ const title = tr(b.title, lang);
     <Chains class="bs-curtain" />
     <div class="bs-txt">
       <div class="bighead">
-        <p class="ovl">{tr(ovl.backstage, lang)}</p>
         <h2 class={headClass(title)} id={`${id}-h`} set:html={title} />
         <div class="bighead-side">
           <p class="body" set:html={keepShort(tr(b.lead, lang), lang)} />

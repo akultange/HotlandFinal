@@ -35,19 +35,6 @@
   stroke-width: 0.75px;
   stroke-opacity: 0.35;
 }
-/* Under each contour and detail, a band of black three times as wide (LineArt.astro, .la-case): the stone's grain
-   never runs up to a line, which reads cut into the stone, not laid over its noise. */
-.la .la-case .la-s {
-  stroke: #000;
-  stroke-opacity: 0.72;
-}
-.la .la-case .la-1 {
-  stroke-width: 5px;
-}
-.la .la-case .la-2 {
-  stroke-width: 3.5px;
-  stroke-opacity: 0.5;
-}
 /* lines of light (a seam, a meniscus, the edge of a lamp's shade) bring their own colour and width */
 .la .la-g {
   fill: none;
@@ -77,12 +64,6 @@ html.motion .la.la-in:not(.la-done) .la-2 {
 html.motion .la.la-in:not(.la-done) .la-3 {
   stroke-width: calc(0.75px * var(--la-u, 1));
   animation-delay: 0.28s;
-}
-html.motion .la.la-in:not(.la-done) .la-case .la-1 {
-  stroke-width: calc(5px * var(--la-u, 1));
-}
-html.motion .la.la-in:not(.la-done) .la-case .la-2 {
-  stroke-width: calc(3.5px * var(--la-u, 1));
 }
 html.motion .la.la-in:not(.la-done) :is(.la-shade, .la-light) {
   animation: la-up 0.9s ease-out 0.95s both;

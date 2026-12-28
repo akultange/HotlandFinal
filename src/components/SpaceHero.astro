@@ -1,6 +1,6 @@
 ---
 // The first screen of Интерьер and Караоке (data/spaces.ts; styles/spaces.css).
-import { tenorWidth, TRACK, TENOR_SB } from '../data/tenor';
+import { tenorWidth, TRACK } from '../data/tenor';
 import { type Lang, type L, tr } from '../data/i18n';
 import { media } from '../data/content';
 import { photo } from '../data/images';
@@ -23,19 +23,8 @@ interface Props {
 }
 const { lang, title, sub, lead, shot, layout, live, book } = Astro.props;
 const name = tr(title, lang);
-// the name's width in em in each face, at the headings' spacing (one word: it stands on one line)
-const T = TRACK.h;
-// The name's ink, for what stands under it (spaces.css, full): its first stem set on the page's edge (Tenor's room
-// before the first capital given back), and its width from that stem to the last letter's ink.
-const capsOf = [...name.toUpperCase()];
-const fitT = Math.max(2.4, tenorWidth(name, T));
-const inkL = TENOR_SB[capsOf[0]]?.[0] ?? 0;
-const inkR = T + (TENOR_SB[capsOf[capsOf.length - 1]]?.[1] ?? 0);
-const ink = `--fit-t:${fitT.toFixed(2)};--ink-l:${inkL};--ink-w:${Math.max(1, fitT - inkL - inkR).toFixed(3)}`;
-const fits = [
-  `--fit:${Math.max(2.4, tenorWidth(name, T)).toFixed(2)}`,
-  `--fit-ph:${Math.max(2.4, tenorWidth(name, TRACK.hPhone)).toFixed(2)}`,
-].join(';');
+// the name's width in em (one word: it stands on one line)
+const fits = `--fit:${Math.max(2.4, tenorWidth(name, TRACK.h)).toFixed(2)}`;
 const img = media(shot.img);
 const sizes = layout === 'full' ? '100vw' : '(max-width: 899px) 92vw, 44vw';
 const set = await photo(img, sizes, false);
@@ -69,9 +58,9 @@ const leadHtml = lead ? keepShort(tr(lead, lang), lang) : '';
       <img src={img} {...set} alt={tr(shot.alt, lang)} decoding="async" style={pos} />
     )}
   </figure>
-  <div class="wrap sp-hero-in" style={ink}>
+  <div class="wrap sp-hero-in" style={fits}>
     <h1 class="sp-hero-h">
-      <span class="t-xl sp-title" style={fits} data-rise>
+      <span class="t-xl sp-title" data-rise>
         {name}
       </span>
       {leadHtml && (

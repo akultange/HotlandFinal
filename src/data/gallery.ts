@@ -257,7 +257,7 @@ export const galleryFilms: GalleryFilm[] = [
     srcPhone: '/video/hero-m.mp4',
     posterPhone: '/video/hero-m.webp',
     ratioPhone: '9/16',
-    cap: { ru: 'Ночь в HOTLAND', en: 'A night at HOTLAND', zh: 'HOTLAND之夜' },
+    cap: { ru: 'Ночь в Hotland', en: 'A night at Hotland', zh: 'Hotland之夜' },
     alt: {
       ru: 'Артистка на круглой сцене, лучи прожекторов, пилон и лазеры; в конце палец у губ: только между нами',
       en: 'An artist on the round stage, spotlights, the pole and lasers; at the end a finger to the lips: just between us',
@@ -411,9 +411,9 @@ export function galleryCount(lang: 'ru' | 'en' | 'zh') {
 export const galleryText = {
   title: { ru: 'Медиа', en: 'Media', zh: '影像' } as L,
   description: {
-    ru: 'Фото и фильмы из HOTLAND: сцена, артистки, бар и ночь до утра. В зале не снимают, остальное только вживую.',
-    en: 'Photographs and films from HOTLAND: the stage, the artists, the bar and the night until morning. No cameras inside: the rest, in person only.',
-    zh: 'HOTLAND的照片与影片：舞台、艺人、酒吧，以及直到清晨的夜晚。场内禁止拍摄，其余只能亲临体验。',
+    ru: 'Фото и фильмы из Hotland: сцена, артистки, бар и ночь до утра. В зале не снимают, остальное только вживую.',
+    en: 'Photographs and films from Hotland: the stage, the artists, the bar and the night until morning. No cameras inside: the rest, in person only.',
+    zh: 'Hotland的照片与影片：舞台、艺人、酒吧，以及直到清晨的夜晚。场内禁止拍摄，其余只能亲临体验。',
   } as L,
   photos: { ru: 'Фото', en: 'Photos', zh: '照片' } as L,
   allNights: { ru: 'Все вечера', en: 'All nights', zh: '全部' } as L,

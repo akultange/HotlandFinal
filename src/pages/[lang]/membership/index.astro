@@ -24,9 +24,9 @@ const series = names[0].replace(/\s*\d+$/, '');
 const cardsList = `${series} ${ages.slice(0, -1).join(', ')} ${say(lang, 'и', 'and', '和')} ${ages[ages.length - 1]}`;
 const description = say(
   lang,
-  `Членство в HOTLAND: карты ${cardsList}. Стол в зале, ложа у сцены, отдельный кабинет. Зоны клуба и праздники по вашему сценарию.`,
-  `Membership at HOTLAND: the ${cardsList} cards. A table in the main room, a booth by the stage, a private room. The club’s rooms, and parties to your own script.`,
-  `HOTLAND会员：${cardsList}会员卡。大厅桌位、舞台边包厢、私人包间。俱乐部空间，以及由您编排的庆典。`,
+  `Членство в Hotland: карты ${cardsList}. Стол в зале, ложа у сцены, отдельный кабинет. Зоны клуба и праздники по вашему сценарию.`,
+  `Membership at Hotland: the ${cardsList} cards. A table in the main room, a booth by the stage, a private room. The club’s rooms, and parties to your own script.`,
+  `Hotland会员：${cardsList}会员卡。大厅桌位、舞台边包厢、私人包间。俱乐部空间，以及由您编排的庆典。`,
 );
 ---
 
@@ -45,8 +45,7 @@ const description = say(
     </a>
   </PageTitle>
 
-  {/* 01 The cards on the velvet; at its foot the two things a member carries in. A room in the house lights, as
-       the home page's band is: the wall goes down as it comes and the velvet comes up out of the dark */}
+  {/* 01 The cards; under them the two things a member carries in */}
   <section class="sec mem-suit">
     <h2 class="sr-only">{say(lang, 'Карты клуба', 'The club’s cards', '俱乐部会员卡')}</h2>
     <div class="wrap">

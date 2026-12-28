@@ -1,6 +1,6 @@
-// Pictures for the 3D rooms, decoded away from the page's own thread. A picture handed to the graphics card as an
-// <img> is decoded there and then, on the page's thread, in the middle of a frame: a room's dozen pictures would hold
-// a phone's page up for over a second.
+// Pictures for the 3D door, decoded away from the page's own thread. A picture handed to the graphics card as an <img> is
+// decoded there and then, on the page's thread, in the middle of a frame: a dozen of them would hold a phone's page up for
+// over a second.
 
 let ok: boolean | null = null;
 export function bitmapsOk(): boolean {
@@ -22,7 +22,7 @@ export function bitmapsOk(): boolean {
 export async function bitmap(url: string, { data = false, width = 0 } = {}): Promise<ImageBitmap | null> {
   if (!bitmapsOk()) return null;
   try {
-    // behind what the screen shows: a 3D room's picture never crowds out the hero's film or a poster on a slow line
+    // behind what the screen shows: the door's pictures never crowd out the hero's film or a poster on a slow line
     const res = await fetch(url, { priority: 'low' });
     if (!res.ok) return null;
     const blob = await res.blob();

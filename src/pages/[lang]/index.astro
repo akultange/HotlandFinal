@@ -6,7 +6,6 @@ import PosterCard from '../../components/PosterCard.astro';
 import Residents from '../../components/Residents.astro';
 import HouseRules from '../../components/HouseRules.astro';
 import LineArt from '../../components/LineArt.astro';
-import WallMark from '../../components/WallMark.astro';
 import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
 import { address, site, usualNight, hoursOther } from '../../data/site';
@@ -20,9 +19,9 @@ const t = ui[lang];
 const also = hoursOther(lang);
 const description = say(
   lang,
-  `HOTLAND, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с ${usualNight.open} до ${usualNight.close}${also && ` (${also})`}. Стол в зале, ложа у сцены, отдельный кабинет. 18+`,
-  `HOTLAND, a gentlemen’s club in Moscow. The show, dinner and the bar every night from ${usualNight.open} to ${usualNight.close}${also && ` (${also})`}. A table in the main room, a booth by the stage, a private room. 18+`,
-  `HOTLAND，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${usualNight.open}至${usualNight.close}${also && `（${also}）`}。大厅桌位、舞台边包厢、私人包间。18+`,
+  `Hotland, мужской клуб в Москве. Шоу-программа, ужин и бар каждую ночь с ${usualNight.open} до ${usualNight.close}${also && ` (${also})`}. Стол в зале, ложа у сцены, отдельный кабинет. 18+`,
+  `Hotland, a gentlemen’s club in Moscow. The show, dinner and the bar every night from ${usualNight.open} to ${usualNight.close}${also && ` (${also})`}. A table in the main room, a booth by the stage, a private room. 18+`,
+  `Hotland，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${usualNight.open}至${usualNight.close}${also && `（${also}）`}。大厅桌位、舞台边包厢、私人包间。18+`,
 );
 
 // the hero's poster, fetched along with the page
@@ -70,13 +69,11 @@ const schema = {
     </div>
   </section>
 
-  {/* ARTISTS: the faces of HOTLAND. The one shown is #models (the gallery's way back lands on it) */}
+  {/* ARTISTS: the faces of Hotland. The one shown is #models (the gallery's way back lands on it) */}
   <Residents lang={lang} id="models" />
 
   {/* THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules */}
   <Parties lang={lang} />
-
-  <WallMark />
 
   {/* THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseRules.astro) */}
   <HouseRules lang={lang} />

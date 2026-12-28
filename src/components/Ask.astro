@@ -4,7 +4,7 @@
 // back or answers the question. It sends to /api/booking like the booking (the managers' Telegram); if that fails,
 // everything typed stays to send again, and the same words are ready to send in WhatsApp.
 import ConsentLine from './ConsentLine.astro';
-import { ui, say, type Lang } from '../data/i18n';
+import { ui, type Lang } from '../data/i18n';
 import { site } from '../data/site';
 import { keepShort } from '../data/format';
 
@@ -91,19 +91,6 @@ const script = {
 >
   <form class="ask-box" method="dialog" novalidate data-mode="callback" data-state="form">
     <header class="ask-top">
-      <div
-        class="ask-switch"
-        role="group"
-        aria-label={say(lang, 'Что вы хотите', 'What you’d like', '您需要什么')}
-        hidden
-      >
-        <button type="button" data-mode="callback" aria-pressed="true">
-          {t.callback}
-        </button>
-        <button type="button" data-mode="question" aria-pressed="false">
-          {t.ask}
-        </button>
-      </div>
       <button class="ask-x" type="button" data-ask-close aria-label={t.close}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M6 6l12 12M18 6 6 18" />
@@ -258,9 +245,6 @@ const script = {
       form.querySelectorAll<HTMLElement>('[data-only]').forEach((el) => {
         el.hidden = el.dataset.only !== m;
       });
-      form
-        .querySelectorAll<HTMLButtonElement>('.ask-switch [data-mode]')
-        .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
       clear();
     }
 
@@ -289,9 +273,6 @@ const script = {
       e.preventDefault();
       open(asked.dataset.contact === 'question' ? 'question' : 'callback');
     });
-    form
-      .querySelectorAll<HTMLButtonElement>('.ask-switch [data-mode]')
-      .forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
     form.querySelectorAll('[data-ask-close]').forEach((b) => b.addEventListener('click', card.close));
 
     /** What the managers need. */

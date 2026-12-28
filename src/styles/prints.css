@@ -1,12 +1,9 @@
-/* The pictures. Everything the site shows is an object on the concrete, lit from above. Inside the page's width a picture is
-   cut clean, square, a hairline of steel round it, and it lights the stone round it in its own colours
-   (scripts/pictures.ts), so it casts no shadow. One as wide as the screen is a room, and a room goes into the stone at its
-   top and its foot. */
+/* The pictures. Everything the site shows hangs on the wall. Inside the page's width a picture is cut clean, square, a
+   hairline of steel round it. One as wide as the screen is a room, and a room goes into the wall at its top and its foot. */
 
 :root {
   --edge: 1px solid rgb(167 174 179 / 0.16);
-  --on-wall:
-    0 30px 56px -30px rgb(0 0 0 / 0.88), 0 8px 18px -8px rgb(0 0 0 / 0.5); /* the shadow of a print that gives the stone no light */
+  --on-wall: 0 30px 56px -30px rgb(0 0 0 / 0.88), 0 8px 18px -8px rgb(0 0 0 / 0.5); /* the shadow of a print */
   --grade: none; /* the photographs are graded in their files (tools/grade); a frame that wants more sets this */
   /* a room's edge: one curve over one distance, set in the screen's measure rather than the room's */
   --fade-d: min(clamp(150px, 34svh, 320px), 34%);
@@ -85,8 +82,8 @@
   background: linear-gradient(
     180deg,
     transparent 0 38%,
-    rgb(14 13 13 / 0.55) 47%,
-    rgb(14 13 13 / 0.93) 56%,
+    rgb(12 12 13 / 0.55) 47%,
+    rgb(12 12 13 / 0.93) 56%,
     var(--room-black) 62%
   );
 }

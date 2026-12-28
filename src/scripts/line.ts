@@ -9,8 +9,8 @@ export const saving = () => Boolean(line()?.saveData);
 export const frugal = () => saving() || /2g|3g/.test(line()?.effectiveType ?? '');
 /** Saving, or on 2G, or a film has been held up, or what has come so far came at under `mbit` Mbit/s. */
 export const under = (mbit: number) => heldUp || saving() || /2g/.test(line()?.effectiveType ?? '') || pace() < mbit;
-/** A line for light things only: the 18+ question does without her film and its scene, the first screen's film comes in its
- *  light cut, and a 3D room is fetched only as it comes near. */
+/** A line for light things only: the 18+ question does without her film and its scene, and the first screen's film comes in its
+ *  light cut. */
 export const slow = () => under(3.5);
 /** A film could not play for want of data. */
 export const holdsUp = () => {

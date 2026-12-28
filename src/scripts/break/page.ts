@@ -1,0 +1,117 @@
+// What stands on the wall: the words and the drawings a crack goes round, and the pictures it goes behind.
+import type { Box } from './path';
+
+/** The film of a first screen that goes into the wall at its foot: what is behind it would show there. */
+const FILMS = '.hv-film, .sp-hero--full .sp-hero-media';
+/** Pictures that hang on the wall and hide it. */
+const COVERS =
+  '.poster-frame, .photo, .ptitle-media, .pty-stage, .nta-stage, .mco-pic, .sp-hero--split .sp-hero-media, .sp-print, .ab-entry-ph, .gxd-ph, .gxf-media, .cc-room, .vcard, main video, main iframe';
+/** What is on the wall with the wall showing through it: a crack behind it would cross it. A row of a list is one thing, its
+ *  words and the room between them. */
+const THINGS =
+  'main svg, main img, main canvas, main :is(input, textarea, select, button, li, details, .btn, .lnk, .row, .mrow), .ft :is(svg, li, .btn, .ic-btn)';
+/** Words that are not on the wall. */
+const ELSEWHERE = '.sr-only, script, style, template, dialog, noscript, [hidden], details:not([open]) > :not(summary)';
+
+type Offset = [x: number, y: number];
+
+export function standing(): { words: Box[]; covers: Box[] } {
+  const words: Box[] = [],
+    covers: Box[] = [];
+  const y = scrollY;
+
+  // What is still to come in stands aside from its place, by a transform: it is taken where it will be.
+  const aside = new Map<Element, Offset>();
+  const moved = (el: Element | null): Offset => {
+    if (!el || el === document.body) return [0, 0];
+    const known = aside.get(el);
+    if (known) return known;
+    const { transform, translate } = getComputedStyle(el);
+    const [ox, oy] = moved(el.parentElement);
+    const m = transform === 'none' ? null : new DOMMatrixReadOnly(transform);
+    const [tx, ty = 0] = translate === 'none' ? [0] : translate.split(' ').map(parseFloat);
+    const at: Offset = [ox + (m?.m41 ?? 0) + tx, oy + (m?.m42 ?? 0) + ty];
+    aside.set(el, at);
+    return at;
+  };
+  // What is held on the screen while its part of the page goes by stands on all of that part.
+  const held = new Map<Element, Element | null>();
+  const holder = (el: Element | null): Element | null => {
+    if (!el || el === document.body) return null;
+    const known = held.get(el);
+    if (known !== undefined) return known;
+    const h = getComputedStyle(el).position === 'sticky' ? el : holder(el.parentElement);
+    held.set(el, h);
+    return h;
+  };
+  const add = (list: Box[], el: Element, r: DOMRect) => {
+    if (r.width < 2 || r.height < 2) return;
+    const [dx, dy] = list === words ? moved(el) : [0, 0];
+    const box = { l: r.left - dx, t: r.top - dy, r: r.right - dx, b: r.bottom - dy };
+    if (box.r < 0 || box.l > innerWidth) return;
+    const h = holder(el);
+    if (h?.parentElement) {
+      const on = h.getBoundingClientRect(),
+        run = h.parentElement.getBoundingClientRect();
+      box.t = Math.min(box.t, run.top + (box.t - on.top));
+      box.b = Math.max(box.b, run.bottom - (on.bottom - box.b));
+    }
+    list.push({ l: box.l, t: box.t + y, r: box.r, b: box.b + y });
+  };
+
+  const hung = new Set(document.querySelectorAll<HTMLElement>(COVERS));
+  const over = (el: Element) => {
+    for (let p = el.parentElement; p; p = p.parentElement) if (hung.has(p)) return true;
+    return false;
+  };
+  hung.forEach((el) => add(covers, el, el.getBoundingClientRect()));
+  document.querySelectorAll(FILMS).forEach((el) => add(words, el, el.getBoundingClientRect()));
+  document.querySelectorAll<HTMLElement>(THINGS).forEach((el) => {
+    if (hung.has(el) || over(el) || el.closest(ELSEWHERE)) return;
+    // a row that holds pictures is not one thing: its words stand under them
+    if (el.matches('li') && el.querySelector('img, canvas')) return;
+    add(words, el, el.getBoundingClientRect());
+  });
+  // the header, whole: the break comes out from under it
+  const bar = document.querySelector('.hdr')?.getBoundingClientRect();
+  if (bar) words.push({ l: 0, t: 0, r: innerWidth, b: bar.height - 16 });
+  const range = document.createRange();
+  for (const part of document.querySelectorAll('main, .ft')) {
+    const text = document.createTreeWalker(part, NodeFilter.SHOW_TEXT, (n) =>
+      n.nodeValue?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
+    );
+    while (text.nextNode()) {
+      const el = text.currentNode.parentElement;
+      if (!el || el.closest(ELSEWHERE)) continue;
+      range.selectNodeContents(text.currentNode);
+      add(words, el, range.getBoundingClientRect());
+    }
+  }
+  return { words, covers };
+}
+
+/** Where the logo's light stands in it: the L's stem, a share of the logo's width (data/art-steel.ts, stem). */
+const STEM = 252.2 / 544.8;
+const stem = (logo: Element) => {
+  const r = logo.getBoundingClientRect();
+  return { x: r.left + r.width * STEM, top: r.top, height: r.height };
+};
+
+/** The break's two ends: under the logo's light at the top of the page (the first screen's film, at its foot; else the
+ *  header's), and over the L of the name in the footer. In the film of a door it is the door's corner, where a wall gives
+ *  way first. */
+export function ends(): { from: Offset; to: Offset } | null {
+  const name = document.querySelector('.ftg-name .logo');
+  const head = document.querySelector('.hdr .logo');
+  if (!name || !head) return null;
+  const film = document.querySelector('main .hv, main .sp-hero--full .sp-hero-media');
+  const door = film?.matches('.sp-hero-media') ? (innerWidth < 900 ? 0.78 : 0.672) : 0.5;
+  const over = stem(head),
+    under = stem(name);
+  let from: Offset = [over.x, over.top + over.height + 12];
+  if (film) {
+    const r = film.getBoundingClientRect();
+    from = [r.left + r.width * door, r.bottom + scrollY - 0.085 * r.height];
+  }
+  return { from, to: [under.x, under.top + scrollY - under.height * 0.95] };
+}

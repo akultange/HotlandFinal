@@ -63,7 +63,7 @@ const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
 // What is fetched early (scripts/early.ts): what the page shows first, and, with the door in front of it, the files of the
 // door's scene (written in by the build, tools/build/assets.mjs).
 const early = {
-  page: [{ href: '/img/concrete/concrete.webp' }, { href: '/img/concrete/mottle.webp' }, ...first],
+  page: first,
   ...(gate ? { door: '__DOOR_FILES__' } : {}),
 };
 // the scripts that run before the page is drawn
@@ -108,7 +108,7 @@ const fade = (() => {
     />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#070707" />
+    <meta name="theme-color" content="#141415" />
     {/* dark from the first moment, before the stylesheet is read: no white flash while a page opens */}
     <meta name="color-scheme" content="dark" />
     {/* iPhone: a time or a price that looks like a phone number stays plain text (the real numbers are links) */}
@@ -122,7 +122,7 @@ const fade = (() => {
     <meta property="og:title" content={card.title} />
     <meta property="og:description" content={card.text} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="HOTLAND" />
+    <meta property="og:site_name" content="Hotland" />
     <meta property="og:url" content={abs(path)} />
     <meta property="og:locale" content={say(lang, 'ru_RU', 'en_US', 'zh_CN')} />
     <meta property="og:image" content={abs('/og/hotland.jpg')} />
@@ -130,7 +130,7 @@ const fade = (() => {
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content={say(lang, 'HOTLAND. Только между нами', 'HOTLAND. Just between us', 'HOTLAND。只在你我之间')}
+      content={say(lang, 'Hotland. Только между нами', 'Hotland. Just between us', 'Hotland。只在你我之间')}
     />
     <meta name="twitter:card" content="summary_large_image" />
     {/* the icons (tools/pictures/icons.mjs): .ico for Google and older browsers, .svg for the tab and for
@@ -140,7 +140,7 @@ const fade = (() => {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="apple-mobile-web-app-title" content="HOTLAND" />
+    <meta name="apple-mobile-web-app-title" content="Hotland" />
     {preload.map((href) => (
       <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
     ))}
@@ -169,7 +169,7 @@ const fade = (() => {
     <a class="skip" href="#main">
       {say(lang, 'К содержанию', 'Skip to content', '跳至正文')}
     </a>
-    {/* the wall: the ground of every page, behind everything (Wall.astro, styles/wall.css) */}
+    {/* the wall: the ground of every page, behind everything, and the grain over everything (Wall.astro, styles/wall.css) */}
     <Wall />
     <svg class="svg-defs" aria-hidden="true" focusable="false">
       <defs>
@@ -228,9 +228,6 @@ const fade = (() => {
     </script>
     <script>
       import '../scripts/motion';
-    </script>
-    <script>
-      import '../scripts/pictures';
     </script>
     {/* just come from the page in another language: to the same place on it, before it is first drawn */}
     <script is:inline set:html={arrive} />

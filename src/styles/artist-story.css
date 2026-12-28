@@ -1,12 +1,7 @@
 /* An artist's story, full screen (ArtistStory.astro, scripts/story.ts). */
 
-/* ---------- The portrait steps into the light under the pointer ----------
-   It lifts and grows a little and leans toward the pointer, and the photograph zooms; the name comes up to white.
-   The model in the light breathes: a slow zoom in and out. */
-
-/* ---------- Her profile: full screen ----------
-   Desktop: the portrait stands tall on the left, her name huge behind it, and beside it the name, her two lines and
-   the booking button. On the deepest black, with a faint white light where she stands. */
+/* On a computer the portrait stands tall on the left, beside it her name, her two lines and the booking button; on a phone she
+   fills the screen, her name and lines over her. The portrait breathes: a slow zoom in and out. */
 html.mdv-lock {
   overflow: hidden;
 }
@@ -23,17 +18,6 @@ html.mdv-lock {
   background:
     radial-gradient(50% 64% at var(--vx, 36%) 54%, rgba(236, 236, 232, 0.045) 0%, rgba(236, 236, 232, 0) 70%),
     var(--lacquer);
-}
-.mdv-big {
-  /* her name, large in the space above the words (the script fits it: --bs), faint, behind her */
-  position: absolute;
-  left: var(--ix, 60%);
-  top: var(--bt, 80px);
-  z-index: 0;
-  white-space: nowrap;
-  pointer-events: none;
-  font: 400 var(--bs, 120px)/0.9 var(--f-text);
-  color: rgba(236, 236, 237, 0.12);
 }
 .mdv-stage {
   position: absolute;
@@ -176,7 +160,6 @@ html.mdv-lock {
 }
 
 @media (max-width: 899px) {
-  .mdv-big,
   .mdv-nav {
     display: none;
   }

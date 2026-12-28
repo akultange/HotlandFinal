@@ -1,8 +1,7 @@
 ---
-// The way on from Интерьер to Караоке and back (data/spaces.ts, next): the other section's name in the headings'
-// capitals, its words and the way there, beside its picture hung on the wall; the whole of it one link.
+// The way on from Интерьер to Караоке and back (data/spaces.ts, next): the other section's name, its words and the way there, beside its picture hung on the wall; the whole of it one link.
 import { type Lang, ui, tr } from '../data/i18n';
-import { tenorWidth } from '../data/tenor';
+import { tenorWidth, TRACK } from '../data/tenor';
 import { keepShort } from '../data/format';
 import SpacePrint from './SpacePrint.astro';
 import type { SpaceNext } from '../data/spaces';
@@ -12,7 +11,7 @@ interface Props {
 }
 const { lang, next } = Astro.props;
 const name = tr(next.name, lang);
-const fit = [`--fit:${Math.max(2, tenorWidth(name, 0.12)).toFixed(2)}`].join(';');
+const fit = `--fit:${Math.max(2, tenorWidth(name, TRACK.h)).toFixed(2)}`;
 ---
 
 <a class="sp-next" href={`/${lang}/${next.page}/`}>

@@ -20,7 +20,7 @@
   position: relative;
   z-index: 1;
   padding-bottom: 0.9em;
-  font: 400 13px/1.4 var(--f-text);
+  font: 400 15.5px/1.4 var(--f-text);
   color: var(--ash);
 }
 .gx-count b {
@@ -86,36 +86,27 @@ html.js .gxn-walk {
   position: absolute;
   inset: -12px calc(var(--gxn-gap) / -2);
 }
-/* the spacing after a name's last letter is given back, so the date and the slit stand at its middle */
 .gxn-name {
   position: relative;
-  margin-right: -0.2em;
   font: 400 var(--item-s)/1 var(--f-text);
-  letter-spacing: 0.2em;
 }
 .gxn-sub {
-  margin-right: -0.1em;
-  font: 400 11px/1 var(--f-text);
-  letter-spacing: 0.1em;
+  font: 400 14.5px/1 var(--f-text);
   color: var(--ash);
   transition: color 0.25s ease;
 }
+/* the one chosen: a line of the light under its name */
 .gxn-name::after {
   content: '';
   position: absolute;
-  z-index: -1;
-  left: calc(50% - 0.1em);
-  top: 50%;
-  width: 11px;
-  height: 54px;
-  translate: -50% -50%;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 1px;
   pointer-events: none;
-  background: var(--slit) 50% 50% / 100% 100% no-repeat;
-  clip-path: inset(50% 0);
-  opacity: 0;
-  transition:
-    opacity 0.3s ease,
-    clip-path 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  background: var(--light);
+  transform: scaleX(0);
+  transition: transform 0.5s var(--ease-on);
 }
 .gxn-b[aria-pressed='true'] {
   color: var(--shirt);
@@ -125,22 +116,14 @@ html.js .gxn-walk {
   color: var(--fg-2);
 }
 .gxn-b:is([aria-pressed='true'], :focus-visible) .gxn-name::after {
-  opacity: 1;
-  clip-path: inset(0);
-  transition:
-    opacity 0.25s ease,
-    clip-path 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: none;
 }
 @media (hover: hover) {
   .gxn-b:hover {
     color: var(--shirt);
   }
   .gxn-b:hover .gxn-name::after {
-    opacity: 1;
-    clip-path: inset(0);
-    transition:
-      opacity 0.25s ease,
-      clip-path 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: none;
   }
 }
 .gxn-b:focus-visible {
@@ -151,7 +134,7 @@ html.js .gxn-walk {
   outline-offset: 8px;
 }
 
-/* under the page's name (the room above and below inside it is the slit's) */
+/* under the page's name */
 .gxn-top {
   flex: 0 0 100%;
   min-width: 0;
@@ -195,14 +178,10 @@ html.motion.gate-past .gxn-top {
     0 0 12px rgb(0 0 0 / 0.8);
 }
 .gxn-walk .gxn-name {
-  font-size: 13px;
-}
-.gxn-walk .gxn-name::after {
-  width: 9px;
-  height: 44px;
+  font-size: 15.5px;
 }
 .gxn-walk .gxn-sub {
-  font-size: 10px;
+  font-size: 13px;
 }
 @media (max-width: 899px) {
   /* a row to swipe, edge to edge, its end going into the dark as the site's other rows do */
@@ -226,10 +205,10 @@ html.motion.gate-past .gxn-top {
     padding-inline-end: 64px;
   }
   .gxn-name {
-    font-size: 13px;
+    font-size: 15.5px;
   }
   .gxn-sub {
-    font-size: 10px;
+    font-size: 13px;
   }
   .gxn-walk {
     left: 0;
@@ -666,7 +645,7 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item {
 }
 /* a film's hour */
 .gxf-time {
-  font: 400 13px/1 var(--f-text);
+  font: 400 15.5px/1 var(--f-text);
   color: var(--fg);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -873,7 +852,7 @@ html.gx-lock {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font: 400 13px/1 var(--f-text);
+  font: 400 15.5px/1 var(--f-text);
   color: var(--ash);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -898,7 +877,7 @@ html.gx-lock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font: 400 12px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
   color: var(--fg);
   transition:
     box-shadow 0.25s ease,

@@ -15,9 +15,9 @@ const t = ui[lang];
 const film = {
   label: say(
     lang,
-    'Видео: вечер в HOTLAND, артистка у пилона на круглой сцене, лучи света',
-    'Video: an evening at HOTLAND, an artist at the pole on the round stage, beams of light',
-    '视频：HOTLAND的夜晚，圆形舞台上钢管旁的艺人，光束交错',
+    'Видео: вечер в Hotland, артистка у пилона на круглой сцене, лучи света',
+    'Video: an evening at Hotland, an artist at the pole on the round stage, beams of light',
+    '视频：Hotland的夜晚，圆形舞台上钢管旁的艺人，光束交错',
   ),
   pause: say(lang, 'Пауза', 'Pause', '暂停'),
   play: say(lang, 'Смотреть', 'Play', '播放'),
@@ -28,7 +28,7 @@ const poster = await inlineScript('poster');
 
 <section class="hero">
   <h1 class="sr-only">
-    {say(lang, 'HOTLAND, мужской клуб в Москве', 'HOTLAND, a gentlemen’s club in Moscow', 'HOTLAND，莫斯科绅士俱乐部')}
+    {say(lang, 'Hotland, мужской клуб в Москве', 'Hotland, a gentlemen’s club in Moscow', 'Hotland，莫斯科绅士俱乐部')}
   </h1>
   <div class="hv">
     <div class="hv-film">
@@ -76,7 +76,6 @@ const poster = await inlineScript('poster');
 <script>
   import { PHONE } from '../data/screens';
   import { follow, pageY, screen } from '../scripts/place';
-  import { warmRooms } from '../scripts/warm';
   import { glitchIn } from '../scripts/logoGlitch';
   import { lineFree, setUp } from '../scripts/door';
   import { idle } from '../scripts/idle';
@@ -180,9 +179,9 @@ const poster = await inlineScript('poster');
     return true;
   }
 
-  /* ---------- The door's seconds (scripts/warm.ts) ----------
+  /* ---------- The door's seconds ----------
      While a first visitor stands at the 18+ question, the film is fetched whole and played from memory at the
-     answer; then the 3D rooms' code and first pictures follow it into the cache. */
+     answer. */
   type Pre = {
     url: string;
     got: number;
@@ -205,10 +204,7 @@ const poster = await inlineScript('poster');
     await lineFree;
     if (answered() || reduce || slow()) return;
     const url = video && !video.getAttribute('src') ? cutFor(video) : '';
-    if (!url) {
-      warmRooms();
-      return;
-    }
+    if (!url) return;
     const p: Pre = (pre = {
       url,
       got: 0,
@@ -234,12 +230,10 @@ const poster = await inlineScript('poster');
         p.blob = URL.createObjectURL(new Blob(chunks as BlobPart[], { type: 'video/mp4' }));
         clearTimeout(p.wait);
         if (answered()) run();
-        else warmRooms();
       })
       .catch(() => {
         p.failed = true;
         if (answered()) run();
-        else warmRooms();
       });
   }
   // On a slow line it gathers in the player itself, from the moment the key calls (scripts/gate.ts): it then plays as soon

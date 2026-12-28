@@ -35,12 +35,12 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
       return {
         title: 'Политика конфиденциальности',
         description:
-          'Как HOTLAND обрабатывает и защищает персональные данные посетителей сайта: какие данные, зачем, на каком основании, как долго и как отозвать согласие.',
+          'Как Hotland обрабатывает и защищает персональные данные посетителей сайта: какие данные, зачем, на каком основании, как долго и как отозвать согласие.',
         parts: [
           {
             h: 'Общие положения',
             body: [
-              `Эта политика определяет, как ${who}, далее — «Оператор» или «мы», обрабатывает и защищает персональные данные посетителей сайта HOTLAND (далее — «Сайт»).`,
+              `Эта политика определяет, как ${who}, далее — «Оператор» или «мы», обрабатывает и защищает персональные данные посетителей сайта Hotland (далее — «Сайт»).`,
               'Политика составлена в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных» (далее — «Закон») и опубликована на Сайте в свободном доступе (ч. 2 ст. 18.1 Закона).',
               'Мы обрабатываем персональные данные законно и справедливо, только для целей, названных ниже, и только в том объёме, который для них нужен.',
             ],
@@ -159,7 +159,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
       return {
         title: 'Политика cookie',
         description:
-          'Какие cookie и данные в браузере использует сайт HOTLAND, зачем, как долго они хранятся и как отказаться.',
+          'Какие cookie и данные в браузере использует сайт Hotland, зачем, как долго они хранятся и как отказаться.',
         parts: [
           {
             h: 'Что такое cookie',
@@ -217,19 +217,19 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
       return {
         title: 'Пользовательское соглашение',
         description:
-          'Условия использования сайта HOTLAND: возраст 18+, заявки и бронирование, правила клуба, права на материалы сайта.',
+          'Условия использования сайта Hotland: возраст 18+, заявки и бронирование, правила клуба, права на материалы сайта.',
         parts: [
           {
             h: 'Общие положения',
             body: [
-              `Это соглашение определяет условия использования сайта HOTLAND (далее — «Сайт»). Сайтом управляет ${op} (ИНН ${inn}, ОГРН ${ogrn}), далее — «Клуб» или «мы».`,
+              `Это соглашение определяет условия использования сайта Hotland (далее — «Сайт»). Сайтом управляет ${op} (ИНН ${inn}, ОГРН ${ogrn}), далее — «Клуб» или «мы».`,
               'Пользуясь Сайтом, вы подтверждаете, что прочитали соглашение и принимаете его условия. Если вы с ними не согласны, пожалуйста, не пользуйтесь Сайтом.',
             ],
           },
           {
             h: 'Только для совершеннолетних',
             body: [
-              'Сайт и клуб HOTLAND предназначены только для лиц, достигших 18 лет (информационная продукция 18+). Входя на Сайт, вы подтверждаете, что вам исполнилось 18 лет.',
+              'Сайт и клуб Hotland предназначены только для лиц, достигших 18 лет (информационная продукция 18+). Входя на Сайт, вы подтверждаете, что вам исполнилось 18 лет.',
             ],
           },
           {
@@ -299,12 +299,12 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
     return {
       title: 'Согласие на обработку персональных данных',
       description:
-        'Согласие на обработку персональных данных, которое дают, отправляя форму на сайте HOTLAND: кому, какие данные, зачем, на какой срок и как его отозвать.',
+        'Согласие на обработку персональных данных, которое дают, отправляя форму на сайте Hotland: кому, какие данные, зачем, на какой срок и как его отозвать.',
       parts: [
         {
           h: 'Кому',
           body: [
-            `Отмечая в форме на сайте HOTLAND поле «Даю согласие на обработку персональных данных» и отправляя форму, я свободно, своей волей и в своём интересе даю ${who}, далее — «Оператор», согласие на обработку моих персональных данных на условиях ниже (ст. 9 Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных», далее — «Закон»).`,
+            `Отмечая в форме на сайте Hotland поле «Даю согласие на обработку персональных данных» и отправляя форму, я свободно, своей волей и в своём интересе даю ${who}, далее — «Оператор», согласие на обработку моих персональных данных на условиях ниже (ст. 9 Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных», далее — «Закон»).`,
           ],
         },
         {
@@ -346,12 +346,12 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
       return {
         title: 'Privacy policy',
         description:
-          'How HOTLAND processes and protects the personal data of its site’s visitors: what data, why, on what grounds, for how long, and how to withdraw consent.',
+          'How Hotland processes and protects the personal data of its site’s visitors: what data, why, on what grounds, for how long, and how to withdraw consent.',
         parts: [
           {
             h: 'General provisions',
             body: [
-              `This policy sets out how ${who}, the “Operator” or “we”, processes and protects the personal data of visitors to the HOTLAND website (the “Site”).`,
+              `This policy sets out how ${who}, the “Operator” or “we”, processes and protects the personal data of visitors to the Hotland website (the “Site”).`,
               'It follows Federal Law No. 152-FZ of 27 July 2006 “On Personal Data” (the “Law”) and is published openly on the Site (Article 18.1(2) of the Law).',
               'We process personal data lawfully and fairly, only for the purposes named below and only to the extent they require.',
               ruNote,
@@ -470,7 +470,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
     if (k === 'cookies')
       return {
         title: 'Cookie policy',
-        description: 'Which cookies and browser storage the HOTLAND site uses, why, for how long, and how to opt out.',
+        description: 'Which cookies and browser storage the Hotland site uses, why, for how long, and how to opt out.',
         parts: [
           {
             h: 'What cookies are',
@@ -529,12 +529,12 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
       return {
         title: 'Terms of use',
         description:
-          'The terms of use of the HOTLAND website: 18+ only, requests and bookings, the club’s rules, rights in the site’s content.',
+          'The terms of use of the Hotland website: 18+ only, requests and bookings, the club’s rules, rights in the site’s content.',
         parts: [
           {
             h: 'General provisions',
             body: [
-              `These terms govern the use of the HOTLAND website (the “Site”), run by ${op} (INN ${inn}, OGRN ${ogrn}), the “Club” or “we”.`,
+              `These terms govern the use of the Hotland website (the “Site”), run by ${op} (INN ${inn}, OGRN ${ogrn}), the “Club” or “we”.`,
               'By using the Site you confirm that you have read these terms and accept them. If you do not agree with them, please do not use the Site.',
               ruNote,
             ],
@@ -542,7 +542,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
           {
             h: 'Adults only',
             body: [
-              'The Site and the HOTLAND club are for persons aged 18 and over only (18+ content). By entering the Site you confirm that you are 18 or over.',
+              'The Site and the Hotland club are for persons aged 18 and over only (18+ content). By entering the Site you confirm that you are 18 or over.',
             ],
           },
           {
@@ -612,12 +612,12 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
     return {
       title: 'Consent to the processing of personal data',
       description:
-        'The consent to processing personal data given by sending a form on the HOTLAND site: to whom, what data, why, for how long, and how to withdraw it.',
+        'The consent to processing personal data given by sending a form on the Hotland site: to whom, what data, why, for how long, and how to withdraw it.',
       parts: [
         {
           h: 'To whom',
           body: [
-            `By ticking “I agree to the processing of my personal data” in a form on the HOTLAND site and sending the form, I freely, of my own will and in my own interest give ${who}, the “Operator”, my consent to the processing of my personal data on the terms below (Article 9 of Federal Law No. 152-FZ of 27 July 2006 “On Personal Data”, the “Law”).`,
+            `By ticking “I agree to the processing of my personal data” in a form on the Hotland site and sending the form, I freely, of my own will and in my own interest give ${who}, the “Operator”, my consent to the processing of my personal data on the terms below (Article 9 of Federal Law No. 152-FZ of 27 July 2006 “On Personal Data”, the “Law”).`,
             ruNote,
           ],
         },
@@ -660,12 +660,12 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
       return {
         title: '隐私政策',
         description:
-          'HOTLAND如何处理和保护网站访客的个人数据：哪些数据、为何处理、依据什么、保存多久，以及如何撤回同意。',
+          'Hotland如何处理和保护网站访客的个人数据：哪些数据、为何处理、依据什么、保存多久，以及如何撤回同意。',
         parts: [
           {
             h: '总则',
             body: [
-              `本政策规定${who}（以下称“运营方”或“我们”）如何处理和保护HOTLAND网站（以下称“本网站”）访客的个人数据。`,
+              `本政策规定${who}（以下称“运营方”或“我们”）如何处理和保护Hotland网站（以下称“本网站”）访客的个人数据。`,
               '本政策依据2006年7月27日第152-FZ号联邦法律《关于个人数据》（以下称“该法”）制定，并在本网站公开发布（该法第18.1条第2款）。',
               '我们合法、公正地处理个人数据，仅用于下文所列目的，且仅限于实现这些目的所需的范围。',
               ruNote,
@@ -779,7 +779,7 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
     if (k === 'cookies')
       return {
         title: 'Cookie政策',
-        description: 'HOTLAND网站使用哪些Cookie和浏览器存储、用途、保存多久，以及如何拒绝。',
+        description: 'Hotland网站使用哪些Cookie和浏览器存储、用途、保存多久，以及如何拒绝。',
         parts: [
           {
             h: '什么是Cookie',
@@ -835,19 +835,19 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
     if (k === 'terms')
       return {
         title: '使用条款',
-        description: 'HOTLAND网站使用条款：仅限18岁以上、请求与预订、俱乐部规则、网站内容的权利。',
+        description: 'Hotland网站使用条款：仅限18岁以上、请求与预订、俱乐部规则、网站内容的权利。',
         parts: [
           {
             h: '总则',
             body: [
-              `本条款规范HOTLAND网站（以下称“本网站”）的使用。本网站由${op}（INN ${inn}，OGRN ${ogrn}）运营，以下称“俱乐部”或“我们”。`,
+              `本条款规范Hotland网站（以下称“本网站”）的使用。本网站由${op}（INN ${inn}，OGRN ${ogrn}）运营，以下称“俱乐部”或“我们”。`,
               '使用本网站即表示您确认已阅读并接受本条款。如您不同意，请勿使用本网站。',
               ruNote,
             ],
           },
           {
             h: '仅限成年人',
-            body: ['本网站和HOTLAND俱乐部仅面向年满18岁的人士（18+内容）。进入本网站即表示您确认已年满18岁。'],
+            body: ['本网站和Hotland俱乐部仅面向年满18岁的人士（18+内容）。进入本网站即表示您确认已年满18岁。'],
           },
           {
             h: '网站上的信息',
@@ -915,12 +915,12 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
       };
     return {
       title: '个人数据处理同意书',
-      description: '在HOTLAND网站发送表单时给予的个人数据处理同意：给谁、哪些数据、为何处理、期限多久，以及如何撤回。',
+      description: '在Hotland网站发送表单时给予的个人数据处理同意：给谁、哪些数据、为何处理、期限多久，以及如何撤回。',
       parts: [
         {
           h: '同意对象',
           body: [
-            `在HOTLAND网站的表单中勾选“我同意处理我的个人数据”并发送表单，即表示我自由地、出于本人意愿并为本人利益，同意${who}（以下称“运营方”）按以下条件处理我的个人数据（2006年7月27日第152-FZ号联邦法律《关于个人数据》（以下称“该法”）第9条）。`,
+            `在Hotland网站的表单中勾选“我同意处理我的个人数据”并发送表单，即表示我自由地、出于本人意愿并为本人利益，同意${who}（以下称“运营方”）按以下条件处理我的个人数据（2006年7月27日第152-FZ号联邦法律《关于个人数据》（以下称“该法”）第9条）。`,
             ruNote,
           ],
         },

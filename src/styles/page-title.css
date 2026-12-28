@@ -17,13 +17,13 @@
   --fit-size: calc((min(100vw, var(--max)) - 2 * var(--pad)) / var(--fit, 6));
   display: block;
   margin-block: -0.06em -0.02em;
-  font-size: min(clamp(31px, 5.2vw, 84px), var(--fit-size));
-  line-height: 1.16;
+  font-size: min(clamp(42px, 6vw, 98px), var(--fit-size));
+  line-height: 1.12;
 }
 .ptitle-sub {
   display: block;
   max-width: 34ch;
-  font: 400 clamp(15px, 1.4vw, 21px)/1.35 var(--f-text);
+  font: 400 clamp(18px, 1.6vw, 25px)/1.35 var(--f-text);
   color: var(--fg);
   text-wrap: balance;
 }

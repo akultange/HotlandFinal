@@ -8,15 +8,12 @@ import { ui, tr, intlLocale, type Lang } from '../data/i18n';
 import { site } from '../data/site';
 import { bookingTypes, events } from '../data/content';
 import { keepShort } from '../data/format';
-import { tenorWidth, TRACK } from '../data/tenor';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = ui[lang];
-// the heading's longest word in em, in spaced capitals: it comes down to the room beside the cross (book.css)
-const headFit = Math.max(4, ...t.book.split(/\s+/).map((w) => tenorWidth(w, TRACK.h))).toFixed(2);
 const f = t.form;
 // the nights a poster can book (date → name), the kinds (id → name) and the occasions (key → name), for the line
 // under the heading, and in Russian for the request: the managers read Russian whatever the guest's language
@@ -30,19 +27,19 @@ const L = {
     doneH: 'Заявка принята',
     doneText: 'Менеджер перезвонит и подтвердит бронь.',
     doneWa: ' Если вопрос срочный, напишите в WhatsApp.',
-    hello: 'Здравствуйте. Хочу забронировать в HOTLAND.',
+    hello: 'Здравствуйте. Хочу забронировать в Hotland.',
   },
   en: {
     doneH: 'Request received',
     doneText: 'Your manager will call back to confirm.',
     doneWa: ' If it’s urgent, message us on WhatsApp.',
-    hello: 'Hello, I’d like to book at HOTLAND.',
+    hello: 'Hello, I’d like to book at Hotland.',
   },
   zh: {
     doneH: '申请已收到',
     doneText: '经理会给您回电并确认预订。',
     doneWa: '如有急事，请通过WhatsApp联系我们。',
-    hello: '您好，我想在HOTLAND预订。',
+    hello: '您好，我想在Hotland预订。',
   },
 }[lang];
 const script = {
@@ -77,7 +74,7 @@ const script = {
     <div class="ask-body">
       <div class="ask-form">
         <div class="ask-head">
-          <h2 class="ask-h" id="bk-h" tabindex="-1" style={`--fit:${headFit}`}>
+          <h2 class="ask-h" id="bk-h" tabindex="-1">
             {t.book}
           </h2>
           {/* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января», «Праздник · День рождения» */}

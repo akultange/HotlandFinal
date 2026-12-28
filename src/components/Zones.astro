@@ -3,7 +3,6 @@
 // beside the rooms drawn on the wall. Each row: the room's name and its one line, and the link that opens the booking form
 // with its own choice made (`book`), whose words name what you book.
 import RoomArt from './RoomArt.astro';
-import { ovl } from '../data/overlines';
 import { tr, say, type Lang } from '../data/i18n';
 import { zones } from '../data/content';
 import { holdHyphens, keepShort } from '../data/format';
@@ -30,7 +29,6 @@ const items = zones.map((z) => ({
 <section class="sec zones" id="zones" aria-labelledby="zones-h" data-ra-host>
   <div class="wrap">
     <div class="bighead">
-      <p class="ovl">{tr(ovl.zones, lang)}</p>
       <h2 class="t-l" id="zones-h">
         {title}
       </h2>

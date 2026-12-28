@@ -1,5 +1,5 @@
-// The 3D scenes' pace: no more pictures a second than a scene needs, whatever the screen's refresh rate (a laptop's
-// 165 Hz screen would have it draw 165), and no new one before the graphics card has finished the last.
+// The 3D door's pace: no more pictures a second than it needs, whatever the screen's refresh rate (a laptop's 165 Hz screen
+// would have it draw 165).
 
 /** Whether a frame is due at `now` (the frame's own time, as requestAnimationFrame gives it) for about `fps`
  *  frames a second. */
@@ -15,29 +15,5 @@ export function pacer() {
     if (now - last < 1000 / fps - refresh / 2) return false;
     last = now;
     return true;
-  };
-}
-
-/** A frame drawn only once the graphics card has finished the one before: a fence after each frame, looked at
- *  without waiting for it. ready() before drawing (false: skip this refresh), sent() after. */
-export function cardGuard(gl: WebGL2RenderingContext) {
-  let fence: WebGLSync | null = null;
-  return {
-    ready(): boolean {
-      if (!fence) return true;
-      if (gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.UNSIGNALED) return false;
-      gl.deleteSync(fence);
-      fence = null;
-      return true;
-    },
-    sent() {
-      if (fence) gl.deleteSync(fence);
-      fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-    },
-    dispose() {
-      if (fence) gl.deleteSync(fence);
-      fence = null;
-    },
   };
 }

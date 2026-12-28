@@ -24,7 +24,6 @@
    form. */
 html.motion
   :where(
-    .ovl,
     .ptitle-sub,
     .lead,
     .body,

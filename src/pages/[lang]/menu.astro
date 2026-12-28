@@ -4,7 +4,6 @@
 // which stays in view (styles/menu.css). Then the hookah lounge. Without scripts the three lists simply follow one
 // another, each under its own heading.
 import Base from '../../layouts/Base.astro';
-import { ovl } from '../../data/overlines';
 import Photo from '../../components/Photo.astro';
 import PageTitle from '../../components/PageTitle.astro';
 import LineArt from '../../components/LineArt.astro';
@@ -140,7 +139,6 @@ const menu = await inlineScript('menu');
         />
       </div>
       <div class="stack hk-words">
-        <p class="ovl">{tr(ovl.hookah, lang)}</p>
         <h2 class="t-l" set:html={tr(hookah.title, lang)} />
         <p class="body" set:html={keepShort(tr(hookah.lead, lang), lang)} />
         <div class="hk-list">

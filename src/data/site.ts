@@ -5,7 +5,7 @@ export const site = {
   url: 'https://hotland.su',
   /** Whether search engines may list the site: true on the day the club opens it. */
   listed: false,
-  name: 'HOTLAND',
+  name: 'Hotland',
   tagline: 'Just between us',
   // The address in two parts, so that a line never ends between the street and its house number (Address.astro). Chinese
   // names the city first, all in one.

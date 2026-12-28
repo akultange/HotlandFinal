@@ -35,7 +35,7 @@ steel, skin stays warm. Give a new one the same:
 
 ```sh
 python3 tools/grade/grade.py photo.jpg public/media/name.webp
-python3 tools/grade/grade.py film.mov  public/media/name.mp4      # --room: for one of the page's dark rooms
+python3 tools/grade/grade.py film.mov  public/media/name.mp4      # --room: for one as wide as the screen
 ```
 
 ## Films
@@ -51,14 +51,6 @@ ffmpeg -i hero-d.mp4 -vf scale=960:-2 -c:v libx264 -preset veryslow -crf 31 -mov
 ffmpeg -i hero-m.mp4 -vf scale=480:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-m-light.mp4
 ```
 
-## The residents' room and its still
+## The icons and the link preview
 
-A picture of the room stands in for it until it is drawn. After a change to the room, or to the first resident's portrait:
-
-```sh
-npm run dev                                 # in one terminal
-node tools/pictures/residents.mjs           # in another
-```
-
-The icons and the link preview are drawn from the club's own artwork: `node tools/pictures/icons.mjs`,
-`node tools/pictures/preview.mjs`. (All three need Chrome.)
+Drawn from the club's own artwork: `node tools/pictures/icons.mjs`, `node tools/pictures/preview.mjs`. (Both need Chrome.)

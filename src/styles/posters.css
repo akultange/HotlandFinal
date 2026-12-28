@@ -60,7 +60,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .poster-frame {
-  --name: 7.3cqw; /* the name's size, in the poster's own width */
+  --name: 8.6cqw; /* the name's size, in the poster's own width */
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
@@ -68,22 +68,17 @@
   isolation: isolate;
   container-type: inline-size;
   /* the photographs' own black, under the top that a shot framed lower leaves (its zoom and drop in data/events.json) */
-  background: rgb(13 13 13) padding-box;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.55),
-    0 28px 44px -18px rgb(0 0 0 / 0.92),
-    0 10px 18px -7px rgb(0 0 0 / 0.6);
+  background: var(--room-black);
+  box-shadow: 0 24px 44px -20px rgb(0 0 0 / 0.8);
 }
-/* its edge: a hairline of steel, brighter along the top, where the light comes from */
+/* its edge: a hairline, no more than keeps it apart from the wall */
 .poster-frame::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  box-shadow:
-    inset 0 1px 0 rgb(214 220 224 / 0.34),
-    inset 0 0 0 1px rgb(167 174 179 / 0.26);
+  box-shadow: inset 0 0 0 1px rgb(200 206 210 / 0.11);
 }
 
 /* The picture: the photograph, and its film playing over it. */
@@ -114,11 +109,10 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--room-black) 0, rgb(14 13 13 / 0.62) 22%, rgb(14 13 13 / 0) 44%);
+  background: linear-gradient(180deg, var(--room-black) 0, rgb(12 12 13 / 0.62) 22%, rgb(12 12 13 / 0) 44%);
 }
 
-/* The name, centred over her, as she stands in the middle of her poster, the longest of them just over half its width.
-   (In capitals by style: the words stay as written for a screen reader.) */
+/* The name, centred over her, as she stands in the middle of her poster. */
 .poster-top {
   position: absolute;
   z-index: 2;
@@ -134,20 +128,12 @@
   text-align: center;
   color: var(--shirt);
   white-space: nowrap;
-  transition: filter 0.3s ease;
-  padding-block: 0.22em 0.14em;
-  margin-block: -0.22em -0.14em;
-  /* the spacing after the last letter is given back, or it pushes the word left of the middle by half of it */
-  margin-inline-end: calc(-1 * var(--track-n));
 }
 
 /* ---------- Response: the film plays (scripts/films.ts), the picture comes a little closer, the name brightens ---------- */
 @media (hover: hover) {
   .poster-link:hover .poster-shot > :is(img, video) {
     scale: 1.035;
-  }
-  .poster-link:hover .poster-name {
-    filter: brightness(1.25);
   }
 }
 
@@ -185,8 +171,7 @@ html.motion .poster-frame.is-in .poster-shot {
   animation: poster-throw 1.6s cubic-bezier(0.45, 0, 0.15, 1) calc(var(--d, 0s) * 0.6) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .poster-shot > :is(img, video),
-  .poster-name {
+  .poster-shot > :is(img, video) {
     transition: none;
   }
   .poster-link:hover .poster-shot > :is(img, video) {
@@ -213,7 +198,7 @@ html.motion .poster-frame.is-in .poster-shot {
   padding: 0 12px;
   display: grid;
   place-items: center;
-  font: 400 11px/1 var(--f-text);
+  font: 400 14.5px/1 var(--f-text);
   color: var(--fg);
   white-space: nowrap;
   background: var(--smoke);
@@ -282,7 +267,7 @@ html.motion .poster-frame.is-in .poster-shot {
   white-space: nowrap;
 }
 .afisha-mname span {
-  font: 400 13px/1 var(--f-text);
+  font: 400 15.5px/1 var(--f-text);
   letter-spacing: var(--track-h);
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--ash);

@@ -111,7 +111,7 @@ const ADD = {
 };
 
 // ---------- pictures ----------
-// Decoded off the page's thread where the browser can (scripts/bitmap.ts), as the 3D rooms' are, and on a phone no
+// Decoded off the page's thread where the browser can (scripts/bitmap.ts), and on a phone no
 // wider than `width`.
 const loader = new THREE.TextureLoader();
 const sources = [];

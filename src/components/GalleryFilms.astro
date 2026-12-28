@@ -3,7 +3,6 @@
 // (square-cut, a hairline and a band of lacquer, a play mark on a square smoked plate, a line of the light along its
 // foot as it plays), so the section reads at once as films, not more photographs.
 import { tr, say, type Lang } from '../data/i18n';
-import { ovl } from '../data/overlines';
 import { galleryFilms, galleryText } from '../data/gallery';
 import { keepShort, headClass } from '../data/format';
 import '../styles/gallery.css';
@@ -26,7 +25,6 @@ const rpl = num(lastFilm.ratioPhone ?? lastFilm.ratio);
   <div class="gxf-pin">
     <div class="gxf-stage">
       <div class="wrap gxf-head">
-        <p class="ovl">{tr(ovl.films, lang)}</p>
         <h2 class={headClass(tr(galleryText.films, lang))} id="gxf-h">
           {tr(galleryText.films, lang)}
         </h2>

@@ -1,6 +1,5 @@
 // Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; styles/spaces.css): how long the karaoke is open yet
-// (SpaceLive.astro), and each room's light coming on as the walk reaches it.
-import { crack } from './crack';
+// (SpaceLive.astro), and each room's light coming on as it comes into view.
 import { onceOpen } from './door';
 
 const msk = () => new Date(Date.now() + 3 * 3600e3); // Moscow is UTC+3 all year
@@ -46,7 +45,8 @@ function lives(root: HTMLElement) {
   setInterval(all, 30e3);
 }
 
-/** Entrances: each part's [data-rise] in their order on the page, one after another as the part comes into view. */
+/** Entrances: each part's [data-rise] in their order on the page, one after another, as the first of them comes to where a
+ *  heading rises (motion.ts, headline): no words come before their heading. */
 function rises(root: HTMLElement) {
   const parts = Array.from(root.querySelectorAll<HTMLElement>('[data-sp-hero], [data-st], .spk-song, .sp-close'));
   const loose = Array.from(root.querySelectorAll<HTMLElement>('[data-rise]')).filter(
@@ -57,79 +57,26 @@ function rises(root: HTMLElement) {
       .querySelectorAll<HTMLElement>('[data-rise]')
       .forEach((el, i) => el.style.setProperty('--i', String(Math.min(i, 6)))),
   );
-  const up = (p: Element) => p.querySelectorAll<HTMLElement>('[data-rise]').forEach((el) => el.classList.add('is-up'));
+  const first = new Map<Element, HTMLElement[]>(loose.map((el) => [el, [el]]));
+  parts.forEach((p) => {
+    const all = Array.from(p.querySelectorAll<HTMLElement>('[data-rise]'));
+    if (all.length) first.set(all[0], all);
+  });
   const io = new IntersectionObserver(
     (es) =>
       es.forEach((e) => {
         if (!e.isIntersecting) return;
         io.unobserve(e.target);
-        if ((e.target as HTMLElement).matches('[data-rise]')) e.target.classList.add('is-up');
-        else up(e.target);
+        first.get(e.target)?.forEach((el) => el.classList.add('is-up'));
       }),
-    { threshold: 0.08, rootMargin: '0px 0px -8% 0px' },
+    { rootMargin: '0px 0px -12% 0px' },
   );
-  onceOpen(() => {
-    parts.forEach((p) => io.observe(p));
-    loose.forEach((el) => io.observe(el));
-  });
+  onceOpen(() => first.forEach((_, el) => io.observe(el)));
 }
 
-/** The walk: the line lit to the screen's lower third, each room lit once the line reaches it. */
-function route(root: HTMLElement) {
-  const walk = root.querySelector<HTMLElement>('[data-route]');
-  if (!walk) return;
-  const line = walk.querySelector<HTMLElement>('.spi-line');
-  const rooms = Array.from(walk.querySelectorAll<HTMLElement>('[data-st]'));
-  const marks = rooms.map((r) => r.querySelector<HTMLElement>('.spi-mark') || r);
-  // the line as the stone's crack (scripts/crack.ts), laid out for the walk's height; with less motion asked for it
-  // stands open its whole length
-  const ck = line
-    ? crack(
-        line,
-        marks.filter((m) => m.classList.contains('spi-mark')),
-      )
-    : null;
-  const still = !document.documentElement.classList.contains('motion');
-  let laid = false,
-    raf = 0,
-    lay = 0;
-  let open = false;
-  const draw = () => {
-    raf = 0;
-    if (!open || !line) return;
-    const vh = innerHeight;
-    const head = vh * 0.62;
-    const box = line.getBoundingClientRect();
-    const lit = Math.max(0, Math.min(box.height, head - box.top));
-    line.style.setProperty('--share-lit', (box.height ? lit / box.height : 0).toFixed(4));
-    marks.forEach((m, i) => rooms[i].classList.toggle('is-lit', m.getBoundingClientRect().top < head));
-    if (laid) ck?.draw(still ? Infinity : lit);
-  };
-  const ask = () => {
-    if (!raf) raf = requestAnimationFrame(draw);
-  };
-  const relay = () => {
-    lay = 0;
-    laid = !!ck?.layout();
-    ask();
-  };
-  const askLay = () => {
-    if (!lay) lay = requestAnimationFrame(relay);
-  };
-  addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', ask);
-  onceOpen(() => {
-    open = true;
-    relay();
-    // again when the walk's height changes: the faces arriving, the window resized
-    if (ck) new ResizeObserver(askLay).observe(walk);
-    document.fonts.ready.then(askLay);
-  });
-}
-
-/** Lit as it comes into view: a part outside the walk (Караоке's prints). */
+/** Each room's light comes on as it comes into view. */
 function lights(root: HTMLElement) {
-  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-st]')).filter((el) => !el.closest('[data-route]'));
+  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-st]'));
   if (!els.length) return;
   const io = new IntersectionObserver(
     (es) =>
@@ -139,7 +86,7 @@ function lights(root: HTMLElement) {
           io.unobserve(e.target);
         }
       }),
-    { threshold: 0.3 },
+    { threshold: 0.12, rootMargin: '0px 0px -18% 0px' },
   );
   onceOpen(() => els.forEach((el) => io.observe(el)));
 }
@@ -214,7 +161,6 @@ export function spaces() {
   }
   try {
     rises(root);
-    route(root);
     lights(root);
     song(root);
     root.classList.add('is-live');

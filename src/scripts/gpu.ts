@@ -1,9 +1,9 @@
-// Can this browser draw the 3D rooms on a graphics card? WebGL2, and a real graphics card behind it: not a software
-// renderer (SwiftShader, llvmpipe, Windows' Basic Render Driver), which draws a room in seconds where a card takes
-// milliseconds, and holds the whole page up while it does (PageSpeed's own browser is one of them, and so are some
-// virtual machines and old office computers).
+// Can this browser draw the 18+ door's scene and the wall's break on a graphics card? WebGL2, and a real graphics card behind
+// it: not a software renderer (SwiftShader, llvmpipe, Windows' Basic Render Driver), which takes seconds where a card takes
+// milliseconds, and holds the whole page up while it does (PageSpeed's own browser is one of them, and so are some virtual
+// machines and old office computers).
 
-/** ?gl=3d: the rooms are drawn even in software, however slowly, for a test browser without a graphics card. */
+/** ?gl=3d: they are drawn even in software, however slowly, for a test browser without a graphics card. */
 export const forced = () => /[?&]gl=3d\b/.test(location.search);
 /** ?gl=off: the page as it is without one. */
 const off = () => /[?&]gl=off\b/.test(location.search);

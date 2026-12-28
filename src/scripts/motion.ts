@@ -1,4 +1,4 @@
-// Motion: headlines rise out of a mask and the rest follows, pictures' lights come on, the wall's needle grows, the
+// Motion: headlines rise out of a mask and the rest follows, pictures' lights come on, the
 // header tucks away on the way down, and the page scrolls smoothly with a mouse or trackpad. The page is complete
 // without this file.
 
@@ -230,28 +230,6 @@ function depth() {
   });
 }
 
-/* ---------- The mark on the wall between two sections (WallMark.astro) ---------- */
-function wallMarks() {
-  // The needle grows from its middle (--n), the two hairlines draw out from it (--k), a highlight rides along (--g).
-  document.querySelectorAll<HTMLElement>('[data-wmark]').forEach((el) => {
-    gsap.fromTo(
-      el,
-      { '--n': 0 },
-      { '--n': 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 80%', scrub: 0.4 } },
-    );
-    gsap.fromTo(
-      el,
-      { '--k': 0 },
-      { '--k': 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 50%', scrub: 0.5 } },
-    );
-    gsap.fromTo(
-      el,
-      { '--g': 0.04 },
-      { '--g': 0.96, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true } },
-    );
-  });
-}
-
 /* ---------- Smooth scrolling ----------
    With a mouse or trackpad everywhere, and with a finger on pages that ask for it (heavyScroll, Base.astro): there
    the page follows the finger exactly and glides on more calmly than a phone's own throw, so one flick is one
@@ -361,7 +339,6 @@ if (motion) {
     await pause();
     setUp(() => {
       safely(depth);
-      safely(wallMarks);
       ScrollTrigger.refresh();
       if (!doorShut()) watch?.();
     });

@@ -1,6 +1,5 @@
 /* «Ваш праздник, ваш сценарий» (Parties.astro), on the home page and on the membership page: the heading row,
-   then the stage beside the evening's script. The four settings of the same table lie one over another; the one
-   chosen is lit. */
+   then the stage beside the evening's script. */
 
 .pty-title em {
   white-space: nowrap;
@@ -27,7 +26,7 @@
 }
 
 /* ---------- The stage ----------
-   The four settings are laid in it; its frame and its light, coming on from above as it arrives: prints.css. */
+   The four films lie in it one over another, each over its own first picture; the one chosen comes up over the last. */
 .pty-stage {
   position: relative;
   overflow: hidden;
@@ -36,69 +35,29 @@
 .pty-shot {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition:
+    opacity 0s linear 0.7s,
+    z-index 0s linear 0.7s;
+}
+.pty-shot.on {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.7s ease;
+}
+.pty-shot > :is(img, video) {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 50%;
-  opacity: 0;
-  scale: 1.04;
-  transition:
-    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
-    scale 1.8s var(--ease-out) 0.1s;
 }
-.pty-shot.on {
+.pty-shot > video {
+  opacity: 0;
+}
+.pty-shot.is-live > video {
   opacity: 1;
-  scale: 1;
-}
-/* the film (scripts/inkfilm.ts): over the stills, shown with its first picture, which is the still it rises over
-   (the clip covers the stage as the still does, cut at its sides); its clips wait in the stage, unseen */
-.pty-film {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.25s linear;
-}
-.pty-stage.has-film .pty-film {
-  opacity: 1;
-}
-.pty-src {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2px;
-  height: 2px;
-  opacity: 0;
-  pointer-events: none;
-}
-/* the house lights: a darkness that comes down from the edges and the top and lifts again from the spot's middle */
-.pty-dark {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-  /* down to the room's own black, never under it: the stage goes into the room's dark, not darker than it */
-  background: radial-gradient(70% 85% at 50% 30%, rgb(14 13 13 / 0.7), rgb(14 13 13 / 0.97) 70%);
-}
-.pty-stage.is-dimming .pty-dark {
-  animation: pty-lights 1.05s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-@keyframes pty-lights {
-  0% {
-    opacity: 0;
-  }
-  24% {
-    opacity: 1;
-  }
-  42% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
 }
 
 /* ---------- The script ---------- */
@@ -125,7 +84,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .pty-name {
-  font: 400 clamp(15px, 1.35vw, 22px)/1.12 var(--f-text);
+  font: 400 clamp(19px, 1.6vw, 27px)/1.12 var(--f-text);
   color: inherit;
   transition:
     color 0.5s var(--ease-out),
@@ -185,14 +144,6 @@
     radial-gradient(30px 4.6px at var(--run) 50%, rgb(214 18 11 / 0.55) 0, rgb(214 18 11 / 0.16) 55%, transparent 100%),
     linear-gradient(90deg, rgb(236 236 237 / 0.03) 0, rgb(236 236 237 / 0.52) var(--run), transparent var(--run)) 0
       50% / 100% 1px no-repeat;
-  animation: run-light 6.5s linear both;
-}
-.pty.is-paused .pty-scene.on .pty-fuse {
-  animation-play-state: paused;
-}
-/* with the film, the line runs out as its chapter does (the film sets --run, the chapter's own clock) */
-.pty.has-film:not(.is-held) .pty-scene.on .pty-fuse {
-  animation: none;
 }
 @media (min-width: 900px) {
   .pty-cta {
@@ -238,11 +189,5 @@
   .pty-name,
   .pty-fuse {
     transition: none;
-  }
-  .pty-shot {
-    scale: 1;
-  }
-  .pty-stage.is-dimming .pty-dark {
-    animation: none;
   }
 }

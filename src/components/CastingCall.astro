@@ -3,7 +3,6 @@
 // styles/casting.css). The company is being cast, and this is where the artists, hosts and the rest of the team find
 // the way in. Behind the words: the dressing room, an empty chair at a bulb-lit mirror.
 import { photo } from '../data/images';
-import { ovl } from '../data/overlines';
 import { ui, tr, say, type Lang } from '../data/i18n';
 import { careers } from '../data/content';
 import { headClass, holdShort } from '../data/format';
@@ -44,7 +43,6 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
   </div>
   <div class="wrap cc-in">
     <div class="cc-txt">
-      <p class="ovl">{tr(ovl.casting, lang)}</p>
       <h2 class={headClass(tr(careers.title, lang))} id="cc-h" set:html={tr(careers.title, lang)} />
       <p class="body">{holdShort(tr(careers.lead, lang), lang)}</p>
       <p class="t-label cc-label" id="cc-who">

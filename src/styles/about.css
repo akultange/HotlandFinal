@@ -194,8 +194,8 @@ html.motion [data-rise]:not(.is-in) {
 }
 
 /* ---------- Finding us: the ways to reach the club, under the home page's block (Visit.astro) ---------- */
-/* Four plates in a row (two by two under 900px): the wall's concrete a shade deeper inside one hairline, each with its line
-   icon in steel, its name and a line under the name. */
+/* Four plates in a row (two by two under 900px), each inside one hairline: its line icon in steel, its name and a line under
+   the name. */
 .ab-ways {
   display: grid;
   grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
@@ -309,7 +309,7 @@ html.motion [data-rise]:not(.is-in) {
     margin-bottom: 12px;
   }
   .ab-way-v {
-    font-size: 13px;
+    font-size: 15.5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -358,7 +358,7 @@ html.motion [data-rise]:not(.is-in) {
   color: var(--fg-2);
 }
 .ab-entry-k {
-  font: 400 12px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
   color: var(--fg);
 }
 @media (max-width: 699px) {

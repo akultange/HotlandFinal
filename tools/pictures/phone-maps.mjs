@@ -5,12 +5,10 @@
 import sharp from 'sharp';
 
 const MAPS = [
-  // the 18+ door: its slab, the wall, the floor (the residents' room uses the last two as well)
+  // the 18+ door: its slab, the wall, the floor
   ['src/scenes/door/assets/slab', 384],
   ['src/scenes/door/assets/wall', 512],
   ['src/scenes/door/assets/floor', 512],
-  // the residents' pillar
-  ['src/scenes/residents/assets/pillar', 608],
 ];
 // colour, relief (its channels kept sharper), occlusion and roughness; the floor has the one map
 const KINDS = { c: 88, n: 92, o: 88, m: 88 };

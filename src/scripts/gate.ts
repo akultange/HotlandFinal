@@ -56,7 +56,7 @@ function ask(gate: HTMLElement) {
   if (!gate.contains(document.activeElement)) gate.focus({ preventScroll: true });
   if (!is('motion') || is('door-still')) draw();
   else loaded(() => setTimeout(() => setUp(draw), 800));
-  // the line is hers first: the page's pictures and the wall's stone are asked for in their turn (gate.css, wall.css)
+  // the line is hers first: the page's pictures are asked for in their turn (gate.css)
   loaded(() => setUp(() => root.classList.add('page-go')));
 
   /* ---------- Her film ----------

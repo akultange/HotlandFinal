@@ -6,15 +6,11 @@
 import { say, type Lang } from '../data/i18n';
 import CallButton from './CallButton.astro';
 const { lang } = Astro.props as { lang: Lang };
-const label = say(lang, 'Забронировать', 'Book now', '预订');
 ---
 
 <nav class="mbar" aria-label={say(lang, 'Быстрые действия', 'Quick actions', '快捷操作')}>
-  {/* its letters set out across the red block, as the header's name spreads its own: nav.css */}
-  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`} aria-label={label}>
-    <span class="mbar-word" aria-hidden="true">
-      {[...label].map((c) => (c === ' ' ? <i> </i> : <span>{c}</span>))}
-    </span>
+  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>
+    {say(lang, 'Забронировать', 'Book now', '预订')}
   </a>
   <CallButton lang={lang} />
 </nav>
@@ -37,7 +33,7 @@ const label = say(lang, 'Забронировать', 'Book now', '预订');
   // its own main action in red (Вакансии's «Заполнить анкету»), the bar steps down (nav.css, .is-away).
   const own = Array.from(
     document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk), .btn-crimson'),
-  ).filter((a) => !a.closest('.mbar, .mnav, dialog, .ftg'));
+  ).filter((a) => !a.closest('.mbar, .mnav, dialog, .ft'));
   // The bar steps down or comes back only once the page goes slowly, a beat after the button has come or gone (a
   // little longer to come back), so a button swept past by a flick leaves the bar where it is.
   if (bar && own.length && matchMedia('(max-width: 899px)').matches) {

@@ -30,7 +30,7 @@
 }
 
 /* ---------- Buttons ----------
-   Square, flat, in small capitals. Lit (the pointer, the keyboard's focus, a tap while pressed): the block black, its
+   Square and flat. Lit (the pointer, the keyboard's focus, a tap while pressed): the block black, its
    hairline faint, the words white, a light on its face, and the needle grown along its foot. */
 .btn,
 .lnk {
@@ -42,11 +42,11 @@
   gap: 12px;
   border: 0;
   border-radius: 0;
-  font: 400 12px/1 var(--f-text);
+  font: 400 16px/1 var(--f-text);
   white-space: nowrap;
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;
-  background-color: rgb(7 7 7 / 0.38);
+  background-color: rgb(12 12 13 / 0.5);
   box-shadow: var(--ctl-line);
   transition:
     color 0.4s var(--ease-on),
@@ -74,7 +74,7 @@
 .btn-sm {
   height: 44px;
   padding: 0 18px;
-  font-size: 11px;
+  font-size: 15px;
 }
 :is(.btn, .lnk):active {
   scale: 0.985;
@@ -163,19 +163,12 @@
   }
 }
 
-/* ---------- The main action: bordeaux lacquer, as the club's burgundy card ----------
-   A gloss from its top corner into its foot and a steel rim; lit, the lacquer a shade warmer, the rim brighter. */
+/* ---------- The main action: the club's red, flat; lit, a shade warmer ---------- */
 .btn-crimson {
-  --lac: #520509;
+  --lac: #860c12;
   color: var(--shirt);
-  background:
-    linear-gradient(158deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0) 36%, rgb(0 0 0 / 0.34) 100%),
-    radial-gradient(80% 140% at 82% 125%, rgb(168 15 15 / 0.6), rgb(168 15 15 / 0) 72%), var(--lac);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.19),
-    inset 0 0 0 1px rgb(214 220 224 / 0.32),
-    0 1px 0 rgb(0 0 0 / 0.5);
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
+  background: var(--lac);
+  box-shadow: none;
 }
 .btn-crimson::before {
   background: radial-gradient(
@@ -191,29 +184,23 @@
     drop-shadow(0 0 6px rgb(255 190 170 / 0.32));
 }
 .btn-crimson:is(:focus-visible, :active) {
-  --lac: #640910;
+  --lac: #9f0d14;
   background-color: var(--lac);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    inset 0 0 0 1px rgb(226 230 233 / 0.42),
-    0 1px 0 rgb(0 0 0 / 0.5);
+  box-shadow: none;
 }
 @media (hover: hover) {
   .btn-crimson:hover {
-    --lac: #640910;
+    --lac: #9f0d14;
     background-color: var(--lac);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.2),
-      inset 0 0 0 1px rgb(226 230 233 / 0.42),
-      0 1px 0 rgb(0 0 0 / 0.5);
+    box-shadow: none;
   }
 }
 
 /* ---------- A way on («Вся афиша»): small, its arrow stepping on and turning white under the pointer ---------- */
 .lnk {
-  height: 44px;
-  padding: 0 52px 0 18px;
-  font-size: 11px;
+  height: 46px;
+  padding: 0 54px 0 18px;
+  font-size: 15.5px;
   background-image: var(--arrow-steel);
   background-position: calc(100% - 18px) 50%;
   background-size: 22px 11px;
@@ -244,31 +231,13 @@
   }
 }
 
-/* ---------- «Звонок», on the phone's bar and in its menu: a plate of brushed silver with dark words ---------- */
+/* ---------- «Звонок», on the phone's bar and in its menu: light steel, dark words ---------- */
 .mbar-call {
-  color: #18191b;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.42) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / 0.16) 100%),
-    var(--brushed) 50% 50% / 420px auto,
-    #c3c6cb;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.75),
-    inset 0 -1px 0 rgb(0 0 0 / 0.28),
-    inset 0 0 0 1px rgb(139 143 149 / 0.55);
-  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
-}
-.mbar-call .fic {
-  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.5));
+  color: #141415;
+  background: #d5d8da;
 }
 .mbar-call:active {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0) 42%, rgb(0 0 0 / 0.24) 100%),
-    var(--brushed) 50% 50% / 420px auto,
-    #b4b8bd;
-  box-shadow:
-    inset 0 1px 2px rgb(0 0 0 / 0.35),
-    inset 0 0 0 1px rgb(139 143 149 / 0.6);
-  filter: brightness(0.9);
+  background: #bdc2c5;
 }
 
 /* ---------- The ways to reach the club as icons in a square of hairline steel ----------

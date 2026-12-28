@@ -151,10 +151,10 @@
   color: var(--vc-ink);
 }
 .vcard-tier {
-  font: 400 9px/1 var(--f-text);
+  font: 400 11px/1 var(--f-text);
 }
 .vcard-no {
-  font: 400 12px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
   font-variant-numeric: lining-nums;
 }
 /* A band of light crosses each card once as it lands: the band is the card's own background, swept from left to
@@ -276,7 +276,7 @@ html.motion .vfield:not(.vf-ready) :is(.vcard, .vtier-body) {
   flex: none;
 }
 .vtier-price {
-  font: 400 13px/1.45 var(--f-text);
+  font: 400 15.5px/1.45 var(--f-text);
   color: rgba(230, 231, 233, 0.64);
 }
 

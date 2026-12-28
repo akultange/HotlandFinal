@@ -3,7 +3,6 @@
 // reception, the club and its rooms, the house rules, the ways to reach the club (Visit.astro), backstage. Every
 // section is built as the home page's are: its heading row (.bighead), then what it heads.
 import Base from '../../layouts/Base.astro';
-import { ovl } from '../../data/overlines';
 import PageTitle from '../../components/PageTitle.astro';
 import LineArt from '../../components/LineArt.astro';
 import RoomArt from '../../components/RoomArt.astro';
@@ -125,9 +124,9 @@ const entrySets = await Promise.all([
   title={t.nav.about}
   description={say(
     lang,
-    `HOTLAND, мужской клуб в Москве: зал со сценой, бар и кухня до утра. Правила дома, адрес и часы. Каждую ночь ${hours}.`,
-    `HOTLAND, a gentlemen’s club in Moscow: the main room and its stage, the bar and the kitchen until morning. House rules, the address and the hours. Every night ${hours}.`,
-    `HOTLAND，莫斯科的绅士俱乐部：带舞台的主厅，营业至清晨的酒吧与厨房。场内规则、地址与营业时间。每晚${hours}。`,
+    `Hotland, мужской клуб в Москве: зал со сценой, бар и кухня до утра. Правила дома, адрес и часы. Каждую ночь ${hours}.`,
+    `Hotland, a gentlemen’s club in Moscow: the main room and its stage, the bar and the kitchen until morning. House rules, the address and the hours. Every night ${hours}.`,
+    `Hotland，莫斯科的绅士俱乐部：带舞台的主厅，营业至清晨的酒吧与厨房。场内规则、地址与营业时间。每晚${hours}。`,
   )}
   schema={schema}
 >
@@ -164,9 +163,9 @@ const entrySets = await Promise.all([
             {...entrySets[0]}
             alt={say(
               lang,
-              'Вход в HOTLAND: чёрный фасад с вывеской, красная линия света по двери и по полу',
-              'The way into HOTLAND: a black front with the sign, a red line of light down the door and across the floor',
-              'HOTLAND入口：带招牌的黑色门面，一道红光沿着门和地面延伸',
+              'Вход в Hotland: чёрный фасад с вывеской, красная линия света по двери и по полу',
+              'The way into Hotland: a black front with the sign, a red line of light down the door and across the floor',
+              'Hotland入口：带招牌的黑色门面，一道红光沿着门和地面延伸',
             )}
             loading="lazy"
             decoding="async"
@@ -214,7 +213,6 @@ const entrySets = await Promise.all([
   <section class="sec" id="club" aria-labelledby="club-h" data-ra-host>
     <div class="wrap">
       <div class="bighead">
-        <p class="ovl">{tr(ovl.club, lang)}</p>
         <h2
           class="t-l"
           id="club-h"
@@ -256,10 +254,9 @@ const entrySets = await Promise.all([
   </section>
 
   {/* HOUSE RULES: a programme, beside the club's door */}
-  <section class="sec soot" id="rules" aria-labelledby="rules-h">
+  <section class="sec" id="rules" aria-labelledby="rules-h">
     <div class="wrap">
       <div class="bighead">
-        <p class="ovl">{tr(ovl.rules, lang)}</p>
         <h2 class="t-l" id="rules-h">
           {tr(houseRulesTitle, lang)}
         </h2>

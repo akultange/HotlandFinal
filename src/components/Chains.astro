@@ -1,8 +1,7 @@
 ---
 // «За кулисами» hung with the club's chains: the club hangs chains where another would hang curtains, so the stage
-// round the section's words is hung with them, in the site's line art (pale steel lines, a band of black under the
-// nearest, the pen drawing them in the first time they are in view: LineArt.astro's script, which every page with a
-// drawing carries).
+// round the section's words is hung with them, in the site's line art (pale steel lines, the pen drawing them in the first
+// time they are in view: LineArt.astro's script, which every page with a drawing carries).
 import '../styles/lineart.css';
 interface Props {
   class?: string;
@@ -54,9 +53,10 @@ const { class: cls } = Astro.props;
       transform: translateX(64px);
     }
   }
-  /* a link is small: the black under the nearest chains is a narrower band than under a drawing's contour */
-  .chains :global(.la .la-case .la-1),
-  :global(html.motion) .chains :global(.la.la-in:not(.la-done) .la-case .la-1) {
+  /* under the nearest chains a narrow band of the wall's own colour, so that each stands clear of those behind it */
+  .chains :global(.la .chain-case .la-1),
+  :global(html.motion) .chains :global(.la.la-in:not(.la-done) .chain-case .la-1) {
+    stroke: var(--wall);
     stroke-width: 3.25px;
   }
   .chains :global(.chain-foot) {
@@ -191,7 +191,7 @@ const { class: cls } = Astro.props;
   type Line = { d: string; w: 1 | 2 | 3 };
   const paths = (ls: Line[], cased = true) =>
     (cased
-      ? `<g class="la-case">${ls
+      ? `<g class="chain-case">${ls
           .filter((l) => l.w === 1)
           .map((l) => `<path class="la-s la-1" d="${l.d}" pathLength="1"/>`)
           .join('')}</g>`
@@ -208,9 +208,9 @@ const { class: cls } = Astro.props;
     if (W < 60 || H < 60) return; // out of the page (the other version is shown), or not laid out yet
     const phone = matchMedia('(max-width: 699px)').matches;
     // where the words are, in the drawing's pixels: the heading's top (the swags hang above it) and the column's side
-    const ovl = sec.querySelector('.bighead .ovl') || sec.querySelector('.bighead');
+    const head = sec.querySelector('.bighead');
     const list = sec.querySelector('.bs-list') || sec.querySelector('.bs-txt');
-    const headTop = ovl ? ovl.getBoundingClientRect().top - box.top : H * 0.25;
+    const headTop = head ? head.getBoundingClientRect().top - box.top : H * 0.25;
     const side = list ? Math.max(24, list.getBoundingClientRect().left - box.left) : W * 0.12;
     const cx = W / 2,
       rnd = seeded(7);

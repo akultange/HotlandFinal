@@ -66,7 +66,7 @@
 
 /* ---------- The film ----------
    Across the screen from the first moment; the hero is the first of the page's dark rooms, and the film goes at its
-   foot into the stone. A shade keeps the logo and the button clear of the film's light. As the page moves on (--away,
+   foot into the wall. A shade keeps the logo and the button clear of the film's light. As the page moves on (--away,
    Hero.astro) the film sinks a little and dims. */
 .hv-film,
 .hv-shade {
@@ -153,10 +153,9 @@
 .hv-sub {
   width: calc(var(--lw) * 0.53708);
   margin: calc(var(--ch) * 1.15) 0 0 50cqw;
-  padding-left: 0.32em;
   text-align: center;
-  font: 400 clamp(11px, 0.82cqw, 14px)/1 var(--f-text);
-  letter-spacing: 0.32em;
+  font: 400 clamp(15px, 1.2cqw, 20px)/1 var(--f-text);
+  letter-spacing: 0.02em;
   white-space: nowrap;
   color: var(--fg);
   text-shadow: 0 1px 14px rgb(0 0 0 / 0.85);
@@ -219,8 +218,8 @@ html.docking.hl-off .hdr .hdr-name {
   fill: url(#g-steel);
   opacity: clamp(0, calc(0.7 - var(--away, 0) * 1.8), 0.7);
 }
-/* The film's pause and play switch (WCAG 2.2.2), for the keyboard: seen while it has the focus, small capitals over a line of
-   the light, its middle level with the button's. */
+/* The film's pause and play switch (WCAG 2.2.2), for the keyboard: seen while it has the focus, over a line of the
+   light, its middle level with the button's. */
 .vid-toggle {
   position: absolute;
   z-index: 3;
@@ -232,7 +231,7 @@ html.docking.hl-off .hdr .hdr-name {
   gap: 10px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--light);
-  font: 400 12px/1 var(--f-text);
+  font: 400 var(--label)/1 var(--f-text);
   color: var(--fg);
   white-space: nowrap;
   opacity: clamp(0, calc(1 - var(--away, 0) * 2.6), 1);
@@ -292,12 +291,9 @@ html.docking.hl-off .hdr .hdr-name {
   .hv-lily {
     height: 36px;
   }
-  /* the name is narrower on a phone: the line under it set smaller and closer, so it starts clear of the needle under
-     the L */
+  /* the name is narrower on a phone: the line under it set smaller, so it starts clear of the needle under the L */
   .hv-sub {
-    padding-left: 0.2em;
-    font-size: 9.5px;
-    letter-spacing: 0.2em;
+    font-size: 14px;
   }
 }
 

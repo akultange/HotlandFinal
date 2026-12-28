@@ -3,12 +3,9 @@
 //   js, motion             scripts run; the visitor has not asked for less motion
 //   age-ok, gate-…         the 18+ question was answered within the last half hour
 //   door-unasked           a page without the door (data-door="none"), opened before the question was answered
-//   gl-wall                the wall behind the page is drawn by the graphics card
 //   lang-in, door-still    just come from the same page in another language
-import { bitmapsOk } from '../bitmap';
 import { around, plain } from '../click';
 import { early, fetchEarly } from '../early';
-import { hardwareGL } from '../gpu';
 
 const root = document.documentElement;
 const has = (name: string) => root.classList.contains(name);
@@ -163,20 +160,9 @@ function pictures() {
     if (!media || matchMedia(media).matches) fetchEarly(href, 'picture', 'high');
 }
 
-/** The wall behind the page, where a graphics card can draw it. Asking takes a phone a moment, so with the door in front of
- *  the page it is asked once the door's first picture is on the screen. */
-function graphics() {
-  const ask = () => {
-    if (has('motion') && hardwareGL() && bitmapsOk()) add('gl-wall');
-  };
-  if (has('age-ok')) ask();
-  else requestAnimationFrame(() => setTimeout(ask));
-}
-
 question();
 entrance();
 pageChange();
 motion();
 language();
 pictures();
-graphics();

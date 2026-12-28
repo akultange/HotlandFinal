@@ -1,8 +1,7 @@
 ---
 // The house rules (content.ts, houseRules), each with a pen drawing that is drawn live as it comes into view
-// (scripts/inkdraw.ts); between two drawings the logo's slit in the stone. On a phone, a row to swipe.
+// (scripts/inkdraw.ts); between two drawings the logo's slit in the wall. On a phone, a row to swipe.
 import { type Lang, tr, say } from '../data/i18n';
-import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto, media } from '../data/content';
 import { dims } from '../data/images';
@@ -68,7 +67,6 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 <section class="sec" id="rules" aria-labelledby="hob-h" data-hob>
   <div class="wrap">
     <div class="bighead">
-      <p class="ovl">{tr(ovl.rules, lang)}</p>
       <h2 class="t-l" id="hob-h">
         {tr(houseRulesTitle, lang)}
       </h2>
@@ -125,8 +123,10 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     display: grid;
     place-items: center;
     perspective: 900px;
+    /* the paper of the drawings is black: only what is drawn is on the wall */
+    mix-blend-mode: lighten;
   }
-  /* the drawing: a little wider than its place, as its edges fade into the stone, and never so wide that its height
+  /* the drawing: a little wider than its place, as its edges fade into the wall, and never so wide that its height
      would be cut; --py is its drift, --tx and --ty its tilt toward the pointer (the script) */
   .hob-ink {
     position: relative;

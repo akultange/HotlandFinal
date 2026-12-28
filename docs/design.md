@@ -9,8 +9,10 @@ The L of the logo is that crack. So the site has one light, the logo's red, and 
 logo, the joint of the door, the line under the page you are on, the edge of what is chosen. It is never a fill behind
 words.
 
-The second thing is the lily, the club's secret symbol. It stands small, where one finds it: in the tab, in the concrete,
-as the mark in a list.
+Everything else keeps quiet: one plain wall, one face, words as they are written, a picture or a line, and room round them.
+
+The second thing is the lily, the club's secret symbol. It stands small, where one finds it: in the tab, at the foot of the
+first screen, as the mark in a list.
 
 ## The 18+ door
 
@@ -36,32 +38,40 @@ film is too, the key simply hanging there, and the page's own film comes in its 
 
 ## The ground
 
-Every page stands on one wall of the brandbook's concrete, black and lit from above, with the lilies set in it. A lamp
-crosses it as the page scrolls, and each picture on the page lights the stone round it in its own colours. The wall is five
-CSS layers; where a graphics card can, one WebGL canvas draws the same (`src/scripts/wallgl.ts`).
+Every page stands on one plain dark wall, without a picture in it, so that everything on it can be read. A fine, still grain
+lies over the whole page, its photographs and films too: it lifts black a little and leaves white alone, and the page becomes
+one calm surface (`src/styles/wall.css`).
+
+The wall breaks as the page is read. One long crack starts under the logo's light at the top, runs with the reader in jumps,
+the red still hot where it has just gone, goes round every word and behind every picture, and at the foot of the page strikes
+the L of the club's name, which lights. A crack takes the easiest way through a wall, and so does this one: the wall has an
+uneven strength, a word can't be crossed, and the way is found from that, once for a page and a window
+(`src/scripts/break/path.ts`; what stands where, `page.ts`). A WebGL canvas draws first how deep the break is, then the light
+on it (`draw.ts`). Without a graphics card the wall stays whole and nothing else changes; with less motion asked for, it is
+broken from the start and holds still.
 
 ## Type
 
-One face, Tenor Sans, one weight, in capitals; an e-mail address, a form's fields and the legal pages as written. It is set
-small: the order comes from spacing, colour and steel before size: an overline, the heading, one line, the action. Headings
-are cut in the brandbook's steel, and a light crosses each once as it comes in (`src/styles/type.css`, `motion.css`). Names
-never break inside a word: `src/data/tenor.ts` knows how wide each letter is, and the build sizes a name to its place. Chinese
-is set in the reader's own system face.
+One face, Tenor Sans, one weight, set as words are written: a capital where a sentence or a name begins, never a line of
+them. Only the logo is in capitals, as the club drew it. The order comes from size and tone: the heading, one line, the
+action. A heading is white with a breath of the logo's steel at the foot of its line, and the second half of a two-part one is
+said more quietly (`src/styles/type.css`). Names never break inside a word: `src/data/tenor.ts` knows how wide each letter is,
+and the build sizes a name to its place. Chinese is set in the reader's own system face.
 
-|          |                                                                |
-| -------- | -------------------------------------------------------------- |
-| Words    | `#ececed`; long reading `#d3d6d8`; quieter `#9aa1a6`           |
-| Steel    | a gradient, in the logo, headings and figures; flat, `#a7aeb3` |
-| Red      | `#9f0d14`, the main action only                                |
-| Light    | `#e3160b`, its core `#ffe2d4`                                  |
-| Bordeaux | `#3e0005`, velvet: membership                                  |
-| Ground   | `#141414` under the stone; a dark room, `#0e0d0d`              |
+|          |                                                              |
+| -------- | ------------------------------------------------------------ |
+| Words    | `#ececed`; long reading `#d3d6d8`; quieter `#9aa1a6`         |
+| Steel    | a gradient, in the logo; flat, `#a7aeb3`, in marks and icons |
+| Red      | `#860c12`, the main action only                              |
+| Light    | `#e3160b`, its core `#ffe2d4`                                |
+| Bordeaux | `#3e0005`, velvet: membership                                |
+| Ground   | `#0c0c0d`, seen as `#141415` under its grain                 |
 
 ## Pictures
 
-On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the stone
-at its top and its foot. Black and white, or with the club's red kept. Drawings are of two kinds: thin steel lines
-(`src/data/lineart.ts`), and ink with burgundy, drawn live as they come into view (`InkArt.astro`, `HouseRules.astro`).
+On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the wall
+at its top and its foot. Black and white, or with the club's red kept. Drawings are thin steel lines (`src/data/lineart.ts`);
+only the house rules are in ink with burgundy, drawn live as they come into view (`HouseRules.astro`).
 
 ## Motion
 
@@ -71,5 +81,5 @@ transforms and opacity move. A visitor who asked for less motion gets everything
 ## For everyone
 
 Every control can be reached and worked with a keyboard, and shows it by the red line. Windows keep the focus and give it
-back. Words keep at least 4.5:1 against the stone. Every picture that says something is described. A button is 44 px tall
+back. Words keep at least 4.5:1 against the wall. Every picture that says something is described. A button is 44 px tall
 or more, and nothing to press is under 24.

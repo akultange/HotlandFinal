@@ -3,7 +3,6 @@
 // band; then what comes with a party, beside the occasion's picture (content.ts, `scene`); the club's three cards;
 // three more photographs; and the request.
 import Base from '../../../layouts/Base.astro';
-import { ovl } from '../../../data/overlines';
 import Photo from '../../../components/Photo.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import MemberCards from '../../../components/MemberCards.astro';
@@ -55,7 +54,6 @@ const requestSteps = [
     <div class="wrap">
       <div class="g12">
         <div class="occ-words">
-          <p class="ovl">{tr(ovl.included, lang)}</p>
           <h2
             class="t-l"
             id="occ-in-h"
@@ -83,7 +81,6 @@ const requestSteps = [
     <div class="wrap">
       <MemberCards lang={lang}>
         <div slot="head" class="bighead">
-          <p class="ovl">{tr(ovl.card, lang)}</p>
           <h2 class="t-l" set:html={tr(membership.title, lang)} />
           <div class="bighead-side">
             <p class="body">{keep(tr(membership.lead, lang))}</p>
@@ -108,11 +105,10 @@ const requestSteps = [
 
   {/* 04 Request: the words, and under them the occasion's drawing; the three steps with the main button; the
        messengers. */}
-  <section class="sec soot" id="request" aria-labelledby="rq-h">
+  <section class="sec" id="request" aria-labelledby="rq-h">
     <div class="wrap">
       <div class="g12">
         <div class="stack rq-words">
-          <p class="ovl">{tr(ovl.request, lang)}</p>
           <h2
             class="t-l"
             id="rq-h"
@@ -203,7 +199,7 @@ const requestSteps = [
     align-self: start;
     margin-top: 24px;
   }
-  /* the occasion's drawing, an accent under the words: small, in chalk on the concrete, no frame; each sized by
+  /* the occasion's drawing, an accent under the words: small, in chalk on the wall, no frame; each sized by
      its own shape, so the four stand at about one weight (the bottle is tall, the cigar mostly smoke, the door a
      piece of wall) */
   .rq-words :global(.rq-art) {

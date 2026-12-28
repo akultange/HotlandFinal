@@ -2,7 +2,6 @@
 // «Ночь в четырёх актах» on the Афиша page (styles in styles/night.css): every night's programme, by the hour, told
 // as the parties' evening is (Parties.astro): one stage and the night's four acts beside it.
 import { photo } from '../data/images';
-import { ovl } from '../data/overlines';
 import { night, media } from '../data/content';
 import { tr, say, type Lang } from '../data/i18n';
 import { keepShort, headClass, holdHyphens } from '../data/format';
@@ -21,7 +20,6 @@ const listLabel = say(lang, 'Акты ночи', 'The acts of the night', '夜�
 <section class="sec nta" aria-labelledby="nightly-h" data-nta>
   <div class="wrap">
     <div class="bighead">
-      <p class="ovl">{tr(ovl.nightly, lang)}</p>
       <h2 class={headClass(tr(night.title, lang))} id="nightly-h">
         {tr(night.title, lang)}
       </h2>

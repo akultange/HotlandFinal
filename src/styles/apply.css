@@ -478,7 +478,7 @@ html.apl-lock {
   gap: 11px;
   padding-block: 13px;
   margin-block: -13px;
-  font-size: 11px;
+  font-size: 14.5px;
   line-height: 16px;
   color: var(--ash);
   cursor: pointer;
@@ -673,7 +673,7 @@ html.apl-lock {
 }
 @media (max-width: 339px) {
   .apl-pill span {
-    font-size: 12.5px;
+    font-size: 15px;
   }
 }
 

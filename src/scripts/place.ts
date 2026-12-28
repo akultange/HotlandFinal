@@ -1,6 +1,5 @@
 // Where a part stands on the page: read once, and again only when the page's length changes, so that asking while the
 // page scrolls costs a subtraction, not a layout.
-import { idle } from './idle';
 
 type Spot = { top: number; height: number };
 const lenis = () => window.__lenis;
@@ -47,57 +46,9 @@ export function box(el: Element, at = pageY()) {
   return { top, bottom: top + s.height, height: s.height };
 }
 
-/* ---------- A calm moment for heavy work ----------
-   A 3D room's setting up (its pictures sent to the graphics card, its effects built, its first frame drawn) holds
-   the screen for a moment however finely it is cut. */
-const QUIET = 160,
-  HEAVY = 450;
-let stirred = -1e9;
-const stir = () => {
-  stirred = performance.now();
-};
-for (const t of ['pointerdown', 'wheel', 'touchmove', 'keydown'])
-  addEventListener(t, stir, { passive: true, capture: true });
-const frame = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-/** Resolves at the next calm moment, at least a frame from now. `near(s)`: whether what the work is for is within
- *  s screens of being seen. */
-export async function calm(near?: (screens: number) => boolean, heavy = false): Promise<void> {
-  for (;;) {
-    await frame();
-    const rest = performance.now() - stirred;
-    if (rest >= (heavy ? HEAVY : QUIET)) return;
-    if (near && (heavy ? near(0.35) || (rest >= QUIET && near(0.75)) : near(0.75))) return;
-  }
-}
-/** For a calm(): whether `el` is within s screens of being seen. */
-export const nearing = (el: Element) => (s: number) => {
-  const r = box(el),
-    h = screen().h;
-  return r.top < h * (1 + s) && r.bottom > -h * s;
-};
-
-/** Once the page is free: the 18+ door gone (.age-ok) and the page loaded, then an idle moment. The 3D rooms
- *  start no sooner, so nothing of theirs competes with the door or the first screen. */
-export function afterDoor(fn: () => void) {
-  const root = document.documentElement;
-  const soon = () => idle(fn, 1500, 300);
-  const loaded = () => {
-    if (document.readyState === 'complete') soon();
-    else addEventListener('load', soon, { once: true });
-  };
-  if (!document.getElementById('gate') || root.classList.contains('age-ok')) return loaded();
-  const mo = new MutationObserver(() => {
-    if (root.classList.contains('age-ok')) {
-      mo.disconnect();
-      loaded();
-    }
-  });
-  mo.observe(root, { attributes: true, attributeFilter: ['class'] });
-}
-
 /* ---------- One frame for everything that follows the scroll ----------
-   A dozen parts follow the page's scroll (the wall, the house lights, the header, the hero's logo, the 3D rooms,
-   the house rules' objects, the club's cards...). */
+   Several parts follow the page's scroll: the wall's break, the header, the hero's logo, the house rules' drawings, the
+   club's cards. */
 let y = pageY();
 let vw = innerWidth,
   vh = innerHeight;
@@ -137,7 +88,6 @@ addEventListener(
     if (e.target !== document) return;
     y = pageY();
     moved = true;
-    stir();
     queue();
   },
   { passive: true, capture: true },

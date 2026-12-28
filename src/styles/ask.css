@@ -73,50 +73,18 @@ html.ask-lock {
   }
 }
 
-/* the top: the two ways in and the cross on one row; where a narrow phone has no room for both, the cross takes
-   a row of its own above */
+/* the cross in the card's corner, the heading level with it */
 .ask-top {
-  display: flex;
-  flex-wrap: wrap-reverse;
-  align-items: center;
-  gap: 8px;
-}
-.ask-switch {
-  display: flex;
-  flex: 0 1 auto;
-  gap: 8px;
-  min-width: 0;
-}
-.ask-switch button {
-  flex: 1 1 auto;
-  height: 48px;
-  padding: 0 20px;
-  font: 400 var(--text)/1 var(--f-text);
-  color: var(--fg-2);
-  white-space: nowrap;
-  box-shadow: var(--plate-edge);
-  transition:
-    box-shadow 0.25s ease,
-    color 0.25s ease;
-}
-@media (hover: hover) {
-  .ask-switch button[aria-pressed='false']:hover {
-    color: var(--fg);
-    box-shadow: var(--plate-edge-lit);
-  }
-}
-/* the one you are in: framed in shirt white over its lit seam, as every chosen thing on the site */
-.ask-switch button[aria-pressed='true'] {
-  color: var(--fg);
-  box-shadow: var(--chosen);
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  right: var(--ask-pad);
 }
 .ask-x {
   display: grid;
   place-items: center;
-  flex: none;
   width: 48px;
   height: 48px;
-  margin-left: auto;
   color: var(--fg-2);
   box-shadow: var(--ctl-line);
   transition:
@@ -161,6 +129,14 @@ html.ask-lock {
   font: 400 clamp(19px, 1.72vw, 22px)/1.16 var(--f-text);
   text-wrap: balance;
 }
+/* a window's name: a section's heading, a size smaller */
+.ask-form .ask-h {
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+  padding-right: 60px;
+  font-size: min(34px, var(--fs-head));
+}
 .ask .field label {
   font: 400 var(--text)/1.4 var(--f-text);
   color: var(--ash);
@@ -197,20 +173,13 @@ html.ask-lock {
   width: 100%;
 }
 
-/* sent, or not sent: the words and the ways on, in place of the form. The two ways in and the foot go, and the
-   cross keeps its corner without a row of its own: the sign that it is sent (or the heading) stands level with
-   it. */
+/* sent, or not sent: the words and the ways on, in place of the form. The foot goes; the sign that it is sent (or the
+   heading) stands level with the cross. */
 .ask-done,
 .ask-fail {
   display: grid;
   gap: 12px;
   padding-bottom: 4px;
-}
-.ask-box:not([data-state='form']) .ask-top {
-  position: absolute;
-  z-index: 1;
-  top: 18px;
-  right: var(--ask-pad);
 }
 .ask-fail .ask-h {
   min-height: 48px;
@@ -260,32 +229,19 @@ html.ask-lock {
   .ask.ask-out .ask-box {
     animation-name: ask-down;
   }
-  .ask-switch {
-    flex: 1 1 auto;
-  }
-  .ask-switch button {
-    height: 44px;
-    padding: 0 14px;
-    font-size: 13px;
-  }
   .ask-x {
     width: 44px;
     height: 44px;
   }
   .ask-h {
-    font-size: var(--fs-head);
+    font-size: 24px;
   }
-  .ask-fail .ask-h {
+  :is(.ask-form, .ask-fail) .ask-h {
     min-height: 44px;
     padding-right: 56px;
   }
   .ask-fields {
     gap: 16px;
-  }
-}
-@media (max-width: 374px) {
-  .ask-switch button {
-    padding: 0 10px;
   }
 }
 @keyframes ask-up {

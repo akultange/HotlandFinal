@@ -14,8 +14,7 @@ interface Props {
 }
 const { title, sub, lead, band } = Astro.props;
 const hasActions = Astro.slots.has('default');
-// Size the name so it always fits its column: Tenor's capitals, spaced as the page's name is spaced (.t-xl: the
-// heading's spacing, data/tenor.ts TRACK; on a phone a step closer).
+// Size the name so it always fits its column.
 const plain = title
   .replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;|&#160;/gi, '\u00a0')
@@ -37,7 +36,7 @@ const whole =
       )
     : 0;
 const fit = Math.max(2.4, longest, whole).toFixed(2);
-const fitM = Math.max(2.4, ...words.map((w) => tenorWidth(w, TRACK.hPhone))).toFixed(2);
+const fitM = Math.max(2.4, longest).toFixed(2);
 // The lead is plain text. In Russian a short word stays on the line of the word after it ("не обязательно").
 const leadHtml =
   lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), /[а-яё]/i.test(lead) ? 'ru' : 'en');

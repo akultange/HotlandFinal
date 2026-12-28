@@ -1,6 +1,5 @@
-/* The booking (Book.astro). This file has only what the booking adds: the cross in the card's corner (there are
-   no plates to share its row), the one quiet line of what a link brought, and the cloakroom tag that swings to
-   rest when the request has gone. */
+/* The booking (Book.astro). This file has only what the booking adds: the one quiet line of what a link brought, and the
+   cloakroom tag that swings to rest when the request has gone. */
 
 html.bk-lock {
   overflow: hidden;
@@ -10,27 +9,9 @@ html.bk-lock {
   overscroll-behavior: contain;
 }
 
-/* the cross in the corner, the heading level with it */
-.bk .ask-top {
-  position: absolute;
-  z-index: 1;
-  top: 18px;
-  right: var(--ask-pad);
-}
-.bk .ask-head {
-  min-height: 48px;
-  padding-right: 60px;
-  align-content: center;
-  container-type: inline-size;
-}
-/* «ЗАБРОНИРОВАТЬ» in spaced capitals is wide: the heading keeps to four fifths of the room beside the cross, --fit its
-   longest word's width in em (Book.astro) */
-.bk .ask-head .ask-h {
-  font-size: min(var(--fs-head), 80cqw / var(--fit, 13.6));
-}
 /* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января» */
 .bk-for {
-  font: 400 13px/1.45 var(--f-text);
+  font: 400 15.5px/1.45 var(--f-text);
   color: var(--fg-2);
 }
 
@@ -63,10 +44,6 @@ html.motion .bk .apl-end:not([hidden]) .bk-done-tag {
 }
 
 @media (max-width: 599px) {
-  .bk .ask-head {
-    min-height: 44px;
-    padding-right: 56px;
-  }
   .bk .bk-done-tag {
     width: 96px;
   }

@@ -47,7 +47,7 @@ export const ui = {
     priceOnRequest: 'Цена по запросу',
     gate: {
       key: 'Нажимая на ключ, вы\u00a0подтверждаете, что вам исполнилось 18',
-      keyLabel: 'Ключ 18+: войти в HOTLAND',
+      keyLabel: 'Ключ 18+: войти в Hotland',
     },
     documents: {
       terms: 'Пользовательское соглашение',
@@ -87,7 +87,7 @@ export const ui = {
       sendWa: 'В WhatsApp',
       retry: 'Отправить ещё раз',
     },
-    waHello: 'Здравствуйте. Хочу забронировать в HOTLAND',
+    waHello: 'Здравствуйте. Хочу забронировать в Hotland',
   },
   en: {
     nav: {
@@ -116,7 +116,7 @@ export const ui = {
     priceOnRequest: 'Price on request',
     gate: {
       key: 'By pressing the key, you confirm that you are 18 or\u00a0over',
-      keyLabel: 'The 18+ key: enter HOTLAND',
+      keyLabel: 'The 18+ key: enter Hotland',
     },
     documents: { terms: 'Terms of use', privacy: 'Privacy', cookies: 'Cookies', cookieSettings: 'Cookie settings' },
     form: {
@@ -151,7 +151,7 @@ export const ui = {
       sendWa: 'Send on WhatsApp',
       retry: 'Send again',
     },
-    waHello: 'Hello, I’d like to book at HOTLAND',
+    waHello: 'Hello, I’d like to book at Hotland',
   },
   zh: {
     nav: {
@@ -180,7 +180,7 @@ export const ui = {
     priceOnRequest: '价格面议',
     gate: {
       key: '按下钥匙，即表示您确认已年满18岁',
-      keyLabel: '18+ 钥匙：进入HOTLAND',
+      keyLabel: '18+ 钥匙：进入Hotland',
     },
     documents: { terms: '用户协议', privacy: '隐私政策', cookies: 'Cookie', cookieSettings: 'Cookie设置' },
     form: {
@@ -214,6 +214,6 @@ export const ui = {
       sendWa: '通过WhatsApp发送',
       retry: '再次发送',
     },
-    waHello: '您好，我想在HOTLAND预订',
+    waHello: '您好，我想在Hotland预订',
   },
 } as const;

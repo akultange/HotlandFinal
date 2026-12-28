@@ -38,14 +38,6 @@ const weights = [
 >
   {art.defs && <defs set:html={own(art.defs)} />}
   {art.shade && <g class="la-shade" set:html={own(art.shade)} />}
-  {/* a band of black under each contour and detail keeps the stone's grain off the line */}
-  <g class="la-case">
-    {weights
-      .slice(0, 2)
-      .map(([w, lines]) =>
-        lines.filter((l) => !l[2]).map(([d, length]) => <path class={`la-s la-${w}`} d={d} pathLength={length} />),
-      )}
-  </g>
   {art.light && <g class="la-light" set:html={own(art.light)} />}
   {weights.map(([w, lines]) =>
     lines.map(([d, length, style]) => <path class={`la-s la-${w}`} d={d} pathLength={length} style={own(style)} />),

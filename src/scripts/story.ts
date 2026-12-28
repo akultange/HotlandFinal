@@ -1,4 +1,4 @@
-// An artist's story, full screen: her profile (components/ArtistStory.astro, styles/artist-story.css "Her profile").
+// An artist's story, full screen: her profile (components/ArtistStory.astro, styles/artist-story.css).
 // Desktop: the portrait stands tall beside her name, lines and the booking button. Phone: a story, the portrait full
 // screen; tap the left third to go back, the rest to go on; her second photograph comes in a moment after she
 // arrives.
@@ -6,9 +6,6 @@ import { gsap } from 'gsap';
 
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** An element's own corner, in px, as the style sheet gives it (`or` if there is no element or no corner). */
-const corner = (el: Element | null | undefined, or: number) =>
-  (el && parseFloat(getComputedStyle(el).borderTopLeftRadius)) || or;
 
 type Shot = { z: number; x: number; y: number };
 type Frame = { ox: number; oy: number; a: Shot; b?: Shot };
@@ -26,7 +23,6 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
   const stage = dlg.querySelector<HTMLElement>('.mdv-stage')!;
   const veil = dlg.querySelector<HTMLElement>('.mdv-veil')!;
   const ui = dlg.querySelector<HTMLElement>('.mdv-ui')!;
-  const big = dlg.querySelector<HTMLElement>('.mdv-big')!;
   const info = dlg.querySelector<HTMLElement>('.mdv-info')!;
   const nameEl = dlg.querySelector<HTMLElement>('.mdv-name')!;
   const textEl = dlg.querySelector<HTMLElement>('.mdv-text')!;
@@ -64,19 +60,7 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     dlg.style.setProperty('--ix', `${b.left + b.width + gapOf()}px`);
     dlg.style.setProperty('--ib', `${innerHeight - (b.top + b.height)}px`);
     dlg.style.setProperty('--vx', `${(((b.left + b.width / 2) / innerWidth) * 100).toFixed(1)}%`);
-    fitBig(b);
     fitName(b);
-  }
-  /** Her name, big, behind her (styles/artist-story.css): over two thirds of the width right of the portrait, no
-   *  taller than a quarter of the screen. */
-  function fitBig(b = box()) {
-    if (phoneQ.matches) return;
-    const room = innerWidth - (b.left + b.width + gapOf()) - Math.max(24, innerWidth * 0.033);
-    big.style.setProperty('--bs', '100px');
-    const w = big.scrollWidth || 1;
-    const size = Math.max(48, Math.min((70 * room) / w, innerHeight * 0.24, 280));
-    big.style.setProperty('--bs', `${size.toFixed(1)}px`);
-    dlg.style.setProperty('--bt', `${(b.top - size * 0.04).toFixed(1)}px`);
   }
   /** Her name keeps every letter on one line. The box takes the name's own width (styles/artist-story.css), which may
    *  run past the lines under it: on a desktop up to the room the lines keep clear of the next-arrow, on a phone
@@ -157,11 +141,7 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     const it = items[i];
     nameEl.textContent = it.name;
     textEl.replaceChildren(it.lines[0], document.createElement('br'), it.lines[1]);
-    big.textContent = it.name;
-    if (isOpen) {
-      fitBig();
-      fitName();
-    }
+    if (isOpen) fitName();
     bars.forEach((b, k) => b.classList.toggle('on', k <= i));
     dlg.setAttribute('aria-label', it.name);
   }
@@ -188,18 +168,13 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
         { scale: 1.06, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 },
       );
   }
-  // her name, number and lines rise; the big name slides in behind
+  // her name and lines rise
   function rise(delay = 0) {
     if (!anim) return;
     gsap.fromTo(
       info.children,
       { y: 26, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay, overwrite: true },
-    );
-    gsap.fromTo(
-      big,
-      { xPercent: 3, opacity: 0 },
-      { xPercent: 0, opacity: 1, duration: 1.2, ease: 'expo.out', delay, overwrite: true },
     );
   }
 
@@ -220,16 +195,14 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       const r = from?.getBoundingClientRect();
       const b = box();
       if (r && r.width > 8) {
-        // the corners travel from the card's own to the viewer's own, as the style sheet has them: artist-story.css
         gsap.fromTo(
           media,
-          { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: corner(from, 20) },
+          { left: r.left, top: r.top, width: r.width, height: r.height },
           {
             left: b.left,
             top: b.top,
             width: b.width,
             height: b.height,
-            borderRadius: phoneQ.matches ? 0 : corner(media, 24),
             duration: 0.95,
             ease: 'expo.out',
           },
@@ -286,7 +259,7 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       dlg.hidden = true;
       stage.replaceChildren();
       media = null;
-      gsap.set([veil, ui, big, ...Array.from(info.children)], { clearProps: 'opacity,transform' });
+      gsap.set([veil, ui, ...Array.from(info.children)], { clearProps: 'opacity,transform' });
       root.classList.remove('mdv-lock');
       hooks.back(at).focus({ preventScroll: true });
     };
@@ -295,7 +268,6 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
       return;
     }
     gsap.to(ui, { opacity: 0, duration: 0.25 });
-    gsap.to(big, { opacity: 0, duration: 0.3 });
     gsap.to(veil, { opacity: 0, duration: 0.6, ease: 'power2.inOut', delay: 0.1 });
     breathe?.kill();
     breathe = null;
@@ -315,7 +287,6 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
           top: r.top,
           width: r.width,
           height: r.height,
-          borderRadius: corner(hooks.photo(at), 20),
           x: 0,
           y: 0,
           scale: 1,

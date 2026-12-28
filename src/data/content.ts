@@ -322,8 +322,6 @@ export type Occasion = {
   film: string;
   still: string;
   filmAlt: L;
-  lv: [number, number];
-  real?: number;
   scene: OccasionShot;
   more: OccasionShot[];
 } & Shot;
@@ -344,12 +342,11 @@ export const occasions: Occasion[] = [
       zh: '生日：黑色蛋糕插着烟花棒，两杯香槟放在刻有百合的混凝土桌上',
     },
     film: 'pty-film-birthday.mp4',
-    still: 'pty-film-birthday.webp',
-    lv: [0.031, 0.906],
+    still: 'pty-birthday.webp',
     filmAlt: {
-      ru: 'День рождения: мужчина в чёрном костюме на изогнутом красном бархатном диване, официант ставит перед ним чёрный торт с бенгальским огнём, две гостьи аплодируют. Сначала рисунок тушью, потом та же сцена вживую',
-      en: 'Birthday: a man in a black suit on the curved red velvet booth, a waiter sets a black cake with a sparkler before him, two guests applaud. First drawn in ink, then the same scene as it is',
-      zh: '生日：身穿黑西装的男子坐在弧形红色天鹅绒卡座上，侍者把插着烟花棒的黑色蛋糕放到他面前，两位女宾鼓掌。先是水墨线描，然后是同一场景的实景',
+      ru: 'День рождения: мужчина в чёрном костюме на изогнутом красном бархатном диване, официант ставит перед ним чёрный торт с бенгальским огнём, две гостьи аплодируют',
+      en: 'Birthday: a man in a black suit on the curved red velvet booth, a waiter sets a black cake with a sparkler before him, two guests applaud',
+      zh: '生日：身穿黑西装的男子坐在弧形红色天鹅绒卡座上，侍者把插着烟花棒的黑色蛋糕放到他面前，两位女宾鼓掌',
     },
     scene: {
       img: 'gallery-07-glove-champagne.webp',
@@ -402,13 +399,11 @@ export const occasions: Occasion[] = [
       zh: '单身派对：两杯加冰威士忌、烟灰缸里的雪茄和钢制打火机放在混凝土桌上',
     },
     film: 'pty-film-bachelor-one.mp4',
-    still: 'pty-film-bachelor.webp',
-    lv: [0.004, 0.788],
-    real: 2.9,
+    still: 'pty-bachelor.webp',
     filmAlt: {
-      ru: 'Мальчишник: мужчина в чёрном костюме у мраморной стойки бара чокается виски с друзьями, все смеются, за стойкой полки с бутылками в янтарном свете. Сначала рисунок тушью, потом та же сцена вживую',
-      en: 'Bachelor party: a man in a black suit at the marble bar clinks whisky glasses with his friends, all of them laughing, the shelves of bottles glowing amber behind the bar. First drawn in ink, then the same scene as it is',
-      zh: '单身派对：身穿黑西装的男子在大理石吧台边与朋友们碰杯威士忌，大家都在笑，吧台后的酒架泛着琥珀色的光。先是水墨线描，然后是同一场景的实景',
+      ru: 'Мальчишник: мужчина в чёрном костюме у мраморной стойки бара чокается виски с друзьями, все смеются, за стойкой полки с бутылками в янтарном свете',
+      en: 'Bachelor party: a man in a black suit at the marble bar clinks whisky glasses with his friends, all of them laughing, the shelves of bottles glowing amber behind the bar',
+      zh: '单身派对：身穿黑西装的男子在大理石吧台边与朋友们碰杯威士忌，大家都在笑，吧台后的酒架泛着琥珀色的光',
     },
     scene: {
       img: 'party-2-whisky.webp',
@@ -462,13 +457,11 @@ export const occasions: Occasion[] = [
       zh: '公司聚会：九杯香槟排成三排，大瓶香槟冰镇在混凝土桌上',
     },
     film: 'pty-film-corporate-one.mp4',
-    still: 'pty-film-corporate.webp',
-    lv: [0.008, 0.925],
-    real: 3.0,
+    still: 'pty-corporate.webp',
     filmAlt: {
-      ru: 'Корпоратив: мужчина в чёрном костюме во главе длинного банкетного стола поднимает бокал, гости поднимают бокалы в ответ; свечи на красной дорожке, кресла с высокими спинками, люстра. Сначала рисунок тушью, потом та же сцена вживую',
-      en: 'Corporate night: a man in a black suit at the head of a long banquet table raises his glass and the guests raise theirs; candles on the red runner, high-backed chairs, a chandelier. First drawn in ink, then the same scene as it is',
-      zh: '公司聚会：身穿黑西装的男子站在长长的宴会桌首举杯，宾客们举杯回应；红色桌旗上点着蜡烛，高背椅，吊灯。先是水墨线描，然后是同一场景的实景',
+      ru: 'Корпоратив: мужчина в чёрном костюме во главе длинного банкетного стола поднимает бокал, гости поднимают бокалы в ответ; свечи на красной дорожке, кресла с высокими спинками, люстра',
+      en: 'Corporate night: a man in a black suit at the head of a long banquet table raises his glass and the guests raise theirs; candles on the red runner, high-backed chairs, a chandelier',
+      zh: '公司聚会：身穿黑西装的男子站在长长的宴会桌首举杯，宾客们举杯回应；红色桌旗上点着蜡烛，高背椅，吊灯',
     },
     scene: {
       img: 'gallery-20-laser-hall.webp',
@@ -509,9 +502,9 @@ export const occasions: Occasion[] = [
     slug: 'hire',
     title: { ru: 'Клуб целиком', en: 'The whole club', zh: '包场' },
     text: {
-      ru: 'Весь HOTLAND только для ваших гостей: сцена, бар, отдельные кабинеты и своя программа. Для остальных в этот вечер закрыто.',
-      en: 'All of HOTLAND for your guests only: the stage, the bar, the private rooms and a programme of your own. Closed to everyone else that night.',
-      zh: '整个HOTLAND只为您的宾客开放：舞台、酒吧、私人包间和专属节目。当晚不对其他客人开放。',
+      ru: 'Весь Hotland только для ваших гостей: сцена, бар, отдельные кабинеты и своя программа. Для остальных в этот вечер закрыто.',
+      en: 'All of Hotland for your guests only: the stage, the bar, the private rooms and a programme of your own. Closed to everyone else that night.',
+      zh: '整个Hotland只为您的宾客开放：舞台、酒吧、私人包间和专属节目。当晚不对其他客人开放。',
     },
     img: 'party-scene-4-club.webp',
     alt: {
@@ -520,12 +513,11 @@ export const occasions: Occasion[] = [
       zh: '包场：俱乐部的钥匙挂在钢制百合上，空荡的混凝土桌上放着一只香槟杯',
     },
     film: 'pty-film-club.mp4',
-    still: 'pty-film-club.webp',
-    lv: [0.004, 0.976],
+    still: 'pty-club.webp',
     filmAlt: {
-      ru: 'Клуб целиком: мужчина в чёрном костюме с бокалом виски один перед главной сценой, пилон в луче света, раздвинутый красный занавес, столики со свечами в полумраке. Сначала рисунок тушью, потом та же сцена вживую',
-      en: 'The whole club: a man in a black suit, a glass of whisky in his hand, alone before the main stage, the pole in its spotlight, the red curtain drawn open, small tables with candles in the half dark. First drawn in ink, then the same scene as it is',
-      zh: '包场：身穿黑西装的男子手持威士忌，独自站在主舞台前，钢管沐浴在聚光灯下，红色大幕拉开，半明半暗中点着蜡烛的小桌。先是水墨线描，然后是同一场景的实景',
+      ru: 'Клуб целиком: мужчина в чёрном костюме с бокалом виски один перед главной сценой, пилон в луче света, раздвинутый красный занавес, столики со свечами в полумраке',
+      en: 'The whole club: a man in a black suit, a glass of whisky in his hand, alone before the main stage, the pole in its spotlight, the red curtain drawn open, small tables with candles in the half dark',
+      zh: '包场：身穿黑西装的男子手持威士忌，独自站在主舞台前，钢管沐浴在聚光灯下，红色大幕拉开，半明半暗中点着蜡烛的小桌',
     },
     scene: {
       img: 'gallery-23-eclipse.webp',
@@ -592,9 +584,9 @@ export const barMenu = {
   } as L,
   /** the page's description, for search and for a shared link */
   lead: {
-    ru: 'Бар и кухня HOTLAND до утра: виски, коктейли, шампанское и ужин. Цены на вход и шоу-программу.',
-    en: 'The HOTLAND bar and kitchen, open until morning: whisky, cocktails, champagne and dinner. Entry and show prices.',
-    zh: 'HOTLAND的酒吧与厨房营业至清晨：威士忌、鸡尾酒、香槟与晚餐。另附入场及演出价格。',
+    ru: 'Бар и кухня Hotland до утра: виски, коктейли, шампанское и ужин. Цены на вход и шоу-программу.',
+    en: 'The Hotland bar and kitchen, open until morning: whisky, cocktails, champagne and dinner. Entry and show prices.',
+    zh: 'Hotland的酒吧与厨房营业至清晨：威士忌、鸡尾酒、香槟与晚餐。另附入场及演出价格。',
   } as L,
   /** the menu page's lead, under its name and second line */
   intro: {
@@ -829,9 +821,9 @@ export const careers = {
     zh: '招募<em>首批团队</em>',
   } as L,
   lead: {
-    ru: 'HOTLAND открывается, и мы собираем команду: артисток, хостес, бар и зал. Расскажите о себе, портфолио пригодится.',
-    en: 'HOTLAND is opening, and we are hiring the first team: artists, hostesses, the bar and the floor. Tell us about yourself; a portfolio helps.',
-    zh: 'HOTLAND即将开业，我们正在组建团队：艺人、女接待、吧台和大厅员工。请介绍一下自己，附上作品集会更好。',
+    ru: 'Hotland открывается, и мы собираем команду: артисток, хостес, бар и зал. Расскажите о себе, портфолио пригодится.',
+    en: 'Hotland is opening, and we are hiring the first team: artists, hostesses, the bar and the floor. Tell us about yourself; a portfolio helps.',
+    zh: 'Hotland即将开业，我们正在组建团队：艺人、女接待、吧台和大厅员工。请介绍一下自己，附上作品集会更好。',
   } as L,
   roles: [
     { ru: 'Артистки шоу', en: 'Show artists', zh: '演出艺人' },

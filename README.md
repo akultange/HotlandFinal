@@ -1,11 +1,11 @@
-# HOTLAND
+# Hotland
 
-The website of the HOTLAND club, Moscow: **https://hotland.su**, in Russian, English and Chinese.
+The website of the Hotland club, Moscow: **https://hotland.su**, in Russian, English and Chinese.
 
-Static pages, built with [Astro](https://astro.build) and TypeScript, and one PHP file for the forms. The 18+ door and the
-residents' room are drawn in 3D with three.js, on devices with a graphics card; everyone else gets the same places as
-pictures and films. No framework runs in the browser, and nothing is asked of another server until the visitor agrees to
-analytics.
+Static pages, built with [Astro](https://astro.build) and TypeScript, and one PHP file for the forms. The 18+ door is drawn
+in 3D with three.js, and the crack that runs down the pages' wall in WebGL, on devices with a graphics card; everyone else
+gets the same door as a picture and a film. No framework runs in the browser, and nothing is asked of another server until
+the visitor agrees to analytics.
 
 ## Start
 
@@ -33,15 +33,15 @@ src/
   components/         the parts of the pages
   data/               texts, prices, nights, contacts, hours, and the drawings kept as outlines
   scripts/            behaviour, a module for each part; scripts/inline runs before a page is first drawn
-  scenes/             the two 3D scenes: the 18+ door, the residents' room
+  scenes/             the 3D scene: the 18+ door
   styles/             what every page shares (global, type, controls, motion, prints), then a stylesheet for each part
-  assets/             what the stylesheets and the scenes bring with them: the light, the ink, the residents' stills
+  assets/             what the stylesheets and the scene bring with them
 public/               served as it is: photographs, films, fonts, icons, the server's rules
   .htaccess           https, caching, the content policy, what is never served
   api/index.php       the forms
 relay/                a small Cloudflare Worker that carries requests to Telegram (servers in Russia can't reach it)
 tools/build/          what the build adds to Astro's own work
-tools/pictures/       icons, the link preview, the stills of the 3D scenes
+tools/pictures/       icons, the link preview
 tools/grade/          the look of new photographs and films
 tests/
 ```
@@ -64,19 +64,19 @@ Photographs and films: [docs/content.md](docs/content.md).
 ## How a page comes up
 
 1. A small script in the head (`src/scripts/inline/head.ts`) settles what the stylesheets need before anything is drawn:
-   whether the 18+ question was answered in the last half hour, whether the visitor asked for less motion, whether a
-   graphics card draws the wall. It also fetches early what the first screen needs.
+   whether the 18+ question was answered in the last half hour, whether the visitor asked for less motion. It also fetches
+   early what the first screen needs.
 2. With the question unanswered the page stands behind the door (`AgeGate.astro`, `src/scripts/gate.ts`), out of reach of
    the keyboard and of screen readers, and is set up piece by piece in the browser's idle moments
    (`src/scripts/door.ts`), so that pressing the key is one light step. The line carries first what the door needs, its film
    and its scene, then the page's own film.
-3. Behind the door the 3D scenes' files are fetched into the cache (`src/scripts/warm.ts`). A scene starts only near the
-   screen, draws no faster than it needs to, and lowers its own resolution when a device can't keep up.
+3. Once the page is free, the way the wall breaks is worked out for it, in an idle moment, and drawn as the page scrolls
+   (`src/scripts/break`).
 
 Without scripts every page can be read. With less motion asked for, everything is simply there.
 
-To look at it in a test browser: `?gl=3d` draws the 3D scenes even without a graphics card, `?gl=off` shows the site as it is
-without one.
+To look at it in a test browser: `?gl=3d` draws the door's scene and the crack even without a graphics card, `?gl=off` shows
+the site as it is without one.
 
 Made for Safari 16.4, Chrome and Edge 117, Firefox 128 and newer.
 
@@ -88,8 +88,8 @@ film's address, so that a replaced one is never shown stale; files no page names
 inside the pages named in the content policy, so that no other can run; and phone numbers and mail addresses written so
 that robots can't collect them. The build stops if one can still be read.
 
-Packages are at their latest, TypeScript at the last one its checkers take. three.js alone stays at 0.170: the light of both
-scenes was set by eye on it, so a newer one means looking at them again.
+Packages are at their latest, TypeScript at the last one its checkers take. three.js alone stays at 0.170: the light of the
+door's scene was set by eye on it, so a newer one means looking at it again.
 
 ## Publishing
 
