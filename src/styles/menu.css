@@ -305,9 +305,11 @@
     padding: 0 var(--pad);
     transition: translate 0.4s var(--ease-out);
   }
-  /* stuck under the header, the tabs and the header's row above them take one black, so the two are one bar */
+  /* stuck under the header, the tabs and the header's row above them take one colour, the wall's as it is seen, so the two are
+     one bar, over the grain as the header is */
   .bm-tabs.is-stuck {
-    background: var(--chrome);
+    z-index: 41;
+    background: var(--wall-seen);
   }
   .bm-tabs.is-stuck::before {
     content: '';
@@ -316,7 +318,7 @@
     right: 0;
     bottom: 100%;
     height: var(--hdr);
-    background: var(--chrome);
+    background: var(--wall-seen);
     pointer-events: none;
   }
   html.hdr-hide .bm-tabs.is-stuck {

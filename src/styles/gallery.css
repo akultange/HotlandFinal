@@ -174,8 +174,8 @@ html.motion.gate-past .gxn-top {
   gap: 7px;
   color: #b6babd;
   text-shadow:
-    0 0 2px rgb(0 0 0 / 0.7),
-    0 0 12px rgb(0 0 0 / 0.8);
+    0 0 2px rgb(12 12 12 / 0.8),
+    0 0 12px rgb(12 12 12 / 0.9);
 }
 .gxn-walk .gxn-name {
   font-size: 15.5px;
@@ -329,17 +329,21 @@ html:not(.js) .gxd-item:not(.wide) {
 }
 :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage {
   position: sticky;
+  z-index: 39; /* held whole on the screen: over the blur at the window's foot (wall.css) */
   top: 0;
   height: 100svh;
   overflow: hidden;
   contain: layout paint;
-  /* a faint light far down the room, where the pictures come from (white, as the pictures are), over the wall itself */
-  background: radial-gradient(
-    46% 40% at 50% 43%,
-    rgba(236, 236, 232, 0.05) 0%,
-    rgba(236, 236, 232, 0.015) 46%,
-    rgba(236, 236, 232, 0) 72%
-  );
+}
+/* a faint light far down the room, where the pictures come from: the page's grain (wall.css), lying thicker there, so that it
+   fades without a step */
+:is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  -webkit-mask-image: radial-gradient(46% 40% at 50% 43%, #000, rgb(0 0 0 / 0.3) 46%, transparent 72%);
+  mask-image: radial-gradient(46% 40% at 50% 43%, #000, rgb(0 0 0 / 0.3) 46%, transparent 72%);
 }
 :is(.gxd.is-3d, html.motion .gxd:not(.gx-still)) .gxd-world {
   position: absolute;
@@ -742,6 +746,7 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item {
 }
 .gxf.is-strip .gxf-stage {
   position: sticky;
+  z-index: 39; /* over the blur at the window's foot */
   top: 0;
   height: 100svh;
   overflow: hidden;

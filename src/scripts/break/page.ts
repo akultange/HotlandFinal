@@ -7,7 +7,12 @@ const FILMS = '.hv-film, .sp-hero--full .sp-hero-media';
 const COVERS =
   '.poster-frame, .photo, .ptitle-media, .pty-stage, .nta-stage, .mco-pic, .sp-hero--split .sp-hero-media, .sp-print, .ab-entry-ph, .gxd-ph, .gxf-media, .cc-room, .vcard, main video, main iframe';
 /** Those of them that come up out of the dark where they hang: a break drawn under one would show until it has. */
-const RISING = '.poster-frame, .photo, .ptitle-media, .pty-stage, .sp-hero-media, .sp-print, .ab-entry-ph';
+const RISING =
+  '.poster-frame, .photo, .ptitle-media, .pty-stage, .sp-hero-media, .sp-print, .ab-entry-ph, .mco-pic, .cc-room';
+/** Pictures a transform of their own has put in their places (Residents.astro). */
+const PLACED = '.mco-pic';
+/** Pictures nearer each other than this hang as one: the break doesn't show between them. */
+const ROW = 64;
 /** What is on the wall with the wall showing through it: a crack behind it would cross it. */
 const THINGS =
   'main svg, main img, main canvas, main :is(input, textarea, select, button, li, details, .btn, .lnk, .row, .mrow), .ft :is(svg, li, .btn, .ic-btn)';
@@ -51,7 +56,7 @@ export function standing(): { words: Box[]; covers: Box[]; rising: Box[] } {
   };
   const add = (list: Box[], el: Element, r: DOMRect) => {
     if (r.width < 2 || r.height < 2) return;
-    const [dx, dy] = list === words || el.matches(RISING) ? moved(el) : [0, 0];
+    const [dx, dy] = list === words || el.matches(RISING) ? moved(el.matches(PLACED) ? el.parentElement : el) : [0, 0];
     const box = { l: r.left - dx, t: r.top - dy, r: r.right - dx, b: r.bottom - dy };
     if (box.r < 0 || box.l > innerWidth) return;
     const h = holder(el);
@@ -93,6 +98,15 @@ export function standing(): { words: Box[]; covers: Box[]; rising: Box[] } {
       add(words, el, range.getBoundingClientRect());
     }
   }
+  const hanging = [...rising];
+  for (const a of hanging)
+    for (const b of hanging) {
+      const t = Math.max(a.t, b.t),
+        foot = Math.min(a.b, b.b);
+      if (b.l <= a.r || b.l - a.r > ROW || foot - t < 60) continue;
+      rising.push({ l: a.r - 14, t, r: b.l + 14, b: foot });
+      covers.push({ l: a.r, t, r: b.l, b: foot });
+    }
   return { words, covers, rising };
 }
 
@@ -117,7 +131,7 @@ export function ends(): { from: Offset; to: Offset } | null {
   let from: Offset = [over.x, over.top + over.height + 12];
   if (film) {
     const r = film.getBoundingClientRect();
-    from = [r.left + r.width * door, r.bottom + scrollY - 0.085 * r.height];
+    from = [r.left + r.width * door, r.bottom + scrollY + 2];
   }
   return { from, to: [under.x, under.top + scrollY - under.height * 0.95] };
 }

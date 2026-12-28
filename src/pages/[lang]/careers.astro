@@ -190,9 +190,6 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
     aspect-ratio: 3 / 4;
     margin-bottom: 8px;
     outline-color: rgb(236 236 237 / 0.16);
-    box-shadow:
-      0 28px 34px -18px rgb(0 0 0 / 0.95),
-      0 6px 14px -6px rgb(0 0 0 / 0.7);
     transition:
       scale 0.25s var(--ease-out),
       box-shadow 0.5s var(--ease-out);
@@ -228,10 +225,7 @@ const faqCols = [faq.slice(0, Math.ceil(faq.length / 2)), faq.slice(Math.ceil(fa
   }
   @media (hover: hover) {
     .cr-role:hover .cr-shot.photo {
-      box-shadow:
-        0 0 26px -8px rgb(214 18 11 / 0.38),
-        0 28px 34px -18px rgb(0 0 0 / 0.95),
-        0 6px 14px -6px rgb(0 0 0 / 0.7);
+      box-shadow: 0 0 26px -8px rgb(214 18 11 / 0.38);
     }
     .cr-role:hover .cr-shot img {
       transform: scale(calc(var(--zoom, 1) * 1.04));

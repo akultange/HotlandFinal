@@ -1,8 +1,8 @@
 // The picture a messenger or a social network shows when the site's address is sent: public/og/hotland.jpg, 1200 x 630.
 //   node tools/pictures/preview.mjs
-// The club's logo (data/art-steel.ts) on the site's wall, and the wall breaking through its light, drawn by the site's own
-// code (src/scripts/break). The name is 584 px of the 1200: Telegram and VK show the whole picture, WhatsApp may cut a square
-// from its middle, and in both the name stays whole.
+// The club's logo (data/art-steel.ts) on the site's wall, and the break coming down on its light, drawn by the site's own code
+// (src/scripts/break) as at the foot of every page. The name is 584 px of the 1200: Telegram and VK show the whole picture,
+// WhatsApp may cut a square from its middle, and in both the name stays whole.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -33,45 +33,25 @@ const left = (1200 - W) / 2,
 const browser = await openBrowser(SOFTWARE);
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.setContent(`<!doctype html><meta charset="utf-8"><style>
-  body { margin: 0; background: #0c0c0d; }
+  body { margin: 0; background: #0c0c0c; }
   canvas { position: absolute; inset: 0; }
-  body::after { content: ''; position: absolute; z-index: 2; inset: 0; background: url(${grain}) 0 0 / 128px 128px; }
+  body::before, body::after { content: ''; position: absolute; inset: 0; background: url(${grain}); }
+  body::before { background-position: 120px 80px; mask-image: radial-gradient(60% 62% at 50% 46%, #000, rgb(0 0 0 / 0.46) 38%, rgb(0 0 0 / 0.13) 68%, transparent); }
+  body::after { z-index: 2; }
   svg { position: absolute; z-index: 1; left: ${left}px; top: ${top.toFixed(1)}px; width: ${W}px; height: ${(L.box[3] * k).toFixed(1)}px; overflow: visible; }
 </style><canvas></canvas><svg viewBox="0 0 ${L.box[2]} ${L.box[3]}"><defs>${L.defs}</defs>${L.under || ''}${L.aura}${L.sign}${L.core}${L.letters}<g${L.clip ? ` clip-path="url(#${L.clip})"` : ''}>${L.reflect}</g></svg>`);
 await page.addScriptTag({ content: breaks });
 await page.evaluate(
-  ({ name, light, ends }) => {
-    const H = 630,
-      size = 1.5;
-    const plan = { w: 1200, h: H, vh: H, covers: [], rising: [], size };
-    // from the picture's top down to the light, and from its foot up to it (found upside down, then turned over)
-    const over = (b) => ({ l: b.l, r: b.r, t: H - b.b, b: H - b.t });
-    const a = globalThis.breaks.findBreak({
-      ...plan,
-      words: [name],
-      from: [ends[0], -40],
-      to: [light.x, light.t],
-      seed: 55,
-    });
-    const z = globalThis.breaks.findBreak({
-      ...plan,
-      words: [over(name)],
-      from: [ends[1], -40],
-      to: [light.x, H - light.b],
-      seed: 21,
-    });
-    for (let i = 0; i < z.pieces.length; i += 9) for (const y of [1, 3]) z.pieces[i + y] = H - z.pieces[i + y];
-    for (let i = 0; i < z.chips.length; i += 5) z.chips[i + 1] = H - z.chips[i + 1];
-    const both = (p) => Float32Array.from([...a[p], ...z[p]]);
+  ({ name, to }) => {
+    const plan = { w: 1200, h: 630, vh: 630, words: [name], covers: [], rising: [], size: 1, big: 1.7, seed: 3 };
     const pen = globalThis.breaks.pen(document.querySelector('canvas'), () => {});
-    pen.load({ ...a, pieces: both('pieces'), chips: both('chips') }, size);
-    pen.size(1200, H, 1);
-    pen.draw(1e4, 0, 0, 1);
+    pen.load(globalThis.breaks.findBreak({ ...plan, from: [930, -30], to }));
+    pen.size(1200, 630, 1);
+    pen.draw(1e4, 0, 0.68, 0);
   },
   {
     name: { l: left - 10, r: left + W + 10, t: top + L.top * k - 16, b: top + L.foot * k + 16 },
-    light: { x: left + (252.2 / 544.8) * W, t: 200, b: 420 },
-    ends: [700, 450],
+    to: [left + (252.2 / 544.8) * W, 208],
   },
 );
 await page.waitForTimeout(400);

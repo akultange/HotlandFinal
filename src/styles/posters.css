@@ -69,7 +69,6 @@
   container-type: inline-size;
   /* the photographs' own black, under the top that a shot framed lower leaves (its zoom and drop in data/events.json) */
   background: var(--room-black);
-  box-shadow: 0 24px 44px -20px rgb(0 0 0 / 0.8);
 }
 /* its edge: a hairline, no more than keeps it apart from the wall */
 .poster-frame::before {
@@ -109,7 +108,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--room-black) 0, rgb(12 12 13 / 0.62) 22%, rgb(12 12 13 / 0) 44%);
+  background: linear-gradient(180deg, var(--room-black) 0, rgb(12 12 12 / 0.62) 22%, rgb(12 12 12 / 0) 44%);
 }
 
 /* The name, centred over her, as she stands in the middle of her poster. */

@@ -66,7 +66,8 @@
 
 /* ---------- The film ----------
    Across the screen from the first moment; the hero is the first of the page's dark rooms, and the film goes at its
-   foot into the wall. A shade keeps the logo and the button clear of the film's light. As the page moves on (--away,
+   foot into the wall. A shade keeps the logo and the button clear of the film's light; at the foot it is the wall's own
+   colour, so the film ends in that and not in black. As the page moves on (--away,
    Hero.astro) the film sinks a little and dims. */
 .hv-film,
 .hv-shade {
@@ -105,7 +106,7 @@
   background:
     radial-gradient(70% 34% at 50% calc(var(--ny) + 1%), rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 72%),
     linear-gradient(180deg, rgb(0 0 0 / 0.55) 0, rgb(0 0 0 / 0) 26%),
-    linear-gradient(0deg, rgb(0 0 0 / 0.82) 0, rgb(0 0 0 / 0.4) 34%, rgb(0 0 0 / 0) 60%);
+    linear-gradient(0deg, rgb(12 12 12 / 0.9) 0, rgb(12 12 12 / 0.45) 34%, rgb(12 12 12 / 0) 60%);
 }
 
 /* ---------- The logo ----------

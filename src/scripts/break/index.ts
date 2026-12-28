@@ -1,5 +1,5 @@
-// The wall breaks as the page is read (Wall.astro). Where it breaks is found once for a page and a window (path.ts); how far
-// it has come follows the scroll, in jumps, as things break, and never goes back. Without a graphics card the wall stays
+// The wall breaks as the page is read (Wall.astro). Where it breaks is found once for a page and a window (path.ts, in a worker);
+// how far it has come follows the scroll, in jumps, as things break, and never goes back. Without a graphics card the wall stays
 // whole; for a visitor who asked for less motion it is broken from the start and holds still.
 import { onceOpen, setUp } from '../door';
 import { hardwareGL } from '../gpu';
@@ -7,13 +7,43 @@ import { idle } from '../idle';
 import { follow, pageY } from '../place';
 import { pen, type Pen } from './draw';
 import { ends, standing } from './page';
-import { findBreak, type Break } from './path';
+import { findBreak, type Break, type Plan } from './path';
 
 /** How much of the page the canvas holds, in windows: it is set down again further on before its edge is seen. */
 const HOLD = 1.5;
 /** At most so many points on the graphics card. */
 const MOST = 5e6;
+/** How much of the red comes through where the break has cooled; and once it has come to the name, all along it. */
+const EMBER = 0.5,
+  LIT = 0.68;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Finds a break and hands it over; asked again before it has, it hands over the last one asked for. */
+function finder(found: (br: Break) => void) {
+  let worker: Worker | null = null,
+    waiting: Plan[] = [];
+  const here = () => {
+    worker = null;
+    const last = waiting.pop();
+    waiting = [];
+    if (last) found(findBreak(last));
+  };
+  try {
+    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    worker.onerror = here;
+    worker.onmessage = ({ data }: MessageEvent<Break>) => {
+      waiting.shift();
+      if (!waiting.length) found(data);
+    };
+  } catch {
+    // no workers here: found on the page's own thread
+  }
+  return (plan: Plan) => {
+    waiting.push(plan);
+    if (worker) worker.postMessage(plan);
+    else here();
+  };
+}
 
 function wall(host: HTMLElement) {
   const root = document.documentElement;
@@ -25,13 +55,15 @@ function wall(host: HTMLElement) {
   canvas.className = 'wall-break';
   const ink: Pen | null = pen(canvas, () => {
     // the graphics card took its context back: the wall is whole again
+    lost = true;
     br = null;
     canvas.remove();
     root.classList.remove('breaks');
   });
   if (!ink) return;
 
-  let br: Break | null = null;
+  let br: Break | null = null,
+    lost = false;
   let vh = 0, // the window's height, the canvas's, and where that stands on the page
     tall = 0,
     top = -1;
@@ -60,7 +92,7 @@ function wall(host: HTMLElement) {
   const draw = () => {
     if (!br || !open) return;
     seat(pageY());
-    ink.draw(at, top, warm, lit);
+    ink.draw(at, top, EMBER + (LIT - EMBER) * lit, warm);
   };
   const tick = (t: number) => {
     frame = 0;
@@ -104,27 +136,27 @@ function wall(host: HTMLElement) {
     const e = ends();
     if (!e) return;
     const w = host.clientWidth;
-    vh = innerHeight;
-    tall = Math.min(host.clientHeight, Math.round(vh * HOLD));
     // the same page always breaks in the same way
     let seed = 7;
     for (const c of location.pathname) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) | 0;
-    const size = w < 900 ? 0.72 : 1;
-    br = findBreak({ w, h: length(), vh, ...standing(), ...e, size, seed });
-    ink.load(br, size);
-    ink.size(w, tall, Math.min(2, devicePixelRatio, Math.sqrt(MOST / (w * tall))));
+    const [size, big] = w < 900 ? [0.72, 1.25] : [1, 1.5];
+    find({ w, h: length(), vh: innerHeight, ...standing(), ...e, size, big, seed });
+  };
+  const find = finder((found) => {
+    if (lost) return;
+    br = found;
+    const w = host.clientWidth;
+    vh = innerHeight;
+    tall = Math.min(host.clientHeight, Math.round(vh * HOLD));
+    ink.load(br);
+    ink.size(w, tall, Math.min(3, devicePixelRatio, Math.sqrt(MOST / (w * tall))));
     canvas.style.height = `${tall}px`;
     if (!canvas.isConnected) host.append(canvas);
     top = -1;
     if (Number.isNaN(at)) at = br.first - 1;
     root.classList.add('breaks');
-    if (!open) return;
-    if (still) begin();
-    else {
-      draw();
-      go();
-    }
-  };
+    if (open) begin();
+  });
   const begin = () => {
     open = true;
     if (!br) return;

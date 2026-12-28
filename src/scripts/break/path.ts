@@ -1,7 +1,10 @@
-// Where the wall breaks. A crack goes the easiest way through the wall: the wall's strength is uneven, a word on it is a
+// The way the wall breaks. A crack goes the easiest way through the wall: the wall's strength is uneven, a word on it is a
 // place it never crosses, a picture hangs over it; where words take the page's whole width, as on a phone, it runs off the
 // page's edge and comes back past them. From that map the one long break is found, from the logo's light at the
 // top of the page to the name at its foot, and the smaller ones that leave it.
+
+import { drift, hash, rng } from './chance';
+import { CORNER, GLOW, PIECE, shape, type Line, type Point, type Shape } from './shape';
 
 export interface Box {
   l: number;
@@ -14,55 +17,28 @@ export interface Plan {
   w: number;
   h: number;
   vh: number;
-  /** Words and drawings, never crossed; pictures, passed behind; those of them that nothing is to be drawn under. */
+  /** Words and drawings, never crossed; pictures, passed behind; and what nothing is drawn under: a picture still to come up,
+   *  the gap between two of a row. */
   words: Box[];
   covers: Box[];
   rising: Box[];
-  from: [number, number];
-  to: [number, number];
-  /** 1 on a computer; the size of everything on a phone. */
+  from: Point;
+  to: Point;
+  /** 1 on a computer; on a phone the air round things is less. And how large the break is drawn. */
   size: number;
+  big: number;
   seed: number;
 }
-/** The numbers of one piece of a crack: x0 y0 x1 y1, its width at each end, how far the page is scrolled as it comes to each
- *  end, and how far it is from there to the name's light (-1 for a crack that leaves the long one). */
-export const PIECE = 9;
-/** Of one place where the face of the wall came off: x y, its radius, its depth, and the scroll. */
-export const CHIP = 5;
-export interface Break {
-  pieces: Float32Array;
-  chips: Float32Array;
+export interface Break extends Shape {
+  /** How large things are on it. */
+  big: number;
   /** The scroll at which it starts, and at which it reaches the name. */
   first: number;
   last: number;
 }
 
-const rng = (seed: number) => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-const hash = (x: number, y: number, s: number) => {
-  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
-/** A value that wanders between 0 and 1 over the wall. */
-const drift = (x: number, y: number, s: number) => {
-  const x0 = Math.floor(x),
-    y0 = Math.floor(y),
-    u = x - x0,
-    v = y - y0,
-    a = u * u * (3 - 2 * u),
-    b = v * v * (3 - 2 * v);
-  const p = hash(x0, y0, s) * (1 - a) + hash(x0 + 1, y0, s) * a;
-  const q = hash(x0, y0 + 1, s) * (1 - a) + hash(x0 + 1, y0 + 1, s) * a;
-  return p * (1 - b) + q * b;
-};
-
 export function findBreak(plan: Plan): Break {
-  const { w, h, vh, size, seed } = plan;
+  const { w, h, vh, size, big, seed } = plan;
   const rand = rng(seed);
   const cell = size < 1 ? 7 : 10;
   // the map reaches OUT cells past the page's edges
@@ -87,7 +63,8 @@ export function findBreak(plan: Plan): Break {
       cost[i] = Math.exp(3 * a + 2.6 * b + 1.5 * c);
       const side = Math.min(x, gw - 1 - x) - OUT; // from the page's edge
       if (side < 0) {
-        cost[i] = 1.6 + a + b;
+        // a little way off it, so that nothing of the break shows along the edge itself
+        cost[i] = (1.6 + a + b) * (side > -3 ? 3 : 1);
         free[i] = 2;
       } else if (side < 2) cost[i] *= 2.5;
     }
@@ -201,22 +178,22 @@ export function findBreak(plan: Plan): Break {
   };
 
   // ---------- the bare bands between the page's parts: the long break swings from one side to the other through them ----------
-  const bare: { y: number; h: number }[] = [];
+  const bands: { y: number; h: number }[] = [];
   let run = 0;
   for (let y = 0; y <= gh; y++) {
     let open = 0;
     if (y < gh) for (let x = 0; x < gw; x++) open += free[y * gw + x] === 1 ? 1 : 0;
     if (y < gh && open > (gw - 2 * OUT) * 0.93) run++;
     else {
-      if (run * cell > 70 * size) bare.push({ y: (y - run / 2) * cell, h: run * cell });
+      if (run * cell > 70 * size) bands.push({ y: (y - run / 2) * cell, h: run * cell });
       run = 0;
     }
   }
   const top = plan.from[1],
     foot = plan.to[1];
-  const stops: [number, number][] = [plan.from];
+  const stops: Point[] = [plan.from];
   let side = rand() < 0.5 ? 0 : 1;
-  for (const b of bare) {
+  for (const b of bands) {
     if (b.y < top + 120 * size || b.y > foot - 200 * size) continue;
     if (b.y - stops[stops.length - 1][1] < 260 * size) continue;
     side = 1 - side;
@@ -227,14 +204,43 @@ export function findBreak(plan: Plan): Break {
   const straight = 46 * size;
   stops.push([plan.to[0], Math.max(top + 40, foot - straight)]);
 
-  const main: number[] = [];
-  for (let i = 1; i < stops.length; i++) {
-    const a = at(...stops[i - 1]),
-      b = at(...stops[i]);
-    spread([a], b);
-    const p = back(b);
-    main.push(...(main.length ? p.slice(1) : p));
+  const leg = (a: Point, b: Point) => {
+    const goal = at(...b);
+    spread([at(...a)], goal);
+    return back(goal);
+  };
+  const legs = stops.slice(1).map((b, i) => leg(stops[i], b));
+  /** Whether the way turns back on itself where two legs meet, as no crack does. */
+  const hairpin = (a: number[], b: number[]) => {
+    const n = Math.round((190 * size) / cell),
+      c = a[a.length - 1],
+      p = a[Math.max(0, a.length - 1 - n)],
+      q = b[Math.min(b.length - 1, n)];
+    const row = (i: number) => (i / gw) | 0;
+    const ux = (c % gw) - (p % gw),
+      uy = row(c) - row(p),
+      vx = (q % gw) - (c % gw),
+      vy = row(q) - row(c);
+    return ux * vx + uy * vy < 0.35 * Math.hypot(ux, uy) * Math.hypot(vx, vy);
+  };
+  // there it takes the band's other side; and if that is no better, it goes straight on
+  for (let i = 1; i < stops.length - 1;) {
+    if (!hairpin(legs[i - 1], legs[i])) {
+      i++;
+      continue;
+    }
+    const other: Point = [w - stops[i][0], stops[i][1]],
+      to = leg(stops[i - 1], other),
+      on = leg(other, stops[i + 1]);
+    if (hairpin(to, on)) {
+      stops.splice(i, 1);
+      legs.splice(i - 1, 2, leg(stops[i - 1], stops[i]));
+    } else {
+      stops[i++] = other;
+      legs.splice(i - 2, 2, to, on);
+    }
   }
+  const main = legs.flatMap((p, i) => (i ? p.slice(1) : p));
   // where the way comes back over itself, the loop is left out
   const seen = new Map<number, number>();
   const way: number[] = [];
@@ -248,7 +254,7 @@ export function findBreak(plan: Plan): Break {
   }
 
   // ---------- from the map's cells to a line ----------
-  const point = (i: number): [number, number] => {
+  const point = (i: number): Point => {
     const x = i % gw,
       y = (i / gw) | 0;
     return [
@@ -256,8 +262,8 @@ export function findBreak(plan: Plan): Break {
       (y + 0.5 + 0.7 * (hash(x, y, seed + 6) - 0.5)) * cell,
     ];
   };
-  const soften = (p: [number, number][]) => {
-    const q: [number, number][] = p.map((a, i) =>
+  const soften = (p: Point[]) => {
+    const q: Point[] = p.map((a, i) =>
       i === 0 || i === p.length - 1
         ? a
         : [(p[i - 1][0] + 2 * a[0] + p[i + 1][0]) / 4, (p[i - 1][1] + 2 * a[1] + p[i + 1][1]) / 4],
@@ -291,25 +297,23 @@ export function findBreak(plan: Plan): Break {
   }
   const whole = along[N - 1] || 1;
   /** How broken the wall is there: more towards the foot. */
-  const harm = (i: number) => 0.68 + 0.32 * (along[i] / whole);
+  const harm = (i: number) => 0.7 + 0.3 * (along[i] / whole);
 
-  const pieces: number[] = [];
-  const width = new Float32Array(N);
+  // ---------- how far it opens: mostly a hair, and in places wide. Into the name it comes thin, the red already in it ----------
+  const lines: Line[] = [];
+  const width: number[] = [],
+    ember: number[] = [];
   for (let i = 0; i < N; i++) {
-    const a = along[i];
-    const v = drift(a / 90, 3.7, seed + 9),
-      u = drift(a / 26, 9.1, seed + 10);
-    let wide = (2 + 3.6 * harm(i)) * size * (0.45 + 0.95 * v * v + 0.35 * u);
-    wide *= Math.min(1, 0.12 + a / (150 * size)); // it starts from nothing
-    width[i] = wide;
+    const a = along[i] / big,
+      left = (whole - along[i]) / big;
+    const swell = 0.7 * drift(a / 150, 3.7, seed + 9) + 0.3 * drift(a / 45, 9.1, seed + 10);
+    let wide = 0.55 + 7.4 * harm(i) * Math.max(0, swell - 0.2) ** 1.6;
+    wide *= Math.min(1, 0.15 + a / 60); // it starts from nothing
+    if (left < 90) wide = Math.min(wide, 1.2 + left / 30);
+    width.push(wide * big);
+    ember.push(Math.max(0, 1.25 - left / 170));
   }
-  // into the name's light it narrows again
-  for (let i = N - 1, a = 0; i >= 0 && a < 90 * size; i--) {
-    a = whole - along[i];
-    width[i] = Math.min(width[i], (1.4 + (a / (90 * size)) * 3) * size);
-  }
-  for (let i = 1; i < N; i++)
-    pieces.push(...trunk[i - 1], ...trunk[i], width[i - 1], width[i], s[i - 1], s[i], whole - along[i]);
+  lines.push({ p: trunk, s: [...s], w: width, e: ember });
 
   // ---------- what leaves it: the easiest ways from the long break to places round it; where several go the same way first,
   // they share it, and it is wider ----------
@@ -337,7 +341,7 @@ export function findBreak(plan: Plan): Break {
       if (trunk[k] && trunk[k][1] > foot - 70 * size) continue; // the name's own air
       // in bursts: a stretch with many, then a clean one
       const burst = drift(along[k] / (340 * size), 5.5, seed + 12);
-      const p = 0.62 * harm(k) * Math.exp(-len[i] / (150 * size)) * Math.max(0, (burst - 0.32) * 2.6);
+      const p = 0.5 * harm(k) * Math.exp(-len[i] / (140 * size)) * Math.max(0, (burst - 0.32) * 2.6);
       if (rand() < p) tips.push(i);
     }
   for (const t of tips) for (let j = t; from[j] >= 0; j = from[j]) flow[j]++;
@@ -353,67 +357,56 @@ export function findBreak(plan: Plan): Break {
       else kids.set(p, [j]);
     }
   /** One line from a place on another line to its end; the broadest way on at each fork is its own, the others start there. */
-  const grow = (p0: [number, number], first: number, s0: number, w0: number) => {
-    const queue: [[number, number], number, number, number][] = [[p0, first, s0, w0]];
+  const grow = (p0: Point, first: number, s0: number, w0: number, e0: number) => {
+    const queue: [Point, number, number, number, number][] = [[p0, first, s0, w0, e0]];
     while (queue.length) {
-      const [start, c0, sBorn, wBorn] = queue.shift()!;
-      let pts: [number, number][] = [start];
+      const [start, c0, born, wide, red] = queue.shift()!;
       const cells = [c0];
-      let c = c0;
-      for (;;) {
+      for (let c = c0; ;) {
         const next = (kids.get(c) || []).sort((a, b) => flow[b] - flow[a]);
         if (!next.length) break;
         c = next[0];
         cells.push(c);
       }
-      cells.forEach((i) => pts.push(point(i)));
-      pts = soften(pts);
-      let sNow = sBorn,
-        wNow = Math.min(wBorn * 0.72, (0.75 + 0.62 * Math.sqrt(flow[c0])) * size);
-      const total = pts.length - 1;
-      for (let i = 1; i < pts.length; i++) {
-        const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-        const left = 1 - i / total;
-        const f = Math.min(wBorn * 0.72, (0.75 + 0.62 * Math.sqrt(flow[cells[i - 1]])) * size);
-        const v = 0.6 + 0.75 * drift(pts[i][0] / 34, pts[i][1] / 34, seed + 14);
-        const wNext = Math.max(0.16 * size, f * v * Math.min(1, 0.1 + left * 2.4));
-        const sNext = sNow + l * 0.62;
-        pieces.push(...pts[i - 1], ...pts[i], wNow, wNext, sNow, sNext, -1);
+      const p = soften([start, ...cells.map(point)]);
+      const own: Line = { p, s: [born], w: [Math.min(wide * 0.6, 1.5 * big)], e: [red] };
+      const total = p.length - 1;
+      for (let i = 1; i <= total; i++) {
+        const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]),
+          left = 1 - i / total;
+        own.s.push(own.s[i - 1] + l * 0.62);
+        own.w.push(
+          Math.min(wide * 0.6, (0.4 + 0.38 * Math.sqrt(flow[cells[i - 1]])) * big) * Math.min(1, 0.1 + left * 2.2),
+        );
+        own.e.push(red * left);
         // the others that start here
-        for (const o of kids.get(cells[i - 1]) || []) if (o !== cells[i]) queue.push([pts[i], o, sNext, wNext * 1.2]);
-        sNow = sNext;
-        wNow = wNext;
+        for (const o of kids.get(cells[i - 1]) || [])
+          if (o !== cells[i]) queue.push([p[i], o, own.s[i], own.w[i] * 1.4, own.e[i] * 0.7]);
       }
+      lines.push(own);
     }
   };
   way.forEach((c, i) => {
-    for (const k of kids.get(c) || []) grow(trunk[i], k, s[i], width[i]);
+    for (const k of kids.get(c) || []) grow(trunk[i], k, s[i], width[i] + 0.9 * big, ember[i] * 0.6);
   });
 
-  // ---------- where the face came off: along the long break, at its bends and forks ----------
-  const chips: number[] = [];
-  for (let i = 3; i < N - 8; i++) {
-    const a = trunk[i - 2],
-      b = trunk[i],
-      c = trunk[i + 2];
-    const turn = Math.abs(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]));
-    const bend = Math.min(turn, 2 * Math.PI - turn);
-    const fork = kids.has(way[i]) ? 0.3 : 0;
-    if (rand() > 0.1 * harm(i) + 0.12 * bend + fork * harm(i)) continue;
-    const r = (3.5 + 11 * rand() * rand() * (0.6 + harm(i))) * size;
-    const o = rand() * Math.PI * 2;
-    chips.push(b[0] + Math.cos(o) * r * 0.55, b[1] + Math.sin(o) * r * 0.55, r, 0.35 + 0.4 * rand(), s[i] + 20);
-  }
-
-  // ---------- under a picture still to come up, nothing but a little inside its edge ----------
+  // ---------- under a picture, and in the gap between two, nothing but a little inside the edge ----------
   const edge = 12 * size;
   const under = (x: number, y: number) =>
     plan.rising.some((b) => x > b.l + edge && x < b.r - edge && y > b.t + edge && y < b.b - edge);
-  const bared = (list: number[], step: number, x: number, y: number) => {
+  const shown = (list: Float32Array, step: number, each = 1) => {
     const kept: number[] = [];
-    for (let i = 0; i < list.length; i += step)
-      if (!under(list[i], list[i + 1]) || !under(list[i + x], list[i + y])) kept.push(...list.slice(i, i + step));
+    for (let i = 0; i < list.length; i += step * each)
+      if (!under(list[i], list[i + 1])) for (let j = 0; j < step * each; j++) kept.push(list[i + j]);
     return new Float32Array(kept);
   };
-  return { pieces: bared(pieces, PIECE, 2, 3), chips: bared(chips, CHIP, 0, 1), first: s[0], last: s[N - 1] };
+  const made = shape(lines, big, seed, (x, y) => free[at(x, y)] !== 0);
+  return {
+    big,
+    pieces: shown(made.pieces, PIECE),
+    glows: shown(made.glows, GLOW),
+    splinters: shown(made.splinters, CORNER, 3),
+    first: s[0],
+    last: s[N - 1],
+  };
 }

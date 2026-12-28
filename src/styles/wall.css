@@ -1,8 +1,42 @@
-/* The wall: the ground of every page (Wall.astro). A plain dark wall, the break that runs down it (scripts/break), and over the
-   whole page a fine still grain: points of white, about a thirtieth of it on average. It lifts every black a little and leaves
-   white alone, so the page, its pictures and its films are one quiet surface. */
+/* The ground of every page (Wall.astro): a plain dark wall, the break that runs down it (scripts/break), a soft blur at the
+   window's foot, and over all of it a fine still grain: points of white, about a thirtieth of it on average. It lifts every black
+   a little and leaves white alone, so the page, its pictures and its films are one quiet surface.
+   What is fixed to the window (the header, the phone's bar and menu, a window that opens) stands above the grain, plain, in the
+   colour the wall is seen in (--wall-seen). */
 :root {
-  --grain: url('/img/wall/grain.png') 0 0 / 128px 128px;
+  --grain: url('/img/wall/grain.png') 0 0 / var(--grain-size) var(--grain-size);
+  /* a point of the grain to a point of the screen (its tile is 240 by 240): on a finer screen it is finer, never blurred */
+  --grain-size: 240px;
+}
+@media (min-resolution: 1.12dppx) {
+  :root {
+    --grain-size: 192px;
+  }
+}
+@media (min-resolution: 1.37dppx) {
+  :root {
+    --grain-size: 160px;
+  }
+}
+@media (min-resolution: 1.7dppx) {
+  :root {
+    --grain-size: 120px;
+  }
+}
+@media (min-resolution: 2.3dppx) {
+  :root {
+    --grain-size: 91.43px; /* 2.625 */
+  }
+}
+@media (min-resolution: 2.8dppx) {
+  :root {
+    --grain-size: 80px;
+  }
+}
+@media (min-resolution: 3.3dppx) {
+  :root {
+    --grain-size: 68.57px; /* 3.5 */
+  }
 }
 body {
   position: relative; /* the wall and the grain are as long as the page */
@@ -19,19 +53,38 @@ body {
   z-index: -1;
   background: var(--wall);
 }
-/* over everything but the 18+ door (gate.css), which is a film of its own */
 .grain {
-  z-index: 98;
+  z-index: 40;
   background: var(--grain);
 }
-/* A window opened over the page (Ask, Apply, Book) stands above all of it, the grain too: it has its own. */
-dialog::after {
+/* A soft light falls on the wall where a page begins and where it ends. It is the grain again, lying thicker there: a plain
+   gradient as dim as this goes down in steps that show, and grain doesn't. It is out by the window's edges, so the header, the
+   phone's bar and the strips round them keep one colour with the wall. */
+.wall::before,
+.wall::after {
   content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 98;
-  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  height: 720px;
   background: var(--grain);
+  background-position: calc(var(--grain-size) / 2) calc(var(--grain-size) / 3); /* points of its own, not the page's twice */
+  -webkit-mask-image: radial-gradient(72% 50% at var(--lamp-x) 50%, var(--fall));
+  mask-image: radial-gradient(72% 50% at var(--lamp-x) 50%, var(--fall));
+  --fall: #000, rgb(0 0 0 / 0.46) 38%, rgb(0 0 0 / 0.13) 68%, transparent;
+}
+.wall::before {
+  top: 0;
+  --lamp-x: 60%;
+}
+.wall::after {
+  bottom: var(--dock);
+  --lamp-x: 50%;
+}
+/* the home page begins with a film as large as the window: its light is under that */
+body:has(.hv) .wall::before {
+  top: calc(100svh - var(--dock) - 160px);
 }
 /* the break: one screen and a little more of it at a time, moved down the page in steps */
 .wall-break {
@@ -42,10 +95,77 @@ dialog::after {
   width: 100%;
 }
 
+/* At the window's foot the page rises out of a soft blur, in four steps, the sharpest at the top. It begins under the first
+   screen, which is there to be seen whole, and goes once the page's last line is in sight (Wall.astro, html.at-end). */
+.mist {
+  position: absolute;
+  z-index: 38;
+  inset: calc(100svh - var(--dock)) 0 0;
+  display: flex;
+  align-items: end;
+  overflow: clip;
+  pointer-events: none;
+}
+.mist > div {
+  position: sticky;
+  bottom: var(--dock);
+  flex: 1;
+  height: 118px;
+}
+.mist i {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--soft));
+  backdrop-filter: blur(var(--soft));
+  -webkit-mask-image: linear-gradient(0deg, #000 var(--whole), transparent var(--none));
+  mask-image: linear-gradient(0deg, #000 var(--whole), transparent var(--none));
+  transition: opacity 0.4s ease;
+}
+.mist i:nth-child(1) {
+  --soft: 1px;
+  --whole: 62%;
+  --none: 100%;
+}
+.mist i:nth-child(2) {
+  --soft: 3px;
+  --whole: 38%;
+  --none: 76%;
+}
+.mist i:nth-child(3) {
+  --soft: 6px;
+  --whole: 16%;
+  --none: 52%;
+}
+.mist i:nth-child(4) {
+  --soft: 12px;
+  --whole: 0%;
+  --none: 32%;
+}
+html.at-end .mist i,
+html.dock-away .mist i {
+  opacity: 0;
+}
+/* a legal document is read to the window's very foot */
+html:not(.js) .mist,
+body:has(.legal) .mist {
+  display: none;
+}
+@media (max-width: 899px) {
+  .mist > div {
+    height: 76px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mist {
+    display: none;
+  }
+}
+
 /* printed, the page is black on white: no wall */
 @media print {
   .wall,
-  .grain {
+  .grain,
+  .mist {
     display: none;
   }
 }

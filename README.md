@@ -70,7 +70,7 @@ Photographs and films: [docs/content.md](docs/content.md).
    the keyboard and of screen readers, and is set up piece by piece in the browser's idle moments
    (`src/scripts/door.ts`), so that pressing the key is one light step. The line carries first what the door needs, its film
    and its scene, then the page's own film.
-3. Once the page is free, the way the wall breaks is worked out for it, in an idle moment, and drawn as the page scrolls
+3. Once the page is free, the way the wall breaks is worked out for it, in a worker, and drawn as the page scrolls
    (`src/scripts/break`).
 
 Without scripts every page can be read. With less motion asked for, everything is simply there.

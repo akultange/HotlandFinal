@@ -46,7 +46,7 @@
   white-space: nowrap;
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;
-  background-color: rgb(12 12 13 / 0.5);
+  background-color: rgb(12 12 12 / 0.5);
   box-shadow: var(--ctl-line);
   transition:
     color 0.4s var(--ease-on),
@@ -233,7 +233,7 @@
 
 /* ---------- «Звонок», on the phone's bar and in its menu: light steel, dark words ---------- */
 .mbar-call {
-  color: #141415;
+  color: #141414;
   background: #d5d8da;
 }
 .mbar-call:active {

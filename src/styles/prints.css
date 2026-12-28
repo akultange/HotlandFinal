@@ -3,7 +3,6 @@
 
 :root {
   --edge: 1px solid rgb(167 174 179 / 0.16);
-  --on-wall: 0 30px 56px -30px rgb(0 0 0 / 0.88), 0 8px 18px -8px rgb(0 0 0 / 0.5); /* the shadow of a print */
   --grade: none; /* the photographs are graded in their files (tools/grade); a frame that wants more sets this */
   /* a room's edge: one curve over one distance, set in the screen's measure rather than the room's */
   --fade-d: min(clamp(150px, 34svh, 320px), 34%);
@@ -82,8 +81,8 @@
   background: linear-gradient(
     180deg,
     transparent 0 38%,
-    rgb(12 12 13 / 0.55) 47%,
-    rgb(12 12 13 / 0.93) 56%,
+    rgb(12 12 12 / 0.55) 47%,
+    rgb(12 12 12 / 0.93) 56%,
     var(--room-black) 62%
   );
 }

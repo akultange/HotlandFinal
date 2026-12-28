@@ -38,17 +38,26 @@ film is too, the key simply hanging there, and the page's own film comes in its 
 
 ## The ground
 
-Every page stands on one plain dark wall, without a picture in it, so that everything on it can be read. A fine, still grain
-lies over the whole page, its photographs and films too: it lifts black a little and leaves white alone, and the page becomes
-one calm surface (`src/styles/wall.css`).
+Every page stands on one plain dark wall, without a picture in it, so that everything on it can be read (`src/styles/wall.css`).
 
-The wall breaks as the page is read. One long crack starts under the logo's light at the top, runs with the reader in jumps,
-the red still hot where it has just gone, goes round every word and behind every picture, and at the foot of the page strikes
-the L of the club's name, which lights. A crack takes the easiest way through a wall, and so does this one: the wall has an
-uneven strength, a word can't be crossed, and the way is found from that, once for a page and a window
-(`src/scripts/break/path.ts`; what stands where, `page.ts`). A WebGL canvas draws first how deep the break is, then the light
-on it (`draw.ts`). Without a graphics card the wall stays whole and nothing else changes; with less motion asked for, it is
-broken from the start and holds still.
+- **The grain.** Fine and still, over the whole page, its photographs and films too: it lifts black a little and leaves white
+  alone, and the page becomes one calm surface. A point of it is a point of the screen, whatever the screen
+  (`tools/pictures/grain.mjs`). What is fixed to the window (the header, the phone's bar and menu, a window that opens) stands
+  above it, plain, in the colour the wall is seen in: a phone's browser paints the strips round the page in the same.
+- **The light.** Soft, where a page begins and where it ends. It is made of the same grain, lying thicker, because a gradient
+  that dim goes down in steps. For the same reason nothing on the wall throws a black shadow.
+- **The blur.** At the window's foot the page rises out of a soft one, in four steps. The first screen, a legal document and the
+  page's last line are clear of it.
+- **The break.** One long crack starts under the logo's light at the top, runs with the reader in jumps, the red still hot where
+  it has just gone, goes round every word and behind every picture, and at the foot of the page strikes the L of the club's
+  name, which lights.
+
+A crack takes the easiest way through a wall, and so does this one (`src/scripts/break`): the wall has an uneven strength, a word
+can't be crossed, and the way is found from that, once for a page and a window, in a worker (`path.ts`; what stands where,
+`page.ts`). Its two edges are one jagged line drawn apart, so they fit, and it closes to a hair wherever it runs along the pull
+(`shape.ts`). In a WebGL canvas it is black between them, the plaster is bare along them where the wall's dark skin came off, and
+the red is deep inside (`draw.ts`). Without a graphics card the wall stays whole and nothing else changes; with less motion asked
+for, it is broken from the start and holds still.
 
 ## Type
 
@@ -65,7 +74,7 @@ and the build sizes a name to its place. Chinese is set in the reader's own syst
 | Red      | `#860c12`, the main action only                              |
 | Light    | `#e3160b`, its core `#ffe2d4`                                |
 | Bordeaux | `#3e0005`, velvet: membership                                |
-| Ground   | `#0c0c0d`, seen as `#141415` under its grain                 |
+| Ground   | `#0c0c0c`, seen as `#141414` under its grain                 |
 
 ## Pictures
 

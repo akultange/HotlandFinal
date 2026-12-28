@@ -208,7 +208,7 @@ html.motion.breaks .ftg-name.is-lit .logo-sign {
 }
 .ftg-pol-list {
   position: absolute;
-  z-index: 5;
+  z-index: 41; /* over the grain, as all that floats */
   right: -18px;
   bottom: calc(100% + 12px);
   padding: 14px 18px;

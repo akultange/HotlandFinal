@@ -1,5 +1,5 @@
 /* "Request a call" and "Ask a question" (Ask.astro). A card in the middle of the screen (a sheet rising from the
-   bottom on phones): matte lacquer inside one hairline, square, over the page smoked (solid, never blurred). It
+   bottom on phones): the wall's own colour inside one hairline, square, over the page smoked (solid, never blurred). It
    speaks the booking window's language (apply.css: the plates, what is chosen framed in shirt white over its lit
    seam, the fields, the consent, the message at the foot, the sign that it is sent). */
 
@@ -27,7 +27,7 @@ html.ask-lock {
   flex-direction: column;
   gap: 22px;
   padding: 18px var(--ask-pad) var(--ask-pad);
-  background: var(--lacquer);
+  background: var(--wall-seen);
   box-shadow: inset 0 0 0 1px var(--rule-2);
 }
 /* the screen's height as it is now, so the card ends above a phone's keyboard */
