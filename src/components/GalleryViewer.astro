@@ -11,7 +11,12 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<dialog class="gxv" id="gxv" aria-label={say(lang, 'Рисунок на весь экран', 'Drawing, full screen', '全屏画作')} data-lenis-prevent>
+<dialog
+  class="gxv"
+  id="gxv"
+  aria-label={say(lang, 'Рисунок на весь экран', 'Drawing, full screen', '全屏画作')}
+  data-lenis-prevent
+>
   <div class="gxv-stage" aria-live="polite"></div>
   <button class="ic-btn gxv-close" type="button" aria-label={ui[lang].close}>
     <Icon name="close" />
@@ -44,13 +49,16 @@ const { lang } = Astro.props;
     /** A panel's drawing, as large as this screen has room for; until it has come, the copy the page already shows. */
     function large(panel: HTMLElement) {
       const small = panel.querySelector('img')!;
-      const [w, h] = ['width', 'height'].map((side) => Number(small.getAttribute(side)));
-      const img = new Image(w, h);
+      const here = small.complete && small.naturalWidth > 0;
+      const shape = here
+        ? small.naturalWidth / small.naturalHeight
+        : Number(small.getAttribute('width')) / Number(small.getAttribute('height'));
+      const img = new Image();
       img.alt = small.alt;
       img.draggable = false;
-      img.style.setProperty('--shape', String(w / h));
-      if (small.currentSrc) img.style.backgroundImage = `url("${small.currentSrc}")`;
-      img.sizes = `min(100vw, ${Math.round((100 * w) / h)}vh)`;
+      img.style.setProperty('--shape', shape.toFixed(4));
+      if (here) img.style.backgroundImage = `url("${small.currentSrc}")`;
+      img.sizes = `min(100vw, ${Math.round(100 * shape)}vh)`;
       img.srcset = small.srcset;
       img.src = small.src;
       return img;
@@ -127,6 +135,12 @@ const { lang } = Astro.props;
       const views = panel && panel.closest('[data-views]');
       if (!views) return;
       list = Array.from(views.querySelectorAll<HTMLElement>('[data-view]')).filter((el) => !el.closest('[hidden]'));
+      // in the order they are seen: a phone lays a page in another
+      const place = new Map(list.map((el) => [el, el.getBoundingClientRect()]));
+      list.sort((a, b) => {
+        const [one, two] = [place.get(a)!, place.get(b)!];
+        return Math.round(one.top - two.top) || one.left - two.left;
+      });
       from(panel);
       void show(list.indexOf(panel));
       open();

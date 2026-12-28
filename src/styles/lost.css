@@ -1,0 +1,104 @@
+/* The page that isn't there (pages/404.astro): one screen, the name on the left as large as a poster's, the drawing running off the right. */
+.lost {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding-top: var(--hdr);
+  overflow-x: clip;
+}
+.lost-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 59vw;
+  aspect-ratio: auto;
+}
+.lost-art > img {
+  object-position: 44% 50%;
+}
+.lost-art > .shade {
+  --sh: 16%;
+}
+.lost-art > .shade.is-left {
+  --sh: 36%;
+}
+.lost-in {
+  z-index: 3;
+  padding-block: 32px 40px;
+}
+.lost-h {
+  max-width: 5em;
+  font-size: min(13vw, 18.4svh, 200px);
+  line-height: 0.88;
+}
+.lost-lead {
+  display: grid;
+  gap: 4px;
+  margin-top: clamp(16px, 2.6svh, 30px);
+}
+.lost-lead > [lang] {
+  font-size: var(--text);
+  color: var(--fg-2);
+}
+.lost .btns {
+  margin-top: clamp(20px, 3.4svh, 36px);
+}
+/* On a wide screen the words begin further in, and the drawing with them. On a low or a narrow one it stands closer to the edge; on the
+   narrow one (a phone on its side too) the two quiet buttons go under the red one. */
+@media (min-width: 1500px) {
+  .lost-art {
+    width: calc(59vw - (100vw - 1440px) * 0.3);
+  }
+}
+@media (max-height: 720px) and (max-width: 1499px) {
+  .lost-art {
+    width: 55vw;
+  }
+}
+@media (max-width: 1240px) {
+  .lost-art {
+    width: 52vw;
+  }
+  .lost-h {
+    font-size: min(12vw, 18.4svh);
+  }
+  .lost .btns {
+    max-width: 380px;
+  }
+}
+/* a phone, a tablet held upright: the drawing first, the words on its foot */
+@media (max-width: 899px) and (min-height: 501px) {
+  .lost {
+    display: block;
+    min-height: 0;
+    padding: 0 0 96px;
+  }
+  .lost-art {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: min(122vw, 54svh);
+  }
+  /* his head stays clear of the bar over it */
+  .lost-art > img {
+    inset: auto 0 0;
+    height: calc(100% - var(--hdr) - 6px);
+  }
+  .lost-art > .shade {
+    --sh: 34%;
+  }
+  .lost-art > .shade.is-left {
+    display: none;
+  }
+  .lost-in {
+    margin-top: -64px;
+    padding-block: 0;
+  }
+  .lost-h {
+    max-width: none;
+    font-size: min(21.4vw, 150px);
+  }
+  .lost .btns {
+    max-width: none;
+  }
+}

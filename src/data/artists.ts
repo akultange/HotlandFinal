@@ -1,183 +1,140 @@
-// The artists, for the home page's «Резиденты»: the row of portraits and the spotlight stage both read them from
-// here.
-
-/** Where her eyes are in a photograph: the point between her pupils (shares of the photo's width and height, from
- *  its top left) and how tall her face is (a share of the photo's height). */
+// The club's artists: the home page's «Резиденты» (Residents.astro) and the story that opens from it (ArtistStory.astro).
 import type { L } from './i18n';
-type Eyes = { x: number; y: number; face: number };
-/** How a card shows one photograph: zoomed by `z` around her eyes, which are at `x`, `y` in the photo. */
-type Shot = { z: number; x: number; y: number };
-/** A card's framing: where her eyes land on the card (`ox`, `oy`, shares of its width and height), her portrait's
- *  shot (`a`) and her second photograph's (`b`). */
-type Frame = { ox: number; oy: number; a: Shot; b?: Shot };
 
-/** Each artist: her portrait (public/media/<photo>.webp), maybe a second one that the pointer reveals
- *  (public/media/<hot>.webp, the same 3:4), her stage name, what the portrait shows (alt), two short lines. */
 type Artist = {
-  photo: string;
-  hot?: string;
+  /** Her portrait, a drawing of her head and shoulders: public/media/<portrait>.webp. */
+  portrait: string;
+  /** Her stage name. */
   name: L;
-  /** Her role, under her name on the home page («Резиденты», Residents.astro). One word, lowercase: the line
-   *  sets it in capitals. In Russian on the Russian site. */
+  /** Her role, one word. In Russian on the Russian site. */
   role: { ru: string; en: string; zh?: string };
+  /** What the drawing shows. */
   alt: L;
+  /** Two short lines about her. */
   ru: [string, string];
   en: [string, string];
   zh: [string, string];
-  eyes: [Eyes, Eyes?];
+  /** Where her face is in the drawing: its middle across, the line of her eyes down (shares of its width and height). Each one's eyes
+   *  come to the same height on the screen; `zoom` brings the faces to one size. */
+  face: { x: number; eyes: number; zoom: number };
+  /** How much of the drawing's foot closes into black, a share of its height. */
+  foot: number;
+  /** Her chin is at the drawing's very foot: the strokes that close it leave the middle clear. */
+  chin?: boolean;
+  /** Her hair is cut by the drawing's own top: the picture ends a little lower, on the curve of her head. */
+  crown?: boolean;
+  /** Her shoulder is cut by the drawing's left side: it closes into black there too. */
+  side?: boolean;
 };
+
 export const artists: Artist[] = [
   {
-    photo: 'model-08-red-coat',
-    hot: 'model-08-red-coat-hot',
+    portrait: 'ink-res-01',
     name: { ru: 'Камилла', en: 'Camilla', zh: '卡米拉' },
     role: { ru: 'дива', en: 'diva' },
     alt: {
-      ru: 'Артистка в длинном красном пальто с бокалом шампанского на бархатном диване',
-      en: 'An artist in a long red coat with a glass of champagne on a velvet sofa',
-      zh: '身穿红色长外套、手持香槟的艺人坐在天鹅绒沙发上',
+      ru: 'Рисунок тушью. Камилла вполоборота: длинные волнистые тёмные волосы, густые брови, красные губы, на плечах красное пальто',
+      en: 'An ink drawing. Camilla in three-quarter view: long wavy dark hair, heavy brows, red lips, a red coat on her shoulders',
+      zh: '水墨画。侧身的卡米拉：深色长卷发，浓眉，红唇，肩披红色大衣',
     },
     ru: ['Красное пальто.', 'Бокал шампанского.'],
     en: ['A red coat.', 'A glass of champagne.'],
     zh: ['红色大衣。', '一杯香槟。'],
-    eyes: [
-      { x: 0.3885, y: 0.0985, face: 0.1037 },
-      { x: 0.3331, y: 0.2681, face: 0.0924 },
-    ],
+    face: { x: 0.5, eyes: 0.431, zoom: 1 },
+    foot: 0.17,
+    crown: true,
   },
   {
-    photo: 'model-14-blue-lace',
-    hot: 'model-14-blue-lace-hot',
+    portrait: 'ink-res-06',
     name: { ru: 'Мальвина', en: 'Malvina', zh: '马尔维娜' },
     role: { ru: 'сирена', en: 'siren' },
     alt: {
-      ru: 'Артистка с голубыми волосами и татуировками, в светлом кружеве и лаковых ботфортах, на мраморном полу',
-      en: 'An artist with blue hair and tattoos, in pale lace and patent thigh-high boots, on a marble floor',
-      zh: '蓝发、带有纹身的艺人，身着浅色蕾丝和漆皮过膝靴，坐在大理石地板上',
+      ru: 'Рисунок тушью. Мальвина смотрит прямо на вас: длинные светлые волосы высоко начёсаны, глаза густо подведены, красные губы',
+      en: 'An ink drawing. Malvina looks straight at you: long light hair combed up high, heavily shadowed eyes, red lips',
+      zh: '水墨画。马尔维娜直视着您：浅色长发高高蓬起，眼妆浓重，红唇',
     },
     ru: ['Голубые волосы.', 'Её узнают с\u00a0порога.'],
     en: ['Blue hair.', 'Known from the door.'],
     zh: ['蓝色长发。', '一进门就认得出她。'],
-    eyes: [
-      { x: 0.5214, y: 0.2146, face: 0.1477 },
-      { x: 0.5049, y: 0.4318, face: 0.1276 },
-    ],
+    face: { x: 0.5, eyes: 0.565, zoom: 0.93 },
+    foot: 0.24,
+    chin: true,
   },
   {
-    photo: 'model-10-white-fur',
-    hot: 'model-10-white-fur-hot',
+    portrait: 'ink-res-03',
     name: { ru: 'Снежана', en: 'Snezhana', zh: '斯涅让娜' },
     role: { ru: 'королева', en: 'queen' },
     alt: {
-      ru: 'Артистка в белой шубе, кожаной портупее и кружевных чулках, с коктейлем в руке',
-      en: 'An artist in a white fur coat, a leather harness and lace stockings, a cocktail in her hand',
-      zh: '身穿白色皮草、皮质束带和蕾丝长筒袜的艺人，手持鸡尾酒',
+      ru: 'Рисунок тушью. Снежана чуть склонила голову: длинные прямые тёмные волосы, красные губы, на плечах белый мех',
+      en: 'An ink drawing. Snezhana, her head a little to one side: long straight dark hair, red lips, white fur on her shoulders',
+      zh: '水墨画。斯涅让娜微微侧首：深色长直发，红唇，肩披白色皮草',
     },
     ru: ['Белый мех.', 'Ни одного лишнего слова.'],
     en: ['White fur.', 'Not a word too many.'],
     zh: ['白色皮草。', '不说一句多余的话。'],
-    eyes: [
-      { x: 0.4577, y: 0.1211, face: 0.1048 },
-      { x: 0.4577, y: 0.1238, face: 0.1062 },
-    ],
+    face: { x: 0.55, eyes: 0.474, zoom: 1.03 },
+    foot: 0.17,
+    side: true,
   },
   {
-    photo: 'model-09-latex-braids',
-    hot: 'model-09-latex-braids-hot',
+    portrait: 'ink-res-02',
     name: { ru: 'Злата', en: 'Zlata', zh: '兹拉塔' },
     role: { ru: 'этуаль', en: 'étoile' },
     alt: {
-      ru: 'Блондинка с двумя косами в чёрном латексном боди и ботфортах у пилона',
-      en: 'A blonde with two braids in a black latex bodysuit and thigh-high boots by the pole',
-      zh: '梳着两条辫子的金发女子，身着黑色乳胶连体衣和过膝靴，站在钢管旁',
+      ru: 'Рисунок тушью. Злата подняла подбородок и смотрит сверху вниз: длинные распущенные волосы, серьга, красные губы, над головой красный неон',
+      en: 'An ink drawing. Zlata, her chin lifted, looks down at you: long loose hair, an earring, red lips, red neon above her head',
+      zh: '水墨画。兹拉塔扬起下巴，俯视着您：披散的长发，耳坠，红唇，头顶一道红色霓虹',
     },
-    ru: ['Две косы.', 'Пилон без единой ошибки.'],
-    en: ['Two braids.', 'Not one slip on the pole.'],
-    zh: ['两条辫子。', '钢管上从不失误。'],
-    eyes: [
-      { x: 0.4094, y: 0.0806, face: 0.0871 },
-      { x: 0.3532, y: 0.1668, face: 0.0799 },
-    ],
+    ru: ['Красный неон.', 'Пилон без единой ошибки.'],
+    en: ['Red neon.', 'Not one slip on the pole.'],
+    zh: ['红色霓虹。', '钢管上从不失误。'],
+    face: { x: 0.5, eyes: 0.432, zoom: 1 },
+    foot: 0.2,
   },
   {
-    photo: 'model-11-platinum-pole',
-    hot: 'model-11-platinum-pole-hot',
+    portrait: 'ink-res-04',
     name: { ru: 'Марлен', en: 'Marlene', zh: '玛琳' },
     role: { ru: 'шансонетка', en: 'chanteuse' },
     alt: {
-      ru: 'Артистка с платиновой стрижкой пикси, в чёрном боди и сетчатых колготках у пилона',
-      en: 'An artist with a platinum pixie cut, in a black bodysuit and fishnets by the pole',
-      zh: '铂金色短发的艺人，身着黑色连体衣和网袜，站在钢管旁',
+      ru: 'Рисунок тушью. Марлен запрокинула голову: короткие светлые волосы зачёсаны назад, тёмные тени на веках, красные губы',
+      en: 'An ink drawing. Marlene, her head tilted back: short platinum hair swept back, dark eye shadow, red lips',
+      zh: '水墨画。玛琳微仰着头：淡金色短发向后梳，深色眼影，红唇',
     },
     ru: ['Короткая стрижка.', 'Долгий взгляд.'],
     en: ['Short hair.', 'Long stare.'],
     zh: ['利落短发。', '悠长的凝视。'],
-    eyes: [
-      { x: 0.4589, y: 0.1221, face: 0.089 },
-      { x: 0.4587, y: 0.4846, face: 0.082 },
-    ],
+    face: { x: 0.52, eyes: 0.576, zoom: 1.08 },
+    foot: 0.14,
   },
   {
-    photo: 'model-12-foam',
-    hot: 'model-12-foam-hot',
+    portrait: 'ink-res-10',
     name: { ru: 'Венера', en: 'Venus', zh: '维纳斯' },
     role: { ru: 'муза', en: 'muse' },
     alt: {
-      ru: 'Артистка в пенной ванне, ладонь у шеи, позади бар',
-      en: 'An artist kneeling in foam, a hand at her neck, the bar behind her',
-      zh: '跪在泡沫中的艺人，一手抚颈，身后是酒吧',
+      ru: 'Рисунок тушью. Венера склонила голову к плечу: влажные локоны, взгляд из-под ресниц, красные губы',
+      en: 'An ink drawing. Venus, her head on one side: damp curls, a look from under her lashes, red lips',
+      zh: '水墨画。维纳斯偏着头：湿润的卷发，睫毛下的目光，红唇',
     },
     ru: ['Вышла из пены.', 'Обратно не торопится.'],
     en: ['Out of the foam.', 'In no hurry to go back.'],
     zh: ['自泡沫中诞生。', '并不急着回去。'],
-    eyes: [
-      { x: 0.5913, y: 0.1726, face: 0.1317 },
-      { x: 0.507, y: 0.2266, face: 0.1134 },
-    ],
+    face: { x: 0.53, eyes: 0.584, zoom: 1.08 },
+    foot: 0.13,
+    side: true,
   },
   {
-    photo: 'model-13-goth-pole',
-    hot: 'model-13-goth-pole-hot',
+    portrait: 'ink-res-05',
     name: { ru: 'Рэйвен', en: 'Raven', zh: '瑞雯' },
     role: { ru: 'вамп', en: 'vamp' },
     alt: {
-      ru: 'Брюнетка в чёрном кружеве, сетчатых чулках и ботинках на платформе у пилона, смотрит через плечо',
-      en: 'A brunette in black lace, fishnet stockings and platform boots at the pole, looking over her shoulder',
-      zh: '身着黑色蕾丝、网眼长筒袜和厚底靴的黑发女子站在钢管旁，回眸一望',
+      ru: 'Рисунок тушью. Рэйвен отвернулась, но смотрит на вас краем глаза: длинные тёмные волосы, тяжёлая бровь, красные губы',
+      en: 'An ink drawing. Raven, turned away, watches you out of the corner of her eye: long dark hair, a heavy brow, red lips',
+      zh: '水墨画。瑞雯侧过身去，用眼角望着您：深色长发，浓眉，红唇',
     },
     ru: ['Тяжёлые ботинки,', 'лёгкий шпагат.'],
     en: ['Heavy boots,', 'effortless splits.'],
     zh: ['沉重的靴子，', '轻盈的劈叉。'],
-    eyes: [
-      { x: 0.6054, y: 0.1681, face: 0.0811 },
-      { x: 0.6445, y: 0.2924, face: 0.0861 },
-    ],
+    face: { x: 0.5, eyes: 0.576, zoom: 1.04 },
+    foot: 0.13,
   },
 ];
-
-// Every portrait is framed on her eyes: across the row the girls' eyes are on one line and their faces about one
-// size, and her second photograph puts her eyes exactly where the first has them, her face as big.
-const EYE_LINE = 0.12; // her eyes: this share of the card's height from its top (as low as the photos allow without
-// zooming in too far: Zlata's eyes are at 8% of her photo's height)
-const FACE = 0.13; // her face: this share of the card's height, where the photo allows
-const CENTRE = 0.5; // her eyes move this much of the way toward the card's middle (0: where the photo has them)
-const ZMAX = 1.7; // never closer than this, unless the photo leaves no choice
-const SLACK = 1.06; // her second face may be this much bigger before her first is brought closer to match
-const least = (e: Eyes, ox: number, oy: number) =>
-  Math.max(1, ox / e.x, (1 - ox) / (1 - e.x), oy / e.y, (1 - oy) / (1 - e.y));
-const shot = (e: Eyes, z: number): Shot => ({ z: +z.toFixed(4), x: e.x, y: e.y });
-function frameOf([a, b]: [Eyes, Eyes?]): Frame {
-  const ox = +(a.x + CENTRE * (0.5 - a.x)).toFixed(4);
-  const oy = EYE_LINE;
-  let za = Math.max(Math.min(Math.max(FACE / a.face, 1), ZMAX), least(a, ox, oy));
-  if (!b) return { ox, oy, a: shot(a, za) };
-  let zb = Math.max((za * a.face) / b.face, least(b, ox, oy));
-  // her second face would come out bigger (its photo needs more zoom to fill the card): bring the first closer
-  if (zb > ((za * a.face) / b.face) * SLACK) {
-    za = Math.min(ZMAX, Math.max(za, (zb * b.face) / a.face / SLACK));
-    zb = Math.max((za * a.face) / b.face, least(b, ox, oy));
-  }
-  return { ox, oy, a: shot(a, za), b: shot(b, zb) };
-}
-/** Each artist's framing, in the list's order. */
-export const artistFrames: Frame[] = artists.map((m) => frameOf(m.eyes));

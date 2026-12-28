@@ -281,7 +281,7 @@ html.apl-lock body {
   background: var(--ink);
   overflow: hidden;
 }
-/* the screen's height as it is now: when a phone's keyboard comes up, the window ends above it, buttons and all */
+/* the height that is left of the screen: when a phone's keyboard comes up, the window ends above it, buttons and all */
 @supports (height: 100dvh) {
   .apl {
     height: 100dvh;
@@ -333,7 +333,8 @@ html.apl-lock body {
   object-position: 100% 50%;
 }
 
-/* the steps' page: the top bar, the step, the buttons (one column that never grows past the screen, however long a button's words are) */
+/* the steps' page: the top bar, the step, the buttons, in one column of a comfortable width (800px at most), which never grows past the
+   screen, however long a button's words are */
 .apl-box {
   position: relative;
   display: grid;
@@ -341,20 +342,19 @@ html.apl-lock body {
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
   min-height: 0;
-  padding: clamp(16px, 2vw, 30px) clamp(20px, 5vw, 88px) clamp(18px, 2.2vw, 34px);
+  padding: clamp(16px, 2vw, 30px) max(clamp(20px, 5vw, 88px), 50% - 400px) clamp(18px, 2.2vw, 34px);
 }
 .apl-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 2px solid var(--fg);
 }
 .apl-top .sheet-x {
   flex: none;
   margin-right: -11px;
 }
-/* the three steps in three words; the one you are on has her stroke under it, on the line */
+/* the three steps in three words; the one you are on has her stroke under it */
 .apl-path {
   display: flex;
   align-self: stretch;
@@ -372,8 +372,8 @@ html.apl-lock body {
 .apl-path li::after {
   content: '';
   position: absolute;
-  inset: auto -8px -7px;
-  height: 12px;
+  inset: calc(50% + 0.72em) -8px auto -5px;
+  height: 10px;
   background: var(--stroke-red) 0 50% / 100% 100% no-repeat;
   clip-path: inset(0 100% 0 0);
 }
@@ -391,7 +391,7 @@ html.apl-lock body {
 .apl-ending .apl-path {
   opacity: 0;
 }
-/* The step, at a comfortable reading width, from the top of its space: its title stands at one height from step to step. */
+/* The step, from the top of its space: its title stands at one height from step to step. */
 .apl-steps {
   display: grid;
   align-items: start;
@@ -407,7 +407,6 @@ html.apl-lock body {
   display: grid;
   gap: clamp(16px, 1.7vw, 24px);
   width: 100%;
-  max-width: 720px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -446,8 +445,6 @@ html.apl-lock body {
 .apl-roles {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin-top: 4px;
-  border-top: 2px solid var(--fg);
 }
 .apl-roles label {
   position: relative;
@@ -460,14 +457,19 @@ html.apl-lock body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: clamp(70px, 8.6svh, 92px);
-  padding: 12px 0;
-  border-bottom: 1px solid var(--rule-2);
-  font: 800 clamp(30px, 2.5vw, 42px)/1.05 var(--f-title);
+  min-height: clamp(62px, 9.2svh, 92px);
+  font: 800 clamp(34px, 3.3vw, 54px)/1.05 var(--f-title);
   text-transform: uppercase;
   word-spacing: 0.08em;
   color: var(--fg);
-  transition: color 0.16s linear;
+}
+/* the role pointed at, pressed or chosen stands on her stroke */
+.apl-roles b {
+  --lip-y: 0.98em;
+  --lip-h: 0.2em;
+  --lip-l: -0.08em;
+  --lip-r: -0.16em;
+  font-weight: inherit;
 }
 .apl-roles span::after {
   content: '';
@@ -480,15 +482,16 @@ html.apl-lock body {
   transition: translate 0.35s var(--ease-out);
 }
 @media (hover: hover) {
-  .apl-roles label:hover span {
-    color: var(--red-lit);
+  .apl-roles label:hover b {
+    --lip: 1;
   }
   .apl-roles label:hover span::after {
     translate: 6px 0;
   }
 }
-.apl-roles input:checked + span {
-  color: var(--red-lit);
+.apl-roles label:active b,
+.apl-roles input:checked + span b {
+  --lip: 1;
 }
 .apl-roles input:focus-visible + span {
   outline: 2px solid var(--red-lit);

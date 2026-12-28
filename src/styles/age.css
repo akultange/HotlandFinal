@@ -1,0 +1,126 @@
+/* The 18+ question (AgeGate.astro): a card of paper over the page, put down and taken away as the other windows are (ask.css). The question in
+   two lines of the title's face, and her kiss over the card's corner, half off the paper. */
+html.age-lock {
+  overflow: hidden;
+}
+.age {
+  width: min(600px, calc(100vw - 24px));
+}
+.age:focus {
+  outline: none;
+}
+/* the page stays in sight behind it */
+.age::backdrop {
+  --inked: 0.8;
+}
+.age-box {
+  gap: 0;
+  padding: clamp(30px, 3.4vw, 48px) var(--ask-pad) 16px;
+}
+/* the question and the goodbye take the same place, so the card keeps its size */
+.age-parts {
+  display: grid;
+}
+.age-part {
+  grid-area: 1 / 1;
+}
+.age-part[inert] {
+  visibility: hidden;
+}
+.age-title {
+  font: 900 clamp(58px, 6.4vw, 92px) / 0.9 var(--f-title);
+  text-transform: uppercase;
+  word-spacing: 0.08em;
+}
+.age-title em {
+  display: block;
+  width: max-content;
+  font-size: 1.9em;
+  line-height: 0.84;
+  font-style: normal;
+  color: var(--red);
+}
+.age-title:lang(zh) em {
+  font-size: 1.24em;
+  line-height: 1.1;
+}
+.age-title + .lead {
+  margin-top: 20px;
+}
+.age-btns {
+  margin-top: 30px;
+}
+.age-kiss {
+  position: absolute;
+  z-index: 1;
+  right: -104px;
+  top: 26px;
+  width: 372px;
+  height: auto;
+  rotate: 13deg;
+  pointer-events: none;
+}
+/* a phone: a sheet from the bottom, as the others; her kiss over its edge */
+@media (max-width: 599px) {
+  .age {
+    width: 100%;
+  }
+  .age-kiss {
+    right: -44px;
+    top: -66px;
+    width: 222px;
+  }
+}
+/* a phone held sideways */
+@media (max-height: 500px) {
+  .age-box {
+    padding-block: 22px 6px;
+  }
+  .age-title {
+    font-size: 46px;
+  }
+  .age-title + .lead {
+    margin-top: 10px;
+  }
+  .age-btns {
+    margin-top: 16px;
+  }
+  .age-langs {
+    margin-top: 8px;
+  }
+  .age-kiss {
+    right: -70px;
+    width: 280px;
+  }
+}
+
+/* the languages, at the card's foot */
+.age-langs {
+  display: flex;
+  margin: 22px 0 0 -12px;
+}
+.age-lang {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  font: 600 13.5px/1 var(--f-text);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+}
+.age-lang[aria-current],
+.age-lang:active {
+  color: var(--fg);
+}
+@media (hover: hover) {
+  .age-lang:hover {
+    color: var(--fg);
+  }
+}
+/* come from the same page in another language, it is there already */
+html.lang-in .age,
+html.lang-in .age * {
+  animation: none !important;
+}

@@ -54,6 +54,11 @@
     border-color: var(--red-lit);
   }
 }
+/* the panels of a night just chosen are uncovered by the script, without the hatching every picture comes in with (motion.css) */
+html.motion .gx-p > .panel.is-now {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 
 /* ---------- The name, in the first page ----------
    On the page's left edge: the name as wide as its place, its second line; the nights at the foot. */
@@ -76,48 +81,36 @@
   margin-top: clamp(16px, 1.5vw, 26px);
 }
 
-/* a night: its name and its date, a row between two rules; her stroke under the one chosen */
+/* a night: its name, and in a column beside the names its date; her stroke under the one chosen (.lip, controls.css) */
 .gxn {
-  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: clamp(30px, 2.6vw, 48px);
 }
 .gxn-b {
-  display: flex;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  width: 100%;
-  min-height: clamp(48px, 3.7vw, 62px);
-  border-bottom: 1px solid var(--rule);
+  min-height: clamp(46px, 3.5vw, 60px);
   text-align: left;
   color: var(--paper);
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.16s linear;
 }
 .gxn-name {
-  position: relative;
-  font: 500 clamp(19px, 1.45vw, 24px)/1.2 var(--f-text);
+  justify-self: start;
+  font: 500 clamp(19px, 1.6vw, 27px)/1.2 var(--f-text);
 }
-.gxn-name::after {
-  content: '';
-  position: absolute;
-  left: -5px;
-  right: -12px;
-  top: calc(100% - 1px);
-  height: 10px;
-  background: var(--stroke-red) 0 50% / 100% 100% no-repeat;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.4s cubic-bezier(0.6, 0, 0.2, 1);
-}
-.gxn-b[aria-pressed='true'] .gxn-name::after {
-  clip-path: inset(0);
+.gxn-b:is([aria-pressed='true'], :active, :focus-visible) .gxn-name {
+  --lip: 1;
 }
 .gxn-date {
   font: 400 15.5px/1.2 var(--f-text);
   color: var(--fg-2);
 }
 @media (hover: hover) {
-  .gxn-b:hover {
-    color: var(--red-lit);
+  .gxn-b:hover .gxn-name {
+    --lip: 1;
   }
 }
 .gx-films {
@@ -131,7 +124,7 @@
 }
 .gx-wall {
   position: relative;
-  height: clamp(150px, 17vw, 270px);
+  height: 19vw;
 }
 
 /* ---------- «Фильмы ночи» (GalleryFilms.astro) ---------- */
@@ -141,8 +134,12 @@
 .gxf-p {
   position: relative;
 }
+/* the drawing closes into black higher than elsewhere: its name stands on black alone */
 .gxf-p .shade {
-  --sh: 38%;
+  --sh: 44%;
+  background:
+    var(--shade) 0 -3px / auto calc(40% + 6px) repeat-x,
+    linear-gradient(var(--ink) 0 0) 0 100% / 100% calc(60% + 1px) no-repeat;
 }
 /* the field of red behind the doors ends inside the drawing: a closer look at it fills the panel */
 .gxf-p:first-child > .panel > :is(img, video) {
@@ -151,10 +148,14 @@
 .gxf-name {
   --name: clamp(38px, 4.1vw, 74px);
 }
+/* five Chinese signs on one line of the narrowest panel */
+html[lang='zh-Hans'] .gxf-name {
+  --name: clamp(28px, 2.7vw, 50px);
+}
 .gxf-time {
   display: block;
-  margin-bottom: 0.7em;
-  letter-spacing: var(--track-l);
+  margin-bottom: 0.6em;
+  font-size: clamp(14px, 1.15vw, 19px);
 }
 
 /* ---------- The last word ---------- */
@@ -187,7 +188,6 @@
   .gx-p .cap {
     max-width: none;
     padding: 9px 12px 8px;
-    white-space: nowrap;
   }
   .gx-title {
     --in: calc(var(--pad) - var(--gut));
@@ -195,29 +195,15 @@
     padding: 8px var(--in) 4px;
   }
   .gx-name {
-    font-size: min(100cqw / (var(--fit) + 0.02), 210px);
+    font-size: min(100cqw / (var(--fit) + 0.02), 26svh);
   }
   .gx-title .ptitle-sub {
     margin-top: 14px;
   }
-  /* the nights: one row of names */
   .gxn {
-    display: flex;
     justify-content: space-between;
+    max-width: 540px;
     margin-top: 6px;
-    border: 0;
-  }
-  .gxn-b {
-    width: auto;
-    min-height: 48px;
-    border: 0;
-  }
-  .gxn-name {
-    font-size: 17px;
-  }
-  .gxn-date,
-  .gx-films {
-    display: none;
   }
   .gx-wall {
     height: 46vw;
@@ -232,6 +218,61 @@
   }
   .gxf-p:is(:first-child, :last-child) {
     grid-column: 1 / -1;
+  }
+  .gxf-p:first-child > .panel > :is(img, video) {
+    scale: 1.4;
+    transform-origin: 50% 42%;
+  }
+  .gxf-name {
+    --name: min(9.8vw, 84px);
+  }
+  .gxf-time {
+    font-size: clamp(14px, 2.3vw, 19px);
+  }
+}
+
+/* On its side a phone has the pages a computer has, with their marks, and the films as high as its screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .gxn {
+    column-gap: 18px;
+  }
+  .gx-wall > .mark {
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+  }
+  .gxf-strip {
+    --h: max(300px, 100svh - var(--hdr) - 2 * var(--gut));
+  }
+}
+/* On either there is room for the nights' names only, in one row. */
+@media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .gxn {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .gxn-b {
+    position: relative;
+    display: flex;
+    min-height: 48px;
+  }
+  /* a short name takes a finger as well */
+  .gxn-b::before {
+    content: '';
+    position: absolute;
+    inset: 0 -9px;
+  }
+  .gxn-name {
+    font-size: clamp(16px, 4.4vw, 17px);
+  }
+  .gxn-date,
+  .gx-films {
+    display: none;
+  }
+  /* clear of the main room's chandeliers */
+  [data-gx-p='laser'] .cap {
+    top: auto;
+    bottom: 0;
   }
 }
 

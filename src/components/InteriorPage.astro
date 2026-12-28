@@ -14,7 +14,7 @@ import { bookingFine, media } from '../data/content';
 import { ovl } from '../data/overlines';
 import { titleWidth } from '../data/face';
 import { holdShort, keepShort } from '../data/format';
-import { interior as page, whole } from '../data/spaces';
+import { interior as page } from '../data/spaces';
 import '../styles/spaces.css';
 interface Props {
   lang: Lang;
@@ -26,11 +26,13 @@ const book = `/${lang}/booking/`;
 const { hall, booth, bar, private: room, hookah, stairs, arches } = page;
 const name = (l: L) => holdShort(tr(l, lang), lang);
 const keep = (l: L) => keepShort(tr(l, lang), lang);
-// a word's width in em (data/face.ts), by which the bar's name and the private room's two lines take the room they have
-const fit = (...s: string[]) => `--fit:${Math.max(...s.map((x) => titleWidth(x))).toFixed(2)}`;
+// a word's width in em (data/face.ts), by which a large word takes the room it has
+const em = (s: string[]) => Math.max(...s.map((x) => titleWidth(x))).toFixed(2);
 const barName = tr(bar.name, lang);
-// what is said of the private room, a sentence on a line
-const alone = tr(room.line!, lang).match(/[^.。]+[.。]/g)!.map((s) => s.trim());
+// what is said of the private room, a sentence on a line («|»: a phone breaks the line here too)
+const joint = lang === 'zh' ? '' : ' ';
+const alone = room.say[lang].map((line) => line.split('|'));
+const aloneFit = `--fit:${em(alone.map((parts) => parts.join(joint)))};--fit-m:${em(alone.flat())}`;
 ---
 
 <Base lang={lang} title={title} description={tr(page.lead, lang)}>
@@ -39,9 +41,16 @@ const alone = tr(room.line!, lang).match(/[^.。]+[.。]/g)!.map((s) => s.trim()
       title={title}
       sub={tr(page.sub, lang)}
       lead={tr(page.lead, lang)}
-      art={{ src: whole(page.hero), alt: tr(page.hero.alt, lang) }}
+      art={{
+        src: media(page.hero.img),
+        alt: tr(page.hero.alt, lang),
+        sizes: '(max-width: 899px) max(222vw, 118vh), min(138vw, 222vh)',
+      }}
     >
-      <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
+      <Mark slot="ground" name="crack-corner-4" class="int-crack-1 not-phone" />
+      <a class="btn btn-crimson" href={book}>
+        {t.bookTable}
+      </a>
     </PageTitle>
 
     <Vista
@@ -49,9 +58,9 @@ const alone = tr(room.line!, lang).match(/[^.。]+[.。]/g)!.map((s) => s.trim()
       src={media(hall.art.img)}
       alt={tr(hall.art.alt, lang)}
       pos="50% 50%"
-      posM="14% 50%"
       h="max(100svh, 56.25vw)"
     >
+      <Mark slot="ground" name="crack-corner-1" class="int-crack-hall" flip />
       <h2 class="t-xl">{tr(hall.name, lang)}</h2>
       <p class="lead" set:html={keep(hall.line!)} />
     </Vista>
@@ -61,36 +70,57 @@ const alone = tr(room.line!, lang).match(/[^.。]+[.。]/g)!.map((s) => s.trim()
         <h2 class="t-l sp-name">{name(booth.name)}</h2>
         <p class="lead" set:html={keep(booth.line)} />
       </div>
-      <SpaceArt lang={lang} art={booth.stage} sizes="(max-width: 639px) 150vw, 76vw" shade={['left']} class="int-stage" />
-      <SpaceArt lang={lang} art={booth.table} sizes="(max-width: 639px) 200vw, 100vw" shade={['foot']} class="int-table" />
+      <SpaceArt
+        lang={lang}
+        art={booth.stage}
+        sizes="(max-width: 639px) 150vw, 74vw"
+        shade={['left']}
+        class="int-stage"
+      />
+      <SpaceArt
+        lang={lang}
+        art={booth.table}
+        sizes="(max-width: 639px) 200vw, 100vw"
+        shade={['top', 'foot']}
+        class="int-table"
+      />
     </section>
 
-    <section class="int-bar" style={fit(barName)}>
-      <SpaceArt lang={lang} art={bar.art} sizes="(max-width: 639px) 112vw, 52vw" shade={['top']} />
+    <section class="int-bar" style={`--fit:${em([barName])}`}>
+      <Mark name="crack-corner-2" class="int-crack-2" />
+      <SpaceArt lang={lang} art={bar.art} sizes="(max-width: 639px) 114vw, 56vw" shade={['top']} />
       <div class="int-bar-words">
         <h2 class="t-xl int-bar-name">{barName}</h2>
         <p class="lead" set:html={keep(bar.line!)} />
       </div>
     </section>
 
-    <section class="int-room" style={fit(...alone)}>
+    <section class="int-room" style={aloneFit}>
+      <Mark name="swipe-2" class="int-lip" />
       <div class="int-room-words">
         <h2 class="ovl">{tr(room.name, lang)}</h2>
         <p class="t-l int-room-say">
-          {alone.map((s, i) => (
+          {alone.map((parts, i) => (
             <>
-              {i > 0 && ' '}
-              <span>{holdShort(s, lang)}</span>
+              {i > 0 && joint}
+              <span>
+                {parts.map((part, k) => (
+                  <>
+                    {k > 0 && joint}
+                    <span>{holdShort(part, lang)}</span>
+                  </>
+                ))}
+              </span>
             </>
           ))}
         </p>
       </div>
-      <SpaceArt lang={lang} art={room.art} sizes="(max-width: 639px) 110vw, 42vw" />
+      <SpaceArt lang={lang} art={room.art} sizes="(max-width: 639px) 122vw, 44vw" shade={['foot']} />
     </section>
 
     <section class="int-hookah">
       <div class="int-hookah-crop">
-        <SpaceArt lang={lang} art={hookah.art} sizes="(max-width: 639px) 150vw, 90vw" />
+        <SpaceArt lang={lang} art={hookah.art} sizes="(max-width: 639px) 158vw, 92vw" />
         <i class="shade" aria-hidden="true"></i>
       </div>
       <div class="int-hookah-words">
@@ -101,23 +131,32 @@ const alone = tr(room.line!, lang).match(/[^.。]+[.。]/g)!.map((s) => s.trim()
 
     <section class="int-pair">
       <div class="int-one is-stairs">
-        <SpaceArt lang={lang} art={stairs.art} sizes="(max-width: 639px) 100vw, 44vw" />
+        <SpaceArt lang={lang} art={stairs.art} sizes="(max-width: 639px) 108vw, 46vw" />
         <h2 class="t-l sp-name">{name(stairs.name)}</h2>
       </div>
       <div class="int-one is-arches">
-        <SpaceArt lang={lang} art={arches.art} sizes="(max-width: 639px) 112vw, 48vw" shade={['top', 'left', 'foot']} />
+        <SpaceArt lang={lang} art={arches.art} sizes="(max-width: 639px) 118vw, 54vw" shade={['top', 'left', 'foot']} />
         <h2 class="t-l sp-name">{name(arches.name)}</h2>
       </div>
     </section>
 
     <div class="sp-end">
-      <SpaceNext lang={lang} next={page.next} sizes="(max-width: 639px) 160vw, 90vw" shade={['foot']} class="int-next" />
+      <SpaceNext
+        lang={lang}
+        next={page.next}
+        sizes="(max-width: 639px) 170vw, 100vw"
+        shade={['foot']}
+        class="int-next"
+      />
       <section class="sp-book wrap" aria-labelledby="sp-rq-h">
+        <Mark name="crack-corner-4" class="int-crack-3" flip />
         <p class="ovl">{tr(ovl.request, lang)}</p>
         <h2 class="t-l" id="sp-rq-h" set:html={tr(page.request, lang)} />
         <p class="lead">{tr(bookingFine, lang)}</p>
         <div class="btns">
-          <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
+          <a class="btn btn-crimson" href={book}>
+            {t.bookTable}
+          </a>
         </div>
       </section>
     </div>

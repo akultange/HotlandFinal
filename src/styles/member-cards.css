@@ -41,7 +41,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: max(1.5px, 0.32cqw) solid var(--edge, var(--card));
+  border: max(1.5px, 0.32cqw) solid var(--rim, var(--card));
   border-radius: inherit;
 }
 .mcard.is-paper {
@@ -51,7 +51,7 @@
 .mcard.is-black {
   --card: var(--ink);
   --strokes: var(--paper);
-  --edge: var(--paper);
+  --rim: var(--paper);
 }
 .mcard.is-red {
   --card: var(--red);

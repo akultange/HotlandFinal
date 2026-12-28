@@ -154,6 +154,46 @@
   color: var(--red-lit);
 }
 
+/* ---------- Her stroke ----------
+   The one line under a name that can be chosen, and all that happens to the name happens on it: it is drawn in under the pointer or the
+   finger, stands whole under the name chosen, and where a film runs it is drawn as far as the film has come, over a dry trace of itself.
+   There is no other line beside it: names in a list stand apart by the black between them.
+   --lip: how much of it is drawn, 0 to 1; --trace: whether its trace shows; --lip-y, --lip-h: where it lies and how thick it is;
+   --lip-l, --lip-r: how far it runs past the name. */
+.lip {
+  --lip: 0;
+  --trace: 0;
+  position: relative;
+}
+.lip::before,
+.lip::after {
+  content: '';
+  position: absolute;
+  inset: var(--lip-y, 100%) var(--lip-r, -0.5em) auto var(--lip-l, -0.2em);
+  height: var(--lip-h, 0.44em);
+  background: var(--stroke-red) 0 50% / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.lip::before {
+  opacity: calc(var(--trace) * 0.36);
+  transition: opacity 0.24s linear;
+}
+/* where the lipstick has got to, the stroke ends in bristles, not in a cut */
+.lip::after {
+  --at: calc(var(--lip) * (100% + 16px) - 8px);
+  clip-path: polygon(
+    0 0,
+    calc(var(--at) + 1px) 0,
+    calc(var(--at) - 5px) 26%,
+    calc(var(--at) + 6px) 44%,
+    calc(var(--at) - 3px) 62%,
+    calc(var(--at) + 3px) 78%,
+    calc(var(--at) - 6px) 100%,
+    0 100%
+  );
+  transition: clip-path 0.42s var(--ease-out);
+}
+
 /* ---------- «Звонок», on the phone's bar and in its menu: a paper plate with black words ---------- */
 .mbar-call {
   flex: none;
@@ -223,13 +263,13 @@
 }
 
 /* ---------- A link in a line of text: a line under it that turns red ---------- */
-:is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr, .gx-count a) {
+:is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr) {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.26em;
   text-decoration-color: var(--rule-2);
   transition: text-decoration-color 0.16s;
 }
-:is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr, .gx-count a):is(:hover, :focus-visible) {
+:is(.prose a, .consent a, .ck-text a, .cr-tel, .ftg-addr):is(:hover, :focus-visible) {
   text-decoration-color: var(--red-lit);
 }

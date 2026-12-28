@@ -9,7 +9,7 @@ import Mark from '../../../components/Mark.astro';
 import { ui, tr, langPaths, say, intlLocale, type Lang } from '../../../data/i18n';
 import { events, noNights, type Event } from '../../../data/content';
 import { site } from '../../../data/site';
-import { holdHyphens, keepShort } from '../../../data/format';
+import { keepShort } from '../../../data/format';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -86,7 +86,7 @@ const description = say(
       ))}
     </div>
     <div class="wrap prow-quiet" data-events-empty hidden>
-      <p class="lead" set:html={keepShort(holdHyphens(noNights(lang)), lang)} />
+      <p class="lead" set:html={keepShort(noNights(lang), lang)} />
     </div>
   </section>
 

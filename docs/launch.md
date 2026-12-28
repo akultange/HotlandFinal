@@ -2,17 +2,19 @@
 
 What stands in the site until the club gives its own, and where it goes.
 
-|                                                               | Now                                                           | Where                                                                           |
-| ------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| WhatsApp                                                      | a stand-in number                                             | `src/data/site.ts`, `whatsapp`                                                  |
-| Telegram for guests, Telegram for castings                    | addresses to confirm                                          | `telegram`, `telegramCasting`                                                   |
-| VK                                                            | leads to vk.com                                               | `vk`                                                                            |
-| E-mail                                                        | to confirm                                                    | `email`                                                                         |
-| Sunday's hours                                                | to confirm                                                    | `hours`                                                                         |
-| The nights: names, dates, photographs, films                  | examples                                                      | `src/data/events.json`                                                          |
-| Photographs and films of the club, the residents, their names | examples                                                      | `public/media/`, [content.md](content.md)                                       |
-| The occasions' pages (`/membership/birthday/` and the rest)   | made, but nothing leads to them until the club's texts are in | `src/data/content.ts`, `occasions`; then add them to `src/pages/sitemap.xml.ts` |
-| Where bookings go                                             | nowhere until it is set                                       | [hosting.md](hosting.md), the forms                                             |
+|                                                                                           | Now                                                              | Where                                            |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
+| WhatsApp                                                                                  | a stand-in number                                                | `src/data/site.ts`, `whatsapp`                   |
+| Telegram for guests, Telegram for castings                                                | addresses to confirm                                             | `telegram`, `telegramCasting`                    |
+| VK                                                                                        | leads to vk.com                                                  | `vk`                                             |
+| E-mail                                                                                    | to confirm                                                       | `email`                                          |
+| Sunday's hours                                                                            | to confirm                                                       | `hours`                                          |
+| The nights on the Афиша: names, dates, drawings                                           | examples                                                         | `src/data/events.json`, [content.md](content.md) |
+| The nights in the gallery, and which drawings are of which                                | examples                                                         | `src/data/gallery.ts`                            |
+| The residents: names, words, portraits                                                    | examples, drawn from photographs we had                          | `src/data/artists.ts`, [content.md](content.md)  |
+| The occasions' pages (`/membership/birthday/` and the rest): what each evening is made of | our wording, to approve                                          | `src/data/content.ts`, `occasions`               |
+| The H over the door on the first screen                                                   | our drawing of the letter; the club's own to be put in its place | `src/scenes/hero/street.js`                      |
+| Where bookings go                                                                         | nowhere until it is set                                          | [hosting.md](hosting.md), the forms              |
 
 A contact left empty in `site.ts` (`''`) disappears from the whole site by itself.
 

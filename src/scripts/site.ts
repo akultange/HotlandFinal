@@ -83,14 +83,29 @@ if (aim) {
 }
 
 // ---------- WhatsApp links open with a ready message ----------
-const { waHello, waContext } = document.body.dataset;
+// What the page is about is read as a link is pressed: on an occasion's page the evening's points may have been ticked since.
+const { waHello } = document.body.dataset;
 if (waHello) {
-  const words = encodeURIComponent(waContext ? `${waHello}: ${waContext}` : `${waHello}.`);
+  const ours = new WeakMap<HTMLAnchorElement, string>();
   const greet = (link: HTMLAnchorElement) => {
-    if (link.href.includes('wa.me/') && !link.href.includes('text='))
-      link.href += `${link.search ? '&' : '?'}text=${words}`;
+    if (!link.href.includes('wa.me/')) return;
+    if (link.href.includes('text=') && link.href !== ours.get(link)) return; // a request's own words (send.ts)
+    const { waContext } = document.body.dataset;
+    const to = new URL(link.href);
+    to.search = `text=${encodeURIComponent(waContext ? `${waHello}: ${waContext}` : `${waHello}.`)}`;
+    link.href = to.href;
+    ours.set(link, link.href);
   };
   document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach(greet);
+  for (const type of ['click', 'auxclick'])
+    document.addEventListener(
+      type,
+      (e) => {
+        const link = around<HTMLAnchorElement>(e, 'a[href*="wa.me/"]');
+        if (link) greet(link);
+      },
+      true,
+    );
   // the built pages keep the number out of the link until someone reaches for it, and then call this (inline/reach.ts)
   window.__hlWa = greet;
 }

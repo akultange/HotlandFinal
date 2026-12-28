@@ -24,13 +24,13 @@ after(async () => {
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 const COMPUTER = { viewport: { width: 1440, height: 810 } };
-/** A page of its own that keeps what goes wrong on it. answered: past the 18+ question. */
+/** A page of its own that keeps what goes wrong on it. answered: past the preloader and the 18+ question. */
 async function open(path, { answered = true, ...options } = {}) {
   const context = await browser.newContext({ ...COMPUTER, ...options });
   if (answered)
     await context.addInitScript(() => {
       try {
-        sessionStorage.setItem('age_ok', String(Date.now()));
+        sessionStorage.setItem('age_ok', '1');
       } catch {
         /* no storage on an error page */
       }
@@ -72,7 +72,11 @@ for (const [screen, options] of [
       const page = await open(path, options);
       await read(page);
       assert.deepEqual(page.wrong, [], path);
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      // a phone's browser zooms out to show a page that is too wide: its own width is no measure
+      const wide = await page.evaluate(
+        (screen) => Math.max(document.documentElement.scrollWidth, innerWidth) - screen,
+        options.viewport.width,
+      );
       assert.ok(wide <= 0, `${path}: ${wide}px wider than the screen`);
       await page.context().close();
     }
@@ -92,67 +96,73 @@ test('the bare address leads to the Russian site, and shows nothing but its dark
   const dark = await ground('body');
   await page.goto(`${site.address}/`, { waitUntil: 'commit' });
   await page.waitForURL('**/ru/');
-  assert.equal(await ground('.gk'), dark);
+  assert.equal(await ground('#loader'), dark);
   await context.close();
 });
 
-test('the 18+ door stands until the key is pressed, and is not asked again on the visit', { skip }, async () => {
+/** The question is asked: over the page, once the preloader has gone by itself. */
+const asked = (page) => page.waitForSelector('#gate[open]', { timeout: 12_000 });
+const inert = (page) => page.locator('main').evaluate((main) => main.inert);
+
+test('the preloader goes by itself, and the 18+ question stands until it is answered', { skip }, async () => {
   const page = await open('/ru/', { answered: false });
-  const door = page.locator('#gate');
-  assert.ok(await door.isVisible());
+  const [loader, question] = [page.locator('#loader'), page.locator('#gate')];
+  assert.ok(await loader.isVisible());
+  assert.ok(!(await question.isVisible()));
+  await asked(page);
+  assert.ok(!(await loader.isVisible()));
+  // the page behind it is out of reach: the keyboard goes round the card, and Esc does not close it
+  assert.ok(await inert(page));
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab');
+    assert.ok(!(await page.evaluate(() => document.activeElement.closest('main, .hdr, .ft'))));
+  }
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
+  await asked(page);
+  // «no» leads nowhere but back
+  await page.locator('[data-gate-no]').click();
+  assert.ok(await page.locator('#gate-bye').isVisible());
+  assert.ok(await inert(page));
+  await page.locator('[data-gate-back]').click();
   await page.locator('[data-gate-yes]').click();
-  await page.waitForFunction(() => document.documentElement.classList.contains('age-ok'), null, { timeout: 30_000 });
-  assert.ok(!(await door.isVisible()));
+  await question.waitFor({ state: 'hidden' });
+  assert.ok(!(await inert(page)));
+  assert.deepEqual(page.wrong, []);
+
+  // on the same visit neither comes again; on the next only the preloader
   await page.goto(`${site.address}/ru/menu/`);
-  assert.ok(!(await door.isVisible()));
+  assert.ok(!(await loader.isVisible()));
+  assert.ok(!(await question.isVisible()));
+  const answer = (await page.context().cookies()).find((c) => c.name === 'hotland_18');
+  assert.ok(answer.expires > Date.now() / 1000 + 300 * 86_400);
+  const next = await page.context().newPage();
+  await next.goto(`${site.address}/ru/`);
+  assert.ok(await next.locator('#loader').isVisible());
+  await next.locator('#loader').waitFor({ state: 'hidden', timeout: 12_000 });
+  await next.waitForTimeout(2200);
+  assert.ok(!(await next.locator('#gate').isVisible()));
+  assert.ok(!(await inert(next)));
+  await page.context().close();
+});
+
+test('a press hurries the preloader on, and does not answer the question', { skip }, async () => {
+  const page = await open('/ru/', { answered: false, ...PHONE });
+  await page.waitForSelector('html.page-go');
+  await page.locator('#loader').tap({ position: { x: 200, y: 400 } });
+  await page.locator('#loader').waitFor({ state: 'hidden', timeout: 4000 });
+  await asked(page);
   assert.deepEqual(page.wrong, []);
   await page.context().close();
 });
 
-/** A phone at the 18+ door. card: with a graphics card; line: what the browser says of its line; slow: a line that is. */
-async function atDoor({ card = false, line, slow = false }) {
-  const context = await browser.newContext(PHONE);
-  await context.addInitScript(
-    (says) => {
-      if (says.card) window.__hlGL = true;
-      if (says.line) Object.defineProperty(Navigator.prototype, 'connection', { get: () => says.line });
-    },
-    { card, line },
-  );
-  const page = await context.newPage();
-  if (slow) {
-    const speed = 1_500_000 / 8;
-    const conditions = { offline: false, latency: 100, downloadThroughput: speed, uploadThroughput: speed };
-    await (await context.newCDPSession(page)).send('Network.emulateNetworkConditions', conditions);
-  }
-  page.asked = [];
-  page.on('request', (r) => page.asked.push(r.url()));
-  await page.goto(`${site.address}/ru/`, { waitUntil: 'commit' });
-  return page;
-}
-const SCENE = /three\.module|slab-/;
-
-test('without a graphics card, on a slow line or saving data, the key opens the page at once', { skip }, async () => {
-  const visitors = {
-    'no graphics card': {},
-    'a slow line': { card: true, slow: true },
-    'saving data': { card: true, line: { effectiveType: '4g', saveData: true } },
-  };
-  for (const [name, visitor] of Object.entries(visitors)) {
-    const page = await atDoor(visitor);
-    await page.locator('.gk.is-rest').waitFor();
-    await page.locator('[data-gate-yes]').click();
-    await page.waitForFunction(() => document.documentElement.classList.contains('age-ok'), null, { timeout: 4000 });
-    assert.ok(!(await page.locator('#gate').isVisible()), name);
-    assert.ok(!page.asked.some((url) => SCENE.test(url)), `${name}: the 3D scene was asked for`);
-    await page.context().close();
-  }
-});
-
-test('a line the browser has not measured yet is not taken for a slow one', { skip }, async () => {
-  // what Chrome says of any line until then
-  const page = await atDoor({ card: true, line: { effectiveType: '4g', downlink: 1.45 } });
-  await page.waitForRequest(SCENE);
+test('for less motion there is no preloader, and the page is simply there', { skip }, async () => {
+  const page = await open('/ru/', { answered: false, reducedMotion: 'reduce' });
+  assert.ok(!(await page.locator('#loader').isVisible()));
+  await asked(page);
+  await page.locator('[data-gate-yes]').click();
+  await page.locator('#gate').waitFor({ state: 'hidden' });
+  assert.ok(await page.locator('main').isVisible());
+  assert.deepEqual(page.wrong, []);
   await page.context().close();
 });
 
@@ -202,7 +212,7 @@ test('an application goes to the managers, step by step', { skip }, async () => 
   const page = await open('/ru/careers/', PHONE);
   await page.locator('main [data-apply]').first().click();
   const form = page.locator('#apply-dlg form');
-  await form.locator('[name=role]').first().check({ force: true });
+  await form.locator('[name=role]').first().check();
   await form.locator('[name=name]').fill('Мария Гостева');
   await form.locator('[name=phone]').fill('8 916 000 00 01');
   await form.locator('[data-apl-next]').click();

@@ -1,6 +1,6 @@
 // Motion: titles are struck on, pictures hatched in, words follow (motion.css); the header tucks away on the way down; and the page
 // scrolls smoothly with a mouse or trackpad. The page is complete without this file.
-import { doorShut, onceOpen, setUp } from './door';
+import { isIn, onceIn, onceOpen, setUp } from './door';
 import { follow } from './place';
 import type Lenis from 'lenis'; // fetched only where it is used: Start, below
 
@@ -18,7 +18,7 @@ const STRUCK = '.t-xl, .t-l, .struck';
 const INKED = '.photo, .panel, .inked';
 const RISE = `${__RISE__}, ${STRUCK}`;
 /** Parts with an entrance of their own, or none. (Every :not(…) in motion.css ends with the same list.) */
-const OWN = '.hero, .gate, .mnav, dialog';
+const OWN = '.hero, .mnav, dialog';
 
 /** Run one part; if it fails, show the page as it is rather than leave anything hidden. */
 function safely(part: () => void) {
@@ -31,8 +31,8 @@ function safely(part: () => void) {
 }
 
 /* ---------- Entrances ----------
-   .is-in starts an element's entrance (motion.css). Finding what to watch is done while the 18+ question still
-   stands; the returned function starts the watching, once it is answered. */
+   .is-in starts an element's entrance (motion.css). Finding what to watch is done while the preloader still
+   stands; the returned function starts the watching, once it has opened. */
 function reveals(): () => void {
   const targets = Array.from(document.querySelectorAll<HTMLElement>(`${RISE}, ${INKED}`)).filter(
     (el) => !el.closest(OWN),
@@ -99,40 +99,12 @@ function reveals(): () => void {
     }
   });
   // a picture taller than eight screens' worth would never show 12% of itself: any part of a tall one counts
-  return () =>
-    targets.forEach((el) => (inRow(el) || el.offsetHeight > innerHeight * 4 ? peek : io).observe(el));
+  return () => targets.forEach((el) => (inRow(el) || el.offsetHeight > innerHeight * 4 ? peek : io).observe(el));
 }
 
-/* ---------- Smooth scrolling ----------
-   With a mouse or trackpad everywhere, and with a finger on pages that ask for it (heavyScroll, Base.astro): there
-   the page follows the finger exactly and glides on more calmly than a phone's own throw, so one flick is one
-   screen. */
-function smooth(L: typeof Lenis, touch = false) {
-  const EXP = 1.6;
-  const lenis = new L({
-    lerp: 0.12,
-    anchors: true,
-    allowNestedScroll: true,
-    stopInertiaOnNavigate: true,
-    ...(touch ? { syncTouch: true, syncTouchLerp: 0.055, touchInertiaExponent: EXP } : {}),
-  });
-  if (touch) {
-    // The throw is the finger's speed in pixels a frame to a power: on a screen faster than 60 frames a second those
-    // pixels are fewer, so the power is raised to throw as far.
-    let n = 0,
-      t0 = 0;
-    const count = (t: number) => {
-      if (!n) t0 = t;
-      if (++n < 32) {
-        requestAnimationFrame(count);
-        return;
-      }
-      const dt = (t - t0) / 31;
-      if (dt > 4 && dt < 13)
-        lenis.options.touchInertiaExponent = (EXP * Math.log(33)) / Math.log(33 * (dt / (1000 / 60)));
-    };
-    requestAnimationFrame(count);
-  }
+/* ---------- Smooth scrolling: with a mouse or a trackpad ---------- */
+function smooth(L: typeof Lenis) {
+  const lenis = new L({ lerp: 0.12, anchors: true, allowNestedScroll: true, stopInertiaOnNavigate: true });
   // for the parts that move the page themselves (place.ts)
   window.__lenis = lenis;
   const raf = (t: number) => {
@@ -140,9 +112,9 @@ function smooth(L: typeof Lenis, touch = false) {
     requestAnimationFrame(raf);
   };
   requestAnimationFrame(raf);
-  if (doorShut()) {
+  if (!isIn()) {
     lenis.stop();
-    onceOpen(() => lenis.start());
+    onceIn(() => lenis.start());
   }
   addEventListener('menu:toggle', (e) => ((e as CustomEvent<boolean>).detail ? lenis.stop() : lenis.start()));
 }
@@ -181,11 +153,10 @@ function header() {
 /* ---------- Start ---------- */
 if (motion) {
   if (arriving) setTimeout(() => root.classList.remove('lang-in'), 1600);
-  const heavy = !mouse && document.body.dataset.scroll === 'heavy';
   setUp(() => {
-    if (mouse || heavy)
+    if (mouse)
       import('lenis').then(
-        ({ default: L }) => safely(() => smooth(L, heavy)),
+        ({ default: L }) => safely(() => smooth(L)),
         (err) => console.error(err),
       );
     safely(header);

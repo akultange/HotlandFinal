@@ -1,20 +1,18 @@
 // The first moments of a page: what the stylesheets have to know before anything is drawn, as classes on <html>. Stands
 // in the page's head, bundled and minified (data/inline.ts; layouts/Base.astro).
 //   js, motion             scripts run; the visitor has not asked for less motion
-//   age-ok, gate-…         the 18+ question was answered within the last half hour
-//   door-unasked           a page without the door (data-door="none"), opened before the question was answered
-//   gl-wall                the wall behind the page is drawn by the graphics card
-//   lang-in, door-still    just come from the same page in another language
-import { bitmapsOk } from '../bitmap';
+//   loading                the preloader stands before the page (components/Preloader.astro)
+//   page-on                the page is given over: its entrance runs; page-new: the preloader has just opened on it
+//   age-ok                 the 18+ question is answered, on this visit or an earlier one (scripts/age-kept.ts)
+//   door-unasked           a page that doesn't ask (data-door="none"), opened before the question was answered
+//   lang-in                just come from the same page in another language
+import { answered, keep } from '../age-kept';
 import { around, plain } from '../click';
-import { early, fetchEarly } from '../early';
-import { hardwareGL } from '../gpu';
+import { fetchFirst } from '../first';
 
 const root = document.documentElement;
 const has = (name: string) => root.classList.contains(name);
 const add = (...names: string[]) => root.classList.add(...names);
-/** Moving between pages within half an hour is one visit, as analytics count one. */
-const VISIT = 30 * 60 * 1000;
 
 /** The browser's storage can be closed to a page (a private window, strict settings): then nothing is remembered. */
 function stored(box: 'localStorage' | 'sessionStorage', key: string, value?: string): string | null {
@@ -25,24 +23,20 @@ function stored(box: 'localStorage' | 'sessionStorage', key: string, value?: str
     return null;
   }
 }
-const answered = () => {
-  const at = Number(stored('sessionStorage', 'age_ok'));
-  return at > 0 && Date.now() - at < VISIT;
-};
 
-/** The 18+ question: asked on every visit, not again within one. */
+/** The 18+ question: asked over the page (scripts/age.ts) until it is answered, and then not again. */
 function question() {
   add('js');
   if (answered()) {
-    add('age-ok', 'gate-run', 'gate-past');
-    stored('sessionStorage', 'age_ok', String(Date.now()));
+    add('age-ok');
+    keep();
+  } else if (root.dataset.door === 'none') {
+    unasked();
+    add('age-ok');
   }
-  if (root.dataset.door !== 'none') return;
-  if (!has('age-ok')) unasked();
-  add('age-ok', 'gate-run', 'gate-past');
 }
 
-/** A document the door links to can be read before the question is answered, but nothing on it leads past the
+/** A document (the privacy policy and those beside it) can be read before the question is answered, but nothing on it leads past the
  *  question: bookings go through the booking page, which asks, and other sites are not opened from it. */
 function unasked() {
   add('door-unasked');
@@ -89,23 +83,6 @@ function entrance() {
   stored('sessionStorage', 'hl-hero-seen', '1');
 }
 
-/** While one page changes into the next, the glass parts kept in place trade their blur for a plain tint
- *  (styles/motion.css, html.vt): Safari pictures the blur as a square past their round edges. */
-function pageChange() {
-  const done = () => root.classList.remove('vt');
-  addEventListener('pageswap', (e) => {
-    if (e.viewTransition) add('vt');
-  });
-  addEventListener('pagereveal', (e) => {
-    if (!e.viewTransition) return;
-    add('vt');
-    e.viewTransition.finished.then(done, done);
-  });
-  addEventListener('pageshow', (e) => {
-    if (e.persisted) done();
-  });
-}
-
 /** Motion, for those who have not asked for less of it, and only if its script starts in time (scripts/motion.ts):
  *  otherwise, three seconds after the page is free to begin, everything is simply shown. */
 function motion() {
@@ -115,15 +92,30 @@ function motion() {
     setTimeout(() => {
       if (!has('motion-ready')) root.classList.remove('motion');
     }, 3000);
-  if (has('age-ok')) return void arm();
-  addEventListener('hotland:gate', arm, { once: true });
-  addEventListener(
-    'DOMContentLoaded',
-    () => {
-      if (!document.getElementById('gate')) arm();
-    },
-    { once: true },
-  );
+  if (has('loading')) addEventListener('hotland:open', arm, { once: true });
+  else arm();
+}
+
+/** The preloader: once a visit, on the page the visit begins with. Not on a document, not for a guest who comes from another of the
+ *  club's pages or has asked for less motion. Should its script not have led in by then, after ten seconds the page is simply there. */
+function preloader() {
+  let inside = false;
+  try {
+    inside = new URL(document.referrer).origin === location.origin;
+  } catch {
+    /* opened directly */
+  }
+  const seen = stored('sessionStorage', 'hl-in') || stored('sessionStorage', 'age_ok');
+  stored('sessionStorage', 'hl-in', '1');
+  const less = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (seen || inside || less || root.dataset.door === 'none') return void add('page-on');
+  add('loading');
+  setTimeout(() => {
+    if (has('page-on')) return;
+    add('page-on');
+    root.classList.remove('loading');
+    dispatchEvent(new Event('hotland:open'));
+  }, 10_000);
 }
 
 /** From the same page in another language (scripts/site.ts notes where the visitor was): it opens at the same place,
@@ -136,7 +128,7 @@ function language() {
     const from = JSON.parse(note) as { t: number; to: string; i: number; f: number };
     if (Date.now() - from.t > 8000 || from.to !== location.pathname) return;
     window.__hlLang = from;
-    add('lang-in', 'door-still');
+    add('lang-in');
     if (from.i >= 0) {
       const hold = document.createElement('link');
       hold.rel = 'expect';
@@ -156,27 +148,9 @@ function language() {
   }
 }
 
-/** The page's own first pictures, where the door does not stand in front of it. */
-function pictures() {
-  if (!has('age-ok')) return;
-  for (const { href, media } of early()?.page ?? [])
-    if (!media || matchMedia(media).matches) fetchEarly(href, 'picture', 'high');
-}
-
-/** The wall behind the page, where a graphics card can draw it. Asking takes a phone a moment, so with the door in front of
- *  the page it is asked once the door's first picture is on the screen. */
-function graphics() {
-  const ask = () => {
-    if (has('motion') && hardwareGL() && bitmapsOk()) add('gl-wall');
-  };
-  if (has('age-ok')) ask();
-  else requestAnimationFrame(() => setTimeout(ask));
-}
-
+preloader();
 question();
 entrance();
-pageChange();
 motion();
 language();
-pictures();
-graphics();
+fetchFirst(has('loading') ? 'loader' : 'page');

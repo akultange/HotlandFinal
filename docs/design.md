@@ -19,6 +19,10 @@ and flat. No slanted shapes, no glow round a control, no frames at an angle: tho
 | Paper | `--paper #f2efea`: lines, words. Long reading a step under it, `--fg-2`, `--muted`                                                      |
 | Red   | `--red #e3160b`: lipstick, neon, velvet. `--red-plate` under words, `--red-lit` for a light and for small words, `--red-deep` in shadow |
 
+Her stroke is also the only line beside a name that can be chosen (`.lip`, `src/styles/controls.css`): it is drawn in under
+the pointer, stands whole under the name chosen, and where a film runs it is drawn as far as the film has come, over a dry
+trace of itself. A list of such names has no dividers.
+
 There is no grey area and no gradient: a tone between black and white is drawn, with hatching. Red has three meanings, and
 only these: the main action (one red button to a view), what is chosen or current (her stroke under it), and the light in a
 drawing.
@@ -43,8 +47,8 @@ Every picture on the site is a drawing by one hand: a photograph put through the
 meets words its edge is closed by hatched shade (`.shade`). Only a strip that tells a story has thin rules between its
 panels (`.is-ruled`).
 
-- `Photo` is one drawing in a grid, `Spread` a drawing beside words, `Vista` one as wide as the screen with words over it,
-  `PosterCard` a night's poster, `PageTitle` a page's opening.
+- `Spread` is a drawing beside words, `Vista` one as wide as the screen with words over it, `PosterCard` a night's poster,
+  `PageTitle` a page's opening.
 - Some of them move: a film of the same shot, drawn frame by frame in the same ink at eight drawings a second
   (`src/data/films.ts`). It plays while it is on the screen.
 - What a drawing says in words is in its description (`alt`), and nothing is written inside it.
@@ -56,11 +60,21 @@ under what is chosen. That is all that moves by itself, except the first screen 
 opacity and masks move, and nothing waits for them: words are readable at once. Asked for less motion, everything is simply
 in its place and the drawings stand still.
 
+## The way in
+
+The preloader goes by itself, once a visit. One drawing: she holds a key in her red lips, lets it go, and it swings on its
+chain, while her lipstick is drawn across under it, as far as the page is ready. Then the key's ring opens on the page and the
+drawing grows about it until one stands in the page: the key carries the whole move, and nothing is hidden in a dark moment
+between. A press, a key or a turn of the wheel leads in at once (`Preloader.astro`, `src/scripts/preloader.ts`).
+
+The 18+ question comes after it, over the page: a card of paper with her kiss on its edge. It has to be answered. «Yes» is
+kept in a cookie for a year, and the guest is not asked again (`AgeGate.astro`, `src/scripts/age.ts`).
+
 ## The first screen
 
 A splash panel drawn in code (`src/scenes/hero`): the street in the rain, a man with his back to us, the club's door. No
-picture is loaded for it but one still, for a visitor without scripts or with less motion. It begins when the 18+ question is
-answered; lightning, neon, rain, passers-by and the smoke of a cigarette run at twelve drawings a second; as the page moves
+picture is loaded for it but one still, for a visitor without scripts or with less motion. It begins when the preloader
+opens; lightning, neon, rain, passers-by and the smoke of a cigarette run at twelve drawings a second; as the page moves
 on, the street steps closer to the door. It can be stopped from the keyboard.
 
 ## Controls

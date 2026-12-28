@@ -2,7 +2,7 @@
 // of its own). CHROME: its path, where it isn't found by itself.
 import { chromium } from 'playwright-core';
 
-/** Draws in 3D without a graphics card, slowly. */
+/** WebGL (scripts/inkdraw.ts) without a graphics card, slowly. */
 export const SOFTWARE = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 export const openBrowser = (args = []) =>

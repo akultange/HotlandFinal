@@ -49,7 +49,7 @@ const menu = await inlineScript('menu');
     title={tr(barMenu.title, lang)}
     sub={tr(barMenu.sub, lang)}
     lead={tr(barMenu.intro, lang)}
-    art={{ src: media(barMenu.shot.img), alt: tr(barMenu.shot.alt, lang), pos: '38% 50%', posM: '44% 50%' }}
+    art={{ src: media(barMenu.shot.img), alt: tr(barMenu.shot.alt, lang), pos: '38% 50%', posM: '48% 50%' }}
   />
 
   {/* The bar card */}
@@ -73,7 +73,7 @@ const menu = await inlineScript('menu');
               aria-selected={i === 0 ? 'true' : 'false'}
               tabindex={i === 0 ? 0 : -1}
             >
-              <span>{labels[i]}</span>
+              <span class="lip">{labels[i]}</span>
             </button>
           ))}
         </div>
@@ -133,7 +133,6 @@ const menu = await inlineScript('menu');
     </div>
   </section>
   <script is:inline set:html={menu} />
-
   {/* The hookah lounge */}
   <Spread
     src={media(hookah.shot.img)}
@@ -143,12 +142,14 @@ const menu = await inlineScript('menu');
     id="hookah"
     class="hk"
   >
+    {/* her lipstick over the words on a computer; on a phone, a crack beside the button */}
+    <Mark slot="ground" name="smudge-1" flip style="--r:-6vw; --y:-4vw; --w:23vw; --turn:6deg" class="not-phone" />
     <Mark
       slot="ground"
-      name="smudge-1"
+      name="crack-corner-4"
       flip
-      style="--r:-7vw; --b:-3vw; --w:24vw; --turn:8deg"
-      class="not-phone"
+      style="--mr:0; --mb:calc(var(--sec-y) * 0.2); --mw:min(38vw,240px)"
+      class="only-phone"
     />
     <p class="ovl">{tr(ovl.hookah, lang)}</p>
     <h2 class="t-l" set:html={tr(hookah.title, lang)} />

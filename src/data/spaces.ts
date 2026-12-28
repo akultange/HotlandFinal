@@ -4,9 +4,6 @@ import type { L, Lang } from './i18n';
 
 /** An ink drawing (public/media) and what is in it. */
 export type Art = { img: string; alt: L };
-/** The address of a drawing that shows larger than the screen: the drawing itself, without the smaller copies that every /media/ picture is
- *  given (data/images.ts), for the head of a page asks for one 64% as wide as the screen (PageTitle.astro). */
-export const whole = (art: Art) => `/media/./${art.img}`;
 /** A room: its name, what is said of it, its drawing. */
 type Room = { name: L; line?: L; art: Art };
 /** The way on to the other section: its name, its words, its drawing. */
@@ -88,21 +85,22 @@ export const interior = {
     },
   } as Room,
   private: {
-    name: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' },
-    line: {
-      ru: 'Дверь закрыта. Вечер ваш.',
-      en: 'The door is closed. The evening is yours.',
-      zh: '门已关上。夜晚属于您。',
-    },
+    name: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' } as L,
+    // a sentence on a line; «|»: a phone breaks the line here too
+    say: {
+      ru: ['Дверь|закрыта.', 'Вечер|ваш.'],
+      en: ['The door|is closed.', 'The evening|is yours.'],
+      zh: ['门已关上。', '夜晚|属于您。'],
+    } as Record<Lang, string[]>,
     art: {
       img: 'ink-sofa.webp',
       alt: {
-        ru: 'Девушка в чёрном на красном диване под большой лампой, рядом столик с шампанским',
-        en: 'A woman in black on a red sofa under a large lamp, a small table with champagne beside her',
-        zh: '黑衣女子倚在大台灯下的红色沙发上，旁边的小桌上放着香槟',
+        ru: 'Девушка в чёрном на красном диване под большой лампой смотрит на вас',
+        en: 'A woman in black on a red sofa under a large lamp looks at you',
+        zh: '黑衣女子倚在大台灯下的红色沙发上望着您',
       },
-    },
-  } as Room,
+    } as Art,
+  },
   hookah: {
     name: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' },
     line: {

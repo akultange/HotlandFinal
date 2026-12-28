@@ -19,7 +19,7 @@ html.bk-lock {
 }
 /* the page behind: strokes of ink, closing it nearly to black */
 .ask::backdrop {
-  --inked: 0.86;
+  --inked: 0.95;
   background: repeating-linear-gradient(
     110deg,
     var(--ink) 0 calc(var(--inked) * 11px),

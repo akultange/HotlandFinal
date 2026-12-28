@@ -477,16 +477,12 @@ export function mount(root, options = {}) {
           id: (luck() * 1e6) | 0,
         });
       }
-    if (S.table && luck() < 0.85 * share) {
+    if (S.table && luck() < 0.95 * share) {
       const a = luck() * 6.283,
-        k = Math.sqrt(luck()) * 0.9;
-      hits.push({
-        on: 'table',
-        p: [S.table.x + S.table.rx * k * Math.cos(a), S.table.y + S.table.ry * k * Math.sin(a)],
-        s: u * luck.in(0.8, 1.25),
-        k: 0,
-        id: (luck() * 1e6) | 0,
-      });
+        k = Math.sqrt(luck()) * 0.9,
+        p = [S.table.x + S.table.rx * k * Math.cos(a), S.table.y + S.table.ry * k * Math.sin(a)],
+        hidden = [S.table.glass, S.table.tray].some((g) => Math.abs(p[0] - g[0]) < 74 * u && p[1] < g[1] + 12 * u);
+      if (!hidden) hits.push({ on: 'table', p, s: u * luck.in(0.8, 1.25), k: 0, id: (luck() * 1e6) | 0 });
     }
     crown = {};
     for (const h of hits) splash((crown[h.on] ??= new Path2D()), h.p[0], h.p[1], h.s, h.k, h.id, h.on !== 'man');
@@ -968,11 +964,11 @@ export function mount(root, options = {}) {
   if (!quiet && options.pointer !== false && matchMedia('(hover: hover) and (pointer: fine)').matches)
     window.addEventListener('pointermove', point, { passive: true });
 
-  const start = () => {
+  const start = (lit) => {
     if (dead || !P) return;
     wanted = false;
     host.classList.remove('hs-dark');
-    if (quiet || !playing) {
+    if (quiet || lit || !playing) {
       phase = quiet ? 'still' : 'live';
       settle();
       if (!quiet) {
@@ -990,10 +986,10 @@ export function mount(root, options = {}) {
 
   return {
     ready,
-    /** The opening. Once is enough; calling it again plays it again. */
-    enter() {
+    /** The opening; `lit`: without it, straight to the lit, raining street. Once is enough; calling it again plays it again. */
+    enter(lit = false) {
       wanted = true;
-      return ready.then(start);
+      return ready.then(() => start(lit));
     },
     play() {
       playing = true;

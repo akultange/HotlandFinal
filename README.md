@@ -2,10 +2,10 @@
 
 The website of the HOTLAND club, Moscow: **https://hotland.su**, in Russian, English and Chinese.
 
-Static pages, built with [Astro](https://astro.build) and TypeScript, and one PHP file for the forms. The 18+ door and the
-residents' room are drawn in 3D with three.js, on devices with a graphics card; everyone else gets the same places as
-pictures and films. No framework runs in the browser, and nothing is asked of another server until the visitor agrees to
-analytics.
+The site is one noir comic: black, white ink, one red ([docs/design.md](docs/design.md)). Static pages, built with
+[Astro](https://astro.build) and TypeScript, and one PHP file for the forms. The first screen and the residents' column are drawn
+in code, on a plain canvas; everything else is drawings. No framework runs in the browser, and nothing is asked of another
+server until the visitor agrees to analytics.
 
 ## Start
 
@@ -29,20 +29,19 @@ npm run dev        # http://localhost:4321/ru/
 ```
 src/
   pages/[lang]/       a file for each page, built in the three languages
-  layouts/Base.astro  what every page has: the head, the wall, the 18+ door, the header, the footer, the windows
+  layouts/Base.astro  what every page has: the head, the preloader and the 18+ question, the header, the footer, the windows
   components/         the parts of the pages
-  data/               texts, prices, nights, contacts, hours, and the drawings kept as outlines
+  data/               texts, prices, nights, contacts, hours, the signs, the marks on the ground
   scripts/            behaviour, a module for each part; scripts/inline runs before a page is first drawn
-  scenes/             the two 3D scenes: the 18+ door, the residents' room
-  styles/             what every page shares (global, type, controls, motion, prints), then a stylesheet for each part
-  assets/             what the stylesheets and the scenes bring with them: the light, the ink, the residents' stills
-public/               served as it is: photographs, films, fonts, icons, the server's rules
+  scenes/             what is drawn in code: the first screen, the residents' column
+  styles/             what every page shares (global, type, controls, motion, panels), then a stylesheet for each part
+public/               served as it is: drawings, films, fonts, icons, the server's rules
   .htaccess           https, caching, the content policy, what is never served
   api/index.php       the forms
 relay/                a small Cloudflare Worker that carries requests to Telegram (servers in Russia can't reach it)
 tools/build/          what the build adds to Astro's own work
-tools/pictures/       icons, the link preview, the stills of the 3D scenes
-tools/grade/          the look of new photographs and films
+tools/ink/            makes drawings of photographs and films
+tools/pictures/       icons, the link preview
 tests/
 ```
 
@@ -59,37 +58,34 @@ tests/
 | the legal pages                                                                      | `src/data/legal.ts` (and their date in `site.ts`)                             |
 | colours, sizes, spacing                                                              | the variables at the top of `src/styles/global.css` and `src/styles/type.css` |
 
-Photographs and films: [docs/content.md](docs/content.md).
+Drawings and films: [docs/content.md](docs/content.md).
 
 ## How a page comes up
 
 1. A small script in the head (`src/scripts/inline/head.ts`) settles what the stylesheets need before anything is drawn:
-   whether the 18+ question was answered in the last half hour, whether the visitor asked for less motion, whether a
-   graphics card draws the wall. It also fetches early what the first screen needs.
-2. With the question unanswered the page stands behind the door (`AgeGate.astro`, `src/scripts/gate.ts`), out of reach of
-   the keyboard and of screen readers, and is set up piece by piece in the browser's idle moments
-   (`src/scripts/door.ts`), so that pressing the key is one light step. The line carries first what the door needs, its film
-   and its scene, then the page's own film.
-3. Behind the door the 3D scenes' files are fetched into the cache (`src/scripts/warm.ts`). A scene starts only near the
-   screen, draws no faster than it needs to, and lowers its own resolution when a device can't keep up.
+   whether the preloader is to play, whether the 18+ question was answered before, whether the visitor asked for less motion.
+   It also fetches early what the first screen needs.
+2. The preloader (`Preloader.astro`, `src/scripts/preloader.ts`) plays by itself, once a visit. Behind it the page is set up
+   piece by piece in the browser's idle moments (`src/scripts/door.ts`). The line carries first the preloader's drawing, then
+   the page's own pictures. It takes a little over two seconds, more on a slow line, ten at the most; then its ring opens on
+   the page and the drawing grows about the ring until one is through.
+3. The 18+ question stands over the page as a window (`AgeGate.astro`, `src/scripts/age.ts`) until it is answered, with the
+   page out of reach of the keyboard and of screen readers. The answer is a cookie, `hotland_18`, kept for a year from the
+   last visit (`src/scripts/age-kept.ts`); Safari keeps such a cookie for a week. To see both again, open a private window.
 
 Without scripts every page can be read. With less motion asked for, everything is simply there.
-
-To look at it in a test browser: `?gl=3d` draws the 3D scenes even without a graphics card, `?gl=off` shows the site as it is
-without one.
 
 Made for Safari 16.4, Chrome and Edge 117, Firefox 128 and newer.
 
 ## The build
 
-`tools/build/` runs inside `astro build`: smaller copies of the photographs for the widths the pages name; two stylesheets
+`tools/build/` runs inside `astro build`: smaller copies of the pictures for the widths the pages name; two stylesheets
 a page, the shared one and its own; each page's scripts listed for early fetching; a fingerprint in every picture's and
 film's address, so that a replaced one is never shown stale; files no page names left out; the few scripts that stand
 inside the pages named in the content policy, so that no other can run; and phone numbers and mail addresses written so
 that robots can't collect them. The build stops if one can still be read.
 
-Packages are at their latest, TypeScript at the last one its checkers take. three.js alone stays at 0.170: the light of both
-scenes was set by eye on it, so a newer one means looking at them again.
+Packages are at their latest, TypeScript at the last one its checkers take.
 
 ## Publishing
 
@@ -102,5 +98,6 @@ scenes was set by eye on it, so a newer one means looking at them again.
 
 ## Licences
 
-Tenor Sans by Denis Masharov, SIL Open Font License (`public/fonts/OFL.txt`). three.js and Lenis, MIT. GSAP, its standard
-free licence. The club's name, logo, photographs, films and texts belong to the club.
+Sofia Sans and Sofia Sans Extra Condensed by Lettersoup, and the rouble sign of JetBrains Mono: SIL Open Font License
+(`public/fonts/OFL.txt`). Lenis, MIT. The WhatsApp sign is from Simple Icons, CC0. The club's name,
+logo, photographs, films, texts and the drawings made of them belong to the club.

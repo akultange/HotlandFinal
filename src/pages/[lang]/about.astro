@@ -136,12 +136,17 @@ const schema = {
       '墨线画：俱乐部前台，刻有百合的大理石台、台灯，台后是格栅屏风，墙上写着HOTLAND',
     )}
     h="clamp(640px, 61vw, 1040px)"
-    pos="40% 50%"
-    posM="38% 50%"
+    pos="40% 0%"
+    posM="38% 0%"
   >
     <p class="ab-cap" slot="ground">
       <b class="label">{say(lang, 'Ресепшн', 'Reception', '前台')}</b>
-      {say(lang, 'Лилия на стойке: знак клуба.', 'The lily on the desk: the club’s sign.', '台上的百合：俱乐部的标志。')}
+      {say(
+        lang,
+        'Лилия на стойке: знак клуба.',
+        'The lily on the desk: the club’s sign.',
+        '台上的百合：俱乐部的标志。',
+      )}
     </p>
     <p class="ovl">{tr(ovl.club, lang)}</p>
     <h2
@@ -197,7 +202,7 @@ const schema = {
         {laws.map((l) => (
           <li>
             <h3 class="ab-law-t struck worn">{l.name}</h3>
-            <p class="body ab-law-x" set:html={l.text} />
+            <p class="body" set:html={l.text} />
           </li>
         ))}
       </ol>

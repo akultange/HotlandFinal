@@ -14,7 +14,7 @@ import { bookingFine, media } from '../data/content';
 import { ovl } from '../data/overlines';
 import { titleWidth } from '../data/face';
 import { holdShort, keepShort } from '../data/format';
-import { karaoke as page, whole } from '../data/spaces';
+import { karaoke as page } from '../data/spaces';
 import '../styles/spaces.css';
 interface Props {
   lang: Lang;
@@ -46,11 +46,17 @@ const measures = [
       title={title}
       sub={tr(page.sub, lang)}
       lead={tr(page.lead, lang)}
-      art={{ src: whole(page.hero), alt: tr(page.hero.alt, lang) }}
+      art={{
+        src: media(page.hero.img),
+        alt: tr(page.hero.alt, lang),
+        sizes: '(max-width: 899px) min(230vw, 106vh), min(100vw, 160vh)',
+      }}
     >
-      <Mark slot="ground" name="crack-corner-1" class="kar-crack-1" />
+      <Mark slot="ground" name="crack-corner-1" class="kar-crack-1 not-phone" />
       <SpaceLive lang={lang} />
-      <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
+      <a class="btn btn-crimson" href={book}>
+        {t.bookTable}
+      </a>
     </PageTitle>
 
     <section class="kar-say" style={measures}>
@@ -76,20 +82,15 @@ const measures = [
 
     <section class="kar-trio">
       <div class="kar-one is-stage">
-        <SpaceArt
-          lang={lang}
-          art={stage.art}
-          sizes="(max-width: 899px) 118vw, 54vw"
-          shade={['top', 'right', 'foot']}
-        />
+        <SpaceArt lang={lang} art={stage.art} sizes="(max-width: 639px) 124vw, 54vw" shade={['top', 'right', 'foot']} />
         <h2 class="t-l sp-name">{tr(stage.name, lang)}</h2>
       </div>
       <div class="kar-one is-voice">
-        <SpaceArt lang={lang} art={voice.art} sizes="(max-width: 899px) 130vw, 44vw" />
+        <SpaceArt lang={lang} art={voice.art} sizes="(max-width: 639px) 136vw, 44vw" />
         <h2 class="t-l sp-name">{tr(voice.name, lang)}</h2>
       </div>
       <div class="kar-one is-bar">
-        <SpaceArt lang={lang} art={bar.art} sizes="(max-width: 899px) 120vw, 40vw" />
+        <SpaceArt lang={lang} art={bar.art} sizes="(max-width: 639px) 124vw, 45vw" />
         <div class="kar-one-words">
           <h2 class="t-l sp-name">{tr(bar.name, lang)}</h2>
           {bar.line && <p class="lead">{tr(bar.line, lang)}</p>}
@@ -113,13 +114,21 @@ const measures = [
 
     <div class="sp-end">
       <Mark name="crack-corner-4" class="kar-crack-2" flip />
-      <SpaceNext lang={lang} next={page.next} sizes="(max-width: 899px) 180vw, 100vw" shade={['top', 'right', 'foot']} class="kar-next" />
+      <SpaceNext
+        lang={lang}
+        next={page.next}
+        sizes="(max-width: 899px) 192vw, 110vw"
+        shade={['top', 'right']}
+        class="kar-next"
+      />
       <section class="sp-book" aria-labelledby="sp-rq-h">
         <p class="ovl">{tr(ovl.request, lang)}</p>
         <h2 class="t-l" id="sp-rq-h" set:html={tr(page.request, lang)} />
         <p class="lead">{tr(bookingFine, lang)}</p>
         <div class="btns">
-          <a class="btn btn-crimson" href={book}>{t.bookTable}</a>
+          <a class="btn btn-crimson" href={book}>
+            {t.bookTable}
+          </a>
         </div>
       </section>
     </div>

@@ -14,9 +14,12 @@ function tabs(card: HTMLElement) {
 
   let at = 0;
   const choose = (to: number) => {
-    // the drawing is wiped in from the side its word stands on: it is put there first, then drawn over the last one
+    // the drawing is wiped in from the side its word stands on: it is put there first, at once, then drawn over the last one
+    const next = arts[to];
+    next.style.transition = 'none';
     stage.classList.toggle('is-back', to < at);
-    void stage.offsetWidth;
+    void next.offsetWidth;
+    next.style.transition = '';
     at = to;
     stage.dataset.on = panels[to].id;
     tabs.forEach((t, i) => {

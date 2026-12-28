@@ -145,10 +145,9 @@ test('the list of nights is whole: a name, a date, a picture and its words for e
     assert.ok(/^\d{4}-\d\d-\d\d$/.test(date) && !Number.isNaN(Date.parse(date)), `${slug}: the date ${date}`);
     assert.ok(title.ru && title.en, `${slug}: its name`);
   }
-  for (const { slug, img, loop, alt } of coming) {
-    assert.ok(alt.ru && alt.en && alt.zh, `${slug}: what is in the picture`);
-    for (const file of loop ? [img, loop] : [img])
-      assert.ok(fs.existsSync(`public/media/${file}`), `${slug}: no public/media/${file}`);
+  for (const { slug, img, alt } of coming) {
+    assert.ok(alt.ru && alt.en && alt.zh, `${slug}: what is in the drawing`);
+    assert.ok(fs.existsSync(`public/media/${img}`), `${slug}: no public/media/${img}`);
   }
 });
 

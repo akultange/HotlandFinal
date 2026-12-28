@@ -9,7 +9,7 @@
   --shade-l: url('/img/ink/shade-l.svg');
 }
 
-/* ---------- A picture (Photo.astro, and any part that shows one) ---------- */
+/* ---------- A picture, in any part that shows one ---------- */
 .photo,
 .panel {
   position: relative;
@@ -24,8 +24,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* its last dots all round are left out: where a screen's own dots fall between, they would show past the shade as a thin line */
-  clip-path: inset(1px);
+  /* its last dots all round are left out: where a screen's own dots fall between, they would show past the shade as a thin line; --cut: only
+     at the sides where it ends on the page, not where it runs off the screen */
+  clip-path: inset(var(--cut, 1px));
 }
 /* ruled round, in a strip or where a picture has to end square */
 :is(.photo, .panel).is-ruled::after {
@@ -124,7 +125,11 @@
   margin-top: 1em;
 }
 .spread-art {
+  --cut: 1px 0 1px 1px;
   aspect-ratio: auto;
+}
+.spread.is-left .spread-art {
+  --cut: 1px 1px 1px 0;
 }
 :is(.spread-art, .vista-art) > :is(img, video) {
   object-position: var(--pos, 50% 30%);
@@ -163,6 +168,9 @@
   }
 }
 @media (max-width: 899px) {
+  .spread .spread-art {
+    --cut: 1px 0;
+  }
   :is(.spread-art, .vista-art) {
     aspect-ratio: auto;
     height: min(112vw, 64svh);
@@ -184,6 +192,7 @@
 
 /* ---------- A room across the whole screen, its words on its foot (Vista.astro) ---------- */
 .vista-art {
+  --cut: 1px 0;
   aspect-ratio: auto;
 }
 .vista-words {
@@ -222,10 +231,6 @@
   color: var(--ink);
   background: var(--paper);
 }
-.cap.is-foot {
-  top: auto;
-  bottom: 0;
-}
 .panel-name {
   position: absolute;
   z-index: 4;
@@ -241,16 +246,4 @@
 /* its film, laid over it from the film's first picture on (scripts/films.ts) */
 [data-film] > video:not(.is-live) {
   opacity: 0;
-}
-
-/* ---------- On a phone a strip is a row to swipe (rail.css) or panels one under another (.is-stack) ---------- */
-@media (max-width: 899px) {
-  .strip.is-stack {
-    display: grid;
-    height: auto;
-  }
-  .strip.is-stack :is(.photo, .panel) {
-    height: auto;
-    aspect-ratio: var(--ar, 4 / 5);
-  }
 }

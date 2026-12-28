@@ -1,7 +1,11 @@
 ---
+// A page that isn't there: one screen. A man in an armchair, his face in the dark, and beside him what the page has to say, in the three
+// languages at once (one page serves them all), and the ways back. Styles: styles/lost.css.
 import Base from '../layouts/Base.astro';
-import LineArt from '../components/LineArt.astro';
-// A page that isn't there: the club's door, drawn closed, one line about it and the ways back in.
+import { photo } from '../data/images';
+import '../styles/lost.css';
+const art = '/media/ink-rule-lounge.webp';
+const copies = await photo(art, '(max-width: 899px) 130vw, 1200px', false);
 ---
 
 <Base
@@ -11,26 +15,26 @@ import LineArt from '../components/LineArt.astro';
   noindex
 >
   <section class="lost">
-    <div class="wrap stack center">
-      <figure class="lost-door ab-plate">
-        <LineArt name="door" />
-      </figure>
-      <h1 class="t-xl">
+    <figure class="panel lost-art">
+      <img
+        src={art}
+        {...copies}
+        alt="Рисунок тушью: мужчина в кресле у лампы, лицо в тени, в руке стакан"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <i class="shade is-left" aria-hidden="true"></i>
+      <i class="shade" aria-hidden="true"></i>
+    </figure>
+    <div class="wrap lost-in">
+      <h1 class="t-xl lost-h">
         Эта дверь <em>закрыта</em>
       </h1>
-      {/* the page serves every language: the line in Russian, and the same in English and Chinese, more quietly,
-           under it (each sentence keeps to one line, so the line can break only between the two) */}
+      {/* the line in Russian, and the same in English and Chinese, more quietly, under it */}
       <p class="lead lost-lead">
-        <span>
-          <span class="lost-nw">Такой страницы нет.</span> <span class="lost-nw">Остальные открыты.</span>
-        </span>
-        <span class="lost-en" lang="en">
-          <span class="lost-nw">This door is closed.</span> <span class="lost-nw">The others are open.</span>
-        </span>
-        <span class="lost-en" lang="zh-Hans">
-          <span class="lost-nw">此门已关闭。</span>
-          <span class="lost-nw">其他门都开着。</span>
-        </span>
+        <span>Такой страницы нет. Остальные открыты.</span>
+        <span lang="en">This door is closed. The others are open.</span>
+        <span lang="zh-Hans">此门已关闭。其他门都开着。</span>
       </p>
       <div class="btns">
         <a class="btn btn-crimson" href="/ru/booking/">
@@ -46,63 +50,3 @@ import LineArt from '../components/LineArt.astro';
     </div>
   </section>
 </Base>
-
-<style is:global>
-  /* the drawing, the words and the ways back, one under another on the page's middle line */
-  .lost {
-    min-height: 92vh;
-    display: grid;
-    place-items: center;
-    padding: calc(var(--hdr) + 64px) 0 96px;
-    text-align: center;
-  }
-  .lost .stack {
-    gap: clamp(20px, 2vw, 28px);
-  }
-  .lost .lost-door {
-    width: min(100%, 560px);
-    margin: 0 0 clamp(4px, 1vw, 12px);
-    padding: 0;
-  }
-  /* the three words stand a little apart, so they never run into one */
-  .lost .t-xl {
-    text-wrap: balance;
-    font-size: min(clamp(28px, 4.5vw, 67px), calc((100vw - 2 * var(--pad)) / 6.4));
-    line-height: 1.12;
-  }
-  .lost-lead {
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-  }
-  .lost-nw {
-    white-space: nowrap;
-  }
-  .lost-en {
-    font-size: var(--text);
-    line-height: 1.5;
-    color: var(--ash);
-  }
-  /* the three ways back: a phone gets one column of plates of one width, a wider screen one row */
-  .lost .btns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    width: min(100%, 320px);
-    margin-top: 8px;
-  }
-  @media (min-width: 600px) {
-    .lost .btns {
-      display: flex;
-      flex-wrap: nowrap;
-      justify-content: center;
-      gap: 14px;
-      width: auto;
-    }
-  }
-  @media (max-width: 599px) {
-    .lost {
-      padding-top: calc(var(--hdr) + 40px);
-    }
-  }
-</style>

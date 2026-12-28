@@ -13,18 +13,9 @@
   :root {
     --sec-y: clamp(36px, 9svh, 56px);
   }
-  /* a section's heading at the size it has on an upright phone */
-  .t-l {
-    font-size: clamp(18px, 5svh, 22px);
-  }
   .btn {
     height: 46px;
     padding: 0 22px;
-  }
-
-  /* ---------- A picture beside its words (the 12 columns stay side by side): never taller than the screen ---------- */
-  .g12 .photo {
-    max-height: calc(100svh - var(--hdr) - 40px);
   }
 
   /* ---------- The menu sheet: the sections on the left, booking and contacts on the right ---------- */
@@ -66,5 +57,60 @@
   }
   .hdr-r {
     gap: 8px;
+  }
+}
+
+/* ---------- Sideways and narrower than a laptop: a drawing stands beside its words, as on a computer; across the whole screen it would show
+   a strip of itself ---------- */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  /* a page's head (PageTitle.astro); a party's has its list under the drawing, Караоке and Интерьер have theirs in spaces.css */
+  .ptitle.has-art:not(:has(.occ), .sp > *) {
+    display: grid;
+    min-height: 100svh;
+    padding-top: var(--hdr);
+  }
+  .ptitle.has-art:not(:has(.occ), .sp > *) .ptitle-art {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 60vw;
+    height: auto;
+  }
+  .ptitle.has-art:not(:has(.occ), .sp > *) .ptitle-art .shade.is-left {
+    --sh: 26%;
+    display: block;
+  }
+  .ptitle.has-art:not(:has(.occ), .sp > *) .ptitle-art .shade:not(.is-left) {
+    --sh: 20%;
+  }
+  .ptitle.has-art:not(:has(.occ), .sp > *) .ptitle-in {
+    margin-top: 0;
+  }
+  .ptitle.has-art:not(:has(.occ), .sp > *) .ptitle-name {
+    --fit-size: calc(46vw / (var(--fit, 4) + 0.12));
+  }
+  .ptitle.has-art:not(:has(.occ), .sp > *) .ptitle-foot {
+    max-width: 40vw;
+  }
+  /* a drawing beside its words (Spread.astro); «Как нас найти» keeps its street across the page */
+  .spread:not(.vs) .spread-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 28px;
+  }
+  .spread:not(.vs) .spread-art {
+    grid-area: 1 / 2;
+    height: min(92svh, 52vw);
+  }
+  .spread.is-left:not(.vs) .spread-art {
+    grid-area: 1 / 1;
+  }
+  .spread:not(.vs) .spread-words {
+    grid-area: 1 / 1;
+    margin-top: 0;
+    padding: 0 0 0 var(--pad);
+  }
+  .spread.is-left:not(.vs) .spread-words {
+    grid-area: 1 / 2;
+    padding: 0 var(--pad) 0 0;
   }
 }

@@ -88,6 +88,7 @@
   width: 64vw;
 }
 .ptitle-art .panel {
+  --cut: 1px 0 1px 1px;
   height: 100%;
   aspect-ratio: auto;
 }
@@ -105,16 +106,20 @@
   padding-block: 40px;
 }
 @media (min-width: 900px) {
+  /* the words' column ends where the drawing's strokes do: --col, from the page's left edge, which on a wide screen stands further in */
+  .ptitle.has-art {
+    --col: calc(51.2vw - max(var(--pad), calc((100vw - var(--max)) / 2)));
+  }
   .ptitle.has-art .ptitle-name {
-    --fit-size: calc(48vw / (var(--fit, 4) + 0.12));
+    --fit-size: calc(var(--col) / (var(--fit, 4) + 0.12));
   }
   .ptitle.has-art .ptitle-sub {
-    max-width: 40vw;
+    max-width: calc(var(--col) - 8vw);
   }
   .ptitle.has-art .ptitle-foot {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
-    max-width: 36vw;
+    max-width: calc(var(--col) - 12vw);
   }
 }
 @media (max-width: 899px) {
@@ -129,6 +134,9 @@
     inset: auto;
     width: 100%;
     height: min(122vw, 66svh);
+  }
+  .ptitle-art .panel {
+    --cut: 1px 0;
   }
   .ptitle-art :is(img, video) {
     object-position: var(--pos-m, var(--pos, 50% 20%));

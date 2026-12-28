@@ -41,12 +41,12 @@ const nights = Object.fromEntries(
     <>
       {i === 2 && (
         <div class="gx-wall" data-gx-more>
-          <Mark name="crack-run-1" style="--x:-3vw; --y:14%; --w:112vw; --mx:-30vw; --my:22%; --mw:170vw" />
+          <Mark name="crack-run-1" style="--x:-3vw; --y:0.8vw; --w:112vw; --mx:-30vw; --my:11vw; --mw:170vw" />
         </div>
       )}
       {i === 4 && (
-        <div class="gx-wall is-kissed" data-gx-more>
-          <Mark name="kiss-3" style="--x:61vw; --y:-6%; --w:24vw; --turn:-9deg; --mx:44vw; --my:4%; --mw:52vw" />
+        <div class="gx-wall" data-gx-more>
+          <Mark name="kiss-3" style="--x:63vw; --y:2.4vw; --w:20vw; --turn:-9deg; --mx:46vw; --my:5vw; --mw:48vw" />
         </div>
       )}
       <div class="gx-page" style={places} data-gx-more={i > 0 ? '' : undefined}>
@@ -63,13 +63,7 @@ const nights = Object.fromEntries(
         {panels.map((p) => (
           <figure class="gx-p" style={{ '--a': p.name, '--pos': p.pos[0], '--pos-m': p.pos[1] }} data-gx-p={p.name}>
             <button class="panel is-ruled" type="button" aria-haspopup="dialog" data-view data-film={filmOf(p.src)}>
-              <img
-                {...p.img}
-                alt={tr(p.alt, lang)}
-                loading={i ? 'lazy' : 'eager'}
-                decoding="async"
-                draggable="false"
-              />
+              <img {...p.img} alt={tr(p.alt, lang)} loading={i ? 'lazy' : 'eager'} decoding="async" draggable="false" />
               {p.cap && <span class="cap">{tr(p.cap, lang)}</span>}
             </button>
           </figure>
@@ -79,7 +73,6 @@ const nights = Object.fromEntries(
   ))}
 </section>
 <script type="application/json" id="gx-nights" is:inline set:html={JSON.stringify(nights)} />
-
 <script>
   type Night = { places: Record<string, string>; panels: { name: string; pos: [string, string]; sizes: string }[] };
 

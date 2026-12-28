@@ -37,6 +37,12 @@
     display: none;
   }
 }
+/* a phone held sideways: in the same places, half as wide */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  .mark {
+    width: calc(var(--mw, var(--w, 70vw)) * 0.5);
+  }
+}
 @media (min-width: 900px) {
   .mark.only-phone {
     display: none;

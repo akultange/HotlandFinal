@@ -6,7 +6,7 @@
   --dock: 0px;
 }
 
-/* ---------- The club's marks (Logo.astro, Flower.astro), wherever they stand ---------- */
+/* ---------- The club's name (Logo.astro), wherever it stands ---------- */
 .logo {
   width: auto;
   height: 12px;
@@ -22,10 +22,6 @@
 }
 .logo-core {
   fill: #fff4ef;
-}
-.flower {
-  aspect-ratio: 48.03 / 141.04;
-  overflow: visible;
 }
 
 /* ---------- Header ---------- */
@@ -97,6 +93,10 @@ html.hdr-hide .hdr {
   display: grid;
   grid-template-columns: subgrid;
   --lk-pad: clamp(8px, 0.95vw, 15px);
+}
+/* (its words are longer in English: closer together, clear of the number) */
+.hdr-nav:lang(en) {
+  --lk-pad: clamp(8px, 0.72vw, 15px);
 }
 /* the <nav> spans the whole row, over the language and the number: only its words and the logo take clicks */
 .hdr-in > .hdr-nav {
@@ -376,7 +376,7 @@ html.hdr-hide .hdr {
   z-index: 0;
   right: -8vw;
   top: 0;
-  width: 62vw;
+  width: 54vw;
   max-width: 460px;
   height: auto;
   pointer-events: none;
@@ -384,7 +384,7 @@ html.hdr-hide .hdr {
 /* its top row stands where the header's row was */
 .mnav-top {
   position: relative;
-  z-index: 1;
+  z-index: 2; /* its list of languages opens over the sections' names */
   height: var(--hdr-row);
   padding: 0 var(--pad);
   display: grid;
@@ -563,13 +563,10 @@ html.motion .mnav.closing {
       --dock-foot: max(18px, env(safe-area-inset-bottom));
     }
   }
-  /* room at the end of every page so the bar never covers the last lines; none while the bar has stepped away for the page's own
-     button (MobileBar.astro, html.dock-away), or it is an empty band under the footer */
+  /* Room at the end of every page, so the bar never covers the last lines. It stays while the bar has stepped away: a page that grew
+     shorter there would jump under the guest's thumb. */
   body {
     padding-bottom: var(--dock);
-  }
-  html.dock-away body {
-    padding-bottom: 0;
   }
   /* it steps out of the way while you type in a form, and while the page's own button is on the screen (MobileBar.astro) */
   .mbar:is(.is-typing, .is-away) {

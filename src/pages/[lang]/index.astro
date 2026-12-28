@@ -24,10 +24,11 @@ const description = say(
   `HOTLAND，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${usualNight.open}至${usualNight.close}${also && `（${also}）`}。大厅桌位、舞台边包厢、私人包间。18+`,
 );
 
-// the hero's still, fetched along with the page
+// the first screen's still, fetched along with the page by a visitor who asked for less motion: the others' scene is drawn in code
+const STILL = '(prefers-reduced-motion: reduce)';
 const first = [
-  { href: '/img/hero/still-p.webp', media: PHONE },
-  { href: '/img/hero/still-w.webp', media: `not all and ${PHONE}` },
+  { href: '/img/hero/still-p.webp', media: `${STILL} and ${PHONE}` },
+  { href: '/img/hero/still-w.webp', media: `${STILL} and (not (${PHONE}))` },
 ];
 
 const schema = {
@@ -53,7 +54,7 @@ const schema = {
 
   {/* WHAT'S ON: the weekend's three nights across the whole screen, a face and a name each; the whole of it books */}
   <section class="sec" id="program">
-    <Mark name="crack-corner-2" style="--r:0; --y:0; --w:clamp(300px,27vw,470px); --mw:46vw" />
+    <Mark name="crack-corner-4" flip style="--r:0; --y:0; --w:calc(var(--sec-y) * 2.65); --mw:46vw" />
     <div class="wrap">
       <div class="bighead">
         <h2 class="t-l">{t.nav.program}</h2>

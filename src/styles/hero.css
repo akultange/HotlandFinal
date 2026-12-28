@@ -13,27 +13,12 @@
   background: var(--ink);
   /* the side margins: the page's own column on very wide screens */
   --inl: max(var(--pad), calc((100cqw - var(--max)) / 2 + var(--pad)));
-  /* the name: its width (--lw, 544.8 by 34.1 as the club's file has it), its capitals' height, where their middle stands. The scene is
-     composed for it: 43% down, across his back. */
-  --lw: min(58cqw, 118cqh);
-  --ch: calc(var(--lw) * 34.1 / 544.8);
-  --ny: 43cqh;
-  /* from the name down to the line under it */
-  --sub: calc(var(--ch) * 0.2 + 4px);
 }
 @media (max-width: 899px) {
   /* It ends where the phone's bar begins: what lies under the bar is already the next section. */
   .hv {
     height: calc(100svh - var(--dock));
     min-height: 460px;
-  }
-}
-@media (max-width: 899px) and (orientation: portrait) {
-  /* as big as LAND, the longer side, fits between the slit at the middle and the screen's edge */
-  .hv {
-    --ch: min(26px, calc((50cqw - var(--inl)) / 8.6));
-    --lw: calc(var(--ch) * 544.8 / 34.1);
-    --sub: calc(var(--ch) * 0.6);
   }
 }
 /* a phone held sideways, or any screen as short */
@@ -76,13 +61,30 @@
 }
 
 /* ---------- The name ----------
-   It stands in a rail as tall as the hero. Once the page has carried it up level with the header's, the browser itself holds it there
-   (sticky; --dock-top, Hero.astro). */
+   It stands in a rail as tall as the hero, beside the screen and not in it, so that it passes over the header's bar on its way up. Once the
+   page has carried it up level with the header's, the browser itself holds it there (sticky; --dock-top, Hero.astro). */
 .hv-rail {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 51; /* the header has 50 */
+  container-type: size;
   pointer-events: none;
+  --inl: max(var(--pad), calc((100cqw - var(--max)) / 2 + var(--pad)));
+  /* its width (--lw, 544.8 by 34.1 as the club's file has it), its capitals' height, where their middle stands. The scene is composed for
+     it: 43% down, across his back. */
+  --lw: min(58cqw, 118cqh);
+  --ch: calc(var(--lw) * 34.1 / 544.8);
+  --ny: 43cqh;
+  /* from the name down to the line under it */
+  --sub: calc(var(--ch) * 0.2 + 4px);
+}
+@media (max-width: 899px) and (orientation: portrait) {
+  /* as big as LAND, the longer side, fits between the slit at the middle and the screen's edge */
+  .hv-rail {
+    --ch: min(26px, calc((50cqw - var(--inl)) / 8.6));
+    --lw: calc(var(--ch) * 544.8 / 34.1);
+    --sub: calc(var(--ch) * 0.6);
+  }
 }
 .hv-logo {
   position: sticky;
@@ -158,6 +160,15 @@ html.cover-on .hdr .hdr-name {
   opacity: 0;
   visibility: hidden;
 }
+/* and before the two have been measured, the header's keeps out of sight: the hero's is the one on the screen */
+html.motion:not(.docking) .hdr .hdr-name {
+  animation: hdr-late 0s 4s backwards;
+}
+@keyframes hdr-late {
+  from {
+    opacity: 0;
+  }
+}
 html.docking .hdr .hdr-name {
   opacity: var(--hdr-logo, 1);
   visibility: visible;
@@ -171,7 +182,7 @@ html.docking.hl-off .hdr .hdr-name {
 .hv-stage {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 6; /* over the black that closes the scene: a button is never hatched away */
   pointer-events: none;
 }
 .hv-act {
@@ -270,20 +281,19 @@ html.docking.hl-off .hdr .hdr-name {
     translate: 0 18px;
   }
 }
-/* While the door stands, the name and the button wait out of sight behind it. */
-html.motion:not(.gate-past) :is(.hv-logo, .hv-sub, .hv-act),
-html.motion.has-gate:not(.gate-past) .hv-still {
+/* While the preloader stands, the name and the button wait out of sight behind it. */
+html.loading:not(.page-on) :is(.hv-logo, .hv-sub, .hv-act, .hv-still) {
   opacity: 0;
 }
-html.motion.gate-past:not(.hero-again) .hv-logo {
+html.motion.page-on:not(.hero-again) .hv-logo {
   animation: hv-land 0.9s var(--ease-on) 1s backwards;
 }
-html.motion.gate-past:not(.hero-again) .hv-logo :is(.logo-sign, .logo-core, .logo-aura) {
+html.motion.page-on:not(.hero-again) .hv-logo :is(.logo-sign, .logo-core, .logo-aura) {
   animation: hv-strike 0.8s linear 1.5s backwards;
 }
-html.motion.gate-past:not(.hero-again) .hv-sub {
+html.motion.page-on:not(.hero-again) .hv-sub {
   animation: hv-up 0.7s var(--ease-out) 1.7s backwards;
 }
-html.motion.gate-past:not(.hero-again) .hv-act {
+html.motion.page-on:not(.hero-again) .hv-act {
   animation: hv-up 0.8s var(--ease-out) 1.8s backwards;
 }

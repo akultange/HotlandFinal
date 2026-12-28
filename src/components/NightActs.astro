@@ -6,7 +6,7 @@ import { photo } from '../data/images';
 import { ovl } from '../data/overlines';
 import { night, media } from '../data/content';
 import { tr, type Lang } from '../data/i18n';
-import { keepShort, headClass, holdHyphens } from '../data/format';
+import { keepShort, headClass } from '../data/format';
 import '../styles/night.css';
 interface Props {
   lang: Lang;
@@ -20,12 +20,14 @@ const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-
 <section class="sec nta" aria-labelledby="nightly-h">
   <Mark
     name="drag-2"
-    style="--r:-6vw; --y:clamp(56px,6.4vw,110px); --w:34vw; --turn:-3deg; --mr:-22vw; --my:18px; --mw:62vw"
+    style="--r:-6vw; --y:clamp(56px,6.4vw,110px); --w:min(34vw,580px); --turn:-3deg; --mr:-22vw; --my:18px; --mw:62vw"
   />
   <div class="wrap">
     <div class="bighead">
       <p class="ovl">{tr(ovl.nightly, lang)}</p>
-      <h2 class={headClass(title)} id="nightly-h">{title}</h2>
+      <h2 class={headClass(title)} id="nightly-h">
+        {title}
+      </h2>
     </div>
   </div>
   <ol class="cpage nta-page">
@@ -36,7 +38,7 @@ const shots = await Promise.all(night.acts.map((a) => photo(media(a.img), '(max-
           <h3 class="nta-name">
             <time>{a.time}</time> {tr(a.title, lang)}
           </h3>
-          <p set:html={keepShort(holdHyphens(tr(a.text, lang)), lang)} />
+          <p set:html={keepShort(tr(a.text, lang), lang)} />
         </div>
       </li>
     ))}

@@ -53,6 +53,8 @@ const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lan
 ---
 
 <Base lang={lang} title={t.nav.careers} description={tr(careers.lead, lang)}>
+  {/* the third dancer stays whole on every screen: where the frame is narrow, the drawing's part at her foot (three quarters along) stands
+     at the screen's edge */}
   <PageTitle
     title={t.nav.careers}
     sub={tr(careers.title, lang)}
@@ -64,7 +66,7 @@ const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lan
         'An ink drawing: three dancers, black silhouettes in a disc of white light, red spotlights over the stage',
         '墨线画：三位舞者的黑色剪影站在一圈白光中，舞台上方是红色聚光灯',
       ),
-      pos: '36% 50%',
+      pos: 'min(39%, 100% + min(940px, 100svh) * 0.453) 50%',
       posM: '58% 50%',
     }}
   >
@@ -82,6 +84,12 @@ const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lan
 
   {/* The roles: a name is the way in; the drawing beside them is the work of the name in front */}
   <section class="sec crew" style={`--fit:${fit}`} aria-labelledby="cr-who" data-crew>
+    <Mark
+      name="crack-corner-4"
+      style="--x:0; --y:calc(min(30vw, 44svh) * -0.36); --w:min(30vw, 44svh)"
+      class="not-phone"
+    />
+    <Mark name="crack-corner-4" flip style="--mr:0; --my:4px; --mw:min(44vw, 200px)" class="only-phone" />
     <div class="crew-in">
       <h2 class="ovl crew-h" id="cr-who">
         {say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}
@@ -89,14 +97,20 @@ const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lan
       <ul class="crew-list" aria-labelledby="cr-who">
         {roles.map((r, i) => (
           <li>
-            <a class:list={['crew-role', { 'is-on': i === 0 }]} href="#apply" data-apply data-apply-role={i} data-crew-role>
+            <a
+              class:list={['crew-role', { 'is-on': i === 0 }]}
+              href="#apply"
+              data-apply
+              data-apply-role={i}
+              data-crew-role
+            >
               <span class="panel crew-fig" style={r.style}>
                 <img src={r.src} {...r.set} alt="" loading="lazy" decoding="async" draggable="false" />
                 <i class="shade is-top" />
                 <i class="shade is-left" />
                 <i class="shade" />
               </span>
-              <span class="t-l crew-name">{r.name}</span>
+              <span class="t-l crew-name lip">{r.name}</span>
               <span class="crew-go">
                 {say(lang, 'Откликнуться', 'Apply', '申请')}
                 <i class="crew-arrow" aria-hidden="true"></i>
@@ -112,8 +126,11 @@ const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lan
   <Backstage lang={lang} />
 
   {/* The questions: a title, and beside it the questions, each opening its answer in place */}
-  <section class="sec" id="questions" aria-labelledby="cr-faq-h">
-    <Mark name="drag-2" style="--x:-7vw; --b:5vw; --w:34vw; --turn:-6deg; --mx:auto; --mr:-30vw; --my:14px; --mb:auto; --mw:74vw" />
+  <section class="sec cr-faq" id="questions" aria-labelledby="cr-faq-h">
+    <Mark
+      name="smudge-3"
+      style="--x:max(-8vw, -115px); --b:min(3vw, 42px); --w:min(36vw, 510px, 56svh); --mx:auto; --mr:calc(min(64vw, 62svh) * -0.42); --my:-10px; --mb:auto; --mw:min(64vw, 62svh); --mturn:-8deg"
+    />
     <div class="wrap faq-in">
       <div class="faq-head">
         <p class="ovl">{tr(ovl.faq, lang)}</p>
@@ -148,9 +165,12 @@ const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lan
       'An ink drawing: a hostess in black satin opens the club’s doors and invites you in with a smile',
       '墨线画：身着黑色缎面礼服的女接待推开俱乐部大门，微笑着请您入内',
     )}
-    pos="50% 40%"
-    posM="50% 30%"
+    pos="50% 50%"
+    posM="50% 50%"
+    h="clamp(560px, min(62vw, 104svh), 960px)"
+    class="cr-end"
   >
+    <Mark slot="ground" name="crack-corner-2" style="--r:0; --y:-3vw; --w:11vw" class="not-phone" />
     <p class="ovl">{tr(ovl.apply, lang)}</p>
     <h2
       class="t-l"
@@ -195,14 +215,15 @@ const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lan
       const computer = matchMedia('(min-width: 900px)');
       const still = matchMedia('(prefers-reduced-motion: reduce)');
       let on = 0;
-      let top = 1;
+      let top = 1; // the front drawing's place in the pile (--z): each new one lies over the last
+      figures[0].style.setProperty('--z', '1');
       const front = (n: number) => {
         if (n === on || !rows[n]) return;
         const down = n > on;
         rows[on].classList.remove('is-on');
         rows[n].classList.add('is-on');
         on = n;
-        figures[n].style.zIndex = String(++top);
+        figures[n].style.setProperty('--z', String(++top));
         if (computer.matches && !still.matches)
           figures[n].animate(
             { clipPath: [down ? 'inset(0 0 100%)' : 'inset(100% 0 0)', 'inset(0)'] },

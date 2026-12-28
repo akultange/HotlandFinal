@@ -1,6 +1,9 @@
 /* The club's five places (Zones.astro): story panels side by side from one edge of the screen to the other, ruled and square, with a straight
    gutter. In each a drawing that closes into black, and on that black the place's name, its line and the way to book it. The drawings of a
    row end on one line, and the names under them begin on one. */
+.zones {
+  overflow-x: clip; /* her lipstick runs off the screen */
+}
 .zones-strip {
   position: relative;
   z-index: 1;
@@ -64,9 +67,9 @@
   position: absolute;
   inset: 0;
 }
-.zone:has(:focus-visible) {
-  outline: 2px solid var(--red-lit);
-  outline-offset: -8px;
+/* the panel's own rule is what shows the keyboard's place */
+.zone:has(:focus-visible)::after {
+  border: 4px solid var(--red-lit);
 }
 .zone-go:focus-visible {
   outline: none;
@@ -81,6 +84,7 @@
 }
 :root[lang='zh-Hans'] .zone-name {
   --name: clamp(32px, 2.7vw, 50px);
+  max-width: none;
   line-height: 1.12;
 }
 /* a small laptop: three and two */

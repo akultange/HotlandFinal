@@ -74,7 +74,7 @@
     padding-left: calc(var(--glass-x) - var(--pad));
   }
   .bs-head .t-l {
-    font-size: min(96px, calc(var(--glass-w) / (var(--w) + 0.1)));
+    font-size: min(96px, calc(var(--iw) * 0.08), calc(var(--glass-w) / (var(--w) + 0.1)));
   }
   .bs-list {
     margin-top: 30px;

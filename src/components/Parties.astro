@@ -44,8 +44,7 @@ const signs: Record<Occasion['slug'], IconName> = {
               data-slug={o.slug}
             >
               <Icon name={signs[o.slug]} />
-              <span class="pty-name">{tr(o.title, lang)}</span>
-              <i class="pty-fuse" aria-hidden="true"></i>
+              <span class="pty-name lip">{tr(o.title, lang)}</span>
             </button>
           </li>
         ))}
@@ -83,15 +82,15 @@ const signs: Record<Occasion['slug'], IconName> = {
   import { player, silent } from '../scripts/play';
   import { saving } from '../scripts/line';
   import { onceOpen, setUp } from '../scripts/door';
-  // The occasions and their films. While nobody has chosen, one follows another as its film ends, and the row's own line turns red as it
-  // runs; a guest's choice stays, and its film begins again after itself. The next one is hatched in over the last. A scene that has no
-  // film stands for as long as one would run.
+  // The occasions and their films. While nobody has chosen, one follows another as its film ends, and her stroke under its name is drawn
+  // as far as the film has run (--lip, controls.css); a guest's choice stays, underlined whole, and its film begins again after itself.
+  // The next one is hatched in over the last. A scene that has no film stands for as long as one would run.
   const STAND = 5600;
   document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) =>
     setUp(() => {
       const scenes = [...root.querySelectorAll<HTMLElement>('[data-pty-scene]')];
       const tabs = scenes.map((s) => s.querySelector<HTMLButtonElement>('[data-pty-tab]')!);
-      const fuses = scenes.map((s) => s.querySelector<HTMLElement>('.pty-fuse')!);
+      const strokes = scenes.map((s) => s.querySelector<HTMLElement>('.pty-name')!);
       const shots = [...root.querySelectorAll<HTMLElement>('[data-pty-shot]')];
       const stage = root.querySelector<HTMLElement>('[data-pty-stage]')!;
       const book = root.querySelector<HTMLAnchorElement>('[data-pty-book]')!;
@@ -148,7 +147,7 @@ const signs: Record<Occasion['slug'], IconName> = {
       const tick = (now: number) => {
         const it = film(on);
         const run = it ? it.currentTime / (it.duration || Infinity) : Math.max(0, (now - since) / STAND);
-        fuses[on].style.setProperty('--run', Math.min(1, run).toFixed(3));
+        if (!held) strokes[on].style.setProperty('--lip', Math.min(1, run).toFixed(3));
         raf = requestAnimationFrame(tick);
         if (!it && !held && run >= 1) show(on + 1);
       };
@@ -165,7 +164,7 @@ const signs: Record<Occasion['slug'], IconName> = {
         scenes.forEach((s, i) => {
           s.classList.toggle('on', i === n);
           tabs[i].setAttribute('aria-pressed', String(i === n));
-          if (i !== n) fuses[i].style.removeProperty('--run');
+          strokes[i].style.removeProperty('--lip');
         });
         lead(n);
         if (labels[n]) stage.setAttribute('aria-label', labels[n]);
@@ -199,6 +198,7 @@ const signs: Record<Occasion['slug'], IconName> = {
         if (guest && !held) {
           held = true;
           root.classList.add('is-held');
+          strokes[on].style.removeProperty('--lip'); // the rest of it at once
         }
         if (n === on) return;
         const last = on;

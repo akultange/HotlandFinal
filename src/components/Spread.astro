@@ -5,7 +5,7 @@
 //   <Spread src="/media/ink-sofa.webp" alt="…"> <p class="ovl">…</p> <h2 class="t-l">…</h2> <p class="lead">…</p> <div class="btns">…</div> </Spread>
 // `ground`: a slot for the section's cracks and lipstick (Mark.astro).
 import { filmOf } from '../data/films';
-import { photo } from '../data/images';
+import { filling } from '../data/images';
 interface Props {
   src: string;
   alt: string;
@@ -19,7 +19,11 @@ interface Props {
   class?: string;
 }
 const { src, alt, side = 'right', pos, posM, h, id, class: cls } = Astro.props;
-const copies = await photo(src, '(max-width: 899px) 100vw, 62vw');
+const copies = await filling(
+  src,
+  ['(max-width: 899px)', '100vw', 'min(112vw, 64vh)'],
+  ['', '62vw', h ?? 'clamp(540px, 50vw, 880px)'],
+);
 const style = [pos && `--pos:${pos}`, posM && `--pos-m:${posM}`, h && `--h:${h}`].filter(Boolean).join(';');
 ---
 

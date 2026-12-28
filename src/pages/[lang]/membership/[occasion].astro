@@ -7,11 +7,12 @@ import PageTitle from '../../../components/PageTitle.astro';
 import Spread from '../../../components/Spread.astro';
 import Mark from '../../../components/Mark.astro';
 import Icon from '../../../components/Icon.astro';
+import Prize from '../../../components/Prize.astro';
 import { ovl } from '../../../data/overlines';
-import { keepShort } from '../../../data/format';
+import { holdShort, keepShort } from '../../../data/format';
 import { ui, tr, langs, say, type Lang } from '../../../data/i18n';
 import { site } from '../../../data/site';
-import { occasions, parties, evening, bookingFine, media, type Occasion } from '../../../data/content';
+import { occasions, parties, evening, wishes, bookingFine, media, type Occasion } from '../../../data/content';
 import '../../../styles/occasion.css';
 
 export function getStaticPaths() {
@@ -25,40 +26,53 @@ const words = o.own ?? evening;
 const still = { img: o.still, alt: o.filmAlt };
 const [first, second] = o.own ? [o.other, still] : [still, o.other];
 /** The part of each drawing that shows (CSS object-position): on the first screen and beside what a party includes, on a computer and on a
- *  phone. */
-const cuts: Record<Occasion['slug'], { first: [string, string]; second: [string, string] }> = {
-  birthday: { first: ['58% 50%', '56% 50%'], second: ['62% 50%', '58% 50%'] },
-  bachelor: { first: ['0 0', '50% 0'], second: ['70% 40%', '62% 40%'] },
-  corporate: { first: ['63% 50%', '50% 50%'], second: ['60% 46%', '60% 46%'] },
-  hire: { first: ['50% 50%', '50% 50%'], second: ['30% 50%', '30% 50%'] },
-};
+ *  phone; and the lipstick beside the request. */
+const cuts = {
+  birthday: { first: ['50% 50%', '70% 50%'], second: ['50% 45%', '50% 45%'], lip: 'smudge-1' },
+  bachelor: { first: ['0 0', '50% 0'], second: ['64% 50%', '28% 50%'], lip: 'smudge-3' },
+  corporate: { first: ['46% 50%', '53% 50%'], second: ['50% 40%', '50% 40%'], lip: 'swipe-3' },
+  hire: { first: ['55% 50%', '66% 50%'], second: ['55% 50%', '55% 50%'], lip: 'swipe-1' },
+} as const satisfies Record<Occasion['slug'], object>;
 const cut = cuts[o.slug];
 const bookHref = `/${lang}/booking/?type=event&occasion=${o.slug}`;
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-const steps = [
-  `${say(lang, 'Праздник', 'A party', '庆典')}: ${lower(t.form.occasions[o.slug])}`,
-  say(lang, 'Сколько гостей и ваши пожелания', 'How many guests, and your wishes', '宾客人数与您的需求'),
-  say(lang, 'Как с вами связаться', 'How to reach you', '如何联系您'),
+/** What a request takes, and what of it is there already: the occasion, the points ticked above (written in by the script), and the two
+ *  things the booking card asks for. */
+const comma = say(lang, ', ', ', ', '、');
+const request = [
+  { k: say(lang, 'Праздник', 'The party', '庆典'), v: t.form.occasions[o.slug] },
+  {
+    k: say(lang, 'Что обсудить с менеджером', 'What to discuss with your manager', '与经理沟通的事项'),
+    v: say(lang, 'Отметьте пункты выше', 'Tick the points above', '请在上方勾选'),
+    wishes: true,
+  },
+  {
+    k: say(lang, 'Как с вами связаться', 'How to reach you', '如何联系您'),
+    v: `${t.form.name}${comma}${t.form.phone.toLowerCase()}`,
+  },
 ];
 ---
 
-<Base lang={lang} title={title} description={tr(o.text, lang)} waContext={title}>
+<Base lang={lang} title={title} description={tr(o.text, lang)} waContext={title} book={bookHref}>
   <PageTitle
+    slug={words.slug}
     title={title}
     sub={tr(words.sub, lang)}
     lead={tr(words.lead ?? o.text, lang)}
     art={{ src: media(first.img), alt: tr(first.alt, lang), pos: cut.first[0], posM: cut.first[1] }}
   >
-    <div class:list={['occ', { 'is-far': o.own }]} data-plan data-of={o.own ? undefined : say(lang, 'из', 'of', '/')}>
+    <div class:list={['occ', { 'is-far': o.own }]} data-plan>
       <div class="occ-run">
         <h2 class="label" id="occ-h">
           {tr(words.run, lang)}
         </h2>
-        <output class="label" data-share>
-          {o.own ? '0%' : `0 ${say(lang, 'из', 'of', '/')} ${o.plan.length}`}
-        </output>
+        {words.hint && <p class="occ-hint">{tr(words.hint, lang)}</p>}
+        {words.prize && (
+          <output class="label" data-share>
+            0%
+          </output>
+        )}
         <i class="occ-line" aria-hidden="true">
-          <i data-line></i>
+          {words.prize && <i data-line />}
         </i>
       </div>
       <ul class="case" aria-labelledby="occ-h">
@@ -72,18 +86,16 @@ const steps = [
                 <span class="case-t">{tr(p.name, lang)}</span>
                 <span class="case-x" set:html={keepShort(tr(p.text, lang), lang)} />
               </span>
-              <input class="sr-only" type="checkbox" value={p.key} />
+              <input class="sr-only" type="checkbox" value={p.key} data-word={tr(wishes[p.key], lang)} />
               <span class="case-box" aria-hidden="true" />
             </label>
           </li>
         ))}
       </ul>
       <div class="occ-foot">
-        <p class="occ-end">
-          {words.endK && <span class="label">{tr(words.endK, lang)}</span>}
-          <strong class="t-m">{tr(words.end, lang)}</strong>
-        </p>
-        <a class="btn btn-crimson" href={bookHref} data-with-wishes>
+        {words.end && <p class="t-m">{tr(words.end, lang)}</p>}
+        {words.prize && <Prize k={tr(words.prize.k, lang)} name={tr(words.prize.name, lang)} />}
+        <a class="btn btn-crimson" href={bookHref}>
           {tr(words.cta, lang)}
           <i class="go" aria-hidden="true" />
         </a>
@@ -100,12 +112,13 @@ const steps = [
     pos={cut.second[0]}
     posM={cut.second[1]}
   >
+    <Mark slot="ground" name="crack-run-1" class="occ-crack" />
     <p class="ovl">{tr(ovl.included, lang)}</p>
     <h2
       class="t-l"
       set:html={say(lang, 'Что входит <em>в&nbsp;праздник</em>', 'What’s <em>included</em>', '庆典<em>包含</em>')}
     />
-    {o.own && <p class="lead">{tr(o.text, lang)}</p>}
+    {o.own && <p class="lead">{holdShort(tr(o.text, lang), lang)}</p>}
     <ul class="rows">
       {parties.included.map((x) => (
         <li class="row">
@@ -115,66 +128,93 @@ const steps = [
     </ul>
   </Spread>
 
-  {/* 02 The request: what it takes, the button, the messengers */}
+  {/* 02 The request: it fills in as the points are ticked; under it the button and the messengers */}
   <section class="sec occ-ask" id="request" aria-labelledby="rq-h">
-    <div class="wrap occ-ask-in">
-      <div class="occ-ask-words">
-        <p class="ovl">{tr(ovl.request, lang)}</p>
-        <h2
-          class="t-l"
-          id="rq-h"
-          set:html={say(lang, 'Заявка <em>на&nbsp;праздник</em>', 'Request <em>a party</em>', '庆典<em>预约</em>')}
-        />
-        <p class="lead">{tr(bookingFine, lang)}</p>
-      </div>
-      <div class="occ-ask-act">
-        <ol class="rows">
-          {steps.map((s) => (
-            <li class="row">
-              <span class="k" set:html={keepShort(s, lang)} />
-            </li>
-          ))}
-        </ol>
-        <div class="btns">
-          <a class="btn btn-crimson" href={bookHref} data-with-wishes>
-            {tr(parties.cta, lang)}
+    <Mark name={cut.lip} class="occ-lip" />
+    <div class="wrap">
+      <p class="ovl">{tr(ovl.request, lang)}</p>
+      <h2
+        class="t-l"
+        id="rq-h"
+        set:html={say(lang, 'Заявка <em>на&nbsp;праздник</em>', 'Request <em>a party</em>', '庆典<em>预约</em>')}
+      />
+      <p class="lead">{holdShort(tr(bookingFine, lang), lang)}</p>
+      <ol class="rows">
+        {request.map((r) => (
+          <li class="row">
+            <span class="k" set:html={keepShort(r.k, lang)} />
+            <span
+              class:list={['occ-v', { 'is-none': r.wishes }]}
+              data-said={r.wishes && comma}
+              data-none={r.wishes && r.v}
+            >
+              {r.v}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div class="btns">
+        <a class="btn btn-crimson" href={bookHref}>
+          {tr(parties.cta, lang)}
+        </a>
+        {site.whatsapp && (
+          <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">
+            WhatsApp
           </a>
-          {site.whatsapp && (
-            <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">
-              WhatsApp
-            </a>
-          )}
-          {site.telegram && (
-            <a class="btn" href={site.telegram} target="_blank" rel="noopener">
-              Telegram
-            </a>
-          )}
-        </div>
+        )}
+        {site.telegram && (
+          <a class="btn" href={site.telegram} target="_blank" rel="noopener">
+            Telegram
+          </a>
+        )}
       </div>
+      {/* the other occasions */}
+      <nav class="occ-else" aria-labelledby="occ-else">
+        <p class="label" id="occ-else">
+          {say(lang, 'Другие праздники', 'Other parties', '其他庆典')}
+        </p>
+        <ul>
+          {occasions
+            .filter((x) => x.slug !== o.slug)
+            .map((x) => (
+              <li>
+                <a class="lnk" href={`/${lang}/membership/${x.slug}/`}>
+                  {tr(x.title, lang)}
+                </a>
+              </li>
+            ))}
+        </ul>
+      </nav>
     </div>
   </section>
 </Base>
 
 <script>
-  // The evening, point by point: each tick fills the line and counts, the last one turns the end red; and the ticked points go along with
-  // the request, in its address.
+  // The evening, point by point. The ticked points are read back in the request, and go along with it: in the address of every link on the
+  // page that books this occasion, and in the message a WhatsApp link opens with (scripts/site.ts). Where they earn something, each fills
+  // the line and counts, and the last one brings the prize.
   const plan = document.querySelector<HTMLElement>('[data-plan]');
   if (plan) {
     const boxes = [...plan.querySelectorAll<HTMLInputElement>('input')];
-    const share = plan.querySelector<HTMLElement>('[data-share]')!;
-    const line = plan.querySelector<HTMLElement>('[data-line]')!;
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-with-wishes]')];
+    const share = plan.querySelector<HTMLElement>('[data-share]');
+    const line = plan.querySelector<HTMLElement>('[data-line]');
+    const said = document.querySelector<HTMLElement>('[data-said]')!;
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href*="occasion="]')];
     const plain = links.map((a) => a.getAttribute('href')!);
+    const about = document.body.dataset.waContext!;
     const count = () => {
       const on = boxes.filter((b) => b.checked);
-      const part = on.length / boxes.length;
-      share.textContent = plan.dataset.of
-        ? `${on.length} ${plan.dataset.of} ${boxes.length}`
-        : `${Math.round(part * 100)}%`;
-      line.style.scale = `${part} 1`;
-      plan.classList.toggle('is-whole', part === 1);
+      const words = on.map((b) => b.dataset.word).join(said.dataset.said);
+      said.textContent = words || said.dataset.none!;
+      said.classList.toggle('is-none', !words);
+      document.body.dataset.waContext = [about, words].filter(Boolean).join(': ');
       const keys = on.map((b) => b.value).join(',');
       links.forEach((a, i) => a.setAttribute('href', plain[i] + (keys ? `&wishes=${keys}` : '')));
+      if (!share || !line) return;
+      const part = on.length / boxes.length;
+      share.textContent = `${Math.round(part * 100)}%`;
+      line.style.scale = `${part} 1`;
+      plan.classList.toggle('is-whole', part === 1);
     };
     plan.addEventListener('change', count);
     addEventListener('pageshow', count); // a page come back to keeps its ticks

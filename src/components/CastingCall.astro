@@ -24,7 +24,7 @@ const beside = (lines: number[]) => lines.indexOf(Math.min(...lines));
 const w = beside(wide);
 const m = beside(phone);
 const lip = [
-  `--x:${(wide[w] + 0.16).toFixed(2)}em; --y:${(0.9 * w - 0.26).toFixed(2)}em; --w:2.94em; --turn:-4deg`,
+  `--x:max(${(wide[w] + 0.16).toFixed(2)}em, calc(100% + var(--side) + 3vw - 2.94em)); --y:${(0.9 * w - 0.26).toFixed(2)}em; --w:2.94em; --turn:-4deg`,
   `--mx:${(phone[m] + 0.1).toFixed(2)}em; --my:${(0.9 * m - 0.16).toFixed(2)}em; --mw:2.86em; --mturn:-7deg`,
 ].join('; ');
 ---
@@ -48,13 +48,15 @@ const lip = [
           </a>
         </div>
       </div>
-      <div class="cc-who">
-        <p class="label cc-label" id="cc-who">{say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}</p>
+      <div>
+        <p class="label cc-label" id="cc-who">
+          {say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}
+        </p>
         <ul class="cc-roles" aria-labelledby="cc-who">
           {careers.roles.map((r, i) => (
             <li>
               <a class="cc-role" href={`/${lang}/careers/?role=${i}#apply`} data-apply data-apply-role={i}>
-                <span>{tr(r, lang)}</span>
+                <span class="lip">{tr(r, lang)}</span>
               </a>
             </li>
           ))}

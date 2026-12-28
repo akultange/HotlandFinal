@@ -1,7 +1,7 @@
 // The browser's files, as Vite puts them together: plain names, shaders without their comments, and a record of what each
 // script brings with it, for the steps after the build (assets.mjs).
 
-/** A built script's file → its source, the scripts it imports at once, the pictures it names. */
+/** A built script's file → the scripts it imports at once. */
 export const scripts = new Map();
 
 /** «AgeGate.astro_astro_type_script_index_0_lang» → «age-gate», «about@_@astro» → «about» */
@@ -75,11 +75,10 @@ export default function bundle() {
       if (this.environment?.name !== 'client') return;
       for (const f of Object.values(files)) {
         if (f.type === 'chunk')
-          scripts.set(`/${f.fileName}`, {
-            source: f.facadeModuleId ?? '',
-            imports: f.imports.map((i) => `/${i}`),
-            assets: [...(f.viteMetadata?.importedAssets ?? [])].map((a) => `/${a}`),
-          });
+          scripts.set(
+            `/${f.fileName}`,
+            f.imports.map((i) => `/${i}`),
+          );
       }
     },
   };

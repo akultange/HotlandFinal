@@ -9,7 +9,7 @@ import { site, usualNight, hoursOther } from './site';
 /** A file in /public/media. */
 export const media = (file: string) => `/media/${file}`;
 
-type Shot = { img: string; alt: L; loop?: string };
+type Shot = { img: string; alt: L };
 
 /* ---------- Manifesto and house rules ---------- */
 
@@ -20,21 +20,21 @@ export const manifesto = {
 export const houseRulesTitle: L = { ru: 'Правила дома', en: 'House rules', zh: '场内规则' };
 /** A short name for each house rule (О нас, the home page). */
 export const houseRuleNames: L[] = [
-  { ru: 'Конфиденциальность', en: 'Confidentiality', zh: '保密' },
   { ru: 'Без съёмки', en: 'No cameras', zh: '禁止拍摄' },
+  { ru: 'Конфиденциальность', en: 'Confidentiality', zh: '保密' },
   { ru: 'Свой менеджер', en: 'Your own manager', zh: '专属经理' },
   { ru: '18+ и дресс-код', en: '18+ and dress code', zh: '18+与着装要求' },
 ];
 export const houseRules: L[] = [
   {
-    ru: 'Кто был и что было, остаётся за этой дверью.',
-    en: 'Who was here and what happened stays behind this door.',
-    zh: '谁来过、发生过什么，都留在这扇门内。',
-  },
-  {
     ru: 'Фото и видео в зале запрещены. Без исключений.',
     en: 'No photos or video inside. No exceptions.',
     zh: '场内禁止拍照和录像，没有例外。',
+  },
+  {
+    ru: 'Кто был и что было, остаётся за этой дверью.',
+    en: 'Who was here and what happened stays behind this door.',
+    zh: '谁来过、发生过什么，都留在这扇门内。',
   },
   {
     ru: 'Личный менеджер встречает у двери и ведёт вас весь вечер.',
@@ -122,9 +122,8 @@ export const night = {
 
 /** A night's name: Latin letters in every language, unless a language is given its own. */
 type NightName = { ru: string; en: string; zh?: string };
-/** A night on the Афиша. Its poster shows the photograph (img) with the name, and plays the film (loop) over it. zoom,
- *  drop, pos: how the poster frames the photograph (docs/content.md). */
-export type Event = { slug: string; date: string; title: NightName; zoom?: number; drop?: number; pos?: string } & Shot;
+/** A night on the Афиша: its drawing (img), its name, and what part of the drawing its poster keeps in view (pos; docs/content.md). */
+export type Event = { slug: string; date: string; title: NightName; pos?: string } & Shot;
 
 /** The nights ahead. */
 export const events: Event[] = eventsData.coming;
@@ -156,16 +155,17 @@ export const membership = {
   shot: {
     img: 'ink-whisky.webp',
     alt: {
-      ru: 'Рисунок тушью. Руки в тёмных костюмах поднимают бокалы виски над ведром со льдом',
-      en: 'An ink drawing. Hands in dark suits raise glasses of whisky over an ice bucket',
-      zh: '水墨画。几只身着深色西装的手在冰桶上方举起威士忌酒杯',
+      ru: 'Рисунок тушью. Гранёный бокал виски с крупным льдом, над ним вьётся дым, позади красная полоса света',
+      en: 'An ink drawing. A cut-glass tumbler of whisky with one large piece of ice, smoke curling up from it, a red line of light behind',
+      zh: '水墨画。一只雕花威士忌酒杯，杯中一块大冰，烟雾袅袅升起，后方一道红光',
     },
   } as Shot,
 };
 
-/** The three cards. Their names read like the age on a bottle. */
-export const tiers: { name: L; sub: L; items: L[] }[] = [
+/** The three cards. Their names read like the age on a bottle; `id` is what a request's link calls them (Book.astro). */
+export const tiers: { id: string; name: L; sub: L; items: L[] }[] = [
   {
+    id: '12',
     name: { ru: 'Выдержка 12', en: 'Aged 12', zh: '陈酿 12' },
     sub: { ru: 'Стол в зале', en: 'A table in the main room', zh: '大厅桌位' },
     items: [
@@ -175,6 +175,7 @@ export const tiers: { name: L; sub: L; items: L[] }[] = [
     ],
   },
   {
+    id: '18',
     name: { ru: 'Выдержка 18', en: 'Aged 18', zh: '陈酿 18' },
     sub: { ru: 'Ложа у сцены', en: 'A booth by the stage', zh: '舞台边包厢' },
     items: [
@@ -184,6 +185,7 @@ export const tiers: { name: L; sub: L; items: L[] }[] = [
     ],
   },
   {
+    id: '25',
     name: { ru: 'Выдержка 25', en: 'Aged 25', zh: '陈酿 25' },
     sub: { ru: 'Отдельный кабинет на всю ночь', en: 'A private room for the whole night', zh: '整晚私人包间' },
     items: [
@@ -198,9 +200,13 @@ export const tiers: { name: L; sub: L; items: L[] }[] = [
   },
 ];
 
-/** The club's zones (the membership page). `book`: the booking form's choice that a zone's link opens with;
- *  `cta`: that link's words, naming what you book (a zone may be a room, not a table). */
-export const zones: ({ title: L; text: L; book: 'table' | 'card' | 'lounge' | 'karaoke'; cta: L } & Shot)[] = [
+/** The club's zones (the membership page). `book`: what the booking opens with (bookingTypes); `cta`: that link's words. */
+export const zones: ({
+  title: L;
+  text: L;
+  book: 'table' | 'booth' | 'room' | 'karaoke' | 'lounge';
+  cta: L;
+} & Shot)[] = [
   {
     book: 'table',
     cta: { ru: 'Забронировать', en: 'Book', zh: '预订' },
@@ -210,15 +216,15 @@ export const zones: ({ title: L; text: L; book: 'table' | 'card' | 'lounge' | 'k
       en: 'The main room. The whole stage in front of you.',
       zh: '主厅。整个舞台尽在眼前。',
     },
-    img: 'ink-laser.webp',
+    img: 'ink-table.webp',
     alt: {
-      ru: 'Рисунок тушью. Главный зал во время шоу: лучи лазеров, люстры и круглая сцена',
-      en: 'An ink drawing. The main room during the show: laser beams, chandeliers and a round stage',
-      zh: '水墨画。演出中的主厅：激光光束、吊灯和圆形舞台',
+      ru: 'Рисунок тушью. Стол у сцены: шампанское в ведре со льдом и бокал, над ними красный свет',
+      en: 'An ink drawing. A table by the stage: champagne in an ice bucket and a flute, red light above them',
+      zh: '水墨画。舞台边的桌位：冰桶里的香槟与香槟杯，上方是一片红光',
     },
   },
   {
-    book: 'table',
+    book: 'booth',
     cta: { ru: 'Забронировать', en: 'Book', zh: '预订' },
     title: { ru: 'Ложа у сцены', en: 'A booth by the stage', zh: '舞台边包厢' },
     text: {
@@ -234,7 +240,7 @@ export const zones: ({ title: L; text: L; book: 'table' | 'card' | 'lounge' | 'k
     },
   },
   {
-    book: 'card',
+    book: 'room',
     cta: { ru: 'Забронировать', en: 'Book', zh: '预订' },
     title: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' },
     text: {
@@ -266,7 +272,7 @@ export const zones: ({ title: L; text: L; book: 'table' | 'card' | 'lounge' | 'k
     },
   },
   {
-    book: 'table',
+    book: 'lounge',
     cta: { ru: 'Забронировать', en: 'Book', zh: '预订' },
     title: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' },
     text: {
@@ -344,13 +350,15 @@ export type Occasion = {
   /** words of its own in place of the common ones (`evening`); its page opens with its other drawing */
   own?: Evening;
 };
-/** What an occasion's page says round the points: the red line under its name, its lead, the words over the line that fills, what the last
- *  tick brings (`end`, after `endK`), and the button. */
-type Evening = { sub: L; lead?: L; run: L; endK?: L; end: L; cta: L };
+/** What an occasion's page says round the points: the line over its name («HOTLAND // » and `slug`), the red line under it, its lead, the
+ *  words over the points and what to do with them (`hint`), the words at their foot, and the button. A page whose points earn something
+ *  (`prize`, with the words before it) counts them instead. */
+type Evening = { slug?: string; sub: L; lead?: L; run: L; hint?: L; end?: L; prize?: { k: L; name: L }; cta: L };
 
 export const evening: Evening = {
   sub: { ru: 'Ваш праздник, ваш сценарий', en: 'Your party, your script', zh: '您的庆典，由您编排' },
   run: { ru: 'Сценарий вечера', en: 'The script for the evening', zh: '当晚安排' },
+  hint: { ru: 'Отметьте, что нужно', en: 'Tick what you need', zh: '请勾选所需项目' },
   end: { ru: 'Остальное сделает менеджер', en: 'Your manager arranges the rest', zh: '其余由经理安排' },
   cta: parties.cta,
 };
@@ -383,7 +391,11 @@ const drinks = (name: L): Point => ({
   key: 'bar',
   icon: 'glass',
   name,
-  text: { ru: 'Пакетом, без счёта за каждый бокал', en: 'As a package, no bill for every glass', zh: '套餐形式，无需逐杯结账' },
+  text: {
+    ru: 'Пакетом, без счёта за каждый бокал',
+    en: 'As a package, no bill for every glass',
+    zh: '套餐形式，无需逐杯结账',
+  },
 });
 
 export const occasions: Occasion[] = [
@@ -395,6 +407,7 @@ export const occasions: Occasion[] = [
       en: 'The cake comes out on stage and the artists toast the guest of honour. You choose the music.',
       zh: '蛋糕被送上舞台，艺人们为寿星献上祝福。音乐由您挑选。',
     },
+    film: 'ink-pty-birthday.mp4',
     still: 'ink-pty-birthday.webp',
     filmAlt: {
       ru: 'Рисунок тушью. День рождения: мужчина в чёрном костюме на изогнутом красном бархатном диване, официант ставит перед ним чёрный торт с бенгальским огнём, две гостьи аплодируют',
@@ -402,11 +415,11 @@ export const occasions: Occasion[] = [
       zh: '水墨画。生日：身穿黑西装的男子坐在弧形红色天鹅绒卡座上，侍者把插着烟花棒的黑色蛋糕放到他面前，两位女宾鼓掌',
     },
     other: {
-      img: 'ink-tower.webp',
+      img: 'ink-glove.webp',
       alt: {
-        ru: 'Рисунок тушью. Шампанское льётся сверху в башню из бокалов',
-        en: 'An ink drawing. Champagne is poured from above over a tower of glasses',
-        zh: '水墨画。香槟从上方倾注而下，流入层层叠起的酒杯塔',
+        ru: 'Рисунок тушью. Рука в чёрной перчатке с браслетом поднимает бокал шампанского, за ней красные огни бара',
+        en: 'An ink drawing. A hand in a black glove, a bracelet at its wrist, raises a champagne coupe, the red lights of the bar behind it',
+        zh: '水墨画。戴着手镯的黑手套举起一杯香槟，身后是酒吧的红色灯光',
       },
     },
     plan: [
@@ -428,7 +441,11 @@ export const occasions: Occasion[] = [
         key: 'cake',
         icon: 'gift',
         name: { ru: 'Торт', en: 'The cake', zh: '蛋糕' },
-        text: { ru: 'На сцене, с поздравлением артисток', en: 'On stage, with a toast from the artists', zh: '在舞台上，由艺人献上祝福' },
+        text: {
+          ru: 'На сцене, с поздравлением артисток',
+          en: 'On stage, with a toast from the artists',
+          zh: '在舞台上，由艺人献上祝福',
+        },
       },
       {
         key: 'music',
@@ -446,11 +463,12 @@ export const occasions: Occasion[] = [
       en: 'A private room and a programme for the groom, then a car home. No photos, no video.',
       zh: '私人包间和为新郎准备的节目，结束后专车送回家。谢绝拍照和录像。',
     },
+    film: 'ink-pty-bachelor.mp4',
     still: 'ink-pty-bachelor.webp',
     filmAlt: {
-      ru: 'Рисунок тушью. Мальчишник: мужчина в чёрном костюме у мраморной стойки бара чокается виски с друзьями, все смеются, за стойкой полки с бутылками в янтарном свете',
-      en: 'An ink drawing. Bachelor party: a man in a black suit at the marble bar clinks whisky glasses with his friends, all of them laughing, the shelves of bottles glowing amber behind the bar',
-      zh: '水墨画。单身派对：身穿黑西装的男子在大理石吧台边与朋友们碰杯威士忌，大家都在笑，吧台后的酒架泛着琥珀色的光',
+      ru: 'Рисунок тушью. Мальчишник: мужчина в чёрном костюме у мраморной стойки бара чокается виски с друзьями, все смеются, за стойкой светятся полки с бутылками',
+      en: 'An ink drawing. Bachelor party: a man in a black suit at the marble bar clinks whisky glasses with his friends, all of them laughing, the shelves of bottles glowing behind the bar',
+      zh: '水墨画。单身派对：身穿黑西装的男子在大理石吧台边与朋友们碰杯威士忌，大家都在笑，吧台后的酒架亮着光',
     },
     other: {
       img: 'ink-bachelor.webp',
@@ -533,6 +551,7 @@ export const occasions: Occasion[] = [
       },
     ],
     own: {
+      slug: 'Campaign',
       sub: { ru: 'Миссия: братство', en: 'Mission: brotherhood', zh: '任务：兄弟情' },
       lead: {
         ru: 'Соберите своих. Определите координаты. Создайте собственный сценарий ночи.',
@@ -540,8 +559,10 @@ export const occasions: Occasion[] = [
         zh: '召集您的兄弟。确定坐标。写下属于自己的夜晚剧本。',
       },
       run: { ru: 'Прогресс миссии', en: 'Mission progress', zh: '任务进度' },
-      endK: { ru: 'Награда:', en: 'Reward:', zh: '奖励：' },
-      end: { ru: 'Статус «Братство»', en: '“Brotherhood” status', zh: '“兄弟”身份' },
+      prize: {
+        k: { ru: 'Награда:', en: 'Reward:', zh: '奖励：' },
+        name: { ru: 'Статус «Братство»', en: '“Brotherhood” status', zh: '“兄弟”身份' },
+      },
       cta: { ru: 'Начать миссию', en: 'Start the mission', zh: '开始任务' },
     },
   },
@@ -553,6 +574,7 @@ export const occasions: Occasion[] = [
       en: 'A room closed to other guests, a banquet and a show for your team. One invoice for the company.',
       zh: '不对外开放的大厅、宴会和为团队准备的演出。整个公司一张账单。',
     },
+    film: 'ink-pty-corporate.mp4',
     still: 'ink-pty-corporate.webp',
     filmAlt: {
       ru: 'Рисунок тушью. Корпоратив: мужчина в чёрном костюме во главе длинного банкетного стола поднимает бокал, гости поднимают бокалы в ответ; свечи на красной дорожке, кресла с высокими спинками, люстра',
@@ -593,18 +615,19 @@ export const occasions: Occasion[] = [
       en: 'All of HOTLAND for your guests only: the stage, the bar, the private rooms and a programme of your own. Closed to everyone else that night.',
       zh: '整个HOTLAND只为您的宾客开放：舞台、酒吧、私人包间和专属节目。当晚不对其他客人开放。',
     },
+    film: 'ink-pty-club.mp4',
     still: 'ink-pty-club.webp',
     filmAlt: {
-      ru: 'Рисунок тушью. Клуб целиком: мужчина в чёрном костюме с бокалом виски один перед главной сценой, пилон в луче света, раздвинутый красный занавес, столики со свечами в полумраке',
-      en: 'An ink drawing. The whole club: a man in a black suit, a glass of whisky in his hand, alone before the main stage, the pole in its spotlight, the red curtain drawn open, small tables with candles in the half dark',
-      zh: '水墨画。包场：身穿黑西装的男子手持威士忌，独自站在主舞台前，钢管沐浴在聚光灯下，红色大幕拉开，半明半暗中点着蜡烛的小桌',
+      ru: 'Рисунок тушью. Клуб целиком: мужчина в чёрном костюме один перед главной сценой, в руке бокал; пилон в луче света, люстра, раздвинутый занавес, столики со свечами в полумраке',
+      en: 'An ink drawing. The whole club: a man in a black suit alone before the main stage, a glass in his hand; the pole in its spotlight, a chandelier, the curtain drawn open, small tables with candles in the half dark',
+      zh: '水墨画。包场：身穿黑西装的男子手持酒杯，独自站在主舞台前；钢管沐浴在聚光灯下，吊灯高悬，大幕拉开，半明半暗中是点着蜡烛的小桌',
     },
     other: {
-      img: 'ink-laser.webp',
+      img: 'ink-eclipse.webp',
       alt: {
-        ru: 'Рисунок тушью. Главный зал во время шоу: лучи лазеров, люстры, две круглые сцены',
-        en: 'An ink drawing. The main room during the show: laser beams, chandeliers, two round stages',
-        zh: '水墨画。演出中的主厅：激光光束、吊灯和两座圆形舞台',
+        ru: 'Рисунок тушью. Сцена: три танцовщицы силуэтами в белом круге света, внизу красный дым',
+        en: 'An ink drawing. The stage: three dancers in silhouette in a white disc of light, red smoke below',
+        zh: '水墨画。舞台：白色光圈中三位舞者的剪影，脚下是红色烟雾',
       },
     },
     plan: [
@@ -612,13 +635,21 @@ export const occasions: Occasion[] = [
       {
         ...date,
         name: { ru: 'Дата', en: 'The date', zh: '日期' },
-        text: { ru: 'В этот вечер для остальных закрыто', en: 'Closed to everyone else that night', zh: '当晚不对其他客人开放' },
+        text: {
+          ru: 'В этот вечер для остальных закрыто',
+          en: 'Closed to everyone else that night',
+          zh: '当晚不对其他客人开放',
+        },
       },
       {
         key: 'stage',
         icon: 'star',
         name: { ru: 'Сцена', en: 'The stage', zh: '舞台' },
-        text: { ru: 'Шоу-программа под ваш повод', en: 'A show made for your occasion', zh: '为您的庆典量身定制的演出' },
+        text: {
+          ru: 'Шоу-программа под ваш повод',
+          en: 'A show made for your occasion',
+          zh: '为您的庆典量身定制的演出',
+        },
       },
       drinks({ ru: 'Бар', en: 'The bar', zh: '酒吧' }),
       {
@@ -1058,6 +1089,8 @@ export const bookingFine: L = {
 
 export const bookingTypes: { id: string; label: L }[] = [
   { id: 'table', label: { ru: 'Стол', en: 'Table', zh: '桌位' } },
+  { id: 'booth', label: { ru: 'Ложа у сцены', en: 'A booth by the stage', zh: '舞台边包厢' } },
+  { id: 'room', label: { ru: 'Отдельный кабинет', en: 'A private room', zh: '私人包间' } },
   { id: 'card', label: { ru: 'Карта клуба', en: 'Club card', zh: '会员卡' } },
   { id: 'lounge', label: { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' } },
   // Караоке: what a booking from the karaoke page says under «Забронировать», and the managers read, so the club's

@@ -2,7 +2,7 @@
 // An inner page's head: the page's own name, very large, a second line under it in red, then the lead and the actions
 // (styles/page-title.css). With `art`, a splash: the words on the left, and on the right a drawing that runs off the screen.
 import { filmOf } from '../data/films';
-import { photo } from '../data/images';
+import { filling, photo } from '../data/images';
 import type { Lang } from '../data/i18n';
 import { keepShort } from '../data/format';
 import { titleWidth, widestWord } from '../data/face';
@@ -16,8 +16,9 @@ interface Props {
   slug?: string;
   /** An ink picture, wide, under the head. */
   band?: { src: string; alt: string };
-  /** The splash's drawing. `pos`, `posM`: the part of it that shows, on a computer and on a phone (CSS object-position). */
-  art?: { src: string; alt: string; pos?: string; posM?: string };
+  /** The splash's drawing. `pos`, `posM`: the part of it that shows, on a computer and on a phone (CSS object-position). `sizes`: how wide it
+   *  is drawn, where the page gives it a place of its own. */
+  art?: { src: string; alt: string; pos?: string; posM?: string; sizes?: string };
 }
 const { title, sub, lead, slug, band, art } = Astro.props;
 const lang = (Astro.params.lang ?? 'ru') as Lang;
@@ -35,7 +36,11 @@ const fit = Math.max(2, whole).toFixed(2);
 const fitM = Math.max(2, word).toFixed(2);
 // The lead is plain text. In Russian a short word stays on the line of the word after it ("не обязательно").
 const leadHtml = lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), lang);
-const artCopies = art && (await photo(art.src, '(max-width: 899px) 100vw, 64vw', false));
+const artCopies =
+  art &&
+  (await (art.sizes
+    ? photo(art.src, art.sizes, false)
+    : filling(art.src, ['(max-width: 899px)', '100vw', 'min(122vw, 66vh)'], ['', '64vw', 'min(940px, 100vh)'])));
 ---
 
 <section class:list={['ptitle', { 'has-band': band, 'has-art': art }]}>

@@ -14,12 +14,15 @@ const [h, m] = usualNight.open.split(':').map(Number);
 ---
 
 <p class="sp-live" data-sp-live data-hours={JSON.stringify(site.hours)} data-say={JSON.stringify(words)}>
-  <svg class="sp-clock" style={`--h:${(h % 12) * 30 + m / 2}deg;--m:${m * 6}deg`} viewBox="0 0 28 28" aria-hidden="true">
-    <path
-      d="M14.6 1.900C7.700 1.500 2.200 6.800 1.900 13.500c-.300 7 5.100 12.500 12 12.700 6.800.100 12.200-5.200 12.300-11.900C26.300 7.600 21.300 2.600 14.900 2"
-    ></path>
-    <path class="sp-clock-h" d="M13.900 15.400 14.100 8.300"></path>
-    <path class="sp-clock-m" d="M14 16.300 14.100 5.200"></path>
+  <svg
+    class="sp-clock"
+    style={`--h:${(h % 12) * 30 + m / 2}deg;--m:${m * 6}deg`}
+    viewBox="0 0 28 28"
+    aria-hidden="true"
+  >
+    <path d="M14.6 1.9C7.7 1.5 2.2 6.8 1.9 13.5c-.3 7 5.1 12.5 12 12.7 6.8.1 12.2-5.2 12.3-11.9C26.3 7.6 21.3 2.6 14.9 2"></path>
+    <path class="sp-clock-h" d="M13.9 15.4 14.1 8.3"></path>
+    <path class="sp-clock-m" d="M14 16.3 14.1 5.2"></path>
   </svg>
   <span>
     {words.every} {hoursLine(lang)}

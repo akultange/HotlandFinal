@@ -9,8 +9,10 @@ import PhoneIcon from './PhoneIcon.astro';
 import Channels from './Channels.astro';
 interface Props {
   lang: Lang;
+  /** where its booking leads (Base.astro) */
+  book: string;
 }
-const { lang } = Astro.props;
+const { lang, book } = Astro.props;
 const t = ui[lang];
 const here = Astro.url.pathname;
 const isHere = (href: string) => (here.startsWith(href) ? 'page' : undefined);
@@ -24,10 +26,20 @@ const otherNights = hoursOther(lang);
         <p class="ovl">{say(lang, 'Время работы', 'Opening hours', '营业时间')}</p>
         <p class="ftg-hours">
           <time>{usualNight.open}</time>
-          <span class="ftg-dash" aria-hidden="true">–</span>
+          <span class="ftg-dash" aria-hidden="true">
+            –
+          </span>
           <span class="sr-only">{say(lang, ' до ', ' to ', '至')}</span>
           <time>{usualNight.close}</time>
-          <img class="ftg-kiss" src="/img/ink/kiss-1.webp" alt="" width="600" height="600" loading="lazy" decoding="async" />
+          <img
+            class="ftg-kiss"
+            src="/img/ink/kiss-1.webp"
+            alt=""
+            width="600"
+            height="600"
+            loading="lazy"
+            decoding="async"
+          />
         </p>
         {otherNights && <p class="ftg-also">{otherNights}</p>}
       </div>
@@ -44,7 +56,7 @@ const otherNights = hoursOther(lang);
           </button>
           <Channels lang={lang} />
         </div>
-        <a class="btn btn-crimson ftg-book" href={`/${lang}/booking/`}>
+        <a class="btn btn-crimson ftg-book" href={book}>
           {t.bookTable}
         </a>
       </div>

@@ -1,0 +1,43 @@
+---
+// The preloader, what everybody sees first: red lips with the club's key between them, in ink. They let it go, it swings on its chain while
+// her lipstick is drawn across under it, and its ring opens on the page. It goes by itself, once a visit (scripts/preloader.ts; which pages
+// and when: scripts/inline/head.ts, which asks for its three pictures too; where it doesn't stand they are not fetched). Styles:
+// styles/preloader.css.
+import { KEY, MOUTH } from '../data/key';
+import '../styles/preloader.css';
+---
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="gk">
+    <i class="gk-ground"></i>
+    <i class="gk-lip">
+      <i class="gk-lip-in">
+        <i></i>
+      </i>
+    </i>
+    <div class="gk-view">
+      <img class="gk-face" src={KEY.face} alt="" loading="lazy" />
+      <div class="gk-line">
+        <div class="gk-arm">
+          <div class="gk-low">
+            <img class="gk-chain" src={KEY.chain} alt="" loading="lazy" />
+            <div class="gk-hang">
+              <i class="gk-leaf"></i>
+              <img class="gk-art" src={KEY.key} alt="" loading="lazy" />
+              <canvas class="gk-near"></canvas>
+              <i class="gk-eye"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <svg class="gk-mouth" viewBox="762 270 70 58" focusable="false">
+        <path d={MOUTH}></path>
+      </svg>
+    </div>
+  </div>
+</div>
+{/* the page's black under the window's foot, for Safari 26's floating bar (preloader.css): after it, so it can follow its states */}
+<i class="gk-under" aria-hidden="true"></i>
+<script>
+  import '../scripts/preloader';
+</script>

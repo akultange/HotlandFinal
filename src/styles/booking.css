@@ -1,8 +1,25 @@
 /* The booking page under its window (pages/[lang]/booking/index.astro): words on black, very large. */
 
+/* The head: the second line in two; on a wide screen the drawing stands further to the right, so that the bottle clears the long name. */
+.ptitle:has(+ .bkp) .ptitle-sub {
+  max-width: 28em;
+}
+@media (min-width: 1500px) {
+  .ptitle:has(+ .bkp) .ptitle-art {
+    width: calc(64vw - (100vw - 1440px) * 0.24);
+  }
+}
+
 /* a mark that runs off the screen ends at its edge */
 .bkp {
   overflow-x: clip;
+}
+/* the crack runs in the black between the two sections: --up, how far into the first one's; it ends well over the title */
+@media (min-width: 900px) {
+  .bkp + .bkp {
+    --up: min(6.5vw, calc(var(--sec-y) - 6px));
+    padding-top: max(var(--sec-y), calc(11.2vw - var(--up) + 44px));
+  }
 }
 /* how a booking goes, in one breath */
 .bkp-say {

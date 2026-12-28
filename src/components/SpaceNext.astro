@@ -20,7 +20,9 @@ const { lang, next, sizes, shade = [], class: cls } = Astro.props;
 <a class:list={['sp-next', cls]} href={`/${lang}/${next.page}/`}>
   <div class="sp-next-crop">
     <SpaceArt lang={lang} art={next.art} sizes={sizes} />
-    {shade.map((side) => <i class:list={['shade', side !== 'foot' && `is-${side}`]} aria-hidden="true" />)}
+    {shade.map((side) => (
+      <i class:list={['shade', side !== 'foot' && `is-${side}`]} aria-hidden="true" />
+    ))}
   </div>
   <div class="sp-next-words">
     <span class="t-l sp-name">{tr(next.name, lang)}</span>

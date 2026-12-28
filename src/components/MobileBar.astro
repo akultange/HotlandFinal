@@ -4,11 +4,16 @@
 // type in a form.
 import { say, type Lang } from '../data/i18n';
 import CallButton from './CallButton.astro';
-const { lang } = Astro.props as { lang: Lang };
+interface Props {
+  lang: Lang;
+  /** where its booking leads (Base.astro) */
+  book: string;
+}
+const { lang, book } = Astro.props;
 ---
 
 <nav class="mbar" aria-label={say(lang, 'Быстрые действия', 'Quick actions', '快捷操作')}>
-  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>
+  <a class="btn btn-crimson mbar-book" href={book}>
     {say(lang, 'Забронировать', 'Book now', '预订')}
   </a>
   <CallButton lang={lang} />
@@ -37,7 +42,6 @@ const { lang } = Astro.props as { lang: Lang };
   // little longer to come back), so a button swept past by a flick leaves the bar where it is.
   if (bar && own.length && matchMedia('(max-width: 899px)').matches) {
     const seen = new Set<Element>();
-    const html = document.documentElement;
     const FAST = 1.1; // px a millisecond: quicker than reading, a flick's sweep
     let want = false,
       away = false,
@@ -52,7 +56,6 @@ const { lang } = Astro.props as { lang: Lang };
       if (want === away) return;
       away = want;
       bar.classList.toggle('is-away', away);
-      html.classList.toggle('dock-away', away);
     };
     const decide = () => {
       if (want === away || speed > FAST) {
@@ -78,11 +81,16 @@ const { lang } = Astro.props as { lang: Lang };
       },
       { passive: true },
     );
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-      want = seen.size > 0;
-      decide();
-    });
+    // on screen: most of it, not its first dots
+    const MOST = 0.6;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.intersectionRatio >= MOST ? seen.add(e.target) : seen.delete(e.target)));
+        want = seen.size > 0;
+        decide();
+      },
+      { threshold: [0, MOST] },
+    );
     own.forEach((a) => io.observe(a));
   }
 </script>

@@ -1,5 +1,5 @@
 /* «Как нас найти» (Visit.astro): the spread of words and a drawing (panels.css), let out over the whole page. The title stands in the black
-   beside the club's front; at the foot of its steps the street, as large as the page is wide; under it when the club is open and the ways
+   beside the club's steps; right under it, at their foot, the street, as large as the page is wide; then when the club is open and the ways
    to reach it. */
 
 .vs .spread-in {
@@ -8,6 +8,11 @@
 /* the drawing's own black is at its left and at its foot: it closes only at the top */
 .vs .spread-art > .shade:not(.is-top) {
   display: none;
+}
+/* Who comes for the address (#contacts) lands on the title, with the street, the hours and «Маршрут» on the same screen: what the screen has
+   over their height goes to the drawing above them. */
+.vs .vs-head {
+  scroll-margin-top: clamp(60px, 100svh - 590px, 170px);
 }
 
 /* ---------- Where: the street, then the city, as a page's name and its second line ----------
@@ -20,6 +25,9 @@
   white-space: nowrap;
   color: var(--paper);
 }
+.vs-street:lang(zh) {
+  line-height: 1.08;
+}
 .vs-city {
   margin-top: clamp(10px, 1.1vw, 18px);
   font: 600 clamp(15px, 1.45vw, 21px)/1.3 var(--f-text);
@@ -28,13 +36,15 @@
   color: var(--red-lit);
 }
 
-/* ---------- When ---------- */
+/* ---------- When: its rows as tall as those of the ways beside them ---------- */
 .vs-foot {
   display: grid;
-  width: 100%;
 }
 .vs-when .row {
   grid-template-columns: 6em minmax(0, 1fr);
+  align-content: center;
+  min-height: 76px;
+  padding-block: 8px;
 }
 .vs-when dt {
   color: var(--muted);
@@ -85,14 +95,18 @@
   .vs .spread-words {
     display: contents;
   }
-  .vs-head {
+  .vs .vs-head {
+    scroll-margin-top: clamp(60px, 100svh - 800px, 220px);
     position: relative;
     z-index: 3;
     grid-area: 1 / 1;
-    padding-top: clamp(20px, 5vw, 90px);
+    align-self: end;
+    justify-self: start;
+    width: max-content;
+    padding-bottom: clamp(16px, 2vw, 34px);
   }
-  .vs-head .t-l {
-    max-width: 4em;
+  .vs-head em {
+    display: block;
   }
   .vs-where {
     position: relative;
@@ -106,6 +120,22 @@
     column-gap: clamp(40px, 7vw, 110px);
     align-items: start;
     margin: clamp(36px, 4vw, 64px) var(--edge-r) 0 0;
+  }
+}
+/* a short laptop screen: the title on one line, and less black between the rows */
+@media (min-width: 900px) and (max-height: 820px) {
+  .vs .vs-head {
+    scroll-margin-top: clamp(60px, 100svh - 640px, 170px);
+    padding-bottom: 16px;
+  }
+  .vs-head em {
+    display: inline;
+  }
+  .vs-foot {
+    margin-top: 30px;
+  }
+  .vs-when .btns {
+    margin-top: 24px;
   }
 }
 
@@ -126,6 +156,7 @@
   .vs-foot {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 40px;
+    width: 100%;
     margin-top: 30px;
   }
   .vs-when .btn {

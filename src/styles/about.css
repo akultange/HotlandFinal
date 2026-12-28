@@ -12,25 +12,57 @@
   color: var(--paper);
 }
 /* The head: two short words, as large as their column of black takes (--w: their width in em). The door's drawing goes on under the first
-   screen, down to the wet floor, and its line about the red light stands where the light ends. */
+   screen, down to the wet floor, and its line about the red light stands where the light ends.
+   --tall: the drawing's place, how high it is; --drawn: how wide the drawing itself comes out, covering it; --mid: its middle, from the
+   screen's right side. */
 @media (min-width: 900px) {
+  .ab-head {
+    --tall: max(100svh, min(76vw, 1300px));
+    --drawn: max(64vw, var(--tall) * 0.7947);
+    --mid: 32vw;
+  }
   .ab-head .t-xl {
     font-size: min(calc((42vw - max(var(--pad), calc((100vw - var(--max)) / 2))) / var(--w)), 17vw);
   }
   .ab-head .ptitle {
     align-items: start;
-    min-height: max(100svh, min(76vw, 1300px));
+    min-height: var(--tall);
   }
   .ab-head .ptitle-in {
     min-height: calc(100svh - var(--hdr));
     align-content: center;
   }
   .ab-head .ptitle-art > .panel > .shade:not(.is-left) {
-    --sh: 13%;
+    --sh: max(13%, 150px);
   }
   .ab-head .ab-cap {
-    left: 67.5vw;
+    left: min(67.5vw, calc(100vw - var(--pad) - 22.5em));
     bottom: 18px;
+    white-space: nowrap;
+  }
+}
+
+/* As the page arrives, the sign's red light comes on and runs down the door to the floor: black lies over it in the drawing, and is
+   drawn off from the top down. */
+html.motion .ab-head:has(.panel:not(.is-now)) .ptitle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: calc(var(--mid) - var(--drawn) * 0.045);
+  width: calc(var(--drawn) * 0.13);
+  height: var(--tall);
+  background: var(--ink);
+  pointer-events: none;
+}
+html.motion .ab-head:has(.panel.is-in) .ptitle::after {
+  animation: ab-light 1.3s cubic-bezier(0.5, 0, 0.3, 1) 0.45s forwards;
+}
+@keyframes ab-light {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(100% 0 0);
   }
 }
 
@@ -81,28 +113,40 @@
 @media (max-width: 899px) {
   /* the caption between the drawing and the page's name */
   .ab-head {
-    --art: min(118vw, 54svh);
+    --tall: min(118vw, 54svh);
+    --drawn: max(100vw, var(--tall) * 0.7947);
+    --mid: 50vw;
   }
   .ab-head .ptitle-art {
-    height: var(--art);
+    height: var(--tall);
   }
   .ab-head .ptitle-art .shade:not(.is-left) {
     --sh: 16%;
   }
   .ab-head .ab-cap {
     left: var(--pad);
-    top: calc(var(--art) - 14px);
+    top: calc(var(--tall) - 14px);
   }
   .ab-head .ptitle.has-art .ptitle-in {
     margin-top: 26px;
   }
+  /* the reception from the name on its wall down to the lily on the desk, on a tablet too; the caption in the black at its foot */
+  .ab-club {
+    --art: min(112vw, 76svh);
+  }
+  .ab-club .spread-art {
+    height: var(--art);
+  }
+  .ab-club .spread-art > .shade:not(.is-top) {
+    --sh: 22%;
+  }
   .ab-club .ab-cap {
     left: var(--pad);
     bottom: auto;
-    top: calc(var(--sec-y) * 0.5 + min(112vw, 64svh) - 34px);
+    top: calc(var(--sec-y) * 0.5 + var(--art) - 22px);
   }
   .ab-club .spread-words {
-    margin-top: 22px;
+    margin-top: 34px;
   }
   .ab-laws > li {
     grid-template-columns: minmax(0, 1fr);
@@ -111,5 +155,20 @@
   }
   .ab-law-t {
     font-size: calc(100cqw / (var(--w) + 0.06));
+  }
+}
+/* a phone held sideways: the door beside the name, the rooms beside the reception (landscape.css), each caption in its drawing's black */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  .ab-head {
+    --tall: 100svh;
+    --drawn: max(60vw, var(--tall) * 0.7947);
+    --mid: 30vw;
+  }
+  .ab-head .ab-cap {
+    display: none;
+  }
+  .ab-club .ab-cap {
+    top: auto;
+    bottom: calc(var(--sec-y) * 0.5);
   }
 }

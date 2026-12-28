@@ -1,6 +1,6 @@
 // The site's films: silent, looping, playing only while they can be seen.
 
-/** A film to lay over its photograph. (Muted in its markup too: Safari on the iPhone looks there.) */
+/** A film to lay over its picture. (Muted in its markup too: Safari on the iPhone looks there.) */
 export function silent(src: string, name = '') {
   const film = document.createElement('video');
   if (name) film.className = name;

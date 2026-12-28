@@ -18,7 +18,7 @@ const list = [
 <div class="gxn" role="group" aria-label={tr(galleryText.byNight, lang)}>
   {list.map(({ slug, name, date }) => (
     <button class="gxn-b" type="button" data-night={slug} aria-pressed={slug ? 'false' : 'true'}>
-      <span class="gxn-name">{name}</span>
+      <span class="gxn-name lip">{name}</span>
       {date && <span class="gxn-date">{date}</span>}
     </button>
   ))}

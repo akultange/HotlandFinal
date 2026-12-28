@@ -1,7 +1,7 @@
 // What a build adds to Astro's own work (astro.config.ts → integrations), in this order:
-//   1. smaller copies of the photographs, for the widths the pages name (src/data/images.ts);
+//   1. smaller copies of the pictures, for the widths the pages name (src/data/images.ts);
 //   2. two stylesheets a page: the one every page shares, and the page's own, put together from its parts';
-//   3. for each page, its scripts' own imports, listed for the browser to fetch early; for the 18+ door, its files;
+//   3. for each page, its scripts' own imports, listed for the browser to fetch early;
 //   4. a fingerprint of the contents in every picture's and film's address, so a replaced one is never shown stale;
 //   5. the media no page names are left out (a past night's poster, say);
 //   6. guard.mjs: short scripts, nothing for robots to collect, only the site's own scripts allowed to run.
@@ -13,7 +13,7 @@ import sharp from 'sharp';
 import bundle, { scripts } from './bundle.mjs';
 import { guard } from './guard.mjs';
 
-/** The copies are kept between builds: only a new or changed photograph is worked on. */
+/** The copies are kept between builds: only a new or changed picture is worked on. */
 const CACHE = path.join(process.cwd(), 'node_modules', '.cache', 'hotland-images');
 /** A copy's address: /media/w/480/model-08.webp */
 const COPY = /\/media\/w\/(\d{2,4})\/([A-Za-z0-9._-]+\.(?:webp|png|jpe?g))/g;
@@ -30,7 +30,7 @@ async function files(dir, ext) {
   return all.filter((e) => e.isFile() && e.name.endsWith(ext)).map((e) => path.join(e.parentPath, e.name));
 }
 
-/** A photograph from public/media at one width. */
+/** A picture from public/media at one width. */
 async function copy(publicDir, width, file) {
   const input = await fs.readFile(path.join(publicDir, 'media', file));
   const cached = path.join(CACHE, `${sha(input, 16)}-${width}-${file}`);
@@ -97,7 +97,7 @@ async function sheets(dist, pages) {
 
 /** All a script brings with it at once: its imports, and theirs. */
 function importsOf(url, seen = new Set()) {
-  for (const i of scripts.get(url)?.imports ?? [])
+  for (const i of scripts.get(url) ?? [])
     if (!seen.has(i)) {
       seen.add(i);
       importsOf(i, seen);
@@ -118,31 +118,6 @@ async function preloads(pages) {
           '</head>',
           `${[...need].map((u) => `<link rel="modulepreload" href="${u}" fetchpriority="low">`).join('')}</head>`,
         ),
-      );
-  }
-}
-
-/** 3. The 18+ door's scene: its scripts and the pictures it is drawn from, for the page to fetch as it opens
- *  (Base.astro). A small screen gets the half-size copies of the pictures that have one. */
-async function doorFiles(pages) {
-  const scene = [...scripts].find(([, s]) => s.source.endsWith('/src/scenes/door/scene.js'))?.[0];
-  if (!scene) throw new Error("assets: the 18+ door's scene is not in the build");
-  const chunks = [scene, ...importsOf(scene)];
-  const pictures = [...new Set(chunks.flatMap((c) => scripts.get(c).assets))].filter((u) => u.endsWith('.webp'));
-  const name = (u) => path.posix.basename(u).replace(/(\.phone)?\.[\w-]+\.webp$/, '');
-  const halves = pictures.filter((u) => /\.phone\.[\w-]+\.webp$/.test(u));
-  const full = pictures.filter((u) => !halves.includes(u));
-  const halved = new Set(halves.map(name));
-  const list = JSON.stringify({
-    full: [...chunks, ...full],
-    small: [...chunks, ...halves, ...full.filter((u) => !halved.has(name(u)))],
-  });
-  for (const p of pages) {
-    const html = await fs.readFile(p, 'utf8');
-    if (html.includes('"__DOOR_FILES__"'))
-      await fs.writeFile(
-        p,
-        html.replaceAll('"__DOOR_FILES__"', () => list),
       );
   }
 }
@@ -226,13 +201,10 @@ export default function assets() {
         const made = await copies(dist, publicDir, pages);
         await sheets(dist, pages);
         await preloads(pages);
-        await doorFiles(pages);
         await fingerprints(dist, pages);
         const left = await prune(dist);
         await guard(dist);
-        logger.info(
-          `${pages.length} pages; ${made} smaller copies of photographs; ${left} files no page names, left out`,
-        );
+        logger.info(`${pages.length} pages; ${made} smaller copies of pictures; ${left} files no page names, left out`);
       },
     },
   };

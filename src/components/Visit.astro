@@ -1,7 +1,7 @@
 ---
 // «Как нас найти» (styles in styles/visit.css): the club from the street, its address as the largest thing said, when it is open and the
 // way there, then the ways to reach it, each a whole row. The club's number is never shown: "Request a call" and "Ask a question" open the
-// window where a visitor leaves theirs (Ask.astro).
+// window where a visitor leaves theirs (Ask.astro). The section's place in the page (`id`) is its words, not its drawing.
 import Icon from './Icon.astro';
 import Spread from './Spread.astro';
 import type { IconName } from '../data/icons';
@@ -19,9 +19,8 @@ const { lang, id } = Astro.props;
 const t = ui[lang];
 
 // The street: one line across the page; on a phone two, parted where the longer of them is the shortest it can be. Its width, in em, sets
-// its size (visit.css). In Chinese the city stands before the street and is a line of its own.
-const street = site.street[lang];
-const words = lang === 'zh' ? [street.slice(0, 3), street.slice(3)] : street.split(' ');
+// its size (visit.css). In Chinese the city stands before the street, on its line; on a phone it is a line of its own.
+const words = lang === 'zh' ? [site.city.zh, site.street.zh] : site.street[lang].split(' ');
 const join = (w: string[]) => w.join(lang === 'zh' ? '' : ' ');
 const widest = (lines: string[]) => Math.max(...lines.map((l) => titleWidth(l)));
 const lines = words
@@ -65,7 +64,6 @@ const ways: Way[] = (
 ---
 
 <Spread
-  id={id}
   class="vs"
   src="/media/ink-front.webp"
   alt={say(
@@ -78,11 +76,11 @@ const ways: Way[] = (
   pos="60% 50%"
   posM="80% 50%"
 >
-  <div class="vs-head">
+  <div class="vs-head" id={id}>
     <p class="ovl">{tr(ovl.visit, lang)}</p>
     <h2 class="t-l" set:html={tr(visit.title, lang)} />
   </div>
-  <div class="vs-where" style={`--w:${titleWidth(street).toFixed(2)};--w-m:${widest(lines).toFixed(2)}`}>
+  <div class="vs-where" style={`--w:${titleWidth(join(words)).toFixed(2)};--w-m:${widest(lines).toFixed(2)}`}>
     <p class="vs-street struck worn">
       {lines.map((l, i) => (
         <>
@@ -91,7 +89,7 @@ const ways: Way[] = (
         </>
       ))}
     </p>
-    {site.city[lang] && <p class="vs-city struck">{site.city[lang]}</p>}
+    {lang !== 'zh' && <p class="vs-city struck">{site.city[lang]}</p>}
   </div>
   <div class="vs-foot">
     <div class="vs-when">
@@ -114,26 +112,33 @@ const ways: Way[] = (
     </div>
     <ul class="case vs-ways" aria-label={say(lang, 'Связаться с клубом', 'Reach the club', '联系俱乐部')}>
       {ways.map((w) => {
-        const Tag = w.contact ? 'button' : 'a';
-        const to = w.contact
-          ? { type: 'button', 'data-contact': w.contact }
-          : { href: w.href, target: '_blank', rel: 'noopener' };
+        const row = (
+          <>
+            <span class="case-ic">
+              {w.ic === 'whatsapp' ? (
+                <svg class="ic" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true" set:html={WHATSAPP} />
+              ) : (
+                <Icon name={w.ic} />
+              )}
+            </span>
+            <span class="case-words">
+              <span class="case-t">{w.k}</span>
+              <span class="case-x">{w.v}</span>
+            </span>
+            <i class="vs-go" aria-hidden="true" />
+          </>
+        );
         return (
           <li>
-            <Tag class="case-row" {...to}>
-              <span class="case-ic">
-                {w.ic === 'whatsapp' ? (
-                  <svg class="ic" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true" set:html={WHATSAPP} />
-                ) : (
-                  <Icon name={w.ic} />
-                )}
-              </span>
-              <span class="case-words">
-                <span class="case-t">{w.k}</span>
-                <span class="case-x">{w.v}</span>
-              </span>
-              <i class="vs-go" aria-hidden="true" />
-            </Tag>
+            {w.contact ? (
+              <button class="case-row" type="button" data-contact={w.contact}>
+                {row}
+              </button>
+            ) : (
+              <a class="case-row" href={w.href} target="_blank" rel="noopener">
+                {row}
+              </a>
+            )}
           </li>
         );
       })}

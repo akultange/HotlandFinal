@@ -7,11 +7,12 @@ import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto, media } from '../data/content';
 import { dims, photo } from '../data/images';
 import { titleWidth } from '../data/face';
+import Mark from './Mark.astro';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-/** One drawing to each rule, in the rules' order; its pen's map is of the same name, without «ink-». `sizes`: how wide it shows. */
+/** One drawing to each rule, in the rules' order; its pen's map (tools/ink/order.mjs) is `ink-NAME-draw.webp`. `sizes`: how wide it shows. */
 const drawings = [
   {
     name: 'rule-pouch',
@@ -55,7 +56,7 @@ const rules = await Promise.all(
     const src = media(`ink-${d.name}.webp`);
     return {
       src,
-      map: media(`${d.name}-draw.webp`),
+      map: media(`ink-${d.name}-draw.webp`),
       alt: tr(d.alt, lang),
       copies: await photo(src, `(max-width: 899px) 100vw, ${d.sizes}`),
       size: (await dims(src)) ?? { width: 1100, height: 829 },
@@ -70,6 +71,11 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 ---
 
 <section class="sec hob" id="rules" aria-labelledby="hob-h" data-hob>
+  <Mark
+    name="drag-2"
+    style="--x:-9vw; --y:calc(-1 * var(--sec-y)); --w:calc(var(--sec-y) * 6.4); --turn:-2deg; --mx:max(-20vw,-90px); --my:max(-21vw,-88px); --mw:min(118vw,500px)"
+  />
+  <Mark name="crack-corner-3" class="only-phone" style="--mr:0; --mb:-74px; --mw:49vw" />
   <div class="wrap hob-head">
     <p class="ovl">{tr(ovl.rules, lang)}</p>
     <h2 class="t-l" id="hob-h">
@@ -81,8 +87,9 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     </a>
   </div>
   <ol class="hob-list" style={`--w:${widest}`}>
-    {rules.map((r) => (
+    {rules.map((r, i) => (
       <li class="hob-obj">
+        {i === 2 && <Mark name="crack-corner-4" flip class="not-phone" style="--r:0; --b:calc(100% + 1vw); --w:32vw" />}
         <div class="hob-ink" data-draw={r.map}>
           <img
             src={r.src}
@@ -108,7 +115,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 
 <style>
   .hob {
-    --edge: max(var(--pad), calc((100vw - var(--max)) / 2));
+    --side: max(var(--pad), calc((100vw - var(--max)) / 2));
     overflow-x: clip;
   }
   .hob-head {
@@ -126,6 +133,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     display: grid;
   }
   .hob-obj {
+    position: relative;
     display: grid;
     min-width: 0;
   }
@@ -174,6 +182,9 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     white-space: nowrap;
     color: var(--paper);
   }
+  .hob-name:lang(zh) {
+    font-size: clamp(28px, 3.4vw, 64px);
+  }
   /* until its turn comes, a drawing's place is black */
   :global(html.motion) .hob-ink:not(.is-drawn) img {
     opacity: 0;
@@ -195,7 +206,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       row-gap: clamp(40px, 5vw, 90px);
     }
     .hob-obj:nth-child(1) {
-      margin-bottom: 4vw;
+      margin-bottom: max(4vw, 60px);
       grid-column: 1 / -1;
       grid-template-columns: 39vw 61vw;
     }
@@ -204,8 +215,8 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     }
     .hob-obj:nth-child(1) .hob-say {
       grid-area: 1 / 1 / 2 / -1;
-      margin-bottom: -4vw;
-      padding-left: var(--edge);
+      margin-bottom: min(-4vw, -60px);
+      padding-left: var(--side);
     }
     .hob-obj:nth-child(2) {
       align-content: start;
@@ -214,7 +225,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       width: 44vw;
     }
     .hob-obj:nth-child(2) .hob-say {
-      padding-left: var(--edge);
+      padding-left: var(--side);
     }
     .hob-obj:nth-child(3) {
       grid-area: 2 / 2 / span 2;
@@ -227,7 +238,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     }
     .hob-obj:nth-child(4) .hob-ink {
       width: 47vw;
-      margin-left: 6vw;
+      margin-left: 4.5vw;
     }
   }
 
@@ -247,8 +258,10 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 </style>
 
 <script>
+  import { onceOpen } from '../scripts/door';
   import { drawLive, loadImage, release } from '../scripts/inkdraw';
-  // Each drawing is drawn by a pen as it comes into view, one after another; one that has left the screen before its turn is simply there.
+  // Each drawing is drawn by a pen as it comes into view, one a moment after another; one that has left the screen before its turn is
+  // simply there.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLElement>('[data-hob]').forEach((sec) => {
     const inks = [...sec.querySelectorAll<HTMLElement>('.hob-ink')];
@@ -282,12 +295,15 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       try {
         const [picture, map] = await prep(k);
         await drawLive(cv, picture, map, { paper: true, ms: 1800, onStart: () => k.classList.add('is-drawing') });
+        await k.querySelector('img')!.decode();
       } catch {
         /* shown as it is */
       }
       done(k);
       release(cv);
     };
+    const pause = (ms: number) => new Promise((go) => setTimeout(go, ms));
+    const undrawn = new Set(inks);
     const seen = new Set<HTMLElement>();
     const queue: HTMLElement[] = [];
     let busy = false;
@@ -295,8 +311,10 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       if (busy) return;
       busy = true;
       for (let k = queue.shift(); k; k = queue.shift()) {
-        if (seen.has(k)) await draw(k);
-        else done(k);
+        if (seen.has(k)) {
+          void draw(k);
+          await pause(600);
+        } else done(k);
       }
       busy = false;
     };
@@ -304,18 +322,17 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       (es) => {
         for (const e of es) {
           const k = e.target as HTMLElement;
-          if (!e.isIntersecting) {
-            seen.delete(k);
-            continue;
+          if (!e.isIntersecting) seen.delete(k);
+          else {
+            seen.add(k);
+            if (undrawn.delete(k)) queue.push(k);
           }
-          seen.add(k);
-          if (!queue.includes(k) && !k.matches('.is-drawn, .is-drawing')) queue.push(k);
         }
         queue.sort((a, b) => inks.indexOf(a) - inks.indexOf(b));
         void run();
       },
-      { threshold: 0.3 },
+      { threshold: 0.25 },
     );
-    inks.forEach((k) => view.observe(k));
+    onceOpen(() => inks.forEach((k) => view.observe(k)));
   });
 </script>

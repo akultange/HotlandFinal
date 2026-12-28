@@ -3,7 +3,7 @@
    composition holds from a tablet (640px) to a wide screen; a phone has one column. */
 
 .sp {
-  --edge: max(var(--pad), calc((100vw - var(--max)) / 2)); /* the page's left edge */
+  --left: max(var(--pad), calc((100vw - var(--max)) / 2)); /* the page's left edge */
   overflow-x: clip;
 }
 /* a drawing, and the strokes that close it where it is cut */
@@ -36,9 +36,28 @@
     padding-bottom: 0.8vw;
   }
 }
+@media (max-width: 899px) {
+  .sp-room .vista-art {
+    height: max(min(112vw, 64svh), 55.8vw); /* on a phone held sideways, the whole drawing */
+  }
+}
 @media (max-width: 639px) {
   .sp-room .vista-words > :last-child {
     margin-top: var(--h-gap);
+  }
+}
+
+/* A phone held sideways has the computer's splash (PageTitle.astro): the words at the left, the drawing at the right. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  .sp > .ptitle.has-art {
+    display: grid;
+    padding-top: var(--hdr);
+  }
+  .sp > .ptitle.has-art .ptitle-in {
+    margin-top: 0;
+  }
+  .sp .ptitle-foot {
+    max-width: 36vw;
   }
 }
 
@@ -92,7 +111,7 @@
 .kar .ptitle-act .sp-live {
   flex: 0 0 100%;
 }
-@media (min-width: 900px) {
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
   .kar {
     --w: min(100vw, 160svh);
     --top: calc(51svh - 0.463 * var(--w)); /* her lips: 34.7% of the way down a drawing 4/3 as tall as it is wide */
@@ -101,14 +120,16 @@
     min-height: 100svh;
   }
   .kar .ptitle-art {
-    inset: var(--top) auto auto calc(var(--edge) + 36vw - 0.148 * var(--w));
+    position: absolute;
+    inset: var(--top) auto auto calc(var(--left) + 36vw - 0.148 * var(--w));
     width: var(--w);
+    height: auto;
     aspect-ratio: 3 / 4;
   }
 }
-@media (max-width: 899px) {
+@media (max-width: 899px) and (min-height: 501px), (max-width: 899px) and (orientation: portrait) {
   .kar .ptitle-art {
-    --art: min(152vw, 70svh);
+    --art: min(145vw, 65svh);
     height: var(--art);
     overflow: clip;
   }
@@ -125,14 +146,28 @@
     inset: calc(var(--art) - var(--top) - 150px) 0 auto;
     height: 151px;
   }
+  .kar .ptitle.has-art .ptitle-in {
+    margin-top: -57px; /* on the black end of the strokes */
+  }
+  /* the button straight after the words, so that it stands on a phone's first screen; what the clock says is under it */
+  .kar .ptitle-foot {
+    row-gap: 26px;
+  }
+  .kar .ptitle-act {
+    row-gap: 18px;
+  }
+  .kar .ptitle-act .sp-live {
+    order: 1;
+  }
+}
+/* a head's crack: over the drawing, whose black is wider than what is drawn */
+.sp .ptitle > .mark {
+  z-index: 1;
 }
 .kar-crack-1 {
   --x: 0;
   --y: 80svh;
-  --w: 31vw;
-  --mx: 40vw;
-  --my: calc(100% + 24px);
-  --mw: 62vw;
+  --w: 38vw;
 }
 
 /* ---------- What the club says of the room ----------
@@ -141,7 +176,7 @@
 .kar-say {
   --fit-now: var(--fit-m);
   --end-now: var(--end-m);
-  --fs: calc((100vw - 2 * var(--edge)) / (var(--fit-now) + 0.08));
+  --fs: calc((100vw - 2 * var(--left)) / (var(--fit-now) + 0.08));
   --foot: clamp(110px, 12vw, 200px);
   position: relative;
   padding-block: clamp(120px, 14vw, 180px) var(--foot);
@@ -156,21 +191,22 @@
   display: block;
 }
 .kar-say-mark {
-  left: calc(var(--edge) + (var(--end-now) + 0.22) * var(--fs));
+  --from: calc(var(--left) + (var(--end-now) + 0.22) * var(--fs));
+  left: var(--from);
   bottom: calc(var(--foot) + 0.02 * var(--fs));
-  width: calc(4.4 * var(--fs));
+  width: max(calc(4.4 * var(--fs)), calc(1.16 * (100vw - var(--from))));
 }
 @media (min-width: 640px) {
   .kar-say {
     --fit-now: var(--fit);
     --end-now: var(--end);
-    --fs: min(calc((100vw - 2 * var(--edge)) / (var(--fit) + 0.08)), 19svh);
+    --fs: min(calc((100vw - 2 * var(--left)) / (var(--fit) + 0.08)), 19svh);
   }
   .kar-say-line > span {
     display: inline;
   }
 }
-@media (min-width: 900px) {
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
   /* it begins under her hand */
   .kar-say {
     padding-top: calc(var(--top) + 0.95 * var(--w) - 100svh + clamp(90px, 10vw, 180px));
@@ -178,13 +214,17 @@
 }
 
 /* ---------- The stage, the voice and the bar ----------
-   Three drawings hung together: the stage from the screen's left edge, the tallest; the singer lower, in the middle; the raised glass over
-   her, at the right. On a phone one under another, each as wide as the screen, its name on its foot. */
+   Three drawings hung together: the stage at the left side, the tallest; the singer lower, in the middle; the raised glass over her, at the
+   right. --u: a hundredth of the composition's width, which is the screen's or, on a wide one, the page's. On a phone one under another, each
+   as wide as the screen, its name on its foot. */
 .kar-trio {
   position: relative;
 }
 .is-stage .sp-art {
   aspect-ratio: 1067 / 1601;
+}
+.is-stage .sp-art > .shade:not(.is-top, .is-right) {
+  --sh: 4%; /* she stands on the stage's floor */
 }
 .is-voice .sp-art {
   aspect-ratio: 3 / 4;
@@ -197,14 +237,18 @@
 }
 @media (max-width: 639px) {
   .kar-one {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     overflow: clip;
     margin-bottom: 72px;
   }
   .kar-one > :not(.sp-art) {
     position: relative;
     z-index: 3;
-    margin-top: -0.55em;
     padding-inline: var(--pad);
+  }
+  .kar-one .sp-name {
+    font-size: min(20vw, 1.4 * var(--fs-h2));
   }
   .is-stage .sp-art {
     width: 124vw;
@@ -221,47 +265,55 @@
 }
 @media (min-width: 640px) {
   .kar-trio {
-    height: 90vw;
+    --u: min(1vw, calc((var(--max) + 2 * var(--pad)) / 100));
+    width: calc(100 * var(--u));
+    height: calc(90 * var(--u));
+    margin-inline: auto;
   }
   .kar-one {
     position: absolute;
   }
+  .kar-one .sp-name {
+    width: min-content; /* «The stage»: a word on a line, clear of the drawing */
+    word-break: keep-all;
+  }
   .kar-one.is-stage {
     left: 0;
     top: 0;
-    width: 54vw;
+  }
+  .is-stage .sp-art {
+    width: calc(54 * var(--u));
   }
   .is-stage .sp-name {
     position: absolute;
-    left: var(--edge);
-    bottom: 2vw;
+    left: var(--pad);
+    bottom: calc(5 * var(--u)); /* over the red line on the floor */
     z-index: 3;
   }
   .kar-one.is-voice {
-    inset: 31vw 0 auto 44vw;
+    inset: calc(31 * var(--u)) 0 auto calc(44 * var(--u));
   }
   .is-voice .sp-art {
-    width: 44vw;
+    width: calc(44 * var(--u));
     clip-path: inset(0 0 0 12%); /* the stage's last strokes stand under its empty side */
   }
   .kar-one.is-bar {
-    inset: -3vw 0 auto 63vw;
+    inset: calc(-6 * var(--u)) 0 auto calc(57 * var(--u));
   }
   .is-bar .sp-art {
-    width: 38vw;
+    width: calc(45 * var(--u));
   }
   /* the two names at the right end on the page's right edge */
   .is-voice .sp-name,
   .is-bar .kar-one-words {
     position: absolute;
-    right: var(--edge);
+    right: var(--pad);
   }
   .is-voice .sp-name {
     bottom: 8%;
-    width: min-content;
   }
   .is-bar .kar-one-words {
-    top: 34vw;
+    top: calc(40 * var(--u));
   }
 }
 
@@ -277,8 +329,8 @@
 /* ==================== Интерьер ==================== */
 
 /* ---------- The doors (PageTitle.astro) ----------
-   The doorway is as tall as the screen and ends at the page's right edge; the words stand on the dark door leaf beside it. */
-@media (min-width: 900px) {
+   The doorway is as tall as the screen; the words stand on the dark beside it. */
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
   .int {
     --w: min(138vw, 222svh); /* the drawing: the doorway is 38% of its width, 81% of its height */
   }
@@ -291,50 +343,92 @@
     align-content: center;
   }
   .int .ptitle-art {
-    inset: calc(var(--hdr) + 14px - 0.0497 * var(--w)) auto auto calc(100vw - var(--edge) - 0.703 * var(--w));
+    position: absolute;
+    inset: calc(var(--hdr) + 14px - 0.0497 * var(--w)) auto auto calc(var(--left) + min(38vw, 650px) - 0.305 * var(--w));
     width: var(--w);
+    height: auto;
     aspect-ratio: 1920 / 1072;
   }
   .int .ptitle-art .shade {
     display: none;
   }
 }
+@media (max-width: 899px) {
+  .int .ptitle-art {
+    --pos-m: 50.6% 50%; /* the doorway is as wide as the screen */
+  }
+}
+.int-crack-1 {
+  --x: -0.6vw; /* its thick end leaves the screen by its side */
+  --y: calc(100svh - 12vw);
+  --w: 33vw;
+}
 
-/* ---------- The main room ---------- */
+/* ---------- The main room ----------
+   It ends in its own black under the round stages: the lamps and the chairs in front of them are left out. */
+.int-hall .vista-art > :is(img, video) {
+  clip-path: inset(1px 1px 16.2%);
+}
 .int-hall .vista-art > .shade:not(.is-top) {
-  --sh: 22%;
+  display: none;
 }
 @media (min-width: 900px) {
   .int-hall .vista-words {
-    margin-top: calc(-0.1 * var(--h));
+    margin-top: calc(-0.115 * var(--h));
   }
 }
 @media (max-width: 899px) {
+  .int-hall {
+    --h-m: max(min(168vw, 78svh), 56.25vw);
+    /* the drawing, 16/9, from the end of its left chandelier: the first round stage in the middle */
+    --pos-m: max(-0.296 * var(--h-m), 100vw - 1.778 * var(--h-m)) 50%;
+  }
   .int-hall .vista-art {
-    height: min(168vw, 78svh);
+    height: var(--h-m);
+  }
+  .int-hall .vista-words {
+    margin-top: calc(-0.1 * var(--h-m));
+  }
+}
+/* on a phone the page's first crack is here, beside what is said of the room */
+.int-crack-hall {
+  --r: 0;
+  --b: -24px;
+  --w: 46vw;
+}
+@media (min-width: 640px) {
+  .int-crack-hall {
+    display: none;
   }
 }
 
 /* ---------- A booth by the stage ----------
-   Two drawings that make one place: the table across the whole screen, and beyond it, at the right, the stage. The table's own light is cut
-   along the chairs' backs, so that the stage stands over them. */
+   Two drawings that make one place: the table across the whole screen, and beyond it, over the chairs' backs, the stage at the right. The
+   red light over the table is left only behind the bottle, where it closes upwards in strokes. */
 .int-booth {
   position: relative;
+}
+.int-booth-words {
+  z-index: 3;
 }
 .int-booth-words .lead {
   margin-top: var(--h-gap);
 }
 .int-stage {
-  aspect-ratio: 1920 / 990; /* to its front edge */
+  aspect-ratio: 1920 / 990; /* down to its front edge */
 }
-.int-stage > img {
+.int-stage > :is(img, video) {
   object-position: 50% 0;
 }
 .int-table {
   aspect-ratio: 16 / 9;
   background: none;
   mix-blend-mode: lighten; /* the stage is seen through the glasses */
-  clip-path: polygon(0 47%, 30% 47%, 30% 57%, 100% 57%, 100% 100%, 0 100%);
+  clip-path: polygon(0 47%, 25.2% 47%, 25.2% 48.8%, 29.2% 48.8%, 29.2% 57%, 100% 57%, 100% 100%, 0 100%);
+}
+.int-table > .shade.is-top {
+  inset: 46.8% 74.8% auto -1px;
+  --sh: 13.2%;
 }
 @media (min-width: 640px) {
   .int-booth {
@@ -343,9 +437,8 @@
   }
   .int-booth-words {
     position: absolute;
-    left: var(--edge);
+    left: var(--left);
     top: 5vw;
-    z-index: 3;
     max-width: 26vw;
   }
   .int-stage {
@@ -361,62 +454,171 @@
     width: 100vw;
   }
 }
+@media (max-width: 639px) {
+  .int-booth {
+    display: grid;
+    grid-template-columns: 100%;
+    overflow: clip;
+    margin-top: 40px;
+  }
+  .int-stage {
+    width: 150vw;
+    margin-left: -25vw;
+  }
+  .int-table {
+    width: 200vw;
+    margin: -69.8vw 0 0 -36vw;
+    clip-path: polygon(0 61.5%, 25.2% 61.5%, 25.2% 48.8%, 29.2% 48.8%, 29.2% 57%, 100% 57%, 100% 100%, 0 100%);
+  }
+  .int-table > .shade.is-top {
+    display: none; /* nothing of the light is left beside the bottle */
+  }
+  .int-booth-words {
+    order: 1;
+    margin-top: -24px;
+    padding-inline: var(--pad);
+  }
+}
 
 /* ---------- The bar ----------
-   The barman and his burning glass, taller than the screen, at its left side; the word stands on his counter, whose line runs on under it. */
+   The barman and his burning glass, taller than the screen, at its left side. The word stands on his counter, whose line runs on under it;
+   on a phone, on the counter's front. */
 .int-bar {
   position: relative;
 }
+.int-bar .sp-art {
+  aspect-ratio: 1067 / 1601;
+}
 .int-bar-name {
-  font-size: calc(var(--room) / (var(--fit) + 0.06));
+  margin-left: -0.03em; /* its first letter stands on the left edge of the words under it; a T has less room before it */
+  font-size: calc(var(--room) / (var(--fit) - 0.04)); /* it fills its room (--fit, in em) */
   line-height: 0.7;
+  white-space: nowrap;
   -webkit-mask-size: 3.7em auto;
   mask-size: 3.7em auto;
+}
+.int-bar-name:lang(en) {
+  margin-left: -0.013em;
 }
 @media (min-width: 640px) {
   .int-bar {
     --w: 56vw;
-    --room: 41vw;
-    padding-block: clamp(80px, 9vw, 160px);
+    --room: calc(46vw - var(--pad));
+    --over: clamp(80px, 9vw, 160px);
+    padding-block: var(--over);
   }
   .int-bar .sp-art {
     width: var(--w);
     margin-left: -6vw;
-    aspect-ratio: 1067 / 1601;
   }
   .int-bar-words {
     position: absolute;
     z-index: 3;
     left: calc(var(--w) - 6vw);
     right: 0;
-    top: calc(clamp(80px, 9vw, 160px) + 1.353 * var(--w)); /* the counter: 90.2% of the way down the drawing */
-    padding: 22px var(--edge) 0 4vw;
+    top: calc(var(--over) + 1.353 * var(--w)); /* the counter: 90.2% of the way down the drawing */
+    padding: 22px var(--left) 0 4vw;
     border-top: 2px solid var(--paper);
   }
   .int-bar-name {
     position: absolute;
     left: 4vw;
-    bottom: 100%;
+    bottom: calc(100% - 0.045em);
+  }
+}
+@media (max-width: 639px) {
+  .int-bar {
+    --room: calc(100vw - 2 * var(--pad));
+    overflow: clip;
+    margin-top: 96px;
+  }
+  .int-bar .sp-art {
+    width: 114vw;
+    margin-left: -11vw;
+  }
+  .int-bar-words {
+    display: flow-root;
+    position: relative;
+    z-index: 3;
+    margin-top: -10vw;
+    padding-inline: var(--pad);
+  }
+  .int-bar-words .lead {
+    margin-top: 22px;
+  }
+}
+
+.int-crack-2 {
+  --r: -0.8vw;
+  --y: 1vw;
+  --w: 23vw;
+}
+@media (max-width: 639px) {
+  .int-crack-2 {
+    display: none;
   }
 }
 
 /* ---------- A private room ---------- */
+.int-room {
+  position: relative;
+}
+.int-lip {
+  --x: -8vw;
+  --b: -2vw;
+  --w: 33vw;
+}
+@media (max-width: 639px) {
+  .int-lip {
+    --b: -84px;
+    --w: 54vw;
+  }
+}
 .int-room-say {
   font-size: min(var(--fs-h2), calc(var(--room) / (var(--fit) + 0.1)));
 }
 .int-room-say > span {
   display: block;
 }
+.int-room .sp-art {
+  aspect-ratio: 1200 / 1240; /* the lamp, her face and the sofa: the drawing's foot is left out */
+}
+.int-room .sp-art > :is(img, video) {
+  object-position: 50% 0;
+}
+.int-room .sp-art > .shade {
+  --sh: 27%;
+}
 @media (min-width: 640px) {
   .int-room {
     --room: 42vw;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 42vw;
+    grid-template-columns: minmax(0, 1fr) 44vw;
     align-items: center;
-    padding: 4vw 8vw 2vw var(--edge);
+    padding: 4vw 7vw 2vw var(--left);
+  }
+}
+@media (max-width: 639px) {
+  /* the words stand on the dark wall beside the lamp */
+  .int-room {
+    overflow-x: clip;
+    margin-top: 88px;
   }
   .int-room .sp-art {
-    aspect-ratio: 3 / 4;
+    width: 122vw;
+    margin-left: -11vw;
+  }
+  .int-room-words {
+    position: absolute;
+    z-index: 3;
+    left: var(--pad);
+    top: 12vw;
+  }
+  .int-room-say {
+    font-size: min(52px, calc(38vw / (var(--fit-m) + 0.05)));
+  }
+  .int-room-say > span > span {
+    display: block;
   }
 }
 
@@ -430,8 +632,22 @@
   display: flow-root;
   overflow: clip;
 }
+.int-hookah .sp-art {
+  aspect-ratio: 1290 / 1602;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 36%,
+    70% 36%,
+    70% 100%,
+    0 100%
+  ); /* without the hookah's top, of which the crop would leave a piece */
+}
 .int-hookah-crop > .shade {
   --sh: 20%;
+}
+.int-hookah-words {
+  z-index: 3;
 }
 .int-hookah-words .lead {
   margin-top: var(--h-gap);
@@ -442,19 +658,46 @@
   }
   .int-hookah .sp-art {
     width: 92vw;
-    aspect-ratio: 1290 / 1602;
     margin: -6vw 0 0 -15vw;
   }
   .int-hookah-words {
     position: absolute;
-    z-index: 3;
     left: 63vw;
+    right: var(--pad);
     top: 19vw;
+  }
+}
+@media (max-width: 639px) {
+  .int-hookah {
+    margin-top: 104px;
+  }
+  .int-hookah-crop {
+    height: 104vw;
+  }
+  .int-hookah .sp-art {
+    width: 158vw;
+    margin: -11vw 0 0 -37vw;
+  }
+  .int-hookah-words {
+    display: flow-root;
+    position: relative;
+    margin-top: -20px;
+    padding-inline: var(--pad);
   }
 }
 
 /* ---------- The staircase and the red arches ----------
    A pair of different heights: the staircase lower, the arches off the right side. */
+.int-one > .sp-name {
+  position: relative;
+  z-index: 3;
+}
+.is-stairs .sp-art {
+  aspect-ratio: 1067 / 1601;
+}
+.is-arches .sp-art {
+  aspect-ratio: 3 / 4;
+}
 @media (min-width: 640px) {
   .int-pair {
     display: grid;
@@ -462,27 +705,37 @@
     align-items: start;
     margin-top: 5vw;
   }
-  .int-one {
-    position: relative;
-  }
   .is-stairs {
     margin-top: 13vw;
   }
-  .is-stairs .sp-art {
-    aspect-ratio: 1067 / 1601;
-  }
-  .is-arches .sp-art {
-    aspect-ratio: 3 / 4;
-  }
-  .int-one .sp-name {
-    position: relative;
-    z-index: 3;
-  }
   .is-stairs .sp-name {
-    margin: -7vw 0 0 var(--edge);
+    --up: -7vw;
+    margin-left: var(--left);
   }
   .is-arches .sp-name {
-    margin: -3.6vw 0 0 4vw;
+    --up: -3.6vw;
+    margin-left: 4vw;
+  }
+}
+@media (max-width: 639px) {
+  .int-one {
+    overflow: clip;
+    margin-top: 72px;
+  }
+  .int-one > .sp-name {
+    --up: -40px;
+    margin-inline: var(--pad);
+  }
+  .is-stairs .sp-art {
+    width: 108vw;
+    margin-left: -5vw;
+  }
+  .is-stairs .sp-name {
+    --up: -16vw;
+  }
+  .is-arches .sp-art {
+    width: 118vw;
+    margin-left: -11vw;
   }
 }
 
@@ -505,7 +758,7 @@
   z-index: 3;
   display: grid;
   justify-items: start;
-  padding-left: var(--edge);
+  padding-inline: var(--left) var(--pad);
 }
 .sp-next-words > .lead {
   margin-top: var(--h-gap);
@@ -520,6 +773,9 @@
   justify-items: start;
   align-content: center;
 }
+.sp-book .t-l {
+  font-size: var(--fs-head);
+}
 .sp-book .t-l + .lead {
   margin-top: var(--h-gap);
   max-width: 34ch;
@@ -527,39 +783,93 @@
 .sp-book .btns {
   margin-top: var(--act-gap);
 }
-/* Интерьер: the singer across the screen, and her words on the dark at the left; under it the booking, a row */
+/* Интерьер: the singer across the screen, and her words on the dark at the left; under it the booking */
+.int-next .sp-art {
+  aspect-ratio: 3 / 4;
+}
+.int > .sp-end {
+  padding-block: 7vw var(--sec-y);
+}
 @media (min-width: 640px) {
+  .int-next {
+    --w: min(100vw, 1640px);
+  }
   .int-next .sp-next-crop {
-    height: 52vw;
+    height: calc(0.52 * var(--w));
   }
   .int-next .sp-art {
-    width: 100vw;
-    aspect-ratio: 3 / 4;
-    margin: -19vw 0 0 10vw;
+    width: var(--w);
+    margin: calc(-0.19 * var(--w)) 0 0 calc(var(--left) + max(7vw, 96px));
   }
   .int-next .sp-next-words {
     position: absolute;
     left: 0;
-    top: 15vw;
+    top: calc(0.14 * var(--w));
+  }
+  .int-next .lead {
+    max-width: 17em;
   }
 }
-/* Караоке: side by side, the hall running off the left side */
+@media (max-width: 639px) {
+  .int > .sp-end {
+    margin-top: 72px;
+  }
+  .int-next .sp-next-crop {
+    height: 92vw;
+  }
+  .int-next .sp-art {
+    width: 170vw;
+    margin: -31vw 0 0 -36vw;
+  }
+  .int-next .sp-next-words {
+    margin-top: -6px;
+  }
+}
+@media (min-width: 900px) {
+  .int .sp-book {
+    margin-top: calc(var(--sec-y) * 0.8);
+  }
+}
+.int-crack-3 {
+  --r: calc(-1 * var(--left) - 0.6vw);
+  --y: 0;
+  --w: 38vw;
+}
+/* Караоке: side by side, the main room running off the left side, as far as the end of its first round stage; it ends under the stages
+   (.int-hall) */
 .kar-next .sp-art {
-  width: 192vw;
+  width: 192%;
   aspect-ratio: 16 / 9;
 }
-.kar-next .sp-next-crop {
-  height: 108vw;
+.kar-next .sp-art > :is(img, video) {
+  clip-path: inset(1px 1px 16.2%);
 }
-.kar-next .sp-next-words {
-  margin-top: -40px;
+.kar-next .sp-next-crop {
+  min-height: 0;
+  aspect-ratio: 1 / 0.94;
 }
 .kar-crack-2 {
-  --r: 0;
+  --r: -0.6vw;
   --b: 3vw;
   --w: 26vw;
 }
+/* on a phone, beside the button and under it */
+@media (max-width: 639px) {
+  .int-crack-3,
+  .kar-crack-2 {
+    --r: calc(-1 * var(--pad) - 14px);
+    --y: auto;
+    --b: -74px;
+    --w: 44vw;
+  }
+  .kar-crack-2 {
+    --b: calc(var(--sec-y) - 74px);
+  }
+}
 @media (max-width: 899px) {
+  .kar-next .sp-next-crop > .is-right {
+    display: none; /* it runs off the right side as well */
+  }
   .kar > .sp-end {
     padding-block: calc(var(--sec-y) * 0.6) var(--sec-y);
   }
@@ -573,20 +883,30 @@
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: clamp(32px, 5vw, 90px);
-    padding: calc(var(--sec-y) * 0.6) var(--edge) var(--sec-y) 0;
+    padding: calc(var(--sec-y) * 0.6) var(--left) var(--sec-y) 0;
   }
   .kar-next .sp-art {
-    width: 100vw;
+    width: 206%;
+    margin-top: -4.7%;
   }
   .kar-next .sp-next-crop {
-    height: 48vw;
-  }
-  .kar-next .sp-next-words {
-    margin-top: -2vw;
+    aspect-ratio: 1 / 0.925;
   }
 }
+/* the whole of it is the link: under the pointer its arrow and its line move as those of any other (controls.css) */
 @media (hover: hover) {
   .sp-next:hover .lnk::after {
     translate: 5px 0;
   }
+  html.motion .sp-next:hover .lnk::before {
+    animation: lnk-line 0.5s var(--ease-on);
+  }
+}
+/* the drawing would cover a line round the whole: the keyboard's focus is shown round the way on */
+.sp-next:focus-visible {
+  outline: none;
+}
+.sp-next:focus-visible .lnk {
+  outline: 2px solid var(--red-lit);
+  outline-offset: 8px;
 }

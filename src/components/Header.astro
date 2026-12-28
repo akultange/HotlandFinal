@@ -12,8 +12,10 @@ import Channels from './Channels.astro';
 import LangSwitch from './LangSwitch.astro';
 interface Props {
   lang: Lang;
+  /** where its booking leads (Base.astro) */
+  book: string;
 }
-const { lang } = Astro.props;
+const { lang, book } = Astro.props;
 const t = ui[lang];
 const path = Astro.url.pathname;
 const links = sections(lang).map((l) => ({ ...l, on: path.startsWith(l.href) }));
@@ -95,7 +97,7 @@ const [before, after] = [links.slice(0, 4), links.slice(4)];
     {/* the booking and the call, then where and when, and the club's channels as their marks */}
     <div class="mnav-info">
       <div class="mnav-act" style="--i:8">
-        <a class="btn btn-crimson mnav-book" href={`/${lang}/booking/`}>
+        <a class="btn btn-crimson mnav-book" href={book}>
           {t.bookTable}
         </a>
         <CallButton lang={lang} />

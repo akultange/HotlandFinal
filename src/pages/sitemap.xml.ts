@@ -1,6 +1,6 @@
-// Sitemap: every page the site leads to, with its other languages. (The occasions' own pages, /membership/birthday/ and
-// the rest, are left out: nothing leads to them until the club's texts for them are in.)
+// Sitemap: every page the site leads to, with its other languages.
 import type { APIRoute } from 'astro';
+import { occasions } from '../data/content';
 import { langs, langTag } from '../data/i18n';
 
 const paths = [
@@ -8,6 +8,7 @@ const paths = [
   'about/',
   'program/',
   'membership/',
+  ...occasions.map((o) => `membership/${o.slug}/`),
   'menu/',
   'gallery/',
   'karaoke/',

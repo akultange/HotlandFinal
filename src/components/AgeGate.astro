@@ -1,92 +1,77 @@
 ---
-// The 18+ question: a girl with the club's key in her lips, on the club's dark. She lets it go on its chain, and pressing it
-// answers the question and leads in (scripts/gate.ts says how). Styles: styles/gate.css.
-import { type Lang, ui, altPath } from '../data/i18n';
-import { FLAGS } from '../data/flags';
-import { KEY } from '../data/key';
-import '../styles/gate.css';
-const { lang } = Astro.props as { lang: Lang };
-const t = ui[lang];
+// The 18+ question: a card of paper over the page, once the preloader has gone, with her kiss on its corner (styles/age.css). It has to be
+// answered. «Yes» is kept in a cookie, and the question is not asked again (scripts/age.ts); «no» gets a goodbye, and the way back to it.
+import marks from '../data/marks.json';
+import { type Lang, altPath, langTag, ui } from '../data/i18n';
+import '../styles/age.css';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang].gate;
 const path = Astro.url.pathname;
-const LANGUAGES = [
-  { lang: 'ru', tag: 'ru', name: 'Русский' },
-  { lang: 'en', tag: 'en', name: 'English' },
-  { lang: 'zh', tag: 'zh-Hans', name: '中文' },
+const [w, h] = marks['kiss-2'];
+// as in the header (LangSwitch.astro); read out in full
+const languages = [
+  { code: 'ru', short: 'RU', name: 'RU, русский' },
+  { code: 'en', short: 'EN', name: 'EN, English' },
+  { code: 'zh', short: '中文', name: undefined },
 ] as const;
 ---
 
-<div
-  class="gate"
+<dialog
+  class="ask age"
   id="gate"
-  role="dialog"
-  aria-modal="true"
   aria-labelledby="gate-title"
   aria-describedby="gate-text"
   tabindex="-1"
   data-lenis-prevent
 >
-  <div class="gk" data-gk>
-    <div class="gk-stage">
-      <picture class="gk-first" aria-hidden="true">
-        <source media={KEY.tall} srcset={KEY.first.p} />
-        <img srcset={KEY.first.w} sizes={KEY.sizes} src={KEY.first.src} alt="" decoding="async" fetchpriority="high" />
-      </picture>
-      <video class="gk-film" muted playsinline preload="auto" aria-hidden="true" data-src={KEY.film}></video>
-      <picture class="gk-last" aria-hidden="true">
-        <source media={KEY.tall} srcset={KEY.last.p} />
-        <img
-          srcset={KEY.last.w}
-          sizes={KEY.sizes}
-          src={KEY.last.src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          fetchpriority="high"
-        />
-      </picture>
-      <i class="gk-dusk" aria-hidden="true"></i>
-      <i class="gk-halo" aria-hidden="true"></i>
-      <i class="gk-shine" aria-hidden="true"></i>
-      <i class="gk-lit" aria-hidden="true"></i>
-      <button
-        class="gk-key"
-        type="button"
-        data-gate-yes
-        aria-label={t.gate.keyLabel}
-        aria-describedby="gate-text"
-      ></button>
-      {/* One small line under the key, the confirmation alone, on one row. */}
-      <div class="gk-words">
-        <p class="gk-note" id="gate-text">
-          {t.gate.key}
+  <div class="ask-box on-paper age-box">
+    <img class="age-kiss" src="/img/ink/kiss-2.webp" width={w} height={h} alt="" loading="lazy" decoding="async" />
+    <div class="age-parts">
+      <div class="age-part" data-gate-ask>
+        <h2 class="age-title" id="gate-title" set:html={t.title} />
+        <p class="lead" id="gate-text">
+          {t.lead}
         </p>
+        <div class="btns age-btns">
+          <button class="btn btn-crimson" type="button" data-gate-yes>
+            {t.yes}
+          </button>
+          <button class="btn" type="button" data-gate-no>
+            {t.no}
+          </button>
+        </div>
+      </div>
+      <div class="age-part" data-gate-bye inert>
+        <h2 class="age-title" id="gate-bye" set:html={t.bye} />
+        <p class="lead" id="gate-later">
+          {t.later}
+        </p>
+        <div class="btns age-btns">
+          <button class="btn" type="button" data-gate-back>
+            {t.back}
+          </button>
+        </div>
       </div>
     </div>
-    <h2 id="gate-title" class="sr-only">
-      HOTLAND · 18+
-    </h2>
+    <div class="age-langs">
+      {languages.map(({ code, short, name }) => (
+        <a
+          class="age-lang"
+          href={altPath(path, code)}
+          hreflang={langTag(code)}
+          lang={langTag(code)}
+          aria-label={name}
+          aria-current={lang === code ? 'true' : undefined}
+        >
+          {short}
+        </a>
+      ))}
+    </div>
   </div>
-  {/* the light in the ring's opening, behind her */}
-  <i class="gk-light" aria-hidden="true"></i>
-  <div class="gate-foot">
-    {/* The languages as their flags, the header's own. */}
-    {LANGUAGES.map(({ lang: to, tag, name }) => (
-      <a
-        class="gate-lang"
-        href={altPath(path, to)}
-        hreflang={tag}
-        lang={tag}
-        aria-label={name}
-        aria-current={lang === to ? 'true' : undefined}
-      >
-        <Fragment set:html={FLAGS[to]} />
-      </a>
-    ))}
-  </div>
-</div>
-{/* her dark carried on under the window's foot, for Safari 26's floating bar (gate.css, .gk-under): after the door, so it can
-     follow the door's states */}
-<i class="gk-under" aria-hidden="true"></i>
+</dialog>
 <script>
-  import '../scripts/gate';
+  import '../scripts/age';
 </script>

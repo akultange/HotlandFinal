@@ -1,426 +1,167 @@
-// An artist's story, full screen: her profile (components/ArtistStory.astro, styles/artist-story.css "Her profile").
-// Desktop: the portrait stands tall beside her name, lines and the booking button. Phone: a story, the portrait full
-// screen; tap the left third to go back, the rest to go on; her second photograph comes in a moment after she
-// arrives.
-import { gsap } from 'gsap';
+// An artist's story, full screen (components/ArtistStory.astro, styles/artist-story.css). It opens out of the place between the halves of her
+// column, her portrait moving from there to its own large one, and closes back into it. The keys, the arrows of the keyboard and a swipe turn
+// to the next artist, and on an upright screen a tap does: on its left third back, elsewhere on. Esc, the cross, a pull down and, on a wide
+// screen, a click on the black beside her close it.
+import { modal } from './dialog';
 
-const root = document.documentElement;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** An element's own corner, in px, as the style sheet gives it (`or` if there is no element or no corner). */
-const corner = (el: Element | null | undefined, or: number) =>
-  (el && parseFloat(getComputedStyle(el).borderTopLeftRadius)) || or;
-
-type Shot = { z: number; x: number; y: number };
-type Frame = { ox: number; oy: number; a: Shot; b?: Shot };
-export type StoryItem = { src: string; hot?: string; name: string; alt: string; lines: [string, string]; frame: Frame };
-type Box = { left: number; top: number; width: number; height: number };
-type StoryHooks = {
-  jump: (i: number) => void;
-  photo: (i: number) => HTMLElement | null;
-  back: (i: number) => HTMLElement;
-  leave: () => void;
+export type Person = { name: string; role: string; lines: [string, string] };
+type Section = {
+  /** Her portrait in the section. */
+  picture: (i: number) => HTMLImageElement;
+  /** The place between the halves of the column, on the screen. */
+  place: () => DOMRect;
+  /** The column is set to stand on her. */
+  turn: (i: number) => void;
 };
 
-/** A model full screen. Returns open(i, from): from is the portrait it flies out of. */
-export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks) {
-  const stage = dlg.querySelector<HTMLElement>('.mdv-stage')!;
-  const veil = dlg.querySelector<HTMLElement>('.mdv-veil')!;
-  const ui = dlg.querySelector<HTMLElement>('.mdv-ui')!;
-  const big = dlg.querySelector<HTMLElement>('.mdv-big')!;
-  const info = dlg.querySelector<HTMLElement>('.mdv-info')!;
-  const nameEl = dlg.querySelector<HTMLElement>('.mdv-name')!;
-  const textEl = dlg.querySelector<HTMLElement>('.mdv-text')!;
-  const bars = Array.from(dlg.querySelectorAll<HTMLElement>('.mdv-bars i'));
-  const closeB = dlg.querySelector<HTMLButtonElement>('.mdv-close')!;
-  const prevB = dlg.querySelector<HTMLButtonElement>('.mdv-prev')!;
-  const nextB = dlg.querySelector<HTMLButtonElement>('.mdv-next')!;
-  const book = dlg.querySelector<HTMLAnchorElement>('.mdv-book')!;
-  const phoneQ = matchMedia('(max-width: 899px)');
-  const anim = root.classList.contains('motion') && !still;
-  const N = items.length;
+const WIPE = 'cubic-bezier(.6,0,.2,1)';
+
+/** A name, and the black copy that lies behind it (data-name: styles/residents.css). */
+export function inscribe(el: HTMLElement, name: string) {
+  el.textContent = name;
+  el.parentElement!.dataset.name = name;
+}
+
+/** Returns open(i, by): the story of artist i, opened by a button, which has the focus again once it closes. */
+export function story(dlg: HTMLDialogElement, people: Person[], section: Section) {
+  const get = (s: string) => dlg.querySelector<HTMLElement>(`[data-story-${s}]`)!;
+  const stage = get('stage');
+  const words = get('words');
+  const moving = document.documentElement.classList.contains('motion');
+  const upright = matchMedia('(orientation: portrait)');
+  dlg.addEventListener('cancel', home); // Esc: before the window's own way out begins
+  const win = modal(dlg, { lock: 'story-lock', out: 'story-out' });
+  const N = people.length;
   let at = 0;
-  let isOpen = false;
-  let busy = false;
-  let media: HTMLElement | null = null;
-  let breathe: gsap.core.Tween | null = null;
+  let asked = 0;
+  let opener: HTMLElement | null = null;
 
-  const gapOf = () => Math.max(40, Math.min(88, innerWidth * 0.045));
-  /** Where the portrait stands: on a phone the whole screen; on a desktop a tall frame left of the words. */
-  const box = (): Box => {
-    const vw = innerWidth;
-    const vh = innerHeight;
-    if (phoneQ.matches) return { left: 0, top: 0, width: vw, height: vh };
-    const h = Math.min(vh - 150, 940);
-    const w = h * 0.75;
-    const infoW = Math.min(440, vw * 0.3);
-    const left = Math.max(100, (vw - (w + gapOf() + infoW)) / 2);
-    return { left, top: (vh - h) / 2 + 6, width: w, height: h };
-  };
-  const place = (el: HTMLElement, b: Box) =>
-    Object.assign(el.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
-  function layout() {
-    const b = box();
-    if (media) place(media, b);
-    dlg.style.setProperty('--ix', `${b.left + b.width + gapOf()}px`);
-    dlg.style.setProperty('--ib', `${innerHeight - (b.top + b.height)}px`);
-    dlg.style.setProperty('--vx', `${(((b.left + b.width / 2) / innerWidth) * 100).toFixed(1)}%`);
-    fitBig(b);
-    fitName(b);
+  /** Her portrait, large: a copy of the section's own, with its face in the same place (styles/artist-story.css). */
+  function sheet(i: number) {
+    const el = document.createElement('div');
+    el.className = 'story-sheet';
+    const one = section.picture(i).closest('figure')!.cloneNode(true) as HTMLElement;
+    one.classList.replace('res-one', 'story-one');
+    const img = one.querySelector('img')!;
+    img.loading = 'eager';
+    img.sizes = upright.matches ? '166vw' : '68vw';
+    el.append(one);
+    return el;
   }
-  /** Her name, big, behind her (styles/artist-story.css): over two thirds of the width right of the portrait, no
-   *  taller than a quarter of the screen. */
-  function fitBig(b = box()) {
-    if (phoneQ.matches) return;
-    const room = innerWidth - (b.left + b.width + gapOf()) - Math.max(24, innerWidth * 0.033);
-    big.style.setProperty('--bs', '100px');
-    const w = big.scrollWidth || 1;
-    const size = Math.max(48, Math.min((70 * room) / w, innerHeight * 0.24, 280));
-    big.style.setProperty('--bs', `${size.toFixed(1)}px`);
-    dlg.style.setProperty('--bt', `${(b.top - size * 0.04).toFixed(1)}px`);
-  }
-  /** Her name keeps every letter on one line. The box takes the name's own width (styles/artist-story.css), which may
-   *  run past the lines under it: on a desktop up to the room the lines keep clear of the next-arrow, on a phone
-   *  the screen's margins. */
-  function fitName(b = box()) {
-    nameEl.style.fontSize = '';
-    const room = phoneQ.matches ? info.clientWidth : innerWidth - (b.left + b.width + gapOf()) - 120;
-    const w = nameEl.getBoundingClientRect().width;
-    if (room > 0 && w > room) {
-      const size = (parseFloat(getComputedStyle(nameEl).fontSize) * room) / w;
-      nameEl.style.fontSize = `${Math.floor(size * 10) / 10}px`;
-    }
-  }
-  // Her portrait sits in a frame of its own, which a desktop shows framed as on her card (zoomed in around her eyes,
-  // which stand where they stood on the card: Models' `frameOf`, styles/artist-story.css).
-  function make(i: number) {
-    const d = document.createElement('div');
-    d.className = 'mdv-media';
-    const f = document.createElement('div');
-    f.className = 'mdv-frame';
-    const fr = items[i].frame;
-    const s = fr.a;
-    const vars: Record<string, number> = { '--ox': fr.ox, '--oy': fr.oy, '--z': s.z, '--ex': s.x, '--ey': s.y };
-    for (const [k, v] of Object.entries(vars)) f.style.setProperty(k, String(v));
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = items[i].src;
-    img.alt = items[i].alt;
-    img.draggable = false;
-    f.append(img);
-    // a phone's story: her second photograph waits over the first, to come in once she has arrived (reveal())
-    if (phoneQ.matches && items[i].hot) {
-      const h = new Image();
-      h.className = 'mdv-hot';
-      h.decoding = 'async';
-      h.src = items[i].hot!;
-      h.alt = '';
-      h.setAttribute('aria-hidden', 'true');
-      h.draggable = false;
-      f.append(h);
-    }
-    d.append(f);
-    place(d, box());
-    return d;
-  }
-  /** Phones: what the pointer does on a computer, her story does by itself. A moment after she arrives, her
-   *  second photograph comes in over the first. */
-  function reveal(el: HTMLElement | null, delay: number) {
-    const h = el?.querySelector<HTMLImageElement>('img.mdv-hot');
-    if (!h) return;
-    const show = () => {
-      if (!h.isConnected) return;
-      if (anim) gsap.to(h, { opacity: 1, duration: 0.6, ease: 'power1.inOut', delay });
-      else gsap.set(h, { opacity: 1 });
-    };
-    if (h.complete && h.naturalWidth) show();
-    else h.addEventListener('load', show, { once: true });
-  }
-  /** Her card's framing of the photo in a profile frame, for gsap (read back from the frame's own variables). */
-  function framed(f: HTMLElement) {
-    const v = (k: string) => parseFloat(f.style.getPropertyValue(k));
-    const z = v('--z');
-    return {
-      origin: `${v('--ox') * 100}% ${v('--oy') * 100}%`,
-      to: { scale: z, xPercent: z * (v('--ox') - v('--ex')) * 100, yPercent: z * (v('--oy') - v('--ey')) * 100 },
-    };
-  }
-  /** Phones: the card's framing eases away from the portrait (out) or back onto it. */
-  function reframe(el: HTMLElement, out: boolean, duration: number, ease: string) {
-    const f = el.querySelector<HTMLElement>('.mdv-frame');
-    if (!f || !phoneQ.matches) return;
-    const { origin, to } = framed(f);
-    gsap.set(f, { transformOrigin: origin });
-    if (out) gsap.fromTo(f, to, { scale: 1, xPercent: 0, yPercent: 0, duration, ease, clearProps: 'transform' });
-    else gsap.to(f, { ...to, duration, ease });
-  }
-  function fill(i: number) {
-    const it = items[i];
-    nameEl.textContent = it.name;
-    textEl.replaceChildren(it.lines[0], document.createElement('br'), it.lines[1]);
-    big.textContent = it.name;
-    if (isOpen) {
-      fitBig();
-      fitName();
-    }
-    bars.forEach((b, k) => b.classList.toggle('on', k <= i));
-    dlg.setAttribute('aria-label', it.name);
-  }
-  // the neighbours load while she is on screen (on a phone, their second photographs too)
-  const warm = () =>
-    [1, -1].forEach((d) => {
-      const it = items[(at + d + N) % N];
-      const im = new Image();
-      im.src = it.src;
-      if (phoneQ.matches && it.hot) {
-        const h = new Image();
-        h.src = it.hot;
-      }
-    });
-  // the portrait breathes: a slow zoom in and out (both photographs, in step)
-  function alive(el: HTMLElement) {
-    breathe?.kill();
-    breathe = null;
-    const imgs = el.querySelectorAll('img');
-    if (anim && imgs.length)
-      breathe = gsap.fromTo(
-        imgs,
-        { scale: 1 },
-        { scale: 1.06, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 },
-      );
-  }
-  // her name, number and lines rise; the big name slides in behind
-  function rise(delay = 0) {
-    if (!anim) return;
-    gsap.fromTo(
-      info.children,
-      { y: 26, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay, overwrite: true },
-    );
-    gsap.fromTo(
-      big,
-      { xPercent: 3, opacity: 0 },
-      { xPercent: 0, opacity: 1, duration: 1.2, ease: 'expo.out', delay, overwrite: true },
-    );
+  function say(i: number) {
+    const { name, role, lines } = people[i];
+    dlg.setAttribute('aria-label', name);
+    get('role').textContent = role;
+    inscribe(get('name'), name);
+    get('lines').replaceChildren(lines[0], document.createElement('br'), lines[1]);
   }
 
-  function open(i: number, from?: HTMLElement | null) {
-    if (isOpen) return;
-    isOpen = true;
+  /** The way between her place in the column and her place here, for her portrait. */
+  function fly(back: boolean) {
+    const one = stage.querySelector<HTMLElement>('.story-one');
+    if (!moving || !one) return;
+    const here = one.querySelector('img')!.getBoundingClientRect();
+    const there = section.picture(at).getBoundingClientRect();
+    if (!here.width || !there.width) return;
+    const small = {
+      transform: `translate(${there.left - here.left}px, ${there.top - here.top}px) scale(${there.width / here.width})`,
+    };
+    const large = { transform: 'none' };
+    one.animate(back ? [large, small] : [small, large], { duration: back ? 360 : 520, easing: WIPE, fill: 'forwards' });
+  }
+  /** Where the window opens from and closes into: styles/artist-story.css. */
+  function from() {
+    const { top, right, bottom, left } = section.place();
+    const { clientWidth: w, clientHeight: h } = document.documentElement;
+    dlg.style.setProperty('--from', `${top}px ${w - right}px ${h - bottom}px ${left}px`);
+  }
+
+  function open(i: number, by: HTMLElement) {
+    opener = by;
     at = i;
-    hooks.leave();
-    dlg.hidden = false;
-    root.classList.add('mdv-lock');
+    from();
+    say(i);
+    stage.replaceChildren(sheet(i));
+    win.open();
+    dlg.focus({ preventScroll: true });
+    fly(false);
+    ahead();
+  }
+  /** Her column stands on her, and she goes back between its halves. */
+  function home() {
+    if (dlg.classList.contains('story-out')) return;
+    asked++;
+    section.turn(at);
+    from();
+    stage.replaceChildren(stage.lastElementChild!);
+    fly(true);
+  }
+  function shut() {
+    home();
+    win.close();
+  }
+  dlg.addEventListener('close', () => {
     stage.replaceChildren();
-    media = make(at);
-    stage.append(media);
-    fill(at);
-    layout();
-    warm();
-    if (anim) {
-      const r = from?.getBoundingClientRect();
-      const b = box();
-      if (r && r.width > 8) {
-        // the corners travel from the card's own to the viewer's own, as the style sheet has them: artist-story.css
-        gsap.fromTo(
-          media,
-          { left: r.left, top: r.top, width: r.width, height: r.height, borderRadius: corner(from, 20) },
-          {
-            left: b.left,
-            top: b.top,
-            width: b.width,
-            height: b.height,
-            borderRadius: phoneQ.matches ? 0 : corner(media, 24),
-            duration: 0.95,
-            ease: 'expo.out',
-          },
-        );
-        reframe(media, true, 0.95, 'expo.out');
-      } else gsap.fromTo(media, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' });
-      gsap.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.55, ease: 'power2.out' });
-      gsap.fromTo(ui, { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.3, ease: 'power2.out' });
-      rise(0.3);
-    }
-    alive(media);
-    reveal(media, anim ? 1.15 : 0); // once she has flown out of the row and filled the screen
-    closeB.focus({ preventScroll: true });
-  }
-
-  function step(d: number) {
-    if (!isOpen || busy || N < 2) return;
-    const old = media;
-    at = (at + d + N) % N;
-    media = make(at);
-    stage.append(media);
-    fill(at);
-    warm();
-    alive(media);
-    reveal(media, anim ? 0.8 : 0);
-    if (anim && old) {
-      busy = true;
-      gsap.fromTo(
-        media,
-        { x: d * 70, opacity: 0 },
-        {
-          x: 0,
-          opacity: 1,
-          duration: 0.75,
-          ease: 'expo.out',
-          onComplete: () => {
-            busy = false;
-          },
-        },
-      );
-      gsap.to(old, { x: `-=${d * 70}`, opacity: 0, duration: 0.45, ease: 'power2.in', onComplete: () => old.remove() });
-      rise(0.05);
-    } else old?.remove();
-  }
-
-  function close() {
-    if (!isOpen) return;
-    isOpen = false;
-    hooks.jump(at); // the row waits on the model you were looking at
-    const el = media;
-    const done = () => {
-      breathe?.kill();
-      breathe = null;
-      dlg.hidden = true;
-      stage.replaceChildren();
-      media = null;
-      gsap.set([veil, ui, big, ...Array.from(info.children)], { clearProps: 'opacity,transform' });
-      root.classList.remove('mdv-lock');
-      hooks.back(at).focus({ preventScroll: true });
-    };
-    if (!anim || !el) {
-      done();
-      return;
-    }
-    gsap.to(ui, { opacity: 0, duration: 0.25 });
-    gsap.to(big, { opacity: 0, duration: 0.3 });
-    gsap.to(veil, { opacity: 0, duration: 0.6, ease: 'power2.inOut', delay: 0.1 });
-    breathe?.kill();
-    breathe = null;
-    const imgs = el.querySelectorAll('img');
-    if (imgs.length) gsap.to(imgs, { scale: 1, duration: 0.5 });
-    // on a phone the second photograph goes as she flies home, so she lands on her card's own photograph
-    const hot = el.querySelector('img.mdv-hot');
-    if (hot) {
-      gsap.killTweensOf(hot, 'opacity');
-      gsap.to(hot, { opacity: 0, duration: 0.35, ease: 'power1.out' });
-    }
-    requestAnimationFrame(() => {
-      const r = hooks.photo(at)?.getBoundingClientRect();
-      if (r && r.width > 8 && r.bottom > 0 && r.top < innerHeight) {
-        gsap.to(el, {
-          left: r.left,
-          top: r.top,
-          width: r.width,
-          height: r.height,
-          borderRadius: corner(hooks.photo(at), 20),
-          x: 0,
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.75,
-          ease: 'expo.inOut',
-          onComplete: done,
-        });
-        reframe(el, false, 0.75, 'expo.inOut');
-      } else gsap.to(el, { opacity: 0, scale: 0.94, duration: 0.45, ease: 'power2.in', onComplete: done });
-    });
-  }
-
-  closeB.addEventListener('click', close);
-  prevB.addEventListener('click', () => step(-1));
-  nextB.addEventListener('click', () => step(1));
-  document.addEventListener(
-    'keydown',
-    (e) => {
-      if (!isOpen) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        close();
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        step(1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        step(-1);
-      } else if (e.key === 'Tab') {
-        // focus stays inside the profile
-        const f = [closeB, prevB, nextB, book].filter((b) => b.offsetParent !== null);
-        const k = f.indexOf(document.activeElement as HTMLButtonElement);
-        e.preventDefault();
-        f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
-      }
-    },
-    true,
-  );
-
-  // swipe sideways for the next one, pull down to close; a tap: on a phone the left third goes back and the rest goes
-  // on (a story), on a desktop a tap on the dark around her closes
-  let drag: { x: number; y: number; dx: number; dy: number; axis: '' | 'x' | 'y'; t: number } | null = null;
-  stage.addEventListener('pointerdown', (e) => {
-    if (!media || e.button) return;
-    drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, axis: '', t: performance.now() };
-    try {
-      stage.setPointerCapture(e.pointerId);
-    } catch {
-      /* the pointer is already gone */
-    }
+    opener?.focus({ preventScroll: true });
   });
-  stage.addEventListener('pointermove', (e) => {
-    if (!drag || !media) return;
-    drag.dx = e.clientX - drag.x;
-    drag.dy = e.clientY - drag.y;
-    if (!drag.axis && Math.hypot(drag.dx, drag.dy) > 10) drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y';
-    if (!anim) return;
-    if (drag.axis === 'x') gsap.set(media, { x: drag.dx * 0.6 });
-    if (drag.axis === 'y' && drag.dy > 0) {
-      const k = Math.min(1, drag.dy / 420);
-      gsap.set(media, { y: drag.dy, scale: 1 - k * 0.14 });
-      gsap.set(veil, { opacity: 1 - k * 0.8 });
-    }
+
+  /** The two beside her are asked for ahead. */
+  function ahead() {
+    for (const by of [1, -1]) sheet((at + by + N) % N);
+  }
+  /** The next one (1) or the one before (-1), wiped over her from the side she comes from. */
+  async function go(by: 1 | -1) {
+    at = (at + by + N) % N;
+    const mine = ++asked;
+    const next = sheet(at);
+    await Promise.race([
+      next
+        .querySelector('img')!
+        .decode()
+        .catch(() => {}),
+      new Promise((r) => setTimeout(r, 700)),
+    ]);
+    if (mine !== asked || !dlg.open) return;
+    const under = [...stage.children];
+    const clear = () => under.forEach((el) => el.remove());
+    stage.append(next);
+    say(at);
+    if (moving) {
+      const wipe = { duration: 420, easing: WIPE };
+      const hidden = by > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
+      next.animate([{ clipPath: hidden }, { clipPath: 'inset(0)' }], wipe).finished.then(clear, clear);
+      for (const line of words.children)
+        line.animate([{ clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5%)' }], wipe);
+    } else clear();
+    ahead();
+  }
+
+  get('close').addEventListener('click', shut);
+  dlg.querySelectorAll<HTMLElement>('[data-story-way]').forEach((key) => {
+    key.addEventListener('click', () => void go(key.dataset.storyWay === '1' ? 1 : -1));
+  });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    e.stopPropagation();
+    void go(e.key === 'ArrowRight' ? 1 : -1);
+  });
+
+  let x = 0;
+  let y = 0;
+  stage.addEventListener('pointerdown', (e) => {
+    x = e.clientX;
+    y = e.clientY;
   });
   stage.addEventListener('pointerup', (e) => {
-    if (!drag || !media) {
-      drag = null;
-      return;
-    }
-    const d = drag;
-    drag = null;
-    const v = Math.abs(d.axis === 'x' ? d.dx : d.dy) / Math.max(1, performance.now() - d.t);
-    if (d.axis === 'x' && (Math.abs(d.dx) > 60 || (Math.abs(d.dx) > 24 && v > 0.5))) {
-      gsap.set(media, { x: 0 });
-      step(d.dx < 0 ? 1 : -1);
-      return;
-    }
-    if (d.axis === 'y' && (d.dy > 120 || (d.dy > 40 && v > 0.6))) {
-      close();
-      return;
-    }
-    if (anim) {
-      gsap.to(media, { x: 0, y: 0, scale: 1, duration: 0.5, ease: 'expo.out' });
-      gsap.to(veil, { opacity: 1, duration: 0.4 });
-    }
-    if (d.axis) return;
-    if (phoneQ.matches) {
-      step(e.clientX < innerWidth * 0.33 ? -1 : 1);
-      return;
-    }
-    const r = media.getBoundingClientRect();
-    const on = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    if (!on) close();
+    if (e.button) return;
+    const dx = e.clientX - x;
+    const dy = e.clientY - y;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) void go(dx < 0 ? 1 : -1);
+    else if (dy > 90 && dy > Math.abs(dx) * 1.4) shut();
+    else if (Math.hypot(dx, dy) > 10) return;
+    else if (upright.matches) void go(e.clientX < innerWidth / 3 ? -1 : 1);
+    else if (!(e.target instanceof HTMLImageElement)) shut();
   });
-  stage.addEventListener('pointercancel', () => {
-    drag = null;
-    if (media && anim) gsap.to(media, { x: 0, y: 0, scale: 1, duration: 0.4 });
-  });
-  addEventListener('resize', () => {
-    if (!isOpen) return;
-    if (media) gsap.set(media, { clearProps: 'transform' });
-    layout();
-  });
-
   return open;
 }

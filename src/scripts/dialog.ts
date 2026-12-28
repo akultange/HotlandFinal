@@ -9,17 +9,20 @@ type Look = {
   out: string;
   /** A tap on the dark round the card closes it. */
   dark?: boolean;
+  /** It has to be answered: Esc and the phone's own way back leave it standing. */
+  must?: boolean;
 };
 
 /** A window's opening and closing. It leaves in a short fade and only then closes, so that the page is never cut to;
  *  Esc closes it as its cross does. */
-export function modal(dlg: HTMLDialogElement, { lock, out, dark = false }: Look) {
+export function modal(dlg: HTMLDialogElement, { lock, out, dark = false, must = false }: Look) {
   function open() {
     root.classList.add(lock);
     dlg.showModal();
   }
   function close() {
     if (!dlg.open || dlg.classList.contains(out)) return;
+    answered = true;
     let closed = false;
     const end = (e?: Event) => {
       if (closed || (e && e.target !== dlg)) return; // something inside it has ended, not the window's own fade
@@ -28,14 +31,21 @@ export function modal(dlg: HTMLDialogElement, { lock, out, dark = false }: Look)
       dlg.classList.remove(out);
       dlg.close();
     };
-    dlg.addEventListener('animationend', end);
+    dlg.addEventListener('animationend', end); // the window's own, or that of the dark round it
     dlg.classList.add(out);
     setTimeout(end, 400); // for a browser that never says the fade has ended
   }
-  dlg.addEventListener('close', () => root.classList.remove(lock));
+  let answered = false;
+  dlg.addEventListener('close', () => {
+    // a browser lets a visitor insist, and closes it all the same
+    if (must && !answered) {
+      dlg.showModal();
+      dlg.focus();
+    } else root.classList.remove(lock);
+  });
   dlg.addEventListener('cancel', (e) => {
     e.preventDefault();
-    close();
+    if (!must) close();
   });
   if (dark) {
     // a tap that began there: not a drag that began on the card's words
@@ -51,10 +61,15 @@ export function modal(dlg: HTMLDialogElement, { lock, out, dark = false }: Look)
 }
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
-type Check = [field: Field, right: () => boolean];
+/** `own`: what is said when only this field is wrong, though something is written in it. */
+type Check = [field: Field, right: () => boolean, own?: string];
 // what the server asks for too: public/api/index.php
 export const written = (field: Field): Check => [field, () => Boolean(field.value.trim())];
-export const dialled = (field: Field): Check => [field, () => field.value.replace(/\D/g, '').length >= 6];
+export const dialled = (field: Field, short: string): Check => [
+  field,
+  () => field.value.replace(/\D/g, '').length >= 6,
+  short,
+];
 export const agreed = (box: HTMLInputElement): Check => [box, () => box.checked];
 
 /** What is still missing in a form, said in its line at the window's foot. */
@@ -86,11 +101,16 @@ export function checker(form: HTMLFormElement, foot: HTMLElement, checks: Check[
     },
     /** Whether any of these is wrong: if so they are marked, `words` are said, and the cursor stands in the first. */
     wrong(fields: Field[], words: string) {
-      const bad = checks.filter(([field, right]) => fields.includes(field) && !right()).map(([field]) => field);
-      for (const field of fields) mark(field, bad.includes(field));
+      const bad = checks.filter(([field, right]) => fields.includes(field) && !right());
+      for (const field of fields)
+        mark(
+          field,
+          bad.some(([b]) => b === field),
+        );
       if (!bad.length) return false;
-      say(words);
-      bad[0].focus();
+      const [[first, , own]] = bad;
+      say((bad.length === 1 && first.value.trim() && own) || words);
+      first.focus();
       return true;
     },
   };

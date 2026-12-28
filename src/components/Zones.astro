@@ -1,12 +1,13 @@
 ---
-// The club's five places (membership page; styles/zones.css): a strip of tall story panels across the whole screen, each a drawing with the
-// place's name large on its foot, its line, and the way to book it. The whole panel is the link; it opens the booking with that place's own
+// The club's five places (membership page; styles/zones.css): a strip of tall story panels across the whole screen, each a drawing and under it,
+// on its black, the place's name, its line and the way to book it. The whole panel is the link; it opens the booking with that place's own
 // choice made (`book`).
+import Mark from './Mark.astro';
 import { ovl } from '../data/overlines';
 import { tr, say, type Lang } from '../data/i18n';
 import { zones, media } from '../data/content';
 import { dims, photo } from '../data/images';
-import { holdShort, keepShort } from '../data/format';
+import { keepShort } from '../data/format';
 import '../styles/zones.css';
 
 interface Props {
@@ -15,20 +16,27 @@ interface Props {
 const { lang } = Astro.props;
 /** Which part of each drawing its narrow panel shows (CSS object-position), in the list's order: the round stage under the beams, the singer,
  *  the lamp and the face, the face and the microphone, the face and the steam. */
-const cuts = ['30% 50%', '55% 0', '84% 50%', '76% 40%', '52% 30%'];
-/** The width a drawing is laid out at, for the copy it needs: its panel's height tells it, not the panel's width. */
+const cuts = ['30% 60%', '55% 10%', '84% 50%', '76% 40%', '52% 30%'];
+/** The width a drawing is laid out at, for the copy it needs: the panel's height tells it, not the panel's width. */
 const sizes = (wide: boolean) =>
-  wide ? '(max-width: 899px) 190vw, (max-width: 1199px) 92vw, 73vw' : '(max-width: 899px) 86vw, (max-width: 1199px) 42vw, 34vw';
+  wide
+    ? '(max-width: 899px) 150vw, (max-width: 1199px) 92vw, 66vw'
+    : '(max-width: 899px) 78vw, (max-width: 1199px) 40vw, 32vw';
 const panels = await Promise.all(
   zones.map(async (z, i) => {
     const src = media(z.img);
     const size = await dims(src);
-    return { ...z, src, pos: cuts[i], copies: await photo(src, sizes(Boolean(size && size.width > size.height)), false) };
+    const copies = await photo(src, sizes(Boolean(size && size.width > size.height)), false);
+    return { ...z, src, copies, pos: cuts[i] };
   }),
 );
 ---
 
 <section class="sec zones" id="zones" aria-labelledby="zones-h">
+  <Mark
+    name="drag-2"
+    style="--r:-9vw; --y:-1vw; --w:46vw; --turn:-7deg; --mr:-34vw; --my:-44px; --mw:min(92vw, 520px)"
+  />
   <div class="wrap">
     <div class="bighead">
       <p class="ovl">{tr(ovl.zones, lang)}</p>
@@ -47,13 +55,23 @@ const panels = await Promise.all(
       </div>
     </div>
   </div>
-  <ol class="strip is-bleed zones-strip" data-lenis-prevent-horizontal>
+  <ol class="zones-strip" data-lenis-prevent-horizontal>
     {panels.map((z) => (
-      <li class="panel is-ruled zone">
-        <img src={z.src} {...z.copies} alt={tr(z.alt, lang)} style={`object-position:${z.pos}`} loading="lazy" decoding="async" draggable="false" />
-        <i class="shade" aria-hidden="true"></i>
+      <li class="zone">
+        <div class="panel zone-pic">
+          <img
+            src={z.src}
+            {...z.copies}
+            alt={tr(z.alt, lang)}
+            style={`object-position:${z.pos}`}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+          />
+          <i class="shade" aria-hidden="true" />
+        </div>
         <div class="zone-words">
-          <h3 class="zone-name">{holdShort(tr(z.title, lang), lang)}</h3>
+          <h3 class="zone-name" set:html={keepShort(tr(z.title, lang), lang)} />
           <p class="zone-text" set:html={keepShort(tr(z.text, lang), lang)} />
           <a class="zone-go" href={`/${lang}/booking/?type=${z.book}`}>
             <span class="lnk">{tr(z.cta, lang)}</span>

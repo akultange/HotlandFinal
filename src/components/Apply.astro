@@ -97,7 +97,13 @@ const L = {
 }[lang];
 const vias = ['WhatsApp', 'Telegram', f.call];
 const kiss = marks['kiss-3'];
-const script = { hello: L.hello, sending: f.sending, needContact: f.needContact, needConsent: f.needConsent };
+const script = {
+  hello: L.hello,
+  sending: f.sending,
+  needContact: f.needContact,
+  shortPhone: f.shortPhone,
+  needConsent: f.needConsent,
+};
 // The drawing covers a panel as tall as the screen, so a 16:9 one is drawn 178vh wide, whatever the panel's width: its copy is chosen by
 // that, not by the panel's own width, which "auto" would measure. On a tablet held upright it is a band the screen's width; a phone has none.
 const room = '/media/ink-casting.webp';
@@ -143,7 +149,9 @@ const pic = await photo(room, '(min-width: 900px) 178vh, (min-width: 600px) 100v
             {careers.roles.map((r) => (
               <label>
                 <input type="radio" name="role" value={tr(r, lang)} data-ru={r.ru} />
-                <span>{tr(r, lang)}</span>
+                <span>
+                  <b class="lip">{tr(r, lang)}</b>
+                </span>
               </label>
             ))}
           </div>
@@ -207,7 +215,15 @@ const pic = await photo(room, '(min-width: 900px) 178vh, (min-width: 600px) 100v
 
         {/* sent */}
         <div class="apl-step apl-end" data-s="done" role="status" hidden>
-          <img class="sheet-kiss" src="/img/ink/kiss-3.webp" width={kiss[0]} height={kiss[1]} alt="" loading="lazy" decoding="async" />
+          <img
+            class="sheet-kiss"
+            src="/img/ink/kiss-3.webp"
+            width={kiss[0]}
+            height={kiss[1]}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
           <p class="apl-h" tabindex="-1">
             {L.doneH}
           </p>
@@ -262,7 +278,7 @@ const pic = await photo(room, '(min-width: 900px) 178vh, (min-width: 600px) 100v
 <script>
   import { around, plain } from '../scripts/click';
   import { agreed, checker, dialled, modal, written } from '../scripts/dialog';
-  import { onceOpen } from '../scripts/door';
+  import { onceIn } from '../scripts/door';
   import { answerBy, ready, send, sending, whatsapp } from '../scripts/send';
   import { track } from '../scripts/track';
 
@@ -274,6 +290,7 @@ const pic = await photo(room, '(min-width: 900px) 178vh, (min-width: 600px) 100v
     const form = dlg.querySelector<HTMLFormElement>('form')!;
     const L = JSON.parse(dlg.dataset.l!) as {
       needContact: string;
+      shortPhone: string;
       needConsent: string;
       hello: string;
       sending: string;
@@ -292,7 +309,7 @@ const pic = await photo(room, '(min-width: 900px) 178vh, (min-width: 600px) 100v
     // the name and the phone on step 2, the consent on step 3
     const { clear, wrong } = checker(form, dlg.querySelector<HTMLElement>('.apl-err')!, [
       written(name),
-      dialled(phone),
+      dialled(phone, L.shortPhone),
       agreed(consent),
     ]);
 
@@ -309,18 +326,19 @@ const pic = await photo(room, '(min-width: 900px) 178vh, (min-width: 600px) 100v
       clear();
       if (!focus) return;
       const target = s === '2' && !name.value ? name : dlg.querySelector<HTMLElement>(`[data-s="${s}"] .apl-h`);
-      requestAnimationFrame(() => target?.focus({ preventScroll: true }));
+      target?.focus({ preventScroll: true });
     }
     const role = () => roles.find((r) => r.checked);
 
     const page = modal(dlg, { lock: 'apl-lock', out: 'apl-out' });
-    /** Open it, on the second step where the role is chosen already (`i`). */
+    /** Open it, on the second step where the role is chosen already (`i`). What was typed is still there until it has been sent. */
     function open(i?: number) {
       if (dlg.open) return;
-      if (step === 'done' || step === 'fail') {
+      if (step === 'done') {
         form.reset();
         step = '1';
       }
+      if (step === 'fail') step = '3';
       if (i !== undefined && roles[i]) {
         roles[i].checked = true;
         chosen.textContent = roles[i].value;
@@ -418,6 +436,6 @@ const pic = await photo(room, '(min-width: 900px) 178vh, (min-width: 600px) 100v
 
     // arriving at /careers/#apply (a shared link, or a link followed without scripts): it opens straight away, with
     // the role from ?role= if there is one
-    if (location.hash === '#apply') onceOpen(() => open(numbered(new URLSearchParams(location.search).get('role'))));
+    if (location.hash === '#apply') onceIn(() => open(numbered(new URLSearchParams(location.search).get('role'))));
   }
 </script>

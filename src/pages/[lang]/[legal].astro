@@ -1,22 +1,33 @@
 ---
 // The legal pages: the privacy policy, the cookie policy, the terms of use, and the consent to the processing of
 // personal data that the forms ask for, in a document of its own. Their text, and why it says what it says:
-// data/legal.ts. Under each page's name, the date of its edition (site.ts).
+// data/legal.ts. Under each page's name, the date of its edition (site.ts). Styles: styles/legal.css.
 import Base from '../../layouts/Base.astro';
 import PageTitle from '../../components/PageTitle.astro';
+import Mark from '../../components/Mark.astro';
 import { langs, say, type Lang } from '../../data/i18n';
 import { site } from '../../data/site';
 import { LEGAL, legalDoc, type LegalKey } from '../../data/legal';
+import { holdShort } from '../../data/format';
+import '../../styles/legal.css';
 
 export function getStaticPaths() {
   return langs.flatMap((lang) => LEGAL.map((legal) => ({ params: { lang, legal } })));
 }
 const lang = Astro.params.lang as Lang;
 const doc = legalDoc(Astro.params.legal as LegalKey, lang);
+// Set as a book is: a line never ends on a short word, on «п.», «ст.» or «№», on a number parted from its word, and never begins with a
+// dash; «152-ФЗ» and «пр-д» stay in one piece.
+const held = (s: string) =>
+  holdShort(s, lang)
+    .replace(/(?<=^|[\s(\u00a0])(п\.|ч\.|ст\.|г\.|д\.|пом\.|ул\.|пр-д|б-р|№) /g, '$1\u00a0')
+    .replace(/(\d) (?=[a-zа-яё])/g, '$1\u00a0')
+    .replace(/ (?=[—–])/g, '\u00a0')
+    .replace(/пр-д|б-р|(?<=\d)-(?=[А-Я])/g, (s) => s.replace('-', '\u2011'));
 // [Words](href) in the text becomes a link; the rest is plain text, escaped.
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const md = (s: string) =>
-  esc(s).replace(
+  esc(held(s)).replace(
     /\[([^\]]+)\]\(([^)\s]+)\)/g,
     (_, t: string, h: string) =>
       `<a href="${h}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`,
@@ -25,15 +36,18 @@ const md = (s: string) =>
 
 <Base lang={lang} title={doc.title} description={doc.description} gate={false}>
   <PageTitle
-    title={doc.title}
+    title={held(doc.title)}
     lead={`${say(lang, 'Редакция от', 'Version of', '版本日期')} ${site.legal.edition[lang]}`}
   />
   <section class="sec-t legal">
+    <Mark name="crack-run-3" style="--x:-3vw; --y:8vw; --w:21vw" class="not-phone" />
     <div class="wrap">
       <div class="prose">
-        {doc.parts.map((part) => (
+        {doc.parts.map((part, i) => (
           <Fragment>
-            <h2>{part.h}</h2>
+            <h2>
+              <span class="legal-n">{i + 1}</span> {held(part.h)}
+            </h2>
             {part.body.map((b) =>
               typeof b === 'string' ? (
                 <p set:html={md(b)} />
@@ -54,69 +68,3 @@ const md = (s: string) =>
     </div>
   </section>
 </Base>
-
-<style is:global>
-  /* the name's words stand a little apart, so the capitals of two lines never touch and one line never reads as
-     one word */
-  main:has(> .legal) .ptitle-name {
-    line-height: 1.06;
-    word-spacing: 0.1em;
-  }
-  /* The text, as it is written (no capitals), starts on the name's own left edge and runs in lines of a reading width. */
-  .prose {
-    display: grid;
-    gap: 18px;
-    max-width: 600px;
-    font-size: 15px;
-    line-height: 1.65;
-    text-transform: none;
-  }
-  @media (min-width: 900px) {
-    .prose {
-      font-size: 16px;
-    }
-  }
-  .prose h2 {
-    margin-top: 24px;
-    font: 400 clamp(17px, 1.4vw, 21px)/1.2 var(--f-text);
-    letter-spacing: 0.01em;
-    text-wrap: balance;
-    overflow-wrap: break-word;
-  }
-  .prose > :first-child {
-    margin-top: 0;
-  }
-  .prose p {
-    color: var(--fg-2);
-    text-wrap: pretty;
-  }
-  /* a long address in the text, an e-mail or a link, breaks rather than run off a phone's screen */
-  .prose :is(p, li) {
-    overflow-wrap: anywhere;
-  }
-  /* a list inside a part: the text's own colour, each line after a short steel dash, a little closer than
-     paragraphs */
-  .legal-list {
-    display: grid;
-    gap: 10px;
-    color: var(--fg-2);
-  }
-  .legal-list li {
-    position: relative;
-    padding-left: 22px;
-    text-wrap: pretty;
-  }
-  .legal-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.8em;
-    width: 10px;
-    height: 1px;
-    background: var(--rule-2);
-  }
-  .legal-sign {
-    margin-top: 32px;
-    font-size: 14px;
-  }
-</style>

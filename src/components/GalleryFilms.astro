@@ -5,7 +5,7 @@ import { tr, type Lang } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { drawn, galleryFilms, galleryText } from '../data/gallery';
 import { filmOf } from '../data/films';
-import { headClass, keepShort } from '../data/format';
+import { headClass, holdShort, keepShort } from '../data/format';
 import '../styles/gallery.css';
 
 interface Props {
@@ -16,7 +16,7 @@ const scenes = await Promise.all(galleryFilms.map(async (s) => ({ ...s, img: awa
 ---
 
 <section class="gxf sec" id="films" aria-labelledby="gxf-h" data-views>
-  <div class="wrap bighead gxf-head">
+  <div class="wrap bighead">
     <p class="ovl">{tr(ovl.films, lang)}</p>
     <h2 class={headClass(tr(galleryText.films, lang))} id="gxf-h">
       {tr(galleryText.films, lang)}
@@ -31,7 +31,7 @@ const scenes = await Promise.all(galleryFilms.map(async (s) => ({ ...s, img: awa
           <i class="shade" aria-hidden="true" />
           <span class="panel-name gxf-name">
             {s.time && <span class="label gxf-time">{s.time}</span>}
-            {tr(s.name, lang)}
+            {holdShort(tr(s.name, lang), lang)}
           </span>
         </button>
       </figure>

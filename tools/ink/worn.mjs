@@ -31,14 +31,21 @@ for (let i = 0; i < 15; i++) {
   const x = rnd() * W;
   const y = rnd() * H;
   const n = 3 + Math.floor(rnd() * 6);
-  for (let k = 0; k < n; k++) scuff(x + (rnd() - 0.5) * 46, y + (rnd() - 0.5) * 70, 60 + rnd() * 150, 0.8 + rnd() * 2.2);
+  for (let k = 0; k < n; k++)
+    scuff(x + (rnd() - 0.5) * 46, y + (rnd() - 0.5) * 70, 60 + rnd() * 150, 0.8 + rnd() * 2.2);
 }
 // single ones, fine and long
 for (let i = 0; i < 34; i++) scuff(rnd() * W, rnd() * H, 90 + rnd() * 260, 0.5 + rnd() * 1.1);
 // flecks
 for (let i = 0; i < 260; i++) {
   const r = 0.5 + rnd() ** 3 * 3.4;
-  tiled(rnd() * W, rnd() * H, 8, (cx, cy) => `M${f(cx - r)} ${f(cy)}l${f(r * (0.6 + rnd()))} ${f(-r)} ${f(r)} ${f(r * rnd())} ${f(-r * 0.7)} ${f(r)}Z`);
+  tiled(
+    rnd() * W,
+    rnd() * H,
+    8,
+    (cx, cy) =>
+      `M${f(cx - r)} ${f(cy)}l${f(r * (0.6 + rnd()))} ${f(-r)} ${f(r)} ${f(r * rnd())} ${f(-r * 0.7)} ${f(r)}Z`,
+  );
 }
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path d="M0 0H${W}V${H}H0Z" fill="#fff"/><path fill="#000" d="${d}"/></svg>`;
 // the drawing's white is what stays: its lightness becomes the mask's opacity

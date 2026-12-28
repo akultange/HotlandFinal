@@ -40,8 +40,9 @@ const description = say(
       '会员卡<em>与您的庆典</em>',
     )}
     lead={tr(membership.lead, lang)}
-    art={{ src: media(membership.shot.img), alt: tr(membership.shot.alt, lang) }}
+    art={{ src: media(membership.shot.img), alt: tr(membership.shot.alt, lang), pos: '50% 44%' }}
   >
+    <Mark slot="ground" name="crack-corner-1" style="--x:0; --y:var(--hdr); --w:min(26vw, 33svh)" class="not-phone" />
     <a class="btn btn-crimson" href={request}>
       {tr(membership.request, lang)}
     </a>
@@ -69,5 +70,7 @@ const description = say(
   <Zones lang={lang} />
 
   {/* 03 Parties: the same section as on the home page, anchored "occasions" for the footer's «Праздники» */}
-  <Parties lang={lang} id="occasions" />
+  <Parties lang={lang} id="occasions">
+    <Mark slot="ground" name="crack-run-1" style="--x:0; --y:-4vw; --w:min(62vw, 900px); --my:-24px; --mw:100vw" />
+  </Parties>
 </Base>

@@ -1,7 +1,7 @@
 ---
-// The cookie card. Small, at the foot of the screen (on a phone just over the booking bar), never a veil over the
-// page: the page can be read and booked with the card still there. One line on what is used and why, a link to the
-// cookie policy, and two answers side by side, as easy to refuse as to agree (152-ФЗ).
+// The cookie card: a small sheet of paper in the screen's lower corner, as the narrator's box lies in a panel's; on a phone just over its
+// bar. The page can be read and booked with it there. What is used and why, a link to the cookie policy, and two answers side by side, as
+// easy to refuse as to agree (152-ФЗ). It asks, remembers and closes in scripts/consent.ts.
 import { type Lang } from '../data/i18n';
 import { site } from '../data/site';
 interface Props {
@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const t = {
   ru: {
     label: 'Файлы cookie',
-    text: 'Сайт использует cookie. С вашего согласия — ещё и Яндекс Метрику, чтобы мы понимали, что интересно гостям.',
+    text: 'Сайт использует cookie, а с вашего согласия ещё и Яндекс Метрику, чтобы мы понимали, что интересно гостям.',
     more: 'Подробнее',
     yes: 'Принять',
     no: 'Только необходимые',
@@ -33,7 +33,7 @@ const t = {
 }[lang];
 ---
 
-<section class="ck" id="cookie-settings" aria-label={t.label} data-metrika={site.metrika || undefined} hidden>
+<section class="ck on-paper" id="cookie-settings" aria-label={t.label} data-metrika={site.metrika || undefined} hidden>
   <p class="ck-text">
     {t.text} <a href={`/${lang}/cookies/`}>{t.more}</a>
   </p>
@@ -48,58 +48,87 @@ const t = {
 </section>
 
 <style>
-  /* A small card of the header's black, its steel hairline round it, at the screen's foot to the left: where the
-     eye doesn't need to be, and clear of every red button on the page. It comes up a little as it appears. Its two
-     answers are the same steel button: equal weight is also the fair way to ask. */
+  /* On the right, under the page's picture: its words and buttons are on the left. It rises out of the line it stands on, and goes back
+     into it. The two answers are the same plain button: equal weight is also the fair way to ask. */
   .ck {
     position: fixed;
     z-index: 60;
-    left: 24px;
-    bottom: 24px;
-    width: min(392px, calc(100vw - 48px));
-    padding: 18px 18px 18px 20px;
-    background: var(--chrome);
-    box-shadow:
-      inset 0 0 0 1px rgb(167 174 179 / 0.26),
-      0 18px 50px rgb(0 0 0 / 0.6);
-    opacity: 0;
-    translate: 0 14px;
+    right: 0;
+    bottom: 0;
+    width: 404px;
+    padding: 20px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+    clip-path: inset(0 0 100%);
+    translate: 0 100%;
     transition:
-      opacity 0.45s ease,
-      translate 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      clip-path 0.5s var(--ease-out),
+      translate 0.5s var(--ease-out);
   }
   .ck.on {
-    opacity: 1;
-    translate: 0 0;
+    clip-path: inset(0);
+    translate: none;
   }
   .ck-text {
-    margin: 0 0 14px;
-    font: 400 13px/1.55 var(--f-text);
-    color: var(--fg-2);
+    margin: 0 0 16px;
+    font: 400 15.5px/1.45 var(--f-text);
+    color: var(--ink);
     text-wrap: pretty;
-  }
-  .ck-text a {
-    color: var(--fg);
   }
   .ck-acts {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .ck-acts .btn {
+    --bx: 14px;
     flex: 1 1 auto;
-    padding: 0 16px;
   }
-  /* on a phone: the screen's width less a margin, just over the phone's bar */
+  /* the home page's words are in the middle, and its glass on the right: there it lies on the left, short of the red button */
+  @media (min-width: 900px) {
+    :global(body:has(.hv)) .ck {
+      left: 0;
+      right: auto;
+      width: min(404px, 50vw - 148px);
+    }
+  }
+  /* on a phone: the screen's width, on the phone's bar; when the bar has stepped away it comes down with it to the screen's foot */
   @media (max-width: 899px) {
     .ck {
-      left: 10px;
-      right: 10px;
+      --down: calc(var(--dock) - env(safe-area-inset-bottom, 0px));
+      left: 0;
       width: auto;
-      bottom: calc(var(--dock) + 10px);
-      padding: 16px;
+      bottom: var(--dock);
+      padding: 16px var(--pad) 18px;
+    }
+    .ck.on {
+      clip-path: inset(0 0 calc(-1 * env(safe-area-inset-bottom, 0px)));
+    }
+    .ck::after {
+      content: '';
+      position: absolute;
+      inset: 100% 0 auto;
+      height: env(safe-area-inset-bottom, 0px);
+      background: inherit;
+    }
+    :global(body:has(.mbar.is-away)) .ck.on {
+      translate: 0 var(--down);
     }
     .ck-text {
-      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+  }
+  /* with room for it, the answers beside the words */
+  @media (min-width: 640px) and (max-width: 899px) {
+    .ck {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .ck-text {
+      flex: 1;
+      margin: 0;
+    }
+    .ck-acts {
+      flex: none;
     }
   }
   /* out of the way while the phone's menu is open; and not printed */
@@ -113,8 +142,7 @@ const t = {
   }
   @media (prefers-reduced-motion: reduce) {
     .ck {
-      translate: none;
-      transition: opacity 0.3s ease;
+      transition: none;
     }
   }
 </style>

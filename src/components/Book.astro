@@ -6,7 +6,7 @@ import Icon from './Icon.astro';
 import marks from '../data/marks.json';
 import { ui, tr, intlLocale, type Lang } from '../data/i18n';
 import { site } from '../data/site';
-import { bookingTypes, events } from '../data/content';
+import { bookingTypes, events, tiers, wishes } from '../data/content';
 import { keepShort } from '../data/format';
 import { titleWidth } from '../data/face';
 
@@ -19,12 +19,15 @@ const t = ui[lang];
 const headFit = Math.max(4, ...t.book.split(/\s+/).map((w) => titleWidth(w))).toFixed(2);
 const kiss = marks['kiss-2'];
 const f = t.form;
-// the nights a poster can book (date → name), the kinds (id → name) and the occasions (key → name), for the line
-// under the heading, and in Russian for the request: the managers read Russian whatever the guest's language
+// the nights a poster can book (date → name), the kinds (id → name), the club's cards, the occasions and the wishes ticked
+// on an occasion's page (key → name), for the line under the heading, and in Russian for the request: the managers read
+// Russian whatever the guest's language
 const namesIn = (lang: Lang) => ({
   nights: Object.fromEntries(events.map((e) => [e.date, tr(e.title, lang)])),
   kinds: Object.fromEntries(bookingTypes.map((b) => [b.id, tr(b.label, lang)])),
+  cards: Object.fromEntries(tiers.map((c) => [c.id, tr(c.name, lang)])),
   occasions: ui[lang].form.occasions,
+  wishes: Object.fromEntries(Object.entries(wishes).map(([key, w]) => [key, tr(w, lang)])),
 });
 const L = {
   ru: {
@@ -50,6 +53,7 @@ const script = {
   hello: L.hello,
   sending: f.sending,
   needContact: f.needContact,
+  shortPhone: f.shortPhone,
   needConsent: f.needConsent,
   locale: intlLocale(lang),
   path: `/${lang}/booking/`,
@@ -79,7 +83,7 @@ const script = {
           <h2 class="ask-h" id="bk-h" tabindex="-1" style={`--fit:${headFit}`}>
             {t.book}
           </h2>
-          {/* what a link brought: «Карта клуба», «Courchevel, пятница, 29 января», «Праздник · День рождения» */}
+          {/* what a link brought: «Карта клуба · Выдержка 25», «Courchevel, пятница, 29 января», «Праздник · Мальчишник · стол, меню» */}
           <p class="bk-for" data-bk-for hidden></p>
         </div>
         <div class="ask-fields">
@@ -105,7 +109,15 @@ const script = {
 
       {/* sent: sealed with a kiss */}
       <div class="ask-done apl-end" role="status" hidden>
-        <img class="sheet-kiss" src="/img/ink/kiss-2.webp" width={kiss[0]} height={kiss[1]} alt="" loading="lazy" decoding="async" />
+        <img
+          class="sheet-kiss"
+          src="/img/ink/kiss-2.webp"
+          width={kiss[0]}
+          height={kiss[1]}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
         <p class="ask-h" tabindex="-1">
           {L.doneH}
         </p>
@@ -158,7 +170,7 @@ const script = {
 <script>
   import { around, plain } from '../scripts/click';
   import { agreed, checker, dialled, modal, written } from '../scripts/dialog';
-  import { onceOpen } from '../scripts/door';
+  import { onceIn } from '../scripts/door';
   import { ready, send, sending, whatsapp } from '../scripts/send';
   import { track } from '../scripts/track';
 
@@ -167,11 +179,12 @@ const script = {
 
   function book(dlg: HTMLDialogElement) {
     type State = 'form' | 'done' | 'fail';
-    type Preset = { type?: string; day?: string; occasion?: string };
-    type Names = { nights: Record<string, string>; kinds: Record<string, string>; occasions: Record<string, string> };
+    type Preset = { type?: string; card?: string; day?: string; occasion?: string; wishes?: string[] };
+    type Names = Record<'nights' | 'kinds' | 'cards' | 'occasions' | 'wishes', Record<string, string>>;
     const form = dlg.querySelector<HTMLFormElement>('form')!;
     const L = JSON.parse(dlg.dataset.l!) as {
       needContact: string;
+      shortPhone: string;
       needConsent: string;
       hello: string;
       sending: string;
@@ -193,7 +206,7 @@ const script = {
 
     const { clear, wrong } = checker(form, form.querySelector<HTMLElement>('.apl-err')!, [
       written(name),
-      dialled(phone),
+      dialled(phone, L.shortPhone),
       agreed(consent),
     ]);
 
@@ -216,46 +229,56 @@ const script = {
       if (day.getMonth() !== m - 1 || day.getDate() !== d) return undefined;
       return day >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) ? v : undefined;
     }
-    /** What a link (or a data-book button) asks for: only a kind, a night and an occasion the card knows. */
-    function presetOf(type?: string | null, date?: string | null, occasion?: string | null): Preset | null {
-      const p: Preset = {
-        type: type && inTheirs.kinds[type] ? type : undefined,
-        day: dayOf(date),
-        occasion: occasion && occasion !== 'none' && inTheirs.occasions[occasion] ? occasion : undefined,
+    /** What a link's query asks for: only a kind, a card, a night, an occasion and wishes that this window knows. */
+    function asked(search: string): Preset {
+      const q = new URLSearchParams(search);
+      const one = (key: string, names: Record<string, string>) => {
+        const v = q.get(key) ?? '';
+        return Object.hasOwn(names, v) ? v : undefined;
       };
-      return p.type || p.day || p.occasion ? p : null;
+      const occasion = one('occasion', inTheirs.occasions);
+      return {
+        type: one('type', inTheirs.kinds),
+        card: one('card', inTheirs.cards),
+        day: dayOf(q.get('date')),
+        occasion: occasion === 'none' ? undefined : occasion,
+        wishes: [...new Set(q.get('wishes')?.split(','))].filter((w) => Object.hasOwn(inTheirs.wishes, w)),
+      };
     }
     /** What is asked for, in words. The night as a poster names it: «Courchevel, пятница, 29 января», or only the
      *  date, for a night without a poster. */
-    function said({ type, day, occasion }: Preset, names: Names, locale: string) {
+    function said({ type, card, day, occasion, wishes = [] }: Preset, names: Names, locale: string) {
       const on = day
         ? new Date(`${day}T00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
         : '';
       return {
-        kind: type ? names.kinds[type] : '',
+        kind: [type && names.kinds[type], card && names.cards[card]].filter(Boolean).join(' · '),
         night: day ? [names.nights[day], on].filter(Boolean).join(', ') : '',
         occasion: occasion ? names.occasions[occasion] : '',
+        wishes: wishes.map((w) => names.wishes[w]).join(locale.startsWith('zh') ? '、' : ', '),
       };
     }
-    /** The line under the heading: a poster's night stands for its kind (the special night); a kind and an
-     *  occasion read «Праздник · День рождения». Nothing brought, no line. */
+    /** The line under the heading: a poster's night stands for its kind (the special night); a kind, an occasion and
+     *  its wishes read «Праздник · День рождения · стол, торт». Nothing brought, no line. */
     function setPreset(p: Preset) {
       preset = p;
-      const { kind, night, occasion } = said(p, inTheirs, L.locale);
-      forLine.textContent = [night && p.type === 'ticket' ? '' : kind, night, occasion].filter(Boolean).join(' · ');
+      const { kind, night, occasion, wishes } = said(p, inTheirs, L.locale);
+      forLine.textContent = [night && p.type === 'ticket' ? '' : kind, night, occasion, wishes]
+        .filter(Boolean)
+        .join(' · ')
+        // a number stays with its word: «29 января», «Выдержка 25»
+        .replace(/(\d) (?=\p{L})/gu, '$1\u00a0')
+        .replace(/(\p{L}) (?=\d)/gu, '$1\u00a0');
       forLine.hidden = !forLine.textContent;
     }
 
     const card = modal(dlg, { lock: 'bk-lock', out: 'ask-out', dark: true });
-    /** With a mouse the cursor stands in the name at once; under a finger nothing is focused that would bring the
-     *  keyboard up over a card not yet seen. */
-    function open(p: Preset | null) {
+    /** For what the link asked, with whatever was typed still there until it has been sent. With a mouse the cursor stands
+     *  in the name at once; under a finger nothing is focused that would bring the keyboard up over a card not yet seen. */
+    function open(p: Preset = {}) {
       if (dlg.open) return;
-      if (state !== 'form') {
-        form.reset();
-        setPreset({});
-      }
-      if (p) setPreset(p);
+      if (state === 'done') form.reset();
+      setPreset(p);
       show('form');
       ready();
       card.open();
@@ -279,12 +302,13 @@ const script = {
     );
     document.addEventListener('click', (e) => {
       if (!plain(e)) return;
-      let p: Preset | null = null;
+      // the booking page's own button: for what that page was opened with
+      let p = location.pathname === L.path ? asked(location.search) : undefined;
       if (!around(e, '[data-book]')) {
         const link = around<HTMLAnchorElement>(e, 'a[href]');
         if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
         if (link.origin !== location.origin || link.pathname !== L.path) return;
-        p = fromAddress(link.search);
+        p = asked(link.search);
       }
       e.preventDefault();
       const menu = around(e, '#mnav');
@@ -292,10 +316,6 @@ const script = {
       over = !menu && Boolean(around(e, '[aria-modal="true"]'));
       open(p);
     });
-    const fromAddress = (search: string) => {
-      const q = new URLSearchParams(search);
-      return presetOf(q.get('type'), q.get('date'), q.get('occasion'));
-    };
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -303,13 +323,15 @@ const script = {
       if (wrong([name, phone], L.needContact) || wrong([consent], L.needConsent)) return;
       const fields = new FormData(form);
       const guest = `${name.value.trim()}, ${phone.value.trim()}`;
-      const { kind, night, occasion } = said(preset, inRussian, 'ru-RU');
+      const { kind, night, occasion, wishes } = said(preset, inRussian, 'ru-RU');
       const booked = await sending(button, L.sending, () =>
         send('/api/booking', {
           type: preset.type,
           typeLabel: kind,
           night,
-          occasionLabel: occasion,
+          // the occasion's line in the managers' message takes the wishes along: «Мальчишник: стол, меню»
+          occasionLabel: [occasion, wishes].filter(Boolean).join(': '),
+          wishes,
           name: fields.get('name'),
           phone: fields.get('phone'),
           website: fields.get('website'),
@@ -335,6 +357,6 @@ const script = {
     });
 
     // arriving at the booking page itself (a shared link, a new tab): it opens straight away, with that page's query
-    if (location.pathname === L.path) onceOpen(() => open(fromAddress(location.search)));
+    if (location.pathname === L.path) onceIn(() => open(asked(location.search)));
   }
 </script>

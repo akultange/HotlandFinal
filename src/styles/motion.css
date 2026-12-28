@@ -32,7 +32,6 @@ html.motion
     .lnk,
     .btns,
     .t-m,
-    .t-s,
     .prose > *,
     .ptitle-act,
     .rows > .row,
@@ -90,7 +89,7 @@ html.motion :where(.ovl).is-in {
     --inked: 1;
   }
 }
-html.motion :where(.photo, .panel, .inked):not(.is-in, .hero *, .gate *, .mnav *, dialog *) {
+html.motion :where(.photo, .panel, .inked):not(.is-in, .hero *, .mnav *, dialog *) {
   opacity: 0;
 }
 html.motion :where(.photo, .panel, .inked).is-in {
@@ -125,30 +124,7 @@ html.motion .is-inking {
     transform: translate(0.6px, -0.8px) rotate(0.35deg);
   }
 }
-/* neon: it catches, falters once, holds */
-@keyframes neon-on {
-  0% {
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.85;
-  }
-  18% {
-    opacity: 0.08;
-  }
-  36% {
-    opacity: 1;
-  }
-  42% {
-    opacity: 0.45;
-  }
-  58%,
-  100% {
-    opacity: 1;
-  }
-}
-
-/* ---------- The 18+ question answered: the page's own fixed pieces follow it in ---------- */
+/* ---------- The preloader has opened: the page's own fixed pieces follow it in ---------- */
 @keyframes hdr-drop {
   from {
     opacity: 0;
@@ -160,10 +136,10 @@ html.motion .is-inking {
     translate: 0 calc(100% + 24px);
   }
 }
-html.motion.gate-out .hdr-in > * {
+html.motion.page-new .hdr-in > * {
   animation: hdr-drop 0.6s var(--ease-out) 0.7s backwards;
 }
-html.motion.gate-out .mbar {
+html.motion.page-new .mbar {
   animation: dock-rise 0.7s var(--ease-out) 0.75s backwards;
 }
 

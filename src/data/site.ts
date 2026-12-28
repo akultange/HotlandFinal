@@ -7,10 +7,9 @@ export const site = {
   listed: false,
   name: 'HOTLAND',
   tagline: 'Just between us',
-  // The address in two parts, so that a line never ends between the street and its house number (Address.astro). Chinese
-  // names the city first, all in one.
-  street: { ru: 'ул. Новый Арбат, 21', en: '21 Novy Arbat Street', zh: '莫斯科新阿尔巴特街21号' } as L,
-  city: { ru: 'Москва', en: 'Moscow', zh: '' } as L,
+  // The address in two parts, so that a line never ends between the street and its house number (Address.astro).
+  street: { ru: 'ул. Новый Арбат, 21', en: '21 Novy Arbat Street', zh: '新阿尔巴特街21号' } as L,
+  city: { ru: 'Москва', en: 'Moscow', zh: '莫斯科' } as L,
   /** The same as on a calling card: the second line of a link's preview in a chat (layouts/Base.astro). */
   addressCard: { ru: 'Москва, Новый Арбат, 21', en: '21 Novy Arbat, Moscow', zh: '莫斯科新阿尔巴特街21号' } as L,
   // The club's number. It is put together in the browser from phoneCode (data/phone.ts), data that is not a number,
@@ -60,8 +59,9 @@ export const site = {
   },
 };
 
-/** The address in one line. */
-export const address = (lang: Lang) => [site.street[lang], site.city[lang]].filter(Boolean).join(', ');
+/** The address in one line. Chinese names the city first, with nothing between. */
+export const address = (lang: Lang) =>
+  lang === 'zh' ? site.city.zh + site.street.zh : `${site.street[lang]}, ${site.city[lang]}`;
 
 /* ---------- The hours in words ---------- */
 // Most nights keep the same hours: the usual night, the one the site quotes as «каждую ночь». The nights that keep

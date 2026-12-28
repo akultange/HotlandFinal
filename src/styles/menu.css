@@ -1,12 +1,48 @@
 /* The menu page (pages/[lang]/menu.astro): the bar card and the hookah lounge. */
 
+/* The head's drawing covers its place in its own whole shape (as object-fit: cover, --x of the way across and --y of the way down), so
+   that the edge of the counter, which would run out under the words, can be cut away from under the tower. */
+.ptitle:has(+ .bm) .ptitle-art .panel {
+  container-type: size;
+}
+.ptitle:has(+ .bm) .ptitle-art :is(img, video) {
+  --x: 38%;
+  --y: 50%;
+  inset: var(--y) auto auto var(--x);
+  translate: calc(-1 * var(--x)) calc(-1 * var(--y));
+  width: max(100cqw, 177.8cqh);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  clip-path: polygon(0 1px, 100% 1px, 100% 99.8%, 49% 99.8%, 49% 88%, 42% 87.5%, 37% 84.6%, 32% 83%, 32% 70%, 0 70%);
+}
+/* a tall place, as on a phone: the bottle, the tower and her face just fill its width */
+@container (max-aspect-ratio: 9 / 10) {
+  .ptitle:has(+ .bm) .ptitle-art :is(img, video) {
+    --x: 48%;
+  }
+}
+/* a phone on its side: her face and the pouring, the tower's foot left out */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ptitle:has(+ .bm) .ptitle-art :is(img, video) {
+    --y: 0%;
+  }
+}
+
 /* ---------- The card ----------
-   Three words in the title's face, the chosen one with her stroke under it; the chosen list on the page's left edge; beside it the tab's
-   drawing, which runs off the screen's right side; what doesn't fit beside it follows under both, in columns. */
+   Three words in the title's face, the chosen one with her stroke under it. On a computer the page is set in three equal columns (a narrow
+   one in two): the chosen list in the first, over the others the tab's drawing, which runs off the screen's right side; what doesn't
+   fit beside the drawing follows under both, a column under a column. */
 .bm {
-  --list-w: clamp(400px, 33.5vw, 540px);
+  --between: clamp(40px, 3.4vw, 64px);
+  --col: calc((100% - var(--between)) / 2);
   --art-h: clamp(560px, 53vw, 920px);
   --off: max(var(--pad), calc((100vw - var(--max)) / 2)); /* from the page's column to the screen's edge */
+}
+@media (min-width: 1220px) {
+  .bm {
+    --col: calc((100% - 2 * var(--between)) / 3);
+  }
 }
 .bm-pin {
   display: block;
@@ -26,35 +62,26 @@
   white-space: nowrap;
   color: var(--paper);
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.16s linear;
 }
-.bm-words span {
-  position: relative;
+.bm-words .lip {
+  --lip-y: calc(100% - 0.14em);
+  --lip-h: 0.18em;
+  --lip-l: -0.06em;
+  --lip-r: -0.14em;
   display: block;
   padding-block: 0.06em 0.12em;
 }
-.bm-words span::after {
-  content: '';
-  position: absolute;
-  left: -0.06em;
-  right: -0.14em;
-  bottom: -0.04em;
-  height: 0.18em;
-  background: var(--stroke-red) 0 50% / 100% 100% no-repeat;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.42s var(--ease-out);
-}
-.bm-words [aria-selected='true'] span::after {
-  clip-path: inset(0);
+.bm-words [role='tab']:is([aria-selected='true'], :active, :focus-visible) .lip {
+  --lip: 1;
 }
 @media (hover: hover) {
-  .bm-words [aria-selected='false']:hover {
-    color: var(--red-lit);
+  .bm-words [role='tab']:hover .lip {
+    --lip: 1;
   }
 }
 
 /* ---------- The lists ----------
-   Name, volume, price: the volumes and the prices each in a column of their own, set flush right in figures of one width. */
+   Name, volume, price: the volumes and the prices each in a column of their own, set flush right in figures of one width. --fs: their size. */
 .mgroup + .mgroup {
   margin-top: clamp(38px, 3.4vw, 56px);
 }
@@ -65,11 +92,28 @@
   word-spacing: 0.08em;
 }
 .mlist {
+  --fs: clamp(18px, 1.35vw, 21px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: clamp(12px, 1.4vw, 20px);
+  column-gap: clamp(12px, 1vw, 18px);
   width: 100%;
   border-top: 1px solid var(--rule-2);
+}
+@media (max-width: 379px) {
+  .mlist {
+    --fs: 17px;
+    column-gap: 10px;
+  }
+}
+/* the bar's groups stand under one another: the price's column is as wide in each (its longest, «от 18 000 ₽»), so the volumes stand on
+   one line too */
+@media (min-width: 350px) {
+  #bar .mlist:has(.vol) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(calc(var(--fs) * 5.15), auto);
+  }
+  html[lang='en'] #bar .mlist:has(.vol) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(calc(var(--fs) * 6.2), auto);
+  }
 }
 .mrow {
   display: grid;
@@ -81,7 +125,7 @@
 }
 .nm {
   grid-column: 1;
-  font: 500 clamp(18px, 1.35vw, 21px)/1.3 var(--f-text);
+  font: 500 var(--fs)/1.3 var(--f-text);
   color: var(--paper);
   text-wrap: balance;
 }
@@ -102,7 +146,7 @@
 .pr {
   grid-column: 3;
   justify-self: end;
-  font: 700 clamp(18px, 1.35vw, 21px)/1.3 var(--f-text);
+  font: 700 var(--fs)/1.3 var(--f-text);
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
   color: var(--paper);
@@ -117,19 +161,23 @@
   font-size: 15.5px;
   color: var(--muted);
 }
+/* Chinese sets its «от» after the price: the prices without it keep its place free, so the figures still stand under one another */
+html[lang='zh-Hans'] .mlist:has(.pr-from) .pr:not(.req):not(:has(.pr-from)) {
+  padding-right: 15.5px;
+}
 .ds {
   grid-column: 1 / 3;
   margin-top: 2px;
   font: 400 15.5px/1.4 var(--f-text);
   color: var(--fg-2);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 /* the short list, entry and shows, is set larger, its names in the title's face */
 #entry .mrow {
   padding-block: clamp(17px, 1.6vw, 26px) clamp(16px, 1.5vw, 24px);
 }
 #entry .nm {
-  font: 900 clamp(29px, 2.35vw, 40px)/1 var(--f-title);
+  font: 900 clamp(29px, 2.2vw, 33px)/1 var(--f-title);
   text-transform: uppercase;
   word-spacing: 0.08em;
 }
@@ -149,6 +197,7 @@
    Three in one place. The chosen one is drawn over the last in a straight wipe, from the side its word stands on (scripts/inline/menu.ts:
    .is-back, to a word on the left). */
 .bm-stage {
+  height: var(--h);
   aspect-ratio: auto;
 }
 .bm-art {
@@ -175,12 +224,15 @@
 .bm-art img {
   position: absolute;
   max-width: none;
+  clip-path: inset(1px); /* as in panels.css: its last dots could show past the shade as a thin line */
 }
 .bm-art.is-bar img {
   aspect-ratio: 1440 / 552;
 }
+/* (this one goes on past the stage's foot: it is cut a little sooner, under the black of the strokes) */
 .bm-art.is-entry img {
   aspect-ratio: 1067 / 1600;
+  clip-path: inset(1px 1px calc(100% - 1.05 * var(--h)) 1px);
 }
 .bm-art.is-kitchen img {
   inset: 0;
@@ -195,7 +247,7 @@
 .bm-art .shade.is-top {
   --sh: 16%;
 }
-.bm-art.is-entry .shade,
+.bm-art.is-entry .shade:is(.is-top, .is-left),
 .bm-art.is-bar .shade:not(.is-left) {
   display: none;
 }
@@ -230,12 +282,12 @@
     position: relative;
   }
   .bm-first {
-    width: var(--list-w);
+    width: var(--col);
     min-height: var(--art-h);
   }
   .bm-rest {
-    columns: 3 330px;
-    column-gap: clamp(40px, 4.4vw, 72px);
+    columns: 2;
+    column-gap: var(--between);
   }
   .bm-rest .mgroup {
     break-inside: avoid;
@@ -245,19 +297,26 @@
   .bm-stage {
     position: absolute;
     top: 0;
-    left: calc(var(--list-w) + clamp(24px, 2.6vw, 44px));
+    left: calc(var(--col) + clamp(24px, 2.6vw, 44px));
     right: calc(-1 * var(--off));
-    height: var(--art-h);
+    --h: var(--art-h);
   }
   .bm-art.is-bar img {
     left: -23%;
     bottom: 9%;
-    width: max(86vw, 1000px);
+    width: max(90vw, 1000px);
   }
+  /* the hostess to the hem of her dress, where the strokes close her into black */
   .bm-art.is-entry img {
-    right: -1%;
-    top: -10%;
-    height: 118%;
+    right: -2%;
+    top: -9%;
+    width: min(104%, var(--art-h) * 0.985);
+  }
+}
+
+@media (min-width: 1220px) {
+  .bm-rest {
+    columns: 3;
   }
 }
 
@@ -272,19 +331,28 @@
     margin-inline: calc(-1 * var(--pad));
     padding-inline: var(--pad);
     background: var(--ink);
-    border-bottom: 1px solid var(--rule);
     transition: translate 0.32s var(--ease-out);
+  }
+  /* what goes up behind them is gone before it reaches her stroke: no line of their own beside it */
+  .bm-tabs::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 18px;
+    background: linear-gradient(var(--ink), transparent);
+    pointer-events: none;
   }
   html.hdr-hide .bm-tabs.is-stuck {
     translate: 0 calc(-1 * var(--hdr));
   }
+  /* as large as the three of them fit one row (--fit: their width in em), from one side of the page to the other */
   .bm-words {
     justify-content: space-between;
     gap: 0;
   }
   .bm-words [role='tab'] {
     padding-block: 9px 10px;
-    font-size: min(40px, calc((100vw - 2 * var(--pad) - 44px) / var(--fit)));
+    font-size: min(54px, calc((100vw - 2 * var(--pad) - 44px) / var(--fit)));
   }
   .bm-card {
     display: grid;
@@ -308,24 +376,27 @@
   }
   .bm-stage {
     grid-area: 2 / 1;
-    height: 76vw;
+    --h: 76vw;
     margin: 34px calc(-1 * var(--pad));
   }
   .bm-stage[data-on='kitchen'] {
-    height: 88vw;
+    --h: 88vw;
   }
   .bm-stage[data-on='entry'] {
-    height: 130vw;
+    --h: 120vw;
+  }
+  .bm-art .shade.is-left {
+    --sh: 8%;
   }
   .bm-art.is-bar img {
-    left: -62vw;
+    left: -60vw;
     bottom: 0;
     width: 190vw;
   }
   .bm-art.is-entry img {
-    right: 0;
+    right: -8%;
     top: -8%;
-    width: 100%;
+    width: 118%;
   }
   /* the words' own rule heads a list that has no title */
   .mlist:first-child {
@@ -336,6 +407,12 @@
   }
   .ds {
     grid-column: 1 / -1;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .bm-words {
+    justify-content: flex-start;
+    gap: 44px;
   }
 }
 /* sideways, or on any screen as short, the words go with the page */
@@ -354,6 +431,9 @@
 
 /* ---------- «Паровые коктейли» ----------
    The drawing stands a size larger than its frame, so that the armchair runs off the screen's left side. */
+.hk {
+  overflow-x: clip;
+}
 .hk .spread-art > img {
   scale: 1.16;
   transform-origin: 94% 34%;

@@ -21,5 +21,7 @@ const copies = await photo(src, sizes);
 
 <figure class:list={['panel', 'sp-art', cls]} data-film={filmOf(src)}>
   <img src={src} {...copies} alt={tr(art.alt, lang)} loading="lazy" decoding="async" />
-  {shade.map((side) => <i class:list={['shade', side !== 'foot' && `is-${side}`]} aria-hidden="true" />)}
+  {shade.map((side) => (
+    <i class:list={['shade', side !== 'foot' && `is-${side}`]} aria-hidden="true" />
+  ))}
 </figure>

@@ -1,5 +1,8 @@
 /* «Ночь в четырёх актах» (NightActs.astro): one page of a comic. Four ruled panels from one edge of the screen to the other, read as a page
    is read: a wide one and a narrow one, then a narrow one and a wide one. Each has the narrator's box in a corner. */
+.nta {
+  overflow-x: clip;
+}
 .nta-page {
   padding-inline: var(--gut);
 }
@@ -12,10 +15,12 @@
   scale: var(--zoom, 1);
   transform-origin: var(--at, 50% 50%);
 }
-/* the narrator's box: the hour and the act's name in the title's face, the sentence under them */
+/* the narrator's box: the hour and the act's name in the title's face, the sentence under them. As wide as the name asks for, so that it
+   stays on one line. */
 .nta-cap {
-  width: clamp(280px, 23vw, 400px);
-  max-width: calc(100% - 44px);
+  width: max-content;
+  min-width: clamp(280px, 23vw, 400px);
+  max-width: calc(100% - 28px);
   padding: 14px 20px 16px 18px;
 }
 .nta-name {
@@ -29,9 +34,15 @@
   color: var(--red);
 }
 .nta-cap p {
+  width: 0;
+  min-width: 100%;
   margin-top: 7px;
   font: 400 clamp(15.5px, 1.15vw, 18px)/1.4 var(--f-text);
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+/* Chinese breaks its lines at its commas and full stops */
+html[lang='zh-Hans'] .nta-cap p {
+  word-break: keep-all;
 }
 
 @media (min-width: 900px) {
@@ -43,7 +54,7 @@
   .nta-act:nth-child(1) {
     --pos: 0% 0;
     --zoom: 1.5;
-    --at: 53% 33%;
+    --at: 48.5% 33%;
     grid-column: 1 / 3;
   }
   /* the first show: narrow; the stage's floor ends over the box */
@@ -78,7 +89,7 @@
     height: var(--ph);
   }
   .nta-cap {
-    width: min(100% - 44px, 340px);
+    min-width: min(100% - 28px, 340px);
   }
   .nta-act:nth-child(1) {
     --ph: min(136vw, 620px);
@@ -116,7 +127,7 @@
 
 /* ---------- Entrances ----------
    The panels come one after another, as one reads: each is hatched in (motion.css), and then its box is put down on it. --wait: how long
-   after its row comes into view a panel's turn is. */
+   after its row comes into view a panel's turn is; until then its place is black. */
 @media (min-width: 900px) {
   .nta-act:nth-child(even) {
     --wait: 0.55s;
@@ -124,6 +135,10 @@
 }
 html.motion .nta-act.is-in {
   animation-delay: var(--wait, 0s);
+  transition: opacity 0s var(--wait, 0s);
+}
+html.motion .nta-act.is-now {
+  transition: none;
 }
 @keyframes cap-put {
   from {
@@ -153,7 +168,7 @@ html.motion .nta-act.is-now .nta-cap {
 }
 @media (min-width: 900px) {
   .afisha-end .wrap {
-    padding-left: max(52vw, calc(50% + 2vw));
+    padding-left: calc(min(100vw, var(--max) + 2 * var(--pad)) / 2 + 2vw);
   }
 }
 @media (max-width: 899px) {

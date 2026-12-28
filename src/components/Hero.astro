@@ -20,6 +20,9 @@ const L = {
   pause: say(lang, 'Пауза', 'Pause', '暂停'),
   play: say(lang, 'Смотреть', 'Play', '播放'),
 };
+const still =
+  '<picture><source media="(max-width: 899px) and (orientation: portrait)" srcset="/img/hero/still-p.webp" />' +
+  '<img class="hv-still" src="/img/hero/still-w.webp" alt="" fetchpriority="high" /></picture>';
 ---
 
 <section class="hero">
@@ -28,19 +31,11 @@ const L = {
   </h1>
   <div class="hv">
     <div class="hv-scene" data-hero-scene role="img" aria-label={L.scene}>
-      {/* the still: what shows before the scene is in, without scripts, and for less motion */}
-      <picture>
-        <source media="(max-width: 899px) and (orientation: portrait)" srcset="/img/hero/still-p.webp" />
-        <img class="hv-still" src="/img/hero/still-w.webp" alt="" decoding="async" fetchpriority="high" />
-      </picture>
-    </div>
-    <div class="hv-rail" aria-hidden="true">
-      <div class="hv-logo">
-        <Logo sign="full" glow />
-      </div>
-      <p class="hv-sub">
-        <span>Men’s Club &amp; Karaoke</span>
-      </p>
+      {/* The still, for less motion, without scripts, and if the scene can't be drawn. Nobody else waits for it. */}
+      <template data-hero-still>
+        <Fragment set:html={still} />
+      </template>
+      <noscript set:html={still} />
     </div>
     <div class="hv-stage">
       <div class="hv-act">
@@ -54,12 +49,20 @@ const L = {
       <span>{L.pause}</span>
     </button>
   </div>
+  {/* The name stands beside the screen, not in it: on its way up it passes over the header's bar (hero.css). */}
+  <div class="hv-rail" aria-hidden="true">
+    <div class="hv-logo">
+      <Logo sign="full" glow />
+    </div>
+    <p class="hv-sub">
+      <span>Men’s Club &amp; Karaoke</span>
+    </p>
+  </div>
 </section>
 
 <script>
   import { follow, pageY, screen } from '../scripts/place';
-  import { warmRooms } from '../scripts/warm';
-  import { onceOpen, setUp } from '../scripts/door';
+  import { loading, onceOpen, setUp } from '../scripts/door';
   import type { Scene } from '../scenes/hero/scene';
 
   const root = document.documentElement;
@@ -72,12 +75,18 @@ const L = {
   let scene: Scene | null = null;
 
   /* ---------- The scene ----------
-     Made ready behind the 18+ question, begun once it is answered. It runs only while it is on the screen, and a visitor can stop it
+     Made ready behind the preloader, begun as it opens. It runs only while it is on the screen, and a visitor can stop it
      (WCAG 2.2.2); for less motion the still stands in its place until play is pressed. */
   let inView = true;
   let open = false;
   let stopped = reduce;
   let entered = false;
+  /** Seen first through the key's ring (scripts/preloader.ts): the street is lit already, and it rains. */
+  const lit = loading();
+  const still = () => {
+    const kept = place?.querySelector<HTMLTemplateElement>('[data-hero-still]');
+    if (kept && !place!.querySelector('picture')) place!.prepend(kept.content.cloneNode(true));
+  };
   const run = () => {
     if (!scene || !open) return;
     if (stopped || !inView || document.hidden) {
@@ -88,7 +97,7 @@ const L = {
     if (!entered) {
       entered = true;
       place!.classList.add('is-live');
-      void scene.enter();
+      void scene.enter(lit);
     }
   };
   async function begin() {
@@ -100,15 +109,16 @@ const L = {
       scene = made;
       run();
     } catch (err) {
-      console.error(err); // the still stays
+      console.error(err);
+      still();
     }
   }
-  if (!reduce) setUp(() => void begin());
+  if (reduce) still();
+  else setUp(begin);
   onceOpen(() => {
     open = true;
     run();
   });
-  addEventListener('load', () => setTimeout(() => void warmRooms(), 1200), { once: true });
   if (hero)
     new IntersectionObserver(([e]) => {
       inView = e.isIntersecting;
@@ -135,7 +145,7 @@ const L = {
   function cover() {
     if (!view) return;
     const el = view;
-    const logo = el.querySelector<HTMLElement>('.hv-logo');
+    const logo = hero!.querySelector<HTMLElement>('.hv-logo');
     const mark = logo?.querySelector<SVGSVGElement>('svg.logo');
     const hdr = document.getElementById('hdr');
     const bar = hdr?.querySelector<SVGSVGElement>('.hdr-name svg.logo');
@@ -179,7 +189,7 @@ const L = {
     };
     // Each frame touches only what reads it, and only when its value changes.
     const picture = el.querySelector<HTMLElement>('.hv-scene');
-    const sub = el.querySelector<HTMLElement>('.hv-sub');
+    const sub = hero!.querySelector<HTMLElement>('.hv-sub');
     const sign = logo?.querySelector<SVGGElement>('.logo-sign');
     const hname = hdr?.querySelector<HTMLElement>('.hdr-name');
     const was = new WeakMap<Element, Map<string, string>>();
@@ -243,8 +253,8 @@ const L = {
         e > 0 ? `translateX(${((dock.cxh - dock.cx0) * f).toFixed(1)}px) scale(${sc.toFixed(4)})` : '',
       );
       put(sign, '--fly', f.toFixed(3));
-      // the hand-over, while the two lie one on the other: the header's comes up over it (the bar is in front), and
-      // only then does the hero's go (faded against each other, the two let the dark through at the middle)
+      // the hand-over, while the two lie one on the other: the header's comes up under it, and only then does the
+      // hero's go (faded against each other, the two let the dark through at the middle)
       const hand = held / HOLD;
       put(logo, 'opacity', hand >= 1 ? '0' : '');
       put(hname, '--hdr-logo', hand.toFixed(2));

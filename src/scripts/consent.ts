@@ -2,7 +2,7 @@
 // cookies and reads the visitor's address and device is processing personal data, and needs the visitor's own
 // consent: specific, informed, given by an act of their own, as easy to refuse as to give, and as easy to take back.
 import { around } from './click';
-import { onceOpen } from './door';
+import { onceIn } from './door';
 import { track } from './track';
 
 const KEY = 'hl-consent';
@@ -100,6 +100,7 @@ if (card) {
   document.addEventListener('click', (e) => {
     if (!around(e, 'a[href$="#cookie-settings"]')) return;
     e.preventDefault();
+    e.stopPropagation(); // the smooth scrolling would follow the link and move the page
     show(true);
   });
 
@@ -112,7 +113,7 @@ if (card) {
       setTimeout(() => {
         if (!read()) show();
       }, 1200);
-    onceOpen(() => {
+    onceIn(() => {
       if (document.readyState === 'complete') ask();
       else addEventListener('load', ask, { once: true });
     });

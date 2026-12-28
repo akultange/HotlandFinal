@@ -79,6 +79,7 @@ const script = {
   hello: L.hello,
   sending: f.sending,
   needContact: f.needContact,
+  shortPhone: f.shortPhone,
   needQuestion: L.needQuestion,
   needConsent: f.needConsent,
 };
@@ -158,7 +159,15 @@ const script = {
 
       {/* sent */}
       <div class="ask-done apl-end" role="status" hidden>
-        <img class="sheet-kiss" src="/img/ink/kiss-1.webp" width={kiss[0]} height={kiss[1]} alt="" loading="lazy" decoding="async" />
+        <img
+          class="sheet-kiss"
+          src="/img/ink/kiss-1.webp"
+          width={kiss[0]}
+          height={kiss[1]}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
         <p class="ask-h" tabindex="-1">
           <span data-only="callback">{L.doneCallback}</span>
           <span data-only="question" hidden>
@@ -226,6 +235,7 @@ const script = {
       hello: Record<Mode, string>;
       sending: string;
       needContact: string;
+      shortPhone: string;
       needQuestion: string;
       needConsent: string;
     };
@@ -240,7 +250,7 @@ const script = {
 
     const { clear, wrong } = checker(form, form.querySelector<HTMLElement>('.apl-err')!, [
       written(name),
-      dialled(phone),
+      dialled(phone, L.shortPhone),
       [text, () => mode !== 'question' || Boolean(text.value.trim())],
       agreed(consent),
     ]);
@@ -266,12 +276,12 @@ const script = {
     }
 
     const card = modal(dlg, { lock: 'ask-lock', out: 'ask-out', dark: true });
-    /** Open it: on the side the button asked for, with what was typed still there. With a mouse the cursor stands
+    /** Open it: on the side the button asked for, with what was typed still there until it has been sent. With a mouse the cursor stands
      *  in the name at once; under a finger nothing is focused that would bring the keyboard up over a window not
      *  yet seen. */
     function open(m: Mode) {
       if (dlg.open) return;
-      if (state !== 'form') form.reset();
+      if (state === 'done') form.reset();
       show('form');
       setMode(m);
       ready();

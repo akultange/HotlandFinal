@@ -172,9 +172,9 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
             body: [
               'Их сохраняет сам Сайт, только в вашем браузере, и никуда не передаёт. По ним нельзя определить, кто вы, поэтому согласия они не требуют. Удалить их можно в настройках браузера, но тогда Сайт будет снова спрашивать о возрасте и выборе cookie.',
               [
-                'подтверждение возраста 18+ — только в этой вкладке и не дольше получаса после последней открытой страницы;',
+                'подтверждение возраста 18+ — 1 год с последнего посещения;',
                 'ваш ответ в окне cookie — 1 год;',
-                'выбранный язык и мелкие настройки показа (например, чтобы вступление не повторялось при каждом визите) — пока вы их не удалите.',
+                'выбранный язык и мелкие настройки показа (например, чтобы вступление не повторялось на каждой странице) — пока вы их не удалите.',
               ],
             ],
           },
@@ -484,9 +484,9 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
             body: [
               'The Site saves these itself, only in your browser, and sends them nowhere. They cannot identify you, so they need no consent. You can delete them in your browser’s settings, but the Site will then ask about your age and cookies again.',
               [
-                'your 18+ confirmation, in this tab only, for half an hour after the last page you opened;',
+                'your 18+ confirmation, for 1 year from your last visit;',
                 'your answer in the cookie notice, for 1 year;',
-                'the language you chose and small display settings (such as not repeating the opening on every visit), until you delete them.',
+                'the language you chose and small display settings (such as not repeating the opening on every page), until you delete them.',
               ],
             ],
           },
@@ -793,9 +793,9 @@ export function legalDoc(key: LegalKey, lang: Lang): LegalDoc {
             body: [
               '这些由本网站自行保存，仅存于您的浏览器中，不会发送到任何地方。它们无法识别您的身份，因此无需征得同意。您可以在浏览器设置中删除它们，但之后本网站会再次询问您的年龄和Cookie选择。',
               [
-                '您的18+确认，仅在当前标签页中有效，最后一次打开页面半小时后失效；',
+                '您的18+确认，自最后一次访问起保存1年；',
                 '您在Cookie提示中的选择，保存1年；',
-                '您选择的语言和一些小的显示设置（例如不在每次访问时重复播放开场），直至您删除。',
+                '您选择的语言和一些小的显示设置（例如不在每个页面重复播放开场），直至您删除。',
               ],
             ],
           },

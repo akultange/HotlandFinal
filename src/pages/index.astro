@@ -1,7 +1,7 @@
 ---
 // The bare address: the server sends it on to the Russian site (public/.htaccess); where it can't, this page does. It
-// is seen for a blink, so it is the entrance's own dark (gate.css, .gk) and nothing else; the languages show only in a
-// browser that is still here after five seconds.
+// is seen for a blink, so it is the page's black (global.css, --ink) and nothing else; the languages show only in a browser
+// that is still here after five seconds.
 import { site } from '../data/site';
 const abs = (p: string) => new URL(p, Astro.site).href;
 const noindex = !site.listed || Astro.site?.origin !== site.url;
@@ -14,7 +14,7 @@ const noindex = !site.listed || Astro.site?.origin !== site.url;
     <meta http-equiv="refresh" content="0; url=/ru/" />
     <link rel="canonical" href="/ru/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070707" />
+    <meta name="theme-color" content="#050505" />
     <meta name="color-scheme" content="dark" />
     {noindex && <meta name="robots" content="noindex" />}
     <title>HOTLAND · Только между нами</title>
@@ -33,7 +33,7 @@ const noindex = !site.listed || Astro.site?.origin !== site.url;
     <style is:inline>
       body {
         margin: 24px;
-        background: #000;
+        background: #050505;
         font:
           16px/1.5 'Helvetica Neue',
           Arial,
@@ -45,7 +45,7 @@ const noindex = !site.listed || Astro.site?.origin !== site.url;
       }
       a {
         margin-right: 16px;
-        color: #ececed;
+        color: #f2efea;
       }
       @keyframes stayed {
         to {

@@ -89,6 +89,18 @@
     flex: 0 0 max(1px, calc(100vw - min(84vw, 480px)));
   }
 }
+/* held sideways: as wide as shows her whole face */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  .posters {
+    --h: 86svh;
+  }
+  .posters > .poster {
+    flex-basis: 78svh;
+  }
+  .posters::after {
+    flex-basis: max(1px, calc(100vw - 78svh));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .poster > img {
     transition: none;

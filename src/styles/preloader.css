@@ -1,0 +1,282 @@
+/* The preloader (Preloader.astro): red lips with the club's key between them, the key on its chain, and under it her lipstick, drawn as far as
+   the page is ready. The key's ring is the way in (scripts/preloader.ts). The page is held still behind. */
+.loader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: clip;
+  isolation: isolate;
+  color: var(--paper);
+  background: var(--ink);
+  container-type: size;
+  touch-action: none; /* a finger on it leads in, and does not move the page behind */
+  -webkit-tap-highlight-color: transparent;
+}
+html.loading .loader {
+  display: block;
+}
+html.loading body {
+  overflow: hidden;
+}
+/* The page behind it is not drawn until it is set up (.page-set), and does not run until it is given over (.page-on): its slow loops would
+   cost a slow phone its frames, for nothing anyone can see. */
+html.loading:not(.page-set, .page-on) body > :not(.loader, .gk-under, .svg-defs) {
+  visibility: hidden;
+}
+/* Nor are its pictures asked for before the lips and the key are here (.page-go): on a slow line they would come first. */
+html.loading:not(.page-go, .page-on) body > :not(.loader) img[loading='lazy'] {
+  display: none;
+}
+html.loading:not(.page-on) body > :not(.loader, .gk-under, .svg-defs),
+html.loading:not(.page-on) body > :not(.loader, .gk-under, .svg-defs) *,
+html.loading:not(.page-on) body > :not(.loader, .gk-under, .svg-defs) *::before,
+html.loading:not(.page-on) body > :not(.loader, .gk-under, .svg-defs) *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- The picture ----------
+   All of it is placed in points of the drawing (tools/ink/key.mjs), --u of them each: down from the screen's top edge, where her face runs
+   off it, and to both sides of point 800, the line the key hangs on. The key hangs --drop lower than she held it. The picture is as big as
+   the screen's width or height lets it be, clear of the stroke at the foot (--foot). */
+.gk {
+  --drop: 613;
+  --foot: clamp(92px, 13cqh, 132px);
+  --u: min(100cqw / 800, (100cqh - var(--foot)) / (947 + var(--drop)));
+  position: absolute;
+  inset: 0;
+}
+/* the key at her lips: closer to her */
+.gk:not(.is-down) {
+  --drop: 0;
+  --u: min(100cqw / 700, (100cqh - var(--foot)) / 960);
+}
+.gk-ground {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+}
+.gk-view {
+  position: absolute;
+  left: 50%;
+  top: 0;
+}
+.gk-view :is(img, canvas, svg, i, div) {
+  position: absolute;
+  max-width: none;
+}
+.gk-face {
+  left: calc(-672 * var(--u));
+  top: 0;
+  width: calc(1376 * var(--u));
+  height: calc(848 * var(--u));
+}
+/* The chain comes out of the dark between her lips: over that line nothing of it shows. */
+.gk-line {
+  left: calc(-400 * var(--u));
+  top: calc(300 * var(--u));
+  width: calc(800 * var(--u));
+  height: calc(1700 * var(--u));
+  overflow: hidden;
+}
+.gk-arm {
+  inset: 0;
+  transform-origin: calc(397 * var(--u)) 0;
+}
+.gk-low {
+  left: 0;
+  top: calc(var(--drop) * var(--u));
+  width: 100%;
+}
+.gk-chain {
+  left: calc(358 * var(--u));
+  top: calc(-700 * var(--u));
+  width: calc(84 * var(--u));
+  height: calc(700 * var(--u));
+}
+.gk-hang {
+  left: 0;
+  top: 0;
+  width: 100%;
+  transform-origin: calc(397 * var(--u)) calc(-25 * var(--u));
+}
+.gk-art {
+  left: calc(236 * var(--u));
+  top: calc(-52 * var(--u));
+  width: calc(304 * var(--u));
+  height: calc(712 * var(--u));
+}
+/* the middle of its ring */
+.gk-eye {
+  left: calc(330 * var(--u));
+  top: calc(116 * var(--u));
+  width: calc(120 * var(--u));
+  height: calc(68.6 * var(--u));
+  visibility: hidden;
+}
+/* the shadow of her upper lip on the chain */
+.gk-mouth {
+  left: calc(-38 * var(--u));
+  top: calc(270 * var(--u));
+  width: calc(70 * var(--u));
+  height: calc(58 * var(--u));
+  fill: var(--ink);
+}
+
+/* ---------- Her lipstick ----------
+   Under the key, as wide as a line of a letter: its dry trace from the start, and the stroke over it (preloader.ts). */
+.gk-lip,
+.gk-lip i {
+  position: absolute;
+}
+.gk-lip {
+  --w: min(280px, 56cqw);
+  left: calc(50% - var(--w) / 2);
+  bottom: calc((var(--foot) - var(--w) / 13) / 2);
+  width: var(--w);
+  height: calc(var(--w) / 13);
+}
+.gk-lip::before,
+.gk-lip-in > i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--stroke-red) 0 50% / var(--w) 100% no-repeat;
+}
+.gk-lip::before {
+  opacity: 0.3;
+}
+/* where it has got to, it ends in bristles; at the end they are past the stroke */
+.gk-lip .gk-lip-in {
+  inset: 0 -14px 0 0;
+  overflow: hidden;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 4px) 0,
+    calc(100% - 11px) 24%,
+    100% 42%,
+    calc(100% - 9px) 60%,
+    calc(100% - 2px) 78%,
+    calc(100% - 12px) 100%,
+    0 100%
+  );
+  transform: translateX(-100%);
+}
+.gk-lip-in > i {
+  transform: translateX(100%);
+}
+@media (max-width: 899px) {
+  .gk {
+    --foot: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* a phone held sideways: the stroke beside the key */
+@media (orientation: landscape) and (max-height: 500px) {
+  .gk {
+    --foot: 12px;
+  }
+  .gk-lip {
+    --w: 200px;
+    left: calc(50% + 26cqh);
+    bottom: 34px;
+  }
+}
+
+/* ---------- The way in ----------
+   The picture grows about the middle of the ring (--x, --y; --r, a point of the drawing), until the ring
+   has passed the screen's edges. The black behind the ring is cut open to the page, the cut under the metal; the light strikes in it as
+   a red slit, the club's own sign, and two leaves of black part. */
+.loader.out {
+  background: none;
+}
+.loader.out .gk {
+  transform-origin: var(--x) var(--y);
+}
+.loader.out .gk-ground {
+  background: radial-gradient(
+    ellipse calc(112 * var(--r)) calc(107 * var(--r)) at var(--x) var(--y),
+    transparent 99%,
+    var(--ink) 100%
+  );
+}
+.gk-face.is-cut {
+  --cut: radial-gradient(
+    ellipse calc(112 * var(--u)) calc(107 * var(--u)) at calc(var(--ring-x) * var(--u)) calc(var(--ring-y) * var(--u)),
+    transparent 99%,
+    var(--ink) 100%
+  );
+  -webkit-mask-image: var(--cut);
+  mask-image: var(--cut);
+}
+.gk-leaf,
+.gk-near {
+  visibility: hidden;
+}
+.gk-leaf {
+  left: calc(278 * var(--u));
+  top: calc(30 * var(--u));
+  width: calc(224 * var(--u));
+  height: calc(214 * var(--u));
+  overflow: hidden;
+  border-radius: 50%;
+}
+.gk-leaf::before,
+.gk-leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: var(--ink);
+  border: 0 solid var(--red-lit);
+  border-right-width: calc(5 * var(--u));
+}
+.gk-leaf::after {
+  inset: 0 0 0 50%;
+  border-width: 0 0 0 calc(5 * var(--u));
+}
+.loader.out .gk-leaf::before {
+  animation: gk-left 0.5s cubic-bezier(0.6, 0, 0.6, 1) 0.12s forwards;
+}
+.loader.out .gk-leaf::after {
+  animation: gk-right 0.5s cubic-bezier(0.6, 0, 0.6, 1) 0.12s forwards;
+}
+@keyframes gk-left {
+  to {
+    transform: translateX(calc(-112 * var(--u)));
+  }
+}
+@keyframes gk-right {
+  to {
+    transform: translateX(calc(112 * var(--u)));
+  }
+}
+/* the ring once more, big enough to be crisp at the lens */
+.gk-near {
+  left: calc(240 * var(--u));
+  top: calc(-4 * var(--u));
+  width: calc(300 * var(--u));
+  height: calc(300 * var(--u));
+}
+.loader.out :is(.gk-leaf, .gk-near) {
+  visibility: visible;
+}
+
+/* Safari 26 on an iPhone shows what lies under its floating bar, below the window: the page's black goes on there. */
+.gk-under {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  html.loading .gk-under {
+    display: block;
+    position: fixed;
+    z-index: 99;
+    left: 0;
+    top: 100%;
+    width: 100%;
+    height: 55.6vw;
+    pointer-events: none;
+    background: var(--ink);
+  }
+  html.loading .loader.out ~ .gk-under {
+    display: none;
+  }
+}

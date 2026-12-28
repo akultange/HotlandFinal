@@ -18,7 +18,7 @@
   text-align: left;
   color: var(--paper);
 }
-/* the sign in its box; .is-bare: without one */
+/* the sign in its box */
 .case-ic {
   display: grid;
   place-items: center;
@@ -30,13 +30,6 @@
 .case-ic svg {
   width: 30px;
   height: 30px;
-}
-.case-ic.is-bare {
-  width: 34px;
-  border: 0;
-}
-.case-row:has(> .case-ic.is-bare) {
-  grid-template-columns: 34px minmax(0, 1fr) auto;
 }
 .case-words {
   display: grid;

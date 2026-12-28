@@ -33,10 +33,11 @@ async function crack(el: HTMLElement) {
     for (const { path, on, off } of steps) path.style.visibility = on <= t && t < off ? 'visible' : 'hidden';
   };
   show(-1);
-  // the blow: a point in the drawing (data-o="x y"), marked so that its coming into view can be told
+  // the blow: a point in the drawing (data-o="x y"). A line at its height, as wide as the crack (whose sides may be off the screen), tells
+  // when it comes into view
   const [, y = 0] = (svg.dataset.o ?? '').split(' ').map(Number);
   const blow = document.createElement('i');
-  blow.style.cssText = `position:absolute;left:0;top:${(y / Number(svg.getAttribute('height'))) * 100 || 0}%;width:1px;height:1px`;
+  blow.style.cssText = `position:absolute;inset-inline:0;top:${(y / Number(svg.getAttribute('height'))) * 100 || 0}%;height:1px`;
   el.append(blow);
   const eye = new IntersectionObserver(
     (seen) => {

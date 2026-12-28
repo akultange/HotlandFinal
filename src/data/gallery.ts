@@ -59,9 +59,9 @@ const drawings = {
   },
   whisky: {
     alt: {
-      ru: 'Стакан виски под красной лампой, рядом вьётся дым',
-      en: 'A tumbler of whisky under a red lamp, smoke curling beside it',
-      zh: '红灯下的一杯威士忌，旁边烟雾缭绕',
+      ru: 'Бокал виски с крупным льдом, над ним вьётся дым, позади красная полоса света',
+      en: 'A tumbler of whisky with one large piece of ice, smoke curling up from it, a red line of light behind',
+      zh: '一杯威士忌，杯中一块大冰，烟雾袅袅升起，后方一道红光',
     },
   },
   laser: {
@@ -182,7 +182,11 @@ const drawings = {
       en: 'A private room: a woman on a red velvet sofa under a lamp',
       zh: '私人包间：台灯下，一位女子靠在红色天鹅绒沙发上',
     },
-    cap: { ru: 'Дверь закрыта. Вечер ваш.', en: 'The door is closed. The evening is yours.', zh: '门已关上。夜晚属于您。' },
+    cap: {
+      ru: 'Дверь закрыта. Вечер ваш.',
+      en: 'The door is closed. The evening is yours.',
+      zh: '门已关上。夜晚属于您。',
+    },
   },
   eclipse: {
     alt: {
@@ -191,28 +195,28 @@ const drawings = {
       zh: '舞台节目：三位舞者，白色光轮中的黑色剪影',
     },
   },
-  doors: {
+  'film-doors': {
     alt: {
       ru: 'Хостес с улыбкой открывает двери клуба',
       en: 'A smiling hostess opens the doors of the club',
       zh: '女接待微笑着打开俱乐部的大门',
     },
   },
-  mic: {
+  'film-mic': {
     alt: {
       ru: 'Профиль певицы у самого микрофона, ладонь поднята',
       en: 'A singer’s profile close to the microphone, her hand raised',
       zh: '歌手的侧脸贴近麦克风，一只手抬起',
     },
   },
-  hookah: {
+  'film-hookah': {
     alt: {
       ru: 'Женщина в красном кресле выдыхает облако пара',
       en: 'A woman in a red armchair breathes out a cloud of vapour',
       zh: '坐在红色扶手椅上的女子吐出一团蒸汽',
     },
   },
-  morning: {
+  'film-morning': {
     alt: {
       ru: 'Под утро за столом смеются, горят лампы, за окном светает',
       en: 'Near morning: laughter at the table, the lamps still lit, light in the window',
@@ -260,35 +264,35 @@ const issue: Sheet[] = [
     ],
     p: {
       a: ['front', '64% 50%'],
-      b: ['hostess', '50% 20%'],
+      b: ['hostess', '50% 0%', '50% 6%'],
       c: ['res-04', '50% 60%'],
       d: ['whisky', '68% 40%'],
     },
   },
   {
     d: [
-      [7, 'aaaaaaaaaaaa'],
-      [5, 'bbbbcccccddd'],
+      [7.8, 'aaaaaaaaaaaa'],
+      [4.4, 'bbbbcccccddd'],
     ],
     m: [
       [7, 'aaaaaa'],
       [12, 'bbbbbb'],
-      [8.5, 'cccddd'],
+      [7.4, 'cccddd'],
     ],
     p: {
-      a: ['laser', '50% 58%'],
-      b: ['res-08', '50% 38%'],
+      a: ['laser', '50% 41%'],
+      b: ['res-08', '50% 58%', '50% 38%'],
       c: ['table', '20% 80%', '24% 50%'],
-      d: ['singer', '55% 22%', '62% 30%'],
+      d: ['poster-newyear', '50% 22%', '50% 18%'],
     },
   },
   {
-    d: [[12, 'aaabbbbbcccc']],
+    d: [[12, 'aaaabbbbbccc']],
     m: [
       [14, 'bbbbbb'],
       [11, 'aaaccc'],
     ],
-    p: { a: ['poster-newyear', '52% 50%'], b: ['arches', '60% 50%'], c: ['stage-singer', '45% 50%'] },
+    p: { a: ['entrance', '36% 50%'], b: ['arches', '60% 50%'], c: ['stage-singer', '58% 50%'] },
   },
   {
     d: [
@@ -322,7 +326,7 @@ const issue: Sheet[] = [
     ],
     p: {
       a: ['res-10', '50% 100%'],
-      b: ['entrance', '40% 50%'],
+      b: ['singer', '60% 40%'],
       c: ['poster-ritual', '50% 70%', '50% 60%'],
       d: ['sofa', '96% 50%', '80% 60%'],
       e: ['eclipse', '50% 55%'],
@@ -335,28 +339,29 @@ const issue: Sheet[] = [
 const takenOn: Record<string, Sheet> = {
   silver: {
     d: [
-      [7, 'TTTTTaaabbbb'],
-      [5, 'TTTTTaaacccc'],
+      [7, 'TTTTTaaaaaaa'],
+      [5, 'TTTTTbbbbccc'],
       [7.5, 'ddddddddeeee'],
     ],
     m: [
       [0, 'TTTTTT'],
-      [14, 'aaaaaa'],
-      [7.5, 'bbbccc'],
+      [12, 'bbbbbb'],
+      [7.5, 'aaaccc'],
       [7, 'dddddd'],
       [12, 'eeeeee'],
     ],
     p: {
-      a: ['poster-newyear', '55% 50%', '50% 30%'],
-      b: ['res-08', '50% 40%'],
-      c: ['glove', '50% 40%'],
+      a: ['poster-newyear', '50% 35%', '50% 18%'],
+      b: ['res-08', '50% 62%', '50% 40%'],
+      c: ['glove', '50% 45%', '60% 45%'],
       d: ['eclipse', '50% 50%'],
       e: ['res-04', '50% 60%'],
     },
   },
   neon: {
     d: [
-      [12, 'TTTTTaaaaaaa'],
+      [7, 'TTTTTaaaaaaa'],
+      [5, 'TTTTTaaaaaaa'],
       [7, 'bbbccccccddd'],
     ],
     m: [
@@ -366,9 +371,9 @@ const takenOn: Record<string, Sheet> = {
       [8, 'bbbddd'],
     ],
     p: {
-      a: ['arches', '50% 40%', '60% 50%'],
-      b: ['table', '26% 50%'],
-      c: ['laser', '60% 50%'],
+      a: ['arches', '50% 45%', '60% 50%'],
+      b: ['table', '24% 50%'],
+      c: ['laser', '0% 50%', '60% 50%'],
       d: ['poster-ritual', '50% 60%'],
     },
   },
@@ -381,16 +386,16 @@ const takenOn: Record<string, Sheet> = {
     m: [
       [0, 'TTTTTT'],
       [13.5, 'bbbbbb'],
-      [5, 'aaaaaa'],
-      [9, 'cccddd'],
-      [11, 'eeeeee'],
+      [4.6, 'aaaaaa'],
+      [9, 'ccceee'],
+      [12, 'dddddd'],
     ],
     p: {
       a: ['glass', '50% 50%'],
       b: ['poster-velvet', '55% 50%'],
       c: ['singer', '55% 40%'],
-      d: ['sofa', '80% 40%', '92% 50%'],
-      e: ['res-10', '50% 82%'],
+      d: ['sofa', '80% 60%'],
+      e: ['res-10', '50% 82%', '50% 100%'],
     },
   },
   blue: {
@@ -407,7 +412,7 @@ const takenOn: Record<string, Sheet> = {
       [14, 'dddddd'],
     ],
     p: {
-      a: ['stairs', '45% 20%'],
+      a: ['stairs', '40% 30%'],
       b: ['res-05', '50% 85%'],
       c: ['stage-singer', '45% 50%', '50% 20%'],
       d: ['flame', '100% 60%', '100% 40%'],
@@ -479,24 +484,32 @@ export const galleryNights: GalleryNight[] = pastEvents
 
 /* ---------- «Фильмы ночи» ---------- */
 
-/** Four scenes of one night, from the doors until morning: the drawing, its name and, for an act of the night (content.ts), its hour. `f`: its
- *  share of the strip's width on a computer (gallery.css, where the strip's height is). */
+/** Four scenes of one night, from the doors until morning: the first picture of its film (films.ts), its name and, for an act of the night
+ *  (content.ts), its hour. `f`: its
+ *  share of the strip's width on a computer (gallery.css, where the strip's height is). `closer`: how much larger than its panel asks the drawing
+ *  is shown (gallery.css). */
 type Scene = { src: string; alt: L; name: L; time?: string; pos: string; f: number; box: Box };
-const scene = (name: Name, title: L, pos: string, f: number, phone: Box[1], time?: string): Scene => ({
+const scene = (name: Name, title: L, pos: string, f: number, phone: Box[1], time?: string, closer = 1): Scene => ({
   src: file(name),
   alt: drawing(name).alt,
   name: title,
   time,
   pos,
   f,
-  box: [{ w: 19.3 * f, h: 41 }, phone],
+  box: [
+    { w: 19.3 * f, h: 41 * closer },
+    { w: phone.w, h: phone.h * closer },
+  ],
 });
 const [doors, , , morning] = night.acts;
 export const galleryFilms: Scene[] = [
-  scene('doors', doors.title, '50% 50%', 1.1, { w: 100, h: 116 }, doors.time),
-  scene('mic', { ru: 'Живой вокал', en: 'Live vocals', zh: '现场演唱' }, '36% 30%', 0.95, { w: 50, h: 84 }),
-  scene('hookah', { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' }, '70% 40%', 1.05, { w: 50, h: 84 }),
-  scene('morning', morning.title, '72% 50%', 1.9, { w: 100, h: 108 }, morning.time),
+  scene('film-doors', doors.title, '50% 50%', 1.1, { w: 100, h: 116 }, doors.time, 1.4),
+  scene('film-mic', { ru: 'Живой вокал', en: 'Live vocals', zh: '现场演唱' }, '36% 30%', 0.95, { w: 50, h: 84 }),
+  scene('film-hookah', { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' }, '70% 40%', 1.05, {
+    w: 50,
+    h: 84,
+  }),
+  scene('film-morning', morning.title, '72% 50%', 1.9, { w: 100, h: 108 }, morning.time),
 ];
 
 /* ---------- The words ---------- */
@@ -521,7 +534,7 @@ export const galleryText = {
   /** The page's last word, before the way on. */
   end: {
     ru: 'Остальное только вживую: <em>в\u00a0зале не\u00a0снимают.</em>',
-    en: 'The rest, in person only: <em>no cameras inside.</em>',
+    en: 'The rest, in\u00a0person only: <em>no cameras inside.</em>',
     zh: '其余只能亲临体验：<em>场内禁止拍摄。</em>',
   } as L,
 };

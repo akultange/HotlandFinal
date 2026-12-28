@@ -9,7 +9,6 @@
   --fs-head: clamp(46px, 5.7vw, 96px); /* a section's title */
   --statement: clamp(30px, 3.1vw, 54px); /* a line said large */
   --item: clamp(24px, 1.9vw, 31px); /* a name in a list, in the title's face */
-  --item-s: 22px;
   --fs-ovl: 13px; /* a caption, a label */
   --lead: clamp(17px, 1.3vw, 20px);
   --text: 17px;
@@ -83,20 +82,18 @@
   line-height: 1.05;
   text-wrap: balance;
 }
-/* the ink of the two large ones is worn. The mask is let out over the box, for the sign over a Й and the foot of a Щ. */
+/* The ink of the two large ones is worn. A masked name is drawn no higher than its box, so the box is let out upwards for the sign over a Й
+   or a Ё, and set back by as much. A title that needs a step of its own over it gives it as --up, not as a margin. */
 :is(.t-xl, .t-l),
 .worn {
+  margin-top: calc(var(--up, 0px) - 0.12em);
+  padding-top: 0.12em;
   -webkit-mask: var(--worn) 0 0 / 11em auto;
   mask: var(--worn) 0 0 / 11em auto;
-  -webkit-mask-clip: no-clip;
-  mask-clip: no-clip;
 }
 /* Two-part titles («Один вечер, одна тема») say their second half in her red. */
 :is(.t-xl, .t-l, .t-m, .ptitle-sub) em {
   color: var(--c-quiet);
-}
-.t-s {
-  font: 400 var(--lead)/1.5 var(--f-text);
 }
 .lead {
   font: 400 var(--lead)/1.5 var(--f-text);
@@ -114,14 +111,14 @@
   font-size: var(--lead);
 }
 /* a label: small capitals, wide apart */
-:is(.label, .t-label) {
+.label {
   font: 600 13px/1.4 var(--f-text);
   letter-spacing: var(--track-l);
   text-transform: uppercase;
   font-variant-numeric: lining-nums;
 }
 /* Chinese reads best a touch taller between its lines */
-html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
+html[lang='zh-Hans'] :is(.lead, .body, .bs-x) {
   line-height: 1.75;
 }
 html[lang='zh-Hans'] :is(.t-xl, .t-l, .t-m) {
@@ -153,14 +150,6 @@ html[lang='zh-Hans'] :is(.t-xl, .t-l, .t-m) {
 .slug i {
   margin: 0 0.35em;
   color: var(--red-lit);
-}
-/* In a part that spaces its children with a grid's gap, the gap would stand between the caption and its title on top of the
-   caption's own step: it is taken back (--ovl-pull, the part's gap). */
-.stack {
-  --ovl-pull: 24px;
-}
-:is(.stack, .has-pull) > .ovl + :is(h2, h3, .t-l) {
-  margin-top: calc(-1 * var(--ovl-pull));
 }
 
 /* ---------- A section's title row (.bighead) ----------

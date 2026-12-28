@@ -16,6 +16,7 @@ import '../styles/footer.css';
 import '../styles/landscape.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Preloader from '../components/Preloader.astro';
 import AgeGate from '../components/AgeGate.astro';
 import MobileBar from '../components/MobileBar.astro';
 import Ask from '../components/Ask.astro';
@@ -33,36 +34,30 @@ interface Props {
   lang: Lang;
   title?: string;
   description: string;
-  /** The 18+ door (default: on). Off on the documents the door itself links to: the privacy policy has to be
+  /** What stands before a page (default: on): the preloader, then the 18+ question. Off on the documents: the privacy policy has to be
    *  readable before the question is answered. Every other page asks. */
   gate?: boolean;
-  /** A finger's scroll is the smooth scrolling's too, heavier and calmer. */
-  heavyScroll?: boolean;
   schema?: Record<string, unknown>;
   noindex?: boolean;
   /** Pictures the first screen shows, to be fetched along with the page. */
   first?: { href: string; media?: string }[];
   /** Added to prefilled WhatsApp messages, e.g. the event or occasion name. */
   waContext?: string;
+  /** Where the header's, the footer's and the phone bar's booking leads, on a page about one thing to book. */
+  book?: string;
 }
 const {
   lang,
   title,
   description,
   gate = true,
-  heavyScroll = false,
   schema,
   noindex: noindexPage = false,
   first = [],
   waContext,
+  book = `/${lang}/booking/`,
 } = Astro.props;
 const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
-// What is fetched early (scripts/early.ts): what the page shows first, and, with the door in front of it, the files of the
-// door's scene (written in by the build, tools/build/assets.mjs).
-const early = {
-  page: first,
-  ...(gate ? { door: '__DOOR_FILES__' } : {}),
-};
 // the scripts that run before the page is drawn
 const [head, arrive] = await Promise.all([inlineScript('head'), inlineScript('arrive')]);
 const line = say(lang, 'Только между нами', site.tagline, '只在你我之间');
@@ -79,7 +74,7 @@ const preload = (['title', 'text'] as const).map((face) => fonts[`ink-${face}-${
 ---
 
 <!doctype html>
-<html lang={langTag(lang)} class={gate ? 'has-gate' : undefined} data-door={gate ? undefined : 'none'}>
+<html lang={langTag(lang)} data-door={gate ? undefined : 'none'}>
   <head>
     <meta charset="utf-8" />
     {/* interactive-widget: when the phone's keyboard opens, the page's own height shrinks with it, so a window's
@@ -127,27 +122,18 @@ const preload = (['title', 'text'] as const).map((face) => fonts[`ink-${face}-${
       <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
     ))}
 
-    {/* The 18+ door (AgeGate.astro): its first picture, for a wide screen or a tall one, and what the head's script has to fetch
-         for its scene */}
-    {gate && (
-      <>
-        <link
-          rel="preload"
-          as="image"
-          imagesrcset={KEY.first.w}
-          imagesizes={KEY.sizes}
-          media={KEY.wide}
-          fetchpriority="high"
-        />
-        <link rel="preload" as="image" href={KEY.first.p} media={KEY.tall} fetchpriority="high" />
-      </>
-    )}
-    <script is:inline type="application/json" id="first" set:html={JSON.stringify(early)} />
+    {/* what is fetched ahead of the rest: the preloader's three pictures, the page's own first ones (scripts/first.ts) */}
+    <script
+      is:inline
+      type="application/json"
+      id="first"
+      set:html={JSON.stringify({ loader: Object.values(KEY).map((href) => ({ href })), page: first })}
+    />
     {/* what the stylesheets have to know before anything is drawn (scripts/inline/head.ts) */}
     <script is:inline set:html={head} />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
-  <body data-scroll={heavyScroll ? 'heavy' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
+  <body data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
     <a class="skip" href="#main">
       {say(lang, 'К содержанию', 'Skip to content', '跳至正文')}
     </a>
@@ -160,17 +146,18 @@ const preload = (['title', 'text'] as const).map((face) => fonts[`ink-${face}-${
         </symbol>
       </defs>
     </svg>
-    {gate && <AgeGate lang={lang} />}
-    <Header lang={lang} />
+    {gate && <Preloader />}
+    <Header lang={lang} book={book} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} />
-    <MobileBar lang={lang} />
+    <Footer lang={lang} book={book} />
+    <MobileBar lang={lang} book={book} />
     <Ask lang={lang} />
     <Apply lang={lang} />
     <Book lang={lang} />
-    {/* the cookie card: after the 18+ door, never over it (scripts/consent.ts) */}
+    {gate && <AgeGate lang={lang} />}
+    {/* the cookie card: after the 18+ question, never over it (scripts/consent.ts) */}
     <CookieConsent lang={lang} />
     <script>
       import '../scripts/site';

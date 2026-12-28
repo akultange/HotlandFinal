@@ -1,63 +1,30 @@
-// The site's icons, from the club's own glowing flower (data/art.ts), the emblem of the brandbook:
+// The site's icons, in its three inks, from the 18+ question's drawing. A browser's tab has room for one thing: her lips, flat red on the
+// page's black. A phone's home screen has the drawing itself, the lips and the key.
 //   favicon.svg             the browser's tab, and Yandex, which asks for SVG first
 //   favicon.ico             16, 32 and 48 px: Google, which reads no SVG, and older browsers
 //   apple-touch-icon.png    an iPhone's home screen
 //   icon/…                  an Android's home screen (site.webmanifest)
 //   node tools/pictures/icons.mjs
 import fs from 'node:fs';
-import { openBrowser } from './browser.mjs';
+import sharp from 'sharp';
+import { INK, LIPS, RED, face, key, picture } from './lips.mjs';
 
-const root = new URL('../../', import.meta.url);
-const flower = JSON.parse(
-  fs.readFileSync(new URL('src/data/art.ts', root), 'utf8').match(/export const flowerGlow = (\{.*\}) as const;/)[1],
-);
-
-// Each gradient with its own colours written in it: one may take another's (href), but not every program that draws an
-// icon knows how.
-const gradients = [...flower.defs.matchAll(/<(linearGradient|radialGradient)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g)].map(
-  (m) => ({ kind: m[1], id: /\bid="([^"]+)"/.exec(m[2])[1], at: m[2], stops: m[3] || '' }),
-);
-const defs = gradients
-  .map((g) => {
-    const from = /\s*\bhref="#([^"]+)"/.exec(g.at);
-    if (!from) return `<${g.kind}${g.at}>${g.stops}</${g.kind}>`;
-    const base = gradients.find((b) => b.id === from[1]);
-    const inherited = [...base.at.matchAll(/\s([\w:-]+)="[^"]*"/g)]
-      .filter((a) => a[1] !== 'id' && !new RegExp(`\\s${a[1]}=`).test(g.at))
-      .map((a) => a[0])
-      .join('');
-    return `<${g.kind}${g.at.replace(from[0], '')}${inherited}>${base.stops}</${g.kind}>`;
-  })
-  .join('');
-const petals = flower.lily.match(/<path d="([^"]+)"/)[1];
-
-// The drawing in a square of 64 units: the flower's middle (83.2, 110.75 in the artwork's units; the flower is 48 by 141)
-// at the square's middle. scale: the artwork's size; wide: how many times as wide; heavy, core: the weight of its light
-// and of its white middle, for the small sizes; round: the square's corners.
-const FROM = [83.2, 110.75],
-  TO = [32, 32.3],
-  GROUND = '#0b0b0c';
-function svg({ scale, wide = 1, heavy = 0, core = 0, round = 0, size }) {
-  const move = `translate(${(TO[0] - FROM[0] * scale * wide).toFixed(2)} ${(TO[1] - FROM[1] * scale).toFixed(2)}) scale(${+(scale * wide).toFixed(4)} ${scale})`;
-  const light = heavy
-    ? `<path d="${petals}" fill="none" stroke="url(#hf12)" stroke-width="${heavy}" stroke-linejoin="round"/>`
-    : '';
-  const middle = core
-    ? `<path d="${petals}" fill="url(#hf15)" stroke="url(#hf15)" stroke-width="${core}" stroke-linejoin="round"/>`
-    : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"${size ? ` width="${size}" height="${size}"` : ''}>
-<defs>${defs}${round ? `<clipPath id="r"><rect width="64" height="64" rx="${round}"/></clipPath>` : ''}</defs>
-<g${round ? ' clip-path="url(#r)"' : ''}><rect width="64" height="64" fill="${GROUND}"/><g transform="${move}">${flower.aura}${light}${flower.lily}${middle}</g></g>
-</svg>
+// The dark between her lips, and her upper lip's dip, both drawn heavier than on her face so that they hold at 16 px. In the drawing's
+// quarters of a point, as her lips are.
+const DARK =
+  'M1960 1380Q2024 1164 2172 1136Q2372 1204 2532 1180Q2812 1056 3152 996Q3432 976 3712 1056Q3932 1084 4072 1020Q4312 960 4504 1240Q4392 1404 4112 1424Q3912 1388 3672 1360Q3392 1404 3192 1424Q2952 1330 2732 1314Q2512 1352 2272 1408Z';
+const DIP = 'M2912 320V442C3032 456 3112 614 3202 614C3292 614 3392 444 3536 438V320Z';
+const TAB = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="${INK}" d="M0 0h64v64H0z"/><g transform="translate(-45.06 0.81) scale(0.02383 0.02526)"><path fill="${RED}" d="${LIPS}"/><path fill="${INK}" d="${DARK}${DIP}"/></g></svg>
 `;
-}
+const tab = Buffer.from(TAB);
+/** Lips, chin and the whole key, with the room round them that a phone's round corners and an Android's circle take. */
+const home = picture([275, 0, 1060, 1060], face() + key(60));
 
-const browser = await openBrowser();
-const page = await browser.newPage({ viewport: { width: 512, height: 512 }, deviceScaleFactor: 1 });
-async function png(size, how) {
-  await page.setContent(`<body style="margin:0;background:transparent">${svg({ ...how, size })}</body>`);
-  return page.screenshot({ clip: { x: 0, y: 0, width: size, height: size }, omitBackground: true });
-}
+const png = (svg, size) =>
+  sharp(svg, { density: 900 })
+    .resize(size, size)
+    .png({ compressionLevel: 9, palette: size > 100, colours: 64 })
+    .toBuffer();
 /** An .ico: a short table, then the pictures one after another. */
 function ico(sizes, pictures) {
   const table = Buffer.alloc(6 + 16 * sizes.length);
@@ -77,18 +44,14 @@ function ico(sizes, pictures) {
   return Buffer.concat([table, ...pictures]);
 }
 const write = (file, data) => {
-  fs.writeFileSync(new URL(`public/${file}`, root), data);
-  console.log(`public/${file}`);
+  fs.writeFileSync(new URL(`../../public/${file}`, import.meta.url), data);
+  console.log(`public/${file}  ${(data.length / 1024).toFixed(1)} KB`);
 };
 
-const TAB = { scale: 0.42, wide: 1.5, heavy: 2.4, core: 2, round: 14 };
 const SIZES = [16, 32, 48];
-write('favicon.svg', svg(TAB));
-const small = [];
-for (const size of SIZES) small.push(await png(size, TAB));
-write('favicon.ico', ico(SIZES, small));
-write('apple-touch-icon.png', await png(180, { scale: 0.39 }));
-write('icon/192.png', await png(192, { scale: 0.41, round: 14 }));
-write('icon/512.png', await png(512, { scale: 0.41, round: 14 }));
-write('icon/mask-512.png', await png(512, { scale: 0.33 }));
-await browser.close();
+write('favicon.svg', TAB);
+write('favicon.ico', ico(SIZES, await Promise.all(SIZES.map((size) => png(tab, size)))));
+write('apple-touch-icon.png', await png(home, 180));
+write('icon/192.png', await png(home, 192));
+write('icon/512.png', await png(home, 512));
+write('icon/mask-512.png', await png(home, 512));

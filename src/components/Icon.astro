@@ -8,4 +8,11 @@ interface Props {
 const { name, class: cls } = Astro.props;
 ---
 
-<svg class:list={['ic', cls]} viewBox="0 0 28 28" fill="currentColor" aria-hidden="true" focusable="false" set:html={icons[name]} />
+<svg
+  class:list={['ic', cls]}
+  viewBox="0 0 28 28"
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+  set:html={icons[name]}
+/>

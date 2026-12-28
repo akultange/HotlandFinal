@@ -30,7 +30,6 @@
   --max: 1440px;
   --pad: max(clamp(18px, 4.2vw, 64px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --gap: clamp(14px, 1.8vw, 28px);
-  --gutter: clamp(8px, 0.8vw, 12px); /* between two panels of one strip */
   --sec-y: clamp(80px, 9vw, 148px); /* the black over and under a section */
   --row-y: clamp(16px, 1.5vw, 22px); /* in a row between two rules */
   --hdr-row: 72px;
@@ -132,6 +131,10 @@ ul {
   padding: 0;
   list-style-type: '';
 }
+/* Safari gives even an empty marker a line of its own above a row that is a grid or a flex box: a list's item has none */
+li {
+  display: block;
+}
 ::selection {
   background: var(--red);
   color: var(--paper);
@@ -200,41 +203,11 @@ main:focus {
   position: relative;
   padding: var(--sec-y) 0;
 }
-.g12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
-}
-.g12 > *,
-.stack {
-  min-width: 0;
-}
-.stack {
-  display: grid;
-  gap: 24px;
-  align-content: start;
-  justify-items: start;
-}
-.center {
-  text-align: center;
-  justify-items: center;
-}
 .btns {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 14px 16px;
-}
-/* narrower than a laptop: one column, over the columns the parts name for themselves. A phone held sideways (from 640px wide, and
-   short) keeps the columns side by side, a picture beside its words, as on a laptop. */
-@media (max-width: 639px), (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
-  .g12 {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 28px;
-  }
-  .g12 > * {
-    grid-column: 1 / -1 !important;
-  }
 }
 
 /* ---------- Lists ---------- */
@@ -292,38 +265,4 @@ main:focus {
   width: 1px;
   height: 1px;
   overflow: hidden;
-}
-
-/* ---------- Old names, for the parts not yet redrawn (to be gone before the branch is done) ---------- */
-:root {
-  --leather: var(--ink);
-  --lacquer: var(--ink);
-  --chrome: var(--ink);
-  --room-black: var(--ink);
-  --smoke: var(--ink);
-  --steel: #1a1918;
-  --steel-hi: var(--paper);
-  --shirt: var(--paper);
-  --ash: var(--muted);
-  --wine: #2a0302;
-  --wine-2: #1a0201;
-  --crimson: var(--red);
-  --light: var(--red);
-  --light-core: var(--paper);
-  --needle-red: var(--red);
-  --seam: 3px;
-  --seam-glow: none;
-  --steel-grad: linear-gradient(var(--paper) 0 0);
-  --brushed: linear-gradient(var(--paper) 0 0);
-  --slab: none;
-  --stone: none;
-  --stone-size: auto;
-  --edge: 2px solid var(--paper);
-  --on-wall: none;
-  --grade: none;
-  --ctl-line: inset 0 0 0 2px var(--paper);
-  --ctl-line-lit: inset 0 0 0 2px var(--paper);
-  --nav-rule: var(--rule);
-  --label-track: 0.04em;
-  --peek-fade: none;
 }

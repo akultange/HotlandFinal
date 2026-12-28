@@ -1,233 +1,210 @@
-/* An artist's story, full screen (ArtistStory.astro, scripts/story.ts). */
-
-/* ---------- The portrait steps into the light under the pointer ----------
-   It lifts and grows a little and leans toward the pointer, and the photograph zooms; the name comes up to white.
-   The model in the light breathes: a slow zoom in and out. */
-
-/* ---------- Her profile: full screen ----------
-   Desktop: the portrait stands tall on the left, her name huge behind it, and beside it the name, her two lines and
-   the booking button. On the deepest black, with a faint white light where she stands. */
-html.mdv-lock {
+/* An artist's story, full screen (ArtistStory.astro, scripts/story.ts): a sheet of black with her portrait as large as the screen allows,
+   running off its right side and its foot; her name on the left, two lines, a table to book. It opens out of the place between the halves of
+   her column (--from) and closes into it. What her portrait and her name share with the section is in residents.css. */
+html.story-lock {
   overflow: hidden;
 }
-.mdv {
+.story {
+  --edge: max(var(--pad), 4vw);
+  --corner: clamp(12px, 1.6vw, 28px); /* where the keys stand */
+  --big: min(68vw, 122svh); /* the drawing's width */
+  --cx: max(70vw, 100vw - 0.47 * var(--big)); /* where the middle of her face stands */
+  --cy: 42svh; /* and her eyes */
+  /* as large as there is room for up to her cheek */
+  --name: min(15vw, calc((var(--cx) - 0.21 * var(--big) - var(--edge)) / var(--name-len)), 30svh);
   position: fixed;
-  inset: 0;
-  z-index: 96;
-  color: var(--fg);
-  overscroll-behavior: contain;
-}
-.mdv-veil {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(50% 64% at var(--vx, 36%) 54%, rgba(236, 236, 232, 0.045) 0%, rgba(236, 236, 232, 0) 70%),
-    var(--lacquer);
-}
-.mdv-big {
-  /* her name, large in the space above the words (the script fits it: --bs), faint, behind her */
-  position: absolute;
-  left: var(--ix, 60%);
-  top: var(--bt, 80px);
-  z-index: 0;
-  white-space: nowrap;
-  pointer-events: none;
-  font: 400 var(--bs, 120px)/0.9 var(--f-text);
-  color: rgba(236, 236, 237, 0.12);
-}
-.mdv-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.mdv-media {
-  position: absolute;
-  overflow: hidden;
-  background: var(--lacquer);
-  will-change: transform;
-}
-.mdv-media img {
-  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--ink);
+  clip-path: inset(0);
+  user-select: none;
+  -webkit-user-select: none;
 }
-/* a phone's story: her second photograph over the first, brought in by the script a moment after she arrives */
-.mdv-media img.mdv-hot {
-  opacity: 0;
+.story:focus {
+  outline: none; /* it has the focus as it opens, so that no key looks chosen */
 }
-/* Her portrait's own frame: on a desktop framed as on her card, so the portrait flies out of the row without a
-   jump; a phone shows her whole photo, full screen (the script eases the card's framing away). */
-.mdv-frame {
-  position: absolute;
-  inset: 0;
+.story::backdrop {
+  background: none;
 }
-.mdv-frame img {
-  transform-origin: calc(var(--ex, 0.5) * 100%) calc(var(--ey, 0.5) * 100%);
-}
-@media (min-width: 900px) {
-  .mdv-frame {
-    transform-origin: calc(var(--ox, 0.5) * 100%) calc(var(--oy, 0.5) * 100%);
-    transform: scale(var(--z, 1))
-      translate(calc((var(--ox, 0.5) - var(--ex, 0.5)) * 100%), calc((var(--oy, 0.5) - var(--ey, 0.5)) * 100%));
+@keyframes story-open {
+  from {
+    clip-path: inset(var(--from));
   }
 }
-.mdv-ui {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-.mdv-ui > * {
-  pointer-events: auto;
-}
-/* the buttons: square plates, smoked and solid, inside one hairline; under the pointer the hairline comes up to
-   shirt white */
-.mdv-btn {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: var(--smoke);
-  box-shadow: var(--ctl-line);
-  transition:
-    box-shadow 0.3s ease,
-    scale 0.3s var(--ease-out);
-}
-.mdv-btn:active {
-  scale: 0.94;
-}
-@media (hover: hover) {
-  .mdv-btn:hover {
-    box-shadow: inset 0 0 0 1px var(--shirt);
+@keyframes story-shut {
+  to {
+    clip-path: inset(var(--from));
   }
 }
-.mdv-close {
-  right: var(--pad);
-  top: calc(18px + env(safe-area-inset-top));
-  width: 48px;
-  height: 48px;
+html.motion .story[open] {
+  animation: story-open 0.52s cubic-bezier(0.6, 0, 0.2, 1);
 }
-.mdv-close i {
-  position: relative;
-  width: 16px;
-  height: 16px;
-}
-.mdv-close i::before,
-.mdv-close i::after {
-  content: '';
-  position: absolute;
-  left: -1.5px;
-  right: -1.5px;
-  top: 50%;
-  height: 1.25px;
-  margin-top: -0.625px;
-  background: currentColor;
-  rotate: 45deg;
-}
-.mdv-close i::after {
-  rotate: -45deg;
-}
-.mdv-nav {
-  top: 50%;
-  width: 52px;
-  height: 52px;
-  margin-top: -26px;
-}
-.mdv-nav svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-.mdv-prev {
-  left: var(--pad);
-}
-.mdv-next {
-  right: var(--pad);
-}
-.mdv-bars {
-  display: none;
-}
-.mdv-info {
-  position: absolute;
-  left: var(--ix, 60%);
-  bottom: var(--ib, 80px);
-  width: min(440px, calc(100vw - var(--ix, 60%) - 120px));
-}
-/* her name: the text face at its heavier weight, large, in shirt white (the box as wide as the name;
-   scripts/story.ts sets a long name smaller when the room is short) */
-.mdv-name {
-  width: max-content;
-  font: 400 clamp(25px, 2.5vw, 42px)/1.16 var(--f-text);
-  color: var(--fg);
-}
-.mdv-text {
-  margin: 14px 0 28px;
-  font: 400 var(--lead)/1.6 var(--f-text);
-  color: var(--fg-2);
+.story.story-out,
+html.motion .story.story-out {
+  animation: story-shut 0.36s cubic-bezier(0.6, 0, 0.2, 1) forwards;
 }
 
-@media (max-width: 899px) {
-  .mdv-big,
-  .mdv-nav {
-    display: none;
+/* ---------- Her portrait ---------- */
+.story-stage,
+.story-sheet {
+  position: absolute;
+  inset: 0;
+}
+.story-stage {
+  touch-action: pinch-zoom;
+}
+.story-sheet {
+  background: var(--ink);
+}
+.story-one {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  width: calc(var(--big) * var(--fz));
+  translate: calc(var(--fx) * -100%) calc(var(--fy) * -100%);
+  transform-origin: 0 0;
+}
+
+/* ---------- What is said of her ---------- */
+.story-foot {
+  position: absolute;
+  z-index: 1;
+  left: var(--edge);
+  bottom: clamp(28px, 9svh, 96px);
+  display: grid;
+  justify-items: start;
+  pointer-events: none;
+}
+.story-foot > :not(.story-words) {
+  pointer-events: auto;
+}
+.story-name {
+  margin-left: -0.02em;
+  font-size: var(--name);
+}
+.story-role {
+  margin-top: 0.9em;
+}
+.story-lines {
+  margin-top: clamp(10px, 1.6svh, 18px);
+  font: 500 clamp(20px, 1.8vw, 28px)/1.35 var(--f-text);
+}
+.story-book {
+  margin-top: clamp(18px, 4svh, 40px);
+}
+/* On a wide screen they are written once her portrait has come across, and go before it leaves. (Upright, her name stands where the section
+   has it.) */
+@keyframes story-write {
+  from {
+    clip-path: inset(-20% 100% -20% -5%);
   }
-  .mdv-media {
-    box-shadow: none;
+  to {
+    clip-path: inset(-20% -5%);
   }
-  .mdv-media::after {
+}
+@media (orientation: landscape) {
+  html.motion .story[open] :is(.story-name, .story-role, .story-lines, .story-book) {
+    animation: story-write 0.44s cubic-bezier(0.6, 0, 0.2, 1) 0.3s backwards;
+  }
+  html.motion .story.story-out :is(.story-name, .story-role, .story-lines, .story-book) {
+    animation: story-write 0.12s linear reverse forwards;
+  }
+}
+/* the keys stand on black of their own: the drawing runs under them */
+.story .ic-btn {
+  background-color: var(--ink);
+  box-shadow:
+    inset 0 0 0 var(--line) var(--paper),
+    0 0 0 6px var(--ink);
+}
+@media (hover: hover) {
+  .story .ic-btn:hover {
+    background-color: var(--paper);
+  }
+}
+.story .ic-btn:active {
+  background-color: var(--red-plate);
+}
+.story .ic-btn .ic {
+  width: 24px;
+  height: 24px;
+}
+.story-close {
+  position: absolute;
+  z-index: 1;
+  right: var(--corner);
+  top: calc(var(--corner) + env(safe-area-inset-top, 0px));
+}
+.story-ways {
+  position: fixed;
+  right: var(--corner);
+  bottom: calc(var(--corner) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- A phone or a tablet held upright ----------
+   Her portrait over the upper part, wider than the screen; on its foot her name across the screen, the lines with the two keys beside them,
+   the button. */
+@media (orientation: portrait) {
+  .story {
+    --name: min(176px, calc((100vw - 2 * var(--pad)) / var(--name-len)), 20svh);
+    --low: calc(clamp(16px, 3vw, 40px) + env(safe-area-inset-bottom, 0px)); /* the black under the words */
+    /* what is left of the screen over her name: her eyes stand half-way down it, her chin at its foot */
+    --over: calc(100svh - 0.92 * var(--name) - 172px - var(--low));
+    --big: min(162vw, 1.16 * var(--over));
+    --cx: 50vw;
+    --cy: calc(0.51 * var(--over));
+  }
+  .story-foot {
+    left: var(--pad);
+    right: var(--pad);
+    bottom: var(--low);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  /* her portrait closes into black under her name, over whatever is written there */
+  .story-foot::before {
+    --rise: 96px;
     content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+    grid-area: 2 / 1 / 5 / 3;
+    place-self: stretch;
+    z-index: -1;
+    margin: calc(-1 * var(--rise)) calc(-1 * var(--pad)) calc(-1 * var(--low));
     background:
-      linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 28%, rgba(0, 0, 0, 0) 55%),
-      linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 18%);
+      var(--shade) 0 -3px / auto calc(var(--rise) + 6px) repeat-x,
+      linear-gradient(var(--ink) 0 0) 0 100% / 100% calc(100% - var(--rise) + 1px) no-repeat;
   }
-  .mdv-bars {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    top: calc(10px + env(safe-area-inset-top));
-    display: flex;
-    gap: 4px;
-    pointer-events: none;
+  .story-words {
+    display: contents;
   }
-  .mdv-bars i {
-    flex: 1;
-    height: 2px;
-    background: rgba(236, 236, 232, 0.3);
-    transition: background-color 0.4s ease;
+  .story-name {
+    grid-area: 1 / 1 / 2 / 3;
   }
-  .mdv-bars i.on {
-    background: var(--shirt);
+  .story-role {
+    grid-area: 2 / 1;
+    margin-top: 12px;
   }
-  .mdv-close {
-    right: 12px;
-    top: calc(24px + env(safe-area-inset-top));
+  .story-lines {
+    grid-area: 3 / 1;
+    margin-top: 8px;
+    font-size: clamp(17px, 5vw, 22px);
   }
-  .mdv-info {
-    left: 20px;
-    right: 20px;
-    bottom: calc(22px + env(safe-area-inset-bottom));
-    width: auto;
+  .story-ways {
+    position: static;
+    grid-area: 2 / 2 / 4;
   }
-  .mdv-name {
-    font-size: clamp(22px, 6.6vw, 32px);
-  }
-  .mdv-text {
-    margin: 10px 0 20px;
-    font-size: var(--text);
-  }
-  .mdv-book {
-    width: 100%;
+  .story-book {
+    grid-area: 4 / 1 / 5 / 3;
+    width: min(100%, 420px);
+    margin-top: 20px;
   }
 }

@@ -1,0 +1,83 @@
+/* The legal pages (pages/[lang]/[legal].astro): a page to read. The name is a line of the title's face, not a poster; under it one narrow
+   column, its parts numbered, the numbers hanging in the margin. On a computer the column stands right of the page's middle, and the
+   black on its left holds one long crack. */
+main:has(> .legal) .ptitle-name {
+  max-width: 11em;
+  font-size: min(clamp(46px, 7vw, 120px), calc((100vw - 2 * var(--pad)) / (var(--fit-m) + 0.1)));
+}
+.legal {
+  overflow-x: clip;
+}
+.legal .prose {
+  max-width: 660px;
+  font: 400 17.5px/1.6 var(--f-text);
+  color: var(--fg-2);
+}
+.legal .prose > * + :is(p, ul) {
+  margin-top: 1em;
+}
+.legal .prose h2 {
+  position: relative;
+  margin-top: 2.1em;
+  font: 800 clamp(27px, 2.3vw, 36px)/1.04 var(--f-title);
+  text-transform: uppercase;
+  word-spacing: 0.08em;
+  color: var(--paper);
+  text-wrap: balance;
+}
+.legal .prose > :first-child {
+  margin-top: 0;
+}
+.legal .prose h2 + * {
+  margin-top: 0.8em;
+}
+.legal-n {
+  margin-right: 0.3em;
+  color: var(--red-lit);
+  font-variant-numeric: lining-nums;
+}
+.legal .prose :is(p, li) {
+  text-wrap: pretty;
+  /* a long address, an e-mail or a link, breaks rather than run off a phone's screen */
+  overflow-wrap: anywhere;
+}
+/* a list inside a part: each line after a short stroke */
+.legal-list {
+  display: grid;
+  gap: 0.6em;
+}
+.legal-list li {
+  position: relative;
+  padding-left: 28px;
+}
+.legal-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.76em;
+  width: 14px;
+  height: 2px;
+  background: var(--muted);
+}
+.legal .prose > .legal-sign {
+  margin-top: 3.4em;
+}
+html[lang='zh-Hans'] .legal .prose {
+  line-height: 1.85;
+}
+@media (min-width: 900px) {
+  .legal .prose {
+    margin-left: calc(100% * 5 / 12 + 20px);
+  }
+  .legal-n {
+    position: absolute;
+    right: calc(100% + 18px);
+    margin: 0;
+  }
+}
+@media (min-width: 1700px) {
+  .legal .prose {
+    max-width: 700px;
+    font-size: 18px;
+  }
+}

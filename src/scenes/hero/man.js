@@ -135,11 +135,12 @@ export const G = {
     [663, 521.4],
   ],
   jaw: [
-    [616, 188],
-    [609.4, 202],
-    [600.4, 218],
-    [592.6, 233.4],
-    [587.4, 243],
+    [616.6, 188],
+    [614.6, 196],
+    [611.2, 203.8],
+    [604.2, 216.6],
+    [596.2, 229.4],
+    [587.6, 242.8],
   ],
   neckline: [
     [567, 202.6],
@@ -464,7 +465,12 @@ export function strokes(make, v = 0) {
   // ---------- face and neck ----------
   let f = make('face');
   r = dice(23);
-  const jx = (y) => 616 - (y - 188) * 0.521;
+  const jx = (y) => {
+    let i = 0;
+    while (i < G.jaw.length - 2 && G.jaw[i + 1][1] < y) i++;
+    const [p, q] = [G.jaw[i], G.jaw[i + 1]];
+    return mix(p[0], q[0], (y - p[1]) / (q[1] - p[1]));
+  };
   // where his hair ends over the cheek: locks, no two alike
   const brow = [
       [560, 204],
@@ -487,28 +493,22 @@ export function strokes(make, v = 0) {
       while (i < brow.length - 2 && brow[i + 1][0] < x) i++;
       return mix(brow[i][1], brow[i + 1][1], hold((x - brow[i][0]) / (brow[i + 1][0] - brow[i][0]), 0, 1));
     };
-  // cheek and neck in shade: strokes that lean like everything else, closer and heavier towards the jaw
+  // cheek and neck in shade: strokes that lean like everything else, bending with the cheek and heavier the nearer they come to its edge
   for (let i = 0; i < 22; i++) {
     const t = i / 21,
       foot = c.neckline.at(mix(0.08, 0.985, t) * c.neckline.len),
-      k = 0.42;
-    let y0 = foot[1] - 1,
-      x0 = foot[0];
-    while (y0 > hairline(x0) && x0 < jx(y0) - 1.7) {
-      y0 -= 0.4;
-      x0 = foot[0] + (foot[1] - y0) * k;
-    }
+      x = (y) => foot[0] + (foot[1] - y) * 0.42 + t * t * 3.3 * Math.sin(Math.PI * hold((243 - y) / 55, 0, 1));
+    let y0 = foot[1] - 1;
+    while (y0 > hairline(x(y0)) && x(y0) < jx(y0) - 1.9) y0 -= 0.4;
     y0 += r.in(0, 1.4);
-    x0 = foot[0] + (foot[1] - y0) * k;
     if (foot[1] - y0 > 2)
       P(
         f,
-        [
-          [x0, y0],
-          [mix(x0, foot[0], 0.5) + 0.5, mix(y0, foot[1], 0.5)],
-          [foot[0] + 0.5, foot[1] - 0.8],
-        ],
-        mix(0.72, 1.2, t),
+        [0, 0.33, 0.67, 1].map((q) => {
+          const y = mix(y0, foot[1] - 0.8, q);
+          return [x(y) + 0.3, y];
+        }),
+        mix(0.72, 1.12, t),
         0.12,
         0.45,
       );
@@ -537,44 +537,67 @@ export function strokes(make, v = 0) {
     }
     if (q.length > 5) P(f, [q[0], q[q.length >> 1], q[q.length - 1]], i === 2 ? 0.55 : 0.92, 0.12, 0.35);
   }
-  line(f, c.jaw, (u) => 1.7 + 0.8 * Math.sin(u * 3), { a: 0.1, b: 0.2, seed: 4 });
-  // nose, lips, chin: only their lit edge
-  P(
-    f,
+  /** a small shape of light drawn in one touch: `w` = widths along it */
+  const touch = (p, w) => {
+    const g = curve(v ? p.map(([x, y]) => sh(x, y, 9)) : p, 8),
+      o = [];
+    for (let i = 0; i <= 16; i++) {
+      const [x, y] = g.at((i / 16) * g.len);
+      o.push(x, y);
+    }
+    stroke(f, o, (q) => {
+      const k = q * (w.length - 1),
+        i = Math.min(w.length - 2, Math.floor(k));
+      return mix(w[i], w[i + 1], ease(0, 1, k - i));
+    });
+  };
+  // the edge of the cheek, the throat; then nose, lips and chin beyond it: solid touches of light
+  touch(
     [
-      [614.6, 198],
-      [617.2, 200.4],
-      [619, 203.8],
-      [617.4, 207.2],
-      [611.4, 208.8],
+      [616.8, 187.6],
+      [614.6, 196],
+      [611.2, 203.8],
+      [604.2, 216.6],
+      [596.2, 229.4],
+      [587.4, 243],
     ],
-    2.5,
-    0.25,
-    0.6,
+    [0.5, 2.1, 2.5, 2.2, 1.9, 1.5, 0.3],
   );
-  P(
-    f,
+  touch(
     [
-      [604.8, 217],
-      [606.8, 219.4],
-      [605.4, 221.6],
-      [606, 223.4],
-      [602.2, 224.6],
+      [587.9, 243.4],
+      [588.8, 247.4],
+      [588.6, 251.4],
     ],
-    1.6,
-    0.3,
-    0.45,
+    [0.9, 0.8, 0.2],
   );
-  P(
-    f,
+  touch(
     [
-      [600.2, 228],
-      [600.2, 230.6],
-      [597, 232.8],
+      [615, 197.6],
+      [616.9, 201],
+      [618.1, 204.4],
+      [616.4, 207.6],
+      [613.4, 208.5],
+      [610.6, 207.8],
     ],
-    1.6,
-    0.35,
-    0.5,
+    [0.2, 2.5, 3.3, 1.7, 1.1, 0.3],
+  );
+  touch(
+    [
+      [604.2, 217.2],
+      [605.9, 219.2],
+      [605.2, 221.8],
+      [602.6, 224.2],
+    ],
+    [0.3, 2, 2.6, 0.3],
+  );
+  touch(
+    [
+      [600.2, 227.4],
+      [599.2, 229.6],
+      [596.6, 232],
+    ],
+    [0.3, 2, 0.3],
   );
   // black locks that hang over the ear and the neck
   f = make('locks', true);

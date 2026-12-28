@@ -23,7 +23,7 @@ const L = {
     sub: 'Стол в зале, ложа у сцены <em>или отдельный кабинет</em>',
     go: tr(parties.cta, lang),
     lead: 'Оставьте имя и телефон. Менеджер перезвонит и подтвердит бронь.',
-    alt: 'Рисунок тушью: стол у красного светильника, ведро с шампанским на льду, бокалы, за ним диваны и сцена',
+    alt: 'Рисунок тушью: стол в лучах красного света, шампанское в ведре со льдом, бокалы, свеча в стакане, позади диваны',
     ask: 'Менеджер может перезвонить вам сам.',
   },
   en: {
@@ -34,7 +34,7 @@ const L = {
     sub: 'A table in the main room, a booth by the stage <em>or a private room</em>',
     go: t.bookTable,
     lead: 'Leave your name and phone. Your manager calls back to confirm.',
-    alt: 'An ink drawing: a table by a red lamp, a bucket of champagne on ice, glasses, sofas and the stage behind it',
+    alt: 'An ink drawing: a table under beams of red light, champagne in an ice bucket, glasses, a candle, sofas behind it',
     ask: 'Your manager can call you back.',
   },
   zh: {
@@ -44,7 +44,7 @@ const L = {
     sub: '大厅桌位、舞台边包厢<em>或私人包间</em>',
     go: t.bookTable,
     lead: '留下姓名和电话，经理会回电确认预订。',
-    alt: '墨线画：红色台灯旁的桌子，冰桶里的香槟，酒杯，后面是沙发和舞台',
+    alt: '墨线画：红色光束下的桌子，冰桶里的香槟，酒杯，玻璃杯中的蜡烛，后面是沙发',
     ask: '经理可以给您回电。',
   },
 }[lang];
@@ -58,7 +58,11 @@ const terms = f.termsTitle.replace(/ (\S{1,2}) /, ' $1\u00a0');
 ---
 
 <Base lang={lang} title={L.title} description={L.description}>
-  <PageTitle title={L.name} sub={L.sub} art={{ src: media('ink-table.webp'), alt: L.alt, pos: '6% 50%', posM: '22% 50%' }}>
+  <PageTitle
+    title={L.name}
+    sub={L.sub}
+    art={{ src: media('ink-table.webp'), alt: L.alt, pos: '6% 50%', posM: '22% 50%' }}
+  >
     <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">
       {L.go}
     </button>
@@ -98,9 +102,14 @@ const terms = f.termsTitle.replace(/ (\S{1,2}) /, ' $1\u00a0');
   </section>
 
   <section class="sec bkp" aria-labelledby="bkp-terms">
-    <Mark name="crack-run-1" style="--x:0; --y:-6.5vw; --w:78vw; --mx:0; --my:-34px; --mw:112vw" />
+    <Mark
+      name="crack-run-1"
+      style="--x:0; --y:calc(var(--up) * -1); --w:78vw; --mx:0; --my:max(-24px, 50px - 16vw); --mw:112vw"
+    />
     <div class="wrap bkp-fine">
-      <h2 class="t-l" id="bkp-terms">{terms}</h2>
+      <h2 class="t-l" id="bkp-terms">
+        {terms}
+      </h2>
       <ul class="bkp-terms">
         {f.terms.map((x) => (
           <li set:html={keepShort(x, lang)} />
