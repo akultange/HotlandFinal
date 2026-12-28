@@ -1,12 +1,12 @@
 /* The booking page under its window (pages/[lang]/booking/index.astro): words on black, very large. */
 
-/* The head: the second line in two; on a wide screen the drawing stands further to the right, so that the bottle clears the long name. */
+/* The head: the second line in two; on a computer the drawing begins where the long name ends, so that the name stands on black. */
 .ptitle:has(+ .bkp) .ptitle-sub {
   max-width: 28em;
 }
-@media (min-width: 1500px) {
+@media (min-width: 900px) {
   .ptitle:has(+ .bkp) .ptitle-art {
-    width: calc(64vw - (100vw - 1440px) * 0.24);
+    width: 54vw;
   }
 }
 
@@ -23,7 +23,7 @@
 }
 /* how a booking goes, in one breath */
 .bkp-say {
-  max-width: 21ch;
+  max-width: 12.3em;
   font: 500 var(--statement)/1.16 var(--f-text);
   text-wrap: balance;
 }

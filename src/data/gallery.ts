@@ -190,37 +190,37 @@ const drawings = {
   },
   eclipse: {
     alt: {
-      ru: 'Номер на сцене: три танцовщицы, чёрные силуэты в круге белого света',
+      ru: 'Номер на сцене: трое танцоров, чёрные силуэты в круге белого света',
       en: 'An act on the stage: three dancers, black silhouettes in a disc of white light',
       zh: '舞台节目：三位舞者，白色光轮中的黑色剪影',
     },
   },
-  'film-doors': {
+  doors: {
     alt: {
-      ru: 'Хостес с улыбкой открывает двери клуба',
-      en: 'A smiling hostess opens the doors of the club',
-      zh: '女接待微笑着打开俱乐部的大门',
+      ru: 'Хостес в длинных перчатках с улыбкой открывает двери клуба, за ней красный зал',
+      en: 'A smiling hostess in long gloves opens the doors of the club, the red hall behind her',
+      zh: '戴长手套的女接待微笑着打开俱乐部的大门，身后是红色大厅',
     },
   },
-  'film-mic': {
+  mic: {
     alt: {
-      ru: 'Профиль певицы у самого микрофона, ладонь поднята',
-      en: 'A singer’s profile close to the microphone, her hand raised',
-      zh: '歌手的侧脸贴近麦克风，一只手抬起',
+      ru: 'Профиль певицы у самого микрофона, глаза закрыты, с красных губ поднимается дымок',
+      en: 'A singer’s profile close to the microphone, her eyes closed, smoke rising from her red lips',
+      zh: '歌手的侧脸贴近麦克风，双眼轻闭，红唇间升起一缕轻烟',
     },
   },
-  'film-hookah': {
+  hookah: {
     alt: {
-      ru: 'Женщина в красном кресле выдыхает облако пара',
-      en: 'A woman in a red armchair breathes out a cloud of vapour',
-      zh: '坐在红色扶手椅上的女子吐出一团蒸汽',
+      ru: 'Женщина у красного кресла выдыхает облако пара',
+      en: 'A woman by a red armchair breathes out a cloud of vapour',
+      zh: '红色扶手椅旁的女子吐出一团蒸汽',
     },
   },
-  'film-morning': {
+  morning: {
     alt: {
-      ru: 'Под утро за столом смеются, горят лампы, за окном светает',
-      en: 'Near morning: laughter at the table, the lamps still lit, light in the window',
-      zh: '将近清晨，桌边笑声不断，灯还亮着，窗外已泛白',
+      ru: 'Под утро гостья смеётся: в одной руке туфля, в другой бокал, горят лампы, за окном светает',
+      en: 'Near morning a guest laughs, a shoe in one hand and a glass in the other, the lamps still lit, light in the window',
+      zh: '将近清晨，一位女客笑着，一手拎着鞋，一手举着酒杯，灯还亮着，窗外已泛白',
     },
   },
 } satisfies Record<string, Drawing>;
@@ -503,13 +503,13 @@ const scene = (name: Name, title: L, pos: string, f: number, phone: Box[1], time
 });
 const [doors, , , morning] = night.acts;
 export const galleryFilms: Scene[] = [
-  scene('film-doors', doors.title, '50% 50%', 1.1, { w: 100, h: 116 }, doors.time, 1.4),
-  scene('film-mic', { ru: 'Живой вокал', en: 'Live vocals', zh: '现场演唱' }, '36% 30%', 0.95, { w: 50, h: 84 }),
-  scene('film-hookah', { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' }, '70% 40%', 1.05, {
+  scene('doors', doors.title, '50% 50%', 1.1, { w: 100, h: 116 }, doors.time, 1.4),
+  scene('mic', { ru: 'Живой вокал', en: 'Live vocals', zh: '现场演唱' }, '50% 40%', 0.95, { w: 50, h: 84 }),
+  scene('hookah', { ru: 'Паровые коктейли', en: 'Steam cocktails', zh: '蒸汽鸡尾酒' }, '50% 20%', 1.05, {
     w: 50,
     h: 84,
   }),
-  scene('film-morning', morning.title, '72% 50%', 1.9, { w: 100, h: 108 }, morning.time),
+  scene('morning', morning.title, '62% 50%', 1.9, { w: 100, h: 108 }, morning.time),
 ];
 
 /* ---------- The words ---------- */

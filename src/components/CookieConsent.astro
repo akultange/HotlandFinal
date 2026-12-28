@@ -83,15 +83,16 @@ const t = {
     flex: 1 1 auto;
   }
   /* the home page's words are in the middle, and its glass on the right: there it lies on the left, short of the red button */
-  @media (min-width: 900px) {
+  @media (min-width: 900px) and (min-height: 501px) {
     :global(body:has(.hv)) .ck {
       left: 0;
       right: auto;
       width: min(404px, 50vw - 148px);
     }
   }
-  /* on a phone: the screen's width, on the phone's bar; when the bar has stepped away it comes down with it to the screen's foot */
-  @media (max-width: 899px) {
+  /* on a phone, upright or on its side: the screen's width, on the phone's bar; when the bar has stepped away it comes down with it to the
+     screen's foot */
+  @media (max-width: 899px), (orientation: landscape) and (max-height: 500px) {
     .ck {
       --down: calc(var(--dock) - env(safe-area-inset-bottom, 0px));
       left: 0;
@@ -117,7 +118,7 @@ const t = {
     }
   }
   /* with room for it, the answers beside the words */
-  @media (min-width: 640px) and (max-width: 899px) {
+  @media (min-width: 640px) and (max-width: 899px), (orientation: landscape) and (max-height: 500px) {
     .ck {
       display: flex;
       align-items: center;

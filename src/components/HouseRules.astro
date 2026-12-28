@@ -89,7 +89,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
   <ol class="hob-list" style={`--w:${widest}`}>
     {rules.map((r, i) => (
       <li class="hob-obj">
-        {i === 2 && <Mark name="crack-corner-4" flip class="not-phone" style="--r:0; --b:calc(100% + 1vw); --w:32vw" />}
+        {i === 2 && <Mark name="crack-corner-1" flip class="not-phone" style="--r:0; --b:calc(100% + 1vw); --w:32vw" />}
         <div class="hob-ink" data-draw={r.map}>
           <img
             src={r.src}
@@ -102,7 +102,8 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
             draggable="false"
           />
           <canvas class="hob-draw" aria-hidden="true"></canvas>
-          <i class="shade is-top" aria-hidden="true"></i>
+          {i === 1 && <i class="shade is-top" aria-hidden="true" />}
+          {i === 2 && <i class="shade is-left not-phone" aria-hidden="true" />}
         </div>
         <div class="hob-say">
           <h3 class="hob-name struck worn">{r.name}</h3>
@@ -145,12 +146,13 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     height: auto;
     user-select: none;
   }
-  /* the open edges are drawn; the second one's red light runs up out of the picture, and closes into black in strokes (panels.css) */
+  /* the open edges are drawn; two close into black in strokes (panels.css): over the guest, where the red light runs up out of the picture,
+     and on a computer at the corridor's left, where its wall does */
   .hob-ink .shade {
     --sh: 9%;
   }
-  .hob-obj:not(:nth-child(2)) .shade {
-    display: none;
+  .hob-ink .shade.is-left {
+    --sh: 17%;
   }
   /* the pen's canvas, over the drawing while it is being drawn */
   .hob-draw {

@@ -55,7 +55,7 @@ const measures = [
       <Mark slot="ground" name="crack-corner-1" class="kar-crack-1 not-phone" />
       <SpaceLive lang={lang} />
       <a class="btn btn-crimson" href={book}>
-        {t.bookTable}
+        {t.book}
       </a>
     </PageTitle>
 
@@ -91,10 +91,7 @@ const measures = [
       </div>
       <div class="kar-one is-bar">
         <SpaceArt lang={lang} art={bar.art} sizes="(max-width: 639px) 124vw, 45vw" />
-        <div class="kar-one-words">
-          <h2 class="t-l sp-name">{tr(bar.name, lang)}</h2>
-          {bar.line && <p class="lead">{tr(bar.line, lang)}</p>}
-        </div>
+        <h2 class="t-l sp-name">{tr(bar.name, lang)}</h2>
       </div>
     </section>
 
@@ -106,10 +103,7 @@ const measures = [
       h="clamp(56vw, 96svh, 63vw)"
     >
       <h2 class="t-xl">{tr(dawn.name, lang)}</h2>
-      <div class="kar-dawn-side">
-        <p class="lead" set:html={keepShort(tr(dawn.line, lang), lang)} />
-        <SpaceLive lang={lang} />
-      </div>
+      <p class="lead" set:html={keepShort(tr(dawn.line, lang), lang)} />
     </Vista>
 
     <div class="sp-end">
@@ -127,7 +121,7 @@ const measures = [
         <p class="lead">{tr(bookingFine, lang)}</p>
         <div class="btns">
           <a class="btn btn-crimson" href={book}>
-            {t.bookTable}
+            {t.book}
           </a>
         </div>
       </section>

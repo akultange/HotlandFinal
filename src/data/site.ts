@@ -55,7 +55,7 @@ export const site = {
       zh: '俄罗斯莫斯科市布马日内通道19号，13/6V室，邮编127015',
     } as L,
     // the date the legal pages were last changed (shown under each page's name)
-    edition: { ru: '11 декабря 2026 года', en: '11 December 2026', zh: '2026年12月11日' } as L,
+    edition: { ru: '28 декабря 2026 года', en: '28 December 2026', zh: '2026年12月28日' } as L,
   },
 };
 

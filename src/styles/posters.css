@@ -188,8 +188,6 @@
 }
 
 /* ---------- No nights left on the list ---------- */
-.prow-quiet {
-  display: grid;
-  gap: 24px;
+.prow-quiet .lead {
   max-width: 46ch;
 }

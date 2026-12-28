@@ -4,6 +4,7 @@
 
 :root {
   --gut: clamp(8px, 0.8vw, 12px); /* the gutter between two panels */
+  --hair: 2px; /* what a picture leaves out all round: see below */
   /* leaning strokes that close into black, towards the foot and towards a side (tools/ink/shade.mjs) */
   --shade: url('/img/ink/shade.svg');
   --shade-l: url('/img/ink/shade-l.svg');
@@ -26,7 +27,7 @@
   object-fit: cover;
   /* its last dots all round are left out: where a screen's own dots fall between, they would show past the shade as a thin line; --cut: only
      at the sides where it ends on the page, not where it runs off the screen */
-  clip-path: inset(var(--cut, 1px));
+  clip-path: inset(var(--cut, var(--hair)));
 }
 /* ruled round, in a strip or where a picture has to end square */
 :is(.photo, .panel).is-ruled::after {
@@ -40,33 +41,33 @@
 
 /* ---------- The shade: a picture closes into black ----------
    <i class="shade"> at the foot; .is-left, .is-right, .is-top: at that side. --sh: how much of the picture it takes; the strokes stand in
-   the inner part of it, the rest is black. */
+   the inner part of it, the rest is black. It reaches 2px past the picture: with less, a page zoomed out shows the picture's last row. */
 .shade {
   position: absolute;
-  inset: auto 0 -1px;
+  inset: auto 0 -2px;
   z-index: 2;
   height: var(--sh, 46%);
   pointer-events: none;
   /* (the strokes begin a hair outside: a browser joins a tile's last row to its first, which would draw a line there) */
   background:
     var(--shade) 0 -3px / auto calc(62% + 6px) repeat-x,
-    linear-gradient(var(--ink) 0 0) 0 100% / 100% calc(38% + 1px) no-repeat;
+    linear-gradient(var(--ink) 0 0) 0 100% / 100% calc(38% + 2px) no-repeat;
 }
 .shade.is-top {
-  inset: -1px 0 auto;
+  inset: -2px 0 auto;
   rotate: 180deg;
 }
 .shade.is-left,
 .shade.is-right {
-  inset: 0 auto 0 -1px;
+  inset: 0 auto 0 -2px;
   width: var(--sh, 34%);
   height: auto;
   background:
     var(--shade-l) calc(100% + 3px) 0 / calc(74% + 6px) auto repeat-y,
-    linear-gradient(var(--ink) 0 0) 0 0 / calc(26% + 1px) 100% no-repeat;
+    linear-gradient(var(--ink) 0 0) 0 0 / calc(26% + 2px) 100% no-repeat;
 }
 .shade.is-right {
-  inset: 0 -1px 0 auto;
+  inset: 0 -2px 0 auto;
   rotate: 180deg;
 }
 
@@ -125,11 +126,11 @@
   margin-top: 1em;
 }
 .spread-art {
-  --cut: 1px 0 1px 1px;
+  --cut: var(--hair) 0 var(--hair) var(--hair);
   aspect-ratio: auto;
 }
 .spread.is-left .spread-art {
-  --cut: 1px 1px 1px 0;
+  --cut: var(--hair) var(--hair) var(--hair) 0;
 }
 :is(.spread-art, .vista-art) > :is(img, video) {
   object-position: var(--pos, 50% 30%);
@@ -169,7 +170,7 @@
 }
 @media (max-width: 899px) {
   .spread .spread-art {
-    --cut: 1px 0;
+    --cut: var(--hair) 0;
   }
   :is(.spread-art, .vista-art) {
     aspect-ratio: auto;
@@ -192,7 +193,7 @@
 
 /* ---------- A room across the whole screen, its words on its foot (Vista.astro) ---------- */
 .vista-art {
-  --cut: 1px 0;
+  --cut: var(--hair) 0;
   aspect-ratio: auto;
 }
 .vista-words {

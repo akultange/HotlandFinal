@@ -52,7 +52,7 @@
 :is(.res-one, .story-one) > img {
   width: 100%;
   height: auto;
-  clip-path: inset(1px); /* as every picture's (panels.css) */
+  clip-path: inset(var(--hair)); /* as every picture's (panels.css) */
 }
 .story-one > img {
   clip-path: inset(max(1px, var(--over, 0%)) 1px 1px);

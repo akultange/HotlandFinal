@@ -164,7 +164,7 @@ async function draw(browser, { name, film, from = 0, dur = Infinity, back, behin
   server.close();
 
   const played = back ? [...drawings, ...drawings.slice(1, -1).reverse()] : drawings;
-  const joined = program('join', `${folder}${name}.mp4`, RATE / EVERY, ...played);
+  const joined = program('join', `${folder}${name}.mp4`, RATE / EVERY, 0.35, ...played);
   mkdirSync(out || media, { recursive: true });
   const to = resolve(out || media, `ink-${name}`);
   const told = join(out || 'public/media', `ink-${name}`);

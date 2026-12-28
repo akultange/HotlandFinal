@@ -49,8 +49,8 @@ panels (`.is-ruled`).
 
 - `Spread` is a drawing beside words, `Vista` one as wide as the screen with words over it, `PosterCard` a night's poster,
   `PageTitle` a page's opening.
-- Some of them move: a film of the same shot, drawn frame by frame in the same ink at eight drawings a second
-  (`src/data/films.ts`). It plays while it is on the screen.
+- Some of them move (`src/data/films.ts`): a drawing brought to life, its smoke, its lamps and its faces a little on the move,
+  or a filmed shot drawn picture by picture in the same ink. It plays while it is on the screen.
 - What a drawing says in words is in its description (`alt`), and nothing is written inside it.
 
 ## Motion

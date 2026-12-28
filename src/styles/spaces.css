@@ -232,9 +232,6 @@
 .is-bar .sp-art {
   aspect-ratio: 1;
 }
-.kar-one-words .lead {
-  margin-top: 10px;
-}
 @media (max-width: 639px) {
   .kar-one {
     display: grid;
@@ -305,25 +302,16 @@
   }
   /* the two names at the right end on the page's right edge */
   .is-voice .sp-name,
-  .is-bar .kar-one-words {
+  .is-bar .sp-name {
     position: absolute;
     right: var(--pad);
   }
   .is-voice .sp-name {
     bottom: 8%;
   }
-  .is-bar .kar-one-words {
+  .is-bar .sp-name {
     top: calc(40 * var(--u));
   }
-}
-
-/* ---------- Until morning ---------- */
-.kar-dawn-side {
-  display: grid;
-  gap: 16px;
-}
-.kar-dawn-side .lead {
-  text-wrap: balance;
 }
 
 /* ==================== Интерьер ==================== */
@@ -344,7 +332,7 @@
   }
   .int .ptitle-art {
     position: absolute;
-    inset: calc(var(--hdr) + 14px - 0.0497 * var(--w)) auto auto calc(var(--left) + min(38vw, 650px) - 0.305 * var(--w));
+    inset: calc(var(--hdr) + 14px - 0.0497 * var(--w)) auto auto calc(var(--left) + min(40vw, 690px) - 0.305 * var(--w));
     width: var(--w);
     height: auto;
     aspect-ratio: 1920 / 1072;
@@ -367,7 +355,7 @@
 /* ---------- The main room ----------
    It ends in its own black under the round stages: the lamps and the chairs in front of them are left out. */
 .int-hall .vista-art > :is(img, video) {
-  clip-path: inset(1px 1px 16.2%);
+  clip-path: inset(var(--hair) var(--hair) 16.2%);
 }
 .int-hall .vista-art > .shade:not(.is-top) {
   display: none;
@@ -503,27 +491,34 @@
 @media (min-width: 640px) {
   .int-bar {
     --w: 56vw;
-    --room: calc(46vw - var(--pad));
+    --word: 52.5vw; /* where the word begins: on the black beside his shelves */
+    --room: calc(100vw - var(--word) - var(--pad));
     --over: clamp(80px, 9vw, 160px);
     padding-block: var(--over);
   }
   .int-bar .sp-art {
     width: var(--w);
-    margin-left: -6vw;
+  }
+  /* turned over: the barman's far shoulder leaves by the screen's side, his shelves stand beside the word */
+  .int-bar .sp-art > :is(img, video) {
+    scale: -1 1;
   }
   .int-bar-words {
     position: absolute;
     z-index: 3;
-    left: calc(var(--w) - 6vw);
+    left: var(--w);
     right: 0;
-    top: calc(var(--over) + 1.353 * var(--w)); /* the counter: 90.2% of the way down the drawing */
-    padding: 22px var(--left) 0 4vw;
+    top: calc(var(--over) + 1.37 * var(--w)); /* the counter: 91.3% of the way down the drawing */
+    padding-top: 22px;
     border-top: 2px solid var(--paper);
   }
   .int-bar-name {
     position: absolute;
-    left: 4vw;
+    left: calc(var(--word) - var(--w));
     bottom: calc(100% - 0.045em);
+  }
+  .int-bar-words .lead {
+    margin-left: calc(var(--word) - var(--w));
   }
 }
 @media (max-width: 639px) {
@@ -634,14 +629,20 @@
 }
 .int-hookah .sp-art {
   aspect-ratio: 1290 / 1602;
+  /* without the hookah's top, of which the crop would leave a piece, or the crumb of a line by her elbow; and ending a hair above the
+     crop's foot (--foot), so that no row of it shows past the shade */
   clip-path: polygon(
     0 0,
     100% 0,
     100% 36%,
     70% 36%,
-    70% 100%,
-    0 100%
-  ); /* without the hookah's top, of which the crop would leave a piece */
+    70% calc(var(--foot) - 3px),
+    33.5% calc(var(--foot) - 3px),
+    33.5% 52%,
+    26.5% 52%,
+    26.5% calc(var(--foot) - 3px),
+    0 calc(var(--foot) - 3px)
+  );
 }
 .int-hookah-crop > .shade {
   --sh: 20%;
@@ -657,6 +658,7 @@
     height: 61vw;
   }
   .int-hookah .sp-art {
+    --foot: 67vw;
     width: 92vw;
     margin: -6vw 0 0 -15vw;
   }
@@ -675,6 +677,7 @@
     height: 104vw;
   }
   .int-hookah .sp-art {
+    --foot: 115vw;
     width: 158vw;
     margin: -11vw 0 0 -37vw;
   }
@@ -748,6 +751,8 @@
   z-index: 1;
   display: block;
 }
+/* (the drawing is larger than its crop. Where the crop closes in strokes, the drawing itself ends 3px before it (--cut, panels.css):
+   cut by the crop alone, it would leave a thin line there) */
 .sp-next-crop {
   position: relative;
   display: flow-root;
@@ -798,6 +803,7 @@
     height: calc(0.52 * var(--w));
   }
   .int-next .sp-art {
+    --cut: calc(14.25% + 3px) var(--hair) calc(46.75% + 3px);
     width: var(--w);
     margin: calc(-0.19 * var(--w)) 0 0 calc(var(--left) + max(7vw, 96px));
   }
@@ -818,6 +824,7 @@
     height: 92vw;
   }
   .int-next .sp-art {
+    --cut: calc(13.68% + 3px) var(--hair) calc(45.74% + 3px);
     width: 170vw;
     margin: -31vw 0 0 -36vw;
   }
@@ -838,11 +845,9 @@
 /* Караоке: side by side, the main room running off the left side, as far as the end of its first round stage; it ends under the stages
    (.int-hall) */
 .kar-next .sp-art {
+  --cut: var(--hair) var(--hair) 16.2%;
   width: 192%;
   aspect-ratio: 16 / 9;
-}
-.kar-next .sp-art > :is(img, video) {
-  clip-path: inset(1px 1px 16.2%);
 }
 .kar-next .sp-next-crop {
   min-height: 0;
@@ -886,6 +891,7 @@
     padding: calc(var(--sec-y) * 0.6) var(--left) var(--sec-y) 0;
   }
   .kar-next .sp-art {
+    --cut: calc(4.06% + 3px) calc(51.46% + 3px) 16.2% var(--hair);
     width: 206%;
     margin-top: -4.7%;
   }

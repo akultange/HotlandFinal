@@ -26,6 +26,9 @@
 //   black           plain black
 //   plain           one even "tone", 0 black to 1 paper
 //   touch           "tone" to add, "mul" to multiply by, "red" 0 to 1, "lines" 0 to 1, "hard": 1 for no hatching, "deep": 1 dark, -1 bright
+//                   A tone may run on to "tone2": along "axis" [[x, y], [x, y]], from the line "la" to the line "lb" (a fold), or from "ctr" out to
+//                   "rad" (round light; without them, those of the shape itself). "ease" bends the way there, and "fade" (one or two pairs of
+//                   points) lets it sink by "fadeBy" from the first of a pair to the second. The shapes of "draw" take the same.
 //   zone            its own lo, hi, gam and loc
 //   skin, notskin, hair, nothair    where the program takes one thing for another
 //   locks, comb     which way the hair runs
@@ -139,7 +142,6 @@ func combField(_ lines: [[V2]], _ w: Int, _ h: Int) -> Grid<V2> {
 }
 struct Job { var sheet: Sheet; var strokes: Strokes; var pen: Pen }
 
-var PHASES: String? = nil
 func study(_ src: Img, _ c: Cfg, faces facesIn: [Face], person: Plane?, dbg: String?) -> Job {
   // --- size and crop
   let cr = c.a("crop") ?? [0, 0, 1, 1]; CROP = cr
@@ -474,8 +476,12 @@ func study(_ src: Img, _ c: Cfg, faces facesIn: [Face], person: Plane?, dbg: Str
       each(W, H) { i in let k = lm.p[i]; if k < 0.01 { return }; redP.p[i] = max(redP.p[i], k); if k > 0.5 { T.p[i] = 1; sheet.hard.p[i] = 1; sheet.keep.p[i] = 1; sheet.wl.p[i] = -1; sheet.bl.p[i] = -1; mouthM.p[i] = 1 } }
       // the skin right beside a lip is either light or shadow, never stripes: they would leave splinters along the red edge
       let rim = spread(zip2(lm, lm) { k, _ in k > 0.5 ? 1 : 0 }, max(2, Int(q.f("rim", 4))), true)
-      let shut = spread(spread(zip2(T, lm) { max($0, $1) }, 2, true), 2, false) // a dark ring thinner than four pixels is only the photograph's soft lip
+      // a dark ring of a pixel or two is only the photograph's soft lip; a wider shadow stays, with its tapered ends
+      let shut = spread(spread(zip2(T, lm) { max($0, $1) }, 1, true), 1, false)
       each(W, H) { i in if rim.p[i] > 0.5 && lm.p[i] <= 0.5 { T.p[i] = max(T.p[i], shut.p[i]); sheet.hard.p[i] = 1; sheet.bl.p[i] = -1; sheet.wl.p[i] = min(sheet.wl.p[i], -0.3) } }
+      // and no loose specks round the mouth
+      let near = spread(rim, 10, true), spot = zip2(T, lm) { max($0, $1) }; dropSmall(spot, cut: 0.5, area: Int(lw * q.f("speck", 0.9)), to: 1, above: false)
+      each(W, H) { i in if near.p[i] > 0.5 && lm.p[i] <= 0.5 { T.p[i] = max(T.p[i], spot.p[i]) } }
       for w in (m["white"] as? [[[NSNumber]]]) ?? [] {
         let pts = hand(Cfg(d: ["p": w]), "p"); if pts.count < 3 { continue }
         let wm = fillPoly(closedCurve(pts), W, H, soft: 0.5); each(W, H) { i in if wm.p[i] > 0.01 { redP.p[i] = min(redP.p[i], 1 - wm.p[i]); if wm.p[i] > 0.5 { T.p[i] = 1; sheet.bl.p[i] = -1; sheet.keep.p[i] = 1 } } }
@@ -485,15 +491,42 @@ func study(_ src: Img, _ c: Cfg, faces facesIn: [Face], person: Plane?, dbg: Str
   }
   tick("features")
 
+  // the tone of a shape: one value, or running from `tone` to `tone2` along `axis`, from the line `la` to the line `lb` (a fold), or from the middle of an ellipse to its edge
+  // (`ctr` and `rad` put that round light inside any other shape)
+  func ramp(_ s: Cfg) -> (Int) -> Float { // `fade` = one or two pairs of points: the tone sinks by `fadeBy` from the first of a pair to the second
+    let g = ramp0(s), fd = hand(s, "fade"); if fd.count < 2 { return g }
+    let by = s.f("fadeBy", 1.4), ps = stride(from: 0, to: fd.count - 1, by: 2).map { (fd[$0], fd[$0 + 1] - fd[$0]) }
+    return { i in var t = g(i); let c = V2(Float(i % W), Float(i / W))
+      for (a, d) in ps { let v = c - a, l = max(1, d.x * d.x + d.y * d.y); t -= by * powf(clampf((v.x * d.x + v.y * d.y) / l), 1.25) }
+      return t }
+  }
+  func ramp0(_ s: Cfg) -> (Int) -> Float {
+    let t0 = s.f("tone", 0); if !s.has("tone2") { return { _ in t0 } }
+    let t1 = s.f("tone2", 0), ease = s.f("ease", 1), ax = hand(s, "axis")
+    if ax.count > 1 { let a = ax[0], d = ax[1] - a, l = max(1, d.x * d.x + d.y * d.y); return { i in let v = V2(Float(i % W), Float(i / W)) - a; return mixf(t0, t1, powf(clampf((v.x * d.x + v.y * d.y) / l), ease)) } }
+    let la = hand(s, "la"), lb = hand(s, "lb")
+    if la.count > 1 && lb.count > 1 {
+      func far(_ p: V2, _ c: [V2]) -> Float {
+        var b: Float = 1e12
+        for i in 1..<c.count { let a = c[i - 1], d = c[i] - a, l = d.x * d.x + d.y * d.y, t = l > 0 ? clampf(((p.x - a.x) * d.x + (p.y - a.y) * d.y) / l) : 0, q = p - (a + d * t); b = min(b, q.x * q.x + q.y * q.y) }
+        return sqrtf(b)
+      }
+      return { i in let p = V2(Float(i % W), Float(i / W)), u = far(p, la), v = far(p, lb); return mixf(t0, t1, powf(u / max(0.01, u + v), ease)) }
+    }
+    let c0 = s.a("ctr") ?? s.a("c") ?? [0.5, 0.5], r0 = s.a("rad") ?? s.a("r") ?? [0.1, 0.1], rr = r0.count > 1 ? r0 : [r0[0], r0[0]]
+    let o = hand(Cfg(d: ["p": [[NSNumber(value: c0[0]), NSNumber(value: c0[1])], [NSNumber(value: c0[0] + rr[0]), NSNumber(value: c0[1] + rr[1])]]]), "p"), rx = max(1, o[1].x - o[0].x), ry = max(1, o[1].y - o[0].y)
+    return { i in let u = (Float(i % W) - o[0].x) / rx, v = (Float(i / W) - o[0].y) / ry; return mixf(t0, t1, powf(clampf(sqrtf(u * u + v * v)), ease)) }
+  }
+
   // --- local touches by hand
   let dp = Plane(W, H, 0) // -1 bright red, 1 dark red, 0 as the photograph says
   for s in c.list("touch") {
-    let m = shapeMask(s, W, H), t = s.f("tone", 0), k = s.f("mul", 1), l = s.f("lines", 1), r = s.f("red", -1), hd = s.f("hard", -1), dk = s.f("deep", 0)
+    let m = shapeMask(s, W, H), tn = ramp(s), k = s.f("mul", 1), l = s.f("lines", 1), r = s.f("red", -1), hd = s.f("hard", -1), dk = s.f("deep", 0)
     each(W, H) { i in
       var a = m.p[i]; if a <= 0.002 { return }
       let edge = a; if r > 0.5 { a = smooth(0.4, 0.6, a) }
-      T.p[i] = clampf(T.p[i] * mixf(1, k, a) + t * a)
-      if l < 1 { sheet.wl.p[i] -= (1 - l) * a * 4; sheet.bl.p[i] -= (1 - l) * a * 4 }
+      T.p[i] = clampf(T.p[i] * mixf(1, k, a) + tn(i) * a)
+      if l < 1 { let g = (1 - l) * a; sheet.wl.p[i] = mixf(sheet.wl.p[i], min(sheet.wl.p[i], 0) - 4, g); sheet.bl.p[i] = mixf(sheet.bl.p[i], min(sheet.bl.p[i], 0) - 4, g) }
       if r >= 0 { let was = redP.p[i]; redP.p[i] = mixf(was, r, r > 0.5 ? smooth(0.04, 0.2, edge) : a); if r > 0.5 && mixf(was, r, a) < 0.5 { T.p[i] *= 1 - smooth(0.02, 0.3, edge); if edge > 0.04 { sheet.wl.p[i] = min(sheet.wl.p[i], -0.6) } } }
       if hd >= 0 { sheet.hard.p[i] = mixf(sheet.hard.p[i], hd, a) }
       if dk != 0 && a > 0.5 { dp.p[i] = dk }
@@ -537,8 +570,8 @@ func study(_ src: Img, _ c: Cfg, faces facesIn: [Face], person: Plane?, dbg: Str
     }
     if s.f("fill", 0) > 0 {
       let q = hand(s, "p"); if q.count < 3 { continue }
-      let m = fillPoly(s.f("round", 0) > 0 ? closedCurve(q) : q, W, H, soft: 0.6), k0 = s.s("ink") ?? "paper", ink = k0 == "deep" ? "red" : k0, dk: Float = k0 == "deep" ? 1 : -1, t = s.f("tone", -1)
-      each(W, H) { i in let a = m.p[i]; if a < 0.01 { return }; let v = (a - 0.5) * 2.4; if a > 0.5 { dp.p[i] = dk }
+      let m = fillPoly(s.f("round", 0) > 0 ? closedCurve(q) : q, W, H, soft: 0.6), k0 = s.s("ink") ?? "paper", ink = k0 == "deep" ? "red" : k0, dk: Float = k0 == "deep" ? 1 : -1, toned = s.has("tone"), tn = ramp(s)
+      each(W, H) { i in let a = m.p[i]; if a < 0.01 { return }; let v = (a - 0.5) * 2.4, t = toned ? max(0, tn(i)) : -1; if a > 0.5 { dp.p[i] = dk }
         if t >= 0 { sheet.bl.p[i] = min(sheet.bl.p[i], -v); sheet.wl.p[i] = min(sheet.wl.p[i], ink == "red" ? -0.6 : -v); T.p[i] = ink == "red" ? (a > 0.5 ? t : 0) : mixf(T.p[i], t, a); if ink == "red" { redP.p[i] = 1; dp.p[i] = dk }; if a > 0.5 { redP.p[i] = ink == "red" ? 1 : 0; sheet.hard.p[i] = 0; sheet.jit.p[i] = 0; sheet.cap.p[i] = 1 } }
         else if ink == "black" { sheet.wl.p[i] = min(sheet.wl.p[i], -v); sheet.bl.p[i] = max(sheet.bl.p[i], v); if a > 0.5 { T.p[i] = 0 }; if a > 0.8 { redP.p[i] = 0 } }
         else { sheet.bl.p[i] = min(sheet.bl.p[i], -v); sheet.wl.p[i] = max(sheet.wl.p[i], v); if a > 0.5 { sheet.keep.p[i] = 1 }; if a > 0.3 { redP.p[i] = ink == "red" ? 1 : 0 } } }
@@ -603,9 +636,7 @@ func study(_ src: Img, _ c: Cfg, faces facesIn: [Face], person: Plane?, dbg: Str
   }
   // on film the strokes of the last frame are the start of this one, so that they stay where they are
   var last: Grid<V2>? = nil
-  if let f = PHASES, let d = FileManager.default.contents(atPath: f), d.count == dir.n * MemoryLayout<V2>.stride { let g = Grid<V2>(gwN, ghN, V2()); _ = d.withUnsafeBytes { memcpy(g.p, $0.baseAddress!, d.count) }; last = g }
   let lev = Strokes.solve(dir: dir, spacing: sp, step: step, lean: V2(-sinf(la), cosf(la)), from: last)
-  if let f = PHASES { try? Data(bytes: lev.z.p, count: lev.z.n * MemoryLayout<V2>.stride).write(to: URL(fileURLWithPath: f)) }
   let sdn = UInt64(c.i("seed", 1))
   let strokes = Strokes(base: lev, noise: strokeNoise(W, H, lev, len: 26, across: 1.6, seed: sdn), locks: anyHair ? strokeNoise(W, H, lev, len: 44, across: 5.5, seed: sdn &+ 77) : nil)
   tick("strokes")

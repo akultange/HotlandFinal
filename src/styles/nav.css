@@ -457,10 +457,12 @@ html.hdr-hide .hdr {
 }
 .mnav-act {
   display: flex;
-  align-items: center;
   gap: 8px;
   width: 100%;
   max-width: 480px;
+}
+.mnav-act > .mbar-call {
+  height: auto; /* as tall as the button beside it */
 }
 .mnav-book {
   flex: 1;

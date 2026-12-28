@@ -12,9 +12,9 @@ export type SpaceNext = { page: 'karaoke' | 'interior' } & Required<Room>;
 const hall: Art = {
   img: 'ink-laser.webp',
   alt: {
-    ru: 'Главный зал: белые лучи лазеров, хрустальные люстры, круглые сцены в красном свете',
-    en: 'The main room: white laser beams, crystal chandeliers, round stages in red light',
-    zh: '主厅：白色激光束、水晶吊灯、红光中的圆形舞台',
+    ru: 'Главный зал: белые лучи лазеров, хрустальные люстры, круглые красные сцены с микрофонами, столики с лампами и бархатные диваны',
+    en: 'The main room: white laser beams, crystal chandeliers, round red stages with microphones, lamplit tables and velvet sofas',
+    zh: '主厅：白色激光束、水晶吊灯、立着麦克风的红色圆形舞台、点着灯的小桌和天鹅绒沙发',
   },
 };
 const mic: Art = {
@@ -58,7 +58,7 @@ export const interior = {
     stage: {
       img: 'ink-eclipse.webp',
       alt: {
-        ru: 'Сцена: три танцовщицы силуэтами в белом круге света, внизу красный дым',
+        ru: 'Сцена: силуэты трёх танцоров в белом круге света, внизу красный дым',
         en: 'The stage: three dancers in silhouette in a white disc of light, red smoke below',
         zh: '舞台：白色光圈中三位舞者的剪影，脚下是红色烟雾',
       },
@@ -122,9 +122,9 @@ export const interior = {
     art: {
       img: 'ink-stairs.webp',
       alt: {
-        ru: 'Девушка в длинном чёрном платье спускается по винтовой лестнице под красным кругом света',
-        en: 'A woman in a long black gown comes down the spiral staircase under a red ring of light',
-        zh: '身着黑色长裙的女子在红色光环下走下旋转楼梯',
+        ru: 'Девушка в длинном чёрном платье спускается по лестнице, рука на красных перилах, над ней красный круглый плафон',
+        en: 'A woman in a long black gown comes down the stairs, her hand on the red rail, a round red lamp above her',
+        zh: '身着黑色长裙的女子手扶红色扶手走下楼梯，头顶是一盏红色圆灯',
       },
     },
   } as Room,
@@ -154,7 +154,7 @@ export const interior = {
 
 export const karaoke = {
   title: { ru: 'Караоке', en: 'Karaoke', zh: '卡拉OK' } as L,
-  sub: { ru: 'Плейлист ваш', en: 'The playlist is yours', zh: '歌单由您决定' } as L,
+  sub: { ru: 'Каждую ночь до\u00a0утра', en: 'Every night until morning', zh: '每晚直到清晨' } as L,
   lead: {
     ru: 'Караоке-зал только для вашей компании, бар до закрытия.',
     en: 'A karaoke room for your company only, and the bar until closing.',
@@ -192,7 +192,6 @@ export const karaoke = {
   } as Room,
   bar: {
     name: { ru: 'Бар', en: 'The bar', zh: '酒吧' },
-    line: { ru: 'До закрытия.', en: 'Until closing.', zh: '营业至打烊。' },
     art: {
       img: 'ink-glove.webp',
       alt: {

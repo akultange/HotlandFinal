@@ -249,7 +249,9 @@ const script = {
      *  date, for a night without a poster. */
     function said({ type, card, day, occasion, wishes = [] }: Preset, names: Names, locale: string) {
       const on = day
-        ? new Date(`${day}T00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+        ? new Date(`${day}T00:00`)
+            .toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+            .replace(/(\d) /, '$1\u00a0') // «29 января» stays on one line
         : '';
       return {
         kind: [type && names.kinds[type], card && names.cards[card]].filter(Boolean).join(' · '),

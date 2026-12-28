@@ -41,22 +41,23 @@ main:has(> .legal) .ptitle-name {
   /* a long address, an e-mail or a link, breaks rather than run off a phone's screen */
   overflow-wrap: anywhere;
 }
-/* a list inside a part: each line after a short stroke */
+/* a list inside a part: each line after a dot of ink */
 .legal-list {
   display: grid;
   gap: 0.6em;
 }
 .legal-list li {
   position: relative;
-  padding-left: 28px;
+  padding-left: 22px;
 }
 .legal-list li::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 0.76em;
-  width: 14px;
-  height: 2px;
+  left: 2px;
+  top: 0.66em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--muted);
 }
 .legal .prose > .legal-sign {

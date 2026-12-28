@@ -224,7 +224,7 @@ html[lang='zh-Hans'] .mlist:has(.pr-from) .pr:not(.req):not(:has(.pr-from)) {
 .bm-art img {
   position: absolute;
   max-width: none;
-  clip-path: inset(1px); /* as in panels.css: its last dots could show past the shade as a thin line */
+  clip-path: inset(var(--hair)); /* as in panels.css: its last dots could show past the shade as a thin line */
 }
 .bm-art.is-bar img {
   aspect-ratio: 1440 / 552;
@@ -232,7 +232,7 @@ html[lang='zh-Hans'] .mlist:has(.pr-from) .pr:not(.req):not(:has(.pr-from)) {
 /* (this one goes on past the stage's foot: it is cut a little sooner, under the black of the strokes) */
 .bm-art.is-entry img {
   aspect-ratio: 1067 / 1600;
-  clip-path: inset(1px 1px calc(100% - 1.05 * var(--h)) 1px);
+  clip-path: inset(var(--hair) var(--hair) calc(100% - 1.05 * var(--h)) var(--hair));
 }
 .bm-art.is-kitchen img {
   inset: 0;

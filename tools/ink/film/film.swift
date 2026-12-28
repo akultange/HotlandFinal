@@ -2,7 +2,7 @@
 //   film faces PICTURE ...            where the faces in each are, their jaws, brows, eyes and lips, in pixels from the top left corner: .json
 //                                     beside it
 //   film people PICTURE ...           who is in each, white on black: -people.png beside it
-//   film join FILM.mp4 8 PICTURE ...  pictures into a film (H.264), so many a second
+//   film join FILM.mp4 8 0.35 PICTURE ...  pictures into a film (H.264): so many a second, of a quality between 0 and 1
 import AVFoundation
 import CoreImage
 import ImageIO
@@ -52,7 +52,7 @@ func people(_ path: String) throws {
 }
 
 /// The film is marked as sRGB, so that a browser shows its black and its paper as it shows the page's.
-func join(_ film: String, _ rate: Int32, _ pictures: [String]) throws {
+func join(_ film: String, _ rate: Int32, _ quality: Double, _ pictures: [String]) throws {
   let url = URL(fileURLWithPath: film), first = load(pictures[0]), w = first.width, h = first.height, space = CGColorSpace(name: CGColorSpace.sRGB)!
   try? FileManager.default.removeItem(at: url)
   let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
@@ -65,7 +65,7 @@ func join(_ film: String, _ rate: Int32, _ pictures: [String]) throws {
     ],
     AVVideoCompressionPropertiesKey: [
       AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel, AVVideoH264EntropyModeKey: AVVideoH264EntropyModeCABAC,
-      AVVideoQualityKey: 0.35, AVVideoMaxKeyFrameIntervalKey: 24, AVVideoAllowFrameReorderingKey: true, AVVideoExpectedSourceFrameRateKey: rate,
+      AVVideoQualityKey: quality, AVVideoMaxKeyFrameIntervalKey: 24, AVVideoAllowFrameReorderingKey: true, AVVideoExpectedSourceFrameRateKey: rate,
     ] as [String: Any],
   ])
   input.expectsMediaDataInRealTime = false
@@ -104,7 +104,7 @@ do {
   switch words.first {
   case "faces": for path in words.dropFirst() { try autoreleasepool { try faces(path) } }
   case "people": for path in words.dropFirst() { try autoreleasepool { try people(path) } }
-  case "join" where words.count > 3: try join(words[1], Int32(words[2])!, Array(words[3...]))
-  default: die("film faces|people PICTURE ...  or  film join FILM.mp4 8 PICTURE ...")
+  case "join" where words.count > 4: try join(words[1], Int32(words[2])!, Double(words[3])!, Array(words[4...]))
+  default: die("film faces|people PICTURE ...  or  film join FILM.mp4 8 0.35 PICTURE ...")
   }
 } catch { die("\(error)") }

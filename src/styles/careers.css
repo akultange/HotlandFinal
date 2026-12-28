@@ -2,7 +2,7 @@
 
 /* the drawing runs off the screen: it reaches its very edge */
 .crew-fig.panel {
-  --cut: 1px 0;
+  --cut: var(--hair) 0;
 }
 
 /* ---------- The roles ----------

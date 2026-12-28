@@ -24,7 +24,7 @@ const L = {
     go: tr(parties.cta, lang),
     lead: 'Оставьте имя и телефон. Менеджер перезвонит и подтвердит бронь.',
     alt: 'Рисунок тушью: стол в лучах красного света, шампанское в ведре со льдом, бокалы, свеча в стакане, позади диваны',
-    ask: 'Менеджер может перезвонить вам сам.',
+    ask: 'Если удобнее голосом.',
   },
   en: {
     title: 'Booking',
@@ -35,7 +35,7 @@ const L = {
     go: t.bookTable,
     lead: 'Leave your name and phone. Your manager calls back to confirm.',
     alt: 'An ink drawing: a table under beams of red light, champagne in an ice bucket, glasses, a candle, sofas behind it',
-    ask: 'Your manager can call you back.',
+    ask: 'If you would rather talk.',
   },
   zh: {
     title: '预订',
@@ -45,7 +45,7 @@ const L = {
     go: t.bookTable,
     lead: '留下姓名和电话，经理会回电确认预订。',
     alt: '墨线画：红色光束下的桌子，冰桶里的香槟，酒杯，玻璃杯中的蜡烛，后面是沙发',
-    ask: '经理可以给您回电。',
+    ask: '如果您更想通话。',
   },
 }[lang];
 // The two messengers the club has (site.ts).
@@ -61,7 +61,7 @@ const terms = f.termsTitle.replace(/ (\S{1,2}) /, ' $1\u00a0');
   <PageTitle
     title={L.name}
     sub={L.sub}
-    art={{ src: media('ink-table.webp'), alt: L.alt, pos: '6% 50%', posM: '22% 50%' }}
+    art={{ src: media('ink-table.webp'), alt: L.alt, pos: '12% 50%', posM: '22% 50%' }}
   >
     <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">
       {L.go}

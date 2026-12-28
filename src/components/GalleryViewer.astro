@@ -46,6 +46,9 @@ const { lang } = Astro.props;
       at = 0,
       turn = 0;
 
+    /** A wide film on an upright phone keeps its panel's crop, or it would be a strip of the screen, smaller than the panel. */
+    const crops = (panel: HTMLElement, shape: number) => !!panel.dataset.film && shape > 1 && innerHeight > innerWidth;
+
     /** A panel's drawing, as large as this screen has room for; until it has come, the copy the page already shows. */
     function large(panel: HTMLElement) {
       const small = panel.querySelector('img')!;
@@ -58,7 +61,7 @@ const { lang } = Astro.props;
       img.draggable = false;
       img.style.setProperty('--shape', shape.toFixed(4));
       if (here) img.style.backgroundImage = `url("${small.currentSrc}")`;
-      img.sizes = `min(100vw, ${Math.round(100 * shape)}vh)`;
+      img.sizes = crops(panel, shape) ? `${Math.round(150 * shape)}vw` : `min(100vw, ${Math.round(100 * shape)}vh)`;
       img.srcset = small.srcset;
       img.src = small.src;
       return img;
@@ -78,6 +81,10 @@ const { lang } = Astro.props;
       const clear = () => under.forEach((el) => el.remove());
       const sheet = document.createElement('div');
       sheet.className = 'gxv-sheet';
+      if (crops(panel, Number(img.style.getPropertyValue('--shape')))) {
+        sheet.classList.add('is-cropped');
+        sheet.style.setProperty('--pos', getComputedStyle(panel).getPropertyValue('--pos'));
+      }
       sheet.append(img);
       stage.append(sheet);
       if (way && moving)

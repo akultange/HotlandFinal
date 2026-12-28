@@ -339,6 +339,18 @@ html.motion .gxv.gxv-out {
   color: transparent; /* a drawing that has not come says nothing in its place */
   background: 50% 50% / 100% 100% no-repeat;
 }
+/* a wide film on an upright phone: the panel's own crop, as large as the screen has room for between its keys */
+@media (orientation: portrait) {
+  .gxv-sheet.is-cropped > :is(img, video) {
+    width: 100vw;
+    height: min(100dvh - 160px, 150vw);
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: var(--pos);
+    background-position: var(--pos);
+    background-size: cover;
+  }
+}
 .gxv-sheet > video:not(.is-live) {
   opacity: 0;
 }

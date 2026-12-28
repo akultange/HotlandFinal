@@ -80,7 +80,7 @@ export const night = {
       },
       img: 'ink-eclipse.webp',
       alt: {
-        ru: 'Рисунок тушью: три танцовщицы на сцене перед огромным белым кругом света, у их ног красный дым',
+        ru: 'Рисунок тушью: трое танцоров на сцене перед огромным белым кругом света, у их ног красный дым',
         en: 'An ink drawing: three dancers on stage before a huge white disc of light, red smoke at their feet',
         zh: '水墨画：舞台上的三位舞者，身后是一轮巨大的白光，脚边红烟弥漫',
       },
@@ -110,9 +110,9 @@ export const night = {
       },
       img: 'ink-morning.webp',
       alt: {
-        ru: 'Рисунок тушью: под утро девушка в платье с блёстками улыбается, рядом сидит мужчина, горит лампа, а в окне уже светло',
-        en: 'An ink drawing: towards morning a woman in a sequin dress smiles, a man sits beside her, a lamp still burns and the window is already light',
-        zh: '水墨画：清晨将至，身着亮片裙的女子面带微笑，身旁坐着一位男子，灯还亮着，窗外却已发白',
+        ru: 'Рисунок тушью: под утро девушка в платье с блёстками улыбается, в одной руке у неё бокал, в другой туфля; лампы ещё горят, а в окне уже светло',
+        en: 'An ink drawing: towards morning a woman in a sequin dress smiles, a glass in one hand and her shoe in the other; the lamps still burn and the window is already light',
+        zh: '水墨画：清晨将至，身着亮片裙的女子面带微笑，一手举杯，一手提着高跟鞋，灯还亮着，窗外却已发白',
       },
     },
   ] as Act[],
@@ -625,7 +625,7 @@ export const occasions: Occasion[] = [
     other: {
       img: 'ink-eclipse.webp',
       alt: {
-        ru: 'Рисунок тушью. Сцена: три танцовщицы силуэтами в белом круге света, внизу красный дым',
+        ru: 'Рисунок тушью. Сцена: силуэты трёх танцоров в белом круге света, внизу красный дым',
         en: 'An ink drawing. The stage: three dancers in silhouette in a white disc of light, red smoke below',
         zh: '水墨画。舞台：白色光圈中三位舞者的剪影，脚下是红色烟雾',
       },
@@ -741,9 +741,9 @@ export const barMenu = {
     entry: {
       img: 'ink-hostess.webp',
       alt: {
-        ru: 'Рисунок тушью: хостес в платье-смокинге стоит у красного бархатного каната и улыбается',
-        en: 'An ink drawing: the hostess in a tuxedo dress stands behind a red velvet rope and smiles',
-        zh: '水墨画：身着燕尾礼服裙的女接待站在红色天鹅绒围绳后，面带微笑',
+        ru: 'Рисунок тушью: хостес в смокинге стоит у красного бархатного каната и улыбается',
+        en: 'An ink drawing: the hostess in a tuxedo stands by a red velvet rope and smiles',
+        zh: '水墨画：身着燕尾服的女接待站在红色天鹅绒围绳旁，面带微笑',
       },
     },
   } as Record<'bar' | 'kitchen' | 'entry', Shot>,
@@ -864,9 +864,9 @@ export const entryShows: Item[] = [
   it('Особый вечер', 'Special night', '特别之夜', 3000, {
     from: true,
     desc: d(
-      'Куршевель, Бархат, Ритуал: даты в Афише',
-      'Courchevel, Velvet, Ritual: dates in Events',
-      'Courchevel、Velvet、Ritual：日期见活动页',
+      'Courchevel, Velvet, Ritual: дату подскажет менеджер',
+      'Courchevel, Velvet, Ritual: your manager will tell you the date',
+      'Courchevel、Velvet、Ritual：日期请咨询经理',
     ),
   }),
   it('Номер у вашего стола', 'A performance at your table', '桌边表演', 5000, {

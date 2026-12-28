@@ -196,10 +196,15 @@ html.docking.hl-off .hdr .hdr-name {
 .hv-btn {
   pointer-events: auto;
 }
-/* on a phone a way to book is always on the screen already: the bar under the thumb, or the header's number on its side */
-@media (max-width: 899px), (orientation: landscape) and (max-height: 500px) {
+/* a phone books by the bar under the thumb; held sideways it has no bar, and keeps the button */
+@media (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
   .hv-act {
     display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hv-act {
+    bottom: 26px;
   }
 }
 /* The scene's pause and play switch (WCAG 2.2.2), for the keyboard: seen while it has the focus. */

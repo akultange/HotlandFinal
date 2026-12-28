@@ -35,14 +35,31 @@ node tools/ink/ink.mjs photo.jpg courchevel        # makes public/media/ink-cour
   picture high. Crop it first as it is to stand.
 - Look at the result at full size, the eyes and the mouth above all. `tools/ink/settings.json` holds what was set by hand for
   the pictures there are; a new one can be given the same: `node tools/ink/ink.mjs photo.jpg name black=0.4 …`, and the head of
-  `tools/ink/src/look.swift` lists what can be said.
+  `tools/ink/src/look.swift` lists what can be said. `node tools/ink/ink.mjs tower` draws one the site has again.
+- Three are not made from a photograph alone: the glass on the membership page is drawn by `tools/ink/whisky.mjs`, the Ritual
+  poster is drawn from nothing, and so is the house of `bachelor`, over which the men at its doors are laid as a layer,
+  `tools/ink/men.webp`.
 - Then its description (`alt`) in the three languages: what is in the drawing. That is what search engines and screen readers get.
 
 The build makes the smaller copies.
 
 ## Films
 
-A drawing can move: a film is drawn picture by picture, eight a second. This needs the Mac as well, and Chrome on it.
+A drawing can move in two ways. Both need the Mac as well.
+
+**A drawing brought to life.** The smoke rises, a lamp swings, she blinks: the parts of a drawing the site has are cut out along
+their own strokes and moved, twelve pictures a second, round and round.
+
+```sh
+node tools/ink/move.mjs mic                        # makes public/media/ink-mic.mp4 of ink-mic.webp, in about a minute
+```
+
+- How each of them moves is written in `tools/ink/moves.mjs`; its head says what can be said there. Small movements look best:
+  a breath, a turn of the head, one blink in five seconds.
+- When such a drawing is drawn again, its film is made again too.
+- `src/data/films.ts` says which drawings have a film. Wherever the site shows the drawing, the film then plays over it.
+
+**A filmed shot, drawn** picture by picture, eight a second. Chrome is needed too.
 
 ```sh
 node tools/ink/film.mjs film.mp4 lounge            # makes public/media/ink-lounge.mp4, and ink-lounge.webp, its first drawing

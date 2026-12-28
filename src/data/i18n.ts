@@ -68,7 +68,7 @@ export const ui = {
       shortPhone: 'Проверьте номер телефона.',
       needConsent: 'Отметьте согласие на обработку данных.',
       submit: 'Отправить',
-      faster: 'В мессенджере быстрее',
+      faster: 'В мессенджере быстрее.',
       termsTitle: 'Коротко об условиях',
       terms: [
         'Депозит и минимальный счёт назовёт менеджер, когда подтвердит бронь.',
@@ -138,7 +138,7 @@ export const ui = {
       shortPhone: 'Please check the phone number.',
       needConsent: 'Please tick the consent box.',
       submit: 'Send',
-      faster: 'Quicker by message',
+      faster: 'Quicker by message.',
       termsTitle: 'Terms in short',
       terms: [
         'Your manager will tell you the deposit and minimum spend when confirming.',
@@ -208,7 +208,7 @@ export const ui = {
       shortPhone: '请检查电话号码。',
       needConsent: '请勾选同意处理个人数据。',
       submit: '提交',
-      faster: '通过即时通讯更快',
+      faster: '通过即时通讯更快。',
       termsTitle: '简要条款',
       terms: [
         '押金和最低消费将由经理在确认预订时告知。',

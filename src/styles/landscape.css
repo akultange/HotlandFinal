@@ -26,6 +26,9 @@
     gap: 20px clamp(24px, 5vw, 56px);
     padding-top: 4px;
   }
+  .mnav-crack {
+    display: none; /* it would run under the contacts */
+  }
   .mnav-info {
     margin-top: 0;
     gap: 18px;

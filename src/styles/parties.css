@@ -80,7 +80,7 @@
   object-fit: cover;
 }
 .pty-shot > :is(img, video) {
-  clip-path: inset(1px); /* as every picture's (panels.css) */
+  clip-path: inset(var(--hair)); /* as every picture's (panels.css) */
 }
 .pty-shot:not(.on, .was) {
   visibility: hidden;
