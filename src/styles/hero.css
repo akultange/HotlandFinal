@@ -106,7 +106,12 @@
   background:
     radial-gradient(70% 34% at 50% calc(var(--ny) + 1%), rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 72%),
     linear-gradient(180deg, rgb(0 0 0 / 0.55) 0, rgb(0 0 0 / 0) 26%),
-    linear-gradient(0deg, rgb(12 12 12 / 0.9) 0, rgb(12 12 12 / 0.45) 34%, rgb(12 12 12 / 0) 60%);
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--wall) 90%, transparent) 0,
+      color-mix(in srgb, var(--wall) 45%, transparent) 34%,
+      transparent 60%
+    );
 }
 
 /* ---------- The logo ----------

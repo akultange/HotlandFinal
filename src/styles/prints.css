@@ -3,7 +3,9 @@
 
 :root {
   --edge: 1px solid rgb(167 174 179 / 0.16);
-  --grade: none; /* the photographs are graded in their files (tools/grade); a frame that wants more sets this */
+  /* the photographs and the films are graded in their files (tools/grade), down to #0c0c0c; this takes them the rest of the way
+     to the wall. A frame that wants more sets its own */
+  --grade: contrast(1.075);
   /* a room's edge: one curve over one distance, set in the screen's measure rather than the room's */
   --fade-d: min(clamp(150px, 34svh, 320px), 34%);
   --fade-foot: linear-gradient(
@@ -47,6 +49,9 @@
 }
 :is(.photo, .ptitle-media, .poster-shot) {
   isolation: isolate;
+}
+:is(.photo, .ptitle-media, .poster-shot, .sp-print, .sp-hero-media, .pty-stage, .nta-stage, .nta-card-pic, .gxf-media),
+:is(.mco-pic, .ab-entry-ph) {
   filter: var(--grade);
 }
 :is(.photo, .ptitle-media, .poster-shot) :is(img, video) {
@@ -81,8 +86,8 @@
   background: linear-gradient(
     180deg,
     transparent 0 38%,
-    rgb(12 12 12 / 0.55) 47%,
-    rgb(12 12 12 / 0.93) 56%,
+    color-mix(in srgb, var(--wall) 55%, transparent) 47%,
+    color-mix(in srgb, var(--wall) 93%, transparent) 56%,
     var(--room-black) 62%
   );
 }

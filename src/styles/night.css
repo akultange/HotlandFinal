@@ -115,7 +115,11 @@
   z-index: 1;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(70% 85% at 50% 30%, rgb(12 12 12 / 0.7), rgb(12 12 12 / 0.97) 70%);
+  background: radial-gradient(
+    70% 85% at 50% 30%,
+    color-mix(in srgb, var(--wall) 70%, transparent),
+    color-mix(in srgb, var(--wall) 97%, transparent) 70%
+  );
 }
 .nta-stage.is-dimming .nta-dark {
   animation: nta-lights 1.05s cubic-bezier(0.4, 0, 0.2, 1) both;

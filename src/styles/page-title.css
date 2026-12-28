@@ -73,7 +73,7 @@
   }
 }
 .ptitle-media {
-  --grade: brightness(0.94);
+  --grade: contrast(1.075) brightness(0.94);
   position: relative;
   overflow: clip;
   min-width: 0;

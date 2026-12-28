@@ -174,8 +174,8 @@ html.motion.gate-past .gxn-top {
   gap: 7px;
   color: #b6babd;
   text-shadow:
-    0 0 2px rgb(12 12 12 / 0.8),
-    0 0 12px rgb(12 12 12 / 0.9);
+    0 0 2px color-mix(in srgb, var(--wall) 80%, transparent),
+    0 0 12px color-mix(in srgb, var(--wall) 90%, transparent);
 }
 .gxn-walk .gxn-name {
   font-size: 15.5px;
@@ -282,7 +282,7 @@ html:not(.js) .gxd-item:not(.wide) {
   aspect-ratio: var(--r);
   overflow: hidden;
   isolation: isolate;
-  background: #0b0b0c;
+  background: var(--room-black);
 }
 .gxd:not(.is-3d) .gxd-ph {
   outline: var(--edge);

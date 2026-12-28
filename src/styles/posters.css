@@ -108,7 +108,12 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--room-black) 0, rgb(12 12 12 / 0.62) 22%, rgb(12 12 12 / 0) 44%);
+  background: linear-gradient(
+    180deg,
+    var(--room-black) 0,
+    color-mix(in srgb, var(--wall) 62%, transparent) 22%,
+    transparent 44%
+  );
 }
 
 /* The name, centred over her, as she stands in the middle of her poster. */

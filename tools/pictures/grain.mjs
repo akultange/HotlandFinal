@@ -1,4 +1,4 @@
-// The grain over every page (styles/wall.css): a tile of white points, each at one of sixteen strengths, 3.5% of white on average.
+// The grain over every page (styles/wall.css): a tile of white points, each at one of sixteen strengths, 2.9% of white on average.
 // Its slow, wide patches are taken out, so it lies even and its repeat is never seen; and it is as fine as the screen: a point of
 // it to a point of the screen (--grain-size).
 //   node tools/pictures/grain.mjs
@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 
 const SIZE = 240, // divides by every common screen's density: 1, 1.25, 1.5, 2, 2.5, 3, 4
-  MEAN = 8.95, // of 255: what lifts the wall, #0c0c0c, to #141414, as browsers round it
-  SPREAD = 3.05,
+  MEAN = 7.4, // of 255: what lifts the wall, #030303, to #0a0a0a, as browsers round it
+  SPREAD = 2.7,
   PATCH = 2.2; // anything wider than about so many points is taken out
 
 let seed = 20;

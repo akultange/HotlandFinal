@@ -9,10 +9,10 @@
   --peek-fade: linear-gradient(90deg, #000 calc(100% - 60px), rgba(0, 0, 0, 0));
 
   /* ---------- Colour: the brandbook's ----------
-     The brandbook's white for words (#ececed: 15:1 on the wall as the eye sees it, under its grain), flat steel for the quieter
+     The brandbook's white for words (#ececed: 16:1 on the wall as the eye sees it, under its grain), flat steel for the quieter
      ones (#9aa1a6: 7:1). */
-  --wall: #0c0c0c; /* the ground: the wall */
-  --wall-seen: #141414; /* the same, as the grain over it leaves it: what stands above the grain */
+  --wall: #030303; /* the ground: the wall */
+  --wall-seen: #0a0a0a; /* the same, as the grain over it leaves it: what stands above the grain */
   --lacquer: #070707; /* depth: behind the door, inside a frame */
   --steel: #2a2c2f; /* blackened steel: controls, the dock, a plate */
   --steel-hi: #a7aeb3; /* flat steel (the gradient's middle): small marks, arrows, counters */
@@ -52,7 +52,7 @@
   --rule: rgba(236, 236, 237, 0.12);
   --rule-2: rgba(167, 174, 179, 0.38); /* a hairline that frames or heads something: steel */
   --row-y: clamp(18px, 1.8vw, 26px); /* the air in a row between two hairlines */
-  --room-black: #0c0c0c; /* the black the pictures and the rooms go down to: the wall's own */
+  --room-black: var(--wall); /* the black the pictures and the rooms go down to: the wall's own */
   /* motion: slow and heavy, as the door moves */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;

@@ -14,8 +14,9 @@ export interface Line {
 /** The numbers of one short piece: its two ends (x0 y0 x1 y1), how far and which way the wall is drawn apart at each, the
  *  scroll at which each goes, the light at each, the hair it is before it opens (half its width at each end), a chance. */
 export const PIECE = 15;
-/** Of a stretch of light on the wall: its ends, the scroll and the light at each, its reach. */
-export const GLOW = 9;
+/** Of a stretch of light on the wall: its ends, the scroll and the red at each, how strong that is, and how strong the light
+ *  that falls on the wall there from outside. */
+export const GLOW = 10;
 /** Of a corner of a facet of bare plaster: x y, its shade, the scroll. */
 export const CORNER = 4;
 export interface Shape {
@@ -135,13 +136,13 @@ export function shape(lines: Line[], size: number, seed: number, bare: (x: numbe
         rand(),
       );
   };
-  /** The light it lets out on the wall. */
-  const shine = (line: Line, reach: number) => {
+  /** The light on the wall along it: the red it lets out, and what falls there from outside. */
+  const shine = (line: Line, red: number, lit: number) => {
     const { p, s, e } = line,
       hop = Math.max(1, Math.round((9 * size) / step));
     for (let i = 0; i < p.length - 1; i += hop) {
       const j = Math.min(p.length - 1, i + hop);
-      if (e[i] + e[j] > 0.04) glows.push(...p[i], ...p[j], s[i], s[j], e[i], e[j], reach);
+      glows.push(...p[i], ...p[j], s[i], s[j], e[i], e[j], red, lit);
     }
   };
 
@@ -233,7 +234,7 @@ export function shape(lines: Line[], size: number, seed: number, bare: (x: numbe
     const line = broken(rough, main ? 0.4 : 0.36);
     const o = pulls(line, (main ? 60 : 30) * size);
     lay(line, o, main ? 0.42 : 0.34);
-    shine(line, main ? 1 : 0.6);
+    shine(line, main ? 1 : 0.6, main ? 1 : 0.55);
     const n = line.p.length;
     const run = (px: number) => Math.round((px * size) / step);
 

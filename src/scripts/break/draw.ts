@@ -1,6 +1,7 @@
 // The break, drawn (shape.ts). Between its edges it is black, and deep in it burns the club's red; the lower lip catches a
-// little of the light that falls on the wall from above and the left, unevenly, as broken edges do; where it stands open the
-// red lies on the wall beside it. Where it has just gone, it is hot, and cools.
+// little of the light that falls on the wall from above and the left, unevenly, as broken edges do. That light lies on the wall
+// round it too, so that the dark wall shows the darker break; and beside where it stands open, the red. Where it has just gone,
+// it is hot, and cools.
 import { CORNER, GLOW, PIECE, type Shape } from './shape';
 
 const LIGHT = 'const vec2 L=vec2(.42,.907); const float OPEN=170.;';
@@ -79,21 +80,21 @@ void main(){
   float a=in_*lit*.34;
   o=vec4(vec3(.46,.465,.47)*a+vec3(.30,.02,.013)*max(0.,hot-.35)*exp(-max(vY,0.)/(.7*uK)),a);
 }`;
-// the red on the wall beside it, and the dust along it: small and soft, so in a small picture of its own
+// the light on the wall round it, the red beside it, the dust along it: soft, so in a small picture of their own
 const SHINE_V = `#version 300 es
 layout(location=0) in vec2 c;
-layout(location=1) in vec4 p; layout(location=2) in vec4 t; layout(location=3) in float r;
-uniform vec4 uView; uniform float uS, uK; out vec2 vP; flat out vec4 vA; out float vE, vAge;
+layout(location=1) in vec4 p; layout(location=2) in vec4 t; layout(location=3) in vec2 r;
+uniform vec4 uView; uniform float uS, uK; out vec2 vP; flat out vec4 vA; flat out float vL; out float vE, vAge;
 void main(){ vec2 d=p.zw-p.xy; float l=max(length(d),.001); d/=l; float R=64.*uK, k=c.x*.5+.5;
-  vA=p; vE=mix(t.z,t.w,k)*r; vAge=uS-mix(t.x,t.y,k); vP=mix(p.xy,p.zw,k)+d*c.x*R+vec2(-d.y,d.x)*c.y*R;
+  vA=p; vL=r.y; vE=mix(t.z,t.w,k)*r.x; vAge=uS-mix(t.x,t.y,k); vP=mix(p.xy,p.zw,k)+d*c.x*R+vec2(-d.y,d.x)*c.y*R;
   vec2 v=(vP-uView.xy)/uView.zw; gl_Position=min(t.x,t.y)>uS?vec4(2,2,2,1):vec4(v.x*2.-1.,1.-v.y*2.,0,1); }`;
 const SHINE_F = `#version 300 es
 precision highp float;
-in vec2 vP; flat in vec4 vA; in float vE, vAge; uniform float uK, uGlow, uWarm; out vec4 o;
+in vec2 vP; flat in vec4 vA; flat in float vL; in float vE, vAge; uniform float uK, uGlow, uWarm; out vec4 o;
 void main(){ vec2 a=vA.xy, d=vA.zw-a; float t=clamp(dot(vP-a,d)/max(dot(d,d),.001),0.,1.), y=length(vP-a-d*t)/uK;
   float hot=clamp(vE*uGlow+exp(-max(vAge,0.)/170.)*uWarm,0.,1.3)*smoothstep(0.,60.,vAge);
   float open=smoothstep(0.,170.,vAge), end=smoothstep(64.,40.,y);
-  o=vec4(hot*exp(-y/5.5)*end,hot*exp(-y/19.)*end,open*exp(-y/4.5)*end,1.); }`;
+  o=vec4(hot*exp(-y/5.5)*end,hot*exp(-y/19.)*end,open*exp(-y/4.5)*end,vL*open*exp(-y*y/760.)*end); }`;
 const LAY_V = `#version 300 es
 layout(location=0) in vec2 c; out vec2 v; void main(){ v=c*.5+.5; gl_Position=vec4(c,0,1); }`;
 const LAY_F = `#version 300 es
@@ -101,9 +102,9 @@ precision highp float;
 in vec2 v; uniform sampler2D uPic; out vec4 o;
 // a wall this dark has a dozen steps from black: each point goes to one step or the next by chance, so no step shows
 float by(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))-.5; }
-void main(){ vec4 g=texture(uPic,v); if(g.r+g.g+g.b<.004){ o=vec4(0); return; }
+void main(){ vec4 g=texture(uPic,v); if(g.r+g.g+g.b+g.a<.004){ o=vec4(0); return; }
   float d=by(gl_FragCoord.xy);
-  o=vec4(max(vec3(0),vec3(.36,.020,.014)*g.r*.30+vec3(.26,.012,.010)*g.g*.20+d/255.),max(0.,g.b*.30+d*.083*step(.004,g.b))); }`;
+  o=vec4(max(vec3(0),vec3(.034)*g.a+vec3(.36,.020,.014)*g.r*.30+vec3(.26,.012,.010)*g.g*.20+d/255.),max(0.,g.b*.30+d*.083*step(.004,g.b))); }`;
 // the bare plaster along it: rough at the scale of its sand
 const BIT_V = `#version 300 es
 layout(location=0) in vec4 p; uniform vec4 uView; uniform float uS; out float vL, vIn; out vec2 vP;
@@ -206,7 +207,7 @@ export function pen(canvas: HTMLCanvasElement, lost: () => void): Pen | null {
     };
   };
   const pieces = many(PIECE, [4, 4, 4, 3]),
-    glows = many(GLOW, [4, 4, 1]),
+    glows = many(GLOW, [4, 4, 2]),
     whole = many(1, []);
   whole.load(new Float32Array(1));
   const bits = gl.createVertexArray(),

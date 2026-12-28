@@ -33,7 +33,7 @@ const left = (1200 - W) / 2,
 const browser = await openBrowser(SOFTWARE);
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.setContent(`<!doctype html><meta charset="utf-8"><style>
-  body { margin: 0; background: #0c0c0c; }
+  body { margin: 0; background: #030303; }
   canvas { position: absolute; inset: 0; }
   body::before, body::after { content: ''; position: absolute; inset: 0; background: url(${grain}); }
   body::before { background-position: 120px 80px; mask-image: radial-gradient(60% 62% at 50% 46%, #000, rgb(0 0 0 / 0.46) 38%, rgb(0 0 0 / 0.13) 68%, transparent); }

@@ -10,7 +10,7 @@
      menu's top row) */
   --nav-rule: rgba(236, 236, 232, 0.11);
   /* what floats over the page (the list of languages, the list of the legal pages, the cookie card) stands a step above the wall */
-  --chrome: #1b1b1b;
+  --chrome: #131313;
 }
 
 /* ---------- The club's marks ----------
@@ -68,17 +68,17 @@ html.hdr-hide .hdr {
   position: absolute;
   inset: 0;
   pointer-events: auto;
-  background-color: rgb(20 20 20 / 0);
+  background-color: transparent;
   transition: background-color 0.45s ease;
   view-transition-name: hdr-bar;
 }
 .hdr.is-scrolled .hdr-bar {
-  background-color: rgb(20 20 20 / 0.985);
+  background-color: color-mix(in srgb, var(--wall-seen) 98.5%, transparent);
 }
 /* without scripts nothing tells the bar the page has moved: it is smoked from the start, so the words never
    cross the page's own */
 html:not(.js) .hdr-bar {
-  background-color: rgb(20 20 20 / 0.985);
+  background-color: color-mix(in srgb, var(--wall-seen) 98.5%, transparent);
 }
 /* the line: one hairline, edge to edge of the window */
 .hdr-bar::after {
@@ -183,8 +183,8 @@ html:not(.js) .hdr-bar {
   white-space: nowrap;
   color: #c3c8cb; /* quieter than the logo, the bar's centre */
   text-shadow:
-    0 0 1px rgb(20 20 20 / 0.6),
-    0 1px 10px rgb(20 20 20 / 0.6);
+    0 0 1px color-mix(in srgb, var(--wall-seen) 60%, transparent),
+    0 1px 10px color-mix(in srgb, var(--wall-seen) 60%, transparent);
   transition: color 0.2s ease;
 }
 html[lang='en'] .hdr-nav {
@@ -281,8 +281,8 @@ html[lang='en'] .hdr-nav {
   white-space: nowrap;
   color: var(--shirt);
   text-shadow:
-    0 0 1px rgb(20 20 20 / 0.6),
-    0 1px 10px rgb(20 20 20 / 0.6);
+    0 0 1px color-mix(in srgb, var(--wall-seen) 60%, transparent),
+    0 1px 10px color-mix(in srgb, var(--wall-seen) 60%, transparent);
 }
 .hdr-tel:not([href]) {
   padding-right: 0;

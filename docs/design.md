@@ -38,14 +38,16 @@ film is too, the key simply hanging there, and the page's own film comes in its 
 
 ## The ground
 
-Every page stands on one plain dark wall, without a picture in it, so that everything on it can be read (`src/styles/wall.css`).
+Every page stands on one plain wall, almost black, without a picture in it, so that everything on it can be read and the
+photographs come out of the same dark (`src/styles/wall.css`). Its colour is written once, `--wall` in `src/styles/global.css`.
 
 - **The grain.** Fine and still, over the whole page, its photographs and films too: it lifts black a little and leaves white
   alone, and the page becomes one calm surface. A point of it is a point of the screen, whatever the screen
   (`tools/pictures/grain.mjs`). What is fixed to the window (the header, the phone's bar and menu, a window that opens) stands
   above it, plain, in the colour the wall is seen in: a phone's browser paints the strips round the page in the same.
-- **The light.** Soft, where a page begins and where it ends. It is made of the same grain, lying thicker, because a gradient
-  that dim goes down in steps. For the same reason nothing on the wall throws a black shadow.
+- **The light.** Soft, where a page begins and where it ends, and along the break: there the wall can be seen to be one. The
+  first two are made of the same grain, lying thicker, because a gradient that dim goes down in steps. For the same reason
+  nothing on the wall throws a black shadow.
 - **The blur.** At the window's foot the page rises out of a soft one, in four steps. The first screen, a legal document and the
   page's last line are clear of it.
 - **The break.** One long crack starts under the logo's light at the top, runs with the reader in jumps, the red still hot where
@@ -74,7 +76,7 @@ and the build sizes a name to its place. Chinese is set in the reader's own syst
 | Red      | `#860c12`, the main action only                              |
 | Light    | `#e3160b`, its core `#ffe2d4`                                |
 | Bordeaux | `#3e0005`, velvet: membership                                |
-| Ground   | `#0c0c0c`, seen as `#141414` under its grain                 |
+| Ground   | `#030303`, seen as `#0a0a0a` under its grain                 |
 
 ## Pictures
 
