@@ -1,10 +1,8 @@
 ---
 // The booking page. The booking itself is the full-screen dialog (Book.astro), which opens straight away here; the
 // page under it is what stays when it is closed: the page's name with what the form asks and the button that opens
-// the dialog again, then an evening at a table (the club's photograph, the dialog's own picture) beside the call-back
-// card and the terms in short.
+// the dialog again, then an evening at a table (the club's photograph) beside the other ways to ask and the terms in short.
 import Base from '../../../layouts/Base.astro';
-import Logo from '../../../components/Logo.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import Photo from '../../../components/Photo.astro';
 import { ui, langPaths, say, type Lang } from '../../../data/i18n';
@@ -20,7 +18,7 @@ const L = {
   ru: {
     title: 'Бронь',
     description: 'Бронь стола, ложи у сцены или отдельного кабинета в Hotland: имя и телефон, затем звонок менеджера.',
-    sub: 'Стол в зале, ложа у сцены <em>или отдельный кабинет</em>',
+    sub: 'Стол в зале, ложа у сцены или отдельный кабинет',
     lead: 'Оставьте имя и телефон. Менеджер перезвонит и подтвердит бронь.',
     alt: 'За столом: руки в тёмных костюмах поднимают бокалы виски над ведром со льдом',
     ask: 'Менеджер может перезвонить вам сам.',
@@ -29,7 +27,7 @@ const L = {
     title: 'Booking',
     description:
       'Book a table, a booth by the stage or a private room at Hotland: your name and phone, then a call from your manager.',
-    sub: 'A table in the main room, a booth by the stage <em>or a private room</em>',
+    sub: 'A table in the main room, a booth by the stage or a private room',
     lead: 'Leave your name and phone. Your manager calls back to confirm.',
     alt: 'At the table: hands in dark suits raise glasses of whisky over the ice bucket',
     ask: 'Your manager can call you back.',
@@ -37,7 +35,7 @@ const L = {
   zh: {
     title: '预订',
     description: '在Hotland预订大厅桌位、舞台边包厢或私人包间：留下姓名和电话，经理会给您回电。',
-    sub: '大厅桌位、舞台边包厢<em>或私人包间</em>',
+    sub: '大厅桌位、舞台边包厢或私人包间',
     lead: '留下姓名和电话，经理会回电确认预订。',
     alt: '桌边：身着深色西装的手举起威士忌酒杯，下方是冰桶',
     ask: '经理可以给您回电。',
@@ -53,48 +51,37 @@ const L = {
     </button>
   </PageTitle>
 
-  <section class="sec">
+  <section class="sec lit bkp">
     <h2 class="sr-only">{say(lang, 'Заявка на бронь', 'Your booking request', '预订申请')}</h2>
-    <div class="wrap g12">
-      {/* an evening at a table: the page's picture */}
-      <div class="bkp-shot">
-        <Photo src={media('party-2-bachelor.webp')} alt={L.alt} eager />
-      </div>
-      <aside class="stack bkp-side">
-        <div class="invite">
-          <Logo height={13} sign="tight" />
-          <p class="t-s" set:html={keepShort(L.ask, lang)} />
+    <div class="wrap bkp-in">
+      <Photo src={media('party-2-bachelor.webp')} alt={L.alt} ratio="5/4" pos="50% 42%" eager />
+      <aside class="bkp-side">
+        <div class="bkp-ask">
+          <p class="t-m" set:html={keepShort(L.ask, lang)} />
           <div class="btns">
             {/* a dark button: «Забронировать» stays the page's one main action */}
-            <button class="btn btn-sm" type="button" data-contact="callback">
+            <button class="btn" type="button" data-contact="callback">
               {t.callback}
             </button>
+            {site.whatsapp && (
+              <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">
+                WhatsApp
+              </a>
+            )}
+            {site.telegram && (
+              <a class="btn" href={site.telegram} target="_blank" rel="noopener">
+                Telegram
+              </a>
+            )}
           </div>
-          {(site.whatsapp || site.telegram) && <p class="t-s">{f.faster}</p>}
-          {(site.whatsapp || site.telegram) && (
-            <div class="btns invite-msg">
-              {site.whatsapp && (
-                <a class="btn btn-sm" href={site.whatsapp} target="_blank" rel="noopener">
-                  WhatsApp
-                </a>
-              )}
-              {site.telegram && (
-                <a class="btn btn-sm" href={site.telegram} target="_blank" rel="noopener">
-                  Telegram
-                </a>
-              )}
-            </div>
-          )}
         </div>
-        <div class="stack fine">
+        <div class="bkp-terms">
           <h2 class="t-m">{f.termsTitle}</h2>
-          <div class="rows">
+          <ul>
             {f.terms.map((x) => (
-              <div class="row">
-                <span class="k" set:html={keepShort(x, lang)} />
-              </div>
+              <li set:html={keepShort(x, lang)} />
             ))}
-          </div>
+          </ul>
           <a class="lnk" href={`/${lang}/terms/`}>
             {f.allTerms}
           </a>
@@ -105,69 +92,34 @@ const L = {
 </Base>
 
 <style>
-  /* The page's picture and the card beside it, right under the page's name. */
-  .bkp-shot {
-    grid-column: 1 / span 7;
+  .bkp {
+    --lamp-x: 30%;
+  }
+  .bkp-in {
+    display: grid;
+    gap: clamp(38px, 5vw, 96px);
   }
   .bkp-side {
-    grid-column: 9 / span 4;
-    gap: 56px;
-  }
-  /* an upright photograph in a frame a little wider than tall: the frame keeps its middle band, the raised
-     glasses with the ice bucket under them and the lamp behind */
-  .bkp-shot :global(.photo) {
-    aspect-ratio: 5 / 4;
-  }
-  .bkp-shot :global(.photo img) {
-    object-position: 50% 42%;
-  }
-  @media (min-width: 900px) and (min-height: 600px) {
-    .bkp-shot {
-      position: sticky;
-      top: calc(var(--hdr) + 24px);
-      align-self: start;
-    }
-  }
-  /* The card beside the picture, square-cut, as wide as its column: the club's logo and the ways to ask. Its buttons stand
-     in one column of one width: the two requests one under the other, the two messengers side by side under them, each
-     half that width. */
-  .invite {
-    position: relative;
     display: grid;
-    gap: 20px;
-    justify-items: center;
-    justify-self: stretch;
-    text-align: center;
-    padding: clamp(36px, 4vw, 52px) clamp(24px, 3vw, 40px);
-    background: var(--lacquer);
-    border: 1px solid var(--rule-2);
+    align-content: center;
+    gap: clamp(40px, 4vw, 64px);
   }
-  .invite > :global(.logo) {
-    margin: 8px 0 12px;
+  .bkp-ask,
+  .bkp-terms {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
   }
-  .invite .t-s {
-    text-wrap: balance;
-  }
-  .invite .btns {
+  .bkp-terms ul {
     display: grid;
     gap: 10px;
-    width: min(100%, 264px);
-  }
-  .invite .invite-msg {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .invite .btn {
-    padding-inline: 10px;
-  }
-  /* the terms in short, at the reading size */
-  .fine {
-    gap: 20px;
-  }
-  .fine .row {
-    padding: 13px 0;
-  }
-  .fine .row .k {
-    font-size: var(--text);
+    font: 400 var(--text)/1.5 var(--f-text);
     color: var(--fg-2);
+    text-wrap: pretty;
+  }
+  @media (min-width: 900px) {
+    .bkp-in {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
   }
 </style>

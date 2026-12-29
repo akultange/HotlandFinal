@@ -1,0 +1,110 @@
+---
+// The gallery: the photographs by night, the newest first, then the films. Every picture hangs whole, in an opening in the wall,
+// the pictures of a row at one height across the whole of it (styles/gallery.css). A press opens it on the whole screen
+// (GalleryViewer.astro).
+import { type Lang, tr } from '../data/i18n';
+import { galleryNights, galleryFilms, galleryText } from '../data/gallery';
+import { nightDate } from '../data/format';
+import { photo } from '../data/images';
+import '../styles/gallery.css';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+/** One picture on the wall. */
+type Hung = { src: string; ratio: string; alt: string; loop?: string; name?: string; phone?: string; wide?: boolean };
+/** A night's pictures in rows of three to five. */
+const rows = <T,>(all: T[], most = 5): T[][] => {
+  const n = Math.ceil(all.length / most);
+  return Array.from({ length: n }, (_, k) =>
+    all.slice(Math.round((k * all.length) / n), Math.round(((k + 1) * all.length) / n)),
+  );
+};
+/** How wide a picture shows: its share of its row; on a phone half the screen, or all of it. */
+const width = (one: Hung, row: Hung[]) => {
+  const r = ({ ratio }: Hung) => {
+    const [w, h] = ratio.split('/').map(Number);
+    return w / h;
+  };
+  const share = Math.round((94 * r(one)) / row.reduce((sum, x) => sum + r(x), 0));
+  return `(max-width: 899px) ${one.wide ? 95 : 48}vw, ${share}vw`;
+};
+
+const nights = galleryNights.map((night) => ({
+  id: night.slug,
+  name: tr(night.title, lang),
+  date: nightDate(night.date, lang, night.year),
+  rows: rows(
+    night.photos.map((p, i): Hung => ({
+      src: p.src,
+      ratio: p.ratio,
+      alt: tr(p.alt, lang),
+      loop: p.film,
+      // an odd one out: on a phone, where they stand two and two, the first takes the whole width
+      wide: i === 0 && night.photos.length % 2 === 1,
+    })),
+  ),
+}));
+const films = {
+  id: 'films',
+  name: tr(galleryText.films, lang),
+  date: '',
+  rows: [galleryFilms.slice(0, 3), galleryFilms.slice(3)].map((row) =>
+    row.map((f): Hung => ({
+      src: f.poster,
+      phone: f.posterPhone,
+      ratio: f.ratio,
+      alt: tr(f.alt, lang),
+      loop: f.src,
+      name: tr(f.cap, lang),
+      wide: f.ratio === '16/9',
+    })),
+  ),
+};
+const parts = await Promise.all(
+  [...nights, films].map(async (part) => ({
+    ...part,
+    rows: await Promise.all(
+      part.rows.map((row) => Promise.all(row.map(async (x) => ({ ...x, set: await photo(x.src, width(x, row)) })))),
+    ),
+  })),
+);
+---
+
+{parts.map((part) => (
+  <section class="gal lit" id={part.id} aria-labelledby={`${part.id}-h`}>
+    <div class="wrap">
+      <div class="gal-head">
+        <h2 class="t-l" id={`${part.id}-h`}>
+          {part.name}
+        </h2>
+        {part.date && <p class="gal-date">{part.date}</p>}
+      </div>
+      <div class="gal-rows">
+        {part.rows.map((row) => (
+          <div class="gal-row">
+            {row.map((x) => (
+              <div class:list={['gal-one', { 'is-wide': x.wide }]} style={`--r:${x.ratio}`}>
+                <button
+                  class="gal-open niche"
+                  type="button"
+                  data-view={part === parts.at(-1) ? 'films' : 'photos'}
+                  data-loop={x.loop}
+                >
+                  <picture class="in">
+                    {x.phone && <source media="(max-width: 899px)" srcset={x.phone} />}
+                    <img src={x.src} {...x.set} alt={x.alt} loading="lazy" decoding="async" />
+                  </picture>
+                </button>
+                {x.name && <p class="gal-name">{x.name}</p>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+))}
+<p class="gal-end wrap">{tr(galleryText.end, lang)}</p>

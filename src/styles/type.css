@@ -1,5 +1,5 @@
 /* The type. One face, Tenor Sans, which has one weight and no italic, set as words are written: a capital where a sentence or a
-   name begins, never a line of them. The order comes from size and from colour: white, then grey. From the top of a section: the
+   name begins, never a line of them. The order comes from size, and here and there from a quieter tone. From the top of a section: the
    heading, its line, its buttons. */
 
 :root {
@@ -7,7 +7,6 @@
   --fs-display: clamp(44px, 6.6vw, 108px); /* a page's name */
   --fs-h2: clamp(34px, 4.1vw, 68px); /* a room's name (Интерьер, Караоке) */
   --fs-head: clamp(31px, 3.6vw, 60px); /* a section's heading */
-  --statement: clamp(20px, 1.8vw, 29px);
   --item: clamp(18px, 1.4vw, 23px); /* a name in a list */
   --item-s: clamp(17px, 1.2vw, 20px);
   --lead: clamp(16.5px, 1.16vw, 19px);
@@ -18,8 +17,7 @@
   --track-h: -0.015em;
   --track-n: -0.005em; /* names */
   --track-s: 0.005em; /* labels, buttons */
-  /* the colours of the quieter words */
-  --c-quiet: #7f868b; /* a heading's quiet half */
+  --c-quiet: var(--ash); /* a dash, a mark between words */
   /* the space */
   --h-gap: clamp(16px, 1.5vw, 24px); /* heading → its line */
   --act-gap: clamp(24px, 2.3vw, 36px); /* the line → its buttons or link */
@@ -95,7 +93,7 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 /* Chinese reads best a touch taller between its lines */
-html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
+html[lang='zh-Hans'] :is(.lead, .body, .t-s) {
   line-height: 1.8;
 }
 :is(.t-xl, .t-l, .mrow .pr) {
@@ -103,21 +101,17 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
 }
 
 /* The spacing: headings, the names in a list, the small labels. */
-:is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name) {
+:is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .op-name, .mdv-name) {
   letter-spacing: var(--track-h);
 }
 :is(
   .pty-name,
   .rail-name,
   .card-title,
-  .zone-name,
   .mgroup-h,
   .bm-panel-h,
-  .hob-name,
   .nta-name,
-  .ab-rule-t,
   .gxv-t,
-  .gxf-t,
   .cr-k,
   .cc-role,
   .mnav-links a,
@@ -131,37 +125,10 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
   letter-spacing: var(--track-s);
 }
 
-/* ---------- Steel ----------
-   The headings keep a breath of the logo's steel: white at the top of a line, a shade of grey at its foot, over each line of
-   them. A heading brought in line by line (scripts/motion.ts) wears it on its lines.
-   It is painted inside the heading's own box, so the box has to hold the marks over «Й» and «Ё» and what hangs under a line: a
-   name trimmed to its letters takes the room as padding and gives it back as margin. */
-:root {
-  --steel-lines: linear-gradient(
-    180deg,
-    #f4f6f7 calc(0.5lh - 0.36em),
-    #e4e7e9 calc(0.5lh - 0.08em),
-    #aeb5ba calc(0.5lh + 0.36em)
-  );
-}
-/* a Chinese sign fills its square, past the Latin letters above and below: a name in steel keeps the whole line */
-:root[lang='zh-Hans'] :is(.sp-title, .spk-dawn-name, .ptitle-name, .mco-name) {
+/* a Chinese sign fills its square, past the Latin letters above and below: a name keeps the whole line */
+:root[lang='zh-Hans'] :is(.sp-title, .ptitle-name, .op-name) {
   line-height: 1.16;
   text-box: normal;
-}
-@supports (height: 1lh) {
-  :is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mdv-name):not(.spk-song-text, .split-l),
-  .split-l:not(.spk-song-text) .sl {
-    background: var(--steel-lines) 0 0 / 100% 1lh repeat-y content-box;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-}
-/* Two-part titles («Частная территория», «Ваш стол уже ждёт») say their second half more quietly. */
-:is(.t-xl, .t-l, .apl-h, .ask-h, .ptitle-sub) em {
-  color: var(--c-quiet);
-  -webkit-text-fill-color: currentColor;
 }
 
 /* a street never parts from its house number (Address.astro) */
@@ -180,28 +147,4 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
 }
 .bighead > :is(h2, h3, .t-l) + * {
   margin-top: var(--h-gap);
-}
-.bighead-side {
-  display: grid;
-  justify-items: start;
-  gap: var(--act-gap);
-}
-.bighead-side .body {
-  max-width: 46ch;
-  font-size: var(--lead);
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-@media (min-width: 900px) {
-  .bighead:has(> .bighead-side > .lnk) {
-    position: relative;
-  }
-  .bighead > .bighead-side > .lnk {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-  }
-  .bighead:has(> .bighead-side > .lnk) > .bighead-side .body {
-    max-width: min(46ch, calc(100vw - 2 * var(--pad) - 280px));
-  }
 }

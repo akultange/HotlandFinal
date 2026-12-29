@@ -19,19 +19,35 @@ const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(ma
 const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
 ---
 
-<section class="sec pty" id={id} data-pty>
+<section class="sec pty lit" id={id} data-pty>
   <div class="wrap">
     <div class="bighead">
       <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
     </div>
     <div class="pty-show">
-      <figure class="pty-stage" data-pty-stage role="img" aria-label={labels[0]} data-labels={JSON.stringify(labels)}>
-        {occasions.map((o, i) => (
-          <div class:list={['pty-shot', { on: i === 0 }]} data-pty-shot>
-            <img src={media(o.still)} width="1280" height="720" alt="" {...stills[i]} loading="lazy" decoding="async" />
-            <video muted playsinline preload="none" aria-hidden="true" data-src={media(o.film)}></video>
-          </div>
-        ))}
+      <figure
+        class="pty-stage niche"
+        data-pty-stage
+        role="img"
+        aria-label={labels[0]}
+        data-labels={JSON.stringify(labels)}
+      >
+        <div class="in">
+          {occasions.map((o, i) => (
+            <div class:list={['pty-shot', { on: i === 0 }]} data-pty-shot>
+              <img
+                src={media(o.still)}
+                width="1280"
+                height="720"
+                alt=""
+                {...stills[i]}
+                loading="lazy"
+                decoding="async"
+              />
+              <video muted playsinline preload="none" aria-hidden="true" data-src={media(o.film)}></video>
+            </div>
+          ))}
+        </div>
       </figure>
       {/* a phone's row of cards: the same four occasions, in step with the film above them; hidden on a computer */}
       <div class="rail pty-rail" data-rail role="list" aria-label={listLabel}>

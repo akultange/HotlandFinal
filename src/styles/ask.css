@@ -1,7 +1,7 @@
 /* "Request a call" and "Ask a question" (Ask.astro). A card in the middle of the screen (a sheet rising from the
-   bottom on phones): the wall's own colour inside one hairline, square, over the page smoked (solid, never blurred). It
-   speaks the booking window's language (apply.css: the plates, what is chosen framed in shirt white over its lit
-   seam, the fields, the consent, the message at the foot, the sign that it is sent). */
+   bottom on phones): a piece of the wall under its own lamp (wall.css), square, over the page smoked (solid, never blurred).
+   It speaks the booking window's language (apply.css: the plates, the fields, the consent, the message at the foot, the sign
+   that it is sent). */
 
 html.ask-lock {
   overflow: hidden;
@@ -28,7 +28,8 @@ html.ask-lock {
   gap: 22px;
   padding: 18px var(--ask-pad) var(--ask-pad);
   background: var(--wall-seen);
-  box-shadow: inset 0 0 0 1px var(--rule-2);
+  box-shadow: 0 40px 120px rgb(0 0 0 / 0.7);
+  overflow: clip;
 }
 /* the screen's height as it is now, so the card ends above a phone's keyboard */
 @supports (height: 100dvh) {
@@ -86,10 +87,8 @@ html.ask-lock {
   width: 48px;
   height: 48px;
   color: var(--fg-2);
-  box-shadow: var(--ctl-line);
-  transition:
-    box-shadow 0.2s ease,
-    color 0.2s ease;
+  background: var(--plate);
+  transition: color 0.2s ease;
 }
 @media (hover: hover) {
   .ask-x:hover {
@@ -112,7 +111,7 @@ html.ask-lock {
   margin: -12px calc(-1 * var(--ask-pad)) -22px;
   padding: 12px var(--ask-pad) 22px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(230, 231, 233, 0.2) transparent;
+  scrollbar-color: rgb(243 238 232 / 0.2) transparent;
 }
 /* Its one column is never wider than the card: on its own it grew to the three ways to answer side by side, so
    on a 390px phone «Звонок» and the consent ran off the card's right edge. */
@@ -166,8 +165,6 @@ html.ask-lock {
 .ask-foot {
   display: grid;
   gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
 }
 .ask-send {
   width: 100%;

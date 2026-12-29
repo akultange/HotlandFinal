@@ -1,5 +1,6 @@
 ---
-// The way on from Интерьер to Караоке and back (data/spaces.ts, next): the other section's name, its words and the way there, beside its picture hung on the wall; the whole of it one link.
+// The way on from Интерьер to Караоке and back (data/spaces.ts, next): the other section's name, its words and the way there,
+// beside its picture; the whole of it one link.
 import { type Lang, ui, tr } from '../data/i18n';
 import { tenorWidth, TRACK } from '../data/tenor';
 import { keepShort } from '../data/format';
@@ -19,7 +20,7 @@ const fit = `--fit:${Math.max(2, tenorWidth(name, TRACK.h)).toFixed(2)}`;
     <span class="t-l sp-name sp-next-name" style={fit} data-rise>
       {name}
     </span>
-    <span class="sp-words" data-rise set:html={keepShort(tr(next.line, lang), lang)} />
+    <span class="lead" data-rise set:html={keepShort(tr(next.line, lang), lang)} />
     <span class="lnk sp-next-go" data-rise>
       {ui[lang].more}
     </span>
@@ -28,7 +29,7 @@ const fit = `--fit:${Math.max(2, tenorWidth(name, TRACK.h)).toFixed(2)}`;
     lang={lang}
     shot={next.shot}
     ratio="16 / 10"
-    sizes="(max-width: 899px) 92vw, 52vw"
+    sizes="(max-width: 899px) 95vw, 52vw"
     class="sp-next-print"
   />
 </a>

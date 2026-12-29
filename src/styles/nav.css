@@ -1,4 +1,5 @@
-/* Navigation: the header, the phone's menu and the phone's dock. The one light is the current page's. */
+/* Navigation: the header, the phone's menu and the phone's dock. The one light is the current page's. No line divides them from the
+   page: they are of the wall's own colour. */
 
 :root {
   /* the space the phone's dock takes at the bottom of the screen (0 on desktop), for anything sized to the
@@ -6,11 +7,10 @@
   --dock: 0px;
   /* the header's motion: quick to start, soft to land */
   --ease-nav: cubic-bezier(0.3, 0.7, 0.1, 1);
-  /* the header's line: one hairline the full width of the window along the bar's lower edge (and along the phone
-     menu's top row) */
-  --nav-rule: rgba(236, 236, 232, 0.11);
-  /* what floats over the page (the list of languages, the list of the legal pages, the cookie card) stands a step above the wall */
-  --chrome: #131313;
+  /* what floats over the page (the list of languages, the list of the legal pages, the cookie card): a step above the wall, and
+     its shadow on it */
+  --chrome: #26211f;
+  --chrome-drop: 0 1px 0 rgb(255 238 222 / 0.07) inset, 0 20px 50px -8px rgb(0 0 0 / 0.75);
 }
 
 /* ---------- The club's marks ----------
@@ -80,16 +80,6 @@ html.hdr-hide .hdr {
 html:not(.js) .hdr-bar {
   background-color: color-mix(in srgb, var(--wall-seen) 98.5%, transparent);
 }
-/* the line: one hairline, edge to edge of the window */
-.hdr-bar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--nav-rule);
-}
 
 /* The row on the bar: three columns, the outer two always equal, so the logo stands at the very centre of the
    window whatever the words either side of it. */
@@ -157,8 +147,7 @@ html:not(.js) .hdr-bar {
   scale: 0.97;
 }
 
-/* The sections: the words stand straight on the bar, each the bar's full height, so that the current one's seam
-   lands on the line. */
+/* The sections: the words stand straight on the bar, each the bar's full height. */
 .hdr-links {
   display: flex;
 }
@@ -181,7 +170,7 @@ html:not(.js) .hdr-bar {
   padding: 0 var(--lk-pad);
   font: 400 15.5px/1 var(--f-text);
   white-space: nowrap;
-  color: #c3c8cb; /* quieter than the logo, the bar's centre */
+  color: #cfc7bf; /* quieter than the logo, the bar's centre */
   text-shadow:
     0 0 1px color-mix(in srgb, var(--wall-seen) 60%, transparent),
     0 1px 10px color-mix(in srgb, var(--wall-seen) 60%, transparent);
@@ -206,15 +195,15 @@ html[lang='en'] .hdr-nav {
   display: inline-block;
 }
 
-/* Under the pointer, and lit for good on the current section (.hdr-light): a line of the light on the bar's own line, as wide
-   as the word, struck from its middle. */
+/* Under the pointer, and lit for good on the current section (.hdr-light): a line of the light close under the word, as wide as
+   it, struck from its middle. */
 .hdr-links a:not(.on)::after,
 .hdr-light::after {
   content: '';
   position: absolute;
   left: var(--lk-pad);
   right: var(--lk-pad);
-  bottom: 0;
+  top: calc(50% + 14px);
   height: 2px;
   pointer-events: none;
   background: var(--light);
@@ -443,7 +432,7 @@ html[lang='en'] .hdr-nav {
   color: var(--fg);
 }
 /* its top row stands where the header's row was: the language at the left, the logo at the centre (where the
-   header's is) and the cross at the right, over the same full-width line */
+   header's is) and the cross at the right */
 .mnav-top {
   height: var(--hdr-row);
   padding: 0 var(--pad);
@@ -451,7 +440,6 @@ html[lang='en'] .hdr-nav {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: 12px;
-  border-bottom: 1px solid var(--nav-rule);
   flex: none;
 }
 .mnav-top .mnav-lang {
@@ -475,8 +463,7 @@ html[lang='en'] .hdr-nav {
   gap: clamp(18px, 3.4svh, 32px);
   padding: clamp(2px, 1svh, 10px) var(--pad) calc(clamp(14px, 2.6svh, 28px) + env(safe-area-inset-bottom));
 }
-/* The sections in the text face, each over a hairline, in rows a thumb can't miss: as tall as the screen has room for
-   (--mn-n, Header.astro: how many). */
+/* The sections, large, in rows a thumb can't miss: as tall as the screen has room for (--mn-n, Header.astro: how many). */
 .mnav-links {
   --mn-row: clamp(36px, (93svh - 188px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8), 60px);
   display: grid;
@@ -485,8 +472,7 @@ html[lang='en'] .hdr-nav {
   display: flex;
   align-items: center;
   min-height: var(--mn-row);
-  border-bottom: 1px solid var(--rule);
-  font: 400 clamp(20px, 6.6vw, 30px)/1.08 var(--f-text);
+  font: 400 clamp(22px, 8vw, 36px)/1.08 var(--f-text);
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;
   transition: color 0.25s ease;
@@ -524,7 +510,7 @@ html[lang='en'] .hdr-nav {
   min-width: 0;
   padding-inline: 16px;
 }
-/* the foot of the sheet, under a hairline: where and when on the left (two quiet lines), the channel and the VK
+/* the foot of the sheet: where and when on the left (two quiet lines), the channel and the VK
    group as their marks on the right */
 .mnav-foot {
   display: flex;
@@ -533,8 +519,7 @@ html[lang='en'] .hdr-nav {
   gap: 16px;
   width: 100%;
   max-width: 460px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
+  padding-top: 6px;
 }
 .mnav-foot .mnav-visit {
   display: grid;
@@ -604,7 +589,7 @@ html.motion .mnav.closing {
 }
 
 /* ---------- Phone dock ----------
-   The bar is the header's twin at the foot, with a hairline along its top, and on it two buttons: «Забронировать», the site's main
+   The bar is the header's twin at the foot, and on it two buttons: «Забронировать», the site's main
    button (controls.css), and the call. */
 .mbar {
   position: fixed;
@@ -619,7 +604,6 @@ html.motion .mnav.closing {
   /* the wall's own colour, quite solid: the page's words passing under it never show through. An iPhone's Safari paints the
      strip under it, round its own bar, in the same */
   background: var(--wall-seen);
-  box-shadow: inset 0 1px 0 var(--nav-rule);
   /* its fade as long as its slide, so that it never blinks */
   transition:
     translate 0.5s var(--ease-out),
@@ -720,16 +704,6 @@ html.motion .mnav.closing {
    comes in in its place. */
 html.mnav-open :is(.hdr-bar, .hdr-in, .hdr-light) {
   view-transition-name: none;
-}
-
-/* the line draws itself out from the logo as the 18+ door opens (motion.css brings the row's pieces down) */
-@keyframes hdr-line {
-  from {
-    scale: 0 1;
-  }
-}
-html.motion.gate-out .hdr-bar::after {
-  animation: hdr-line 1.2s var(--ease-out) 0.9s backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -853,9 +827,7 @@ html.door-unasked {
   display: grid;
   gap: 2px;
   background: var(--chrome);
-  box-shadow:
-    inset 0 0 0 1px var(--rule-2),
-    0 18px 40px -14px rgb(0 0 0 / 0.9);
+  box-shadow: var(--chrome-drop);
 }
 .lgf-a {
   display: flex;
@@ -870,12 +842,12 @@ html.door-unasked {
 }
 .lgf-a[aria-current] {
   color: var(--shirt);
-  background: rgb(255 255 255 / 0.05);
+  background: rgb(243 238 232 / 0.06);
 }
 @media (hover: hover) {
   a.lgf-a:hover {
     color: var(--shirt);
-    background: rgb(255 255 255 / 0.07);
+    background: rgb(243 238 232 / 0.09);
   }
 }
 html.motion .lgf[open] .lgf-list {

@@ -1,50 +1,29 @@
 ---
-// The gallery: a short top (the name, big, its line under it, and how much there is to see, each half a way straight
-// to it), then the walk past the photographs (GalleryDepth), by night (GalleryNights), the films (GalleryFilms) and
-// the full-screen viewer that both open into (GalleryViewer).
+// The gallery: the page's name with the nights beside it, each a way straight to its photographs; the photographs by night and
+// the films (Gallery.astro); the full-screen viewer they open in (GalleryViewer.astro).
 import Base from '../../layouts/Base.astro';
-import GalleryDepth from '../../components/GalleryDepth.astro';
-import GalleryFilms from '../../components/GalleryFilms.astro';
-import GalleryNext from '../../components/GalleryNext.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import Gallery from '../../components/Gallery.astro';
 import GalleryViewer from '../../components/GalleryViewer.astro';
-import GalleryNights from '../../components/GalleryNights.astro';
 import { tr, langPaths, say, type Lang } from '../../data/i18n';
-import { galleryText, galleryCount } from '../../data/gallery';
-import '../../styles/page-title.css';
-import '../../styles/gallery.css';
-import { tenorWidth, TRACK } from '../../data/tenor';
+import { galleryText, galleryNights } from '../../data/gallery';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
-const count = galleryCount(lang);
-const bold = (s: string) => s.replace(/(\d+)/, '<b>$1</b>');
-const name = tr(galleryText.title, lang);
-// the page's name as big as every page's (PageTitle.astro): sized so it fits its column
-const fit = Math.max(2.4, tenorWidth(name, TRACK.h)).toFixed(2);
+const parts = [
+  ...galleryNights.map((night) => ({ id: night.slug, name: tr(night.title, lang) })),
+  { id: 'films', name: tr(galleryText.films, lang) },
+];
 ---
 
 <Base lang={lang} title={tr(galleryText.title, lang)} description={tr(galleryText.description, lang)}>
-  <section class="gx-top wrap">
-    {/* the page's name and its line under it, as on every page (PageTitle.astro) */}
-    <h1 class="ptitle-h gx-title">
-      <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fit}`}>
-        {name}
-      </span>
-      <span
-        class="ptitle-sub"
-        set:html={say(lang, 'Клуб <em>изнутри</em>', 'Inside <em>the club</em>', '俱乐部<em>内部</em>')}
-      />
-    </h1>
-    <p class="gx-count">
-      <a href="#photos" data-gx-photos set:html={bold(count.photos)} />
-      {count.and}
-      <a href="#films" set:html={bold(count.films)} />
-    </p>
-    {/* the photographs by night: a row of names under the page's own */}
-    <GalleryNights lang={lang} place="top" />
-  </section>
-  <GalleryDepth lang={lang} />
-  <GalleryFilms lang={lang} />
-  <GalleryNext lang={lang} />
+  <PageTitle title={tr(galleryText.title, lang)} sub={say(lang, 'Клуб изнутри', 'Inside the club', '俱乐部内部')}>
+    <nav class="gal-nav" aria-label={say(lang, 'Вечера', 'The nights', '活动之夜')}>
+      {parts.map((part) => (
+        <a href={`#${part.id}`}>{part.name}</a>
+      ))}
+    </nav>
+  </PageTitle>
+  <Gallery lang={lang} />
   <GalleryViewer lang={lang} />
 </Base>

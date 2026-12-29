@@ -7,27 +7,10 @@ function tabs(card: HTMLElement) {
   const root = document.documentElement;
   const tabs = [...card.querySelectorAll<HTMLElement>('[role="tab"]')];
   const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
-  const arts = [...card.querySelectorAll<SVGSVGElement>('.bm-art')]; // a drawing for each tab, in the tabs' order
+  const pics = [...card.querySelectorAll<HTMLElement>('.bm-pic')]; // a film for each tab, in the tabs' order
   const bar = card.querySelector<HTMLElement>('.bm-tabs')!;
   const list = card.querySelector<HTMLElement>('.bm-panels')!;
   const ink = card.querySelector<HTMLElement>('.tabs-ink')!;
-
-  // The chosen tab's drawing draws itself again, the pen first and the light last, as every drawing does the first time
-  // it comes into view (scripts/drawin.ts).
-  const timers = new WeakMap<SVGSVGElement, number>();
-  const redraw = (svg: SVGSVGElement) => {
-    if (!root.classList.contains('motion') || !svg.classList.contains('la-done')) return;
-    const box = svg.viewBox.baseVal,
-      r = svg.getBoundingClientRect();
-    if (!r.width) return;
-    clearTimeout(timers.get(svg));
-    svg.classList.remove('la-done');
-    svg.style.setProperty('--la-u', (1 / Math.min(r.width / box.width, r.height / box.height)).toFixed(4));
-    timers.set(
-      svg,
-      window.setTimeout(() => svg.classList.add('la-done'), 2300),
-    );
-  };
 
   /** The line of light goes under the chosen tab. */
   const underline = () => {
@@ -37,13 +20,11 @@ function tabs(card: HTMLElement) {
   };
   const choose = (tab: HTMLElement) => {
     tabs.forEach((t, i) => {
-      const on = t === tab,
-        news = on && t.getAttribute('aria-selected') !== 'true';
+      const on = t === tab;
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
       panels[i].hidden = !on;
-      arts[i].classList.toggle('on', on);
-      if (news) redraw(arts[i]);
+      pics[i].classList.toggle('on', on);
     });
     underline();
   };

@@ -23,18 +23,14 @@
     grid-auto-flow: column;
     grid-template-columns: none;
     grid-auto-columns: 78vw;
-    /* room above for the focus line and below for the frames' shadow, which the scrolling row would otherwise cut */
-    margin: -8px 0 -32px;
-    padding: 8px calc(var(--pad) + 60px) 40px var(--pad);
+    /* room above for the focus line and below for the posters' shadow, which the scrolling row would otherwise cut */
+    margin: -8px 0 -72px;
+    padding: 8px var(--pad) 90px;
     scroll-padding-inline: var(--pad);
     overflow: auto hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    /* the next poster and its words fade into the black at the screen's edge (never sliced mid-word); the row's
-       end padding lets the last poster come clear of the fade */
-    -webkit-mask-image: var(--peek-fade);
-    mask-image: var(--peek-fade);
   }
   .posters::-webkit-scrollbar {
     display: none;
@@ -43,12 +39,12 @@
     scroll-snap-align: start;
   }
   .posters.in-wrap {
-    margin: -8px calc(-1 * var(--pad)) -32px;
-    padding: 8px calc(var(--pad) + 60px) 40px var(--pad);
+    margin: -8px calc(-1 * var(--pad)) -72px;
+    padding: 8px var(--pad) 90px;
   }
 }
 
-/* ---------- One poster: the night's print on the wall, its shadow under it ---------- */
+/* ---------- One poster: a black print on the wall, the lamp over it throwing its shadow down ---------- */
 .poster {
   min-width: 0;
   container: poster / inline-size;
@@ -64,20 +60,16 @@
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
-  overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
   /* the photographs' own black, under the top that a shot framed lower leaves (its zoom and drop in data/events.json) */
   background: var(--room-black);
-}
-/* its edge: a hairline, no more than keeps it apart from the wall */
-.poster-frame::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgb(200 206 210 / 0.11);
+  box-shadow:
+    0 -1px 0 rgb(255 238 222 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.6),
+    0 8px 14px rgb(0 0 0 / 0.34),
+    0 26px 50px rgb(0 0 0 / 0.5);
+  transition: box-shadow 0.9s var(--ease-out);
 }
 
 /* The picture: the photograph, and its film playing over it. */
@@ -85,6 +77,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
 }
 .poster-shot :is(img, video) {
   position: absolute;
@@ -93,6 +86,9 @@
   height: 100%;
   object-fit: cover;
   object-position: var(--ppos, 50% 0%);
+  transition:
+    scale 1.2s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.6s ease;
 }
 /* a night whose shot is framed wider than the rest comes closer and lower (content.ts, `zoom` and `drop`), photo
    and film alike */
@@ -111,7 +107,7 @@
   background: linear-gradient(
     180deg,
     var(--room-black) 0,
-    color-mix(in srgb, var(--wall) 62%, transparent) 22%,
+    color-mix(in srgb, var(--room-black) 62%, transparent) 22%,
     transparent 44%
   );
 }
@@ -138,6 +134,13 @@
 @media (hover: hover) {
   .poster-link:hover .poster-shot > :is(img, video) {
     scale: 1.035;
+  }
+  .poster-link:hover .poster-frame {
+    box-shadow:
+      0 -1px 0 rgb(255 238 222 / 0.16),
+      0 2px 4px rgb(0 0 0 / 0.5),
+      0 14px 24px rgb(0 0 0 / 0.36),
+      0 40px 76px rgb(0 0 0 / 0.6);
   }
 }
 
@@ -251,53 +254,41 @@ html.motion .poster-frame.is-in .poster-shot {
   }
 }
 
-/* ---------- The Афиша page: the nights month by month (program/index.astro) ----------
-   Each month's name stands over its row of posters, on a hairline the width of the page's column, with the year at
-   the line's far end. */
+/* ---------- A lamp over the middle of each poster; on a phone, where they are swiped past, one ---------- */
+:is(.nights, .afisha-month) > .lamp {
+  --lamp-w: clamp(620px, 56vw, 900px);
+  --lamp-x: calc(50% + var(--i) * (min(100%, var(--max)) - 2 * var(--pad)) / 3);
+  --lamp-y: 14px;
+}
+.afisha-month > .lamp {
+  --lamp-y: -56px;
+}
+@media (max-width: 899px) {
+  :is(.nights, .afisha-month) > .lamp {
+    --lamp-w: 760px;
+    --lamp-x: 50%;
+    --lamp-y: -20px;
+  }
+  :is(.nights, .afisha-month) > .lamp:nth-of-type(n + 2) {
+    display: none;
+  }
+}
+
+/* ---------- The Афиша page: the nights month by month (program/index.astro), each month's name over its row ---------- */
 .afisha-month + .afisha-month {
   margin-top: clamp(56px, 6vw, 96px);
 }
 .afisha-mname {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin: -0.15em 0 var(--head-gap);
-  padding: 0.15em 0 clamp(14px, 1.4vw, 20px);
-  border-bottom: 1px solid var(--rule-2);
-  font-size: var(--fs-head);
-  line-height: 0.86;
+  gap: 0.5em;
+  margin-bottom: var(--head-gap);
+  font: 400 var(--fs-head)/1.12 var(--f-text);
   color: var(--shirt);
   white-space: nowrap;
 }
 .afisha-mname span {
-  font: 400 15.5px/1 var(--f-text);
-  letter-spacing: var(--track-h);
+  font-size: var(--item);
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--ash);
-}
-
-/* ---------- The Афиша page: when every night on the list has passed (program/index.astro) ----------
-   A quiet line (no new nights yet, the show every night) beside the rocks glass in chalk (the line art, an accent),
-   as the home page's Афиша has it with the cigar. */
-.afisha-quiet {
-  display: grid;
-  grid-template-columns: minmax(140px, 220px) minmax(0, 46ch);
-  align-items: end;
-  gap: clamp(24px, 3vw, 48px);
-}
-.afisha-quiet > p {
-  padding-bottom: clamp(18px, 2.4vw, 34px);
-}
-@media (max-width: 699px) {
-  .afisha-quiet {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .afisha-quiet-art {
-    width: min(46vw, 180px);
-  }
-  .afisha-quiet > p {
-    padding-bottom: 0;
-  }
 }

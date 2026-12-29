@@ -34,8 +34,8 @@ const poster = await inlineScript('poster');
 const leadHtml = lead ? keepShort(tr(lead, lang), lang) : '';
 ---
 
-<section class:list={['sp-hero', `sp-hero--${layout}`]} data-sp-hero>
-  <figure class="sp-hero-media" data-rise>
+<section class:list={['sp-hero', `sp-hero--${layout}`, { lit: layout === 'split' }]} data-sp-hero>
+  <figure class:list={['sp-hero-media', { niche: layout === 'split' }]} data-rise={layout === 'full' || undefined}>
     {shot.film ? (
       <Fragment>
         <video

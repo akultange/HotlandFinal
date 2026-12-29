@@ -6,7 +6,7 @@ import { hardwareGL } from '../gpu';
 import { idle } from '../idle';
 import { follow, pageY } from '../place';
 import { pen, type Pen } from './draw';
-import { ends, standing } from './page';
+import { dim, ends, lamps, standing } from './page';
 import { findBreak, type Break, type Plan } from './path';
 
 /** How much of the page the canvas holds, in windows: it is set down again further on before its edge is seen. */
@@ -148,7 +148,7 @@ function wall(host: HTMLElement) {
     const w = host.clientWidth;
     vh = innerHeight;
     tall = Math.min(host.clientHeight, Math.round(vh * HOLD));
-    ink.load(br);
+    ink.load(br, lamps(), dim());
     ink.size(w, tall, Math.min(3, devicePixelRatio, Math.sqrt(MOST / (w * tall))));
     canvas.style.height = `${tall}px`;
     if (!canvas.isConnected) host.append(canvas);

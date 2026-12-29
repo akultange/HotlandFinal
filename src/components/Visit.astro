@@ -1,9 +1,8 @@
 ---
-// Finding the club (styles in styles/visit.css): the About page's contacts.
+// Finding the club (styles in styles/visit.css): the About page's contacts. The address and the way there at the left; at the
+// right when, and whatever the page adds under it (the ways to reach the club).
 import Address from './Address.astro';
-import LineArt from './LineArt.astro';
 import { visit } from '../data/content';
-import { lineArt } from '../data/lineart';
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
 import '../styles/visit.css';
@@ -14,85 +13,37 @@ interface Props {
 const { lang, id } = Astro.props;
 const t = ui[lang];
 
-// When, and the shows. Each fact: its value up to the first comma, the rest as a note under it ("21:00–06:00" + "пт–сб до 07:00"). A value
-// without spaces (a time range) never breaks, not even at its dash.
+// When, and the shows. Each fact: its value up to the first comma, the rest as a note under it ("21:00–06:00" + "пт–сб до 07:00").
 const facts = visit.rows.slice(0, 2).map((r) => {
-  const all = tr(r.v, lang);
-  const m = /[,，]/.exec(all);
-  const i = m ? m.index : -1;
-  const v = i > 0 ? all.slice(0, i) : all;
-  return {
-    k: tr(r.k, lang),
-    v,
-    whole: !/\s/.test(v),
-    sep: m?.[0] === '，' ? '，' : ', ',
-    note: i > 0 ? all.slice(i + 1).trim() : '',
-  };
+  const [v, ...note] = tr(r.v, lang).split(/[,，]/);
+  return { k: tr(r.k, lang), v, note: note.join(',').trim() };
 });
 ---
 
-{/* VISIT: read top to bottom: where, the car at the side entrance across the page, then when and the way there */}
-<section class="sec" id={id} aria-labelledby={`${id}-h`} data-visit>
-  <div class="wrap vs-wrap">
+<section class="sec vs lit" id={id} aria-labelledby={`${id}-h`}>
+  <div class="wrap vs-in">
     <div class="vs-head">
       <h2 class="t-l" id={`${id}-h`} set:html={tr(visit.title, lang)} />
-      {/* --len: how many letters the street has to fit on a phone's line */}
-      <p class="vs-addr" style={`--len:${site.street[lang].length}`}>
+      <p class="vs-addr">
         <Address lang={lang} />
       </p>
-    </div>
-    <figure class="vs-fig">
-      <div class="vs-plate ab-plate">
-        <LineArt name="car" class="vs-car" label={tr(lineArt.car.alt, lang)} />
-      </div>
-    </figure>
-    {/* --n: how many, for the row */}
-    <dl class="vs-facts" style={`--n:${facts.length}`}>
-      {facts.map((f) => (
-        <div class="vs-fact">
-          <dt>{f.k}</dt>
-          <dd>
-            <b class:list={{ whole: f.whole }}>{f.v}</b>
-            {f.note && (
-              <span>
-                {f.sep}
-                {f.note}
-              </span>
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
-    <div class="btns vs-btns">
       <a class="btn btn-crimson" href={site.mapUrl} target="_blank" rel="noopener">
         {t.directions}
       </a>
     </div>
-  </div>
-  <div class="wrap vs-more">
-    <slot />
+    <div class="vs-side">
+      <dl class="vs-facts">
+        {facts.map((f) => (
+          <div>
+            <dt>{f.k}</dt>
+            <dd>
+              {f.v}
+              {f.note && <span>{f.note}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <slot />
+    </div>
   </div>
 </section>
-
-<script>
-  import { onceOpen } from '../scripts/door';
-
-  // Finding us: the block's entrance (visit.css): with motion on, once, when the block comes into view after the 18+
-  // question. Nothing is hidden unless this runs (.vs-wait), and nothing at all without html.motion. It watches the
-  // block itself, not what a page adds under it (About's ways to reach us), so a long section on a short screen still
-  // gets far enough into view. (The drawing draws itself in: LineArt.astro.)
-  const sec = document.querySelector<HTMLElement>('[data-visit]');
-  const root = document.documentElement;
-  if (sec && root.classList.contains('motion')) {
-    sec.classList.add('vs-wait');
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        sec.classList.add('vs-on');
-        io.disconnect();
-      },
-      { threshold: 0.3 },
-    );
-    onceOpen(() => io.observe(sec.querySelector('.vs-wrap') || sec));
-  }
-</script>

@@ -1,7 +1,9 @@
 /* An inner page's head (PageTitle.astro): the page's name, big; its second line; the lead and the buttons. A page may add a wide
    band of its photograph under it (.ptitle-band). */
 .ptitle {
-  padding-top: calc(var(--hdr) + clamp(28px, 4vw, 64px));
+  --lamp-x: 66%;
+  --lamp-y: 10px;
+  padding-top: calc(var(--hdr) + clamp(34px, 4.6vw, 76px));
 }
 .ptitle-in {
   display: grid;
@@ -72,27 +74,11 @@
     align-self: center;
   }
 }
-.ptitle-media {
-  --grade: contrast(1.075) brightness(0.94);
-  position: relative;
-  overflow: clip;
-  min-width: 0;
-  background: var(--lacquer);
-}
-.ptitle-media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .ptitle-band {
   aspect-ratio: 21 / 8;
   max-height: 52svh;
   width: calc(min(100%, var(--max)) - 2 * var(--pad));
   margin: var(--head-gap) auto 0;
-  outline: var(--edge);
-  outline-offset: -1px;
 }
 @media (max-width: 899px) {
   .ptitle-name {

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 
 const SIZE = 240, // divides by every common screen's density: 1, 1.25, 1.5, 2, 2.5, 3, 4
-  MEAN = 7.4, // of 255: what lifts the wall, #030303, to #0a0a0a, as browsers round it
+  MEAN = 7.4, // of 255: it lifts the dark a little and leaves white alone
   SPREAD = 2.7,
   PATCH = 2.2; // anything wider than about so many points is taken out
 

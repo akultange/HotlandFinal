@@ -1,22 +1,17 @@
 ---
-// Membership and parties: the club's three cards (MemberCards.astro), its rooms, a plain list beside drawings of them
-// (Zones.astro), and the parties (Parties.astro).
+// Membership and parties: the club's three cards (MemberCards.astro), its rooms (Zones.astro), and the parties (Parties.astro).
 import Base from '../../../layouts/Base.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import MemberCards from '../../../components/MemberCards.astro';
 import Zones from '../../../components/Zones.astro';
 import Parties from '../../../components/Parties.astro';
-import LineArt from '../../../components/LineArt.astro';
 import { ui, tr, langPaths, say, type Lang } from '../../../data/i18n';
-import { membership, visit, bookingTypes, tiers } from '../../../data/content';
+import { membership, tiers } from '../../../data/content';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
 const request = `/${lang}/booking/?type=card`;
-// the two notes' words, the site's own: what the booking form calls a card, and the dress code from the visit
-const card = bookingTypes.find((b) => b.id === 'card')!.label;
-const dress = visit.rows.find((r) => r.k.en === 'Dress code')!;
 // The cards' names for the page's description, from content.ts
 const names = tiers.map((p) => tr(p.name, lang));
 const ages = names.map((n) => n.replace(/^\D+/, ''));
@@ -33,43 +28,22 @@ const description = say(
 <Base lang={lang} title={t.nav.membership} description={description}>
   <PageTitle
     title={t.nav.membership}
-    sub={say(
-      lang,
-      'Карта клуба <em>и ваш праздник</em>',
-      'A club card <em>and your party</em>',
-      '会员卡<em>与您的庆典</em>',
-    )}
+    sub={say(lang, 'Карта клуба и ваш праздник', 'A club card and your party', '会员卡与您的庆典')}
   >
     <a class="btn btn-crimson" href={request}>
       {tr(membership.request, lang)}
     </a>
   </PageTitle>
 
-  {/* 01 The cards; under them the two things a member carries in */}
-  <section class="sec mem-suit">
+  {/* 01 The cards */}
+  <section class="sec mem">
     <h2 class="sr-only">{say(lang, 'Карты клуба', 'The club’s cards', '俱乐部会员卡')}</h2>
     <div class="wrap">
       <MemberCards lang={lang} />
-      <div class="mem-notes">
-        <div class="mem-note">
-          <LineArt name="card" class="mem-art" />
-          <div class="mem-cap">
-            <span class="mem-k">{tr(card, lang)}</span>
-            <span class="mem-v">{t.priceOnRequest}</span>
-          </div>
-        </div>
-        <div class="mem-note">
-          <LineArt name="cuff" class="mem-art" />
-          <div class="mem-cap">
-            <span class="mem-k">{tr(dress.k, lang)}</span>
-            <span class="mem-v">{tr(dress.v, lang)}</span>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
-  {/* 02 The club's rooms: the list beside a photograph of the hall (Zones.astro) */}
+  {/* 02 The club's rooms, each behind an opening in the wall (Zones.astro) */}
   <Zones lang={lang} />
 
   {/* 03 Parties: the same section as on the home page (Parties.astro), anchored "occasions" for the footer's

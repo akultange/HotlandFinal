@@ -1,11 +1,14 @@
 /* The footer (Footer.astro): three quiet blocks with the middle left bare for the break that comes down the wall, and under them
    the club's name, half the page wide, its L where the break ends. No lines, no labels, no boxes. */
 .ft {
-  overflow-x: clip; /* the light of the name's L must never widen the page */
+  overflow: clip; /* the light over the name, and of its L, never makes the page wider or longer */
+  /* the club's red over the name, where the break ends */
+  --lamp-c: var(--lamp-red);
+  --lamp-y: 60px;
 }
 
-/* the telephone (PhoneIcon.astro), here, on the phone's bar and in its menu: the line art's pen, 1.25 in 24, round ends,
-   in the colour of the words beside it or the part's own */
+/* the telephone (PhoneIcon.astro), here, on the phone's bar and in its menu: a fine pen, 1.25 in 24, round ends, in the colour
+   of the words beside it or the part's own */
 .fic {
   flex: none;
   fill: none;
@@ -217,7 +220,7 @@ html.motion.breaks .ftg-name.is-lit .logo-sign {
   justify-items: start;
   min-width: max-content;
   background: var(--chrome);
-  box-shadow: inset 0 0 0 1px var(--rule-2);
+  box-shadow: var(--chrome-drop);
 }
 .ftg-pol-list .ftg-a {
   font-size: var(--text-s);

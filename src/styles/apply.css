@@ -7,14 +7,6 @@
 html.apl-lock {
   overflow: hidden;
 }
-/* a control at rest: a frame of one hairline, nothing filled; under the pointer the hairline comes up. What is chosen is
-   framed in shirt white over a seam of the light. */
-.apl,
-.ask {
-  --plate-edge: inset 0 0 0 1px var(--rule-2);
-  --plate-edge-lit: inset 0 0 0 1px color-mix(in srgb, var(--shirt) 55%, transparent);
-  --chosen: inset 0 0 0 1px var(--shirt), inset 0 calc(-1 * var(--seam)) 0 var(--light);
-}
 
 .apl {
   position: fixed;
@@ -62,13 +54,11 @@ html.apl-lock {
   height: 100%;
   grid-template-columns: minmax(0, 1fr);
 }
-/* one hairline where the picture ends and the steps begin */
 .apl-pic {
   position: relative;
   display: none;
   overflow: hidden;
   background: var(--lacquer);
-  box-shadow: inset -1px 0 0 var(--rule);
 }
 .apl-pic img {
   position: absolute;
@@ -93,10 +83,7 @@ html.apl-lock {
   height: 100%;
   min-height: 0;
   padding: clamp(18px, 2.6vw, 40px) clamp(20px, 5vw, 88px) clamp(18px, 2.6vw, 36px);
-  background-color: var(--stone-ground, var(--leather));
-  background-image: var(--stone);
-  background-size: var(--stone-size);
-  background-blend-mode: overlay, overlay;
+  overflow: clip;
 }
 .apl-top {
   display: flex;
@@ -104,7 +91,6 @@ html.apl-lock {
   justify-content: flex-end;
   gap: 16px;
 }
-/* the cross: a square frame */
 .apl-x {
   display: grid;
   place-items: center;
@@ -112,10 +98,8 @@ html.apl-lock {
   width: 48px;
   height: 48px;
   color: var(--fg-2);
-  box-shadow: var(--ctl-line);
-  transition:
-    box-shadow 0.2s ease,
-    color 0.2s ease;
+  background: var(--plate);
+  transition: color 0.2s ease;
 }
 @media (hover: hover) {
   .apl-x:hover {
@@ -166,7 +150,7 @@ html.apl-lock {
   margin-inline: -16px;
   padding: clamp(28px, calc((100vh - 700px) * 0.45), 108px) 16px 24px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(230, 231, 233, 0.2) transparent;
+  scrollbar-color: rgb(243 238 232 / 0.2) transparent;
 }
 .apl-step {
   display: grid;
@@ -191,7 +175,7 @@ html.apl-lock {
   float: none;
   width: 100%;
   padding: 0;
-  font: 400 clamp(20px, 1.9vw, 31px)/1.16 var(--f-text);
+  font: 400 clamp(28px, 2.7vw, 44px)/1.14 var(--f-text);
   text-wrap: balance;
 }
 .apl-h:focus {
@@ -204,15 +188,13 @@ html.apl-lock {
   text-wrap: pretty;
 }
 
-/* 1: the kinds (the roles), one to a row over hairlines, their names in the text face and a steel arrow at the
-   end; a tap chooses one and moves on. The chosen one lights its seam along its left edge, and its name turns
-   shirt white. */
+/* 1: the kinds (the roles), one under another, large; a tap chooses one and moves on. The chosen one, and the one under the
+   pointer, white with its arrow. */
 .apl-roles {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
   margin-top: 4px;
-  border-top: 1px solid var(--rule-2);
 }
 .apl-roles label {
   position: relative;
@@ -229,55 +211,41 @@ html.apl-lock {
   cursor: pointer;
 }
 .apl-roles span {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 68px;
-  padding: 12px 6px 12px 22px;
-  border-bottom: 1px solid var(--rule);
-  font: 400 clamp(15px, 1.05vw, 16px)/1.2 var(--f-text);
-  color: var(--fg-2);
-  transition: color 0.25s ease;
-}
-.apl-roles span::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: var(--seam);
-  background: var(--light-core);
-  box-shadow: var(--seam-glow);
-  transform: scaleY(0);
-  transition: transform 0.4s cubic-bezier(0.77, 0, 0.18, 1);
+  gap: 18px;
+  min-height: 62px;
+  font: 400 clamp(22px, 1.9vw, 30px)/1.2 var(--f-text);
+  color: var(--ash);
+  transition: color 0.3s ease;
 }
 .apl-roles span::after {
   content: '';
-  display: inline-block;
-  vertical-align: middle;
   flex: none;
-  width: 22px;
-  height: 11px;
-  background: var(--steel-hi);
-  -webkit-mask: var(--arrow) center / 100% 100% no-repeat;
-  mask: var(--arrow) center / 100% 100% no-repeat;
-  transition: translate 0.45s var(--ease-out);
+  width: 26px;
+  height: 12px;
+  background: var(--arrow-shirt) center / 100% 100% no-repeat;
+  opacity: 0;
+  translate: -10px 0;
+  transition:
+    opacity 0.3s ease,
+    translate 0.5s var(--ease-out);
 }
 @media (hover: hover) {
-  .apl-roles label:hover input:not(:checked) + span {
+  .apl-roles label:hover span {
     color: var(--fg);
   }
   .apl-roles label:hover span::after {
-    translate: 5px 0;
+    opacity: 1;
+    translate: none;
   }
 }
 .apl-roles input:checked + span {
   color: var(--fg);
 }
-.apl-roles input:checked + span::before {
-  transform: scaleY(1);
+.apl-roles input:checked + span::after {
+  opacity: 1;
+  translate: none;
 }
 .apl-roles input:focus-visible + span {
   outline: var(--seam) solid var(--light);
@@ -364,22 +332,21 @@ html.apl-lock {
   font: 400 var(--text)/1 var(--f-text);
   color: var(--fg-2);
   white-space: nowrap;
-  background: none;
-  box-shadow: var(--plate-edge);
+  background: var(--plate);
   transition:
     color 0.25s ease,
-    box-shadow 0.25s ease;
+    background-color 0.25s ease;
 }
 @media (hover: hover) {
   .apl-pill:hover input:not(:checked) + span {
     color: var(--fg);
-    box-shadow: var(--plate-edge-lit);
   }
 }
-/* the chosen one: framed in shirt white over its lit seam, as every chosen thing on the site */
+/* the chosen one: white over a line of the light, as every chosen thing on the site */
 .apl-pill input:checked + span {
-  color: #fff;
-  box-shadow: var(--chosen);
+  color: var(--shirt);
+  background: rgb(243 238 232 / 0.1);
+  box-shadow: inset 0 calc(-1 * var(--seam)) 0 var(--light);
 }
 .apl-pill input:focus-visible + span {
   outline: var(--seam) solid var(--light);
@@ -507,7 +474,7 @@ html.apl-lock {
 }
 @media (hover: hover) {
   .consent:hover input:not(:checked) {
-    box-shadow: var(--plate-edge-lit);
+    box-shadow: inset 0 0 0 1px rgb(243 238 232 / 0.6);
   }
 }
 .consent input:checked {
@@ -553,7 +520,7 @@ html.apl-lock {
   }
 }
 
-/* the foot: what is wrong, said in a row of its own under the rule; then back on the left, on (or send) on the
+/* the foot: what is wrong, said in a row of its own; then back on the left, on (or send) on the
    right. The first step has no buttons (a tap on a kind moves on), so it has no foot. */
 .apl-foot {
   display: flex;
@@ -561,7 +528,6 @@ html.apl-lock {
   align-items: center;
   gap: 12px;
   padding-top: 16px;
-  border-top: 1px solid var(--rule);
 }
 .apl-foot .apl-next,
 .apl-foot .apl-send {
@@ -691,7 +657,6 @@ html.apl-lock {
     transition: none;
   }
   .apl-roles span,
-  .apl-roles span::before,
   .apl-roles span::after {
     transition: none;
   }

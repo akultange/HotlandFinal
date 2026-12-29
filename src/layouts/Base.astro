@@ -39,8 +39,6 @@ interface Props {
   /** The 18+ door (default: on). Off on the documents the door itself links to: the privacy policy has to be
    *  readable before the question is answered. Every other page asks. */
   gate?: boolean;
-  /** A finger's scroll is the smooth scrolling's too, heavier and calmer. */
-  heavyScroll?: boolean;
   schema?: Record<string, unknown>;
   noindex?: boolean;
   /** Pictures the first screen shows, to be fetched along with the page. */
@@ -53,7 +51,6 @@ const {
   title,
   description,
   gate = true,
-  heavyScroll = false,
   schema,
   noindex: noindexPage = false,
   first = [],
@@ -108,7 +105,7 @@ const fade = (() => {
     />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#1e1b1a" />
     {/* dark from the first moment, before the stylesheet is read: no white flash while a page opens */}
     <meta name="color-scheme" content="dark" />
     {/* iPhone: a time or a price that looks like a phone number stays plain text (the real numbers are links) */}
@@ -165,7 +162,7 @@ const fade = (() => {
     <script is:inline set:html={head} />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
-  <body data-scroll={heavyScroll ? 'heavy' : undefined} data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
+  <body data-wa-hello={ui[lang].waHello} data-wa-context={waContext}>
     <a class="skip" href="#main">
       {say(lang, 'К содержанию', 'Skip to content', '跳至正文')}
     </a>

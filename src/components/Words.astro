@@ -1,0 +1,80 @@
+---
+// A part of the page that is only words on the wall: its heading, a line and a way on at the left, a few short points at the
+// right (the house rules, the club's rooms, backstage).
+interface Props {
+  id: string;
+  title: string;
+  /** May hold markup, as may the points' texts. */
+  lead?: string;
+  link?: { href: string; label: string };
+  points: { name: string; text: string }[];
+}
+const { id, title, lead, link, points } = Astro.props;
+---
+
+<section class="sec words lit" id={id} aria-labelledby={`${id}-h`}>
+  <div class="wrap words-in">
+    <div class="words-head">
+      <h2 class="t-l" id={`${id}-h`} set:html={title} />
+      {lead && <p class="lead" set:html={lead} />}
+      {link && (
+        <a class="lnk" href={link.href}>
+          {link.label}
+        </a>
+      )}
+    </div>
+    <ul class="words-list">
+      {points.map((p) => (
+        <li>
+          <h3 class="t-m words-name">{p.name}</h3>
+          <p class="body" set:html={p.text} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .words {
+    --lamp-x: 21%;
+  }
+  .words-in {
+    display: grid;
+    gap: clamp(40px, 5vw, 96px);
+  }
+  .words-head {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+  }
+  .words-head > .lead {
+    margin-top: var(--h-gap);
+    max-width: 34ch;
+  }
+  .words-head > .lnk {
+    margin-top: var(--act-gap);
+  }
+  .words-list {
+    display: grid;
+    gap: clamp(34px, 3.6vw, 60px) clamp(32px, 4vw, 72px);
+  }
+  .words-name {
+    font-size: clamp(23px, 2vw, 34px);
+    line-height: 1.15;
+  }
+  .words-list .body {
+    margin-top: 10px;
+    max-width: 32ch;
+    text-wrap: pretty;
+  }
+  @media (min-width: 640px) {
+    .words-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 900px) {
+    .words-in {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

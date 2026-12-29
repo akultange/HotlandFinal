@@ -42,7 +42,7 @@ const leadHtml =
   lead && keepShort(lead.replace(/&/g, '&amp;').replace(/</g, '&lt;'), /[а-яё]/i.test(lead) ? 'ru' : 'en');
 ---
 
-<section class:list={['ptitle', { 'has-band': band }]}>
+<section class:list={['ptitle lit', { 'has-band': band }]}>
   <div class:list={['wrap ptitle-in', { 'is-short': hasActions && !lead }]}>
     <h1 class="ptitle-h">
       <span class="t-xl ptitle-name" style={`--fit:${fit};--fit-m:${fitM}`} set:html={title} />
@@ -60,7 +60,7 @@ const leadHtml =
     )}
   </div>
   {band && (
-    <figure class="ptitle-media ptitle-band">
+    <figure class="ptitle-band niche">
       <img src={band.src} alt={band.alt} decoding="async" />
     </figure>
   )}

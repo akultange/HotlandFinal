@@ -41,7 +41,7 @@ public/               served as it is: photographs, films, fonts, icons, the ser
   api/index.php       the forms
 relay/                a small Cloudflare Worker that carries requests to Telegram (servers in Russia can't reach it)
 tools/build/          what the build adds to Astro's own work
-tools/pictures/       icons, the link preview
+tools/pictures/       the wall, its grain, icons, the link preview
 tools/grade/          the look of new photographs and films
 tests/
 ```

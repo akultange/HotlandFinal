@@ -47,8 +47,8 @@ export function box(el: Element, at = pageY()) {
 }
 
 /* ---------- One frame for everything that follows the scroll ----------
-   Several parts follow the page's scroll: the wall's break, the header, the hero's logo, the house rules' drawings, the
-   club's cards. */
+   Several parts follow the page's scroll: the wall's break, the header, the hero's logo, the club's
+   cards. */
 let y = pageY();
 let vw = innerWidth,
   vh = innerHeight;

@@ -5,7 +5,6 @@ import Parties from '../../components/Parties.astro';
 import PosterCard from '../../components/PosterCard.astro';
 import Residents from '../../components/Residents.astro';
 import HouseRules from '../../components/HouseRules.astro';
-import LineArt from '../../components/LineArt.astro';
 import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
 import { address, site, usualNight, hoursOther } from '../../data/site';
@@ -51,8 +50,11 @@ const schema = {
 <Base lang={lang} description={description} schema={schema} first={first}>
   <Hero lang={lang} />
 
-  {/* WHAT'S ON: the weekend's three nights as large posters, each with its night's name, the way to book it */}
-  <section class="sec" id="program">
+  {/* WHAT'S ON: the weekend's three nights as large posters, a lamp over each, each with its night's name, the way to book it */}
+  <section class="sec lit nights" id="program">
+    {events.map((_, i) => (
+      <i class="lamp" style={`--i:${i - (events.length - 1) / 2}`} aria-hidden="true" />
+    ))}
     <div class="wrap">
       <div class="bighead">
         <h2 class="t-l">{t.nav.program}</h2>
@@ -62,46 +64,16 @@ const schema = {
           <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />
         ))}
       </div>
-      <div class="prow-quiet" data-events-empty hidden>
-        <LineArt name="cigar" class="prow-quiet-art" />
-        <p class="body" set:html={keepShort(noNights(lang), lang)} />
-      </div>
+      <p class="lead" data-events-empty hidden set:html={keepShort(noNights(lang), lang)} />
     </div>
   </section>
 
-  {/* ARTISTS: the faces of Hotland. The one shown is #models (the gallery's way back lands on it) */}
+  {/* ARTISTS: the faces of Hotland, each behind an opening in the wall (#models: the gallery's way back lands on it) */}
   <Residents lang={lang} id="models" />
 
   {/* THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules */}
   <Parties lang={lang} />
 
-  {/* THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseRules.astro) */}
+  {/* THE HOUSE RULES (HouseRules.astro) */}
   <HouseRules lang={lang} />
 </Base>
-
-<style>
-  /* The Афиша with no nights left on it: the drawing beside the line, standing on the same floor as the words
-     (on a phone, the drawing over the line). Hairlines on black, no frame: the drawing is the picture. */
-  .prow-quiet {
-    display: grid;
-    grid-template-columns: minmax(170px, 320px) minmax(0, 46ch);
-    align-items: end;
-    gap: clamp(24px, 3vw, 48px);
-    padding-top: clamp(8px, 1.4vw, 20px);
-  }
-  .prow-quiet > p {
-    padding-bottom: clamp(18px, 2.4vw, 34px);
-  }
-  @media (max-width: 599px) {
-    .prow-quiet {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
-    .prow-quiet :global(.prow-quiet-art) {
-      width: min(58vw, 220px);
-    }
-    .prow-quiet > p {
-      padding-bottom: 0;
-    }
-  }
-</style>

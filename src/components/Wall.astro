@@ -1,11 +1,12 @@
 ---
-// THE WALL: the ground of every page (styles/wall.css). One plain dark wall, and a fine grain over the whole page, its pictures
-// too, which keeps everything calm. As the page is read the wall breaks: one long crack runs from the logo's light at the top
-// round every word and behind every picture to the name at the page's foot, whose L it lights (scripts/break). At the window's
-// foot what is still to come rises out of a soft blur.
+// THE WALL: the ground of every page (styles/wall.css). The club's own dark plaster, and lamps over the parts of the page that
+// come on as one gets to them (.lit). As the page is read the wall breaks: one long crack runs from the logo's light at the top
+// round every word and behind every picture to the name at the page's foot, whose L it lights (scripts/break). Over it all a
+// fine grain, and at the window's foot what is still to come rises out of a soft blur.
 ---
 
-<div class="wall" aria-hidden="true" data-wall></div>
+<div class="wall" aria-hidden="true"></div>
+<div class="wall-breaks" aria-hidden="true" data-wall></div>
 <div class="mist" aria-hidden="true">
   <div>
     <i></i>
@@ -17,6 +18,18 @@
 <i class="grain" aria-hidden="true"></i>
 <script>
   import '../scripts/break';
+
+  // the lamps come on, each once, when the wall under it is in sight
+  const on = new IntersectionObserver(
+    (seen, by) =>
+      seen.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-on');
+        by.unobserve(e.target);
+      }),
+    { rootMargin: '0px 0px -18% 0px' },
+  );
+  document.querySelectorAll('.lit').forEach((part) => on.observe(part));
 
   // the page's last line is there to be read, once it is out from under the phone's bar: nothing rises after it
   const last = document.querySelector('.ftg-fine'),

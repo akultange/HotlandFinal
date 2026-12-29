@@ -1,17 +1,29 @@
 ---
-// The casting call (the artists page, the home page after the faces, and the end of About; styles in
-// styles/casting.css). The company is being cast, and this is where the artists, hosts and the rest of the team find
-// the way in. Behind the words: the dressing room, an empty chair at a bulb-lit mirror.
+// The casting call at the end of About, and the way in at the end of Вакансии (styles in styles/casting.css). The company is being cast, and this is where the artists,
+// hosts and the rest of the team find the way in. Behind the words: the dressing room, an empty chair at a bulb-lit mirror.
 import { photo } from '../data/images';
 import { ui, tr, say, type Lang } from '../data/i18n';
 import { careers } from '../data/content';
+import { site } from '../data/site';
+import CareersCall from './CareersCall.astro';
 import { headClass, holdShort } from '../data/format';
 import '../styles/casting.css';
 
 interface Props {
   lang: Lang;
+  /** On Вакансии: the way in itself, not the way to that page. */
+  apply?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, apply = false } = Astro.props;
+const title = apply ? say(lang, 'Отправить анкету', 'Apply in private', '提交申请') : tr(careers.title, lang);
+const lead = apply
+  ? say(
+      lang,
+      'Три коротких шага. Ответим в течение двух дней.',
+      'Three short steps. We reply within two days.',
+      '三个简短步骤。我们将在两天内回复。',
+    )
+  : tr(careers.lead, lang);
 // The mirror's bulbs in casting-room.webp: where each one is, as a share of the picture (x, y), and how big (a share
 // of its width), in the order they come on: up the left side, along the top, down the right.
 const BULBS: [number, number, number][] = [
@@ -30,41 +42,63 @@ const BULBS: [number, number, number][] = [
 const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 100vw');
 ---
 
-<section class="cc" id="casting" aria-labelledby="cc-h" data-cc-room>
-  <div class="cc-room" aria-hidden="true">
-    <div class="cc-stage">
-      <img src="/media/casting-room.webp" {...room} alt="" width="2048" height="1152" loading="lazy" decoding="async" />
-      <span class="cc-dark"></span>
-      <span class="cc-spill"></span>
-      {BULBS.map(([x, y, s], i) => (
-        <i class="cc-bulb" style={`--x:${x}%;--y:${y}%;--s:${s};--i:${i}`}></i>
-      ))}
+<section class="cc" id={apply ? 'apply' : 'casting'} aria-labelledby="cc-h" data-cc-room>
+  <div class="cc-room niche" aria-hidden="true">
+    <div class="in">
+      <div class="cc-stage">
+        <img
+          src="/media/casting-room.webp"
+          {...room}
+          alt=""
+          width="2048"
+          height="1152"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="cc-dark"></span>
+        <span class="cc-spill"></span>
+        {BULBS.map(([x, y, s], i) => (
+          <i class="cc-bulb" style={`--x:${x}%;--y:${y}%;--s:${s};--i:${i}`}></i>
+        ))}
+      </div>
     </div>
   </div>
   <div class="wrap cc-in">
     <div class="cc-txt">
-      <h2 class={headClass(tr(careers.title, lang))} id="cc-h" set:html={tr(careers.title, lang)} />
-      <p class="body">{holdShort(tr(careers.lead, lang), lang)}</p>
-      <p class="t-label cc-label" id="cc-who">
-        {say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}
-      </p>
-      <ul class="cc-roles" aria-labelledby="cc-who">
-        {careers.roles.map((r, i) => (
-          <li>
-            <a class="cc-role" href={`/${lang}/careers/?role=${i}#apply`} data-apply data-apply-role={i}>
-              <span>{tr(r, lang)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <h2 class={headClass(title)} id="cc-h" set:html={title} />
+      <p class="lead">{holdShort(lead, lang)}</p>
+      {!apply && (
+        <Fragment>
+          <p class="t-label cc-label" id="cc-who">
+            {say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}
+          </p>
+          <ul class="cc-roles" aria-labelledby="cc-who">
+            {careers.roles.map((r, i) => (
+              <li>
+                <a class="cc-role" href={`/${lang}/careers/?role=${i}#apply`} data-apply data-apply-role={i}>
+                  <span>{tr(r, lang)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      )}
       <div class="btns">
-        <a class="btn btn-crimson" href={`/${lang}/careers/`}>
-          {ui[lang].more}
-        </a>
-        <a class="btn" href={`/${lang}/careers/#apply`} data-apply>
+        {!apply && (
+          <a class="btn btn-crimson" href={`/${lang}/careers/`}>
+            {ui[lang].more}
+          </a>
+        )}
+        <a class:list={['btn', { 'btn-crimson': apply }]} href={`/${lang}/careers/#apply`} data-apply>
           {ui[lang].apply}
         </a>
+        {apply && site.telegramCasting && (
+          <a class="btn" href={site.telegramCasting} target="_blank" rel="noopener">
+            {tr(careers.cta, lang)}
+          </a>
+        )}
       </div>
+      {apply && <CareersCall lang={lang} />}
     </div>
   </div>
 </section>
@@ -73,7 +107,7 @@ const room = await photo('/media/casting-room.webp', '(max-width: 899px) 225vw, 
   // The lights come on once, when the room comes into view (straight away with reduced motion).
   const room = document.querySelector<HTMLElement>('[data-cc-room]');
   if (room) {
-    const lit = () => room.classList.add('lit');
+    const lit = () => room.classList.add('bulbs-on');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) lit();
     else {
       const io = new IntersectionObserver(

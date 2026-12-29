@@ -1,311 +1,99 @@
 ---
-// «Резиденты»: the residents' portraits on the wall, the one looked at first and large, the next ones smaller and quieter
-// beside her; her name, her role and the way to meet her at the left, the arrows with them. The row turns under the arrows, the
-// arrow keys, a hand or a trackpad, round and round. Pressing her portrait, or her name, opens her story (ArtistStory.astro).
-// Styles: styles/residents.css.
+// «Резиденты»: seven openings in the wall, a resident behind each. One stands open, her whole portrait in it; of the others the
+// wall leaves a slit, on a phone just wide enough for the eyes, on a computer for her figure. Pointed at, or pressed, a slit opens
+// and the open one closes as much as that (scripts/openings.ts, styles/openings.css). A press on the one that is open leads to her
+// story (ArtistStory.astro).
 import { type Lang, tr, say } from '../data/i18n';
 import { artists } from '../data/artists';
-import { BLANK, photo } from '../data/images';
-import { tenorWidth, TRACK } from '../data/tenor';
+import { photo } from '../data/images';
 import ArtistStory from './ArtistStory.astro';
-import '../styles/residents.css';
+import '../styles/openings.css';
 interface Props {
   lang: Lang;
   id?: string;
 }
 const { lang, id = 'models' } = Astro.props;
-/** What the script needs, in the page's language. */
-const data = artists.map((a) => ({ name: a.name[lang], role: tr(a.role, lang) }));
-const pictures = await Promise.all(
+const cells = await Promise.all(
   artists.map(async (a) => {
-    const src = `/media/${a.photo}.webp`;
-    return { src, alt: a.alt[lang], set: await photo(src, '(max-width: 899px) 74vw, 44vh') };
+    const src = `/media/${a.photo}.webp`,
+      [eyes] = a.eyes;
+    return {
+      src,
+      set: await photo(src, '(max-width: 899px) 170vw, 80vh'),
+      name: a.name[lang],
+      role: tr(a.role, lang),
+      alt: a.alt[lang],
+      // where her eyes are, and how near she is in a slit: a computer's shows them a sixth of its height down and never past the
+      // photograph's top, a phone's shows her face about twice as tall as the slit
+      style: [
+        `--ex:${eyes.x}`,
+        `--ey:${eyes.y}`,
+        `--near:${Math.max(1.3, 0.17 / eyes.y).toFixed(3)}`,
+        `--face:${Math.max(0.24 / eyes.face, 0.68 / eyes.x, 0.36 / (1 - eyes.x)).toFixed(3)}`,
+      ].join(';'),
+    };
   }),
 );
-// the longest name, in em, so that every name fits
-const nameLen = Math.max(...data.map((a) => tenorWidth(a.name, TRACK.h))).toFixed(2);
-const heading = say(lang, 'Резиденты', 'Residents', '驻场艺人');
+const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
 ---
 
-<section
-  class="sec mco"
-  id={id}
-  aria-labelledby={`${id}-title`}
-  aria-roledescription={say(lang, 'карусель', 'carousel', '轮播')}
-  data-mco
-  style={`--name-len:${nameLen}`}
->
-  <div class="wrap mco-in">
-    <h2 class="t-l" id={`${id}-title`}>
-      {heading}
-    </h2>
-    <div class="mco-row" data-row data-lenis-prevent-horizontal>
-      {pictures.map((p, i) => (
-        <figure class="mco-pic" data-pic>
-          <img
-            src={i < 3 ? p.src : BLANK}
-            srcset={i < 3 ? p.set.srcset : undefined}
-            data-src={i < 3 ? undefined : p.src}
-            data-srcset={i < 3 ? undefined : p.set.srcset}
-            sizes={p.set.sizes}
-            alt={p.alt}
-            width="1100"
-            height="1467"
-            loading="lazy"
-            decoding="async"
-            draggable="false"
-          />
-        </figure>
+<section class="sec op res lit" id={id} aria-labelledby={`${id}-title`} data-res>
+  <div class="wrap">
+    <div class="bighead">
+      <h2 class="t-l" id={`${id}-title`}>
+        {say(lang, 'Резиденты', 'Residents', '驻场艺人')}
+      </h2>
+    </div>
+    <ul class="op-row" style={`--n:${cells.length}`} data-op>
+      {cells.map((c, i) => (
+        <li class:list={['op-cell', { on: i === 0 }]} style={c.style} data-op-cell>
+          <button type="button" class="op-key niche" aria-expanded={i === 0 ? 'true' : 'false'} data-op-key>
+            <span class="in">
+              <img
+                src={c.src}
+                {...c.set}
+                alt={c.alt}
+                width="1100"
+                height="1467"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            </span>
+            <span class="op-words">
+              <span class="op-name">{c.name}</span>
+              <span class="op-line">{c.role}</span>
+            </span>
+            <span class="op-act" aria-hidden="true">
+              {meet}
+            </span>
+          </button>
+        </li>
       ))}
-    </div>
-    <div class="mco-foot">
-      <div class="mco-her" aria-live="polite">
-        <button type="button" class="mco-name" data-name>
-          {data[0].name}
-        </button>
-        <p class="mco-role" data-role>
-          {data[0].role}
-        </p>
-      </div>
-      <button type="button" class="lnk mco-meet" data-meet>
-        {say(lang, 'Познакомиться', 'Meet her', '认识她')}
-      </button>
-      <div class="mco-arrows" role="group" aria-label={heading}>
-        <button
-          type="button"
-          class="mco-key"
-          data-prev
-          aria-label={say(lang, 'Предыдущий резидент', 'Previous resident', '上一位艺人')}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20 12H5M11 6l-6 6 6 6" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="mco-key"
-          data-next
-          aria-label={say(lang, 'Следующий резидент', 'Next resident', '下一位艺人')}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M4 12h15M13 6l6 6-6 6" />
-          </svg>
-        </button>
-      </div>
-    </div>
+    </ul>
   </div>
-  <script type="application/json" data-mco-data is:inline set:html={JSON.stringify(data)} />
   <ArtistStory lang={lang} />
 </section>
 
 <script>
   import { profile, type StoryItem } from '../scripts/story';
+  import { openings } from '../scripts/openings';
   import { setUp } from '../scripts/door';
 
-  // Where a portrait stands by its place in the row, 0 the one looked at: how far to the right (in the widths of a portrait and
-  // the gaps after it), how large, how much light is on her, and whether she is there at all.
-  const STOPS = [
-    { d: -1, x: -0.3, gap: 0, size: 0.94, light: 1, there: 0 },
-    { d: 0, x: 0, gap: 0, size: 1, light: 1, there: 1 },
-    { d: 1, x: 1, gap: 1, size: 0.8, light: 0.5, there: 1 },
-    { d: 2, x: 1.8, gap: 2, size: 0.64, light: 0.26, there: 1 },
-    { d: 3, x: 2.44, gap: 3, size: 0.52, light: 0.1, there: 0 },
-  ];
-  const at = (d: number) => {
-    const k = Math.min(STOPS.length - 2, Math.max(0, Math.floor(d) + 1));
-    const a = STOPS[k],
-      b = STOPS[k + 1],
-      t = Math.min(1, Math.max(0, d - a.d));
-    const mix = (p: 'x' | 'gap' | 'size' | 'light' | 'there') => a[p] + (b[p] - a[p]) * t;
-    return { x: mix('x'), gap: mix('gap'), size: mix('size'), light: mix('light'), there: mix('there') };
-  };
-
-  document.querySelectorAll<HTMLElement>('[data-mco]').forEach((sec) =>
+  document.querySelectorAll<HTMLElement>('[data-res]').forEach((sec) =>
     setUp(() => {
-      const row = sec.querySelector<HTMLElement>('[data-row]')!;
-      const pics = Array.from(sec.querySelectorAll<HTMLElement>('[data-pic]'));
-      const imgs = pics.map((pic) => pic.querySelector('img')!);
-      const name = sec.querySelector<HTMLButtonElement>('[data-name]')!;
-      const role = sec.querySelector<HTMLElement>('[data-role]')!;
-      const data: { name: string; role: string }[] = JSON.parse(
-        sec.querySelector('[data-mco-data]')?.textContent || '[]',
-      );
-      const N = pics.length;
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const round = (i: number) => ((i % N) + N) % N;
-
-      let pos = 0; // the row's place: a resident's number, between two while it turns; it goes on past the last
-      let shown = 0;
-      let wide = 1,
-        gap = 1;
-      const place = () => {
-        pics.forEach((pic, i) => {
-          // the shortest way to her from where the row is
-          const d = round(i - pos + 1.5) - 1.5;
-          const s = at(d);
-          const near = d > -1 && d < 3;
-          pic.style.visibility = near ? '' : 'hidden';
-          if (!near) return;
-          const img = imgs[i];
-          if (img.dataset.src) {
-            if (img.dataset.srcset) img.srcset = img.dataset.srcset;
-            img.src = img.dataset.src;
-            delete img.dataset.src;
-            delete img.dataset.srcset;
-          }
-          pic.style.transform = `translate3d(${(s.x * wide + s.gap * gap).toFixed(1)}px,0,0) scale(${s.size.toFixed(4)})`;
-          pic.style.opacity = s.there.toFixed(3);
-          img.style.opacity = s.light.toFixed(3);
-        });
-        const now = round(Math.round(pos));
-        if (now === shown) return;
-        shown = now;
-        const swap = () => {
-          name.textContent = data[shown].name;
-          role.textContent = data[shown].role;
-          sec.classList.remove('swap');
-        };
-        if (still) return swap();
-        sec.classList.add('swap');
-        setTimeout(swap, 180);
-      };
-      const measure = () => {
-        wide = pics[0].offsetWidth;
-        gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-        place();
-      };
-      new ResizeObserver(measure).observe(row);
-
-      let turning = 0;
-      const stop = () => cancelAnimationFrame(turning);
-      const turn = (to: number, ms = 900) => {
-        stop();
-        if (still) {
-          pos = to;
-          return place();
-        }
-        const from = pos,
-          t0 = performance.now();
-        const step = (t: number) => {
-          const k = Math.min(1, Math.max(0, (t - t0) / ms));
-          pos = from + (to - from) * (1 - (1 - k) ** 4);
-          place();
-          if (k < 1) turning = requestAnimationFrame(step);
-        };
-        turning = requestAnimationFrame(step);
-      };
-      let goal = 0;
-      const go = (way: number) => turn((goal += way));
-      sec.querySelector('[data-prev]')?.addEventListener('click', () => go(-1));
-      sec.querySelector('[data-next]')?.addEventListener('click', () => go(1));
-      sec.addEventListener('keydown', (e) => {
-        const way = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-        if (!way) return;
-        e.preventDefault();
-        go(way);
+      const keys = Array.from(sec.querySelectorAll<HTMLElement>('[data-op-key]'));
+      const story = sec.querySelector<HTMLElement>('[data-mdv]')!;
+      const items: StoryItem[] = JSON.parse(sec.querySelector('[data-mdv-data]')!.textContent!);
+      document.body.append(story);
+      // her story: her portrait flies out of its opening
+      const tell = profile(story, items, {
+        jump: (i) => open(i),
+        photo: (i) => keys[i],
+        back: (i) => keys[i],
+        leave: () => {},
       });
-
-      // a hand slides the row; let go, it comes to rest on whoever is nearest, or on the next one if it was thrown that way
-      let hold: { x: number; y: number; pos: number; id: number; aside: boolean } | null = null;
-      let lastX = 0,
-        lastT = 0,
-        speed = 0,
-        slid = false;
-      row.addEventListener('pointerdown', (e) => {
-        if (e.button) return;
-        hold = { x: e.clientX, y: e.clientY, pos, id: e.pointerId, aside: false };
-        lastX = e.clientX;
-        lastT = performance.now();
-        speed = 0;
-        slid = false;
-      });
-      row.addEventListener('pointermove', (e) => {
-        if (!hold || e.pointerId !== hold.id) return;
-        const dx = e.clientX - hold.x;
-        if (!hold.aside) {
-          if (Math.abs(dx) < 8 && Math.abs(e.clientY - hold.y) < 8) return;
-          if (Math.abs(dx) < Math.abs(e.clientY - hold.y)) {
-            hold = null;
-            return;
-          }
-          stop();
-          hold = { ...hold, aside: true, x: e.clientX, pos };
-          slid = true;
-          row.classList.add('is-held');
-          try {
-            row.setPointerCapture(e.pointerId);
-          } catch {
-            /* not ours to hold */
-          }
-          return;
-        }
-        const now = performance.now();
-        speed = (e.clientX - lastX) / Math.max(1, now - lastT);
-        lastX = e.clientX;
-        lastT = now;
-        pos = hold.pos - dx / (wide + gap);
-        place();
-      });
-      const release = (e: PointerEvent) => {
-        if (!hold || e.pointerId !== hold.id) return;
-        const { aside, pos: was } = hold;
-        hold = null;
-        row.classList.remove('is-held');
-        if (!aside) return;
-        const moved = pos - was;
-        const thrown = Math.abs(speed) > 0.4 ? -Math.sign(speed) : 0;
-        goal = Math.round(was) + (thrown || (Math.abs(moved) > 0.18 ? Math.sign(moved) : 0));
-        turn(goal, 700);
-      };
-      row.addEventListener('pointerup', release);
-      row.addEventListener('pointercancel', release);
-      // a trackpad's sideways swipe slides it the same way
-      let rest = 0;
-      row.addEventListener(
-        'wheel',
-        (e) => {
-          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-          e.preventDefault();
-          e.stopPropagation();
-          stop();
-          pos += e.deltaX / (wide + gap);
-          place();
-          clearTimeout(rest);
-          rest = window.setTimeout(() => {
-            goal = Math.round(pos);
-            turn(goal, 600);
-          }, 150);
-        },
-        { passive: false },
-      );
-
-      // her story: her portrait flies out of the row; a press on one further along brings her to the front first
-      const story = sec.querySelector<HTMLElement>('[data-mdv]');
-      const items: StoryItem[] = JSON.parse(sec.querySelector('[data-mdv-data]')?.textContent || '[]');
-      if (story && items.length === N) {
-        document.body.append(story);
-        const open = profile(story, items, {
-          jump: (i) => {
-            stop();
-            goal = pos = pos + round(i - pos + N / 2) - N / 2;
-            place();
-          },
-          photo: (i) => pics[i],
-          back: () => name,
-          leave: () => {},
-        });
-        const meet = () => open(shown, pics[shown]);
-        name.addEventListener('click', meet);
-        sec.querySelector('[data-meet]')?.addEventListener('click', meet);
-        pics.forEach((pic, i) =>
-          pic.addEventListener('click', () => {
-            if (slid) return;
-            const d = round(i - Math.round(pos) + 1) - 1;
-            if (d === 0) meet();
-            else go(d);
-          }),
-        );
-      }
+      const open = openings(sec.querySelector<HTMLElement>('[data-op]')!, (i) => tell(i, keys[i]));
     }),
   );
 </script>

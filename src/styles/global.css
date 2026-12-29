@@ -1,25 +1,20 @@
 /* What every page shares: the colours and measures, the type, the buttons, the frames of the pictures, the
-   forms, the motion. The ground is one plain, dark wall under a fine grain (wall.css); words in white, the quieter ones in flat
-   steel. */
+   forms, the motion. The ground is the club's dark plaster under lamps (wall.css); words in one warm white, a few quieter. */
 
 :root {
   /* the air above and below every section */
   --sec-y: clamp(88px, 9.6vw, 160px);
-  /* a swipe row on a phone: the next card peeking in at the right fades into the dark */
-  --peek-fade: linear-gradient(90deg, #000 calc(100% - 60px), rgba(0, 0, 0, 0));
 
-  /* ---------- Colour: the brandbook's ----------
-     The brandbook's white for words (#ececed: 16:1 on the wall as the eye sees it, under its grain), flat steel for the quieter
-     ones (#9aa1a6: 7:1). */
-  --wall: #030303; /* the ground: the wall */
-  --wall-seen: #0a0a0a; /* the same, as the grain over it leaves it: what stands above the grain */
+  /* ---------- Colour ----------
+     White as a lamp has it for words, 15:1 on the wall in the dark and 5:1 at a lamp's very middle; the quieter ones, 8:1 in the
+     dark, keep out of there. */
+  --wall: #0d0b0b; /* the ground: the wall in the dark */
+  --wall-seen: #1e1b1a; /* the same as the eye has it, under the little light there is and the grain: what stands above them */
+  --lamp-warm: #a48c80; /* the plaster in a lamp's light */
+  --lamp-red: #96292e; /* and in the club's red */
   --lacquer: #070707; /* depth: behind the door, inside a frame */
-  --steel: #2a2c2f; /* blackened steel: controls, the dock, a plate */
-  --steel-hi: #a7aeb3; /* flat steel (the gradient's middle): small marks, arrows, counters */
-  --shirt: #ececed; /* the brandbook's white: the words */
-  --ash: #9aa1a6; /* the quieter words: steel, a step down */
-  /* the brand's two colours (the slide «Фирменные цвета»): bordeaux and red */
-  --wine: #3e0005; /* bordeaux: velvet, the ground of membership and of the club's objects */
+  --shirt: #f3eee8; /* the words */
+  --ash: #b8aea6; /* the quieter ones */
   --crimson: #9f0d14; /* red: the one colour of action (the main button), the enamel of the brooch */
 
   /* ---------- Light: the rupture's glow ----------
@@ -31,13 +26,8 @@
   --seam: 2px;
   --seam-glow: 0 0 3px 0 var(--light), 0 0 10px 1px color-mix(in srgb, var(--light) 55%, transparent);
 
-  /* ---------- Steel: the brandbook's gradient (the slide «Фирменные цвета») ----------
-     In a letter it runs from top to bottom, as in the logo's: a bright band above the middle, the dark under it, a
-     light edge. */
-  --steel-grad: linear-gradient(180deg, #8a9399 0%, #b3babd 20%, #e2e5e6 40%, #8e979d 60%, #bcc3c7 80%, #7a8389 100%);
-
   /* ---------- Surfaces ---------- */
-  --smoke: rgba(7, 7, 7, 0.88);
+  --smoke: rgb(13 11 11 / 0.86);
 
   /* ---------- Type: one face, Tenor Sans ---------- */
   --f-text: 'Tenor Sans', 'Helvetica Neue', Arial, sans-serif;
@@ -47,12 +37,10 @@
   --hdr-row: 76px;
   --hdr: var(--hdr-row);
   --fg: var(--shirt);
-  --fg-2: #d3d6d8; /* long reading and leads, a step under the white */
-  --muted: var(--ash);
-  --rule: rgba(236, 236, 237, 0.12);
-  --rule-2: rgba(167, 174, 179, 0.38); /* a hairline that frames or heads something: steel */
-  --row-y: clamp(18px, 1.8vw, 26px); /* the air in a row between two hairlines */
-  --room-black: var(--wall); /* the black the pictures and the rooms go down to: the wall's own */
+  --fg-2: #e2dbd3; /* long reading and leads, a step under the white */
+  --rule: rgb(243 238 232 / 0.12);
+  --rule-2: rgb(243 238 232 / 0.28); /* a hairline that heads something */
+  --room-black: #0c0c0c; /* the black the photographs and the films go down to, as they were graded */
   /* motion: slow and heavy, as the door moves */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
@@ -77,7 +65,7 @@ html {
   background: var(--wall-seen);
   /* the scrollbar's room is always kept, so nothing shifts sideways when the 18+ door goes or a window locks the page */
   scrollbar-gutter: stable;
-  scrollbar-color: var(--steel) var(--wall-seen);
+  scrollbar-color: #403935 var(--wall-seen);
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -156,14 +144,6 @@ main:focus {
 }
 [id] {
   scroll-margin-top: calc(var(--hdr) + 32px);
-}
-/* the brandbook's steel in the large figures */
-:is(.cr-steps span, .gxv-n b) {
-  color: var(--steel-hi);
-  background: var(--steel-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 .sr-only {
   position: absolute;
@@ -257,24 +237,7 @@ main:focus {
 }
 
 /* ---------- Lists ---------- */
-.rows {
-  width: 100%;
-  border-top: 1px solid var(--rule-2);
-}
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 24px;
-  align-items: baseline;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--rule);
-}
-.row .k {
-  font: 400 var(--lead)/1.45 var(--f-text);
-  color: var(--fg);
-}
-
-/* a list marked with the brandbook's lily, in steel */
+/* a list marked with the brandbook's lily */
 .lily-list {
   display: grid;
   margin-top: 14px;
@@ -292,7 +255,7 @@ main:focus {
   height: 19px;
   margin-top: 0.08em;
   justify-self: start;
-  background: var(--steel-grad);
+  background: var(--ash);
   -webkit-mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
   mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
 }

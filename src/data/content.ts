@@ -157,12 +157,6 @@ export const pastEvents: Pick<Event, 'slug' | 'date' | 'title'>[] = eventsData.p
 /* ---------- Membership: three cards, five zones ---------- */
 
 export const membership = {
-  title: { ru: 'Членство <em>в клубе</em>', en: 'Club <em>membership</em>', zh: '俱乐部<em>会员</em>' } as L,
-  lead: {
-    ru: 'Три карты клуба: стол в зале, ложа у сцены или отдельный кабинет. Выберите карту, остальное сделает менеджер.',
-    en: 'Three club cards: a table in the main room, a booth by the stage or a private room. Choose a card; your manager arranges the rest.',
-    zh: '三种俱乐部会员卡：大厅桌位、舞台边包厢或私人包间。选择一张卡，其余由经理安排。',
-  } as L,
   request: { ru: 'Запросить карту', en: 'Request a card', zh: '申请会员卡' } as L,
 };
 
@@ -560,7 +554,7 @@ export const occasions: Occasion[] = [
 /* ---------- Bar menu ---------- */
 
 /** A line of the menu: its name, a volume, a few words under it, the price (null: on request; `from`: «от»), and
- *  `own` for the club's own (the house cocktails), which the menu marks in steel. */
+ *  `own` for the club's own (the house cocktails), which the menu marks. */
 export type Item = { name: L; vol?: L; desc?: L; price: number | null; from?: boolean; own?: boolean };
 const it = (ru: string, en: string, zh: string, price: number | null, extra: Partial<Item> = {}): Item => ({
   name: { ru, en, zh },
@@ -938,12 +932,6 @@ export const careers = {
 };
 
 /* ---------- Booking ---------- */
-
-export const bookingFine: L = {
-  ru: 'Депозит и минимальный счёт назовёт менеджер, когда подтвердит бронь.',
-  en: 'Your manager will tell you the deposit and minimum spend when confirming.',
-  zh: '押金和最低消费将由经理在确认预订时告知。',
-};
 
 export const bookingTypes: { id: string; label: L }[] = [
   { id: 'table', label: { ru: 'Стол', en: 'Table', zh: '桌位' } },

@@ -34,11 +34,9 @@ html.motion
     .prose > *,
     .ptitle-act,
     .poster,
-    .rows > .row,
     .faq details,
     .field,
     .consent,
-    .invite,
     .cc-label,
     .cc-roles,
     .bs-pt
@@ -54,51 +52,31 @@ html.motion .is-now > img {
   animation: none !important;
 }
 
-/* a picture enters as light coming on over it from above, the dark sliding off it (.rv-shade, put on by motion.ts) */
-html.motion
-  :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage):not(
-    .is-in,
-    .hero *,
-    .gate *,
-    .mnav *,
-    dialog *
-  ) {
+/* in an opening the light comes on (prints.css); a poster comes up on the wall (posters.css) */
+html.motion :where(.niche):not(.is-in, .gate *, .mnav *, dialog *) > :is(img, video, .in) {
   opacity: 0;
 }
-html.motion :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage).is-in {
-  animation: rv-fade 0.45s var(--ease-out) calc(var(--d, 0s) * 0.6) backwards;
+html.motion .niche.is-in > :is(img, .in) {
+  animation: niche-light 1.5s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--d, 0s) * 0.6) backwards;
 }
-html.motion :where(.photo, .ptitle-media, .poster-frame, .ab-entry-ph).is-in > img,
-html.motion .poster-frame.is-in .poster-shot > img {
-  animation: rv-settle 1.9s var(--ease-out) calc(var(--d, 0s) * 0.6) backwards;
+@supports (animation-timeline: view()) {
+  html.motion .niche.is-in > :is(img, .in) {
+    animation:
+      niche-light 1.5s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--d, 0s) * 0.6) backwards,
+      niche-shift linear both;
+    animation-timeline: auto, --niche;
+  }
 }
-@keyframes rv-settle {
+@keyframes niche-light {
   from {
-    scale: 1.07;
+    opacity: 0;
   }
 }
-.rv-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  overflow: hidden;
-  pointer-events: none;
+html.motion :where(.poster-frame):not(.is-in, .gate *, .mnav *, dialog *) {
+  opacity: 0;
 }
-.rv-shade::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 250%;
-  background: linear-gradient(180deg, transparent 0 38%, rgb(7 7 7 / 0.55) 47%, rgb(7 7 7 / 0.93) 56%, #070707 62%);
-  translate: 0 -60%;
-  animation: rv-light 1.45s cubic-bezier(0.45, 0, 0.15, 1) var(--rd, 0s) both;
-}
-@keyframes rv-light {
-  to {
-    translate: 0 0;
-  }
+html.motion :where(.poster-frame).is-in {
+  animation: rv-fade 0.45s var(--ease-out) calc(var(--d, 0s) * 0.6) backwards;
 }
 
 /* ---------- Headlines rise out of a mask, line by line ----------
@@ -121,38 +99,6 @@ html.motion :where(.t-xl, .t-l):not(.split, .hero *, .gate *, .mnav *, dialog *)
   margin: -0.18em -0.05em -0.3em -0.06em;
 }
 
-/* A light crosses its steel once, as it comes to rest (motion.ts, .is-struck: only while it does). */
-@keyframes steel-light {
-  from {
-    background-position:
-      -75% 0,
-      0 0;
-  }
-  to {
-    background-position:
-      175% 0,
-      0 0;
-  }
-}
-@supports (height: 1lh) {
-  html.motion .split-l.is-struck:not(.spk-song-text) .sl {
-    background-image:
-      linear-gradient(100deg, transparent 22%, rgb(255 255 255 / 0.9) 50%, transparent 78%), var(--steel-lines);
-    background-size:
-      40% 100%,
-      100% 1lh;
-    background-repeat: no-repeat, repeat-y;
-    animation: steel-light 1.5s cubic-bezier(0.4, 0, 0.3, 1) 0.35s both;
-  }
-}
-
-/* a picture drifts inside its frame (a computer; motion.ts sets --py) */
-html.motion .px > img {
-  top: -9%;
-  height: 118%;
-  translate: 0 var(--py, 0);
-}
-
 /* ---------- Turns and pulses ----------
    --run: the time left before the night's acts, or the parties' scenes, take their next turn. --hp: the one pulse of a word
    under the pointer (scripts/pulse.ts). */
@@ -166,15 +112,6 @@ html.motion .px > img {
   inherits: true;
   initial-value: 0;
 }
-@keyframes run-light {
-  from {
-    --run: 0%;
-  }
-  to {
-    --run: 100%;
-  }
-}
-
 /* ---------- The door opens (AgeGate.astro): the page's own fixed pieces follow it in ----------
    Only when the door has just been answered (not on every page after it): the header's plates come down into place
    as the slabs clear them, and the phone's dock comes up. */

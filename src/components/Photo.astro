@@ -1,5 +1,5 @@
 ---
-// A photograph in its own frame. With `loop`, a short film of the same shot plays over it: under the pointer, or, on a
+// A photograph in an opening of its own (styles/prints.css). With `loop`, a short film of the same shot plays over it: under the pointer, or, on a
 // touch screen, while it is the one most in view (scripts/films.ts).
 import { photo } from '../data/images';
 interface Props {
@@ -18,7 +18,7 @@ const copies = await photo(src, '(max-width: 899px) 95vw, 52vw', !eager);
 ---
 
 <figure class="fig">
-  <div class="photo" style={ratio && `aspect-ratio:${ratio}`} data-loop={loop}>
+  <div class="photo niche" style={ratio && `aspect-ratio:${ratio}`} data-loop={loop}>
     <img
       src={src}
       {...copies}

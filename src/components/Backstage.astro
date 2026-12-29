@@ -1,40 +1,19 @@
 ---
-// «За кулисами»: the club as its team sees it. On Вакансии it follows the roles; on О нас it comes before the casting
-// call, so the page's last two rooms run from backstage into the dressing room.
+// «За кулисами» on Вакансии: the club as its team sees it (content.ts, careers.backstage).
+import Words from './Words.astro';
 import { type Lang, tr } from '../data/i18n';
 import { careers } from '../data/content';
-import Chains from './Chains.astro';
-import { headClass, keepShort } from '../data/format';
-import '../styles/backstage.css';
-
+import { keepShort } from '../data/format';
 interface Props {
   lang: Lang;
-  id?: string;
 }
-const { lang, id = 'backstage' } = Astro.props;
-const b = careers.backstage;
-const title = tr(b.title, lang);
+const { lang } = Astro.props;
+const { title, lead, points } = careers.backstage;
 ---
 
-<section class="sec bs" id={id} aria-labelledby={`${id}-h`}>
-  <div class="wrap bs-in">
-    {/* the stage, hung with the club's chains */}
-    <Chains class="bs-curtain" />
-    <div class="bs-txt">
-      <div class="bighead">
-        <h2 class={headClass(title)} id={`${id}-h`} set:html={title} />
-        <div class="bighead-side">
-          <p class="body" set:html={keepShort(tr(b.lead, lang), lang)} />
-        </div>
-      </div>
-      <ul class="bs-list">
-        {b.points.map((p) => (
-          <li class="bs-pt">
-            <h3 class="bs-k">{tr(p.name, lang)}</h3>
-            <p class="bs-x" set:html={keepShort(tr(p.text, lang), lang)} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  </div>
-</section>
+<Words
+  id="backstage"
+  title={tr(title, lang)}
+  lead={keepShort(tr(lead, lang), lang)}
+  points={points.map((p) => ({ name: tr(p.name, lang), text: keepShort(tr(p.text, lang), lang) }))}
+/>

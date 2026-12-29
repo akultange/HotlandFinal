@@ -1,5 +1,5 @@
 // Интерьер and Караоке (InteriorPage.astro, KaraokePage.astro; styles/spaces.css): how long the karaoke is open yet
-// (SpaceLive.astro), and each room's light coming on as it comes into view.
+// (SpaceLive.astro), the words that come up with each room, and the song.
 import { onceOpen } from './door';
 
 const msk = () => new Date(Date.now() + 3 * 3600e3); // Moscow is UTC+3 all year
@@ -74,31 +74,12 @@ function rises(root: HTMLElement) {
   onceOpen(() => first.forEach((_, el) => io.observe(el)));
 }
 
-/** Each room's light comes on as it comes into view. */
-function lights(root: HTMLElement) {
-  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-st]'));
-  if (!els.length) return;
-  const io = new IntersectionObserver(
-    (es) =>
-      es.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('is-lit');
-          io.unobserve(e.target);
-        }
-      }),
-    { threshold: 0.12, rootMargin: '0px 0px -18% 0px' },
-  );
-  onceOpen(() => els.forEach((el) => io.observe(el)));
-}
-
-/** The song: the words lit one after another as the page goes down through the held screen. */
+/** The song: the words lit one after another as they go up the screen. */
 function song(root: HTMLElement) {
   const sec = root.querySelector<HTMLElement>('[data-song]');
   if (!sec) return;
   const words = Array.from(sec.querySelectorAll<HTMLElement>('.w'));
-  const ball = sec.querySelector<HTMLElement>('.spk-ball');
   const box = sec.querySelector<HTMLElement>('.spk-song-in');
-  const stage = sec.querySelector<HTMLElement>('.spk-song-stage');
   if (!words.length || !box) return;
   // each word's share of the song, by its length (a long word takes longer to sing)
   const len = words.map((w) => Math.max(2, (w.dataset.w || '').length));
@@ -107,36 +88,13 @@ function song(root: HTMLElement) {
   let raf = 0;
   const draw = () => {
     raf = 0;
-    const r = sec.getBoundingClientRect();
-    const run = r.height - innerHeight;
-    // Held, on a computer: the song begins as its screen settles and ends a little before the screen lets go.
-    const held = stage ? getComputedStyle(stage).position === 'sticky' : true;
-    let p: number;
-    if (held) p = run > 0 ? Math.max(0, Math.min(1, -r.top / (run * 0.86))) : 1;
-    else {
-      const t = box.getBoundingClientRect();
-      p = Math.max(0, Math.min(1, (innerHeight * 0.8 - t.top) / (innerHeight * 0.4 + t.height)));
-    }
-    let cur = -1;
+    // from where it comes well into sight to where it passes the middle of the screen
+    const t = box.getBoundingClientRect(),
+      p = Math.max(0, Math.min(1, (innerHeight * 0.82 - t.top) / (innerHeight * 0.42 + t.height)));
     words.forEach((w, i) => {
       const f = Math.max(0, Math.min(1, (p - starts[i]) / (len[i] / total)));
       w.style.setProperty('--f', `${(f * 100).toFixed(1)}%`);
-      if (f > 0 && f < 1) cur = i;
-      else if (f >= 1 && i === words.length - 1 && p < 1) cur = i;
     });
-    if (ball) {
-      if (cur < 0) {
-        ball.classList.remove('is-on');
-        return;
-      }
-      const w = words[cur];
-      const f = parseFloat(w.style.getPropertyValue('--f')) / 100;
-      const b = box.getBoundingClientRect();
-      const wr = w.getBoundingClientRect();
-      ball.style.setProperty('--bx', `${(wr.left - b.left + f * wr.width).toFixed(1)}px`);
-      ball.style.setProperty('--by', `${(wr.top - b.top - Math.min(26, wr.height * 0.22)).toFixed(1)}px`);
-      ball.classList.add('is-on');
-    }
   };
   const ask = () => {
     if (!raf) raf = requestAnimationFrame(draw);
@@ -161,7 +119,6 @@ export function spaces() {
   }
   try {
     rises(root);
-    lights(root);
     song(root);
     root.classList.add('is-live');
   } catch (err) {

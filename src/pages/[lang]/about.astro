@@ -1,20 +1,16 @@
 ---
 // О нас: everything about the club on one page, contacts included: the name and the two actions, the entrance and the
-// reception, the club and its rooms, the house rules, the ways to reach the club (Visit.astro), backstage. Every
-// section is built as the home page's are: its heading row (.bighead), then what it heads.
+// reception, the club and its rooms, the house rules, the ways to reach the club (Visit.astro), the dressing room.
 import Base from '../../layouts/Base.astro';
 import PageTitle from '../../components/PageTitle.astro';
-import LineArt from '../../components/LineArt.astro';
-import RoomArt from '../../components/RoomArt.astro';
+import Words from '../../components/Words.astro';
 import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
-import Backstage from '../../components/Backstage.astro';
 import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
 import { address, site, hoursLine, hoursSchema } from '../../data/site';
 import { houseRules, houseRulesTitle, houseRuleNames } from '../../data/content';
 import { holdShort } from '../../data/format';
 import { photo } from '../../data/images';
-import { lineArt } from '../../data/lineart';
 import '../../styles/about.css';
 
 export const getStaticPaths = langPaths;
@@ -113,9 +109,45 @@ const schema = {
   hasMap: site.mapUrl,
   ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),
 };
-const entrySets = await Promise.all([
-  photo('/media/brand-entrance.webp', '(max-width: 699px) 92vw, 54vw'),
-  photo('/media/brand-reception.webp', '(max-width: 699px) 92vw, 38vw'),
+const entry = [
+  {
+    src: '/media/brand-entrance.webp',
+    pos: '50% 34%',
+    name: say(lang, 'Вход', 'The entrance', '入口'),
+    line: say(
+      lang,
+      'Красная линия света ведёт к двери.',
+      'A red line of light leads to the door.',
+      '一道红光引您走向大门。',
+    ),
+    alt: say(
+      lang,
+      'Вход в Hotland: чёрный фасад с вывеской, красная линия света по двери и по полу',
+      'The way into Hotland: a black front with the sign, a red line of light down the door and across the floor',
+      'Hotland入口：带招牌的黑色门面，一道红光沿着门和地面延伸',
+    ),
+  },
+  {
+    src: '/media/brand-reception.webp',
+    pos: '50% 6%',
+    name: say(lang, 'Ресепшн', 'Reception', '前台'),
+    line: say(
+      lang,
+      'Лилия на стойке: знак клуба.',
+      'The lily on the desk: the club’s sign.',
+      '台上的百合：俱乐部的标志。',
+    ),
+    alt: say(
+      lang,
+      'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа',
+      'Reception: a marble desk with the lily, lattice screens, a lamp',
+      '前台：刻有百合的大理石台、格栅屏风、台灯',
+    ),
+  },
+];
+const [hostSet, ...entrySets] = await Promise.all([
+  photo('/media/gallery-08-hostess-door.webp', '(max-width: 899px) 95vw, 40vw'),
+  ...entry.map((e) => photo(e.src, '(max-width: 699px) 95vw, 48vw')),
 ]);
 ---
 
@@ -132,12 +164,7 @@ const entrySets = await Promise.all([
 >
   <PageTitle
     title={say(lang, 'О&nbsp;нас', 'About&nbsp;us', '关于我们')}
-    sub={say(
-      lang,
-      'Город остаётся <em>за&nbsp;дверью</em>',
-      'The city <em>stays outside</em>',
-      '城市<em>留在门外</em>',
-    )}
+    sub={say(lang, 'Город остаётся за&nbsp;дверью', 'The city stays outside', '城市留在门外')}
     lead={say(
       lang,
       'Кто мы, как здесь принято и где дверь. Остальное расскажем при встрече.',
@@ -153,151 +180,86 @@ const entrySets = await Promise.all([
     </a>
   </PageTitle>
 
-  {/* THE DOOR: where the club's entrance is, as the page's lead promised */}
-  <section class="sec ab-entry" aria-label={say(lang, 'Вход и ресепшн', 'The entrance and reception', '入口与前台')}>
+  {/* THE DOOR: the entrance and the reception, the brandbook's own pictures */}
+  <section
+    class="sec-t ab-entry lit"
+    aria-label={say(lang, 'Вход и ресепшн', 'The entrance and reception', '入口与前台')}
+  >
     <div class="wrap ab-entry-in">
-      <figure>
-        <div class="ab-entry-ph">
-          <img
-            src="/media/brand-entrance.webp"
-            {...entrySets[0]}
-            alt={say(
-              lang,
-              'Вход в Hotland: чёрный фасад с вывеской, красная линия света по двери и по полу',
-              'The way into Hotland: a black front with the sign, a red line of light down the door and across the floor',
-              'Hotland入口：带招牌的黑色门面，一道红光沿着门和地面延伸',
-            )}
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <figcaption>
-          <span class="ab-entry-k">{say(lang, 'Вход', 'The entrance', '入口')}</span>
-          {say(
-            lang,
-            'Красная линия света ведёт к двери.',
-            'A red line of light leads to the door.',
-            '一道红光引您走向大门。',
-          )}
-        </figcaption>
-      </figure>
-      <figure class="ab-entry-b">
-        <div class="ab-entry-ph">
-          <img
-            src="/media/brand-reception.webp"
-            {...entrySets[1]}
-            alt={say(
-              lang,
-              'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа',
-              'Reception: a marble desk with the lily, lattice screens, a lamp',
-              '前台：刻有百合的大理石台、格栅屏风、台灯',
-            )}
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <figcaption>
-          <span class="ab-entry-k">{say(lang, 'Ресепшн', 'Reception', '前台')}</span>
-          {say(
-            lang,
-            'Лилия на стойке: знак клуба.',
-            'The lily on the desk: the club’s sign.',
-            '台上的百合：俱乐部的标志。',
-          )}
-        </figcaption>
-      </figure>
+      {entry.map((e, i) => (
+        <figure>
+          <div class="niche ab-entry-ph">
+            <img
+              src={e.src}
+              {...entrySets[i]}
+              alt={e.alt}
+              style={`object-position:${e.pos}`}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption>
+            <span class="t-m">{e.name}</span>
+            <span class="body">{e.line}</span>
+          </figcaption>
+        </figure>
+      ))}
     </div>
   </section>
 
-  {/* THE CLUB: the heading row, then the main room photographed and the club's rooms beside it */}
-  <section class="sec" id="club" aria-labelledby="club-h" data-ra-host>
-    <div class="wrap">
-      <div class="bighead">
-        <h2
-          class="t-l"
-          id="club-h"
-          set:html={say(lang, 'Частная <em>территория</em>', 'Strictly <em>private</em>', '私人<em>领地</em>')}
-        />
-        <div class="bighead-side">
-          <p class="body">
-            {keep(
-              say(
-                lang,
-                'Мужской клуб в Москве. Сцена, бар и кухня до утра, у каждого гостя свой менеджер.',
-                'A gentlemen’s club in Moscow. The stage, the bar and the kitchen until morning, and a manager of your own.',
-                '莫斯科的绅士俱乐部。舞台、酒吧和厨房营业至清晨，每位宾客都有专属经理。',
-              ),
-            )}
-          </p>
-          <a class="lnk" href={p('membership')}>
-            {say(lang, 'О членстве', 'About membership', '关于会员')}
-          </a>
-        </div>
-      </div>
-      <div class="ab-club-in">
-        <RoomArt
-          class="ab-shot"
-          names={['lamp', 'guest', 'door', 'glass', 'hookah']}
-          items={rooms.map(([k, v]) => ({ name: k, text: keep(v) }))}
-          label={say(lang, 'Залы клуба', 'The club’s rooms', '俱乐部空间')}
-        />
-        <dl class="ab-rooms">
-          {rooms.map(([k, v], i) => (
-            <div class="ab-room" data-rise data-ra-i={i}>
-              <dt>{k}</dt>
-              <dd>{keep(v)}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </div>
-  </section>
+  {/* THE CLUB and its rooms, in words */}
+  <Words
+    id="club"
+    title={say(lang, 'Частная территория', 'Strictly private', '私人领地')}
+    lead={keep(
+      say(
+        lang,
+        'Мужской клуб в Москве. Сцена, бар и кухня до утра, у каждого гостя свой менеджер.',
+        'A gentlemen’s club in Moscow. The stage, the bar and the kitchen until morning, and a manager of your own.',
+        '莫斯科的绅士俱乐部。舞台、酒吧和厨房营业至清晨，每位宾客都有专属经理。',
+      ),
+    )}
+    link={{ href: p('interior'), label: t.nav.interior }}
+    points={rooms.map(([name, text]) => ({ name, text: keep(text) }))}
+  />
 
-  {/* HOUSE RULES: a programme, beside the club's door */}
-  <section class="sec" id="rules" aria-labelledby="rules-h">
-    <div class="wrap">
-      <div class="bighead">
+  {/* HOUSE RULES, beside the one who keeps them at the door */}
+  <section class="sec-t ab-rules lit" id="rules" aria-labelledby="rules-h">
+    <div class="wrap ab-rules-in">
+      <figure class="niche ab-host">
+        <img
+          src="/media/gallery-08-hostess-door.webp"
+          {...hostSet}
+          alt={say(
+            lang,
+            'Хостес в чёрном костюме у входа за красным канатом',
+            'A hostess in a black suit at the entrance, behind the red rope',
+            '身着黑色西装的女接待站在入口的红色围绳后',
+          )}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+      <div class="ab-rules-words">
         <h2 class="t-l" id="rules-h">
           {tr(houseRulesTitle, lang)}
         </h2>
-        <div class="bighead-side">
-          <p class="body">
-            {keep(
-              say(
-                lang,
-                'Их четыре, и каждое бережёт ваш вечер.',
-                'There are four, and each one protects your evening.',
-                '共四条，每一条都守护着您的夜晚。',
-              ),
-            )}
-          </p>
-        </div>
-      </div>
-      <div class="ab-rules-in">
-        <ol class="ab-rules-list">
+        <ul class="ab-rules-list">
           {houseRules.map((r, i) => (
-            <li class="ab-rule" data-rise>
-              <h3 class="ab-rule-t">{ruleNames[i]}</h3>
-              <p class="ab-rule-x" set:html={nowrapHyphens(keep(tr(r, lang)))} />
+            <li>
+              <h3 class="t-m">{ruleNames[i]}</h3>
+              <p class="body" set:html={nowrapHyphens(keep(tr(r, lang)))} />
             </li>
           ))}
-        </ol>
-        <figure class="ab-plate ab-pouches">
-          {/* drawn with room above it for the door's top and the tip of its needle of light */}
-          <LineArt name="door" class="ab-art" label={tr(lineArt.door.alt, lang)} head={160} />
-        </figure>
+        </ul>
       </div>
     </div>
   </section>
 
   <Visit lang={lang} id="contacts">
-    <ul
-      class="ab-ways"
-      style={`--n:${ways.length};--r:${Math.ceil(ways.length / 2)}`}
-      aria-label={say(lang, 'Связаться с клубом', 'Reach the club', '联系俱乐部')}
-    >
+    <ul class="ab-ways" aria-label={say(lang, 'Связаться с клубом', 'Reach the club', '联系俱乐部')}>
       {ways.map((w) => (
-        <li data-rise>
+        <li>
           {w.contact ? (
             <button class="ab-way" type="button" data-contact={w.contact}>
               <svg class="ab-way-ic" viewBox="0 0 24 24" aria-hidden="true" set:html={w.ic} />
@@ -316,47 +278,6 @@ const entrySets = await Promise.all([
     </ul>
   </Visit>
 
-  {/* BEHIND THE CURTAIN: the club as its team sees it, from Вакансии (Backstage.astro) */}
-  <Backstage lang={lang} id="team" />
-
   {/* CASTING: the dressing room, the roles and the way to apply (CastingCall.astro, as on the home page) */}
   <CastingCall lang={lang} />
-
-  <script>
-    import { onceOpen } from '../../scripts/door';
-    // The page's own pieces (the rooms, the rules, the ways to reach us) rise into view like the rest of the site,
-    // after the 18+ question. They wait hidden only under html.motion (about.css), so with reduced motion, or if motion
-    // never starts (Base.astro then drops html.motion), they simply show.
-    const root = document.documentElement;
-    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-rise]'));
-    const showAll = () => items.forEach((el) => el.classList.add('is-in'));
-    const start = () => {
-      try {
-        if (!root.classList.contains('motion')) return;
-        const io = new IntersectionObserver(
-          (entries) => {
-            entries
-              .filter((e) => e.isIntersecting)
-              .map((e) => e.target as HTMLElement)
-              .sort((a, b) => {
-                const ra = a.getBoundingClientRect();
-                const rb = b.getBoundingClientRect();
-                return Math.abs(ra.top - rb.top) > 8 ? ra.top - rb.top : ra.left - rb.left;
-              })
-              .forEach((el, i) => {
-                io.unobserve(el);
-                el.style.setProperty('--d', `${Math.min(i, 8) * 0.08}s`);
-                el.classList.add('is-in');
-              });
-          },
-          { threshold: 0.12 },
-        );
-        items.forEach((el) => io.observe(el));
-      } catch (err) {
-        showAll();
-        console.error(err);
-      }
-    };
-    onceOpen(start);
-  </script>
 </Base>

@@ -59,7 +59,6 @@ export function profile(dlg: HTMLElement, items: StoryItem[], hooks: StoryHooks)
     if (media) place(media, b);
     dlg.style.setProperty('--ix', `${b.left + b.width + gapOf()}px`);
     dlg.style.setProperty('--ib', `${innerHeight - (b.top + b.height)}px`);
-    dlg.style.setProperty('--vx', `${(((b.left + b.width / 2) / innerWidth) * 100).toFixed(1)}%`);
     fitName(b);
   }
   /** Her name keeps every letter on one line. The box takes the name's own width (styles/artist-story.css), which may

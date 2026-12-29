@@ -1,5 +1,5 @@
-/* The menu page (menu.astro). Under the page's head, the bar's card: three tabs, the chosen list, and that tab's drawing;
-   then the hookah lounge. Each tab is as long as its own list. */
+/* The menu page (menu.astro). Under the page's head, the bar's card: three tabs, the chosen list, and that tab's film in an
+   opening in the wall; then the hookah lounge. Each tab is as long as its own list. */
 
 /* ---------- The card ---------- */
 .bm-in {
@@ -7,8 +7,13 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'media' 'tabs' 'panels' 'note';
 }
+.bm {
+  --lamp-x: 78%;
+  --lamp-y: -60px;
+}
 .bm-media {
   grid-area: media;
+  aspect-ratio: 4 / 5;
 }
 .bm-tabs {
   grid-area: tabs;
@@ -34,26 +39,32 @@
   text-wrap: balance;
 }
 
-/* ---------- The drawing: one for each tab ----------
-   The three stand in one 4:5 place, each fitted whole into it (the glass is square, the cigar 4:5, the bottle 1:2),
-   standing on its foot; the chosen one shows and draws itself again (menu.astro), the others wait unseen. */
-.bm-draw {
-  display: grid;
-  aspect-ratio: 4 / 5;
-}
-.bm-draw .bm-art {
-  grid-area: 1 / 1;
-  height: 100%;
+/* ---------- The film: one for each tab ---------- */
+.bm-pic {
+  display: none;
+  position: absolute;
+  inset: 0;
   opacity: 0;
-  visibility: hidden;
   transition:
-    opacity 0.5s ease,
-    visibility 0s 0.5s;
+    opacity 0.7s ease,
+    display 0.7s allow-discrete;
 }
-.bm-draw .bm-art.on {
+.bm-pic.on {
+  display: block;
   opacity: 1;
-  visibility: visible;
-  transition: opacity 0.5s ease;
+}
+@starting-style {
+  .bm-pic.on {
+    opacity: 0;
+  }
+}
+.bm-pic > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos);
 }
 
 /* ---------- The tabs ----------
@@ -169,8 +180,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 14px;
   align-items: baseline;
-  padding: 14px 0 15px;
-  border-bottom: 1px solid var(--rule);
+  padding: 11px 0;
 }
 .mrow .nm {
   font: 400 var(--lead)/1.4 var(--f-text);
@@ -183,7 +193,7 @@
   color: var(--ash);
 }
 .mrow .ds .own {
-  color: var(--steel-hi);
+  color: var(--fg-2);
 }
 .mrow .ds .desc + .own::before {
   content: '·';
@@ -235,8 +245,7 @@
   grid-column: 1 / -1;
 }
 .mgroup > .mgroup-h {
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--rule-2);
+  padding-bottom: 12px;
 }
 .mgroup > .mrow {
   grid-template-columns: subgrid;
@@ -247,11 +256,7 @@
 .mgroup .pr {
   grid-column: 3;
 }
-/* the kitchen's and the door's lists have no group names: a fine rule opens them all the same (with the tabs, their hairline
-   is that rule); a dish never splits between the two columns */
-.bm:not(.tabbed) :is(#kitchen .bm-cols, #entry .mrows) {
-  border-top: 1px solid var(--rule-2);
-}
+/* a dish never splits between the two columns */
 .bm-cols > .mrow {
   break-inside: avoid;
 }
@@ -268,7 +273,7 @@
   }
 }
 
-/* ---------- A computer: the tabs and the list on the left, the drawing on the right, staying in view ---------- */
+/* ---------- A computer: the tabs and the list on the left, the film on the right, staying in view ---------- */
 @media (min-width: 900px) {
   .bm-in {
     grid-template-columns: minmax(0, 1fr) clamp(300px, 31vw, 460px);
@@ -280,23 +285,26 @@
     align-self: start;
     position: sticky;
     top: calc(var(--hdr) + 24px);
+    max-height: calc(100svh - var(--hdr) - 48px);
+    width: 100%;
   }
   .bm-panels {
     margin-top: clamp(22px, 2.6vw, 40px);
   }
 }
 
-/* ---------- Phones: the drawing, then the tabs across the screen, then the list ----------
+/* ---------- Phones: the film, then the tabs across the screen, then the list ----------
    The tabs stay under the header while the list scrolls. */
 @media (max-width: 899px) {
-  /* a little wider than tall, so the drawing leaves the tabs on the first screen */
-  .bm-draw {
+  .bm {
+    --lamp-x: 50%;
+  }
+  /* a little wider than tall, so the film leaves the tabs on the first screen */
+  .bm-media {
     aspect-ratio: 6 / 5;
     max-height: 42svh;
-    margin-inline: auto;
-  }
-  .bm-media {
-    margin-bottom: 22px;
+    width: 100%;
+    margin-bottom: 14px;
   }
   .bm-tabs {
     position: sticky;
@@ -328,11 +336,11 @@
     column-gap: 10px;
   }
   .mgroup > .mgroup-h {
-    padding-bottom: 12px;
+    padding-bottom: 8px;
   }
   .mrow {
     column-gap: 10px;
-    padding: 13px 0 14px;
+    padding: 10px 0;
   }
 }
 /* the narrowest phones: closer, so a drink's name, its volume and a long price share one line */
@@ -351,15 +359,10 @@
   }
 }
 
-/* ---------- A phone held sideways, or any screen as short (landscape.css): the drawing no taller than the screen ---------- */
-@media (orientation: landscape) and (max-height: 500px) {
-  .bm-draw {
-    aspect-ratio: auto;
-    height: calc(100svh - var(--hdr) - 72px);
-  }
-}
-
 /* ---------- The hookah lounge: its picture (4:5), its words, the flavours and what it costs beside it ---------- */
+.hookah {
+  --lamp-x: 26%;
+}
 .hk {
   align-items: center;
 }
@@ -378,12 +381,4 @@
 }
 .hk-list > .mgroup-h {
   margin-bottom: 6px;
-}
-.hk-offers {
-  border-top: 1px solid var(--rule-2);
-}
-@media (min-width: 900px) {
-  .hk-pic {
-    margin-bottom: -12.5%;
-  }
 }

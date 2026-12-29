@@ -1,6 +1,6 @@
 ---
-// «Ночь в четырёх актах» on the Афиша page (styles in styles/night.css): every night's programme, by the hour, told
-// as the parties' evening is (Parties.astro): one stage and the night's four acts beside it.
+// «Ночь в четырёх актах» on the Афиша page (styles in styles/night.css): every night's programme by the hour, one wide opening in
+// the wall and the night's four acts in a line under it; the one behind the opening is lit.
 import { photo } from '../data/images';
 import { night, media } from '../data/content';
 import { tr, say, type Lang } from '../data/i18n';
@@ -17,42 +17,45 @@ const cardShots = await Promise.all(night.acts.map((a) => photo(media(a.imgPhone
 const listLabel = say(lang, 'Акты ночи', 'The acts of the night', '夜晚的四幕');
 ---
 
-<section class="sec nta" aria-labelledby="nightly-h" data-nta>
+<section class="sec nta lit" aria-labelledby="nightly-h" data-nta>
   <div class="wrap">
     <div class="bighead">
       <h2 class={headClass(tr(night.title, lang))} id="nightly-h">
         {tr(night.title, lang)}
       </h2>
-      {/* No words beside the title. */}
     </div>
     <div class="nta-show">
-      <figure class="nta-stage" data-nta-stage>
-        {night.acts.map((a, i) => (
-          <div class:list={['nta-shot', { on: i === 0 }]} data-nta-shot aria-hidden={i === 0 ? undefined : 'true'}>
-            <picture>
-              <source media="(max-width: 699px)" srcset={media(a.imgPhone)} />
-              <img src={media(a.img)} {...shots[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" />
-            </picture>
-            <video
-              muted
-              loop
-              playsinline
-              preload="none"
-              aria-hidden="true"
-              data-src={media(a.film)}
-              data-src-phone={media(a.filmPhone)}
-            ></video>
-          </div>
-        ))}
-        <i class="nta-dark" aria-hidden="true"></i>
+      <figure class="nta-stage niche" data-nta-stage>
+        <div class="in">
+          {night.acts.map((a, i) => (
+            <div class:list={['nta-shot', { on: i === 0 }]} data-nta-shot aria-hidden={i === 0 ? undefined : 'true'}>
+              <picture>
+                <source media="(max-width: 699px)" srcset={media(a.imgPhone)} />
+                <img src={media(a.img)} {...shots[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" />
+              </picture>
+              <video
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-hidden="true"
+                data-src={media(a.film)}
+                data-src-phone={media(a.filmPhone)}
+              ></video>
+            </div>
+          ))}
+          <i class="nta-dark" aria-hidden="true"></i>
+        </div>
       </figure>
       {/* a phone's row of cards: the same four acts, each with its scene and its words; hidden on a computer */}
       <div class="rail nta-rail" data-rail role="list" aria-label={listLabel}>
         {night.acts.map((a, i) => (
           <div class="rail-card nta-card" data-rail-card role="listitem" aria-labelledby={`nta-c${i}`}>
-            <div class="rail-pic nta-card-pic">
-              <img src={media(a.imgPhone)} {...cardShots[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" />
-              <video muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.filmPhone)}></video>
+            <div class="rail-pic nta-card-pic niche">
+              <div class="in">
+                <img src={media(a.imgPhone)} {...cardShots[i]} alt={tr(a.alt, lang)} loading="lazy" decoding="async" />
+                <video muted loop playsinline preload="none" aria-hidden="true" data-src={media(a.filmPhone)}></video>
+              </div>
             </div>
             <div class="rail-cap">
               <h3 class="rail-name nta-card-name" id={`nta-c${i}`}>
@@ -72,18 +75,13 @@ const listLabel = say(lang, 'Акты ночи', 'The acts of the night', '夜�
               class="nta-tab"
               type="button"
               id={`nta-${i}`}
-              aria-expanded={i === 0 ? 'true' : 'false'}
-              aria-controls={`nta-${i}-words`}
+              aria-pressed={i === 0 ? 'true' : 'false'}
               data-nta-tab
             >
               <time class="nta-time">{a.time}</time>
               <span class="nta-name">{tr(a.title, lang)}</span>
             </button>
-            <div class="nta-words" id={`nta-${i}-words`} inert={i === 0 ? undefined : true}>
-              <div class="nta-words-in">
-                <p class="body" set:html={keepShort(holdHyphens(tr(a.text, lang)), lang)} />
-              </div>
-            </div>
+            <p class="body nta-text" set:html={keepShort(holdHyphens(tr(a.text, lang)), lang)} />
             <i class="nta-fuse" aria-hidden="true"></i>
           </li>
         ))}
@@ -150,8 +148,7 @@ const listLabel = say(lang, 'Акты ночи', 'The acts of the night', '夜�
         on = n;
         acts.forEach((s, i) => {
           s.classList.toggle('on', i === n);
-          tabs[i].setAttribute('aria-expanded', String(i === n));
-          s.querySelector('.nta-words')!.toggleAttribute('inert', i !== n);
+          tabs[i].setAttribute('aria-pressed', String(i === n));
         });
         if (motion) {
           stage.classList.remove('is-dimming');

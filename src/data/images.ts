@@ -42,6 +42,3 @@ export async function photo(
   const srcset = d && set(WIDTHS, d.width, (w) => `/media/w/${w}/${m[1]}`, src);
   return srcset ? { srcset, sizes: lazy ? `auto, ${sizes}` : sizes } : {};
 }
-
-/** A picture of one clear point: what an <img> holds while the script has yet to give it its own. */
-export const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';

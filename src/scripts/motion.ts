@@ -1,4 +1,4 @@
-// Motion: headlines rise out of a mask and the rest follows, pictures' lights come on, the
+// Motion: headlines rise out of a mask and the rest follows, the light comes on in the pictures, the
 // header tucks away on the way down, and the page scrolls smoothly with a mouse or trackpad. The page is complete
 // without this file.
 
@@ -23,19 +23,8 @@ const arriving = root.classList.contains('lang-in');
 /** What rises into view: the list in motion.css, handed over by astro.config.ts. */
 declare const __RISE__: string;
 const RISE = __RISE__;
-/** Pictures whose light comes on as they arrive (motion.css). */
-const FRAMES = '.photo, .ptitle-media, .poster-frame, .ab-entry-ph, .pty-stage';
-/** Those of them the dark slides down off; a poster and the parties' stage have a light of their own. */
-const SHADED = '.photo, .ptitle-media, .ab-entry-ph';
-/** That dark (.rv-shade), taken away once the picture is lit. */
-function shade(el: HTMLElement, delay: number) {
-  const i = document.createElement('i');
-  i.className = 'rv-shade';
-  i.setAttribute('aria-hidden', 'true');
-  i.style.setProperty('--rd', `${delay.toFixed(2)}s`);
-  el.appendChild(i);
-  setTimeout(() => i.remove(), (delay + 1.6) * 1000);
-}
+/** Pictures whose light comes on as they arrive, and posters (motion.css). */
+const FRAMES = '.niche, .poster-frame';
 /** Parts with an entrance of their own, or none. (The two :not(…) in motion.css end with the same list.) */
 const OWN = '.hero, .gate, .mnav, dialog';
 
@@ -89,14 +78,9 @@ function reveals(): () => void {
       return;
     }
     first = false;
-    // every position is read before anything is changed, so the page's style is worked out once
-    const sorted = now.sort(order);
-    const lit = sorted.map((el) => el.matches(SHADED) && getComputedStyle(el).position !== 'static');
-    sorted.forEach((el, i) => {
-      const d = base + Math.min(i, 8) * 0.08;
-      el.style.setProperty('--d', `${d}s`);
+    now.sort(order).forEach((el, i) => {
+      el.style.setProperty('--d', `${base + Math.min(i, 8) * 0.08}s`);
       el.classList.add('is-in');
-      if (lit[i]) shade(el, d * 0.6);
     });
   };
   const io = new IntersectionObserver(seen, { threshold: 0.12 });
@@ -197,70 +181,16 @@ function headline(h: HTMLElement) {
         duration: 1.25,
         ease: 'expo.out',
         stagger: 0.1,
-        // the light over its steel (motion.css)
-        onStart: () => {
-          h.classList.add('is-struck');
-          setTimeout(() => h.classList.remove('is-struck'), 2200);
-        },
         scrollTrigger: { trigger: h, start: 'top 88%', once: true },
       });
     },
   });
 }
 
-/* ---------- Depth: on a wide screen a page's own picture drifts inside its frame ---------- */
-function depth() {
-  gsap.matchMedia().add('(min-width: 900px)', () => {
-    const frames = Array.from(document.querySelectorAll<HTMLElement>('.ptitle-media'));
-    frames.forEach((frame) => {
-      const img = frame.querySelector('img');
-      if (!img) return;
-      frame.classList.add('px');
-      gsap.fromTo(
-        img,
-        { '--py': '-7%' },
-        {
-          '--py': '7%',
-          ease: 'none',
-          scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
-        },
-      );
-    });
-    return () => frames.forEach((f) => f.classList.remove('px'));
-  });
-}
-
-/* ---------- Smooth scrolling ----------
-   With a mouse or trackpad everywhere, and with a finger on pages that ask for it (heavyScroll, Base.astro): there
-   the page follows the finger exactly and glides on more calmly than a phone's own throw, so one flick is one
-   screen. */
-function smooth(L: typeof Lenis, touch = false) {
-  const EXP = 1.6;
-  const lenis = new L({
-    lerp: 0.12,
-    anchors: true,
-    allowNestedScroll: true,
-    stopInertiaOnNavigate: true,
-    ...(touch ? { syncTouch: true, syncTouchLerp: 0.055, touchInertiaExponent: EXP } : {}),
-  });
-  if (touch) {
-    // The throw is the finger's speed in pixels a frame to a power: on a screen faster than 60 frames a second those
-    // pixels are fewer, so the power is raised to throw as far.
-    let n = 0,
-      t0 = 0;
-    const count = (t: number) => {
-      if (!n) t0 = t;
-      if (++n < 32) {
-        requestAnimationFrame(count);
-        return;
-      }
-      const dt = (t - t0) / 31;
-      if (dt > 4 && dt < 13)
-        lenis.options.touchInertiaExponent = (EXP * Math.log(33)) / Math.log(33 * (dt / (1000 / 60)));
-    };
-    requestAnimationFrame(count);
-  }
-  // for the parts that move the page themselves: GalleryDepth.astro, place.ts
+/* ---------- Smooth scrolling, with a mouse or trackpad ---------- */
+function smooth(L: typeof Lenis) {
+  const lenis = new L({ lerp: 0.12, anchors: true, allowNestedScroll: true, stopInertiaOnNavigate: true });
+  // for the parts that move the page themselves (place.ts)
   window.__lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
@@ -313,11 +243,10 @@ if (motion) {
       root.classList.remove('lang-in');
     }, 1600);
   }
-  const heavy = !mouse && document.body.dataset.scroll === 'heavy';
   setUp(() => {
-    if (mouse || heavy)
+    if (mouse)
       import('lenis').then(
-        ({ default: L }) => safely(() => smooth(L, heavy)),
+        ({ default: L }) => safely(() => smooth(L)),
         (err) => console.error(err),
       );
     safely(header);
@@ -338,7 +267,6 @@ if (motion) {
     );
     await pause();
     setUp(() => {
-      safely(depth);
       ScrollTrigger.refresh();
       if (!doorShut()) watch?.();
     });

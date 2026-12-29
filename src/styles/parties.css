@@ -27,9 +27,11 @@
 
 /* ---------- The stage ----------
    The four films lie in it one over another, each over its own first picture; the one chosen comes up over the last. */
+.pty {
+  --lamp-x: 71%;
+  --lamp-y: -30px;
+}
 .pty-stage {
-  position: relative;
-  overflow: hidden;
   touch-action: pan-y;
 }
 .pty-shot {
@@ -60,42 +62,30 @@
   opacity: 1;
 }
 
-/* ---------- The script ---------- */
+/* ---------- The script: four names, large, the one on the stage in white ---------- */
 .pty-script {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
-.pty-scenes {
-  border-top: 1px solid var(--rule);
-}
 .pty-scene {
   position: relative;
-  border-bottom: 1px solid var(--rule);
 }
 .pty-tab {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: baseline;
-  width: 100%;
-  padding: var(--row-y) 0;
+  display: block;
+  padding: clamp(7px, 0.7vw, 11px) 0;
   text-align: left;
-  color: var(--ash);
+  color: rgb(243 238 232 / 0.5);
+  transition: color 0.6s var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 .pty-name {
-  font: 400 clamp(19px, 1.6vw, 27px)/1.12 var(--f-text);
-  color: inherit;
-  transition:
-    color 0.5s var(--ease-out),
-    translate 0.6s var(--ease-out);
+  display: block;
+  font: 400 clamp(26px, 2.7vw, 44px)/1.12 var(--f-text);
 }
 @media (hover: hover) {
   .pty-scene:not(.on) .pty-tab:hover {
-    color: var(--fg);
-  }
-  .pty-scene:not(.on) .pty-tab:hover .pty-name {
-    translate: 6px 0;
+    color: rgb(243 238 232 / 0.8);
   }
 }
 .pty-tab:focus-visible {
@@ -110,45 +100,27 @@
   color: var(--shirt);
   cursor: default;
 }
-
-/* The line of light along the chosen scene's rule (--needle-line), struck from its middle once a
-   guest has chosen. */
+/* how far its film has run: a line of light under the name */
 .pty-fuse {
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: calc(var(--needle-line-h) / -2 - 0.5px);
-  height: var(--needle-line-h);
-  background: var(--needle-line);
+  bottom: 0;
+  width: min(100%, 300px);
+  height: 2px;
+  background: linear-gradient(90deg, var(--light) var(--run), transparent var(--run));
   pointer-events: none;
   opacity: 0;
-  transform: scaleX(0.04);
-  transition:
-    opacity 0.35s var(--ease-on),
-    transform 0.5s var(--ease-on);
-}
-.pty-scene.on .pty-fuse {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.3s var(--ease-on),
-    transform 0.9s var(--ease-grow) 0.04s;
+  transition: opacity 0.4s var(--ease-on);
 }
 .pty:not(.is-held) .pty-scene.on .pty-fuse {
-  height: 11px;
-  bottom: -6px;
-  transform: none;
-  transition: opacity 0.3s var(--ease-on);
-  background:
-    radial-gradient(7px 1.6px at var(--run) 50%, #fff 0, #fff 30%, rgb(255 226 214 / 0.8) 60%, transparent 100%),
-    radial-gradient(30px 4.6px at var(--run) 50%, rgb(214 18 11 / 0.55) 0, rgb(214 18 11 / 0.16) 55%, transparent 100%),
-    linear-gradient(90deg, rgb(236 236 237 / 0.03) 0, rgb(236 236 237 / 0.52) var(--run), transparent var(--run)) 0
-      50% / 100% 1px no-repeat;
+  opacity: 1;
 }
 @media (min-width: 900px) {
+  .pty-script {
+    justify-content: center;
+  }
   .pty-cta {
-    margin-top: auto;
-    padding-top: clamp(28px, 2.6vw, 40px);
+    padding-top: clamp(28px, 2.6vw, 44px);
   }
 }
 
@@ -165,15 +137,10 @@
   .pty-scenes {
     display: none;
   }
-  /* the film at 4:3, its sides cut, held by a box of its own */
+  /* the film at 4:3, its sides cut */
   .pty-stage {
+    aspect-ratio: 4 / 3;
     margin-bottom: 4px;
-    align-self: start;
-  }
-  .pty-stage::before {
-    content: '';
-    display: block;
-    padding-top: 75%;
   }
   .pty-card .rail-cap {
     padding-top: 6px;
@@ -183,10 +150,10 @@
   }
 }
 
-/* less motion: the settings change at once, the words simply open */
+/* less motion: the settings change at once */
 @media (prefers-reduced-motion: reduce) {
   .pty-shot,
-  .pty-name,
+  .pty-tab,
   .pty-fuse {
     transition: none;
   }

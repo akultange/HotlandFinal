@@ -1,23 +1,20 @@
 // What stands on the wall: the words and the drawings a crack goes round, and the pictures it goes behind.
+import type { Lamp } from './draw';
 import type { Box } from './path';
 
 /** The film of a first screen that goes into the wall at its foot: what is behind it would show there. */
 const FILMS = '.hv-film, .sp-hero--full .sp-hero-media';
-/** Pictures that hang on the wall and hide it. */
-const COVERS =
-  '.poster-frame, .photo, .ptitle-media, .pty-stage, .nta-stage, .mco-pic, .sp-hero--split .sp-hero-media, .sp-print, .ab-entry-ph, .gxd-ph, .gxf-media, .cc-room, .vcard, main video, main iframe';
-/** Those of them that come up out of the dark where they hang: a break drawn under one would show until it has. */
-const RISING =
-  '.poster-frame, .photo, .ptitle-media, .pty-stage, .sp-hero-media, .sp-print, .ab-entry-ph, .mco-pic, .cc-room';
-/** Pictures a transform of their own has put in their places (Residents.astro). */
-const PLACED = '.mco-pic';
+/** What hides the wall: the openings in it with their pictures, the posters on it. */
+const COVERS = '.niche, .op-row, .poster-frame, .cc-room, .vcard, main video, main iframe';
+/** Where no break is drawn, though one may pass: behind the posters, which come up on the wall; between the residents. */
+const RISING = '.poster-frame, .op-row, .cc-room';
 /** Pictures nearer each other than this hang as one: the break doesn't show between them. */
 const ROW = 64;
 /** What is on the wall with the wall showing through it: a crack behind it would cross it. */
 const THINGS =
-  'main svg, main img, main canvas, main :is(input, textarea, select, button, li, details, .btn, .lnk, .row, .mrow), .ft :is(svg, li, .btn, .ic-btn)';
+  'main svg, main img, main canvas, main :is(input, textarea, select, button, li, details, .btn, .lnk, .mrow), .ft :is(svg, li, .btn, .ic-btn)';
 /** A list is one thing, its rows and the room beside their words; one of pictures is not. */
-const LISTS = ':is(main, .ft) :is(ul, ol, dl, .rows, .mrows, .mgroup, .bm-tabs, .vs-fact, .invite)';
+const LISTS = ':is(main, .ft) :is(ul, ol, dl, .mrows, .mgroup, .bm-tabs, .vs-fact)';
 const PICTURES = 'img, canvas, video';
 /** Words that are not on the wall. */
 const ELSEWHERE = '.sr-only, script, style, template, dialog, noscript, [hidden], details:not([open]) > :not(summary)';
@@ -56,7 +53,7 @@ export function standing(): { words: Box[]; covers: Box[]; rising: Box[] } {
   };
   const add = (list: Box[], el: Element, r: DOMRect) => {
     if (r.width < 2 || r.height < 2) return;
-    const [dx, dy] = list === words || el.matches(RISING) ? moved(el.matches(PLACED) ? el.parentElement : el) : [0, 0];
+    const [dx, dy] = list === words || el.matches(RISING) ? moved(el) : [0, 0];
     const box = { l: r.left - dx, t: r.top - dy, r: r.right - dx, b: r.bottom - dy };
     if (box.r < 0 || box.l > innerWidth) return;
     const h = holder(el);
@@ -135,3 +132,25 @@ export function ends(): { from: Offset; to: Offset } | null {
   }
   return { from, to: [under.x, under.top + scrollY - under.height * 0.95] };
 }
+
+/** A colour as the page has it, `rgb(…)`, in parts of one. */
+const parts = (colour: string) =>
+  (colour.match(/[\d.]+/g) ?? []).slice(0, 3).map((n) => +n / 255) as [number, number, number];
+
+/** The lamps over the wall (styles/wall.css: .lit, .lamp), as they stand on the page. */
+export function lamps(): Lamp[] {
+  return Array.from(document.querySelectorAll<HTMLElement>('.lit:not(:has(.lamp)), .lamp')).flatMap((el) => {
+    const own = el.matches('.lamp'),
+      part = own ? el.closest('.lit')! : el,
+      at = part.getBoundingClientRect(),
+      s = getComputedStyle(el, own ? null : '::before');
+    const [left, top, width, height] = [s.left, s.top, s.width, s.height].map(parseFloat);
+    if (!(width > 0 && height > 0)) return [];
+    return {
+      box: [at.left + scrollX + left, at.top + scrollY + top, width, height],
+      tint: [...parts(s.backgroundColor), parseFloat(s.getPropertyValue('--lamp-o')) || 0.95],
+    };
+  });
+}
+/** The wall's colour where no lamp falls on it. */
+export const dim = () => parts(getComputedStyle(document.documentElement).backgroundColor);

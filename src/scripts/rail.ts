@@ -1,7 +1,7 @@
 /* A row of cards to swipe on a phone (styles/rail.css). The card nearest the row's start is the one in front
    (.is-front: lit, its words shown); the meter under the row says how far along it you are; a tap on a card at
    the edge brings it to the front (and follows nothing inside it). When the row comes to rest, `settle` is told
-   which card is in front (a film to play, a drawing to draw in). */
+   which card is in front (a film to play). */
 export type Rail = { go: (i: number, smooth?: boolean) => void; front: () => number; inSight: () => boolean };
 
 export function rail(

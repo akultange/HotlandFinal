@@ -4,12 +4,15 @@ Made from the club's brandbook (HotLand.pdf). What each part of it became, and t
 
 ## The idea
 
-The brandbook has one gesture: dark matter, concrete, black steel, velvet, with a crack in it and light coming from inside.
-The L of the logo is that crack. So the site has one light, the logo's red, and it always means something: the slit in the
-logo, the joint of the door, the line under the page you are on, the edge of what is chosen. It is never a fill behind
-words.
+The club is behind the wall. The brandbook's entrance is one: dark plaster laid on with a trowel, a lamp's light down it, and a red
+break in it with something burning inside. The site is that wall from its first line to its last, and everything on it is one of
+three things: on the wall (words, posters), in it (openings, and the club behind them), or the break itself.
 
-Everything else keeps quiet: one plain wall, one face, words as they are written, a picture or a line, and room round them.
+The L of the logo is the break. So the site has one light, the logo's red, and it always means something: the slit in the logo,
+the joint of the door, the line under the page you are on. It is never a fill behind words.
+
+Everything else keeps quiet: one face, words as they are written, photographs, and the bare wall round them. No drawings, no
+outlined boxes, no lines between things, no second shade in a heading, and nothing said twice on a page.
 
 The second thing is the lily, the club's secret symbol. It stands small, where one finds it: in the tab, at the foot of the
 first screen, as the mark in a list.
@@ -36,18 +39,20 @@ What the line can carry is judged by what has come over it so far (`src/scripts/
 film, then the scene, and the page's own pictures wait for them. Under about 5 Mbit/s the scene is left out; under about 3 her
 film is too, the key simply hanging there, and the page's own film comes in its light copy.
 
-## The ground
+## The wall
 
-Every page stands on one plain wall, almost black, without a picture in it, so that everything on it can be read and the
-photographs come out of the same dark (`src/styles/wall.css`). Its colour is written once, `--wall` in `src/styles/global.css`.
+Every page stands on it (`src/styles/wall.css`). It is one picture of plaster in full light, without colour and without a seam
+(`tools/pictures/plaster.py`), and it is seen only as far as light falls on it.
 
-- **The grain.** Fine and still, over the whole page, its photographs and films too: it lifts black a little and leaves white
-  alone, and the page becomes one calm surface. A point of it is a point of the screen, whatever the screen
-  (`tools/pictures/grain.mjs`). What is fixed to the window (the header, the phone's bar and menu, a window that opens) stands
-  above it, plain, in the colour the wall is seen in: a phone's browser paints the strips round the page in the same.
-- **The light.** Soft, where a page begins and where it ends, and along the break: there the wall can be seen to be one. The
-  first two are made of the same grain, lying thicker, because a gradient that dim goes down in steps. For the same reason
-  nothing on the wall throws a black shadow.
+- **The dark.** Where no lamp is, a ninth of the plaster's light: enough to know it is a wall, dark enough to read anything on.
+  What is fixed to the window (the header, the phone's bar and menu, a window that opens) is plain, in the colour the wall has
+  there, `--wall-seen`: a phone's browser paints the strips round the page in the same.
+- **The lamps.** Each is the shape of a downlight on a wall (`lamp.webp`), cut out of the same plaster in the lamp's colour. A part
+  of a page has one with the class `.lit`, and says where: `--lamp-x`, `--lamp-y`, `--lamp-w`. It hangs over what matters there, a
+  heading or a picture, and comes on as one gets to it. They are warm; the last one, over the club's name at the page's foot,
+  is red. Small words keep out of a lamp's middle.
+- **The grain.** Fine and still, over the whole page, its photographs and films too, and it becomes one calm surface. A point
+  of it is a point of the screen, whatever the screen (`tools/pictures/grain.mjs`).
 - **The blur.** At the window's foot the page rises out of a soft one, in four steps. The first screen, a legal document and the
   page's last line are clear of it.
 - **The break.** One long crack starts under the logo's light at the top, runs with the reader in jumps, the red still hot where
@@ -57,36 +62,44 @@ photographs come out of the same dark (`src/styles/wall.css`). Its colour is wri
 A crack takes the easiest way through a wall, and so does this one (`src/scripts/break`): the wall has an uneven strength, a word
 can't be crossed, and the way is found from that, once for a page and a window, in a worker (`path.ts`; what stands where,
 `page.ts`). Its two edges are one jagged line drawn apart, so they fit, and it closes to a hair wherever it runs along the pull
-(`shape.ts`). In a WebGL canvas it is black between them, the plaster is bare along them where the wall's dark skin came off, and
-the red is deep inside (`draw.ts`). Without a graphics card the wall stays whole and nothing else changes; with less motion asked
-for, it is broken from the start and holds still.
+(`shape.ts`). In a WebGL canvas it is black between them, the plaster is bare along them where the wall's dark skin came off, the
+red is deep inside, and all of it is lit by the lamps it passes under (`draw.ts`). Without a graphics card the wall stays whole and
+nothing else changes; with less motion asked for, it is broken from the start and holds still.
 
 ## Type
 
 One face, Tenor Sans, one weight, set as words are written: a capital where a sentence or a name begins, never a line of
 them. Only the logo is in capitals, as the club drew it. The order comes from size and tone: the heading, one line, the
-action. A heading is white with a breath of the logo's steel at the foot of its line, and the second half of a two-part one is
-said more quietly (`src/styles/type.css`). Names never break inside a word: `src/data/tenor.ts` knows how wide each letter is,
-and the build sizes a name to its place. Chinese is set in the reader's own system face.
+action (`src/styles/type.css`). Names never break inside a word: `src/data/tenor.ts` knows how wide each letter is, and the build
+sizes a name to its place. Chinese is set in the reader's own system face.
 
-|          |                                                              |
-| -------- | ------------------------------------------------------------ |
-| Words    | `#ececed`; long reading `#d3d6d8`; quieter `#9aa1a6`         |
-| Steel    | a gradient, in the logo; flat, `#a7aeb3`, in marks and icons |
-| Red      | `#860c12`, the main action only                              |
-| Light    | `#e3160b`, its core `#ffe2d4`                                |
-| Bordeaux | `#3e0005`, velvet: membership                                |
-| Ground   | `#030303`, seen as `#0a0a0a` under its grain                 |
+|       |                                                                              |
+| ----- | ---------------------------------------------------------------------------- |
+| Words | `#f3eee8`, white as a lamp has it; long reading `#e2dbd3`; quieter `#b8aea6` |
+| Wall  | `#0d0b0b`, seen as `#1e1b1a` in the dark                                     |
+| Lamps | warm `#a48c80`; the club's red `#96292e`                                     |
+| Red   | `#860c12`, the main action only                                              |
+| Light | `#e3160b`, its core `#ffe2d4`                                                |
+| Steel | the logo's letters, and nothing else                                         |
 
 ## Pictures
 
-On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the wall
-at its top and its foot. Black and white, or with the club's red kept. Drawings are thin steel lines (`src/data/lineart.ts`);
-only the house rules are in ink with burgundy, drawn live as they come into view (`HouseRules.astro`).
+A photograph or a film stands in an opening in the wall (`.niche`, `src/styles/prints.css`), a little way behind its face: the
+edge above throws its shade on it, the lamps find the sill under it, and as the page moves the picture moves behind the opening.
+Square, never outlined, never faded into the wall. Three of them are more than that.
+
+- **The residents and the club's rooms** (`src/styles/openings.css`): slits in the wall, one of them open to the whole of what is
+  behind it. On a phone a resident looks out of hers with her eyes alone. What one closes by another opens by, so the page
+  never jumps.
+- **The gallery** (`src/styles/gallery.css`): by night, the newest first, a night's pictures in one row at one height.
+- **A film as wide as the screen** is a room, and goes into the wall's dark at its foot.
+
+A poster hangs on the wall, under a lamp of its own, and throws a shadow. The club's three cards are things too: brushed steel,
+the wall's own plaster, bordeaux lacquer.
 
 ## Motion
 
-Slow and heavy, as a door moves. Things come in once, as light coming on over them; nothing loops for its own sake. Only
+Slow and heavy, as a door moves. Things come in once, as light coming on; nothing loops for its own sake. Only
 transforms and opacity move. A visitor who asked for less motion gets everything in place.
 
 ## For everyone

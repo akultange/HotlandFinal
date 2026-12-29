@@ -254,7 +254,7 @@ html.docking.hl-off .hdr .hdr-name {
   height: 10px;
   border-left: 2px solid currentColor;
   border-right: 2px solid currentColor;
-  color: var(--steel-hi);
+  color: var(--ash);
 }
 .vid-toggle.paused i {
   width: 0;

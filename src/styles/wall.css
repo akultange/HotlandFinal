@@ -1,12 +1,22 @@
-/* The ground of every page (Wall.astro): a plain dark wall, the break that runs down it (scripts/break), a soft blur at the
-   window's foot, and over all of it a fine still grain: points of white, about a thirtieth of it on average. It lifts every black
-   a little and leaves white alone, so the page, its pictures and its films are one quiet surface.
+/* The ground of every page (Wall.astro): the club's own wall, dark plaster laid on with a trowel. It is one picture of the plaster
+   in full light, without colour and without a seam (plaster.webp), and it is seen only as far as light falls on it: a little
+   everywhere, and under the lamps, each of which is the shape of a lamp's light on a wall (lamp.webp) cut out of the same
+   plaster in the lamp's colour. On it lies the break (scripts/break), over everything a fine still grain, and at the window's
+   foot a soft blur.
    What is fixed to the window (the header, the phone's bar and menu, a window that opens) stands above the grain, plain, in the
-   colour the wall is seen in (--wall-seen). */
+   colour the wall is seen in where no lamp is (--wall-seen). */
 :root {
+  --plaster: url('/img/wall/plaster.webp') 0 0 / var(--plaster-size) var(--plaster-size);
+  --plaster-size: 1400px; /* a point of it to a point of the page; finer screens see it finer */
+  --lamp-shape: url('/img/wall/lamp.webp') 0 0 / 100% 100% no-repeat;
   --grain: url('/img/wall/grain.png') 0 0 / var(--grain-size) var(--grain-size);
   /* a point of the grain to a point of the screen (its tile is 240 by 240): on a finer screen it is finer, never blurred */
   --grain-size: 240px;
+}
+@media (max-width: 899px) {
+  :root {
+    --plaster-size: 700px;
+  }
 }
 @media (min-resolution: 1.12dppx) {
   :root {
@@ -40,51 +50,92 @@
 }
 body {
   position: relative; /* the wall and the grain are as long as the page */
+  display: flow-root; /* and begin at its very top, whatever margin its first part has */
   min-height: 100vh;
+  overflow: clip; /* a lamp's light goes past the page's sides and its foot */
 }
 .wall,
+.wall-breaks,
 .grain {
   position: absolute;
   inset: 0;
   overflow: clip;
   pointer-events: none;
 }
+/* the plaster where no lamp is: a ninth of its light, and the dark. (Each layer dark in itself: on a screen scaled to 125% the
+   page's last row of points shows them unevenly.) */
 .wall {
+  z-index: -3;
+  background:
+    linear-gradient(color-mix(in srgb, var(--wall) 89%, #000) 0 0), var(--plaster),
+    color-mix(in srgb, var(--lamp-warm) 11%, #000);
+  background-blend-mode: screen, multiply;
+}
+/* A lamp over a part of the page (.lit): its middle, its top and how wide its light is, in the part's own box; how bright; its
+   colour. It comes on when the part comes into sight (Wall.astro). A part with several names them itself (.lamp). */
+.lit {
+  position: relative;
+}
+.lit:has(.lamp)::before {
+  display: none;
+}
+.lit:not(:has(.lamp))::before,
+.lamp {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  left: calc(var(--lamp-x, 50%) - var(--lamp-w, 1500px) / 2);
+  top: var(--lamp-y, 0px);
+  width: var(--lamp-w, 1500px);
+  aspect-ratio: 38 / 31;
+  pointer-events: none;
+  background: var(--plaster), var(--lamp-c, var(--lamp-warm));
+  background-blend-mode: multiply;
+  -webkit-mask: var(--lamp-shape);
+  mask: var(--lamp-shape);
+  opacity: var(--lamp-o, 0.95);
+}
+html.motion .lit::before,
+html.motion .lamp {
+  transition: opacity 1.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+html.motion .lit:not(.is-on)::before,
+html.motion .lit:not(.is-on) .lamp {
+  opacity: 0;
+}
+@media (max-width: 899px) {
+  .lit:not(:has(.lamp))::before,
+  .lamp {
+    left: calc(var(--lamp-x, 50%) - var(--lamp-w, 820px) / 2);
+    width: var(--lamp-w, 820px);
+  }
+}
+/* What opens over the page (the phone's menu, a window) is a piece of the same wall, under a lamp of its own. */
+:is(.mnav, .ask-box, .apl-box) {
+  --lamp-w: 1100px;
+  isolation: isolate;
+}
+:is(.mnav, .ask-box, .apl-box)::before {
+  content: '';
+  position: absolute;
   z-index: -1;
-  background: var(--wall);
+  left: calc(var(--lamp-x, 62%) - var(--lamp-w) / 2);
+  top: var(--lamp-y, -60px);
+  width: var(--lamp-w);
+  aspect-ratio: 38 / 31;
+  pointer-events: none;
+  background: var(--plaster), var(--lamp-warm);
+  background-blend-mode: multiply;
+  -webkit-mask: var(--lamp-shape);
+  mask: var(--lamp-shape);
+  opacity: var(--lamp-o, 0.8);
+}
+.wall-breaks {
+  z-index: -1;
 }
 .grain {
   z-index: 40;
   background: var(--grain);
-}
-/* A soft light falls on the wall where a page begins and where it ends. It is the grain again, lying thicker there: a plain
-   gradient as dim as this goes down in steps that show, and grain doesn't. It is out by the window's edges, so the header, the
-   phone's bar and the strips round them keep one colour with the wall. */
-.wall::before,
-.wall::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  height: 720px;
-  background: var(--grain);
-  background-position: calc(var(--grain-size) / 2) calc(var(--grain-size) / 3); /* points of its own, not the page's twice */
-  -webkit-mask-image: radial-gradient(72% 50% at var(--lamp-x) 50%, var(--fall));
-  mask-image: radial-gradient(72% 50% at var(--lamp-x) 50%, var(--fall));
-  --fall: #000, rgb(0 0 0 / 0.46) 38%, rgb(0 0 0 / 0.13) 68%, transparent;
-}
-.wall::before {
-  top: 0;
-  --lamp-x: 60%;
-}
-.wall::after {
-  bottom: var(--dock);
-  --lamp-x: 50%;
-}
-/* the home page begins with a film as large as the window: its light is under that */
-body:has(.hv) .wall::before {
-  top: calc(100svh - var(--dock) - 160px);
 }
 /* the break: one screen and a little more of it at a time, moved down the page in steps */
 .wall-break {
@@ -159,8 +210,11 @@ body:has(.legal) .mist {
 /* printed, the page is black on white: no wall */
 @media print {
   .wall,
+  .wall-breaks,
   .grain,
-  .mist {
+  .mist,
+  .lit::before,
+  .lamp {
     display: none;
   }
 }

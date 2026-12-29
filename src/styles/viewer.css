@@ -1,0 +1,245 @@
+/* The gallery's full-screen viewer (GalleryViewer.astro, scripts/viewer.ts). */
+html.gx-lock {
+  overflow: hidden;
+}
+.gxv {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overscroll-behavior: contain;
+  color: var(--fg);
+}
+.gxv-veil {
+  position: absolute;
+  inset: 0;
+  background: #090707;
+}
+.gxv-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gxv-media {
+  position: absolute;
+  will-change: transform;
+  background: center / cover no-repeat;
+}
+/* in the viewer too, the picture shows whole, with no fade at its edges */
+.gxv-media img,
+.gxv-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+.gxv-media img {
+  transition: opacity 0.3s ease;
+}
+.gxv-media img.wait {
+  opacity: 0;
+}
+.gxv-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gxv-ui > * {
+  pointer-events: auto;
+}
+/* the count, standing on the middle line of «Закрыть» */
+.gxv-n {
+  position: absolute;
+  left: var(--pad);
+  top: calc(20px + env(safe-area-inset-top));
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 400 15.5px/1 var(--f-text);
+  color: var(--ash);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.gxv-n b {
+  font: 400 34px/0.8 var(--f-text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* the controls: square plates, lighter under the pointer */
+.gxv-close,
+.gxv-nav {
+  background: var(--plate);
+}
+.gxv-close {
+  position: absolute;
+  right: var(--pad);
+  top: calc(16px + env(safe-area-inset-top));
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 400 15px/1 var(--f-text);
+  color: var(--fg);
+  transition:
+    background-color 0.25s ease,
+    scale 0.2s ease;
+}
+/* its word is for the ear: the cross says it to the eye */
+.gxv-close > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.gxv-close i {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.gxv-close i::before,
+.gxv-close i::after {
+  content: '';
+  position: absolute;
+  left: -1.5px;
+  right: -1.5px;
+  top: 50%;
+  height: 1.25px;
+  margin-top: -0.625px;
+  background: currentColor;
+  rotate: 45deg;
+}
+.gxv-close i::after {
+  rotate: -45deg;
+}
+/* the arrows: square plates as «Закрыть» is, their marks cut as square as the cross */
+.gxv-nav {
+  position: absolute;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+  display: grid;
+  place-items: center;
+  color: var(--fg);
+  transition:
+    background-color 0.25s ease,
+    scale 0.2s ease;
+}
+.gxv-nav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.gxv-prev {
+  left: var(--pad);
+}
+.gxv-next {
+  right: var(--pad);
+}
+.gxv-close:active,
+.gxv-nav:active {
+  scale: 0.94;
+}
+@media (hover: hover) {
+  .gxv-close:hover,
+  .gxv-nav:hover {
+    background: rgb(243 238 232 / 0.14);
+  }
+}
+/* a film's words go with the film, close under its foot (--cap-top: GalleryViewer.astro places the two together) */
+.gxv-cap {
+  position: absolute;
+  left: 50%;
+  top: var(--cap-top, auto);
+  width: min(780px, calc(100% - 2 * var(--pad)));
+  translate: -50% 0;
+  text-align: center;
+  pointer-events: none;
+}
+.gxv-t {
+  font: 400 clamp(16px, 1.35vw, 22px)/1.1 var(--f-text);
+  text-wrap: balance;
+}
+/* its lines even, so the last is never one word */
+.gxv-d {
+  margin-top: 8px;
+  font: 400 var(--text)/1.5 var(--f-text);
+  color: var(--ash);
+  text-wrap: balance;
+}
+@media (max-width: 899px) {
+  /* between the arrows, the numerals on the arrows' middle line */
+  .gxv-n {
+    left: 50%;
+    top: auto;
+    bottom: calc(27px + env(safe-area-inset-bottom));
+    translate: -50% 0;
+  }
+  .gxv-n b {
+    font-size: 31px;
+  }
+  .gxv-nav {
+    top: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    margin-top: 0;
+  }
+  .gxv-t {
+    font-size: 18px;
+  }
+  .gxv-d {
+    font-size: var(--text-s);
+  }
+}
+/* a short phone: the film keeps the room, its name alone under it */
+@media (max-width: 899px) and (max-height: 699px) {
+  .gxv-d {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  /* the picture the full height, the controls at its sides */
+  .gxv-n {
+    left: var(--pad);
+    right: auto;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    translate: none;
+  }
+  .gxv-n b {
+    font-size: 28px;
+  }
+  .gxv-nav {
+    top: 50%;
+    bottom: auto;
+    margin-top: -24px;
+    width: 48px;
+    height: 48px;
+  }
+  .gxv-close {
+    top: 12px;
+  }
+  /* the words lie over the film's foot here, on a plate */
+  .gxv-cap {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: min(560px, 62%);
+    padding: 8px 14px;
+    background: var(--smoke);
+  }
+  .gxv-t {
+    font-size: 16px;
+  }
+  .gxv-d {
+    display: none;
+  }
+}

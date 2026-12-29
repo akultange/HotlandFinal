@@ -74,6 +74,11 @@ for (const [screen, options] of [
       assert.deepEqual(page.wrong, [], path);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(wide <= 0, `${path}: ${wide}px wider than the screen`);
+      const off = await page.evaluate(() => {
+        const { top, bottom } = document.querySelector('[data-wall]').getBoundingClientRect();
+        return Math.max(Math.abs(top + scrollY), Math.abs(document.documentElement.scrollHeight - bottom - scrollY));
+      });
+      assert.ok(off <= 1, `${path}: the wall and the page end ${off}px apart`);
       await page.context().close();
     }
   });
@@ -153,6 +158,15 @@ test('a line the browser has not measured yet is not taken for a slow one', { sk
   // what Chrome says of any line until then
   const page = await atDoor({ card: true, line: { effectiveType: '4g', downlink: 1.45 } });
   await page.waitForRequest(SCENE);
+  await page.context().close();
+});
+
+test('with the break running the page still answers a press', { skip }, async () => {
+  const page = await open('/ru/membership/?gl=3d');
+  await page.waitForSelector('html.breaks', { timeout: 20000 });
+  const next = page.locator('.zones [data-op-key]').nth(2);
+  await next.click();
+  assert.equal(await next.getAttribute('aria-expanded'), 'true');
   await page.context().close();
 });
 

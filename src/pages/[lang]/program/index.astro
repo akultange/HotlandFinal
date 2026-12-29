@@ -6,7 +6,6 @@ import Base from '../../../layouts/Base.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import PosterCard from '../../../components/PosterCard.astro';
 import NightActs from '../../../components/NightActs.astro';
-import LineArt from '../../../components/LineArt.astro';
 import { ui, tr, langPaths, say, intlLocale, type Lang } from '../../../data/i18n';
 import { events, noNights, type Event } from '../../../data/content';
 import { site } from '../../../data/site';
@@ -66,7 +65,10 @@ const description = say(
   <section class="sec">
     <div data-events>
       {months.map((m) => (
-        <div class="afisha-month" data-event-date={m.last}>
+        <div class="afisha-month lit" data-event-date={m.last}>
+          {m.nights.map((_, i) => (
+            <i class="lamp" style={`--i:${i - (m.nights.length - 1) / 2}`} aria-hidden="true" />
+          ))}
           <div class="wrap">
             <h2 class="afisha-mname">
               {m.name}
@@ -82,10 +84,7 @@ const description = say(
       ))}
     </div>
     <div class="wrap">
-      <div class="afisha-quiet" data-events-empty hidden>
-        <LineArt name="cigar" class="afisha-quiet-art" />
-        <p class="body" set:html={keepShort(holdHyphens(noNights(lang)), lang)} />
-      </div>
+      <p class="lead" data-events-empty hidden set:html={keepShort(holdHyphens(noNights(lang)), lang)} />
     </div>
   </section>
 

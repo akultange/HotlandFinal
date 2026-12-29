@@ -1,11 +1,11 @@
-/* The pictures. Everything the site shows hangs on the wall. Inside the page's width a picture is cut clean, square, a
-   hairline of steel round it. One as wide as the screen is a room, and a room goes into the wall at its top and its foot. */
+/* The pictures. A photograph or a film stands in an opening in the wall (.niche), some way behind the wall's face. The wall's edge
+   above throws its shade on it, and under it the lamps find the sill for as long as the opening hangs below the eye; past the eye
+   it is the edge above that shows instead: as the page moves, the picture moves behind the opening. A poster hangs on the wall
+   and throws a shadow of its own (posters.css). A film as wide as the screen is a room, and a room goes into the wall's dark at
+   its foot. */
 
 :root {
-  --edge: 1px solid rgb(167 174 179 / 0.16);
-  /* the photographs and the films are graded in their files (tools/grade), down to #0c0c0c; this takes them the rest of the way
-     to the wall. A frame that wants more sets its own */
-  --grade: contrast(1.075);
+  --deep: 15px; /* how far a picture moves behind its opening, either way */
   /* a room's edge: one curve over one distance, set in the screen's measure rather than the room's */
   --fade-d: min(clamp(150px, 34svh, 320px), 34%);
   --fade-foot: linear-gradient(
@@ -16,118 +16,92 @@
     rgb(0 0 0 / 0.12) calc(100% - var(--fade-d) * 0.147),
     transparent
   );
-  --fade-room: linear-gradient(
-    180deg,
-    transparent,
-    rgb(0 0 0 / 0.12) calc(var(--fade-d) * 0.147),
-    rgb(0 0 0 / 0.42) calc(var(--fade-d) * 0.412),
-    rgb(0 0 0 / 0.78) calc(var(--fade-d) * 0.706),
-    #000 var(--fade-d),
-    #000 calc(100% - var(--fade-d)),
-    rgb(0 0 0 / 0.78) calc(100% - var(--fade-d) * 0.706),
-    rgb(0 0 0 / 0.42) calc(100% - var(--fade-d) * 0.412),
-    rgb(0 0 0 / 0.12) calc(100% - var(--fade-d) * 0.147),
-    transparent
-  );
 }
 
-/* ---------- A photograph in its frame (Photo.astro) ---------- */
-.photo {
+@media (max-width: 899px) {
+  :root {
+    --deep: 10px;
+  }
+}
+.niche {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
-  outline: var(--edge);
-  outline-offset: -1px;
+  isolation: isolate;
+  /* what shows past the picture: the dark underside of the edge above it, the lit sill under it, darker towards the picture */
+  background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--sill, var(--lamp-warm)) 74%, #000),
+      color-mix(in srgb, var(--sill, var(--lamp-warm)) 16%, #000)
+    )
+    0 100% / 100% calc(var(--deep) * 1.1) no-repeat #070505;
+  /* the edges of the wall's face: the lower one catches the light */
+  box-shadow:
+    0 1px 0 rgb(255 238 222 / 0.2),
+    0 -1px 0 rgb(0 0 0 / 0.42);
 }
-.photo img,
-.photo > video {
+/* the shade of the wall's edge on the picture */
+.niche::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(4 3 3 / 0.74), rgb(4 3 3 / 0.26) 13px, transparent 46px),
+    linear-gradient(90deg, rgb(4 3 3 / 0.5), transparent 11px calc(100% - 9px), rgb(4 3 3 / 0.3));
+}
+.niche > :is(img, video, .in) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  translate: 0 calc(var(--deep) * -0.45);
+}
+.niche > :is(img, .in) {
+  background: #080606;
+}
+.niche > .in {
+  overflow: hidden;
+}
+.niche > .in > :is(img, video) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-:is(.photo, .ptitle-media, .poster-shot) {
-  isolation: isolate;
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .niche {
+      view-timeline: --niche block;
+    }
+    .niche > :is(img, video, .in) {
+      animation: niche-shift linear both;
+      animation-timeline: --niche;
+    }
+  }
 }
-:is(.photo, .ptitle-media, .poster-shot, .sp-print, .sp-hero-media, .pty-stage, .nta-stage, .nta-card-pic, .gxf-media),
-:is(.mco-pic, .ab-entry-ph) {
-  filter: var(--grade);
+@keyframes niche-shift {
+  from {
+    translate: 0 calc(var(--deep) * -1);
+  }
+  to {
+    translate: 0 var(--deep);
+  }
 }
-:is(.photo, .ptitle-media, .poster-shot) :is(img, video) {
-  transition:
-    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1),
-    scale 1.2s cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 0.6s ease,
-    filter 0.9s ease;
+
+/* ---------- A photograph in its opening (Photo.astro) ---------- */
+.photo {
+  aspect-ratio: 4 / 5;
 }
 /* a short film over it, played while the pointer is on it (scripts/films.ts) */
 .loop {
   z-index: 1;
   opacity: 0;
   pointer-events: none;
+  transition: opacity 0.6s ease;
 }
 .looping .loop {
   opacity: 1;
-}
-
-/* its flat black is brought to the wall's, so that no rectangle shows */
-.photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: var(--room-black);
-  mix-blend-mode: lighten;
-}
-/* so is the dark that slides off it as it arrives (motion.css) */
-:is(.photo, .ab-entry-ph) > .rv-shade::before {
-  background: linear-gradient(
-    180deg,
-    transparent 0 38%,
-    color-mix(in srgb, var(--wall) 55%, transparent) 47%,
-    color-mix(in srgb, var(--wall) 93%, transparent) 56%,
-    var(--room-black) 62%
-  );
-}
-
-/* ---------- The two stages: the parties' film, the night's four acts ----------
-   Their light comes on from above as they arrive. */
-:is(.pty-stage, .nta-stage) {
-  outline: var(--edge);
-  outline-offset: -1px;
-}
-html.motion :is(.pty-stage, .nta-stage) {
-  --sweep: linear-gradient(180deg, #000 0 42%, transparent 58%);
-  -webkit-mask: var(--sweep) 0 0 / 100% 300% no-repeat;
-  mask: var(--sweep) 0 0 / 100% 300% no-repeat;
-}
-html.motion .nta-stage:not(.is-lit) {
-  -webkit-mask-position: 0 100%;
-  mask-position: 0 100%;
-}
-html.motion .pty-stage.is-in,
-html.motion .nta-stage.is-lit {
-  animation: print-on 2.3s linear calc(var(--d, 0s) * 0.6) both;
-}
-@keyframes print-on {
-  from {
-    -webkit-mask-position: 0 100%;
-    mask-position: 0 100%;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
-  }
-  74% {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-    -webkit-mask-image: var(--sweep);
-    mask-image: var(--sweep);
-  }
-  75%,
-  to {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
 }

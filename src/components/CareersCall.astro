@@ -28,6 +28,12 @@ const { lang } = Astro.props;
     font: 400 var(--text)/1.5 var(--f-text);
     color: var(--fg-2);
   }
+  /* beside the title on a computer it stands in the header already */
+  @media (min-width: 900px) {
+    :global(.ptitle-act) > .cr-call {
+      display: none;
+    }
+  }
   .cr-tel {
     color: var(--shirt);
     white-space: nowrap;

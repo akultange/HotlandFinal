@@ -1,5 +1,6 @@
 ---
-// A picture of Интерьер or Караоке on the wall (styles/spaces.css).
+// A picture of Интерьер or Караоке in its opening in the wall (styles/prints.css, .niche); with a film, the film plays over it
+// while it is on the screen.
 import { type Lang, tr } from '../data/i18n';
 import { media } from '../data/content';
 import { photo } from '../data/images';
@@ -7,8 +8,8 @@ import type { SpaceShot } from '../data/spaces';
 interface Props {
   lang: Lang;
   shot: SpaceShot;
-  /** the print's proportions, width / height */
-  ratio: string;
+  /** the opening's proportions, width / height; none: as tall as its place */
+  ratio?: string;
   /** how wide it shows (for the browser's choice of copy) */
   sizes: string;
   class?: string;
@@ -17,16 +18,13 @@ const { lang, shot, ratio, sizes, class: cls = '' } = Astro.props;
 const plain = media(shot.img);
 const set = await photo(plain, sizes);
 const pos = shot.pos ? `object-position:${shot.pos}` : undefined;
-const alt = tr(shot.alt, lang);
 ---
 
-<div class:list={['sp-hang', cls]} style={`--r:${ratio}`} data-rise>
-  <figure class="sp-print">
-    <img src={plain} {...set} alt={alt} loading="lazy" decoding="async" style={pos} />
-    {shot.film && (
-      <video muted loop playsinline preload="none" data-autoplay aria-hidden="true" style={pos}>
-        <source src={media(shot.film)} type="video/mp4" />
-      </video>
-    )}
-  </figure>
-</div>
+<figure class:list={['niche sp-print', cls]} style={ratio && `aspect-ratio:${ratio}`}>
+  <img src={plain} {...set} alt={tr(shot.alt, lang)} loading="lazy" decoding="async" style={pos} />
+  {shot.film && (
+    <video class="sp-film" muted loop playsinline preload="none" data-autoplay aria-hidden="true" style={pos}>
+      <source src={media(shot.film)} type="video/mp4" />
+    </video>
+  )}
+</figure>
