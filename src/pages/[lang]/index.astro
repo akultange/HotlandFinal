@@ -9,7 +9,7 @@ import LineArt from '../../components/LineArt.astro';
 import WallMark from '../../components/WallMark.astro';
 import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
 import { keepShort } from '../../data/format';
-import { address, site, usualNight, hoursOther } from '../../data/site';
+import { address, site, isAccount, usualNight, hoursOther } from '../../data/site';
 import { events, noNights } from '../../data/content';
 import { PHONE } from '../../data/screens';
 
@@ -39,7 +39,7 @@ const schema = {
   address: address(lang),
   url: new URL(`/${lang}/`, Astro.site).href,
   hasMap: site.mapUrl,
-  ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),
+  ...(isAccount(site.telegramChannel) ? { sameAs: [site.telegramChannel] } : {}),
   openingHoursSpecification: site.hours.map((h, i) => ({
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i],

@@ -8,7 +8,7 @@ import Logo from '../../../components/Logo.astro';
 import PageTitle from '../../../components/PageTitle.astro';
 import Photo from '../../../components/Photo.astro';
 import { ui, langPaths, say, type Lang } from '../../../data/i18n';
-import { site } from '../../../data/site';
+import { isAccount, site } from '../../../data/site';
 import { media } from '../../../data/content';
 import { keepShort } from '../../../data/format';
 
@@ -70,7 +70,7 @@ const L = {
               {t.callback}
             </button>
           </div>
-          {(site.whatsapp || site.telegram) && <p class="t-s">{f.faster}</p>}
+          {(isAccount(site.whatsapp) || isAccount(site.telegram)) && <p class="t-s">{f.faster}</p>}
           {(site.whatsapp || site.telegram) && (
             <div class="btns invite-msg">
               {site.whatsapp && (

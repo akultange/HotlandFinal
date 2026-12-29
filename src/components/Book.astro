@@ -5,7 +5,7 @@
 import CloakTag from './CloakTag.astro';
 import ConsentLine from './ConsentLine.astro';
 import { ui, tr, intlLocale, type Lang } from '../data/i18n';
-import { site } from '../data/site';
+import { isAccount, site } from '../data/site';
 import { bookingTypes, events } from '../data/content';
 import { keepShort } from '../data/format';
 import { tenorWidth, TRACK } from '../data/tenor';
@@ -18,6 +18,7 @@ const t = ui[lang];
 // the heading's longest word in em, in spaced capitals: it comes down to the room beside the cross (book.css)
 const headFit = Math.max(4, ...t.book.split(/\s+/).map((w) => tenorWidth(w, TRACK.h))).toFixed(2);
 const f = t.form;
+const writes = isAccount(site.whatsapp); // the guest's request can go there
 // the nights a poster can book (date → name), the kinds (id → name) and the occasions (key → name), for the line
 // under the heading, and in Russian for the request: the managers read Russian whatever the guest's language
 const namesIn = (lang: Lang) => ({
@@ -112,7 +113,7 @@ const script = {
         <p class="ask-h" tabindex="-1">
           {L.doneH}
         </p>
-        <p class="ask-lead" set:html={keepShort(L.doneText + (site.whatsapp ? L.doneWa : ''), lang)} />
+        <p class="ask-lead" set:html={keepShort(L.doneText + (writes ? L.doneWa : ''), lang)} />
         <div class="btns">
           <button class="btn btn-crimson" type="button" data-bk-close>
             {t.close}
@@ -130,14 +131,14 @@ const script = {
         <p class="ask-h" tabindex="-1">
           {f.failTitle}
         </p>
-        <p class="ask-lead">{site.whatsapp ? f.failText : f.failAgain}</p>
+        <p class="ask-lead">{writes ? f.failText : f.failAgain}</p>
         <div class="btns">
           <button class="btn btn-crimson" type="button" data-bk-retry>
             {f.retry}
           </button>
           {site.whatsapp && (
-            <a class="btn" data-bk-wa href={site.whatsapp} target="_blank" rel="noopener">
-              {f.sendWa}
+            <a class="btn" data-bk-wa={writes ? '' : undefined} href={site.whatsapp} target="_blank" rel="noopener">
+              {writes ? f.sendWa : 'WhatsApp'}
             </a>
           )}
           {site.telegram && (

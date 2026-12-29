@@ -136,6 +136,22 @@ test('the sitemap names every page the home page leads to, and no other', () => 
   assert.deepEqual(listed.sort(), [...reached].sort());
 });
 
+test('a messenger where the club has no account: its own site, and nothing about writing to the club there', () => {
+  const lines = {
+    whatsapp:
+      /WhatsApp[^<]*(?:в сообщении|in the message|写在消息中)|напишите в WhatsApp|message us on WhatsApp|请通过WhatsApp/,
+    telegram: /удобнее прислать в Telegram|easiest on Telegram|通过Telegram发送更方便/,
+  };
+  for (const { file, body } of full) {
+    for (const [name, rest] of [
+      ...body.matchAll(/href="https:\/\/(?:www\.)?(whatsapp|telegram)\.(?:com|org)\/([^"]*)"/g),
+    ].map((m) => m.slice(1))) {
+      assert.equal(rest, '', `${file}: more than the address of ${name}`);
+      assert.doesNotMatch(body, lines[name], `${file}: ${name}`);
+    }
+  }
+});
+
 test('the list of nights is whole: a name, a date, a picture and its words for every night', () => {
   const { coming, past } = JSON.parse(fs.readFileSync('src/data/events.json', 'utf8'));
   const nights = [...coming, ...past];

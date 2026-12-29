@@ -30,8 +30,8 @@ export function linkEvent(a: HTMLAnchorElement): string | null {
   if (a.dataset.event) return a.dataset.event;
   const h = a.getAttribute('href') || '';
   if (h.startsWith('tel:')) return 'call';
-  if (h.includes('wa.me/')) return 'whatsapp';
-  if (h.includes('t.me/')) return 'telegram';
+  if (/^https:\/\/(wa\.me|www\.whatsapp\.com)\//.test(h)) return 'whatsapp';
+  if (/^https:\/\/(t\.me|telegram\.org)\//.test(h)) return 'telegram';
   if (/^https:\/\/vk\.(com|ru|me)\//.test(h)) return 'vk';
   // a map: maps.google.com, maps.apple.com, or Yandex's own yandex.ru/maps/… (the club's link)
   if (h.includes('maps.') || /\/maps(\/|\?|$)/.test(h)) return 'route';

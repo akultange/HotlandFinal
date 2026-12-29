@@ -16,15 +16,17 @@ export const site = {
   // The club's number. It is put together in the browser from phoneCode (data/phone.ts), data that is not a number,
   // so the pages' HTML never carries it for the robots that harvest numbers off pages.
   phone: '+7 495 004-13-13',
-  // The club's WhatsApp, Telegram and the castings' Telegram.
-  whatsapp: 'https://wa.me/74950000000',
-  telegram: 'https://t.me/hotland_club',
+  // WhatsApp, Telegram and the castings' Telegram. The club has no accounts there yet: until it has, each button opens
+  // the messenger's own site. An account's address (https://wa.me/…, https://t.me/…) is all there is to put in: the lines
+  // that send a guest there to write come back with it (isAccount, below).
+  whatsapp: 'https://www.whatsapp.com/',
+  telegram: 'https://telegram.org/',
   email: 'hello@hotland.club',
-  telegramCasting: 'https://t.me/hotland_casting',
+  telegramCasting: 'https://telegram.org/',
   // The club's Telegram channel (news and the programme): followed, never a way to book or to reach a manager.
-  telegramChannel: 'https://t.me/hotlandmsk',
+  telegramChannel: 'https://telegram.org/',
   // The club's VK group, with the channel's icon in the footer and the phone menu.
-  vk: 'https://vk.com/',
+  vk: 'https://vk.ru/',
   // The same number on Вакансии, for the people who apply, put together in the browser in the same way
   // (CareersCall.astro).
   careersPhone: '+7 495 004-13-13',
@@ -59,6 +61,9 @@ export const site = {
     edition: { ru: '11 декабря 2026 года', en: '11 December 2026', zh: '2026年12月11日' } as L,
   },
 };
+
+/** Whether a messenger's address is an account, where somebody answers, and not the messenger's own site. */
+export const isAccount = (url: string) => /^https:\/\/(?:wa|t)\.me\/./.test(url);
 
 /** The address in one line. */
 export const address = (lang: Lang) => [site.street[lang], site.city[lang]].filter(Boolean).join(', ');

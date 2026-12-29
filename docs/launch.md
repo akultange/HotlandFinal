@@ -4,9 +4,9 @@ What stands in the site until the club gives its own, and where it goes.
 
 |                                                               | Now                                                           | Where                                                                           |
 | ------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| WhatsApp                                                      | a stand-in number                                             | `src/data/site.ts`, `whatsapp`                                                  |
-| Telegram for guests, Telegram for castings                    | addresses to confirm                                          | `telegram`, `telegramCasting`                                                   |
-| VK                                                            | leads to vk.com                                               | `vk`                                                                            |
+| WhatsApp                                                      | no account: the button opens whatsapp.com                     | `src/data/site.ts`, `whatsapp`                                                  |
+| Telegram for guests, for castings, the channel                | no accounts: the buttons open telegram.org                    | `telegram`, `telegramCasting`, `telegramChannel`                                |
+| VK                                                            | no group: the button opens vk.ru                              | `vk`                                                                            |
 | E-mail                                                        | to confirm                                                    | `email`                                                                         |
 | Sunday's hours                                                | to confirm                                                    | `hours`                                                                         |
 | The nights: names, dates, photographs, films                  | examples                                                      | `src/data/events.json`                                                          |
@@ -15,6 +15,9 @@ What stands in the site until the club gives its own, and where it goes.
 | Where bookings go                                             | nowhere until it is set                                       | [hosting.md](hosting.md), the forms                                             |
 
 A contact left empty in `site.ts` (`''`) disappears from the whole site by itself.
+
+While a messenger's button opens the messenger's own site, the lines that send a guest there to write are left out. An
+account's address (`https://wa.me/79…`, `https://t.me/…`) brings them back.
 
 On the day:
 

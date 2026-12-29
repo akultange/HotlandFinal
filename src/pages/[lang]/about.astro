@@ -11,7 +11,7 @@ import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
 import Backstage from '../../components/Backstage.astro';
 import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
-import { address, site, hoursLine, hoursSchema } from '../../data/site';
+import { address, site, isAccount, hoursLine, hoursSchema } from '../../data/site';
 import { houseRules, houseRulesTitle, houseRuleNames } from '../../data/content';
 import { holdShort } from '../../data/format';
 import { photo } from '../../data/images';
@@ -74,6 +74,7 @@ type Way = {
   contact?: 'callback' | 'question';
   ext?: boolean;
 };
+const toManager = say(lang, 'Написать менеджеру', 'Message a manager', '联系经理');
 const ways: Way[] = (
   [
     {
@@ -90,14 +91,14 @@ const ways: Way[] = (
     },
     {
       k: t.whatsapp,
-      v: say(lang, 'Написать менеджеру', 'Message a manager', '联系经理'),
+      v: toManager,
       href: site.whatsapp,
       ic: icons.wa,
       ext: true,
     },
     {
       k: t.telegram,
-      v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'),
+      v: isAccount(site.telegram) ? site.telegram.replace(/^https:\/\/t\.me\//, '@') : toManager,
       href: site.telegram,
       ic: icons.tg,
       ext: true,
@@ -112,7 +113,7 @@ const schema = {
   address: address(lang),
   openingHours: hoursSchema(),
   hasMap: site.mapUrl,
-  ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),
+  ...(isAccount(site.telegramChannel) ? { sameAs: [site.telegramChannel] } : {}),
 };
 const entrySets = await Promise.all([
   photo('/media/brand-entrance.webp', '(max-width: 699px) 92vw, 54vw'),

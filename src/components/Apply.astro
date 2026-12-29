@@ -6,7 +6,7 @@
 import { photo } from '../data/images';
 import ConsentLine from './ConsentLine.astro';
 import { type Lang, ui, tr } from '../data/i18n';
-import { site } from '../data/site';
+import { isAccount, site } from '../data/site';
 import { careers } from '../data/content';
 import { keepShort } from '../data/format';
 
@@ -91,6 +91,7 @@ const L = {
   },
 }[lang];
 const vias = ['WhatsApp', 'Telegram', f.call];
+const writes = isAccount(site.whatsapp); // the application can go there
 const script = { hello: L.hello, sending: f.sending, needContact: f.needContact, needConsent: f.needConsent };
 // The picture covers a panel as tall as the screen, so a 16:9 photograph is drawn 178vh wide, whatever the panel's
 // width: its copy is chosen by that, not by the panel's own width, which "auto" would measure.
@@ -186,7 +187,7 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
             <label for="apl-about">{L.about}</label>
             <textarea id="apl-about" name="about" rows="5" maxlength="800" placeholder={L.aboutPh}></textarea>
           </div>
-          {site.telegramCasting && (
+          {isAccount(site.telegramCasting) && (
             <p class="apl-hint">
               {L.tg}{' '}
               <a href={site.telegramCasting} target="_blank" rel="noopener">
@@ -216,14 +217,14 @@ const pic = await photo('/media/casting-room.webp', '(min-width: 900px) 178vh, 1
           <p class="apl-h" tabindex="-1">
             {L.failH}
           </p>
-          <p class="apl-lead">{L.failText + (site.whatsapp ? L.failWa : '')}</p>
+          <p class="apl-lead">{L.failText + (writes ? L.failWa : '')}</p>
           <div class="btns">
             <button class="btn btn-crimson" type="button" data-apl-retry>
               {f.retry}
             </button>
             {site.whatsapp && (
-              <a class="btn" data-apl-wa href={site.whatsapp} target="_blank" rel="noopener">
-                {f.sendWa}
+              <a class="btn" data-apl-wa={writes ? '' : undefined} href={site.whatsapp} target="_blank" rel="noopener">
+                {writes ? f.sendWa : 'WhatsApp'}
               </a>
             )}
             {site.telegramCasting && (

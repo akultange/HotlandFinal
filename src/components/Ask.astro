@@ -5,7 +5,7 @@
 // everything typed stays to send again, and the same words are ready to send in WhatsApp.
 import ConsentLine from './ConsentLine.astro';
 import { ui, say, type Lang } from '../data/i18n';
-import { site } from '../data/site';
+import { isAccount, site } from '../data/site';
 import { keepShort } from '../data/format';
 
 interface Props {
@@ -72,6 +72,7 @@ const L = {
 }[lang];
 // where to answer a question: the booking's three plates
 const vias = ['WhatsApp', 'Telegram', f.call];
+const writes = isAccount(site.whatsapp); // the guest's words can go there
 const script = {
   hello: L.hello,
   sending: f.sending,
@@ -177,14 +178,14 @@ const script = {
         <p class="ask-h" tabindex="-1">
           {L.failTitle}
         </p>
-        <p class="ask-lead" set:html={keepShort(L.failText + (site.whatsapp ? L.failWa : ''), lang)} />
+        <p class="ask-lead" set:html={keepShort(L.failText + (writes ? L.failWa : ''), lang)} />
         <div class="btns">
           <button class="btn btn-crimson" type="button" data-ask-retry>
             {f.retry}
           </button>
           {site.whatsapp && (
-            <a class="btn" data-ask-wa href={site.whatsapp} target="_blank" rel="noopener">
-              {f.sendWa}
+            <a class="btn" data-ask-wa={writes ? '' : undefined} href={site.whatsapp} target="_blank" rel="noopener">
+              {writes ? f.sendWa : 'WhatsApp'}
             </a>
           )}
           {site.telegram && (
