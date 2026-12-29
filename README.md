@@ -2,10 +2,9 @@
 
 The website of the HOTLAND club, Moscow: **https://hotland.su**, in Russian, English and Chinese.
 
-Static pages, built with [Astro](https://astro.build) and TypeScript, and one PHP file for the forms. The 18+ door and the
-residents' room are drawn in 3D with three.js, on devices with a graphics card; everyone else gets the same places as
-pictures and films. No framework runs in the browser, and nothing is asked of another server until the visitor agrees to
-analytics.
+Static pages, built with [Astro](https://astro.build) and TypeScript, and one PHP file for the forms. The residents' room is
+drawn in 3D with three.js, on devices with a graphics card; everyone else gets the same place as a picture. No framework runs
+in the browser, and nothing is asked of another server until the visitor agrees to analytics.
 
 ## Start
 
@@ -33,7 +32,7 @@ src/
   components/         the parts of the pages
   data/               texts, prices, nights, contacts, hours, and the drawings kept as outlines
   scripts/            behaviour, a module for each part; scripts/inline runs before a page is first drawn
-  scenes/             the two 3D scenes: the 18+ door, the residents' room
+  scenes/             the 3D scenes: the residents' room; the 18+ door's, not used now (docs/design.md)
   styles/             what every page shares (global, type, controls, motion, prints), then a stylesheet for each part
   assets/             what the stylesheets and the scenes bring with them: the light, the ink, the residents' stills
 public/               served as it is: photographs, films, fonts, icons, the server's rules
@@ -68,14 +67,14 @@ Photographs and films: [docs/content.md](docs/content.md).
    graphics card draws the wall. It also fetches early what the first screen needs.
 2. With the question unanswered the page stands behind the door (`AgeGate.astro`, `src/scripts/gate.ts`), out of reach of
    the keyboard and of screen readers, and is set up piece by piece in the browser's idle moments
-   (`src/scripts/door.ts`), so that pressing the key is one light step. The line carries first what the door needs, its film
-   and its scene, then the page's own film.
-3. Behind the door the 3D scenes' files are fetched into the cache (`src/scripts/warm.ts`). A scene starts only near the
-   screen, draws no faster than it needs to, and lowers its own resolution when a device can't keep up.
+   (`src/scripts/door.ts`), so that pressing the key is one light step. The line carries first what the door needs, its film,
+   then the page's own film.
+3. Behind the door the 3D room's files are fetched into the cache (`src/scripts/warm.ts`). It starts only near the screen,
+   draws no faster than it needs to, and lowers its own resolution when a device can't keep up.
 
 Without scripts every page can be read. With less motion asked for, everything is simply there.
 
-To look at it in a test browser: `?gl=3d` draws the 3D scenes even without a graphics card, `?gl=off` shows the site as it is
+To look at it in a test browser: `?gl=3d` draws the 3D room even without a graphics card, `?gl=off` shows the site as it is
 without one.
 
 Made for Safari 16.4, Chrome and Edge 117, Firefox 128 and newer.

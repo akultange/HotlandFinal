@@ -130,10 +130,12 @@ async function atDoor({ card = false, line, slow = false }) {
   await page.goto(`${site.address}/ru/`, { waitUntil: 'commit' });
   return page;
 }
-const SCENE = /three\.module|slab-/;
+/** Her film, the key falling: a slow line does without it. */
+const FALL = /\/key\/drop\.mp4/;
 
-test('without a graphics card, on a slow line or saving data, the key opens the page at once', { skip }, async () => {
+test('the key opens the page at once, whatever the graphics card and the line', { skip }, async () => {
   const visitors = {
+    'a graphics card': { card: true },
     'no graphics card': {},
     'a slow line': { card: true, slow: true },
     'saving data': { card: true, line: { effectiveType: '4g', saveData: true } },
@@ -144,7 +146,6 @@ test('without a graphics card, on a slow line or saving data, the key opens the 
     await page.locator('[data-gate-yes]').click();
     await page.waitForFunction(() => document.documentElement.classList.contains('age-ok'), null, { timeout: 4000 });
     assert.ok(!(await page.locator('#gate').isVisible()), name);
-    assert.ok(!page.asked.some((url) => SCENE.test(url)), `${name}: the 3D scene was asked for`);
     await page.context().close();
   }
 });
@@ -152,7 +153,7 @@ test('without a graphics card, on a slow line or saving data, the key opens the 
 test('a line the browser has not measured yet is not taken for a slow one', { skip }, async () => {
   // what Chrome says of any line until then
   const page = await atDoor({ card: true, line: { effectiveType: '4g', downlink: 1.45 } });
-  await page.waitForRequest(SCENE);
+  await page.waitForRequest(FALL);
   await page.context().close();
 });
 

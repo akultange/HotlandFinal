@@ -159,8 +159,7 @@ function language() {
 /** The page's own first pictures, where the door does not stand in front of it. */
 function pictures() {
   if (!has('age-ok')) return;
-  for (const { href, media } of early()?.page ?? [])
-    if (!media || matchMedia(media).matches) fetchEarly(href, 'picture', 'high');
+  for (const { href, media } of early()?.page ?? []) if (!media || matchMedia(media).matches) fetchEarly(href);
 }
 
 /** The wall behind the page, where a graphics card can draw it. Asking takes a phone a moment, so with the door in front of

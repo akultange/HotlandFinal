@@ -1,11 +1,10 @@
-// Asking for a file before the page comes to need it (inline/head.ts, gate.ts).
-export function fetchEarly(href: string, kind: 'picture' | 'texture' | 'script', priority: 'high' | 'low' = 'low') {
+// Asking for a picture before the page comes to need it (inline/head.ts).
+export function fetchEarly(href: string) {
   const link = document.createElement('link');
-  link.rel = kind === 'script' ? 'modulepreload' : 'preload';
-  if (kind !== 'script') link.as = 'image';
-  if (kind === 'texture') link.crossOrigin = 'anonymous';
+  link.rel = 'preload';
+  link.as = 'image';
   link.href = href;
-  link.setAttribute('fetchpriority', priority);
+  link.setAttribute('fetchpriority', 'high');
   document.head.append(link);
 }
 
@@ -13,8 +12,6 @@ export function fetchEarly(href: string, kind: 'picture' | 'texture' | 'script',
 export type Early = {
   /** The page's own first pictures. */
   page: { href: string; media?: string }[];
-  /** The files of the 18+ door's scene; in development a word in their place: the scene asks for them itself. */
-  door?: { full: string[]; small: string[] } | string;
 };
 export function early(): Early | null {
   const data = document.getElementById('first')?.textContent;

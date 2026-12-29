@@ -1,5 +1,5 @@
 /* The 18+ question (AgeGate.astro): her lips and the club's key over the whole screen, with the page held still behind,
-   and the ways in once the key is pressed (scripts/gate.ts). */
+   and the way in once the key is pressed (scripts/gate.ts). */
 .gate {
   display: none;
   position: fixed;
@@ -115,15 +115,8 @@ html.js:not(.age-ok) {
 }
 /* The key's screen to the window's right edge: the page keeps a strip there for its scrollbar (global.css,
    scrollbar-gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges. */
-html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
+html.js:not(.age-ok):has(.gate .gk:not(.gk-strip)) {
   scrollbar-gutter: auto;
-}
-/* the key broken: the scene's canvas under the key's box draws the picture (scripts/gate.ts, through) */
-.gk.gk-shards {
-  background: transparent;
-}
-.gk.gk-shards .gk-stage {
-  visibility: hidden;
 }
 /* Safari 26 on an iPhone shows what lies under its floating bar, below the window: her dark goes on there. */
 .gk-under {
@@ -332,29 +325,12 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
 .gate.keyed .gk-last {
   transition-duration: 0.13s;
 }
-.gk.gk-gone {
-  display: none;
-}
 /* the page can be seen behind it from here on */
 .gate.is-open {
   background: none;
 }
 
-/* The scene (scenes/door), over which she breaks. */
-.d3-scene {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-.gate.is-open .d3-scene {
-  opacity: 1;
-}
-
-/* The short way: the club's light comes on in the key's ring, and the camera goes through it (scripts/gate.ts, throughRing).
+/* The way in: the club's light comes on in the key's ring, and the camera goes through it (scripts/gate.ts, throughRing).
    --opening: the ring's opening, less what hangs in it, the chain's last link; --shine: the light in it. --rx, --ry: the
    ring's middle on the screen; --ru: a point of the lit ring's picture there, 46 of them from
    its middle to the opening's side. */

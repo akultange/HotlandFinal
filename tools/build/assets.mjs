@@ -1,7 +1,7 @@
 // What a build adds to Astro's own work (astro.config.ts → integrations), in this order:
 //   1. smaller copies of the photographs, for the widths the pages name (src/data/images.ts);
 //   2. two stylesheets a page: the one every page shares, and the page's own, put together from its parts';
-//   3. for each page, its scripts' own imports, listed for the browser to fetch early; for the 18+ door, its files;
+//   3. for each page, its scripts' own imports, listed for the browser to fetch early;
 //   4. a fingerprint of the contents in every picture's and film's address, so a replaced one is never shown stale;
 //   5. the media no page names are left out (a past night's poster, say);
 //   6. guard.mjs: short scripts, nothing for robots to collect, only the site's own scripts allowed to run.
@@ -122,31 +122,6 @@ async function preloads(pages) {
   }
 }
 
-/** 3. The 18+ door's scene: its scripts and the pictures it is drawn from, for the page to fetch as it opens
- *  (Base.astro). A small screen gets the half-size copies of the pictures that have one. */
-async function doorFiles(pages) {
-  const scene = [...scripts].find(([, s]) => s.source.endsWith('/src/scenes/door/scene.js'))?.[0];
-  if (!scene) throw new Error("assets: the 18+ door's scene is not in the build");
-  const chunks = [scene, ...importsOf(scene)];
-  const pictures = [...new Set(chunks.flatMap((c) => scripts.get(c).assets))].filter((u) => u.endsWith('.webp'));
-  const name = (u) => path.posix.basename(u).replace(/(\.phone)?\.[\w-]+\.webp$/, '');
-  const halves = pictures.filter((u) => /\.phone\.[\w-]+\.webp$/.test(u));
-  const full = pictures.filter((u) => !halves.includes(u));
-  const halved = new Set(halves.map(name));
-  const list = JSON.stringify({
-    full: [...chunks, ...full],
-    small: [...chunks, ...halves, ...full.filter((u) => !halved.has(name(u)))],
-  });
-  for (const p of pages) {
-    const html = await fs.readFile(p, 'utf8');
-    if (html.includes('"__DOOR_FILES__"'))
-      await fs.writeFile(
-        p,
-        html.replaceAll('"__DOOR_FILES__"', () => list),
-      );
-  }
-}
-
 /** 4. Fingerprints in the addresses of pictures and films. */
 async function fingerprints(dist, pages) {
   const known = new Map();
@@ -226,7 +201,6 @@ export default function assets() {
         const made = await copies(dist, publicDir, pages);
         await sheets(dist, pages);
         await preloads(pages);
-        await doorFiles(pages);
         await fingerprints(dist, pages);
         const left = await prune(dist);
         await guard(dist);

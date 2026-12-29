@@ -60,11 +60,9 @@ const {
   waContext,
 } = Astro.props;
 const noindex = noindexPage || !site.listed || Astro.site?.origin !== site.url;
-// What is fetched early (scripts/early.ts): what the page shows first, and, with the door in front of it, the files of the
-// door's scene (written in by the build, tools/build/assets.mjs).
+// What is fetched early (scripts/early.ts): what the page shows first.
 const early = {
   page: [{ href: '/img/concrete/concrete.webp' }, { href: '/img/concrete/mottle.webp' }, ...first],
-  ...(gate ? { door: '__DOOR_FILES__' } : {}),
 };
 // the scripts that run before the page is drawn
 const [head, arrive] = await Promise.all([inlineScript('head'), inlineScript('arrive')]);
@@ -145,8 +143,7 @@ const fade = (() => {
       <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
     ))}
 
-    {/* The 18+ door (AgeGate.astro): its first picture, for a wide screen or a tall one, and what the head's script has to fetch
-         for its scene */}
+    {/* The 18+ door (AgeGate.astro): its first picture, for a wide screen or a tall one */}
     {gate && (
       <>
         <link

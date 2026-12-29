@@ -18,21 +18,19 @@ The question is asked on every visit, once in half an hour, by a key: a girl hol
 go, and pressing it confirms the age. She is there with the page, in a picture of some forty kilobytes; the fall is a film of
 her mouth, her chin and the key, laid over the picture's middle (`public/img/key/drop.mp4`), half a second to the chain's end,
 and one for every screen; the two pictures are its own first and last frames. The key can be pressed at any moment of it.
-Everything is placed in points of that shot (`src/styles/gate.css`). There are two ways in from there, and both are one shot
-without a cut.
+Everything is placed in points of that shot (`src/styles/gate.css`).
 
-- **The scene** (`src/scenes/door`), where a graphics card draws it and the line has brought it in time. She breaks as
-  porcelain, the camera goes through the cracks, the wall and the door are drawn line by line as in a game, turn real from the
-  edges to the red joint, and the door opens on the page: three and a half seconds in all.
-- **The short way**, for everyone else: no graphics card, a slow line, data being saved, an old browser. The club's light comes
-  on in the key's ring, and the camera goes through the ring into the page. It needs nothing but her picture, so it begins at
-  the press, whatever has come by then.
-
-Asked for less motion, her picture simply gives way to the page.
+There is one way in, the same for everyone: the club's light comes on in the key's ring, and the camera goes through the ring
+straight into the page, in about a second. It needs nothing but her picture, so it begins at the press, whatever has come by
+then. Asked for less motion, her picture simply gives way to the page.
 
 What the line can carry is judged by what has come over it so far (`src/scripts/line.ts`). Her picture comes first, then her
-film, then the scene, and the page's own pictures wait for them. Under about 5 Mbit/s the scene is left out; under about 3 her
-film is too, the key simply hanging there, and the page's own film comes in its light copy.
+film, and the page's own pictures wait for them. Under about 3 Mbit/s her film is left out, the key simply hanging there, and
+the page's own film comes in its light copy.
+
+The longer way in that a graphics card drew before (she broke as porcelain, and the club's door was drawn, made real and
+opened) is not used any more. Its files are kept in `src/scenes/door`; the residents' room takes its wall, its floor and its
+haze from there.
 
 ## The ground
 

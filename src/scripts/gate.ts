@@ -1,17 +1,11 @@
-// The 18+ question (components/AgeGate.astro), with the page held behind it, and the ways in once the key is pressed.
+// The 18+ question (components/AgeGate.astro), with the page held behind it, and the way in once the key is pressed.
 //   She lets the key go from her lips: her film, half a second to its chain's end and two more until it hangs still and calls.
-//   With a graphics card, and the scene here in time: she cracks as porcelain and the camera goes through her cracks to the
-//   club's door, which is drawn, made out of the dark and opened: one shot, all of it one scene (scenes/door).
-//   For everyone else, whether without a graphics card, on a slow line, saving data or in an old browser, the short way: the
-//   club's light comes on in the key's ring, and the camera goes through the ring into the page. It waits for nothing.
+//   Pressed: the club's light comes on in the key's ring, and the camera goes through the ring straight into the page. A second,
+//   the same for everyone, and it waits for nothing.
 //   Asked for less motion: the key hangs there from the start, and her picture gives way to the page.
-import type { Door } from '../scenes/door/scene';
-import type { Shatter } from '../scenes/door/shatter';
 import { behindDoor, freeLine, setUp } from './door';
-import { early, fetchEarly } from './early';
-import { forced, hardwareGL } from './gpu';
-import { idle } from './idle';
-import { holdsUp, saving, slow, under } from './line';
+import { hardwareGL } from './gpu';
+import { holdsUp, saving, slow } from './line';
 
 const root = document.documentElement;
 const gate = document.getElementById('gate');
@@ -28,7 +22,7 @@ function ask(gate: HTMLElement) {
   film.disablePictureInPicture = true;
   /** The question is answered: the key has been pressed. */
   let pressed = false;
-  /** One way in or the other has been taken: what of her film and of the scene comes now comes too late. */
+  /** The camera is on its way in: what of her film comes now comes too late. */
   let taken = false;
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
   /** The next frame, drawn. */
@@ -86,7 +80,6 @@ function ask(gate: HTMLElement) {
     if (settled) return;
     settled = true;
     key.classList.add('is-rest');
-    readyShatter();
     behindDoor();
   }
 
@@ -103,7 +96,7 @@ function ask(gate: HTMLElement) {
     film.pause();
     rest();
     await hang();
-    void scene();
+    pass();
     await wait(300);
     film.removeAttribute('src');
     film.load();
@@ -126,7 +119,7 @@ function ask(gate: HTMLElement) {
         at = film.currentTime;
         since = now;
       }
-      if (whole()) void scene();
+      if (whole()) pass();
       if (at >= DOWN) rest();
       if (now - since > 500 && !document.hidden && !whole()) late();
       // all of it here, and yet it stands still: a device too busy to play it, given longer
@@ -161,70 +154,13 @@ function ask(gate: HTMLElement) {
     }
   }
 
-  /* ---------- The scene ----------
-     Asked for once her film is here, so that neither holds the other up, and by then it is known what the line can carry. */
-  let door: Door | null = null;
-  let shatter: Shatter | null = null;
-  let shattering: Promise<void> | null = null;
-  /** Its files are here, and it is being set up. */
-  let coming = () => false;
-  let asked = false;
-  async function scene() {
-    if (asked) return;
-    asked = true;
-    // a megabyte or two: worth it only where it can be here by the time the key is pressed. How fast her film came, the best
-    // measure there is, is known a moment after it.
-    await wait(150);
-    const can = is('motion') && Boolean(window.WebGL2RenderingContext) && hardwareGL() && (forced() || !under(5));
-    if (pressed || !can) return freeLine();
-    const canvas = document.createElement('canvas');
-    canvas.id = 'd3-scene';
-    canvas.className = 'd3-scene';
-    canvas.setAttribute('aria-hidden', 'true');
-    gate.prepend(canvas);
-    const files = early()?.door;
-    if (files && typeof files !== 'string')
-      for (const file of Math.min(innerWidth, innerHeight) < 600 ? files.small : files.full)
-        fetchEarly(file, file.endsWith('.js') ? 'script' : 'texture');
-    try {
-      const made = await import('../scenes/door/scene.js');
-      coming = () => made.here && !door;
-      void made.files.then(freeLine, freeLine);
-      const d = await made.ready;
-      if (taken) d.stop();
-      else {
-        door = d;
-        readyShatter();
-      }
-    } catch (err) {
-      // no graphics card worth the name after all
-      console.warn(err);
-      canvas.remove();
-      freeLine();
-    }
-    coming = () => false;
-  }
-  /** Her pieces, made ready on the scene's own renderer. */
-  function readyShatter(now = false) {
-    if (shattering || !door || !is('motion') || !key.classList.contains('is-rest')) return;
-    const d = door;
-    shattering = new Promise<void>((done) => {
-      const go = () => {
-        import('../scenes/door/shatter.js')
-          .then(async (m) => {
-            await last.decode();
-            return m.prepare(d.renderer, last.currentSrc);
-          })
-          .then((s) => {
-            if (door === d && !taken) shatter = s;
-            else s.dispose();
-          })
-          .catch((err) => console.error(err))
-          .finally(done);
-      };
-      if (now) go();
-      else idle(go, 1500, 0);
-    });
+  /** Her film is here, or done without: the line is the page's (scripts/door.ts). How fast it came, the best measure of the line
+   *  there is (scripts/line.ts), is known a moment after it. */
+  let passed = false;
+  function pass() {
+    if (passed) return;
+    passed = true;
+    setTimeout(freeLine, 150);
   }
 
   /* ---------- The key is pressed ----------
@@ -240,11 +176,11 @@ function ask(gate: HTMLElement) {
     } catch {
       /* it will be asked again */
     }
-    if (is('motion')) void enter();
+    if (is('motion')) enter();
     else give();
   });
 
-  async function enter() {
+  function enter() {
     gate.classList.add('keyed');
     // pressed while it falls or swings, the key is brought to where it hangs in her last picture (gate.css, .keyed .gk-last)
     const stands = key.classList.contains('is-still')
@@ -253,18 +189,8 @@ function ask(gate: HTMLElement) {
           .then(() => wait(140))
           .then(() => film.pause());
     rest();
-    // pressed early, on a slow phone: its files here, the scene is a moment away
-    for (const t0 = performance.now(); coming() && performance.now() - t0 < 2500;) await wait(50);
-    if (door && !shatter) {
-      readyShatter(true);
-      await Promise.race([shattering, wait(900)]);
-    }
     taken = true;
-    if (door && shatter) through(door, shatter, stands);
-    else {
-      door?.stop();
-      void throughRing(stands);
-    }
+    void throughRing(stands);
   }
 
   /** The page made ready under her picture: its entrance's classes are set now, and what they start is held (.gate-hold)
@@ -290,44 +216,18 @@ function ask(gate: HTMLElement) {
     dispatchEvent(new Event('hotland:gate'));
   }
   /** The question is over, once `last` has come to its end, or `ms` later if the tab was put away and the frames stopped. */
-  function end(last: Promise<unknown>, ms: number, then?: () => void) {
+  function end(last: Promise<unknown>, ms: number) {
     let over = false;
     const done = () => {
       if (over) return;
       over = true;
       root.classList.add('age-ok');
-      then?.();
     };
     setTimeout(done, ms);
     last.then(done, done);
   }
 
-  /** The scene's way, one shot from the press: its first frame, drawn on its canvas, takes the place of the key's picture in
-   *  the same moment, so that nothing changes but the key's light going. */
-  function through(d: Door, s: Shatter, stands: Promise<unknown>) {
-    const canvas = find('#d3-scene');
-    // the strip the page keeps for its scrollbar comes back as she bursts round the camera (gate.css)
-    s.gone = () => key.classList.add('gk-strip');
-    // the page's own work first, so that the flight's clock starts after it
-    prime();
-    void Promise.all([drawn(), stands]).then(async () => {
-      const built = d.build({
-        overlay: s,
-        box: canvas.getBoundingClientRect(),
-        shown: last.getBoundingClientRect(),
-      });
-      gate.classList.add('is-open');
-      key.classList.add('gk-shards');
-      // the camera at its stand, still coming in: the door opens, the way in carried on; the page shows through the
-      // doorway as the light clears
-      await built;
-      begin();
-      const opened = d.open(() => key.classList.add('gk-gone'));
-      end(opened, 3000, () => d.stop());
-    });
-  }
-
-  /** The short way (gate.css): the light comes on in the key's ring, and the camera goes through the ring. The page shows in
+  /** The way in (gate.css): the light comes on in the key's ring, and the camera goes through the ring. The page shows in
    *  its opening, cut out of her picture; without a graphics card, where such a cut costs half the frames, the opening stays
    *  full of light until the page is there. */
   async function throughRing(stands: Promise<unknown>) {
@@ -350,6 +250,10 @@ function ask(gate: HTMLElement) {
     key.classList.add('gk-through');
     key.classList.toggle('gk-cut', cut);
     begin();
+    // the page's first frames are its heaviest (its film's colours are read for the stone): they pass while the ring glows, and the
+    // camera sets off after them
+    await drawn();
+    await drawn();
     // near enough for the opening, 43 points from its middle to its nearer side, to have passed the screen's far corner
     const far = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
     const near = far / (42 * unit),
