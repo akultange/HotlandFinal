@@ -1,5 +1,5 @@
 ---
-// The club's number on Вакансии, for the people who apply (site.ts, careersPhone). Without scripts the line stays hidden
+// The club's number on Работа, for the people who apply (site.ts, careersPhone). Without scripts the line stays hidden
 // (scripts/call.ts), and the form and Telegram are still there.
 import { careersCode } from '../data/phone';
 import { say, type Lang } from '../data/i18n';
@@ -21,27 +21,14 @@ const { lang } = Astro.props;
 </script>
 
 <style>
-  /* a line of its own under the buttons: in the title's row of actions, and in the closing card */
   .cr-call {
-    flex-basis: 100%;
-    margin: 2px 0 0;
-    font: 400 var(--text)/1.5 var(--f-text);
-    color: var(--fg-2);
-  }
-  /* beside the title on a computer it stands in the header already */
-  @media (min-width: 900px) {
-    :global(.ptitle-act) > .cr-call {
-      display: none;
-    }
+    margin-top: 14px;
   }
   .cr-tel {
-    color: var(--shirt);
     white-space: nowrap;
-    font-variant-numeric: lining-nums;
   }
-  /* on a computer: no link, so no underline */
+  /* on a computer: no link, so no hand */
   .cr-tel:not([href]) {
-    text-decoration: none;
     cursor: text;
   }
 </style>

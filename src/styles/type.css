@@ -1,150 +1,79 @@
-/* The type. One face, Tenor Sans, which has one weight and no italic, set as words are written: a capital where a sentence or a
-   name begins, never a line of them. The order comes from size, and here and there from a quieter tone. From the top of a section: the
-   heading, its line, its buttons. */
+/* The type. Two sizes do the talking: what is said, large, heavy and close; and what is explained, plain and small. Words are set as
+   they are written, a capital where a sentence or a name begins, never a line of them. */
 
 :root {
-  /* the scale, from a phone to a computer */
-  --fs-display: clamp(44px, 6.6vw, 108px); /* a page's name */
-  --fs-h2: clamp(34px, 4.1vw, 68px); /* a room's name (Интерьер, Караоке) */
-  --fs-head: clamp(31px, 3.6vw, 60px); /* a section's heading */
-  --item: clamp(18px, 1.4vw, 23px); /* a name in a list */
-  --item-s: clamp(17px, 1.2vw, 20px);
-  --lead: clamp(16.5px, 1.16vw, 19px);
-  --text: 16.5px; /* the words */
-  --text-s: 15.5px; /* the words under a name, in a row of cards */
-  --label: 14.5px; /* a label, a count, a line of small print */
-  /* the spacing: large words a little closer (data/tenor.ts TRACK: the parts that size a name to fit read the same values) */
-  --track-h: -0.015em;
-  --track-n: -0.005em; /* names */
-  --track-s: 0.005em; /* labels, buttons */
-  --c-quiet: var(--ash); /* a dash, a mark between words */
-  /* the space */
-  --h-gap: clamp(16px, 1.5vw, 24px); /* heading → its line */
-  --act-gap: clamp(24px, 2.3vw, 36px); /* the line → its buttons or link */
-  --head-gap: clamp(36px, 4vw, 64px); /* a heading row → what it heads */
-  font-synthesis: none;
+  --f-display: 'Hotland Display', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --f-text: 'Hotland Text', 'Helvetica Neue', Arial, sans-serif;
+  --tight: -0.028em; /* data/letters.ts, TIGHT: lines are fitted to their room with the same spacing */
+
+  /* the heavy sizes, from a phone to a wide screen */
+  --big: clamp(40px, 5.5vw, 104px); /* a name in a list that fills the screen */
+  --head: clamp(38px, 5.2vw, 96px); /* a section's heading */
+  --say: clamp(24px, 2.5vw, 46px); /* a sentence that carries weight */
+  --item: clamp(21px, 1.7vw, 30px); /* a name in a row, a question */
+  /* the plain ones */
+  --lead: clamp(17px, 1.25vw, 21px);
+  --text: 16.5px;
+  --small: 14.5px;
 }
-@media (max-width: 599px) {
-  :root {
-    /* a heading's longest word always fits the screen: «Конфиденциальность» is about 10.4em */
-    --fs-head: min(34px, calc((100vw - 2 * var(--pad)) / 9.6));
-  }
-}
-/* short screens keep the room under a heading as small as their sections' padding asks: a laptop under 820 px tall, a
-   phone on its side */
-@media (min-width: 900px) and (max-height: 820px) {
-  :root {
-    --head-gap: clamp(22px, 2.2vw, 34px);
-  }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  :root {
-    --head-gap: 16px;
-  }
-}
-/* Tenor draws no Chinese: its signs come from the reader's system, a Hei sans as Tenor is a sans; the Latin and the
-   figures stay in Tenor */
+/* Chinese comes from the reader's system, at its heaviest; the figures and the Latin stay the site's own */
 :root[lang='zh-Hans'] {
-  --f-text:
-    'Tenor Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
+  --f-display:
+    'Hotland Display', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
     'Source Han Sans SC', sans-serif;
-  --track-h: 0em;
-  --track-n: 0em;
+  --f-text:
+    'Hotland Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
+    'Source Han Sans SC', sans-serif;
 }
 
-/* ---------- The roles ---------- */
-/* a page's name */
-.t-xl {
-  font-family: var(--f-text);
-  color: var(--fg);
+.t-head,
+.t-say,
+.t-item {
+  font-family: var(--f-display);
+  font-weight: 900;
+  letter-spacing: var(--tight);
 }
-/* a section's heading */
-.t-l {
-  font: 400 var(--fs-head)/1.12 var(--f-text);
-  color: var(--fg);
+.t-head {
+  font-size: var(--head);
+  line-height: 0.88;
   text-wrap: balance;
 }
-/* an item: a step above the words */
-.t-m {
-  font: 400 var(--item)/1.3 var(--f-text);
+.t-say {
+  font-size: var(--say);
+  line-height: 1;
   text-wrap: balance;
 }
-.t-s {
-  font: 400 var(--lead)/1.6 var(--f-text);
+.t-item {
+  font-size: var(--item);
+  line-height: 1.02;
+  letter-spacing: -0.018em;
 }
 .lead {
-  font: 400 var(--lead)/1.6 var(--f-text);
-  color: var(--fg-2);
-  max-width: 46ch;
+  max-width: 36em;
+  font-size: var(--lead);
+  line-height: 1.42;
+  text-wrap: pretty;
 }
 .body {
-  font: 400 var(--text)/1.6 var(--f-text);
-  color: var(--fg-2);
-  max-width: 60ch;
+  max-width: 34em;
+  color: var(--ash);
+  text-wrap: pretty;
 }
-.t-l + .body {
-  font-size: var(--lead);
+.small {
+  font-size: var(--small);
+  color: var(--ash);
 }
-.label {
-  font: 400 var(--text-s)/1.5 var(--f-text);
+/* a Chinese sign fills its square: its lines need more air between them */
+:root[lang='zh-Hans'] .t-head {
+  line-height: 1.08;
 }
-.t-label {
-  font: 400 var(--label)/1.3 var(--f-text);
-  font-variant-numeric: tabular-nums lining-nums;
+:root[lang='zh-Hans'] :is(.t-say, .t-item) {
+  line-height: 1.24;
 }
-/* Chinese reads best a touch taller between its lines */
-html[lang='zh-Hans'] :is(.lead, .body, .t-s) {
-  line-height: 1.8;
+:root[lang='zh-Hans'] :is(.lead, .body) {
+  line-height: 1.7;
 }
-:is(.t-xl, .t-l, .mrow .pr) {
-  font-variant-numeric: lining-nums;
-}
-
-/* The spacing: headings, the names in a list, the small labels. */
-:is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .op-name, .mdv-name) {
-  letter-spacing: var(--track-h);
-}
-:is(
-  .pty-name,
-  .rail-name,
-  .card-title,
-  .mgroup-h,
-  .bm-panel-h,
-  .nta-name,
-  .gxv-t,
-  .cr-k,
-  .cc-role,
-  .mnav-links a,
-  .ftg-a,
-  .tabs button,
-  .poster-name
-) {
-  letter-spacing: var(--track-n);
-}
-:is(.t-label, .btn, .lnk, .skip, .mbar-call-t, .gate-lang, .vtier-price, .vcard-tier) {
-  letter-spacing: var(--track-s);
-}
-
-/* a Chinese sign fills its square, past the Latin letters above and below: a name keeps the whole line */
-:root[lang='zh-Hans'] :is(.sp-title, .ptitle-name, .op-name) {
-  line-height: 1.16;
-  text-box: normal;
-}
-
 /* a street never parts from its house number (Address.astro) */
 .adr-street {
   white-space: nowrap;
-}
-
-/* ---------- A section's heading row (.bighead) ----------
-   One column on one left edge: the heading, a step to its line, a larger step to its link, then a wide step
-   to what the row heads. */
-.bighead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  margin-bottom: var(--head-gap);
-}
-.bighead > :is(h2, h3, .t-l) + * {
-  margin-top: var(--h-gap);
 }

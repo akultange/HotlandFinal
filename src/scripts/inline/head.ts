@@ -3,7 +3,7 @@
 //   js, motion             scripts run; the visitor has not asked for less motion
 //   age-ok, gate-…         the 18+ question was answered within the last half hour
 //   door-unasked           a page without the door (data-door="none"), opened before the question was answered
-//   lang-in, door-still    just come from the same page in another language
+//   door-still             just come from the same page in another language
 import { around, plain } from '../click';
 import { early, fetchEarly } from '../early';
 
@@ -31,12 +31,12 @@ const answered = () => {
 function question() {
   add('js');
   if (answered()) {
-    add('age-ok', 'gate-run', 'gate-past');
+    add('age-ok', 'gate-run');
     stored('sessionStorage', 'age_ok', String(Date.now()));
   }
   if (root.dataset.door !== 'none') return;
   if (!has('age-ok')) unasked();
-  add('age-ok', 'gate-run', 'gate-past');
+  add('age-ok', 'gate-run');
 }
 
 /** A document the door links to can be read before the question is answered, but nothing on it leads past the
@@ -86,41 +86,9 @@ function entrance() {
   stored('sessionStorage', 'hl-hero-seen', '1');
 }
 
-/** While one page changes into the next, the glass parts kept in place trade their blur for a plain tint
- *  (styles/motion.css, html.vt): Safari pictures the blur as a square past their round edges. */
-function pageChange() {
-  const done = () => root.classList.remove('vt');
-  addEventListener('pageswap', (e) => {
-    if (e.viewTransition) add('vt');
-  });
-  addEventListener('pagereveal', (e) => {
-    if (!e.viewTransition) return;
-    add('vt');
-    e.viewTransition.finished.then(done, done);
-  });
-  addEventListener('pageshow', (e) => {
-    if (e.persisted) done();
-  });
-}
-
-/** Motion, for those who have not asked for less of it, and only if its script starts in time (scripts/motion.ts):
- *  otherwise, three seconds after the page is free to begin, everything is simply shown. */
+/** Motion, for those who have not asked for less of it. */
 function motion() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  add('motion');
-  const arm = () =>
-    setTimeout(() => {
-      if (!has('motion-ready')) root.classList.remove('motion');
-    }, 3000);
-  if (has('age-ok')) return void arm();
-  addEventListener('hotland:gate', arm, { once: true });
-  addEventListener(
-    'DOMContentLoaded',
-    () => {
-      if (!document.getElementById('gate')) arm();
-    },
-    { once: true },
-  );
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) add('motion');
 }
 
 /** From the same page in another language (scripts/site.ts notes where the visitor was): it opens at the same place,
@@ -133,7 +101,7 @@ function language() {
     const from = JSON.parse(note) as { t: number; to: string; i: number; f: number };
     if (Date.now() - from.t > 8000 || from.to !== location.pathname) return;
     window.__hlLang = from;
-    add('lang-in', 'door-still');
+    add('door-still');
     if (from.i >= 0) {
       const hold = document.createElement('link');
       hold.rel = 'expect';
@@ -156,13 +124,11 @@ function language() {
 /** The page's own first pictures, where the door does not stand in front of it. */
 function pictures() {
   if (!has('age-ok')) return;
-  for (const { href, media } of early()?.page ?? [])
-    if (!media || matchMedia(media).matches) fetchEarly(href, 'picture', 'high');
+  for (const { href, media } of early()) if (!media || matchMedia(media).matches) fetchEarly(href);
 }
 
 question();
 entrance();
-pageChange();
 motion();
 language();
 pictures();

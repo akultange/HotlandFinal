@@ -1,89 +1,17 @@
 ---
-// Phone action dock (styles: nav.css, "Phone dock"). It is the page's one booking button from the first screen on: on
-// a phone the home header carries no buttons of its own (hero.css). Hidden from 900px up. The bar steps down
-// while the page's own red «Забронировать» is on screen (the Афиша's head, the closing invitation, a party's, the
-// hookah lounge's), so there are never two at once, and while you type in a form.
-import { say, type Lang } from '../data/i18n';
+// The phone's bar: to book, and to call. It stands at the foot of every page (styles/nav.css), so no other button on a phone's
+// first screen asks for the same.
+import { ui, say, type Lang } from '../data/i18n';
 import CallButton from './CallButton.astro';
-const { lang } = Astro.props as { lang: Lang };
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
 ---
 
 <nav class="mbar" aria-label={say(lang, 'Быстрые действия', 'Quick actions', '快捷操作')}>
-  <a class="btn btn-crimson mbar-book" href={`/${lang}/booking/`}>
-    {say(lang, 'Забронировать', 'Book now', '预订')}
+  <a class="btn btn-red" href={`/${lang}/booking/`}>
+    {ui[lang].book}
   </a>
   <CallButton lang={lang} />
 </nav>
-
-<script>
-  // While a field that brings up the keyboard has the focus, the bar steps out of the way (nav.css, .is-typing).
-  const bar = document.querySelector<HTMLElement>('.mbar');
-  const typing = (el: EventTarget | null) =>
-    el instanceof HTMLElement &&
-    (el.matches('textarea, select, [contenteditable="true"]') ||
-      (el instanceof HTMLInputElement &&
-        !/^(radio|checkbox|range|submit|button|reset|file|color|image)$/.test(el.type)));
-  if (bar) {
-    document.addEventListener('focusin', (e) => bar.classList.toggle('is-typing', typing(e.target)));
-    document.addEventListener('focusout', () =>
-      setTimeout(() => bar.classList.toggle('is-typing', typing(document.activeElement)), 0),
-    );
-  }
-  // While the page's own way to book is on screen (a red «Забронировать», a room's «Забронировать» on its card), or
-  // its own main action in red (Вакансии's «Заполнить анкету»), the bar steps down (nav.css, .is-away).
-  const own = Array.from(
-    document.querySelectorAll<HTMLElement>('a[href*="/booking"]:is(.btn, .lnk), .btn-crimson'),
-  ).filter((a) => !a.closest('.mbar, .mnav, dialog, .ft'));
-  // The bar steps down or comes back only once the page goes slowly, a beat after the button has come or gone (a
-  // little longer to come back), so a button swept past by a flick leaves the bar where it is.
-  if (bar && own.length && matchMedia('(max-width: 899px)').matches) {
-    const seen = new Set<Element>();
-    const html = document.documentElement;
-    const FAST = 1.1; // px a millisecond: quicker than reading, a flick's sweep
-    let want = false,
-      away = false,
-      timer = 0,
-      idle = 0,
-      speed = 0,
-      lastY = scrollY,
-      lastT = performance.now();
-    const apply = () => {
-      timer = 0;
-      if (speed > FAST) return decide();
-      if (want === away) return;
-      away = want;
-      bar.classList.toggle('is-away', away);
-      html.classList.toggle('dock-away', away);
-    };
-    const decide = () => {
-      if (want === away || speed > FAST) {
-        clearTimeout(timer);
-        timer = 0;
-        return;
-      }
-      if (!timer) timer = window.setTimeout(apply, want ? 120 : 300);
-    };
-    addEventListener(
-      'scroll',
-      () => {
-        const now = performance.now();
-        speed = speed * 0.55 + (0.45 * Math.abs(scrollY - lastY)) / Math.max(1, now - lastT);
-        lastY = scrollY;
-        lastT = now;
-        decide();
-        clearTimeout(idle);
-        idle = window.setTimeout(() => {
-          speed = 0;
-          decide();
-        }, 140);
-      },
-      { passive: true },
-    );
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-      want = seen.size > 0;
-      decide();
-    });
-    own.forEach((a) => io.observe(a));
-  }
-</script>

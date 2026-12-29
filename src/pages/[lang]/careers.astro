@@ -1,23 +1,25 @@
 ---
-// Careers, the page the casting call leads to: what this is and the two ways to apply (the form, Telegram); the roles, each a
-// picture of that work in the club, which opens the application with its role chosen (Apply.astro); backstage; the questions
-// people ask; and the way in again, in the dressing room (CastingCall.astro).
+// Работа, the page the casting call leads to: the sign, what this is and the two ways to apply (the form, Telegram); the roles, each a
+// picture of that work in the club, which opens the application with its role chosen (Apply.astro); backstage; what people ask; and
+// the way in again, in the dressing room (CastingCall.astro).
 import Base from '../../layouts/Base.astro';
-import PageTitle from '../../components/PageTitle.astro';
-import { site, hoursLine } from '../../data/site';
-import { photo } from '../../data/images';
-import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
-import { careers, media } from '../../data/content';
-import { keepShort } from '../../data/format';
-import Backstage from '../../components/Backstage.astro';
+import Bill from '../../components/Bill.astro';
 import CastingCall from '../../components/CastingCall.astro';
 import CareersCall from '../../components/CareersCall.astro';
+import Sign from '../../components/Sign.astro';
+import { site, hoursLine } from '../../data/site';
+import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
+import { careers, media } from '../../data/content';
+import { holdHyphens, keepShort } from '../../data/format';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
+const keep = (s: string) => keepShort(holdHyphens(s), lang);
+const go = say(lang, 'Откликнуться', 'Apply', '申请');
+const who = say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁');
 
-// Each role's picture, from the gallery: which one, and how it is cut for a card.
+// Each role's picture, from the gallery: which one, and how it is cut.
 const shots = [
   { img: 'gallery-23-eclipse.webp', at: '59% 60%', zoom: 1.08 },
   { img: 'gallery-08-hostess-door.webp', at: '50% 46%', zoom: 1.38 },
@@ -25,240 +27,136 @@ const shots = [
   { img: 'gallery-21-flame-bar.webp', at: '50% 50%', zoom: 1.08 },
   { img: 'gallery-20-laser-hall.webp', at: '34% 60%', zoom: 1 },
 ];
-const roles = await Promise.all(
-  careers.roles.map(async (r, i) => ({
-    name: tr(r, lang),
-    shot: shots[i],
-    src: media(shots[i].img),
-    set: await photo(media(shots[i].img), '(min-width: 900px) 20vw, 46vw', i > 1),
-  })),
-);
-// An answer may name the club's night ({hours}).
-const hours = hoursLine(lang);
-const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keepShort(tr(f.a, lang).replace('{hours}', hours), lang) }));
+const roles = careers.roles.map((role, i) => ({
+  ...shots[i],
+  img: media(shots[i].img),
+  alt: '',
+  name: tr(role, lang),
+  href: '#apply',
+  go,
+  data: { 'data-apply': '', 'data-apply-role': String(i) },
+}));
+// an answer may name the club's night ({hours})
+const faq = careers.faq.map((f) => ({ q: tr(f.q, lang), a: keep(tr(f.a, lang).replace('{hours}', hoursLine(lang))) }));
 ---
 
 <Base lang={lang} title={t.nav.careers} description={tr(careers.lead, lang)}>
-  <PageTitle title={t.nav.careers} sub={tr(careers.title, lang)}>
-    {/* the main action is the form, as in the casting call on the other pages; Telegram is the second one */}
-    <a class="btn btn-crimson" href="#apply" data-apply>
-      {t.apply}
-    </a>
-    {site.telegramCasting && (
-      <a class="btn" href={site.telegramCasting} target="_blank" rel="noopener">
-        {tr(careers.cta, lang)}
-      </a>
-    )}
-    <CareersCall lang={lang} />
-  </PageTitle>
-
-  {/* 01 The roles */}
-  <section class="sec-t cr-sec">
-    <h2 class="sr-only" id="cr-who">
-      {say(lang, 'Кого мы ищем', 'Who we’re looking for', '我们在找谁')}
+  <Sign page lines={[t.nav.careers]} wall="left" />
+  <section class="sec split" aria-labelledby="first-h">
+    <h2 class="t-head" id="first-h">
+      {tr(careers.title, lang)}
     </h2>
-    <div class="wrap">
-      <ul class="cr-roles" aria-labelledby="cr-who">
-        {roles.map((r, i) => (
-          <li>
-            <a class="cr-role" href="#apply" data-apply data-apply-role={i}>
-              <span class="niche cr-shot" style={`--at:${r.shot.at};--zoom:${r.shot.zoom}`}>
-                <img src={r.src} {...r.set} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-              </span>
-              <span class="cr-k">{r.name}</span>
-              <span class="cr-go">
-                {say(lang, 'Откликнуться', 'Apply', '申请')}
-                <i aria-hidden="true"></i>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+    <div class="cr-first">
+      <p class="lead" set:html={keep(tr(careers.lead, lang))} />
+      {/* the main way is the form, as in the casting call on the other pages; Telegram is the second */}
+      <div class="btns">
+        <a class="btn btn-red" href="#apply" data-apply>
+          {t.apply}
+        </a>
+        {site.telegramCasting && (
+          <a class="btn" href={site.telegramCasting} target="_blank" rel="noopener">
+            {tr(careers.cta, lang)}
+          </a>
+        )}
+      </div>
+      <CareersCall lang={lang} />
     </div>
   </section>
 
-  {/* 02 Behind the curtain (Backstage.astro) */}
-  <Backstage lang={lang} />
+  <section aria-labelledby="who-h">
+    <h2 class="sr-only" id="who-h">
+      {who}
+    </h2>
+    <Bill label={who} items={roles} />
+  </section>
 
-  {/* 03 Questions: each opens its answer in place */}
-  <section class="sec lit cr-ask" id="questions" aria-labelledby="cr-faq-h">
-    <div class="wrap cr-faq-in">
-      <div class="cr-faq-head">
-        <h2 class="t-l" id="cr-faq-h" set:html={tr(careers.faqTitle, lang)} />
-        <p class="lead" set:html={keepShort(tr(careers.faqLead, lang), lang)} />
-      </div>
-      <div class="faq">
-        {faq.map((f) => (
-          <details>
-            <summary>{f.q}</summary>
-            <p class="body" set:html={f.a} />
-          </details>
-        ))}
-      </div>
+  <section class="sec split" aria-labelledby="stage-h">
+    <div class="cr-first">
+      <h2 class="t-head" id="stage-h">
+        {tr(careers.backstage.title, lang)}
+      </h2>
+      <p class="lead" set:html={keep(tr(careers.backstage.lead, lang))} />
+    </div>
+    <ul class="cr-points">
+      {careers.backstage.points.map((x) => (
+        <li>
+          <h3 class="t-say">{tr(x.name, lang)}</h3>
+          <p class="body" set:html={keep(tr(x.text, lang))} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec split cr-ask" id="questions" aria-labelledby="faq-h">
+    <div class="cr-first">
+      <h2 class="t-head" id="faq-h">
+        {tr(careers.faqTitle, lang)}
+      </h2>
+      <p class="lead" set:html={keep(tr(careers.faqLead, lang))} />
+    </div>
+    <div>
+      {faq.map((f) => (
+        <details class="faq">
+          <summary class="t-say">{f.q}</summary>
+          <p class="body" set:html={f.a} />
+        </details>
+      ))}
     </div>
   </section>
 
-  {/* 04 Applying, in the dressing room: the full-screen dialog (Apply.astro), three short steps; the second way is Telegram */}
   <CastingCall lang={lang} apply />
 </Base>
 
 <style>
-  /* ---------- The roles ----------
-     Five tall openings in one row, each with its name and the way in under it; the whole of it is the link. Under 900px: two to a
-     row, and the fifth, the hall, a wide one across both. */
-  .cr-sec {
-    padding-bottom: 0;
-  }
-  .cr-roles {
+  .cr-first {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: clamp(10px, 1.2vw, 20px);
+    align-content: start;
+    justify-items: start;
+    gap: clamp(20px, 2vw, 32px);
   }
-  .cr-role {
+  .cr-points {
     display: grid;
-    gap: 5px;
-    color: var(--fg);
-    -webkit-tap-highlight-color: transparent;
+    gap: clamp(24px, 2.6vw, 44px);
   }
-  .cr-shot {
-    height: clamp(300px, 58svh, 620px);
-    margin-bottom: 10px;
-    transition: scale 0.25s var(--ease-out);
+  .cr-points p {
+    margin-top: 8px;
   }
-  /* drawn larger than its opening around the part that matters: --at, --zoom, set per picture above */
-  .cr-shot img {
-    object-position: var(--at, 50% 50%);
-    transform-origin: var(--at, 50% 50%);
-    transform: scale(var(--zoom, 1));
-    transition: transform 1.4s var(--ease-out);
-  }
-  .cr-k {
-    font: 400 var(--item)/1.25 var(--f-text);
-    text-wrap: balance;
-  }
-  .cr-go {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font: 400 var(--text-s)/1.4 var(--f-text);
-    color: var(--ash);
-    transition: color 0.3s ease;
-  }
-  .cr-go i {
-    width: 22px;
-    height: 11px;
-    background: var(--arrow-steel) 50% 50% / 22px 11px no-repeat;
-    transition: translate 0.5s var(--ease-out);
-  }
-  @media (hover: hover) {
-    .cr-role:hover .cr-shot img {
-      transform: scale(calc(var(--zoom, 1) * 1.05));
-    }
-    .cr-role:hover .cr-go {
-      color: var(--fg);
-    }
-    .cr-role:hover .cr-go i {
-      background-image: var(--arrow-shirt);
-      translate: 5px 0;
-    }
-  }
-  .cr-role:active .cr-shot {
-    scale: 0.985;
-  }
-  @media (max-width: 899px) {
-    .cr-roles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 26px 10px;
-    }
-    .cr-shot {
-      height: auto;
-      aspect-ratio: 3 / 4;
-    }
-    .cr-roles li:last-child {
-      grid-column: 1 / -1;
-    }
-    .cr-roles li:last-child .cr-shot {
-      aspect-ratio: 16 / 10;
-    }
-  }
-
-  /* ---------- Questions ----------
-     The words at the left, the questions at the right; the sign at a question's end, two bars, the upright one folding away as it
-     opens. */
   .cr-ask {
-    --lamp-x: 21%;
-  }
-  .cr-faq-in {
-    display: grid;
-    gap: clamp(28px, 5vw, 96px);
-    align-items: start;
-  }
-  .cr-faq-head .lead {
-    margin-top: var(--h-gap);
-    max-width: 30ch;
-  }
-  @media (min-width: 900px) {
-    .cr-faq-in {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    }
-  }
-  .faq details + details {
-    border-top: 1px solid var(--rule);
+    padding-top: 0;
   }
   .faq summary {
     position: relative;
-    padding: clamp(16px, 1.5vw, 22px) 48px clamp(16px, 1.5vw, 22px) 0;
+    padding: 13px 44px 13px 0;
     list-style: none;
     cursor: pointer;
-    font: 400 var(--item)/1.3 var(--f-text);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .faq details:first-child summary {
-    padding-top: 0;
   }
   .faq summary::-webkit-details-marker {
     display: none;
   }
+  /* a plus of two bars; opened, one of them is left */
   .faq summary::after {
     content: '';
     position: absolute;
-    right: 2px;
-    bottom: calc(clamp(16px, 1.5vw, 22px) + 0.65em - 7px);
-    width: 14px;
-    height: 14px;
-    color: var(--ash);
+    right: 4px;
+    top: 50%;
+    width: 21px;
+    height: 21px;
+    margin-top: -10px;
     background:
-      linear-gradient(currentColor, currentColor) 50% 50% / 100% 1.5px no-repeat,
-      linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 100% no-repeat;
-    transition:
-      rotate 0.4s var(--ease-out),
-      background-size 0.4s var(--ease-out);
+      linear-gradient(var(--hot), var(--hot)) 50% 50% / 100% 4px no-repeat,
+      linear-gradient(var(--hot), var(--hot)) 50% 50% / 4px 100% no-repeat;
   }
-  .faq details[open] summary::after {
-    rotate: 180deg;
+  .faq[open] summary::after {
     background-size:
-      100% 1.5px,
-      1.5px 0;
+      100% 4px,
+      0 0;
   }
-  .faq details p {
-    max-width: 58ch;
-    padding: 0 48px clamp(20px, 1.8vw, 28px) 0;
-    text-wrap: pretty;
+  .faq p {
+    padding: 0 44px 20px 0;
   }
-  /* the answer slides open, where the browser can */
-  @supports (interpolate-size: allow-keywords) {
-    .faq details {
-      interpolate-size: allow-keywords;
-    }
-    .faq details::details-content {
-      height: 0;
-      overflow: clip;
-      transition:
-        height 0.5s var(--ease-out),
-        content-visibility 0.5s allow-discrete;
-    }
-    .faq details[open]::details-content {
-      height: auto;
+  @media (hover: hover) {
+    .faq summary:hover {
+      color: var(--hot);
     }
   }
 </style>

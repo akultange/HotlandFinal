@@ -5,40 +5,22 @@ const root = document.documentElement;
 type Look = {
   /** Its class on <html> while it is open: the page behind it holds still. */
   lock: string;
-  /** Its own class while it leaves. */
-  out: string;
-  /** A tap on the dark round the card closes it. */
+  /** A tap on the dark beside the panel closes it. */
   dark?: boolean;
 };
 
-/** A window's opening and closing. It leaves in a short fade and only then closes, so that the page is never cut to;
- *  Esc closes it as its cross does. */
-export function modal(dlg: HTMLDialogElement, { lock, out, dark = false }: Look) {
+/** A window's opening and closing; Esc closes it as its cross does. */
+export function modal(dlg: HTMLDialogElement, { lock, dark = false }: Look) {
   function open() {
     root.classList.add(lock);
     dlg.showModal();
   }
   function close() {
-    if (!dlg.open || dlg.classList.contains(out)) return;
-    let closed = false;
-    const end = (e?: Event) => {
-      if (closed || (e && e.target !== dlg)) return; // something inside it has ended, not the window's own fade
-      closed = true;
-      dlg.removeEventListener('animationend', end);
-      dlg.classList.remove(out);
-      dlg.close();
-    };
-    dlg.addEventListener('animationend', end);
-    dlg.classList.add(out);
-    setTimeout(end, 400); // for a browser that never says the fade has ended
+    dlg.close();
   }
   dlg.addEventListener('close', () => root.classList.remove(lock));
-  dlg.addEventListener('cancel', (e) => {
-    e.preventDefault();
-    close();
-  });
   if (dark) {
-    // a tap that began there: not a drag that began on the card's words
+    // a tap that began there: not a drag that began on the panel's words
     let pressed: EventTarget | null = null;
     dlg.addEventListener('pointerdown', (e) => {
       pressed = e.target;

@@ -1,19 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
+import Nights from '../../components/Nights.astro';
 import Parties from '../../components/Parties.astro';
-import PosterCard from '../../components/PosterCard.astro';
 import Residents from '../../components/Residents.astro';
 import HouseRules from '../../components/HouseRules.astro';
-import { type Lang, tr, say, langPaths, ui } from '../../data/i18n';
-import { keepShort } from '../../data/format';
+import Sign from '../../components/Sign.astro';
+import { type Lang, say, langPaths, ui } from '../../data/i18n';
 import { address, site, usualNight, hoursOther } from '../../data/site';
-import { events, noNights } from '../../data/content';
 import { PHONE } from '../../data/screens';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
-const t = ui[lang];
 // the usual night's hours, and after them the nights that close later: «(пт–сб до 07:00)»
 const also = hoursOther(lang);
 const description = say(
@@ -23,7 +21,7 @@ const description = say(
   `Hotland，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${usualNight.open}至${usualNight.close}${also && `（${also}）`}。大厅桌位、舞台边包厢、私人包间。18+`,
 );
 
-// the hero's poster, fetched along with the page
+// the opening's poster, fetched along with the page
 const first = [
   { href: '/video/hero-m.webp', media: PHONE },
   { href: '/video/hero-d.webp', media: `not all and ${PHONE}` },
@@ -49,31 +47,11 @@ const schema = {
 
 <Base lang={lang} description={description} schema={schema} first={first}>
   <Hero lang={lang} />
-
-  {/* WHAT'S ON: the weekend's three nights as large posters, a lamp over each, each with its night's name, the way to book it */}
-  <section class="sec lit nights" id="program">
-    {events.map((_, i) => (
-      <i class="lamp" style={`--i:${i - (events.length - 1) / 2}`} aria-hidden="true" />
-    ))}
-    <div class="wrap">
-      <div class="bighead">
-        <h2 class="t-l">{t.nav.program}</h2>
-      </div>
-      <div class="posters in-wrap" data-events data-lenis-prevent-horizontal>
-        {events.map((e) => (
-          <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />
-        ))}
-      </div>
-      <p class="lead" data-events-empty hidden set:html={keepShort(noNights(lang), lang)} />
-    </div>
-  </section>
-
-  {/* ARTISTS: the faces of Hotland, each behind an opening in the wall (#models: the gallery's way back lands on it) */}
+  {/* the wall, a shot; the wall, a shot: what's on, the residents, the parties, the rules */}
+  <Sign lines={[ui[lang].nav.program]} wall="right" id="program" />
+  <Nights lang={lang} />
+  {/* #models: the gallery's way back lands on it */}
   <Residents lang={lang} id="models" />
-
-  {/* THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules */}
   <Parties lang={lang} />
-
-  {/* THE HOUSE RULES (HouseRules.astro) */}
   <HouseRules lang={lang} />
 </Base>

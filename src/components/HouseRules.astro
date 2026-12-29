@@ -1,23 +1,74 @@
 ---
-// The house rules (content.ts, houseRules) on the home page: four sentences on the wall, and nothing else.
-import Words from './Words.astro';
-import { type Lang, tr, say } from '../data/i18n';
+// THE HOUSE RULES (content.ts, houseRules), painted on the wall under their name. On the home page and on О нас.
+import Sign from './Sign.astro';
+import { type Lang, tr } from '../data/i18n';
 import { holdHyphens, keepShort } from '../data/format';
-import { houseRules, houseRulesTitle, houseRuleNames, manifesto } from '../data/content';
+import { houseRules, houseRulesTitle } from '../data/content';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре правила, и каждое бережёт ваш вечер.', '. Four rules, and each one protects your evening.', '。四条规则，每一条都守护着您的夜晚。')}`;
+const title = tr(houseRulesTitle, lang);
+// two words, two lines; Chinese in one
+const lines = lang === 'zh' ? [title] : title.split(' ');
 ---
 
-<Words
-  id="rules"
-  title={tr(houseRulesTitle, lang)}
-  lead={keepShort(lead, lang)}
-  link={{ href: `/${lang}/about/#rules`, label: say(lang, 'О клубе', 'About the club', '关于俱乐部') }}
-  points={houseRules.map((rule, i) => ({
-    name: holdHyphens(tr(houseRuleNames[i], lang)),
-    text: keepShort(holdHyphens(tr(rule, lang)), lang),
-  }))}
-/>
+<Sign lines={lines} wall="side" id="rules">
+  <ul class="rules">
+    {houseRules.map((rule) => (
+      <li set:html={keepShort(holdHyphens(tr(rule, lang)), lang)} />
+    ))}
+  </ul>
+</Sign>
+
+<style is:global>
+  /* The name at the left, half in the dark; the rules at the right, in the light; the break between them. */
+  .sign-side .sign-word {
+    left: calc(50% - 50cqw + var(--m));
+    right: auto;
+    place-content: center start;
+    font-size: min(calc(37cqw / var(--em)), calc(74cqh / var(--n)));
+    text-align: left;
+  }
+  .rules {
+    position: absolute;
+    left: calc(50% + 2.6cqw);
+    bottom: 50cqh;
+    display: grid;
+    gap: clamp(16px, 4.4cqh, 42px);
+    width: calc(47.4cqw - var(--m));
+    translate: 0 50%;
+    font: 900 clamp(22px, min(2.6cqw, 5.4cqh), 54px)/0.98 var(--f-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  :root[lang='zh-Hans'] .rules {
+    line-height: 1.24;
+  }
+  @media (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
+    .sign-side.sign-side {
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 1200 / 2640;
+    }
+    .sign-side .sign-word {
+      inset: 8.6cqh auto auto calc(50% - 50cqw + var(--m));
+      height: auto;
+      font-size: calc(84cqw / var(--em));
+    }
+    .rules {
+      left: calc(50% - 50cqw + var(--m));
+      top: 34cqh;
+      bottom: auto;
+      gap: 3.2cqh;
+      width: 76cqw;
+      translate: none;
+      font-size: 7.15cqw;
+      text-wrap: initial;
+    }
+  }
+  /* the small painted words stay straight where the wall has moved */
+  .sign-side .sign-half + .sign-half {
+    transform: translate(var(--jump), calc(var(--jump) * -0.62));
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
-// The cookie card. Small, at the foot of the screen (on a phone just over the booking bar), never a veil over the
-// page: the page can be read and booked with the card still there. One line on what is used and why, a link to the
+// The cookies' question (styles/dialogs.css): a strip at the foot of the screen (on a phone just over the bar), never a veil over the
+// page: the page can be read and booked with it still there. One line on what is used and why, a link to the
 // cookie policy, and two answers side by side, as easy to refuse as to agree (152-ФЗ).
 import { type Lang } from '../data/i18n';
 import { site } from '../data/site';
@@ -46,76 +46,6 @@ const t = {
     </button>
   </div>
 </section>
-
-<style>
-  /* A small card at the screen's foot to the left: where the eye doesn't need to be, and clear of every red button on the
-     page. It comes up a little as it appears. Its two answers are the same button: equal weight is also the fair way to
-     ask. */
-  .ck {
-    position: fixed;
-    z-index: 60;
-    left: 24px;
-    bottom: 24px;
-    width: min(392px, calc(100vw - 48px));
-    padding: 18px 18px 18px 20px;
-    background: var(--chrome);
-    box-shadow: var(--chrome-drop);
-    opacity: 0;
-    translate: 0 14px;
-    transition:
-      opacity 0.45s ease,
-      translate 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .ck.on {
-    opacity: 1;
-    translate: 0 0;
-  }
-  .ck-text {
-    margin: 0 0 14px;
-    font: 400 15.5px/1.55 var(--f-text);
-    color: var(--fg-2);
-    text-wrap: pretty;
-  }
-  .ck-text a {
-    color: var(--fg);
-  }
-  .ck-acts {
-    display: flex;
-    gap: 12px;
-  }
-  .ck-acts .btn {
-    flex: 1 1 auto;
-    padding: 0 16px;
-  }
-  /* on a phone: the screen's width less a margin, just over the phone's bar */
-  @media (max-width: 899px) {
-    .ck {
-      left: 10px;
-      right: 10px;
-      width: auto;
-      bottom: calc(var(--dock) + 10px);
-      padding: 16px;
-    }
-    .ck-text {
-      font-size: 15.5px;
-    }
-  }
-  /* out of the way while the phone's menu is open; and not printed */
-  :global(html.mnav-open) .ck {
-    display: none;
-  }
-  @media print {
-    .ck {
-      display: none;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ck {
-      translate: none;
-      transition: opacity 0.3s ease;
-    }
-  }
-</style>
 
 <script>
   import '../scripts/consent';

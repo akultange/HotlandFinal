@@ -1,5 +1,6 @@
 // Small site-wide behaviours, loaded on every page.
 import './films';
+import './scroll';
 import { around, plain } from './click';
 import { parts } from './parts';
 import { linkEvent, track } from './track';

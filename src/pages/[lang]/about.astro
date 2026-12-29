@@ -1,26 +1,21 @@
 ---
-// О нас: everything about the club on one page, contacts included: the name and the two actions, the entrance and the
-// reception, the club and its rooms, the house rules, the ways to reach the club (Visit.astro), the dressing room.
+// О нас: the sign; the entrance and the reception; what the club is, and its rooms, in words; the house rules on their wall; the way
+// here (Visit.astro); the casting call.
 import Base from '../../layouts/Base.astro';
-import PageTitle from '../../components/PageTitle.astro';
-import Words from '../../components/Words.astro';
-import Visit from '../../components/Visit.astro';
 import CastingCall from '../../components/CastingCall.astro';
-import { ui, tr, langPaths, say, type Lang } from '../../data/i18n';
+import HouseRules from '../../components/HouseRules.astro';
+import Shot from '../../components/Shot.astro';
+import Sign from '../../components/Sign.astro';
+import Visit from '../../components/Visit.astro';
+import { ui, langPaths, say, type Lang } from '../../data/i18n';
 import { address, site, hoursLine, hoursSchema } from '../../data/site';
-import { houseRules, houseRulesTitle, houseRuleNames } from '../../data/content';
 import { holdShort } from '../../data/format';
-import { photo } from '../../data/images';
-import '../../styles/about.css';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
-const p = (s: string) => `/${lang}/${s}/`;
-const keep = (s: string) => holdShort(s, lang);
-// a word with a hyphen («дресс-код») never breaks at it (returns HTML)
-const nowrapHyphens = (s: string) => s.replace(/[^\s-]+(?:-[^\s-]+)+/g, (w) => `<span class="ab-nw">${w}</span>`);
 const hours = hoursLine(lang); // «21:00–06:00, пт–сб до 07:00»
+const name = say(lang, 'О\u00a0нас', 'About us', '关于我们');
 
 // The club's rooms, as the membership page names them (data/content.ts: zones, tiers), each with one line.
 const rooms = {
@@ -47,59 +42,6 @@ const rooms = {
   ],
 }[lang];
 
-// A short name for each house rule (the rules themselves come from content.ts).
-const ruleNames = houseRuleNames.map((x) => tr(x, lang));
-
-// The ways to reach the club, as plates. The club's number is never shown: "Request a call" and "Ask a question" open
-// the window where a visitor leaves theirs (Ask.astro).
-const icons = {
-  phone:
-    '<path d="M8.4 3.6 9.9 7c.3.7.1 1.5-.5 2l-1.3 1.1a11.6 11.6 0 0 0 5.8 5.8l1.1-1.3c.5-.6 1.3-.8 2-.5l3.4 1.5c.7.3 1.1 1.1.9 1.9l-.5 2.1c-.2.8-.9 1.4-1.8 1.4C10.6 21 3 13.4 3 4.9c0-.9.6-1.6 1.4-1.8l2.1-.5c.8-.2 1.6.2 1.9 1z" />',
-  wa: '<path d="M3.5 20.5 4.8 16A8.6 8.6 0 1 1 8 19.3z" /><path d="M9.3 8.3c.3-.4.9-.4 1.2 0l.8 1.5c.2.3.1.7-.1 1l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.3-.2.7-.3 1-.1l1.5.8c.4.3.4.9 0 1.2-.6.6-1.5.9-2.4.7-2.4-.6-4.3-2.5-4.9-4.9-.2-.9.1-1.8.7-2.4z" />',
-  tg: '<path d="M20.6 3.6 2.9 10.4c-.8.3-.8 1.4 0 1.7l4.4 1.6 1.7 5.4c.2.7 1.1.9 1.6.4l2.5-2.4 4.4 3.2c.6.4 1.4.1 1.6-.6l3-14.6c.2-.9-.7-1.6-1.5-1.5z" /><path d="m7.3 13.7 9.4-6.2-6.6 7.4" />',
-  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.6" /><path d="m4.2 7.6 7.8 5.9 7.8-5.9" />',
-  ask: '<path d="M5.2 4.5h13.6c.9 0 1.7.8 1.7 1.7v8.9c0 .9-.8 1.7-1.7 1.7H10l-4.6 3.6v-3.6h-.2c-.9 0-1.7-.8-1.7-1.7V6.2c0-.9.8-1.7 1.7-1.7z" /><path d="M10.1 8.7a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.6-.8 1.1v.3" /><path d="M12 13.9h.01" />',
-};
-type Way = {
-  k: string;
-  v: string;
-  html?: string;
-  ic: string;
-  href?: string;
-  contact?: 'callback' | 'question';
-  ext?: boolean;
-};
-const ways: Way[] = (
-  [
-    {
-      k: t.callback,
-      v: say(lang, 'Менеджер перезвонит', 'A manager calls you back', '经理会给您回电'),
-      contact: 'callback',
-      ic: icons.phone,
-    },
-    {
-      k: t.ask,
-      v: say(lang, 'Ответим, где удобно', 'Answered where you like', '在您方便的渠道回复'),
-      contact: 'question',
-      ic: icons.ask,
-    },
-    {
-      k: t.whatsapp,
-      v: say(lang, 'Написать менеджеру', 'Message a manager', '联系经理'),
-      href: site.whatsapp,
-      ic: icons.wa,
-      ext: true,
-    },
-    {
-      k: t.telegram,
-      v: site.telegram.replace(/^https?:\/\/t\.me\//, '@'),
-      href: site.telegram,
-      ic: icons.tg,
-      ext: true,
-    },
-  ] satisfies Way[]
-).filter((w) => w.contact || w.href); // a messenger the club doesn't have yet is left out: site.ts
-
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'NightClub',
@@ -109,46 +51,6 @@ const schema = {
   hasMap: site.mapUrl,
   ...(site.telegramChannel ? { sameAs: [site.telegramChannel] } : {}),
 };
-const entry = [
-  {
-    src: '/media/brand-entrance.webp',
-    pos: '50% 34%',
-    name: say(lang, 'Вход', 'The entrance', '入口'),
-    line: say(
-      lang,
-      'Красная линия света ведёт к двери.',
-      'A red line of light leads to the door.',
-      '一道红光引您走向大门。',
-    ),
-    alt: say(
-      lang,
-      'Вход в Hotland: чёрный фасад с вывеской, красная линия света по двери и по полу',
-      'The way into Hotland: a black front with the sign, a red line of light down the door and across the floor',
-      'Hotland入口：带招牌的黑色门面，一道红光沿着门和地面延伸',
-    ),
-  },
-  {
-    src: '/media/brand-reception.webp',
-    pos: '50% 6%',
-    name: say(lang, 'Ресепшн', 'Reception', '前台'),
-    line: say(
-      lang,
-      'Лилия на стойке: знак клуба.',
-      'The lily on the desk: the club’s sign.',
-      '台上的百合：俱乐部的标志。',
-    ),
-    alt: say(
-      lang,
-      'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа',
-      'Reception: a marble desk with the lily, lattice screens, a lamp',
-      '前台：刻有百合的大理石台、格栅屏风、台灯',
-    ),
-  },
-];
-const [hostSet, ...entrySets] = await Promise.all([
-  photo('/media/gallery-08-hostess-door.webp', '(max-width: 899px) 95vw, 40vw'),
-  ...entry.map((e) => photo(e.src, '(max-width: 699px) 95vw, 48vw')),
-]);
 ---
 
 <Base
@@ -162,122 +64,87 @@ const [hostSet, ...entrySets] = await Promise.all([
   )}
   schema={schema}
 >
-  <PageTitle
-    title={say(lang, 'О&nbsp;нас', 'About&nbsp;us', '关于我们')}
-    sub={say(lang, 'Город остаётся за&nbsp;дверью', 'The city stays outside', '城市留在门外')}
-    lead={say(
-      lang,
-      'Кто мы, как здесь принято и где дверь. Остальное расскажем при встрече.',
-      'Who we are, how things are done here and where the door is. The rest we’ll tell you in person.',
-      '我们是谁，这里的规矩，门在哪里。其余的，见面时再告诉您。',
-    )}
-  >
-    <a class="btn btn-crimson" href={p('booking')}>
-      {t.bookTable}
-    </a>
-    <a class="btn" href="#contacts">
-      {say(lang, 'Как нас найти', 'Find us', '如何找到我们')}
-    </a>
-  </PageTitle>
+  <Sign page lines={[name]} wall="left" />
 
-  {/* THE DOOR: the entrance and the reception, the brandbook's own pictures */}
-  <section
-    class="sec-t ab-entry lit"
-    aria-label={say(lang, 'Вход и ресепшн', 'The entrance and reception', '入口与前台')}
-  >
-    <div class="wrap ab-entry-in">
-      {entry.map((e, i) => (
-        <figure>
-          <div class="niche ab-entry-ph">
-            <img
-              src={e.src}
-              {...entrySets[i]}
-              alt={e.alt}
-              style={`object-position:${e.pos}`}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <figcaption>
-            <span class="t-m">{e.name}</span>
-            <span class="body">{e.line}</span>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
-  </section>
-
-  {/* THE CLUB and its rooms, in words */}
-  <Words
-    id="club"
-    title={say(lang, 'Частная территория', 'Strictly private', '私人领地')}
-    lead={keep(
-      say(
-        lang,
-        'Мужской клуб в Москве. Сцена, бар и кухня до утра, у каждого гостя свой менеджер.',
-        'A gentlemen’s club in Moscow. The stage, the bar and the kitchen until morning, and a manager of your own.',
-        '莫斯科的绅士俱乐部。舞台、酒吧和厨房营业至清晨，每位宾客都有专属经理。',
-      ),
-    )}
-    link={{ href: p('interior'), label: t.nav.interior }}
-    points={rooms.map(([name, text]) => ({ name, text: keep(text) }))}
-  />
-
-  {/* HOUSE RULES, beside the one who keeps them at the door */}
-  <section class="sec-t ab-rules lit" id="rules" aria-labelledby="rules-h">
-    <div class="wrap ab-rules-in">
-      <figure class="niche ab-host">
-        <img
-          src="/media/gallery-08-hostess-door.webp"
-          {...hostSet}
-          alt={say(
+  <section class="sec split" aria-labelledby="club-h">
+    <div class="club">
+      <h2 class="t-head" id="club-h">
+        {say(lang, 'Частная территория', 'Strictly private', '私人领地')}
+      </h2>
+      <p class="lead">
+        {holdShort(
+          say(
             lang,
-            'Хостес в чёрном костюме у входа за красным канатом',
-            'A hostess in a black suit at the entrance, behind the red rope',
-            '身着黑色西装的女接待站在入口的红色围绳后',
-          )}
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
-      <div class="ab-rules-words">
-        <h2 class="t-l" id="rules-h">
-          {tr(houseRulesTitle, lang)}
-        </h2>
-        <ul class="ab-rules-list">
-          {houseRules.map((r, i) => (
-            <li>
-              <h3 class="t-m">{ruleNames[i]}</h3>
-              <p class="body" set:html={nowrapHyphens(keep(tr(r, lang)))} />
-            </li>
-          ))}
-        </ul>
-      </div>
+            'Мужской клуб в Москве. Сцена, бар и кухня до утра, у каждого гостя свой менеджер.',
+            'A gentlemen’s club in Moscow. The stage, the bar and the kitchen until morning, and a manager of your own.',
+            '莫斯科的绅士俱乐部。舞台、酒吧和厨房营业至清晨，每位宾客都有专属经理。',
+          ),
+          lang,
+        )}
+      </p>
+      <a class="way" href={`/${lang}/interior/`}>
+        {t.nav.interior}
+      </a>
     </div>
-  </section>
-
-  <Visit lang={lang} id="contacts">
-    <ul class="ab-ways" aria-label={say(lang, 'Связаться с клубом', 'Reach the club', '联系俱乐部')}>
-      {ways.map((w) => (
+    <ul class="club-rooms">
+      {rooms.map(([room, line]) => (
         <li>
-          {w.contact ? (
-            <button class="ab-way" type="button" data-contact={w.contact}>
-              <svg class="ab-way-ic" viewBox="0 0 24 24" aria-hidden="true" set:html={w.ic} />
-              <span class="ab-way-k">{w.k}</span>
-              <span class="ab-way-v">{w.v}</span>
-            </button>
-          ) : (
-            <a class="ab-way" href={w.href} target={w.ext ? '_blank' : undefined} rel={w.ext ? 'noopener' : undefined}>
-              <svg class="ab-way-ic" viewBox="0 0 24 24" aria-hidden="true" set:html={w.ic} />
-              <span class="ab-way-k">{w.k}</span>
-              {w.html ? <span class="ab-way-v" set:html={w.html} /> : <span class="ab-way-v">{w.v}</span>}
-            </a>
-          )}
+          <h3 class="t-say">{room}</h3>
+          <p class="body">{holdShort(line, lang)}</p>
         </li>
       ))}
     </ul>
-  </Visit>
+  </section>
 
-  {/* CASTING: the dressing room, the roles and the way to apply (CastingCall.astro, as on the home page) */}
+  <Shot
+    name={say(lang, 'Вход', 'The entrance', '入口')}
+    line={say(
+      lang,
+      'Красная линия света ведёт к двери.',
+      'A red line of light leads to the door.',
+      '一道红光引您走向大门。',
+    )}
+    takes={[
+      {
+        img: 'brand-entrance.webp',
+        at: '50% 40%',
+        alt: say(
+          lang,
+          'Вход в Hotland: чёрный фасад с вывеской, красная линия света по двери и по полу',
+          'The way into Hotland: a black front with the sign, a red line of light down the door and across the floor',
+          'Hotland入口：带招牌的黑色门面，一道红光沿着门和地面延伸',
+        ),
+      },
+      {
+        img: 'brand-reception.webp',
+        at: '50% 30%',
+        alt: say(
+          lang,
+          'Ресепшн: мраморная стойка с лилией, решётчатые ширмы, лампа',
+          'Reception: a marble desk with the lily on it, lattice screens, a lamp',
+          '前台：饰有百合的大理石台面、格栅屏风和台灯',
+        ),
+      },
+    ]}
+  />
+
+  <HouseRules lang={lang} />
+  <Visit lang={lang} id="contacts" />
   <CastingCall lang={lang} />
 </Base>
+
+<style>
+  .club {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: clamp(20px, 2vw, 34px);
+  }
+  .club-rooms {
+    display: grid;
+    gap: clamp(20px, 2.2vw, 38px);
+  }
+  .club-rooms p {
+    margin-top: 6px;
+  }
+</style>

@@ -1,11 +1,66 @@
 ---
-// Караоке: the club's karaoke room told in its photographs and films (components/KaraokePage.astro, data/spaces.ts),
-// reached from the menu only; its texts come from the club later.
-import KaraokePage from '../../components/KaraokePage.astro';
-import { type Lang, langPaths } from '../../data/i18n';
+// Караоке: she at the microphone, the words lit one after another as a karaoke screen lights a song, the stage, the morning
+// (data/spaces.ts). Reached from the menu.
+import Base from '../../layouts/Base.astro';
+import Shot from '../../components/Shot.astro';
+import { karaoke as page } from '../../data/spaces';
+import { take } from '../../data/take';
+import { type Lang, tr, ui, langPaths } from '../../data/i18n';
+import { keepShort } from '../../data/format';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
+const keep = (s: string) => keepShort(s, lang);
+const gap = lang === 'zh' ? '' : ' ';
 ---
 
-<KaraokePage lang={lang} />
+<Base lang={lang} title={tr(page.title, lang)} description={tr(page.lead, lang)}>
+  <Shot open side name={tr(page.title, lang)} line={keep(tr(page.lead, lang))} takes={[take(page.open, lang)]}>
+    {/* booked as «Караоке»: the line in the window, and what the managers read */}
+    <a class="btn btn-red in-bar" href={`/${lang}/booking/?type=karaoke`}>
+      {ui[lang].book}
+    </a>
+  </Shot>
+  <p class="song" data-song>
+    {page.song[lang].map((word) => (
+      <>
+        <span>{word}</span>
+        {gap}
+      </>
+    ))}
+  </p>
+  <Shot name={tr(page.stage, lang)} takes={page.rooms.map((room) => take(room, lang))} />
+  <Shot name={tr(page.dawn.name, lang)} line={keep(tr(page.dawn.line, lang))} takes={[take(page.dawn.room, lang)]} />
+</Base>
+
+<style>
+  .song {
+    padding: clamp(80px, 15vw, 240px) var(--m);
+    font: 900 clamp(54px, 11.4vw, 230px)/0.88 var(--f-display);
+    letter-spacing: var(--tight);
+    text-wrap: balance;
+  }
+  :global(html.motion) .song span:not(.on) {
+    color: #2b2d30;
+  }
+  :global([lang='zh-Hans']) .song {
+    line-height: 1.12;
+  }
+</style>
+
+<script>
+  // The words are lit as the page goes up: the first as the line comes in, the last with it at the screen's middle.
+  import { box, follow, screen } from '../../scripts/place';
+  const song = document.querySelector<HTMLElement>('[data-song]')!;
+  const words = Array.from(song.querySelectorAll('span'));
+  let lit = -1;
+  follow((y) => {
+    const { top, height } = box(song, y),
+      { h } = screen();
+    const at = (h * 0.72 - top) / (h * 0.22 + height * 0.6);
+    const now = Math.max(0, Math.min(words.length, Math.ceil(at * words.length)));
+    if (now === lit) return;
+    lit = now;
+    words.forEach((word, i) => word.classList.toggle('on', i < lit));
+  }).ask();
+</script>

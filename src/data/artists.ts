@@ -1,29 +1,19 @@
-// The artists, for the home page's «Резиденты»: the row of portraits and the spotlight stage both read them from
-// here.
-
-/** Where her eyes are in a photograph: the point between her pupils (shares of the photo's width and height, from
- *  its top left) and how tall her face is (a share of the photo's height). */
+// The residents (the home page's «Резиденты», Residents.astro).
 import type { L } from './i18n';
-type Eyes = { x: number; y: number; face: number };
-/** How a card shows one photograph: zoomed by `z` around her eyes, which are at `x`, `y` in the photo. */
-type Shot = { z: number; x: number; y: number };
-/** A card's framing: where her eyes land on the card (`ox`, `oy`, shares of its width and height), her portrait's
- *  shot (`a`) and her second photograph's (`b`). */
-type Frame = { ox: number; oy: number; a: Shot; b?: Shot };
 
-/** Each artist: her portrait (public/media/<photo>.webp), maybe a second one that the pointer reveals
- *  (public/media/<hot>.webp, the same 3:4), her stage name, what the portrait shows (alt), two short lines. */
+/** Each one: her portrait (public/media/<photo>.webp) and a second photograph, which a press on the first cuts to
+ *  (public/media/<hot>.webp, the same 3:4); her stage name and her role; what the portrait shows (alt); two short lines; and which
+ *  part of each photograph a wide frame keeps, her face about a third of the way down (CSS object-position). */
 type Artist = {
   photo: string;
   hot?: string;
   name: L;
-  /** Her role, under her name on the home page («Резиденты», Residents.astro). In Russian on the Russian site. */
   role: { ru: string; en: string; zh?: string };
   alt: L;
   ru: [string, string];
   en: [string, string];
   zh: [string, string];
-  eyes: [Eyes, Eyes?];
+  at: [string, string?];
 };
 export const artists: Artist[] = [
   {
@@ -39,10 +29,7 @@ export const artists: Artist[] = [
     ru: ['Красное пальто.', 'Бокал шампанского.'],
     en: ['A red coat.', 'A glass of champagne.'],
     zh: ['红色大衣。', '一杯香槟。'],
-    eyes: [
-      { x: 0.3885, y: 0.0985, face: 0.1037 },
-      { x: 0.3331, y: 0.2681, face: 0.0924 },
-    ],
+    at: ['50% 0%', '50% 25%'],
   },
   {
     photo: 'model-14-blue-lace',
@@ -57,10 +44,7 @@ export const artists: Artist[] = [
     ru: ['Голубые волосы.', 'Её узнают с\u00a0порога.'],
     en: ['Blue hair.', 'Known from the door.'],
     zh: ['蓝色长发。', '一进门就认得出她。'],
-    eyes: [
-      { x: 0.5214, y: 0.2146, face: 0.1477 },
-      { x: 0.5049, y: 0.4318, face: 0.1276 },
-    ],
+    at: ['50% 12%', '50% 65%'],
   },
   {
     photo: 'model-10-white-fur',
@@ -75,10 +59,7 @@ export const artists: Artist[] = [
     ru: ['Белый мех.', 'Ни одного лишнего слова.'],
     en: ['White fur.', 'Not a word too many.'],
     zh: ['白色皮草。', '不说一句多余的话。'],
-    eyes: [
-      { x: 0.4577, y: 0.1211, face: 0.1048 },
-      { x: 0.4577, y: 0.1238, face: 0.1062 },
-    ],
+    at: ['50% 0%', '50% 0%'],
   },
   {
     photo: 'model-09-latex-braids',
@@ -93,10 +74,7 @@ export const artists: Artist[] = [
     ru: ['Две косы.', 'Пилон без единой ошибки.'],
     en: ['Two braids.', 'Not one slip on the pole.'],
     zh: ['两条辫子。', '钢管上从不失误。'],
-    eyes: [
-      { x: 0.4094, y: 0.0806, face: 0.0871 },
-      { x: 0.3532, y: 0.1668, face: 0.0799 },
-    ],
+    at: ['50% 0%', '50% 0%'],
   },
   {
     photo: 'model-11-platinum-pole',
@@ -111,10 +89,7 @@ export const artists: Artist[] = [
     ru: ['Короткая стрижка.', 'Долгий взгляд.'],
     en: ['Short hair.', 'Long stare.'],
     zh: ['利落短发。', '悠长的凝视。'],
-    eyes: [
-      { x: 0.4589, y: 0.1221, face: 0.089 },
-      { x: 0.4587, y: 0.4846, face: 0.082 },
-    ],
+    at: ['50% 0%', '50% 78%'],
   },
   {
     photo: 'model-12-foam',
@@ -129,10 +104,7 @@ export const artists: Artist[] = [
     ru: ['Вышла из пены.', 'Обратно не торопится.'],
     en: ['Out of the foam.', 'In no hurry to go back.'],
     zh: ['自泡沫中诞生。', '并不急着回去。'],
-    eyes: [
-      { x: 0.5913, y: 0.1726, face: 0.1317 },
-      { x: 0.507, y: 0.2266, face: 0.1134 },
-    ],
+    at: ['50% 2%', '50% 15%'],
   },
   {
     photo: 'model-13-goth-pole',
@@ -147,36 +119,6 @@ export const artists: Artist[] = [
     ru: ['Тяжёлые ботинки,', 'лёгкий шпагат.'],
     en: ['Heavy boots,', 'effortless splits.'],
     zh: ['沉重的靴子，', '轻盈的劈叉。'],
-    eyes: [
-      { x: 0.6054, y: 0.1681, face: 0.0811 },
-      { x: 0.6445, y: 0.2924, face: 0.0861 },
-    ],
+    at: ['50% 1%', '50% 31%'],
   },
 ];
-
-// Every portrait is framed on her eyes: across the row the girls' eyes are on one line and their faces about one
-// size, and her second photograph puts her eyes exactly where the first has them, her face as big.
-const EYE_LINE = 0.12; // her eyes: this share of the card's height from its top (as low as the photos allow without
-// zooming in too far: Zlata's eyes are at 8% of her photo's height)
-const FACE = 0.13; // her face: this share of the card's height, where the photo allows
-const CENTRE = 0.5; // her eyes move this much of the way toward the card's middle (0: where the photo has them)
-const ZMAX = 1.7; // never closer than this, unless the photo leaves no choice
-const SLACK = 1.06; // her second face may be this much bigger before her first is brought closer to match
-const least = (e: Eyes, ox: number, oy: number) =>
-  Math.max(1, ox / e.x, (1 - ox) / (1 - e.x), oy / e.y, (1 - oy) / (1 - e.y));
-const shot = (e: Eyes, z: number): Shot => ({ z: +z.toFixed(4), x: e.x, y: e.y });
-function frameOf([a, b]: [Eyes, Eyes?]): Frame {
-  const ox = +(a.x + CENTRE * (0.5 - a.x)).toFixed(4);
-  const oy = EYE_LINE;
-  let za = Math.max(Math.min(Math.max(FACE / a.face, 1), ZMAX), least(a, ox, oy));
-  if (!b) return { ox, oy, a: shot(a, za) };
-  let zb = Math.max((za * a.face) / b.face, least(b, ox, oy));
-  // her second face would come out bigger (its photo needs more zoom to fill the card): bring the first closer
-  if (zb > ((za * a.face) / b.face) * SLACK) {
-    za = Math.min(ZMAX, Math.max(za, (zb * b.face) / a.face / SLACK));
-    zb = Math.max((za * a.face) / b.face, least(b, ox, oy));
-  }
-  return { ox, oy, a: shot(a, za), b: shot(b, zb) };
-}
-/** Each artist's framing, in the list's order. */
-export const artistFrames: Frame[] = artists.map((m) => frameOf(m.eyes));

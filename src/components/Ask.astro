@@ -1,6 +1,5 @@
 ---
-// "Request a call" and "Ask a question" (styles in styles/ask.css; its controls are the booking window's,
-// styles/apply.css). The club's own number is never shown on the site: a visitor leaves theirs, and a manager calls
+// "Request a call" and "Ask a question" (styles/dialogs.css). The club's own number is never shown on the site: a visitor leaves theirs, and a manager calls
 // back or answers the question. It sends to /api/booking like the booking (the managers' Telegram); if that fails,
 // everything typed stays to send again, and the same words are ready to send in WhatsApp.
 import ConsentLine from './ConsentLine.astro';
@@ -144,7 +143,6 @@ const script = {
 
       {/* sent */}
       <div class="ask-done apl-end" role="status" hidden>
-        <span class="apl-mark" aria-hidden="true"></span>
         <p class="ask-h" tabindex="-1">
           <span data-only="callback">{L.doneCallback}</span>
           <span data-only="question" hidden>
@@ -153,7 +151,7 @@ const script = {
         </p>
         <p class="ask-lead" set:html={keepShort(L.doneText, lang)} />
         <div class="btns">
-          <button class="btn btn-crimson" type="button" data-ask-close>
+          <button class="btn btn-red" type="button" data-ask-close>
             {L.ok}
           </button>
         </div>
@@ -166,7 +164,7 @@ const script = {
         </p>
         <p class="ask-lead" set:html={keepShort(L.failText + (site.whatsapp ? L.failWa : ''), lang)} />
         <div class="btns">
-          <button class="btn btn-crimson" type="button" data-ask-retry>
+          <button class="btn btn-red" type="button" data-ask-retry>
             {f.retry}
           </button>
           {site.whatsapp && (
@@ -185,7 +183,7 @@ const script = {
 
     <footer class="ask-foot">
       <p class="apl-err" id="ask-err" role="alert" hidden></p>
-      <button class="btn btn-crimson ask-send" type="submit">
+      <button class="btn btn-red ask-send" type="submit">
         <span data-only="callback">{t.callback}</span>
         <span data-only="question" hidden>
           {L.sendQuestion}
@@ -248,7 +246,7 @@ const script = {
       clear();
     }
 
-    const card = modal(dlg, { lock: 'ask-lock', out: 'ask-out', dark: true });
+    const card = modal(dlg, { lock: 'ask-lock', dark: true });
     /** Open it: on the side the button asked for, with what was typed still there. With a mouse the cursor stands
      *  in the name at once; under a finger nothing is focused that would bring the keyboard up over a window not
      *  yet seen. */

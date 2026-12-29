@@ -1,0 +1,68 @@
+---
+// A row of upright pictures, edge to edge, each with one heavy name: the nights on the Афиша, the night's four acts, the roles on
+// Работа. Pointed at, one stays lit and the rest go dark; on a phone they are swiped, one to a screen. Styles: styles/bill.css.
+import { photo } from '../data/images';
+import { widest } from '../data/letters';
+import '../styles/bill.css';
+export interface Bill {
+  img: string;
+  alt: string;
+  name: string;
+  /** A word over the name (an hour), or a line under it. */
+  over?: string;
+  text?: string;
+  /** Where it leads, and in what word. */
+  href?: string;
+  go?: string;
+  film?: string;
+  /** Which part of the picture is kept, and how near. */
+  at?: string;
+  zoom?: number;
+  /** A night's date: past it, the night leaves the row (scripts/site.ts). */
+  date?: string;
+  data?: Record<string, string>;
+}
+interface Props {
+  items: Bill[];
+  label: string;
+  /** The names are headings of this level. */
+  level?: 'h2' | 'h3';
+}
+const { items, label, level: Name = 'h3' } = Astro.props;
+// the names stand at one size, the longest word of them whole in its column
+const em = widest(items.flatMap((one) => one.name.split(/\s/))).toFixed(3);
+const sets = await Promise.all(
+  items.map((one) => photo(one.img, `(max-width: 899px) 130vw, ${Math.round(140 / items.length)}vw`)),
+);
+---
+
+<ul class="bill" style={`--n:${items.length};--em:${em}`} aria-label={label} data-lenis-prevent-horizontal>
+  {items.map((one, i) => {
+    const Box = one.href ? 'a' : 'div';
+    return (
+      <li class="bill-one" data-event-date={one.date}>
+        <Box class="bill-in" href={one.href} {...one.data}>
+          <span
+            class="bill-shot"
+            data-loop={one.film}
+            style={
+              [one.at && `--at:${one.at}`, one.zoom && `--zoom:${one.zoom}`].filter(Boolean).join(';') || undefined
+            }
+          >
+            <img src={one.img} {...sets[i]} alt={one.alt} loading="lazy" decoding="async" />
+          </span>
+          <span class="bill-words">
+            {one.over && <span class="bill-over">{one.over}</span>}
+            <Name class="bill-name">{one.name}</Name>
+            {one.text && <span class="bill-text" set:html={one.text} />}
+          </span>
+          {one.go && (
+            <span class="bill-go" aria-hidden="true">
+              {one.go}
+            </span>
+          )}
+        </Box>
+      </li>
+    );
+  })}
+</ul>

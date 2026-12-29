@@ -1,0 +1,156 @@
+/* A cast and its picture (components/Cast.astro). */
+.cast {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42% 58%;
+  height: 100svh;
+  min-height: 500px;
+  max-height: 1200px;
+  background: var(--room);
+}
+.cast-names {
+  align-self: center;
+  padding-left: var(--m);
+}
+.cast-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2em;
+  width: 100%;
+  font: 900 min(var(--big), calc(78svh / var(--n)), calc((40vw - var(--m)) / var(--em)))/0.96 var(--f-display);
+  letter-spacing: var(--tight);
+  color: var(--dim);
+}
+.cast-name:focus-visible {
+  outline: none;
+}
+.cast-name:focus-visible .cast-role {
+  color: var(--hot);
+}
+.cast-role {
+  color: var(--bone);
+  font: 500 17px/1 var(--f-text);
+  letter-spacing: 0;
+  visibility: hidden;
+}
+.cast-name.on {
+  color: var(--bone);
+}
+.cast-name.on .cast-role {
+  visibility: visible;
+}
+.cast-shots {
+  position: relative;
+  overflow: hidden;
+}
+.cast-shot {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.cast-shot.on {
+  visibility: visible;
+}
+.cast-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--at, 50% 20%);
+}
+.cast-shot .cast-other {
+  object-position: var(--at-2, var(--at, 50% 20%));
+  visibility: hidden;
+}
+.cast-shot.on.is-other .cast-other {
+  visibility: visible;
+}
+.cast-shot figcaption {
+  position: absolute;
+  inset: auto var(--m) var(--m);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  pointer-events: none;
+}
+.cast-shot figcaption .btn {
+  pointer-events: auto;
+}
+.cast-shot::after {
+  content: '';
+  position: absolute;
+  inset: 62% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+}
+.cast-shot figcaption {
+  z-index: 1;
+}
+.cast-words {
+  font: 900 var(--say)/0.98 var(--f-display);
+  letter-spacing: var(--tight);
+}
+:root[lang='zh-Hans'] .cast-words {
+  line-height: 1.2;
+}
+
+/* ---------- On a phone: the picture, then the names, all of it on one screen ---------- */
+@media (max-width: 899px) {
+  .cast {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding-bottom: 28px;
+  }
+  .cast-shots {
+    height: min(112vw, calc(100svh - var(--bar) - var(--n, 7) * 40px - 52px));
+    min-height: 260px;
+    touch-action: pan-y;
+  }
+  .cast-names {
+    align-self: auto;
+    padding: 18px var(--m) 0;
+  }
+  .cast-name {
+    min-height: 40px;
+    font-size: min(41px, 10.6vw, calc((100vw - 2 * var(--m)) / var(--em)));
+  }
+  .cast-role {
+    font-size: 16px;
+  }
+  .cast-shot figcaption {
+    bottom: 14px;
+  }
+  .cast-shot::after {
+    inset: 34% 0 0;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.84) 74%);
+  }
+  .cast-words {
+    font-size: 25px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .cast {
+    display: grid;
+    height: 100svh;
+    padding: 0;
+  }
+  .cast-shots {
+    order: 2;
+    height: 100%;
+    min-height: 0;
+  }
+  .cast-names {
+    align-self: center;
+    padding: 0 0 0 var(--m);
+  }
+  .cast-name {
+    min-height: 0;
+    font-size: min(calc(80svh / var(--n)), calc((40vw - var(--m)) / var(--em)));
+  }
+}

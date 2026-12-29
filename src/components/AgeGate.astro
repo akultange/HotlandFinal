@@ -1,11 +1,14 @@
 ---
-// The 18+ question: a girl with the club's key in her lips, on the club's dark. She lets it go on its chain, and pressing it
-// answers the question and leads in (scripts/gate.ts says how). Styles: styles/gate.css.
+// The 18+ question: a girl with the club's key in her lips, on black. She lets it go on its chain, and pressing it answers the
+// question and opens the door that her picture is (scripts/gate.ts). Styles: styles/gate.css.
 import { type Lang, ui, altPath } from '../data/i18n';
 import { FLAGS } from '../data/flags';
 import { KEY } from '../data/key';
 import '../styles/gate.css';
-const { lang } = Astro.props as { lang: Lang };
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
 const t = ui[lang];
 const path = Astro.url.pathname;
 const LANGUAGES = [
@@ -44,10 +47,8 @@ const LANGUAGES = [
           fetchpriority="high"
         />
       </picture>
-      <i class="gk-dusk" aria-hidden="true"></i>
       <i class="gk-halo" aria-hidden="true"></i>
       <i class="gk-shine" aria-hidden="true"></i>
-      <i class="gk-lit" aria-hidden="true"></i>
       <button
         class="gk-key"
         type="button"
@@ -55,21 +56,18 @@ const LANGUAGES = [
         aria-label={t.gate.keyLabel}
         aria-describedby="gate-text"
       ></button>
-      {/* One small line under the key, the confirmation alone, on one row. */}
-      <div class="gk-words">
-        <p class="gk-note" id="gate-text">
-          {t.gate.key}
-        </p>
-      </div>
+      {/* one line under the key: what pressing it says */}
+      <p class="gk-note" id="gate-text">
+        {t.gate.key}
+      </p>
+      <i class="gk-slit" aria-hidden="true"></i>
     </div>
     <h2 id="gate-title" class="sr-only">
       Hotland · 18+
     </h2>
   </div>
-  {/* the light in the ring's opening, behind her */}
-  <i class="gk-light" aria-hidden="true"></i>
   <div class="gate-foot">
-    {/* The languages as their flags, the header's own. */}
+    {/* the languages as their flags, the header's own */}
     {LANGUAGES.map(({ lang: to, tag, name }) => (
       <a
         class="gate-lang"

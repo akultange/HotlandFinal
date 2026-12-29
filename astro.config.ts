@@ -1,16 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import { site } from './src/data/site';
 import assets from './tools/build/assets.mjs';
-
-// What rises into view as it is reached is listed once, in motion.css (html.motion :where(…)); scripts/motion.ts gets the
-// same list from here.
-const motionCss = readFileSync(new URL('./src/styles/motion.css', import.meta.url), 'utf8');
-const rising = motionCss
-  .match(/html\.motion\s+:where\(([^()]*)\):not\(\s*\.is-in/)?.[1]
-  .replace(/\s+/g, ' ')
-  .trim();
-if (!rising) throw new Error('motion.css: the rising list (html.motion :where(…):not(.is-in, …)) was not found');
 
 export default defineConfig({
   // the address in canonical links, the sitemap and link previews; a copy published elsewhere sets its own
@@ -28,7 +18,6 @@ export default defineConfig({
       cssMinify: 'esbuild',
     },
     define: {
-      __RISE__: JSON.stringify(rising),
       // scripts/track.ts: the anonymous counts are kept on the club's own address only
       __HOME__: JSON.stringify(site.url),
       // scripts/send.ts: GitHub Pages runs no PHP, so the forms on that copy give the club's phone instead of sending

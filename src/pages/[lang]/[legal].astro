@@ -3,7 +3,6 @@
 // personal data that the forms ask for, in a document of its own. Their text, and why it says what it says:
 // data/legal.ts. Under each page's name, the date of its edition (site.ts).
 import Base from '../../layouts/Base.astro';
-import PageTitle from '../../components/PageTitle.astro';
 import { langs, say, type Lang } from '../../data/i18n';
 import { site } from '../../data/site';
 import { LEGAL, legalDoc, type LegalKey } from '../../data/legal';
@@ -24,92 +23,82 @@ const md = (s: string) =>
 ---
 
 <Base lang={lang} title={doc.title} description={doc.description} gate={false}>
-  <PageTitle
-    title={doc.title}
-    lead={`${say(lang, 'Редакция от', 'Version of', '版本日期')} ${site.legal.edition[lang]}`}
-  />
-  <section class="sec-t legal">
-    <div class="wrap">
-      <div class="prose">
-        {doc.parts.map((part) => (
-          <Fragment>
-            <h2>{part.h}</h2>
-            {part.body.map((b) =>
-              typeof b === 'string' ? (
-                <p set:html={md(b)} />
-              ) : (
-                <ul class="legal-list">
-                  {b.map((li) => (
-                    <li set:html={md(li)} />
-                  ))}
-                </ul>
-              ),
-            )}
-          </Fragment>
-        ))}
-        <p class="label legal-sign">
-          {site.name} · {site.email}
-        </p>
-      </div>
+  <article class="legal">
+    <h1 class="t-head">{doc.title}</h1>
+    <p class="small">
+      {say(lang, 'Редакция от', 'Version of', '版本日期')} {site.legal.edition[lang]}
+    </p>
+    <div class="prose">
+      {doc.parts.map((part) => (
+        <Fragment>
+          <h2 class="t-item">{part.h}</h2>
+          {part.body.map((b) =>
+            typeof b === 'string' ? (
+              <p set:html={md(b)} />
+            ) : (
+              <ul>
+                {b.map((li) => (
+                  <li set:html={md(li)} />
+                ))}
+              </ul>
+            ),
+          )}
+        </Fragment>
+      ))}
+      <p class="legal-sign">
+        {site.name}, {site.email}
+      </p>
     </div>
-  </section>
+  </article>
 </Base>
 
 <style is:global>
-  /* The text starts on the name's own left edge and runs in lines of a reading width. */
+  .legal {
+    padding: calc(var(--hdr) + clamp(36px, 6vw, 96px)) var(--m) var(--sec-y);
+  }
+  .legal h1 {
+    max-width: 14em;
+    font-size: min(var(--head), 10vw);
+    margin-bottom: 18px;
+  }
+  /* lines of a reading width, from the title's own left edge */
   .prose {
     display: grid;
-    gap: 18px;
-    max-width: 600px;
-    font-size: 16.5px;
-    line-height: 1.65;
-  }
-  @media (min-width: 900px) {
-    .prose {
-      font-size: 16px;
-    }
+    gap: 16px;
+    max-width: 640px;
+    margin-top: clamp(40px, 5vw, 72px);
+    line-height: 1.58;
   }
   .prose h2 {
-    margin-top: 24px;
-    font: 400 clamp(17px, 1.4vw, 21px)/1.2 var(--f-text);
-    letter-spacing: 0.01em;
-    text-wrap: balance;
-    overflow-wrap: break-word;
+    margin-top: 26px;
   }
   .prose > :first-child {
     margin-top: 0;
   }
-  .prose p {
-    color: var(--fg-2);
-    text-wrap: pretty;
-  }
   /* a long address in the text, an e-mail or a link, breaks rather than run off a phone's screen */
   .prose :is(p, li) {
     overflow-wrap: anywhere;
-  }
-  /* a list inside a part: the text's own colour, each line after a short dash, a little closer than
-     paragraphs */
-  .legal-list {
-    display: grid;
-    gap: 10px;
-    color: var(--fg-2);
-  }
-  .legal-list li {
-    position: relative;
-    padding-left: 22px;
     text-wrap: pretty;
   }
-  .legal-list li::before {
+  .prose ul {
+    display: grid;
+    gap: 9px;
+  }
+  .prose li {
+    position: relative;
+    padding-left: 24px;
+  }
+  .prose li::before {
     content: '';
     position: absolute;
     left: 0;
-    top: 0.8em;
-    width: 10px;
-    height: 1px;
-    background: var(--rule-2);
+    top: 0.72em;
+    width: 11px;
+    height: 3px;
+    background: var(--red);
   }
   .legal-sign {
-    margin-top: 32px;
-    font-size: 16px;
+    margin-top: 28px;
+    color: var(--ash);
   }
 </style>

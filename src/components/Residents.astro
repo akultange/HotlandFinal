@@ -1,99 +1,30 @@
 ---
-// «Резиденты»: seven openings in the wall, a resident behind each. One stands open, her whole portrait in it; of the others the
-// wall leaves a slit, on a phone just wide enough for the eyes, on a computer for her figure. Pointed at, or pressed, a slit opens
-// and the open one closes as much as that (scripts/openings.ts, styles/openings.css). A press on the one that is open leads to her
-// story (ArtistStory.astro).
+// «Резиденты»: the sign, then the cast. Whoever is chosen stands in the picture with her two lines; a press on the picture cuts to
+// her second photograph (Cast.astro).
 import { type Lang, tr, say } from '../data/i18n';
 import { artists } from '../data/artists';
-import { photo } from '../data/images';
-import ArtistStory from './ArtistStory.astro';
-import '../styles/openings.css';
+import Cast from './Cast.astro';
+import Sign from './Sign.astro';
 interface Props {
   lang: Lang;
-  id?: string;
+  id: string;
 }
-const { lang, id = 'models' } = Astro.props;
-const cells = await Promise.all(
-  artists.map(async (a) => {
-    const src = `/media/${a.photo}.webp`,
-      [eyes] = a.eyes;
-    return {
-      src,
-      set: await photo(src, '(max-width: 899px) 170vw, 80vh'),
-      name: a.name[lang],
-      role: tr(a.role, lang),
-      alt: a.alt[lang],
-      // where her eyes are, and how near she is in a slit: a computer's shows them a sixth of its height down and never past the
-      // photograph's top, a phone's shows her face about twice as tall as the slit
-      style: [
-        `--ex:${eyes.x}`,
-        `--ey:${eyes.y}`,
-        `--near:${Math.max(1.3, 0.17 / eyes.y).toFixed(3)}`,
-        `--face:${Math.max(0.24 / eyes.face, 0.68 / eyes.x, 0.36 / (1 - eyes.x)).toFixed(3)}`,
-      ].join(';'),
-    };
-  }),
-);
-const meet = say(lang, 'Познакомиться', 'Meet her', '认识她');
+const { lang, id } = Astro.props;
+const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
+const picture = (name: string) => `/media/${name}.webp`;
 ---
 
-<section class="sec op res lit" id={id} aria-labelledby={`${id}-title`} data-res>
-  <div class="wrap">
-    <div class="bighead">
-      <h2 class="t-l" id={`${id}-title`}>
-        {say(lang, 'Резиденты', 'Residents', '驻场艺人')}
-      </h2>
-    </div>
-    <ul class="op-row" style={`--n:${cells.length}`} data-op>
-      {cells.map((c, i) => (
-        <li class:list={['op-cell', { on: i === 0 }]} style={c.style} data-op-cell>
-          <button type="button" class="op-key niche" aria-expanded={i === 0 ? 'true' : 'false'} data-op-key>
-            <span class="in">
-              <img
-                src={c.src}
-                {...c.set}
-                alt={c.alt}
-                width="1100"
-                height="1467"
-                loading="lazy"
-                decoding="async"
-                draggable="false"
-              />
-            </span>
-            <span class="op-words">
-              <span class="op-name">{c.name}</span>
-              <span class="op-line">{c.role}</span>
-            </span>
-            <span class="op-act" aria-hidden="true">
-              {meet}
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  </div>
-  <ArtistStory lang={lang} />
-</section>
-
-<script>
-  import { profile, type StoryItem } from '../scripts/story';
-  import { openings } from '../scripts/openings';
-  import { setUp } from '../scripts/door';
-
-  document.querySelectorAll<HTMLElement>('[data-res]').forEach((sec) =>
-    setUp(() => {
-      const keys = Array.from(sec.querySelectorAll<HTMLElement>('[data-op-key]'));
-      const story = sec.querySelector<HTMLElement>('[data-mdv]')!;
-      const items: StoryItem[] = JSON.parse(sec.querySelector('[data-mdv-data]')!.textContent!);
-      document.body.append(story);
-      // her story: her portrait flies out of its opening
-      const tell = profile(story, items, {
-        jump: (i) => open(i),
-        photo: (i) => keys[i],
-        back: (i) => keys[i],
-        leave: () => {},
-      });
-      const open = openings(sec.querySelector<HTMLElement>('[data-op]')!, (i) => tell(i, keys[i]));
-    }),
-  );
-</script>
+<Sign lines={[title]} wall="left" id={id} />
+<Cast
+  label={title}
+  parts={artists.map((one) => ({
+    img: picture(one.photo),
+    alt: one.alt[lang],
+    at: one.at[0],
+    other: one.hot && picture(one.hot),
+    otherAt: one.at[1],
+    name: one.name[lang],
+    role: tr(one.role, lang),
+    words: one[lang].join('<br>'),
+  }))}
+/>

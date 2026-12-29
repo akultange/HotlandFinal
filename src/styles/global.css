@@ -1,53 +1,41 @@
-/* What every page shares: the colours and measures, the type, the buttons, the frames of the pictures, the
-   forms, the motion. The ground is the club's dark plaster under lamps (wall.css); words in one warm white, a few quieter. */
+/* What every page shares: the colours and measures, the base, the layout. The ground is black and flat, so that everything on it
+   can be read; the wall is seen only where a light falls on it (sign.css), the club only in its pictures. */
 
 :root {
-  /* the air above and below every section */
-  --sec-y: clamp(88px, 9.6vw, 160px);
+  /* the air above and below a section of words */
+  --sec-y: clamp(72px, 9vw, 150px);
 
   /* ---------- Colour ----------
-     White as a lamp has it for words, 15:1 on the wall in the dark and 5:1 at a lamp's very middle; the quieter ones, 8:1 in the
-     dark, keep out of there. */
-  --wall: #0d0b0b; /* the ground: the wall in the dark */
-  --wall-seen: #1e1b1a; /* the same as the eye has it, under the little light there is and the grain: what stands above them */
-  --lamp-warm: #a48c80; /* the plaster in a lamp's light */
-  --lamp-red: #96292e; /* and in the club's red */
-  --lacquer: #070707; /* depth: behind the door, inside a frame */
-  --shirt: #f3eee8; /* the words */
-  --ash: #b8aea6; /* the quieter ones */
-  --crimson: #9f0d14; /* red: the one colour of action (the main button), the enamel of the brooch */
+     Three: black, the white of old paint, and red. Red is a light and an action, never a mood. */
+  --black: #060708; /* the ground */
+  --room: #000; /* a picture's own black, as the grade leaves it */
+  --plate: #141618; /* what is filled in or pressed: one step up from the ground */
+  --plate-2: #202326; /* and under the pointer */
+  --bone: #ebe8e3; /* the words: 16:1 */
+  --ash: #a0a2a5; /* the quieter ones: 7.5:1 */
+  --dim: #64676a; /* a name in a list that is not the one chosen: large letters only, 3.5:1 */
+  --red: #c1130b; /* the one colour of action, white on it 6:1 */
+  --hot: #ee2413; /* the light: what is chosen, what the keyboard is on */
+  --rule: rgb(235 232 227 / 0.16);
 
-  /* ---------- Light: the rupture's glow ----------
-     The logo's own red, a light and never a fill behind words. A line of light is drawn in its core colour with its
-     own colour as a bloom (--seam-glow). The logo's gradient, from the core out: #fff1d5, #ff6c62, #d46165,
-     #250409. */
-  --light: #e3160b; /* the slit in the logo, the current page's line, keyboard focus */
-  --light-core: #ffe2d4; /* the white-hot middle of a line of light */
-  --seam: 2px;
-  --seam-glow: 0 0 3px 0 var(--light), 0 0 10px 1px color-mix(in srgb, var(--light) 55%, transparent);
-
-  /* ---------- Surfaces ---------- */
-  --smoke: rgb(13 11 11 / 0.86);
-
-  /* ---------- Type: one face, Tenor Sans ---------- */
-  --f-text: 'Tenor Sans', 'Helvetica Neue', Arial, sans-serif;
-
-  --max: 1440px;
-  --gap: clamp(14px, 1.8vw, 28px);
-  --hdr-row: 76px;
-  --hdr: var(--hdr-row);
-  --fg: var(--shirt);
-  --fg-2: #e2dbd3; /* long reading and leads, a step under the white */
-  --rule: rgb(243 238 232 / 0.12);
-  --rule-2: rgb(243 238 232 / 0.28); /* a hairline that heads something */
-  --room-black: #0c0c0c; /* the black the photographs and the films go down to, as they were graded */
-  /* motion: slow and heavy, as the door moves */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ground: var(--black); /* behind the page's edges: Safari 26 paints an iPhone's strips with it */
+  --m: clamp(16px, 2.6vw, 48px); /* the page's margin */
+  --hdr: 72px;
+  --bar: 0px; /* the phone's bar */
   color-scheme: dark;
 }
 @media (max-width: 899px) {
   :root {
-    --hdr-row: 58px;
+    --hdr: 56px;
+    --bar: 58px;
+  }
+}
+
+/* a phone on its side */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --m: max(clamp(16px, 2.6vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --sec-y: 52px;
   }
 }
 
@@ -59,13 +47,12 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
   overflow-x: clip;
-  /* past the wall's edges (Wall.astro): a page's bounce, the strips Safari 26 on an iPhone paints round it */
-  background: var(--wall-seen);
-  /* the scrollbar's room is always kept, so nothing shifts sideways when the 18+ door goes or a window locks the page */
+  background: var(--ground);
+  scroll-behavior: smooth;
+  /* the scrollbar's room is always kept, so nothing shifts when the 18+ door goes or a window locks the page */
   scrollbar-gutter: stable;
-  scrollbar-color: #403935 var(--wall-seen);
+  scrollbar-color: #3a3d40 var(--ground);
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -73,19 +60,20 @@ html {
   }
 }
 body {
+  position: relative;
+  min-height: 100vh;
   margin: 0;
-  color: var(--fg);
-  font: 400 17px/1.6 var(--f-text);
+  overflow: clip;
+  color: var(--bone);
+  background: var(--ground);
+  font: 500 var(--text) / 1.42 var(--f-text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-/* the face has one weight and no italic */
 h1,
 h2,
-h3,
-b,
-strong {
-  font-weight: inherit;
+h3 {
+  font: inherit;
 }
 em,
 i {
@@ -104,11 +92,18 @@ a {
 button {
   padding: 0;
   border: 0;
-  background: none;
   color: inherit;
+  background: none;
   font: inherit;
   letter-spacing: inherit;
+  text-align: inherit;
   cursor: pointer;
+}
+a,
+button,
+summary,
+label {
+  -webkit-tap-highlight-color: transparent;
 }
 p,
 h1,
@@ -128,12 +123,11 @@ ul {
   list-style-type: '';
 }
 ::selection {
-  background: var(--crimson);
-  color: var(--shirt);
+  color: #fff;
+  background: var(--red);
 }
-/* keyboard focus is the red line: a line of the light round what holds it */
 :focus-visible {
-  outline: var(--seam) solid var(--light);
+  outline: 3px solid var(--hot);
   outline-offset: 3px;
 }
 main:focus {
@@ -143,7 +137,7 @@ main:focus {
   display: none !important;
 }
 [id] {
-  scroll-margin-top: calc(var(--hdr) + 32px);
+  scroll-margin-top: calc(var(--hdr) + 24px);
 }
 .sr-only {
   position: absolute;
@@ -156,22 +150,19 @@ main:focus {
 /* The keyboard's first stop: straight to the page's content, past the header's links. */
 .skip {
   position: fixed;
-  left: var(--pad);
-  top: 10px;
+  left: var(--m);
+  top: 12px;
   z-index: 90;
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 18px;
-  font: 400 15px/1 var(--f-text);
-  color: var(--lacquer);
-  background: var(--shirt);
-  translate: 0 -80px;
+  padding: 14px 18px;
+  color: #000;
+  background: var(--bone);
+  font: 900 18px/1 var(--f-display);
   opacity: 0;
+  pointer-events: none;
 }
 .skip:focus-visible {
-  translate: 0 0;
   opacity: 1;
+  pointer-events: auto;
 }
 .svg-defs {
   position: absolute;
@@ -179,97 +170,6 @@ main:focus {
   height: 0;
   overflow: hidden;
 }
-
-/* ---------- Layout ---------- */
-.wrap {
-  width: 100%;
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 0 var(--pad);
-}
-/* a section; .sec-t, one without a heading of its own: the same air as every other */
-.sec,
-.sec-t {
-  padding: var(--sec-y) 0;
-}
-/* a short laptop screen (1366x768, 1280x720): less air above and below each section, so a section still fits one screen
-   without its pictures getting smaller */
-@media (min-width: 900px) and (max-height: 820px) {
-  :root {
-    --sec-y: clamp(64px, 10vh, 88px);
-  }
-}
-.g12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gap);
-}
-.g12 > *,
-.stack {
-  min-width: 0;
-}
-.stack {
-  display: grid;
-  gap: 24px;
-  align-content: start;
-  justify-items: start;
-}
-.center {
-  text-align: center;
-  justify-items: center;
-}
-.btns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-/* narrower than a laptop: one column, over the columns the parts name for themselves. A phone held sideways (from 640px wide,
-   and short) keeps the columns side by side, a picture beside its words, as on a laptop. */
-@media (max-width: 639px), (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
-  .g12 {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 28px;
-  }
-  .g12 > * {
-    grid-column: 1 / -1 !important;
-  }
-}
-
-/* ---------- Lists ---------- */
-/* a list marked with the brandbook's lily */
-.lily-list {
-  display: grid;
-  margin-top: 14px;
-  font-size: var(--text);
-  color: var(--fg-2);
-}
-.lily-list li {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 4px;
-}
-.lily-list li::before {
-  content: '';
-  width: 7px;
-  height: 19px;
-  margin-top: 0.08em;
-  justify-self: start;
-  background: var(--ash);
-  -webkit-mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
-  mask: url('/img/brand/lily.svg') 50% 50% / contain no-repeat;
-}
-.lily-list.two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 24px;
-  width: 100%;
-}
-@media (max-width: 399px) {
-  .lily-list.two {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* spam trap: invisible to people, filled only by bots */
 .hp {
   position: absolute;
@@ -277,4 +177,65 @@ main:focus {
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* ---------- The grain ----------
+   One film for the whole page: over the pictures, the words and the black alike, still, so that it is felt and not watched. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: url('/img/grain.png') 0 0 / 160px;
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+}
+
+/* ---------- Layout ---------- */
+.sec {
+  padding: var(--sec-y) var(--m);
+}
+/* the first section under a page's sign has the sign for its heading */
+.sign + .sec {
+  padding-top: clamp(44px, 5vw, 84px);
+}
+/* words at the left, what they head at the right */
+.split {
+  display: grid;
+  gap: clamp(34px, 4vw, 72px) 4vw;
+}
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- From page to page: a hard cut ----------
+   The page left stays until the next one can be drawn, so nothing flashes between them. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* ---------- Smooth scrolling (scripts/scroll.ts) ---------- */
+html.lenis {
+  height: auto;
+  scroll-behavior: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }

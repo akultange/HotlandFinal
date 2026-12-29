@@ -1,0 +1,77 @@
+---
+// A list of names and one picture, cut hard from one to the next: the residents, the club's rooms. The names stand like a film's
+// cast; the one pointed at, pressed or reached with the keyboard is lit, and the picture is hers (scripts/cast.ts, styles/cast.css).
+import { photo } from '../data/images';
+import { widest } from '../data/letters';
+import '../styles/cast.css';
+export interface Part {
+  img: string;
+  alt: string;
+  name: string;
+  /** Beside the name, small: a role. */
+  role?: string;
+  /** Over the picture, heavy: a line or two. */
+  words: string;
+  at?: string;
+  /** A second picture of the same one: a press on the picture cuts to it. */
+  other?: string;
+  otherAt?: string;
+  way?: { href: string; label: string; name?: string };
+}
+interface Props {
+  parts: Part[];
+  label: string;
+}
+const { parts, label } = Astro.props;
+const sizes = '(max-width: 899px) 120vw, 60vw';
+const shots = await Promise.all(
+  parts.map(async (one) => ({
+    first: await photo(one.img, sizes),
+    other: one.other && (await photo(one.other, sizes)),
+  })),
+);
+---
+
+<div class="cast" data-cast>
+  <ul
+    class="cast-names"
+    aria-label={label}
+    style={`--n:${parts.length};--em:${widest(parts.map((one) => one.name)).toFixed(3)}`}
+  >
+    {parts.map((one, i) => (
+      <li>
+        <button type="button" class:list={['cast-name', { on: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {one.name}
+          {one.role && <span class="cast-role">{one.role}</span>}
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="cast-shots">
+    {parts.map((one, i) => (
+      <figure
+        class:list={['cast-shot', { on: i === 0 }]}
+        style={
+          [one.at && `--at:${one.at}`, one.otherAt && `--at-2:${one.otherAt}`].filter(Boolean).join(';') || undefined
+        }
+      >
+        <img src={one.img} {...shots[i].first} alt={one.alt} loading="lazy" decoding="async" />
+        {one.other && (
+          <img class="cast-other" src={one.other} {...shots[i].other} alt="" loading="lazy" decoding="async" />
+        )}
+        <figcaption>
+          <span class="cast-words" set:html={one.words} />
+          {one.way && (
+            <a class="btn btn-red btn-sm" href={one.way.href} aria-label={one.way.name}>
+              {one.way.label}
+            </a>
+          )}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+
+<script>
+  import '../scripts/cast';
+</script>

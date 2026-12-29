@@ -2,11 +2,8 @@
 // of its own). CHROME: its path, where it isn't found by itself.
 import { chromium } from 'playwright-core';
 
-/** Draws in 3D without a graphics card, slowly. */
-export const SOFTWARE = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-
-export const openBrowser = (args = []) =>
+export const openBrowser = () =>
   chromium.launch({
     ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
-    args: ['--hide-scrollbars', ...args],
+    args: ['--hide-scrollbars'],
   });

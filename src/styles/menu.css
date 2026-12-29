@@ -1,384 +1,172 @@
-/* The menu page (menu.astro). Under the page's head, the bar's card: three tabs, the chosen list, and that tab's film in an
-   opening in the wall; then the hookah lounge. Each tab is as long as its own list. */
-
-/* ---------- The card ---------- */
-.bm-in {
+/* The bar card (pages/[lang]/menu.astro): the chosen list's film at the left, as tall as the screen, and the list. */
+.menu {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'media' 'tabs' 'panels' 'note';
+  grid-template-columns: 40% minmax(0, 1fr);
 }
-.bm {
-  --lamp-x: 78%;
-  --lamp-y: -60px;
+.menu-film {
+  position: relative;
+  background: var(--room);
 }
-.bm-media {
-  grid-area: media;
-  aspect-ratio: 4 / 5;
+.menu-film > div {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 420px;
+  overflow: hidden;
 }
-.bm-tabs {
-  grid-area: tabs;
-}
-/* a mark with no size standing where the tabs start: menu.astro watches it to know when the tabs are stuck */
-.bm-pin {
-  grid-area: tabs;
-  align-self: start;
-  height: 0;
-  pointer-events: none;
-}
-.bm-panels {
-  grid-area: panels;
-  min-width: 0;
-  margin-top: 18px;
-}
-/* the price note: the list's last line */
-.bm-note {
-  grid-area: note;
-  margin-top: clamp(4px, 1vw, 14px);
-  font: 400 var(--text)/1.5 var(--f-text);
-  color: var(--ash);
-  text-wrap: balance;
-}
-
-/* ---------- The film: one for each tab ---------- */
-.bm-pic {
-  display: none;
+.menu-film figure {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition:
-    opacity 0.7s ease,
-    display 0.7s allow-discrete;
+  visibility: hidden;
 }
-.bm-pic.on {
-  display: block;
-  opacity: 1;
+.menu-film .on {
+  visibility: visible;
 }
-@starting-style {
-  .bm-pic.on {
-    opacity: 0;
-  }
-}
-.bm-pic > :is(img, video) {
+.menu-film :is(img, video) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: var(--pos);
+  object-position: var(--at);
+}
+.menu-card {
+  padding: 0 var(--m) clamp(60px, 7vw, 110px) clamp(24px, 4vw, 72px);
 }
 
-/* ---------- The tabs ----------
-   Plain words over one hairline the list's width. The chosen one is white, and a line of the light lies on the hairline under it;
-   it slides from tab to tab (--x, --w: menu.astro). */
-.bm-tabs {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  background: linear-gradient(var(--rule-2), var(--rule-2)) 0 100% / 100% 1px no-repeat;
-}
-.tabs {
-  position: relative;
-  display: flex;
-  gap: clamp(28px, 3vw, 44px);
-  max-width: 100%;
-}
-.tabs button {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  height: 52px;
-  font: 400 15.5px/1 var(--f-text);
-  color: var(--ash);
-  white-space: nowrap;
-  transition:
-    color 0.3s var(--ease-out),
-    scale 0.2s ease;
-}
-.tabs button:active {
-  scale: 0.98;
-}
-.tabs button:hover {
-  color: var(--fg);
-}
-.tabs button[aria-selected='true'] {
-  color: #fff;
-}
-.tabs button:focus-visible {
-  outline-offset: 6px;
-}
-.tabs-ink {
-  position: absolute;
+/* the three words stay at the top of the screen while their list is read */
+.menu-tabs {
+  position: sticky;
+  top: 0;
   z-index: 2;
-  bottom: -0.5px;
-  left: 0;
-  width: var(--w, 0px);
-  height: 2px;
-  pointer-events: none;
-  translate: var(--x, 0px) 0;
-  background: var(--light);
-  transition:
-    translate 0.6s var(--ease-on),
-    width 0.6s var(--ease-on);
+  display: flex;
+  gap: clamp(20px, 2.6vw, 46px);
+  padding: clamp(18px, 2vw, 30px) 0;
+  background: var(--black);
 }
-@media (max-width: 599px) {
-  .tabs {
-    gap: 28px;
+html:not(.hdr-hide) .menu-tabs {
+  top: var(--hdr);
+}
+.menu-tabs button {
+  padding: 4px 0;
+  font: 900 clamp(34px, 4.1vw, 76px)/0.9 var(--f-display);
+  letter-spacing: var(--tight);
+  white-space: nowrap;
+  color: var(--dim);
+}
+.menu-tabs button[aria-selected='true'] {
+  color: var(--bone);
+}
+@media (hover: hover) {
+  .menu-tabs button:hover {
+    color: var(--bone);
   }
-  .tabs button {
-    height: 48px;
-    font-size: 15px;
-  }
 }
-
-/* without scripts: no tabs, the three lists one after another, each under its own heading */
-.bm-panel-h {
-  margin: 0 0 18px;
-  font: 400 var(--item)/1.15 var(--f-text);
-}
-.bm:not(.tabbed) .bm-tabs {
+.menu:not(.tabbed) .menu-tabs,
+.menu.tabbed .menu-name {
   display: none;
 }
-.bm:not(.tabbed) .bm-panel + .bm-panel {
-  margin-top: 56px;
-}
-/* with them, each panel's own heading is for screen readers only (the tab says it on screen), and the chosen list rises in */
-.bm.tabbed .bm-panel-h {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .bm.tabbed .bm-panel:not([hidden]) {
-    animation: bm-panel 0.6s var(--ease-out) both;
-  }
-}
-@keyframes bm-panel {
-  from {
-    opacity: 0;
-    translate: 0 10px;
-  }
-}
 
-/* ---------- The lists ---------- */
-.mgroup-h {
-  font: 400 var(--item)/1.15 var(--f-text);
-}
-/* A row: the name on the left, the price on the right, and for a drink its volume in a column of its own before the
-   price; the few words under a name run the whole width of the row. */
-.mrows {
+/* ---------- A list ---------- */
+.menu-list {
   display: grid;
+  gap: clamp(36px, 3.6vw, 64px) clamp(36px, 4vw, 80px);
+  padding-top: 14px;
 }
-.mrow {
+.menu-name {
+  grid-column: 1 / -1;
+  padding-top: 40px;
+}
+.menu-group h3 {
+  margin-bottom: 12px;
+  color: var(--ash);
+}
+.menu-group ul,
+ul.menu-group {
+  display: grid;
+  gap: 15px;
+}
+.menu-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 14px;
+  gap: 3px 22px;
   align-items: baseline;
-  padding: 11px 0;
 }
-.mrow .nm {
-  font: 400 var(--lead)/1.4 var(--f-text);
-  color: var(--fg);
+.menu-what,
+.menu-price {
+  font: 900 clamp(22px, 1.75vw, 31px)/1.04 var(--f-display);
+  letter-spacing: -0.02em;
 }
-.mrow .ds {
-  grid-column: 1 / -1;
-  margin-top: 4px;
-  font: 400 var(--text-s)/1.45 var(--f-text);
-  color: var(--ash);
-}
-.mrow .ds .own {
-  color: var(--fg-2);
-}
-.mrow .ds .desc + .own::before {
-  content: '·';
-  margin: 0 0.45em;
-  color: var(--ash);
-}
-/* the price, in white; «по запросу» in ash; «от» before the figure in ash, the rouble sign a little smaller and dimmer
-   after it */
-.mrow .pr {
-  justify-self: end;
-  font: 400 15.5px/1.05 var(--f-text);
-  font-variant-numeric: lining-nums tabular-nums;
+.menu-price {
   white-space: nowrap;
-  color: var(--fg);
 }
-.mrow .pr.req {
+.menu-what small {
+  margin-left: 0.3em;
+  font: 500 15px/1 var(--f-text);
+  letter-spacing: 0;
   color: var(--ash);
-}
-.mrow .pr-from {
-  margin-right: 0.4em;
-  color: var(--ash);
-}
-.mrow .pr-from-after {
-  margin: 0 0 0 0.25em;
-}
-.mrow .pr-cur {
-  font-size: 0.86em;
-  opacity: 0.62;
-}
-/* the volume: a size down and in ash, so the eye takes the price first */
-.mrow .vol {
-  justify-self: end;
-  font: 400 15px/1.05 var(--f-text);
-  font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
+}
+.menu-what .menu-own {
+  color: var(--hot);
+}
+.menu-under {
+  grid-column: 1;
+  font-size: 15.5px;
+  line-height: 1.35;
   color: var(--ash);
 }
-
-/* A group of the bar is one grid, and its rows share the group's columns: the volumes line up, right-aligned, whatever the
-   widths of the prices after them, and a volume never drops under its name. */
-.mgroup {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 14px;
-  break-inside: avoid;
-  padding-bottom: clamp(36px, 4vw, 60px);
+.menu-note {
+  margin-top: clamp(40px, 4vw, 64px);
 }
-.mgroup > * {
-  grid-column: 1 / -1;
-}
-.mgroup > .mgroup-h {
-  padding-bottom: 12px;
-}
-.mgroup > .mrow {
-  grid-template-columns: subgrid;
-}
-.mgroup .vol {
-  grid-column: 2;
-}
-.mgroup .pr {
-  grid-column: 3;
-}
-/* a dish never splits between the two columns */
-.bm-cols > .mrow {
-  break-inside: avoid;
-}
-
-/* ---------- Tablets and up: two columns where a list is long ---------- */
-@media (min-width: 600px) {
-  :is(#bar, #kitchen) .bm-cols {
-    columns: 2;
-    column-gap: clamp(40px, 4.4vw, 76px);
-  }
-  #entry .mrows {
+@media (min-width: 1200px) {
+  #bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(40px, 4.4vw, 76px);
   }
 }
 
-/* ---------- A computer: the tabs and the list on the left, the film on the right, staying in view ---------- */
-@media (min-width: 900px) {
-  .bm-in {
-    grid-template-columns: minmax(0, 1fr) clamp(300px, 31vw, 460px);
-    grid-template-areas: 'tabs media' 'panels media' 'note media';
-    grid-template-rows: auto auto 1fr;
-    column-gap: clamp(44px, 5.5vw, 96px);
-  }
-  .bm-media {
-    align-self: start;
-    position: sticky;
-    top: calc(var(--hdr) + 24px);
-    max-height: calc(100svh - var(--hdr) - 48px);
-    width: 100%;
-  }
-  .bm-panels {
-    margin-top: clamp(22px, 2.6vw, 40px);
-  }
+/* ---------- The steam cocktails ---------- */
+.steam .menu-card {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(26px, 2.8vw, 46px);
+  padding-top: clamp(60px, 7vw, 110px);
 }
-
-/* ---------- Phones: the film, then the tabs across the screen, then the list ----------
-   The tabs stay under the header while the list scrolls. */
-@media (max-width: 899px) {
-  .bm {
-    --lamp-x: 50%;
-  }
-  /* a little wider than tall, so the film leaves the tabs on the first screen */
-  .bm-media {
-    aspect-ratio: 6 / 5;
-    max-height: 42svh;
-    width: 100%;
-    margin-bottom: 14px;
-  }
-  .bm-tabs {
-    position: sticky;
-    top: var(--hdr);
-    margin: 0 calc(-1 * var(--pad));
-    padding: 0 var(--pad);
-    transition: translate 0.4s var(--ease-out);
-  }
-  /* stuck under the header, the tabs and the header's row above them take one colour, the wall's as it is seen, so the two are
-     one bar, over the grain as the header is */
-  .bm-tabs.is-stuck {
-    z-index: 41;
-    background: var(--wall-seen);
-  }
-  .bm-tabs.is-stuck::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 100%;
-    height: var(--hdr);
-    background: var(--wall-seen);
-    pointer-events: none;
-  }
-  html.hdr-hide .bm-tabs.is-stuck {
-    translate: 0 calc(-1 * var(--hdr));
-  }
-  .mgroup {
-    column-gap: 10px;
-  }
-  .mgroup > .mgroup-h {
-    padding-bottom: 8px;
-  }
-  .mrow {
-    column-gap: 10px;
-    padding: 10px 0;
-  }
+.steam .menu-group {
+  width: 100%;
+  max-width: 640px;
 }
-/* the narrowest phones: closer, so a drink's name, its volume and a long price share one line */
-@media (max-width: 374px) {
-  .mrow .nm {
-    font-size: 15.5px;
-  }
-  .mrow,
-  .mgroup {
-    column-gap: 8px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bm-tabs {
-    transition: none;
-  }
-}
-
-/* ---------- The hookah lounge: its picture (4:5), its words, the flavours and what it costs beside it ---------- */
-.hookah {
-  --lamp-x: 26%;
-}
-.hk {
-  align-items: center;
-}
-.hk-pic {
-  grid-column: 1 / span 5;
-}
-.hk-words {
-  grid-column: 7 / span 6;
-}
-.hk-words > .body {
+.steam-list {
+  line-height: 1.14;
   text-wrap: pretty;
 }
-.hk-list,
-.hk-offers {
-  width: 100%;
+.steam .loop {
+  z-index: 1;
 }
-.hk-list > .mgroup-h {
-  margin-bottom: 6px;
+
+@media (max-width: 899px) {
+  .menu {
+    display: block;
+  }
+  .menu-film > div {
+    position: relative;
+    height: min(110vw, 62svh);
+    min-height: 260px;
+  }
+  .menu-card,
+  .steam .menu-card {
+    padding: 0 var(--m) 60px;
+  }
+  .steam .menu-card {
+    padding-top: 30px;
+  }
+  .menu-tabs {
+    gap: 18px;
+    margin: 0 calc(-1 * var(--m));
+    padding: 16px var(--m) 14px;
+  }
+  .menu-tabs button {
+    font-size: min(35px, 8.9vw);
+  }
 }

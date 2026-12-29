@@ -14,8 +14,8 @@
         "en": "Courchevel: a blonde in white fur and crystals, a glass of champagne, falling snow",
         "zh": "Courchevel：身披白色皮草、佩戴水晶的金发女郎，一杯香槟，雪花飘落"
       },
-      "zoom": 1.2,
-      "drop": 18
+      "zoom": 1.62,
+      "at": "50% 33%"
     },
     {
       "slug": "velvet",
@@ -30,7 +30,9 @@
         "ru": "артистка в бархатном корсете и длинных перчатках на фоне багрового занавеса",
         "en": "Velvet: an artist in a velvet corset and opera gloves before a crimson curtain",
         "zh": "Velvet：身着天鹅绒束身衣、戴长手套的艺人，背后是深红色帷幕"
-      }
+      },
+      "zoom": 1.42,
+      "at": "50% 52%"
     },
     {
       "slug": "ritual",
@@ -45,7 +47,9 @@
         "ru": "девушка в кружевной маске среди чёрных свечей и багрового воска",
         "en": "Ritual: a woman in a lace mask among black candles and crimson wax",
         "zh": "Ritual：戴蕾丝面具的女子，身处黑色蜡烛与深红蜡油之间"
-      }
+      },
+      "zoom": 1.22,
+      "at": "50% 72%"
     }
   ],
   "past": [

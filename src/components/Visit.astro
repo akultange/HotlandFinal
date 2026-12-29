@@ -1,8 +1,8 @@
 ---
-// Finding the club (styles in styles/visit.css): the About page's contacts. The address and the way there at the left; at the
-// right when, and whatever the page adds under it (the ways to reach the club).
-import Address from './Address.astro';
+// Finding the club, at the end of О нас: the address across the page, the way there; when, and the ways to reach the club. The club's
+// number is not shown here: «Заказать звонок» and «Задать вопрос» open the window where a visitor leaves theirs (Ask.astro).
 import { visit } from '../data/content';
+import { wide } from '../data/letters';
 import { type Lang, ui, tr } from '../data/i18n';
 import { site } from '../data/site';
 import '../styles/visit.css';
@@ -12,38 +12,57 @@ interface Props {
 }
 const { lang, id } = Astro.props;
 const t = ui[lang];
-
-// When, and the shows. Each fact: its value up to the first comma, the rest as a note under it ("21:00–06:00" + "пт–сб до 07:00").
+const street = site.street[lang].replace(/\u00a0/g, ' ');
+// each fact: its value up to the first comma, the rest as a note under it («21:00–06:00» and «пт–сб до 07:00»)
 const facts = visit.rows.slice(0, 2).map((r) => {
   const [v, ...note] = tr(r.v, lang).split(/[,，]/);
   return { k: tr(r.k, lang), v, note: note.join(',').trim() };
 });
 ---
 
-<section class="sec vs lit" id={id} aria-labelledby={`${id}-h`}>
-  <div class="wrap vs-in">
-    <div class="vs-head">
-      <h2 class="t-l" id={`${id}-h`} set:html={tr(visit.title, lang)} />
-      <p class="vs-addr">
-        <Address lang={lang} />
-      </p>
-      <a class="btn btn-crimson" href={site.mapUrl} target="_blank" rel="noopener">
-        {t.directions}
-      </a>
-    </div>
-    <div class="vs-side">
-      <dl class="vs-facts">
-        {facts.map((f) => (
-          <div>
-            <dt>{f.k}</dt>
-            <dd>
-              {f.v}
-              {f.note && <span>{f.note}</span>}
-            </dd>
-          </div>
+<section class="sec visit" id={id} aria-labelledby={`${id}-h`} style={`--em:${wide(street).toFixed(3)}`}>
+  <h2 class="visit-h" id={`${id}-h`}>
+    {street}
+  </h2>
+  <div class="visit-in">
+    <dl class="visit-facts">
+      {facts.map((f) => (
+        <div>
+          <dt>{f.k}</dt>
+          <dd>
+            <b class="t-say">{f.v}</b>
+            {f.note && <span>{f.note}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <ul class="visit-ways">
+      <li>
+        <button class="way" type="button" data-contact="callback">
+          {t.callback}
+        </button>
+      </li>
+      <li>
+        <button class="way" type="button" data-contact="question">
+          {t.ask}
+        </button>
+      </li>
+      {/* a messenger the club doesn't have yet is left out: site.ts */}
+      {[
+        [t.whatsapp, site.whatsapp],
+        [t.telegram, site.telegram],
+      ]
+        .filter(([, href]) => href)
+        .map(([label, href]) => (
+          <li>
+            <a class="way" href={href} target="_blank" rel="noopener">
+              {label}
+            </a>
+          </li>
         ))}
-      </dl>
-      <slot />
-    </div>
+    </ul>
+    <a class="btn btn-red visit-go" href={site.mapUrl} target="_blank" rel="noopener">
+      {t.directions}
+    </a>
   </div>
 </section>

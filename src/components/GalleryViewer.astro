@@ -1,6 +1,6 @@
 ---
-// The gallery's full-screen viewer, for the photographs and the films (scripts/viewer.ts). The films have a name and a line
-// under it; the photographs carry no words (they are described for screen readers).
+// The gallery's viewer: the photographs and the films on the whole screen, one after another (scripts/viewer.ts). The films have a name
+// and a line under it; the photographs carry no words (they are described for screen readers).
 import { ui, tr, say, type Lang } from '../data/i18n';
 import { galleryPhotos, galleryFilms } from '../data/gallery';
 import { holdShort } from '../data/format';
@@ -11,14 +11,12 @@ interface Props {
 }
 const { lang } = Astro.props;
 const data = {
-  photos: galleryPhotos.map((p) => ({ src: p.src, ratio: p.ratio, alt: tr(p.alt, lang) })),
+  photos: galleryPhotos.map((p) => ({ src: p.src, alt: tr(p.alt, lang) })),
   films: galleryFilms.map((f) => ({
     src: f.src,
     srcPhone: f.srcPhone,
     poster: f.poster,
     posterPhone: f.posterPhone,
-    ratio: f.ratio,
-    ratioPhone: f.ratioPhone,
     cap: tr(f.cap, lang),
     alt: holdShort(tr(f.alt, lang), lang),
   })),
@@ -29,46 +27,31 @@ const label = {
 };
 ---
 
-<div
-  class="gxv"
-  id="gxv"
-  role="dialog"
-  aria-modal="true"
+<dialog
+  class="vw"
+  id="viewer"
   aria-label={label.photos}
   data-label-photos={label.photos}
   data-label-films={label.films}
-  hidden
   data-lenis-prevent
 >
-  <div class="gxv-veil"></div>
-  <div class="gxv-stage"></div>
-  <div class="gxv-ui">
-    <p class="gxv-n" aria-hidden="true">
-      <b></b>
-      <span></span>
-    </p>
-    <button class="gxv-close" type="button">
-      <span>{ui[lang].close}</span>
-      <i aria-hidden="true"></i>
-    </button>
-    <button class="gxv-nav gxv-prev" type="button" aria-label={say(lang, 'Предыдущее', 'Previous', '上一个')}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20 12H5M11 6l-6 6 6 6"></path>
-      </svg>
-    </button>
-    <button class="gxv-nav gxv-next" type="button" aria-label={say(lang, 'Следующее', 'Next', '下一个')}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 12h15M13 6l6 6-6 6"></path>
-      </svg>
-    </button>
-    <div class="gxv-cap" aria-live="polite">
-      <p class="gxv-t"></p>
-      <p class="gxv-d"></p>
-    </div>
-  </div>
-</div>
-<script type="application/json" id="gxv-data" is:inline set:html={JSON.stringify(data)} />
+  <div class="vw-stage"></div>
+  <p class="vw-n" aria-hidden="true"></p>
+  <button class="vw-close" type="button" aria-label={ui[lang].close}>
+    <i aria-hidden="true"></i>
+  </button>
+  <button class="vw-go vw-prev" type="button" aria-label={say(lang, 'Предыдущее', 'Previous', '上一个')}></button>
+  <button class="vw-go vw-next" type="button" aria-label={say(lang, 'Следующее', 'Next', '下一个')}></button>
+  <p class="vw-cap" aria-live="polite">
+    <b></b>
+    <span></span>
+  </p>
+</dialog>
+<script type="application/json" id="viewer-data" is:inline set:html={JSON.stringify(data)} />
 <script>
   import { viewer } from '../scripts/viewer';
-  viewer(document.getElementById('gxv')!, JSON.parse(document.getElementById('gxv-data')!.textContent!));
+  viewer(
+    document.getElementById('viewer') as HTMLDialogElement,
+    JSON.parse(document.getElementById('viewer-data')!.textContent!),
+  );
 </script>

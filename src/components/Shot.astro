@@ -1,0 +1,84 @@
+---
+// A SHOT: one picture or film from edge to edge (or two or three side by side, with nothing between them), its name and a line on it.
+// As a page's opening (`open`) its name is the page's own, across the whole width at the foot, as the club's stands in the opening
+// film. Styles: styles/shot.css.
+import { photo } from '../data/images';
+import { media } from '../data/content';
+import { widest } from '../data/letters';
+import { PHONE } from '../data/screens';
+import { inlineScript } from '../data/inline';
+import '../styles/shot.css';
+export interface Take {
+  img: string;
+  imgPhone?: string;
+  film?: string;
+  filmPhone?: string;
+  alt: string;
+  /** Which part a frame of another shape keeps (CSS object-position). */
+  at?: string;
+}
+interface Props {
+  takes: Take[];
+  name: string;
+  /** May hold markup. */
+  line?: string;
+  open?: boolean;
+  /** An upright picture on a wide screen: it stands at the right, the words at the left. */
+  side?: boolean;
+  id?: string;
+}
+const { takes, name, line, open = false, side = false, id } = Astro.props;
+const Name = open ? 'h1' : 'h2';
+const vw = side ? 58 : Math.round(100 / takes.length);
+const sets = await Promise.all(
+  takes.map((one) => photo(media(one.img), `(max-width: 899px) ${takes.length > 1 ? 60 : 160}vw, ${vw}vw`, !open)),
+);
+const poster = await inlineScript('poster');
+---
+
+<section
+  class:list={['shot', { 'shot-open': open, 'shot-side': side, 'shot-more': takes.length > 1 }]}
+  id={id}
+  style={`--em:${widest([name]).toFixed(3)}`}
+>
+  <div class="shot-row">
+    {takes.map((one, i) => (
+      <figure class="shot-pic" style={one.at && `--at:${one.at}`}>
+        {one.film ? (
+          <>
+            <video
+              muted
+              loop
+              playsinline
+              preload="none"
+              data-autoplay
+              data-poster={media(one.img)}
+              data-poster-phone={one.imgPhone && media(one.imgPhone)}
+              aria-label={one.alt}
+            >
+              {one.filmPhone && <source src={media(one.filmPhone)} type="video/mp4" media={PHONE} />}
+              {/* a phone with a picture of its own and no film of its own keeps the picture */}
+              <source
+                src={media(one.film)}
+                type="video/mp4"
+                media={one.imgPhone && !one.filmPhone ? '(min-width: 900px)' : undefined}
+              />
+            </video>
+            <script is:inline set:html={poster} />
+          </>
+        ) : (
+          <img src={media(one.img)} {...sets[i]} alt={one.alt} loading={open ? 'eager' : 'lazy'} decoding="async" />
+        )}
+      </figure>
+    ))}
+  </div>
+  <div class="shot-words">
+    <Name class="shot-name">{name}</Name>
+    {line && <p class="shot-line" set:html={line} />}
+    {Astro.slots.has('default') && (
+      <div class="shot-act">
+        <slot />
+      </div>
+    )}
+  </div>
+</section>

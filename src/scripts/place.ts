@@ -47,8 +47,7 @@ export function box(el: Element, at = pageY()) {
 }
 
 /* ---------- One frame for everything that follows the scroll ----------
-   Several parts follow the page's scroll: the wall's break, the header, the hero's logo, the club's
-   cards. */
+   Several parts follow the page's scroll: the header, a song's words. */
 let y = pageY();
 let vw = innerWidth,
   vh = innerHeight;
@@ -80,8 +79,7 @@ const run = () => {
 const queue = () => {
   if (!queued) queued = requestAnimationFrame(run);
 };
-// caught on its way down, before anything else hears of it: GSAP's ScrollTrigger listens on the document, which hears
-// a page's scroll before the window does; a sideways strip's own scroll is not the page's
+// caught on its way down, before anything else hears of it; a sideways strip's own scroll is not the page's
 addEventListener(
   'scroll',
   (e) => {
@@ -110,7 +108,7 @@ export function follow(draw: (y: number) => void, near = true) {
   const p: Part = { draw, near, asked: false };
   parts.push(p);
   return {
-    /** Draw on the next frame (the page changed under it: measured again, its screen turned, its 3D arrived). */
+    /** Draw on the next frame (the page changed under it: measured again, its screen turned). */
     ask() {
       p.asked = true;
       queue();

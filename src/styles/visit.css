@@ -1,67 +1,51 @@
-/* Finding the club (Visit.astro): the About page's contacts. */
-.vs {
-  --lamp-x: 21%;
-}
-.vs-in {
-  display: grid;
-  gap: clamp(36px, 5vw, 96px);
-}
-.vs-head {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-}
-/* the street on one line, the city under it */
-.vs-addr {
-  margin: clamp(14px, 1.6vw, 24px) 0 var(--act-gap);
-  font: 400 clamp(21px, 1.9vw, 31px)/1.3 var(--f-text);
-}
-.vs-addr .adr-city {
-  display: block;
-  color: var(--ash);
-}
-.vs-addr .adr-sep {
-  display: none;
-}
-.vs-side {
-  display: grid;
-  gap: clamp(32px, 3.2vw, 56px);
-}
-.vs-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px clamp(20px, 4vw, 72px);
-}
-.vs-facts dt {
-  font: 400 var(--text)/1.3 var(--f-text);
-  color: var(--ash);
-}
-.vs-facts dd {
-  margin-top: 10px;
-  font: 400 clamp(23px, 2.3vw, 38px)/1.1 var(--f-text);
-  font-variant-numeric: lining-nums;
-  letter-spacing: var(--track-h);
+/* Finding the club (components/Visit.astro). */
+.visit-h {
+  margin-bottom: clamp(40px, 5vw, 86px);
+  font: 900 calc((100vw - 2 * var(--m) - 12px) / var(--em))/0.8 var(--f-display);
+  letter-spacing: var(--tight);
   white-space: nowrap;
 }
-.vs-facts dd span {
+.visit-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  gap: 40px 4vw;
+  align-items: start;
+}
+.visit-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px clamp(36px, 5vw, 96px);
+}
+.visit-facts :is(dt, dd span) {
   display: block;
-  margin-top: 8px;
-  font-size: var(--text);
-  letter-spacing: 0;
   color: var(--ash);
 }
-@media (min-width: 900px) {
-  .vs-in {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
+.visit-facts b {
+  display: block;
+  margin: 8px 0 6px;
+}
+.visit-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 30px;
 }
 @media (max-width: 899px) {
-  .vs-facts {
-    column-gap: 16px;
-  }
-}
-@media (max-width: 359px) {
-  .vs-facts dd {
+  .visit-h {
+    /* two lines: the street, then its number */
+    margin-bottom: 34px;
+    font-size: 17.6vw;
+    line-height: 0.84;
     white-space: normal;
   }
+  .visit-in {
+    display: grid;
+    grid-template-columns: none;
+    gap: 34px;
+  }
+  .visit-go {
+    justify-self: start;
+  }
+}
+:root[lang='zh-Hans'] .visit-h {
+  line-height: 1.06;
 }

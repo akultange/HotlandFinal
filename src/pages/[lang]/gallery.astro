@@ -1,12 +1,12 @@
 ---
-// The gallery: the page's name with the nights beside it, each a way straight to its photographs; the photographs by night and
-// the films (Gallery.astro); the full-screen viewer they open in (GalleryViewer.astro).
+// Медиа: the sign; the nights, each a way straight to its photographs; the photographs by night and the films (Gallery.astro); the
+// viewer they open in (GalleryViewer.astro).
 import Base from '../../layouts/Base.astro';
-import PageTitle from '../../components/PageTitle.astro';
 import Gallery from '../../components/Gallery.astro';
 import GalleryViewer from '../../components/GalleryViewer.astro';
-import { tr, langPaths, say, type Lang } from '../../data/i18n';
-import { galleryText, galleryNights } from '../../data/gallery';
+import Sign from '../../components/Sign.astro';
+import { type Lang, tr, say, langPaths } from '../../data/i18n';
+import { galleryNights, galleryText } from '../../data/gallery';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -17,13 +17,12 @@ const parts = [
 ---
 
 <Base lang={lang} title={tr(galleryText.title, lang)} description={tr(galleryText.description, lang)}>
-  <PageTitle title={tr(galleryText.title, lang)} sub={say(lang, 'Клуб изнутри', 'Inside the club', '俱乐部内部')}>
-    <nav class="gal-nav" aria-label={say(lang, 'Вечера', 'The nights', '活动之夜')}>
-      {parts.map((part) => (
-        <a href={`#${part.id}`}>{part.name}</a>
-      ))}
-    </nav>
-  </PageTitle>
+  <Sign page lines={[tr(galleryText.title, lang)]} wall="left" />
+  <nav class="gal-nav" aria-label={say(lang, 'Вечера', 'The nights', '活动之夜')}>
+    {parts.map((part) => (
+      <a href={`#${part.id}`}>{part.name}</a>
+    ))}
+  </nav>
   <Gallery lang={lang} />
   <GalleryViewer lang={lang} />
 </Base>

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { after, before, test } from 'node:test';
-import { SOFTWARE, openBrowser } from '../tools/pictures/browser.mjs';
+import { openBrowser } from '../tools/pictures/browser.mjs';
 import { SECRET, missing, serve } from './server.mjs';
 
 let skip = missing,
@@ -10,7 +10,7 @@ let skip = missing,
   browser;
 if (!skip)
   try {
-    browser = await openBrowser(SOFTWARE);
+    browser = await openBrowser();
   } catch {
     skip = 'Chrome is not found';
   }
@@ -74,11 +74,6 @@ for (const [screen, options] of [
       assert.deepEqual(page.wrong, [], path);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(wide <= 0, `${path}: ${wide}px wider than the screen`);
-      const off = await page.evaluate(() => {
-        const { top, bottom } = document.querySelector('[data-wall]').getBoundingClientRect();
-        return Math.max(Math.abs(top + scrollY), Math.abs(document.documentElement.scrollHeight - bottom - scrollY));
-      });
-      assert.ok(off <= 1, `${path}: the wall and the page end ${off}px apart`);
       await page.context().close();
     }
   });
@@ -114,16 +109,13 @@ test('the 18+ door stands until the key is pressed, and is not asked again on th
   await page.context().close();
 });
 
-/** A phone at the 18+ door. card: with a graphics card; line: what the browser says of its line; slow: a line that is. */
-async function atDoor({ card = false, line, slow = false }) {
-  const context = await browser.newContext(PHONE);
-  await context.addInitScript(
-    (says) => {
-      if (says.card) window.__hlGL = true;
-      if (says.line) Object.defineProperty(Navigator.prototype, 'connection', { get: () => says.line });
-    },
-    { card, line },
-  );
+/** A phone at the 18+ door. line: what the browser says of its line; slow: a line that is. */
+async function atDoor({ line, slow = false, ...options }) {
+  const context = await browser.newContext({ ...PHONE, ...options });
+  if (line)
+    await context.addInitScript((says) => {
+      Object.defineProperty(Navigator.prototype, 'connection', { get: () => says });
+    }, line);
   const page = await context.newPage();
   if (slow) {
     const speed = 1_500_000 / 8;
@@ -135,38 +127,92 @@ async function atDoor({ card = false, line, slow = false }) {
   await page.goto(`${site.address}/ru/`, { waitUntil: 'commit' });
   return page;
 }
-const SCENE = /three\.module|slab-/;
+const FALL = /img\/key\/drop/;
 
-test('without a graphics card, on a slow line or saving data, the key opens the page at once', { skip }, async () => {
-  const visitors = {
-    'no graphics card': {},
-    'a slow line': { card: true, slow: true },
-    'saving data': { card: true, line: { effectiveType: '4g', saveData: true } },
-  };
-  for (const [name, visitor] of Object.entries(visitors)) {
-    const page = await atDoor(visitor);
-    await page.locator('.gk.is-rest').waitFor();
-    await page.locator('[data-gate-yes]').click();
-    await page.waitForFunction(() => document.documentElement.classList.contains('age-ok'), null, { timeout: 4000 });
-    assert.ok(!(await page.locator('#gate').isVisible()), name);
-    assert.ok(!page.asked.some((url) => SCENE.test(url)), `${name}: the 3D scene was asked for`);
-    await page.context().close();
-  }
-});
+test(
+  'on a slow line, saving data or with less motion asked for, the key opens the page at once',
+  { skip },
+  async () => {
+    const visitors = {
+      'a slow line': { slow: true },
+      'saving data': { line: { effectiveType: '4g', saveData: true } },
+      'less motion': { reducedMotion: 'reduce' },
+    };
+    for (const [name, visitor] of Object.entries(visitors)) {
+      const page = await atDoor(visitor);
+      await page.locator('.gk.is-rest').waitFor();
+      await page.locator('[data-gate-yes]').click();
+      await page.waitForFunction(() => document.documentElement.classList.contains('age-ok'), null, { timeout: 4000 });
+      assert.ok(!(await page.locator('#gate').isVisible()), name);
+      assert.ok(!page.asked.some((url) => FALL.test(url)), `${name}: the film of the key was asked for`);
+      await page.context().close();
+    }
+  },
+);
 
 test('a line the browser has not measured yet is not taken for a slow one', { skip }, async () => {
   // what Chrome says of any line until then
-  const page = await atDoor({ card: true, line: { effectiveType: '4g', downlink: 1.45 } });
-  await page.waitForRequest(SCENE);
+  const page = await atDoor({ line: { effectiveType: '4g', downlink: 1.45 } });
+  await page.waitForRequest(FALL);
   await page.context().close();
 });
 
-test('with the break running the page still answers a press', { skip }, async () => {
-  const page = await open('/ru/membership/?gl=3d');
-  await page.waitForSelector('html.breaks', { timeout: 20000 });
-  const next = page.locator('.zones [data-op-key]').nth(2);
-  await next.click();
-  assert.equal(await next.getAttribute('aria-expanded'), 'true');
+test('the key can be pressed while it falls, and leads in once', { skip }, async () => {
+  const page = await atDoor({ reducedMotion: 'no-preference' });
+  await page.locator('.gk.is-playing').waitFor({ timeout: 15_000 });
+  await page.locator('[data-gate-yes]').click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('age-ok'), null, { timeout: 8000 });
+  assert.equal(await page.locator('.gk').count(), 1, 'the second half of the door is left on the page');
+  assert.equal(await page.locator('body > [inert]').count(), 0, 'the page is still out of reach');
+  await page.context().close();
+});
+
+test('a sign is hit when it is reached, and not before', { skip }, async () => {
+  const page = await open('/ru/', { reducedMotion: 'no-preference' });
+  const sign = page.locator('.sign').first();
+  const is = (name) => sign.evaluate((el, n) => el.classList.contains(n), name);
+  assert.ok(!(await is('is-hit')));
+  await sign.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await page.waitForSelector('.sign.is-ready.is-lit.is-hit', { timeout: 15_000 });
+  await page.context().close();
+});
+
+test('the words on the wall are said once', { skip }, async () => {
+  const page = await open('/ru/about/');
+  const tree = await page.locator('main').ariaSnapshot();
+  for (const words of ['heading "О нас"', 'heading "Правила дома"', 'Фото и видео в зале запрещены'])
+    assert.equal(tree.replaceAll('\u00a0', ' ').split(words).length - 1, 1, words);
+  await page.context().close();
+});
+
+test("a resident's name shows her picture, by a press or by the arrows", { skip }, async () => {
+  const page = await open('/ru/');
+  const names = page.locator('#models .cast-name, .cast .cast-name');
+  const shown = () => page.locator('.cast-shot.on img').first().getAttribute('src');
+  const first = await shown();
+  await names.nth(2).click();
+  assert.equal(await names.nth(2).getAttribute('aria-pressed'), 'true');
+  const third = await shown();
+  assert.notEqual(third, first);
+  await page.keyboard.press('ArrowDown');
+  assert.notEqual(await shown(), third);
+  await page.context().close();
+});
+
+test('a photograph opens on the whole screen and gives the focus back', { skip }, async () => {
+  const page = await open('/ru/gallery/');
+  const one = page.locator('[data-view=photos]').nth(1);
+  await one.click();
+  await page.waitForSelector('#viewer[open] img');
+  const src = () => page.locator('#viewer img').getAttribute('src');
+  const was = await src();
+  await page.keyboard.press('ArrowRight');
+  assert.notEqual(await src(), was);
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await src(), was);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#viewer:not([open])', { state: 'attached' });
+  assert.ok(await one.evaluate((el) => el === document.activeElement));
   await page.context().close();
 });
 
@@ -255,18 +301,6 @@ test("the menu's tabs are worked with the arrows", { skip }, async () => {
   assert.ok(!(await page.locator('#bar').isVisible()));
   await page.keyboard.press('End');
   assert.equal(await chosen(), 'tab-entry');
-  await page.context().close();
-});
-
-test('a headline that rises out of its mask keeps the tops of its Й and Ё', { skip }, async () => {
-  const page = await open('/ru/', { reducedMotion: 'no-preference' });
-  // the masks are the text splitter's own, so no page names their class: styles/motion.css
-  await page.waitForSelector('main .sl-mask', { state: 'attached', timeout: 15_000 });
-  const room = await page
-    .locator('main .sl-mask')
-    .first()
-    .evaluate((m) => parseFloat(getComputedStyle(m).paddingTop) / parseFloat(getComputedStyle(m).fontSize));
-  assert.ok(room >= 0.15, `${room}em above the line`);
   await page.context().close();
 });
 

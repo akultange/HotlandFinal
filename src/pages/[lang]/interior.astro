@@ -1,11 +1,35 @@
 ---
-// Интерьер: the walk in through the club's rooms, in its photographs and films (components/InteriorPage.astro,
-// data/spaces.ts), reached from the menu only; its texts and its own interior photographs come from the club later.
-import InteriorPage from '../../components/InteriorPage.astro';
-import { type Lang, langPaths } from '../../data/i18n';
+// Интерьер: the walk through the club's rooms, a shot to each, in the order a guest walks it (data/spaces.ts). Reached from the menu.
+// Its own photographs come from the club later.
+import Base from '../../layouts/Base.astro';
+import Shot from '../../components/Shot.astro';
+import { interior as page, karaoke } from '../../data/spaces';
+import { take } from '../../data/take';
+import { type Lang, tr, ui, langPaths } from '../../data/i18n';
+import { keepShort } from '../../data/format';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const keep = (s: string) => keepShort(s, lang);
 ---
 
-<InteriorPage lang={lang} />
+<Base lang={lang} title={tr(page.title, lang)} description={tr(page.lead, lang)}>
+  <Shot open name={tr(page.title, lang)} line={keep(tr(page.lead, lang))} takes={[take(page.open, lang)]}>
+    <a class="btn btn-red in-bar" href={`/${lang}/booking/`}>
+      {t.bookTable}
+    </a>
+  </Shot>
+  {page.stops.map((stop) => (
+    <Shot
+      name={tr(stop.name, lang)}
+      line={stop.line && keep(tr(stop.line, lang))}
+      takes={stop.rooms.map((room) => take(room, lang))}
+    />
+  ))}
+  <Shot name={tr(karaoke.title, lang)} line={keep(tr(karaoke.lead, lang))} takes={[take(karaoke.rooms[1], lang)]}>
+    <a class="btn" href={`/${lang}/karaoke/`}>
+      {t.more}
+    </a>
+  </Shot>
+</Base>

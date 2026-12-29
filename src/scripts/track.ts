@@ -1,6 +1,6 @@
 // Anonymous counts: page views and taps on booking, call, WhatsApp, Telegram, directions and the club's channel, sent
 // to the site's own /api/event, which keeps them in a monthly file. No cookies, no personal data. (Once a visitor has
-// accepted Yandex Metrica in the cookie card, each tap is also a Metrica goal of the same name.)
+// accepted Yandex Metrica, each tap is also a Metrica goal of the same name.)
 
 /** The site's own address (data/site.ts, by way of astro.config.ts): a copy anywhere else has no server to count. */
 declare const __HOME__: string;

@@ -1,0 +1,228 @@
+/* A sign (components/Sign.astro). In the dark the words are only just there. The light strikes, the wall is seen, and then it is hit:
+   the break runs out from the blow in a quarter of a second, the word's halves jump apart, the ground shakes, and that is all.
+   Without scripts, or for less motion, the wall simply stands broken and lit.
+
+   The pieces are pictures of light (tools/wall): multiplied over dark stone and white paint they give the wall as it would be seen,
+   so the words are real text in any language. All of it is laid out in one box of the pictures' own proportions (.sign-in; --wide,
+   walls.css: its width over its height, in hundredths), which covers the sign however tall or wide the screen is. */
+
+@property --hit {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 118%;
+}
+.sign {
+  --stone: #1d1f21;
+  --paint: #fff;
+  --jump: 0.62cqw; /* how far each half goes */
+  --top: 0; /* which end of the wall is seen, where the sign is lower than it */
+  --bottom: auto;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  min-height: 460px;
+  container-type: size;
+  color: var(--paint);
+  background: #000;
+}
+/* a page's name: under the header's black, lower than the screen */
+.sign-page {
+  height: clamp(320px, 64svh, 760px);
+  min-height: 0;
+  margin-top: var(--hdr);
+}
+.sign-in {
+  position: absolute;
+  left: 50%;
+  top: var(--top);
+  bottom: var(--bottom);
+  width: max(100cqw, calc(100cqh * var(--wide) / 100));
+  aspect-ratio: calc(var(--wide) / 100);
+  translate: -50% 0;
+}
+/* the last one stands on the footer: its break ends where the light of the name's L begins */
+.sign-side {
+  --top: auto;
+  --bottom: 0;
+}
+.sign-in > *,
+.sign-half,
+.sign :is(.sign-light, .sign-hole, .sign-dark) {
+  position: absolute;
+  inset: 0;
+}
+.sign-whole,
+.sign-broken {
+  isolation: isolate;
+  background: var(--stone);
+}
+.sign-light {
+  background: var(--lit) 0 0 / 100% 100%;
+  mix-blend-mode: multiply;
+}
+.sign-broken .sign-light {
+  background-image: var(--lit-broken);
+}
+.sign-hole {
+  background: var(--hole) 0 0 / 100% 100%;
+}
+/* where the eye is when the blow falls (scripts/signs.ts) */
+.sign-mid {
+  position: absolute;
+  top: min(50%, 34svh);
+  width: 1px;
+  height: 1px;
+}
+/* until its pictures are here, the wall is flat */
+.sign:not(.is-ready) :is(.sign-light, .sign-hole) {
+  background: none;
+}
+.sign:not(.is-ready) .sign-broken {
+  visibility: hidden;
+}
+
+/* ---------- The words ---------- */
+.sign-word {
+  position: absolute;
+  inset: var(--top) 0 var(--bottom);
+  height: 100cqh; /* what is seen of the wall */
+  display: grid;
+  place-content: center;
+  font: 900 min(calc(93cqw / var(--em)), calc(84cqh / var(--n)))/0.82 var(--f-display);
+  letter-spacing: var(--tight);
+  text-align: center;
+  white-space: nowrap;
+}
+.sign-word span {
+  display: block;
+  /* the letters' own middle, not the line's */
+  translate: 0 -0.035em;
+}
+/* from the left; the blow falls beside it, or on the last letters of a long one */
+.sign-page .sign-word {
+  left: calc(50% - 50cqw + var(--m));
+  right: auto;
+  place-content: center start;
+  font-size: min(calc((100cqw - 2 * var(--m) - 6px) / var(--em)), calc(86cqh / var(--n)));
+  text-align: left;
+}
+:root[lang='zh-Hans'] .sign-word {
+  line-height: 1.04;
+}
+
+/* ---------- The blow ---------- */
+.sign-broken {
+  -webkit-mask-image: radial-gradient(
+    circle farthest-corner at var(--bx) var(--by),
+    #000 calc(var(--hit) - 8%),
+    transparent var(--hit)
+  );
+  mask-image: radial-gradient(
+    circle farthest-corner at var(--bx) var(--by),
+    #000 calc(var(--hit) - 8%),
+    transparent var(--hit)
+  );
+}
+.sign-half {
+  clip-path: var(--one);
+  transform: translate(calc(var(--jump) * -1), calc(var(--jump) * 0.62)) rotate(-0.35deg);
+}
+.sign-half + .sign-half {
+  clip-path: var(--two);
+  transform: translate(var(--jump), calc(var(--jump) * -0.62)) rotate(0.2deg);
+}
+.sign-dark {
+  background: #040506;
+  opacity: 0;
+}
+html.motion .sign:not(.is-lit) .sign-dark {
+  opacity: 0.87;
+}
+html.motion .sign:not(.is-hit) {
+  --hit: 0%;
+}
+html.motion .sign:not(.is-hit) .sign-half {
+  transform: none;
+}
+html.motion .sign.is-lit .sign-dark {
+  animation: sign-strike 0.36s steps(1, end);
+}
+/* a lamp that catches: on, almost out, on, out, on */
+@keyframes sign-strike {
+  0% {
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  42% {
+    opacity: 0.1;
+  }
+  68% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+html.motion .sign.is-hit {
+  animation: sign-jolt 0.24s linear;
+}
+html.motion .sign.is-hit .sign-in {
+  transition: --hit 0.26s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+html.motion .sign.is-hit .sign-half {
+  transition: transform 0.13s cubic-bezier(0.1, 0.9, 0.2, 1) 0.03s;
+}
+@keyframes sign-jolt {
+  14% {
+    translate: -7px 5px;
+  }
+  32% {
+    translate: 5px -4px;
+  }
+  55% {
+    translate: -3px 2px;
+  }
+  78% {
+    translate: 1px -1px;
+  }
+}
+
+/* ---------- On a phone: the upright walls ---------- */
+@media (max-width: 899px) and (orientation: portrait), (max-width: 899px) and (min-height: 501px) {
+  .sign {
+    --jump: 1.5cqw;
+    height: 78svh;
+    min-height: 420px;
+  }
+  /* where the wall was hit for it, however much of the wall is seen */
+  .sign-word {
+    height: 100%;
+  }
+  .sign-page {
+    --top: auto;
+    --bottom: 0;
+    height: clamp(270px, 52svh, 500px);
+    min-height: 0;
+  }
+  /* above the blow */
+  .sign-page .sign-word {
+    height: 100cqh;
+    place-content: start;
+    padding-top: 26px;
+    font-size: min(calc((100cqw - 2 * var(--m) - 4px) / var(--em)), calc(48cqh / var(--n)));
+  }
+}
+/* a phone on its side: the wide walls, the word and the blow, no more */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sign,
+  .sign-page {
+    height: 100svh;
+    min-height: 0;
+  }
+  .sign-page {
+    height: calc(100svh - var(--hdr));
+  }
+}

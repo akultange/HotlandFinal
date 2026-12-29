@@ -1,24 +1,20 @@
 ---
 // The club's logo, as the club drew it: HOTLAND in its thin wide capitals, and at the L the glowing sign, a needle of
 // red light with its aura, its white-hot core and the L's foot lit as its spur, and the letters beside it catching
-// the light. Every shape and gradient is the club's own artwork (data/art-steel.ts, data/art.ts).
-import { logoDark } from '../data/art';
-import { logoSteel } from '../data/art-steel';
+// the light. Every shape and gradient is the club's own artwork (data/art-steel.ts).
+import { logoSteel as L } from '../data/art-steel';
 interface Props {
   /** In px; without it the stylesheet's. */
   height?: number;
   /** The glowing sign whole, or shortened to a small logo's room. */
   sign?: 'full' | 'tight';
-  /** Steel on the dark ground; dark, for the steel card. */
-  tone?: 'steel' | 'dark';
   class?: string;
 }
-const { height, sign = 'full', tone = 'steel', class: cls } = Astro.props;
-const L = tone === 'dark' ? logoDark : logoSteel;
+const { height, sign = 'full', class: cls } = Astro.props;
 ---
 
 <svg
-  class:list={['logo', `logo-${tone}`, cls]}
+  class:list={['logo', cls]}
   viewBox={`0 ${L.top} ${L.box[2]} ${L.foot - L.top}`}
   style={height ? `height:${height}px` : undefined}
   aria-hidden="true"

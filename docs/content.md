@@ -16,9 +16,8 @@ A night is an entry in `src/data/events.json`, under `coming`:
 ```
 
 `slug` is the night's short name, in Latin letters, never used twice. The photograph and the film go into `public/media/`; a
-night can do without a film. Where the figure stands too small or too high in the frame: `"zoom": 1.2` brings her nearer,
-`"drop": 18` lowers her by that many per cent (a minus raises her), `"pos": "50% 30%"` names the part of the photograph to
-keep in view.
+night can do without a film. Where the figure stands too small or too high in the frame, `"zoom": 1.2` brings her nearer and
+`"at": "50% 30%"` names the part of the photograph to keep in view.
 
 Look at it with `npm run dev`; after `npm run build`, `npm test` says what is missing or misspelt.
 
@@ -30,12 +29,11 @@ A night whose date has passed leaves the site by itself. When its photographs ar
 Into `public/media/`, as WebP, about 2000 px on the long side. The build makes the smaller copies. Describe each in words
 (`alt`): that is what search engines and screen readers get.
 
-The site has one look, whatever a photograph was lit with: purple and pink turn to the club's crimson, blue cools into
-steel, skin stays warm. Give a new one the same:
+The site has one look, whatever a photograph was lit with: hard black and white, only the red left. Give a new one the same. Put
+it as it was shot, already as WebP or MP4 and under its final name, into a folder's `media/`, and:
 
 ```sh
-python3 tools/grade/grade.py photo.jpg public/media/name.webp
-python3 tools/grade/grade.py film.mov  public/media/name.mp4      # --room: for one as wide as the screen
+python3 tools/film/grade.py FOLDER name      # without a name, all that is in the folder
 ```
 
 ## Films
@@ -43,13 +41,9 @@ python3 tools/grade/grade.py film.mov  public/media/name.mp4      # --room: for 
 Short, silent, H.264 in MP4, up to 1280 px wide, a megabyte or two. A film replaces a photograph only while it plays, so
 its first frame should be that photograph's.
 
-The film on the home page's first screen has a light copy beside each cut (`hero-d-light.mp4`, `hero-m-light.mp4`), for a slow
-line. When that film changes, so do they:
-
-```sh
-ffmpeg -i hero-d.mp4 -vf scale=960:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-d-light.mp4
-ffmpeg -i hero-m.mp4 -vf scale=480:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-m-light.mp4
-```
+The film the home page opens with is cut from the club's others: which shots, and from where, is the list `OPENING` in
+`tools/film/grade.py`. `python3 tools/film/grade.py FOLDER opening` makes it whole: the wide cut and the upright one, the light copy of
+each for a slow line, and their first frames. Its two lines, and when each stands, are in `src/data/opening.ts`.
 
 ## The icons and the link preview
 

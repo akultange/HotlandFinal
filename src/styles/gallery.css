@@ -1,104 +1,84 @@
-/* The gallery (Gallery.astro): the nights one under another, then the films. A row is as wide as the page, and its pictures stand in
-   it at one height, never taller than the screen: each takes a share of the width by its own proportions (--r). On a phone they
-   stand two and two. */
-.gal {
-  --lamp-x: 28%;
-  padding-top: clamp(64px, 7.4vw, 128px);
-  scroll-margin-top: 0;
-}
-.gal:nth-of-type(odd) {
-  --lamp-x: 72%;
-}
-.ptitle + .gal {
-  padding-top: clamp(38px, 4vw, 66px);
-}
-.gal-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 20px;
-  margin-bottom: clamp(20px, 2vw, 32px);
-}
-.gal-date {
-  font: 400 var(--lead)/1.4 var(--f-text);
-  color: var(--ash);
-}
-.gal-rows,
-.gal-row {
-  display: grid;
-  gap: clamp(10px, 0.9vw, 16px);
-}
-.gal-row {
-  display: flex;
-}
-.gal-one {
-  flex: calc(var(--r)) 1 0;
-  min-width: 0;
-}
-.gal-open {
-  display: block;
-  width: 100%;
-  aspect-ratio: var(--r);
-  max-height: 86svh;
-  -webkit-tap-highlight-color: transparent;
-}
-.gal-open > .in > img {
-  object-position: 50% 32%;
-}
-.gal-name {
-  margin-top: 12px;
-  font: 400 var(--text-s)/1.4 var(--f-text);
-  color: var(--ash);
-}
-.gal-end {
-  margin-top: clamp(44px, 5vw, 84px);
-  font: 400 clamp(20px, 1.7vw, 28px)/1.4 var(--f-text);
-}
-/* the nights beside the page's name */
+/* The gallery (components/Gallery.astro). */
 .gal-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px clamp(20px, 2vw, 34px);
+  gap: 4px clamp(18px, 2.2vw, 38px);
+  padding: clamp(24px, 2.6vw, 44px) var(--m) 0;
 }
 .gal-nav a {
-  padding-block: 8px;
-  font: 400 clamp(17px, 1.25vw, 20px)/1.2 var(--f-text);
+  padding: 8px 0;
+  font: 900 clamp(24px, 2.2vw, 40px)/1 var(--f-display);
+  letter-spacing: var(--tight);
   color: var(--ash);
-  transition: color 0.3s ease;
 }
 @media (hover: hover) {
   .gal-nav a:hover {
-    color: var(--fg);
+    color: var(--bone);
+  }
+}
+.gal {
+  padding-top: clamp(56px, 6.4vw, 110px);
+}
+.gal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 var(--m) clamp(18px, 1.8vw, 30px);
+}
+.gal-row {
+  display: flex;
+}
+/* each as wide as its shape asks, so that a row stands at one height */
+.gal-one {
+  position: relative;
+  flex: calc(var(--r)) 1 0;
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  background: var(--room);
+}
+.gal-one:focus-visible {
+  z-index: 1;
+  outline-offset: -6px;
+}
+.gal-one :is(picture, img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gal-name {
+  position: absolute;
+  left: clamp(12px, 1.3vw, 24px);
+  bottom: clamp(12px, 1.2vw, 22px);
+  z-index: 1;
+  font: 900 clamp(22px, 2.1vw, 38px)/0.94 var(--f-display);
+  letter-spacing: var(--tight);
+  text-align: left;
+}
+@media (hover: hover) {
+  .gal-row:has(.gal-one:hover) .gal-one:not(:hover) {
+    opacity: 0.35;
   }
 }
 @media (max-width: 899px) {
-  .gal-nav {
-    gap: 2px 22px;
-  }
-  .gal-rows {
+  /* two and two, the rows run on into one another */
+  .gal {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+  }
+  .gal-head {
+    grid-column: 1 / -1;
   }
   .gal-row {
     display: contents;
   }
-  .gal-open {
+  .gal-one {
     aspect-ratio: 2 / 3;
-    max-height: none;
   }
   .gal-one.is-wide {
     grid-column: 1 / -1;
-  }
-  #films .gal-rows {
-    row-gap: 20px;
-  }
-  #films .gal-open {
-    aspect-ratio: 3 / 4;
-  }
-  #films .is-wide .gal-open {
     aspect-ratio: 4 / 5;
-  }
-  .gal-name {
-    margin-top: 8px;
   }
 }

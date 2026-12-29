@@ -1,0 +1,55 @@
+---
+// A SIGN: words painted across the wall, a hard light over part of them, and the wall broken through them (styles/sign.css,
+// scripts/signs.ts). It heads a page (`page`) or a section, and is the only place where the wall is seen. What stands in the slot
+// is painted on the wall with the words (the house rules).
+//   The wall is there twice, whole and broken: the broken one is laid over the other from the blow outwards, its words cut along
+//   the break into two halves that have moved apart. Pieces and polygons: styles/walls.css, made by tools/wall.
+import { widest } from '../data/letters';
+import '../styles/walls.css';
+import '../styles/sign.css';
+interface Props {
+  /** The words, a line each. */
+  lines: string[];
+  /** Which wall: where the light falls, and where the blow. */
+  wall: 'left' | 'right' | 'side';
+  id?: string;
+  /** The page's own name: its first heading, lower than the screen, hit as the page opens. */
+  page?: boolean;
+}
+const { lines, wall, id, page = false } = Astro.props;
+const Heading = page ? 'h1' : 'h2';
+const name = `${id ?? 'page'}-h`;
+const inside = Astro.slots.has('default');
+const slot = inside ? await Astro.slots.render('default') : '';
+const words = lines.map((line) => `<span>${line}</span>`).join(' ');
+// said once: in the broken wall the same words are only paint
+const paint = `<p class="sign-word">${words}</p>${slot.replace(/ id="[^"]*"/g, '').replace(/<(\/?)h\d/g, '<$1p')}`;
+---
+
+<section
+  class:list={['sign', `sign-${wall}`, { 'sign-page': page, 'sign-more': inside }]}
+  id={id}
+  aria-labelledby={name}
+  style={`--em:${widest(lines).toFixed(3)};--n:${lines.length}`}
+  data-sign={page ? 'page' : ''}
+>
+  <div class="sign-in">
+    <div class="sign-whole">
+      <Heading class="sign-word" id={name} set:html={words} />
+      <Fragment set:html={slot} />
+      <i class="sign-light" aria-hidden="true"></i>
+    </div>
+    <div class="sign-broken" aria-hidden="true" inert>
+      <div class="sign-half" set:html={paint} />
+      <div class="sign-half" set:html={paint} />
+      <i class="sign-light"></i>
+      <i class="sign-hole"></i>
+    </div>
+  </div>
+  <i class="sign-dark" aria-hidden="true"></i>
+  <i class="sign-mid" aria-hidden="true"></i>
+</section>
+
+<script>
+  import '../scripts/signs';
+</script>

@@ -1,125 +1,96 @@
 ---
-// The booking page. The booking itself is the full-screen dialog (Book.astro), which opens straight away here; the
-// page under it is what stays when it is closed: the page's name with what the form asks and the button that opens
-// the dialog again, then an evening at a table (the club's photograph) beside the other ways to ask and the terms in short.
+// The booking page. The booking itself is the window (Book.astro), which opens straight away here; what stands under it when it is closed:
+// a table by the stage with the page's name and the button that opens the window again; the other ways to ask, and the terms in short.
 import Base from '../../../layouts/Base.astro';
-import PageTitle from '../../../components/PageTitle.astro';
-import Photo from '../../../components/Photo.astro';
+import Shot from '../../../components/Shot.astro';
 import { ui, langPaths, say, type Lang } from '../../../data/i18n';
 import { site } from '../../../data/site';
-import { media } from '../../../data/content';
 import { keepShort } from '../../../data/format';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
-const f = t.form;
 const L = {
   ru: {
     title: 'Бронь',
     description: 'Бронь стола, ложи у сцены или отдельного кабинета в Hotland: имя и телефон, затем звонок менеджера.',
-    sub: 'Стол в зале, ложа у сцены или отдельный кабинет',
     lead: 'Оставьте имя и телефон. Менеджер перезвонит и подтвердит бронь.',
-    alt: 'За столом: руки в тёмных костюмах поднимают бокалы виски над ведром со льдом',
+    alt: 'Стол у сцены: шампанское во льду, бокал и свеча на белой скатерти',
     ask: 'Менеджер может перезвонить вам сам.',
   },
   en: {
     title: 'Booking',
     description:
       'Book a table, a booth by the stage or a private room at Hotland: your name and phone, then a call from your manager.',
-    sub: 'A table in the main room, a booth by the stage or a private room',
     lead: 'Leave your name and phone. Your manager calls back to confirm.',
-    alt: 'At the table: hands in dark suits raise glasses of whisky over the ice bucket',
+    alt: 'A table by the stage: champagne on ice, a glass and a candle on the white cloth',
     ask: 'Your manager can call you back.',
   },
   zh: {
     title: '预订',
     description: '在Hotland预订大厅桌位、舞台边包厢或私人包间：留下姓名和电话，经理会给您回电。',
-    sub: '大厅桌位、舞台边包厢或私人包间',
     lead: '留下姓名和电话，经理会回电确认预订。',
-    alt: '桌边：身着深色西装的手举起威士忌酒杯，下方是冰桶',
+    alt: '舞台边的桌位：冰镇香槟、酒杯和白色桌布上的蜡烛',
     ask: '经理可以给您回电。',
   },
 }[lang];
 ---
 
 <Base lang={lang} title={L.title} description={L.description}>
-  {/* Closed, the button under the page's name opens it again. */}
-  <PageTitle title={L.title} sub={L.sub} lead={L.lead}>
-    <button class="btn btn-crimson" type="button" data-book aria-haspopup="dialog">
+  <Shot
+    open
+    name={L.title}
+    line={keepShort(L.lead, lang)}
+    takes={[{ img: 'invite-table.webp', alt: L.alt, at: '50% 60%' }]}
+  >
+    <button class="btn btn-red" type="button" data-book aria-haspopup="dialog">
       {t.book}
     </button>
-  </PageTitle>
-
-  <section class="sec lit bkp">
-    <h2 class="sr-only">{say(lang, 'Заявка на бронь', 'Your booking request', '预订申请')}</h2>
-    <div class="wrap bkp-in">
-      <Photo src={media('party-2-bachelor.webp')} alt={L.alt} ratio="5/4" pos="50% 42%" eager />
-      <aside class="bkp-side">
-        <div class="bkp-ask">
-          <p class="t-m" set:html={keepShort(L.ask, lang)} />
-          <div class="btns">
-            {/* a dark button: «Забронировать» stays the page's one main action */}
-            <button class="btn" type="button" data-contact="callback">
-              {t.callback}
-            </button>
-            {site.whatsapp && (
-              <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">
-                WhatsApp
-              </a>
-            )}
-            {site.telegram && (
-              <a class="btn" href={site.telegram} target="_blank" rel="noopener">
-                Telegram
-              </a>
-            )}
-          </div>
-        </div>
-        <div class="bkp-terms">
-          <h2 class="t-m">{f.termsTitle}</h2>
-          <ul>
-            {f.terms.map((x) => (
-              <li set:html={keepShort(x, lang)} />
-            ))}
-          </ul>
-          <a class="lnk" href={`/${lang}/terms/`}>
-            {f.allTerms}
+  </Shot>
+  <section
+    class="sec split"
+    aria-label={say(lang, 'Другие способы и условия', 'Other ways, and the terms', '其他方式与条款')}
+  >
+    <div class="bk-more">
+      <h2 class="t-say">{L.ask}</h2>
+      <div class="btns">
+        <button class="btn" type="button" data-contact="callback">
+          {t.callback}
+        </button>
+        {site.whatsapp && (
+          <a class="btn" href={site.whatsapp} target="_blank" rel="noopener">
+            WhatsApp
           </a>
-        </div>
-      </aside>
+        )}
+        {site.telegram && (
+          <a class="btn" href={site.telegram} target="_blank" rel="noopener">
+            Telegram
+          </a>
+        )}
+      </div>
+    </div>
+    <div class="bk-more">
+      <h2 class="t-say">{t.form.termsTitle}</h2>
+      <ul class="body">
+        {t.form.terms.map((x) => (
+          <li set:html={keepShort(x, lang)} />
+        ))}
+      </ul>
+      <a class="way" href={`/${lang}/terms/`}>
+        {t.form.allTerms}
+      </a>
     </div>
   </section>
 </Base>
 
 <style>
-  .bkp {
-    --lamp-x: 30%;
-  }
-  .bkp-in {
+  .bk-more {
     display: grid;
-    gap: clamp(38px, 5vw, 96px);
-  }
-  .bkp-side {
-    display: grid;
-    align-content: center;
-    gap: clamp(40px, 4vw, 64px);
-  }
-  .bkp-ask,
-  .bkp-terms {
-    display: grid;
+    align-content: start;
     justify-items: start;
-    gap: 22px;
+    gap: 24px;
   }
-  .bkp-terms ul {
-    display: grid;
-    gap: 10px;
-    font: 400 var(--text)/1.5 var(--f-text);
-    color: var(--fg-2);
-    text-wrap: pretty;
-  }
-  @media (min-width: 900px) {
-    .bkp-in {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
+  .bk-more li + li {
+    margin-top: 8px;
   }
 </style>

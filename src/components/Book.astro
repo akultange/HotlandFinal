@@ -1,8 +1,6 @@
 ---
-// The booking: a short card over the page, the same card as «Заказать звонок» (Ask.astro, styles/ask.css; and
-// styles/book.css for the little it adds). The same card for every way to book: the header's, the phone menu's, the
-// phone's bar, the footer's, every page's own.
-import CloakTag from './CloakTag.astro';
+// The booking: a name and a phone, in a panel over the page (styles/dialogs.css). The same one for every way to book: the
+// header's, the phone menu's, the phone's bar, every page's own.
 import ConsentLine from './ConsentLine.astro';
 import { ui, tr, intlLocale, type Lang } from '../data/i18n';
 import { site } from '../data/site';
@@ -101,17 +99,14 @@ const script = {
         <ConsentLine lang={lang} />
       </div>
 
-      {/* sent: the club's cloakroom tag (the brandbook's «Номерок»), swinging to rest */}
+      {/* sent */}
       <div class="ask-done apl-end" role="status" hidden>
-        <div class="bk-done-tag" aria-hidden="true">
-          <CloakTag id="bk-tg" />
-        </div>
         <p class="ask-h" tabindex="-1">
           {L.doneH}
         </p>
         <p class="ask-lead" set:html={keepShort(L.doneText + (site.whatsapp ? L.doneWa : ''), lang)} />
         <div class="btns">
-          <button class="btn btn-crimson" type="button" data-bk-close>
+          <button class="btn btn-red" type="button" data-bk-close>
             {t.close}
           </button>
           {site.whatsapp && (
@@ -129,7 +124,7 @@ const script = {
         </p>
         <p class="ask-lead">{site.whatsapp ? f.failText : f.failAgain}</p>
         <div class="btns">
-          <button class="btn btn-crimson" type="button" data-bk-retry>
+          <button class="btn btn-red" type="button" data-bk-retry>
             {f.retry}
           </button>
           {site.whatsapp && (
@@ -148,7 +143,7 @@ const script = {
 
     <footer class="ask-foot">
       <p class="apl-err" id="bk-err" role="alert" hidden></p>
-      <button class="btn btn-crimson ask-send" type="submit">
+      <button class="btn btn-red ask-send" type="submit">
         {f.submit}
       </button>
     </footer>
@@ -246,7 +241,7 @@ const script = {
       forLine.hidden = !forLine.textContent;
     }
 
-    const card = modal(dlg, { lock: 'bk-lock', out: 'ask-out', dark: true });
+    const card = modal(dlg, { lock: 'bk-lock', dark: true });
     /** With a mouse the cursor stands in the name at once; under a finger nothing is focused that would bring the
      *  keyboard up over a card not yet seen. */
     function open(p: Preset | null) {

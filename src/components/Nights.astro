@@ -1,0 +1,31 @@
+---
+// The nights ahead, each its own picture and film; the whole of it books. A night that has passed leaves by itself, and when there is
+// none a line says what runs every night (scripts/site.ts). On the home page and on Афиша.
+import { type Lang, tr, ui } from '../data/i18n';
+import { events, media, noNights } from '../data/content';
+import { holdHyphens, keepShort } from '../data/format';
+import Bill from './Bill.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<div data-events>
+  <Bill
+    label={t.nav.program}
+    items={events.map((one) => ({
+      img: media(one.img),
+      alt: tr(one.alt, lang),
+      name: tr(one.title, lang),
+      film: one.loop && media(one.loop),
+      at: one.at,
+      zoom: one.zoom,
+      href: `/${lang}/booking/`,
+      go: t.book,
+      date: one.date,
+    }))}
+  />
+</div>
+<p class="sec t-say" data-events-empty hidden set:html={keepShort(holdHyphens(noNights(lang)), lang)} />

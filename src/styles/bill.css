@@ -1,0 +1,169 @@
+/* Upright pictures in a row, with nothing between them (components/Bill.astro). */
+.bill {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  height: 100svh;
+  min-height: 480px;
+  max-height: 1100px;
+  background: var(--room);
+}
+.bill-one,
+.bill-in {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.bill-in {
+  overflow: hidden;
+}
+.bill-in:focus-visible {
+  z-index: 1;
+  outline-offset: -6px;
+}
+.bill-shot {
+  position: absolute;
+  inset: 0;
+}
+.bill-shot > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--at, 50% 50%);
+  transform: scale(var(--zoom, 1));
+  transform-origin: var(--at, 50% 50%);
+}
+/* a film of the same shot over it, while it is pointed at (scripts/films.ts) */
+.loop {
+  visibility: hidden;
+}
+.looping .loop {
+  visibility: visible;
+}
+/* the foot goes down into the black, and the words stand there */
+.bill-shot::after {
+  content: '';
+  position: absolute;
+  inset: 46% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.72));
+}
+.bill-words {
+  position: absolute;
+  inset: auto var(--m) var(--m);
+  display: grid;
+  gap: 12px;
+}
+.bill-name {
+  /* four to a row are smaller than three; and the longest word of them all is whole */
+  font: 900 min(clamp(34px, calc(19vw / var(--n)), 124px), calc((100vw / var(--n) - 2 * var(--m)) / var(--em)))/0.84
+    var(--f-display);
+  letter-spacing: var(--tight);
+}
+.bill-over {
+  font: 900 clamp(34px, calc(19vw / var(--n)), 124px)/0.84 var(--f-display);
+  letter-spacing: var(--tight);
+  color: var(--hot);
+}
+.bill-over + .bill-name {
+  margin-top: -6px;
+  font-size: clamp(26px, calc(11vw / var(--n)), 60px);
+  line-height: 0.94;
+}
+.bill-text {
+  max-width: 22em;
+  min-height: 3lh; /* so that the hours stand on one line */
+  line-height: 1.36;
+}
+:root[lang='zh-Hans'] .bill-name {
+  line-height: 1.06;
+}
+/* what a press does: a red slab across the foot */
+.bill-go {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  place-items: center;
+  height: 64px;
+  color: #fff;
+  background: var(--red);
+  font: 900 22px/1 var(--f-display);
+  letter-spacing: -0.01em;
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .bill:has(.bill-in:hover) .bill-in:not(:hover) {
+    opacity: 0.3;
+  }
+  .bill-in:hover .bill-go {
+    visibility: visible;
+  }
+  .bill-in:hover .bill-go ~ *,
+  .bill-in:hover:has(.bill-go) .bill-words {
+    bottom: calc(64px + var(--m) * 0.8);
+  }
+}
+.bill-in:focus-visible .bill-go {
+  visibility: visible;
+}
+.bill-in:focus-visible:has(.bill-go) .bill-words {
+  bottom: calc(64px + var(--m) * 0.8);
+}
+
+/* ---------- On a phone: one to a screen, the next at its edge ---------- */
+@media (max-width: 899px) {
+  .bill {
+    display: flex;
+    height: min(82svh, 150vw);
+    min-height: 400px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .bill::-webkit-scrollbar {
+    display: none;
+  }
+  .bill-one {
+    flex: 0 0 calc(100% - 44px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .bill-one:last-child {
+    scroll-snap-align: end;
+  }
+  .bill-name,
+  .bill-over {
+    font-size: 17.2vw;
+  }
+  .bill-over + .bill-name {
+    font-size: 10vw;
+  }
+  .bill-words {
+    inset: auto 16px 26px;
+  }
+  .bill-text {
+    min-height: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bill {
+    height: 100svh;
+    min-height: 0;
+  }
+  .bill-one {
+    flex-basis: 46%;
+  }
+  /* so low a window keeps the faces */
+  .bill-shot > :is(img, video) {
+    object-position: 50% 14%;
+    transform: none;
+  }
+  .bill-name,
+  .bill-over {
+    font-size: 8vw;
+  }
+  .bill-over + .bill-name {
+    font-size: 5vw;
+  }
+}

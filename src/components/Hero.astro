@@ -1,8 +1,11 @@
 ---
-// The home page's first screen: the club's film across the whole screen, the steel logo over it, «Men's Club & Karaoke» under
-// it, one button and the lily at the foot. As the page moves on, the film sinks
-// and dims while the logo climbs into the header. Styles: styles/hero.css.
-import { type Lang, ui, say } from '../data/i18n';
+// The home page's first screen: the opening. A film of the club's own shots, cut hard (tools/film/grade.py), across the whole
+// screen; its two lines come and go with the shots (data/opening.ts); the club's name stands at its foot, and the red of its L runs
+// down into the wall that comes next. Styles: styles/hero.css; the film: scripts/opening.ts.
+import { type Lang, say, tr, ui } from '../data/i18n';
+import { opening } from '../data/opening';
+import { phoneCode } from '../data/phone';
+import { widest } from '../data/letters';
 import Logo from './Logo.astro';
 import { inlineScript } from '../data/inline';
 import '../styles/hero.css';
@@ -10,458 +13,62 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = ui[lang];
-
-const film = {
-  label: say(
-    lang,
-    'Видео: вечер в Hotland, артистка у пилона на круглой сцене, лучи света',
-    'Video: an evening at Hotland, an artist at the pole on the round stage, beams of light',
-    '视频：Hotland的夜晚，圆形舞台上钢管旁的艺人，光束交错',
-  ),
-  pause: say(lang, 'Пауза', 'Pause', '暂停'),
-  play: say(lang, 'Смотреть', 'Play', '播放'),
-};
-// the poster this screen needs; the film itself is fetched by the script below
+const film = say(
+  lang,
+  'Фильм: мужчина в чёрном с бокалом виски перед пустой сценой, её взгляд в полосе света, стол со свечами, палец у губ',
+  'A film: a man in black with a glass of whisky before the empty stage, her eyes in a strip of light, a table with candles, a finger to her lips',
+  '影片：黑衣男子手持威士忌站在空舞台前，光带中她的双眼，烛光长桌，手指抵唇',
+);
+const pause = say(lang, 'Пауза', 'Pause', '暂停'),
+  play = say(lang, 'Смотреть', 'Play', '播放');
 const poster = await inlineScript('poster');
 ---
 
-<section class="hero">
+<section class="hero" data-hero>
   <h1 class="sr-only">
     {say(lang, 'Hotland, мужской клуб в Москве', 'Hotland, a gentlemen’s club in Moscow', 'Hotland，莫斯科绅士俱乐部')}
   </h1>
-  <div class="hv">
-    <div class="hv-film">
-      <video
-        muted
-        loop
-        playsinline
-        preload="none"
-        data-poster="/video/hero-d.webp"
-        data-poster-phone="/video/hero-m.webp"
-        data-src="/video/hero-d.mp4"
-        data-src-phone="/video/hero-m.mp4"
-        data-light="/video/hero-d-light.mp4"
-        data-light-phone="/video/hero-m-light.mp4"
-        aria-label={film.label}
-      ></video>
-      <script is:inline set:html={poster} />
-    </div>
-    <div class="hv-shade" aria-hidden="true"></div>
-    <div class="hv-rail" aria-hidden="true">
-      <div class="hv-logo">
-        <Logo />
-      </div>
-      <p class="hv-sub">Men’s Club &amp; Karaoke</p>
-    </div>
-    <svg class="hv-lily" viewBox="0 0 48.01 140.99" aria-hidden="true" focusable="false">
-      <use href="#hl-lily-mark" />
-    </svg>
-    <div class="hv-stage">
-      <div class="hv-copy">
-        <div class="hv-act">
-          <a class="btn btn-crimson" href={`/${lang}/booking/`}>
-            {t.bookTable}
-          </a>
-        </div>
-      </div>
-    </div>
-    <button class="vid-toggle" type="button" data-video-toggle data-pause={film.pause} data-play={film.play}>
-      <i aria-hidden="true"></i>
-      <span>{film.pause}</span>
-    </button>
+  <video
+    class="hero-film"
+    muted
+    loop
+    playsinline
+    preload="none"
+    data-poster="/video/hero-d.webp"
+    data-poster-phone="/video/hero-m.webp"
+    data-src="/video/hero-d.mp4"
+    data-src-phone="/video/hero-m.mp4"
+    data-light="/video/hero-d-light.mp4"
+    data-light-phone="/video/hero-m-light.mp4"
+    aria-label={film}
+  ></video>
+  <script is:inline set:html={poster} />
+  {opening.map((line, i) => (
+    <p
+      class:list={['hero-line', `at-${line.side}`, { on: i === 0 }]}
+      style={`--em:${widest(line.words.map((w) => tr(w.text, lang))).toFixed(3)}`}
+      data-from={line.from}
+      data-to={line.to}
+    >
+      {line.words.map((w) => (
+        <>
+          <span class:list={{ hot: w.hot }}>{tr(w.text, lang)}</span>{' '}
+        </>
+      ))}
+    </p>
+  ))}
+  <div class="hero-name" aria-hidden="true">
+    <Logo />
+    <p class="hero-foot">
+      <span>Men’s Club &amp; Karaoke</span>
+    </p>
   </div>
+  <a class="hero-tel" href="#" data-tel={phoneCode} data-tel-text hidden aria-label={ui[lang].call}></a>
+  <button class="hero-pause" type="button" data-pause={pause} data-play={play}>
+    {pause}
+  </button>
 </section>
 
 <script>
-  import { PHONE } from '../data/screens';
-  import { follow, pageY, screen } from '../scripts/place';
-  import { glitchIn } from '../scripts/logoGlitch';
-  import { lineFree, setUp } from '../scripts/door';
-  import { idle } from '../scripts/idle';
-  import { frugal, saving, slow } from '../scripts/line';
-  import { player } from '../scripts/play';
-
-  const root = document.documentElement;
-  const hero = document.querySelector<HTMLElement>('.hero');
-  const view = hero?.querySelector<HTMLElement>('.hv') ?? null;
-  const video = view?.querySelector('video') ?? null;
-  const toggle = view?.querySelector<HTMLButtonElement>('[data-video-toggle]') ?? null;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- The film ----------
-     Plays only while the hero is in view and the 18+ question is answered. A visitor can pause it (WCAG 2.2.2);
-     with reduced motion it stays still until play is pressed. */
-  let inView = true;
-  const play = player(() => run());
-  const gateEl = document.getElementById('gate');
-  // the page is made ready at the key's press but begins later (.gate-hold, scripts/gate.ts)
-  const answered = () =>
-    !gateEl ||
-    root.classList.contains('age-ok') ||
-    (gateEl.classList.contains('out') && !root.classList.contains('gate-hold'));
-  /** Whether the door stood on this page when it opened. */
-  const doorHere = !!gateEl && !root.classList.contains('age-ok');
-  const wants = (v: HTMLVideoElement) =>
-    answered() && inView && (v.dataset.user === 'play' || (!reduce && v.dataset.user !== 'pause'));
-  document.querySelector('[data-gate-yes]')?.addEventListener('click', () => setTimeout(run, 0));
-  addEventListener('hotland:gate', () => setTimeout(run, 0));
-
-  // The upright cut for a phone held upright, the wide one anywhere else, each in a light copy for a slow line; fetched
-  // once the page has loaded and someone is there (a first move, touch, key or scroll), or at the answer.
-  const phoneCut = matchMedia(PHONE);
-  let light: boolean | undefined;
-  const cutFor = ({ dataset: d }: HTMLVideoElement) => {
-    light ??= slow(); // decided once: what has begun to come is not asked for again in another cut
-    return (light ? (phoneCut.matches ? d.lightPhone : d.light) : phoneCut.matches ? d.srcPhone : d.src) ?? '';
-  };
-  let loaded = document.readyState === 'complete';
-  const presence = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
-  const someone = () => {
-    presence.forEach((t) => removeEventListener(t, someone));
-    setTimeout(warm, 300);
-  };
-  const awaitSomeone = () => presence.forEach((t) => addEventListener(t, someone, { passive: true }));
-  if (!loaded)
-    addEventListener(
-      'load',
-      () => {
-        loaded = true;
-        setTimeout(run, 0);
-        awaitSomeone();
-        idle(prefetch, 600);
-      },
-      { once: true },
-    );
-  else {
-    awaitSomeone();
-    idle(prefetch, 600);
-  }
-
-  /** Makes the film ready behind the shut door, once that has all it needs, unless the line is slow or metered. */
-  async function warm() {
-    await lineFree;
-    if (reduce || answered()) return;
-    if (pre && !pre.failed) return;
-    if (frugal()) return;
-    if (video && ready(video)) {
-      video.preload = 'auto';
-      video.load();
-    }
-  }
-  function ready(v: HTMLVideoElement) {
-    if (v.getAttribute('src')) return true;
-    if (!loaded && !(doorHere && answered())) return false;
-    const url = cutFor(v);
-    // If the rest is due within a second and a bit, the poster waits for it (two seconds at most); otherwise the film
-    // is fetched the usual way.
-    if (pre && pre.url === url && !pre.failed) {
-      if (pre.blob) {
-        v.src = pre.blob;
-        return true;
-      }
-      if (!answered()) return false;
-      if (eta(pre) < 1.3) {
-        if (!pre.wait)
-          pre.wait = window.setTimeout(() => {
-            if (pre && !pre.blob) {
-              pre.ctl.abort();
-              pre.failed = true;
-              run();
-            }
-          }, 2000);
-        return false;
-      }
-      pre.ctl.abort();
-      pre.failed = true;
-    }
-    v.src = url;
-    return true;
-  }
-
-  /* ---------- The door's seconds ----------
-     While a first visitor stands at the 18+ question, the film is fetched whole and played from memory at the
-     answer. */
-  type Pre = {
-    url: string;
-    got: number;
-    total: number;
-    t0: number;
-    ctl: AbortController;
-    blob: string;
-    failed: boolean;
-    wait: number;
-  };
-  let pre: Pre | null = null;
-  /** Seconds until the rest is here, at the pace it has come so far. */
-  const eta = (p: Pre) => {
-    if (!p.total || !p.got) return Infinity;
-    const perMs = p.got / Math.max(1, performance.now() - p.t0);
-    return (p.total - p.got) / perMs / 1000;
-  };
-  async function prefetch() {
-    if (!doorHere) return;
-    await lineFree;
-    if (answered() || reduce || slow()) return;
-    const url = video && !video.getAttribute('src') ? cutFor(video) : '';
-    if (!url) return;
-    const p: Pre = (pre = {
-      url,
-      got: 0,
-      total: 0,
-      t0: performance.now(),
-      ctl: new AbortController(),
-      blob: '',
-      failed: false,
-      wait: 0,
-    });
-    fetch(url, { signal: p.ctl.signal })
-      .then(async (res) => {
-        if (!res.ok || !res.body) throw new Error(`film ${res.status}`);
-        p.total = +(res.headers.get('content-length') || 0);
-        const chunks: Uint8Array[] = [];
-        const r = res.body.getReader();
-        for (;;) {
-          const { done, value } = await r.read();
-          if (done) break;
-          chunks.push(value);
-          p.got += value.length;
-        }
-        p.blob = URL.createObjectURL(new Blob(chunks as BlobPart[], { type: 'video/mp4' }));
-        clearTimeout(p.wait);
-        if (answered()) run();
-      })
-      .catch(() => {
-        p.failed = true;
-        if (answered()) run();
-      });
-  }
-  // On a slow line it gathers in the player itself, from the moment the key calls (scripts/gate.ts): it then plays as soon
-  // as there is enough of it.
-  if (doorHere)
-    void lineFree.then(() => {
-      if (!video || reduce || answered() || saving() || !slow()) return;
-      video.src ||= cutFor(video);
-      video.preload = 'auto';
-      video.load();
-    });
-  function run() {
-    if (!video) return;
-    if (wants(video)) {
-      if (video.paused) {
-        if (!ready(video)) return;
-        video.preload = 'auto';
-        play(video);
-      }
-    } else if (!video.paused) video.pause();
-  }
-  if (video && toggle) {
-    const label = toggle.querySelector('span');
-    const sync = () => {
-      toggle.classList.toggle('paused', video.paused);
-      if (label) label.textContent = video.paused ? toggle.dataset.play! : toggle.dataset.pause!;
-    };
-    video.addEventListener('play', sync);
-    video.addEventListener('pause', sync);
-    toggle.addEventListener('click', () => {
-      video.dataset.user = video.paused ? 'play' : 'pause';
-      run();
-    });
-    sync();
-  }
-  if (hero)
-    new IntersectionObserver(([e]) => {
-      inView = e.isIntersecting;
-      run();
-    }).observe(hero);
-  run();
-
-  const motion = root.classList.contains('motion');
-
-  /* ---------- The logo's way into the header ----------
-     With reduced motion the logo simply goes with the page. */
-  function cover() {
-    if (!view) return;
-    const el = view;
-    const logo = el.querySelector<HTMLElement>('.hv-logo');
-    const mark = logo?.querySelector<SVGSVGElement>('svg.logo');
-    const hdr = document.getElementById('hdr');
-    const bar = hdr?.querySelector<SVGSVGElement>('.hdr-name svg.logo');
-    // where the hero's logo (the box of its capitals) stands with the page at its top, and where the header's stands
-    // when the bar is down: measured at the start and whenever the screen changes
-    let dock: { y0: number; cx0: number; w0: number; yh: number; cxh: number; wh: number } | null = null;
-    const HOLD = 64,
-      WAIT = 56;
-    const SUB = 48;
-    const measure = () => {
-      dock = null;
-      logo?.style.removeProperty('--dock-top');
-      if (!motion || !logo || !mark || !hdr || !bar) return;
-      const kept = logo.style.transform;
-      logo.style.transform = 'none';
-      // read where it stands in the hero, whatever the scroll now: not where the browser may be holding it under the
-      // bar, hero.css .hv-logo
-      logo.style.position = 'relative';
-      const a = mark.getBoundingClientRect();
-      const box = logo.getBoundingClientRect();
-      const top = el.getBoundingClientRect().top;
-      const b = bar.getBoundingClientRect();
-      const h = hdr.getBoundingClientRect();
-      logo.style.position = '';
-      logo.style.transform = kept;
-      if (!a.width || !b.width || a.width < b.width) return;
-      // the header's place as if it were down: it may be tucked away just now
-      dock = {
-        y0: a.top + a.height / 2 - top,
-        cx0: a.left + a.width / 2,
-        w0: a.width,
-        yh: hdr.offsetTop + b.top - h.top + b.height / 2,
-        cxh: b.left + b.width / 2,
-        wh: b.width,
-      };
-      const oy = a.top + a.height / 2 - box.top;
-      logo.style.transformOrigin = `${(a.left + a.width / 2 - box.left).toFixed(1)}px ${oy.toFixed(1)}px`;
-      // Where the browser holds the logo once it has climbed level with the header's (position: sticky): the middle
-      // of its capitals on the middle of the header's.
-      logo.style.setProperty('--dock-top', `${(dock.yh - oy).toFixed(1)}px`);
-    };
-    // Each frame touches only what reads it, and only when its value changes.
-    const film = el.querySelector<HTMLElement>('.hv-film');
-    const lily = el.querySelector<HTMLElement>('.hv-lily');
-    const sub = el.querySelector<HTMLElement>('.hv-sub');
-    const sign = logo?.querySelector<SVGGElement>('.logo-sign');
-    const hname = hdr?.querySelector<HTMLElement>('.hdr-name');
-    const was = new WeakMap<Element, Map<string, string>>();
-    const put = (node: Element | null | undefined, name: string, value: string) => {
-      if (!node) return;
-      let seen = was.get(node);
-      if (!seen) {
-        seen = new Map();
-        was.set(node, seen);
-      }
-      if (seen.get(name) === value) return;
-      seen.set(name, value);
-      const st = (node as HTMLElement).style;
-      if (value === '' && !name.startsWith('--')) st.removeProperty(name);
-      else st.setProperty(name, value);
-    };
-    const flip = (node: Element, cls: string, on: boolean) => {
-      if (node.classList.contains(cls) !== on) node.classList.toggle(cls, on);
-    };
-    // where the hero stands on the page (read when the screen changes, not on every frame)
-    let top0 = 0,
-      height0 = 1;
-    const place = () => {
-      const r = el.getBoundingClientRect();
-      top0 = r.top + pageY();
-      height0 = Math.max(1, r.height);
-    };
-    // from the frame's own scroll, reading nothing: scripts/place.ts
-    const set = (y: number) => {
-      const s = y - top0;
-      const away = Math.min(1, Math.max(0, s / height0));
-      if (motion) {
-        const a = away.toFixed(3);
-        put(film, '--away', a);
-        put(toggle, '--away', a);
-        put(lily, '--away', a);
-      }
-      flip(el, 'is-away', away > 0.38);
-      // «Men's Club & Karaoke» goes as soon as the page moves: the name above it is on its way up into the bar, and
-      // the line would be left behind on its own. Gone within the first SUB px; back at the top of the page.
-      if (motion && sub) {
-        const lift = Math.min(1, Math.max(0, s / SUB));
-        if (lift > 0 && !sub.style.animation) sub.style.animation = 'none';
-        put(sub, '--lift', lift.toFixed(3));
-      }
-      if (!dock || !logo) {
-        flip(root, 'cover-on', height0 - s > screen().h * 0.45);
-        return;
-      }
-      // E: how far up the logo has come, 0 at the top of the page, 1 when it is level with the header's.
-      const S = Math.max(1, dock.y0 - dock.yh);
-      const e = Math.min(1, Math.max(0, s / S));
-      const f = 1 - (1 - e) * (1 - e);
-      // once the page moves, the logo's entrance is over: it would hold its opacity against the hand-over
-      if (e > 0 && !logo.style.animation) logo.style.animation = 'none';
-      const sc = 1 + (dock.wh / dock.w0 - 1) * f;
-      const held = Math.min(HOLD, Math.max(0, s - S - WAIT));
-      put(
-        logo,
-        'transform',
-        e > 0 ? `translateX(${((dock.cxh - dock.cx0) * f).toFixed(1)}px) scale(${sc.toFixed(4)})` : '',
-      );
-      put(sign, '--fly', f.toFixed(3));
-      // the hand-over, while the two lie one on the other: the header's comes up over it (the bar is in front), and
-      // only then does the hero's go (faded against each other, the two let the dark through at the middle)
-      const hand = held / HOLD;
-      put(logo, 'opacity', hand >= 1 ? '0' : '');
-      put(hname, '--hdr-logo', hand.toFixed(2));
-      flip(root, 'hl-off', hand <= 0);
-      flip(root, 'cover-on', hand < 1);
-    };
-    const { ask } = follow(set);
-    const again = () => {
-      place();
-      measure();
-      ask();
-    };
-    if (motion) root.classList.add('docking');
-    addEventListener('resize', again, { passive: true });
-    addEventListener('load', again);
-    document.fonts.ready.then(again);
-    // and once the logo has landed: its entrance starts it a shade small, hero.css, hv-land
-    setTimeout(again, 2600);
-    again();
-  }
-  setUp(cover);
-
-  /* ---------- The logo's entrance, broken in steel (scripts/logoGlitch.ts) ---------- */
-  function logoIn() {
-    if (!view || !motion || root.classList.contains('hero-again')) return;
-    const el = view;
-    const logo = el.querySelector<HTMLElement>('.hv-logo');
-    const svg = logo?.querySelector<SVGSVGElement>('svg.logo');
-    const sign = svg?.querySelector<SVGGElement>('.logo-sign');
-    if (!logo || !svg) return;
-    el.classList.add('glx');
-    logo.classList.add('is-glx');
-    if (sign) sign.style.opacity = '0';
-    const strike = () => {
-      if (!sign) return;
-      const run = sign.animate(
-        [
-          { opacity: 0 },
-          { opacity: 0.85, offset: 0.12 },
-          { opacity: 0.08, offset: 0.18 },
-          { opacity: 1, offset: 0.36 },
-          { opacity: 0.45, offset: 0.42 },
-          { opacity: 1, offset: 0.58 },
-          { opacity: 1 },
-        ],
-        { duration: 900, easing: 'linear', fill: 'both' },
-      );
-      sign.style.removeProperty('opacity');
-      run.finished.then(
-        () => run.cancel(),
-        () => {},
-      );
-    };
-    const go = () => setTimeout(() => glitchIn(logo, svg, { strike }), 850);
-    // the page made ready at the key's press but not yet begun (.gate-hold, scripts/gate.ts)
-    const answered = () =>
-      root.classList.contains('age-ok') ||
-      (root.classList.contains('gate-out') && !root.classList.contains('gate-hold'));
-    if (answered()) go();
-    else {
-      const ob = new MutationObserver(() => {
-        if (answered()) {
-          ob.disconnect();
-          go();
-        }
-      });
-      ob.observe(root, { attributes: true, attributeFilter: ['class'] });
-    }
-  }
-  setUp(logoIn);
+  import '../scripts/opening';
 </script>

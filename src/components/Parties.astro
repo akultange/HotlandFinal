@@ -1,192 +1,119 @@
 ---
-// Parties: «Ваш праздник, ваш сценарий» (styles in styles/parties.css). The same section on the home page and on the
-// membership page; only its anchor differs (`id`). The heading, then the stage beside the evening's script: four occasions,
-// and a film of each on the stage. The films follow one another until a guest chooses.
+// «Ваш праздник, ваш сценарий»: one man, four evenings. The heading fills the width; under it the film of the evening chosen, its
+// words as the film's subtitle, and the four names (styles/parties.css). The films follow one another until a guest chooses. On the
+// home page and on Членство; only the anchor differs (`id`).
 import { parties, occasions, media } from '../data/content';
 import { tr, say, type Lang } from '../data/i18n';
-import { headClass } from '../data/format';
+import { holdHyphens, keepShort } from '../data/format';
 import { photo } from '../data/images';
+import { wide, widest } from '../data/letters';
 import '../styles/parties.css';
-import '../styles/rail.css';
 interface Props {
   lang: Lang;
   id?: string;
 }
 const { lang, id = 'events' } = Astro.props;
-const p = (s: string) => `/${lang}/${s}/`;
-const labels = occasions.map((o) => tr(o.filmAlt, lang));
-const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(max-width: 899px) 100vw, 62vw')));
-const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
+const title = parties.title[lang];
+const whole = title.join(lang === 'zh' ? '' : ' ');
+const stills = await Promise.all(occasions.map((one) => photo(media(one.still), '(max-width: 899px) 140vw, 100vw')));
 ---
 
-<section class="sec pty lit" id={id} data-pty>
-  <div class="wrap">
-    <div class="bighead">
-      <h2 class={`${headClass(tr(parties.title, lang))} pty-title`} set:html={tr(parties.title, lang)} />
-    </div>
-    <div class="pty-show">
-      <figure
-        class="pty-stage niche"
-        data-pty-stage
-        role="img"
-        aria-label={labels[0]}
-        data-labels={JSON.stringify(labels)}
-      >
-        <div class="in">
-          {occasions.map((o, i) => (
-            <div class:list={['pty-shot', { on: i === 0 }]} data-pty-shot>
-              <img
-                src={media(o.still)}
-                width="1280"
-                height="720"
-                alt=""
-                {...stills[i]}
-                loading="lazy"
-                decoding="async"
-              />
-              <video muted playsinline preload="none" aria-hidden="true" data-src={media(o.film)}></video>
-            </div>
-          ))}
-        </div>
+<section
+  class="pty"
+  id={id}
+  aria-labelledby={`${id}-h`}
+  style={`--em:${wide(whole).toFixed(3)};--em-2:${widest(title).toFixed(3)}`}
+  data-pty
+>
+  <h2 class="pty-h" id={`${id}-h`}>
+    {title.map((line) => (
+      <>
+        <span>{line}</span>
+        {lang === 'zh' ? '' : ' '}
+      </>
+    ))}
+  </h2>
+  <div class="pty-reel" data-pty-reel>
+    {occasions.map((one, i) => (
+      <figure class:list={['pty-shot', { on: i === 0 }]}>
+        <img src={media(one.still)} {...stills[i]} alt={tr(one.filmAlt, lang)} loading="lazy" decoding="async" />
+        <video muted playsinline preload="none" aria-hidden="true" data-src={media(one.film)}></video>
+        <figcaption set:html={keepShort(holdHyphens(tr(one.text, lang)), lang)} />
       </figure>
-      {/* a phone's row of cards: the same four occasions, in step with the film above them; hidden on a computer */}
-      <div class="rail pty-rail" data-rail role="list" aria-label={listLabel}>
-        {occasions.map((o, i) => (
-          <div class="rail-card pty-card" data-rail-card role="listitem" aria-labelledby={`pty-${id}-c${i}`}>
-            <div class="rail-cap">
-              <h3 class="rail-name" id={`pty-${id}-c${i}`}>
-                {tr(o.title, lang)}
-              </h3>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div class="rail-dots pty-dots" data-rail-dots role="group" aria-label={listLabel}></div>
-      <div class="pty-script">
-        <ol class="pty-scenes" aria-label={listLabel}>
-          {occasions.map((o, i) => (
-            <li class:list={['pty-scene', { on: i === 0 }]} data-pty-scene>
-              <button
-                class="pty-tab"
-                type="button"
-                id={`pty-${id}-${o.slug}`}
-                aria-pressed={i === 0 ? 'true' : 'false'}
-                data-pty-tab
-              >
-                <span class="pty-name">{tr(o.title, lang)}</span>
-              </button>
-              <i class="pty-fuse" aria-hidden="true"></i>
-            </li>
-          ))}
-        </ol>
-        <div class="btns pty-cta">
-          <a class="btn btn-crimson" href={`${p('booking')}?type=event`}>
-            {tr(parties.cta, lang)}
-          </a>
-        </div>
-      </div>
-    </div>
+    ))}
+  </div>
+  <div class="pty-foot">
+    <ul class="pty-names" aria-label={say(lang, 'Сценарии', 'The scripts', '庆典方案')}>
+      {occasions.map((one, i) => (
+        <li class:list={{ on: i === 0 }}>
+          <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
+            {tr(one.title, lang)}
+          </button>
+          <p set:html={keepShort(holdHyphens(tr(one.text, lang)), lang)} aria-hidden="true" />
+        </li>
+      ))}
+    </ul>
+    <a class="btn btn-red pty-go" href={`/${lang}/booking/?type=event`}>
+      {tr(parties.cta, lang)}
+    </a>
   </div>
 </section>
 
 <script>
-  import { rail, type Rail } from '../scripts/rail';
   import { names, swipe } from '../scripts/stage';
   import { player } from '../scripts/play';
   import { saving } from '../scripts/line';
-  import { doorShut, onceOpen, setUp } from '../scripts/door';
-  // The occasion in the script, and a phone's card, follow the film; the line along the occasion's rule runs out as its film
-  // does. Where films don't play (less motion, data being saved) the stills change by hand.
-  document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) =>
+  import { setUp } from '../scripts/door';
+
+  document.querySelectorAll<HTMLElement>('[data-pty]').forEach((part) =>
     setUp(() => {
-      const scenes = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-scene]'));
-      const tabs = scenes.map((s) => s.querySelector<HTMLButtonElement>('[data-pty-tab]')!);
-      const fuses = scenes.map((s) => s.querySelector<HTMLElement>('.pty-fuse')!);
-      const shots = Array.from(root.querySelectorAll<HTMLElement>('[data-pty-shot]'));
-      const films = shots.map((s) => s.querySelector('video')!);
-      const stage = root.querySelector<HTMLElement>('[data-pty-stage]')!;
-      const labels: string[] = JSON.parse(stage.dataset.labels || '[]');
-      const N = scenes.length;
-      const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches && !saving();
-      let on = 0;
-      let held = !moving; // a guest has chosen: the occasion stays, its film playing again after itself
-      let seen = false;
-      let frame = 0;
-      let row: Rail | null = null;
-      root.classList.toggle('is-held', held);
-
-      const play = player(() => run());
-      const load = (i: number) => {
-        const film = films[i];
-        if (film.src || !film.dataset.src) return;
-        film.preload = 'auto';
-        film.src = film.dataset.src;
-      };
-      // the line under the name, by the film's own clock
-      const line = () => {
-        frame = 0;
-        const film = films[on];
-        if (film.paused) return;
-        fuses[on].style.setProperty('--run', `${((film.currentTime / (film.duration || 1)) * 100).toFixed(2)}%`);
-        frame = requestAnimationFrame(line);
-      };
-      const run = () => {
-        if (!moving || !seen || doorShut() || document.hidden) return;
-        load(on);
-        play(films[on], () => {
-          shots[on].classList.add('is-live');
-          if (!frame) frame = requestAnimationFrame(line);
-          load((on + 1) % N);
+      const reel = part.querySelector<HTMLElement>('[data-pty-reel]')!,
+        shots = Array.from(reel.querySelectorAll<HTMLElement>('.pty-shot')),
+        films = shots.map((shot) => shot.querySelector('video')!),
+        list = Array.from(part.querySelectorAll<HTMLElement>('.pty-names li'));
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches || saving();
+      let on = 0,
+        seen = false,
+        chosen = false;
+      const start = player(() => play());
+      function play() {
+        films.forEach((film, i) => {
+          if (i !== on || !seen || still) return film.pause();
+          film.src ||= film.dataset.src!;
+          start(film, () => shots[i].classList.add('runs'));
         });
-      };
-      const show = (i: number, by: 'guest' | 'swipe' | 'film') => {
-        const next = (i + N) % N;
-        if (by !== 'film' && !held) {
-          held = true;
-          root.classList.add('is-held');
+      }
+      const show = (i: number) => {
+        on = (i + shots.length) % shots.length;
+        [shots, list].forEach((row) => row.forEach((one, k) => one.classList.toggle('on', k === on)));
+        list.forEach((one, k) => one.firstElementChild!.setAttribute('aria-pressed', String(k === on)));
+        films[on].currentTime = 0;
+        play();
+        // the next one, so that the cut never waits
+        const next = films[(on + 1) % films.length];
+        if (seen && !still && !next.src) {
+          next.preload = 'auto';
+          next.src = next.dataset.src!;
         }
-        if (next !== on) {
-          const was = films[on];
-          // the film before plays on under the next one while that comes up over it
-          setTimeout(() => films[on] !== was && was.pause(), 700);
-          on = next;
-          scenes.forEach((s, k) => {
-            s.classList.toggle('on', k === on);
-            tabs[k].setAttribute('aria-pressed', String(k === on));
-            shots[k].classList.toggle('on', k === on);
-          });
-          if (labels[on]) stage.setAttribute('aria-label', labels[on]);
-          if (by !== 'guest' && row && row.front() !== on) row.go(on);
-        }
-        if (films[on].src) films[on].currentTime = 0;
-        fuses[on].style.setProperty('--run', '0%');
-        run();
       };
-
-      names(tabs, (i) => show(i, 'guest'));
-      swipe(stage, (way) => show(on + way, 'swipe'));
-      films.forEach((film, i) => film.addEventListener('ended', () => i === on && show(held ? on : on + 1, 'film')));
-
-      const wake = () => (seen && !document.hidden ? run() : films.forEach((film) => film.pause()));
+      const choose = (i: number) => {
+        chosen = true;
+        show(i);
+      };
+      names(
+        list.map((one) => one.querySelector('button')!),
+        choose,
+      );
+      swipe(reel, (way) => choose(on + way));
+      // one evening after another; once a guest has chosen, that one again
+      films.forEach((film, i) => film.addEventListener('ended', () => i === on && show(chosen ? on : on + 1)));
       new IntersectionObserver(
-        ([e]) => {
-          seen = e.isIntersecting;
-          wake();
+        ([{ isIntersecting }]) => {
+          seen = isIntersecting;
+          play();
         },
-        { threshold: 0.3 },
-      ).observe(stage);
-      document.addEventListener('visibilitychange', wake);
-      onceOpen(wake);
-
-      // a phone's row of cards (styles/rail.css): a swipe to a card is a guest's choice; the film moves the row
-      const rowEl = root.querySelector<HTMLElement>('[data-rail]');
-      if (rowEl)
-        row = rail(rowEl, {
-          dots: root.querySelector<HTMLElement>('.pty-dots'),
-          settle: (i) => {
-            if (i >= 0 && i !== on) show(i, 'guest');
-          },
-        });
+        { threshold: 0.35 },
+      ).observe(reel);
     }),
   );
 </script>

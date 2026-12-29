@@ -1,9 +1,7 @@
 /** What the page's scripts share through window. */
 interface Window {
-  /** The smooth scrolling (scripts/motion.ts), once it runs. */
+  /** The smooth scrolling (scripts/scroll.ts), once it runs. */
   __lenis?: import('lenis').default;
-  /** Whether a graphics card draws here, asked once (scripts/gpu.ts). */
-  __hlGL?: boolean;
   /** Just come from the same page in another language: where the visitor was on it (scripts/inline). */
   __hlLang?: { t: number; to: string; i: number; f: number };
   /** Writes a WhatsApp link's first words for the page it is on (scripts/site.ts). */

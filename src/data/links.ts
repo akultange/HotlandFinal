@@ -12,6 +12,6 @@ export const documents = (lang: Lang) => [
     label: ui[lang].documents[page],
     href: `/${lang}/${page}/`,
   })),
-  // not a page: the cookie card again, to change the answer (scripts/consent.ts)
+  // not a page: the cookies' question again, to change the answer (scripts/consent.ts)
   { label: ui[lang].documents.cookieSettings, href: '#cookie-settings' },
 ];

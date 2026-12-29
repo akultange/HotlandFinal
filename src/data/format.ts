@@ -31,13 +31,3 @@ export const holdShort = (s: string, lang: Lang) =>
 
 /** A hyphenated word («шоу-балет», «дресс-код») never breaks at its hyphen. */
 export const holdHyphens = (s: string) => s.replace(/(\S)-(?=\S)/g, '$1\u2011');
-
-/** A heading's class: one to three words in the display setting (.t-l), four or more in the text setting. Words
- *  held together by a no-break space count as one. */
-export const headClass = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, ' ')
-    .trim()
-    .split(/[ \t\r\n]+/).length > 3
-    ? 't-l long'
-    : 't-l';

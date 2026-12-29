@@ -1,855 +1,305 @@
-/* Navigation: the header, the phone's menu and the phone's dock. The one light is the current page's. No line divides them from the
-   page: they are of the wall's own colour. */
+/* The header, the phone's menu and the phone's bar (components/Header.astro, MobileBar.astro, LangFlag.astro). All of them are the
+   page's own black: nothing floats over it. */
 
-:root {
-  /* the space the phone's dock takes at the bottom of the screen (0 on desktop), for anything sized to the
-     screen */
-  --dock: 0px;
-  /* the header's motion: quick to start, soft to land */
-  --ease-nav: cubic-bezier(0.3, 0.7, 0.1, 1);
-  /* what floats over the page (the list of languages, the list of the legal pages, the cookie card): a step above the wall, and
-     its shadow on it */
-  --chrome: #26211f;
-  --chrome-drop: 0 1px 0 rgb(255 238 222 / 0.07) inset, 0 20px 50px -8px rgb(0 0 0 / 0.75);
-}
-
-/* ---------- The club's marks ----------
-   The logo (Logo.astro) and the lily (Flower.astro) are drawn as the club drew them; these rules only size them,
-   wherever they stand. */
-.logo {
-  width: auto;
-  height: 12px;
-  aspect-ratio: 544.8 / 34.1;
-  overflow: visible;
-}
-/* the steel logo (the brandbook's): its letters are polished steel and take no ink; under the pointer they catch
-   more light */
-.logo-steel .logo-letters,
-.logo-steel .logo-under {
-  transition: filter 0.3s ease;
-}
-.flower {
-  aspect-ratio: 48.03 / 141.04;
-  overflow: visible;
-}
-
-/* ---------- Header ---------- */
+/* ---------- The header ---------- */
 .hdr {
   position: fixed;
   inset: 0 0 auto;
-  z-index: 50;
-  color: var(--fg);
-  pointer-events: none; /* only the bar and what stands on it take clicks (.hdr-bar, .hdr-in > *) */
-  transition: translate 0.4s var(--ease-out);
-}
-/* Safari 26 on an iPhone paints the strip under the clock in the colour of what is fixed along the window's top, and where that
-   names none, in what it finds behind it. So the header names the wall's colour for Safari alone: clipped to letters, none of
-   it is drawn, and the first screen's film stays clear under the bar. */
-@supports (-webkit-touch-callout: none) {
-  .hdr {
-    background-color: var(--wall-seen);
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-}
-/* Tucked away on the way down the page, back on the way up (scripts/motion.ts, header): far enough up that the glow of
-   the current page's slit, which reaches a little below the line, goes with it. No view-transition-name here: it would
-   make the header a backdrop of its own and switch off the bar's smoke. */
-html.hdr-hide .hdr {
-  translate: 0 calc(-100% - 24px);
-  opacity: 0;
-  transition:
-    translate 0.4s var(--ease-out),
-    opacity 0.2s linear 0.2s;
-}
-
-/* The bar: the full width of the window, whatever the page's column. */
-.hdr-bar {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-  background-color: transparent;
-  transition: background-color 0.45s ease;
-  view-transition-name: hdr-bar;
-}
-.hdr.is-scrolled .hdr-bar {
-  background-color: color-mix(in srgb, var(--wall-seen) 98.5%, transparent);
-}
-/* without scripts nothing tells the bar the page has moved: it is smoked from the start, so the words never
-   cross the page's own */
-html:not(.js) .hdr-bar {
-  background-color: color-mix(in srgb, var(--wall-seen) 98.5%, transparent);
-}
-
-/* The row on the bar: three columns, the outer two always equal, so the logo stands at the very centre of the
-   window whatever the words either side of it. */
-.hdr-in {
-  position: relative; /* over the bar */
-  max-width: var(--max);
-  margin-inline: auto;
-  height: var(--hdr-row);
-  padding: 0 var(--pad);
+  z-index: 40;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  /* English has the longest words of the three */
-  column-gap: clamp(20px, 2.5vw, 42px);
-  view-transition-name: hdr-in;
+  align-items: center;
+  gap: 24px;
+  height: var(--hdr);
+  padding: 0 var(--m);
 }
-.hdr-in > * {
-  pointer-events: auto;
+.hdr.is-over {
+  background: var(--black);
 }
-.hdr-lang {
-  grid-area: 1 / 1;
-  justify-self: start;
-  align-self: center;
+html.hdr-hide .hdr {
+  visibility: hidden;
 }
-.hdr-nav {
-  grid-area: 1 / 1 / auto / -1;
-  position: relative;
-  display: grid;
-  grid-template-columns: subgrid;
-  --lk-pad: 9px;
+.hdr-side {
+  display: flex;
+  align-items: center;
+  gap: 26px;
 }
-/* the <nav> spans the whole row, over the language and "Book": only its words and the logo take clicks */
-.hdr-in > .hdr-nav {
-  pointer-events: none;
+.hdr-side:last-child {
+  justify-content: flex-end;
 }
-.hdr-nav > :is(.hdr-links, .hdr-name) {
-  pointer-events: auto;
-}
-
-/* The club's logo: the way home, at the centre of the bar (and of the phone menu's top row). */
-.hdr-name {
-  position: relative;
-  justify-self: center;
-  align-self: center;
-  flex: none;
-  display: grid;
-  place-items: center;
-  height: 44px;
-  padding: 0 8px;
-  -webkit-tap-highlight-color: transparent;
-}
-/* --logo-h: the logo's capitals, a size smaller on narrower screens; the phone's seam keeps clear of it by it */
-.hdr,
-.mnav {
-  --logo-h: 11px;
-}
-.hdr-name .logo {
-  height: var(--logo-h);
-}
-@media (hover: hover) {
-  .hdr-name:hover .logo-letters {
-    filter: brightness(1.22);
-  }
-}
-.hdr-name:active .logo {
-  scale: 0.97;
-}
-
-/* The sections: the words stand straight on the bar, each the bar's full height. */
 .hdr-links {
   display: flex;
-}
-.hdr-links-l {
-  grid-column: 1;
-  justify-self: end;
-}
-.hdr-nav > .hdr-name {
-  grid-column: 2;
-}
-.hdr-links-r {
-  grid-column: 3;
-  justify-self: start;
+  gap: clamp(16px, 1.7vw, 30px);
+  font-weight: 700;
+  font-size: 16.5px;
+  white-space: nowrap;
 }
 .hdr-links a {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 var(--lk-pad);
-  font: 400 15.5px/1 var(--f-text);
-  white-space: nowrap;
-  color: #cfc7bf; /* quieter than the logo, the bar's centre */
-  text-shadow:
-    0 0 1px color-mix(in srgb, var(--wall-seen) 60%, transparent),
-    0 1px 10px color-mix(in srgb, var(--wall-seen) 60%, transparent);
-  transition: color 0.2s ease;
+  padding: 12px 0;
 }
-html[lang='en'] .hdr-nav {
-  --lk-pad: 7px;
-}
-.hdr-links a:focus-visible {
-  color: var(--shirt);
+.hdr-links [aria-current] {
+  color: var(--hot);
 }
 @media (hover: hover) {
   .hdr-links a:hover {
-    color: var(--shirt);
+    color: var(--hot);
   }
 }
-/* The word's letters, each its own box for the pulse. */
-.hdr-tx {
-  display: block;
+.hdr-name svg {
+  width: clamp(150px, 13vw, 210px);
+  overflow: visible;
 }
-.hdr-ch {
-  display: inline-block;
+/* the home page's film carries the name itself (scripts/opening.ts) */
+html.cover-on .hdr .hdr-name {
+  visibility: hidden;
 }
-
-/* Under the pointer, and lit for good on the current section (.hdr-light): a line of the light close under the word, as wide as
-   it, struck from its middle. */
-.hdr-links a:not(.on)::after,
-.hdr-light::after {
-  content: '';
-  position: absolute;
-  left: var(--lk-pad);
-  right: var(--lk-pad);
-  top: calc(50% + 14px);
-  height: 2px;
-  pointer-events: none;
-  background: var(--light);
-}
-.hdr-links a:not(.on)::after {
-  transform: scaleX(0);
-  transition: transform 0.35s var(--ease-on);
-}
-.hdr-links a:not(.on):focus-visible::after {
-  transform: none;
-}
-@media (hover: hover) {
-  .hdr-links a:not(.on):hover::after {
-    transform: none;
-    transition: transform 0.7s var(--ease-grow);
-  }
-}
-/* One pulse as the pointer comes (scripts/pulse.ts runs --hp from 0 to 1 and back, once): the letters pushed out from the
-   word's middle, each by its place in it. */
-.hdr-links a:not(.on) .hdr-ch {
-  translate: calc(var(--d, 0) * var(--hp) * 1.15px) 0;
-}
-
-/* the keyboard's line goes round the word, not round the bar's whole height */
-.hdr-links a:focus-visible {
-  outline: none;
-}
-.hdr-links a:focus-visible .hdr-tx {
-  outline: var(--seam) solid var(--light);
-  outline-offset: 8px;
-}
-
-.hdr-links a.on {
-  color: var(--shirt);
-}
-.hdr-light {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  view-transition-name: hdr-light;
-}
-
-.hdr-r {
-  grid-area: 1 / 3;
-  justify-self: end;
-  align-self: center;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-/* The club's number. On a computer it is there to read and to copy, not a link (scripts/call.ts): a text cursor, digits
-   that can be selected, ending on the page's edge as the flag on the left begins on it, and no light under the pointer,
-   which would promise a press. In whole pixels, 16 and 15: between them Windows at 125% draws the thin foot of the 9 and
-   the top of the 3 faint, as if cut; a screen scaled further has the digits without the font's hints (fonts.css). */
-.hdr-tel {
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 18px;
-  font: 400 calc(var(--logo-h) + 5px)/1 var(--f-text);
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: var(--shirt);
-  text-shadow:
-    0 0 1px color-mix(in srgb, var(--wall-seen) 60%, transparent),
-    0 1px 10px color-mix(in srgb, var(--wall-seen) 60%, transparent);
-}
-.hdr-tel:not([href]) {
-  padding-right: 0;
-  cursor: text;
-  user-select: text;
-  -webkit-user-select: text;
-}
-@media (min-resolution: 1.3dppx) {
-  .hdr-tel {
-    font-family: 'Tenor Figures', var(--f-text);
-  }
-}
-
-/* Phones: three lines at the bar's right, no word; in the open sheet the lines fold into a cross. 1px lines,
-   like every line. */
+.hdr-back,
 .hdr-menu {
   display: none;
-  align-items: center;
-  justify-content: flex-end;
-  width: 44px;
-  height: 44px;
-  color: var(--shirt);
-  -webkit-tap-highlight-color: transparent;
-  transition: scale 0.2s ease;
-}
-.hdr-menu i {
-  position: relative;
-  flex: none;
-  width: 22px;
-  height: 1px;
-  background: currentColor;
-  transition: background-color 0.2s ease;
-}
-.hdr-menu i::before,
-.hdr-menu i::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: currentColor;
-  transition:
-    translate 0.3s var(--ease-out),
-    rotate 0.3s var(--ease-out);
-}
-.hdr-menu i::before {
-  top: -7px;
-}
-.hdr-menu i::after {
-  top: 7px;
-}
-.hdr-menu.is-close i {
-  background-color: transparent;
-}
-.hdr-menu.is-close i::before {
-  translate: 0 7px;
-  rotate: 45deg;
-}
-.hdr-menu.is-close i::after {
-  translate: 0 -7px;
-  rotate: -45deg;
-}
-.hdr-menu:active {
-  scale: 0.96;
 }
 
-/* Narrower screens: from 1440px down the words, their spacing and the number tighten, and below 1280px the words go a
-   size down. */
-@media (max-width: 1439px) {
-  html[lang='en'] .hdr-nav {
-    --lk-pad: 5px;
-  }
-  .hdr-tel {
-    padding: 0 10px;
-  }
-  .hdr,
-  .mnav {
-    --logo-h: 10px;
-  }
-}
-@media (max-width: 1279px) {
-  .hdr-in {
-    column-gap: 16px;
-  }
-  .hdr-nav {
-    --lk-pad: 5px;
-  }
-  .hdr-links a {
-    font-size: 14.5px;
-  }
-  .hdr-name {
-    padding: 0 4px;
-  }
-}
-@media (min-width: 900px) and (max-width: 1149px) {
-  .hdr-links {
-    display: none;
-  }
-  .hdr-menu {
-    display: inline-flex;
-  }
-  .hdr-tel {
-    padding: 0 16px;
-  }
-}
-/* the English words, longer, fold a little sooner: beside the number at its size they have no room below 1200px */
-@media (min-width: 1150px) and (max-width: 1199px) {
-  html[lang='en'] .hdr-links {
-    display: none;
-  }
-  html[lang='en'] .hdr-menu {
-    display: inline-flex;
-  }
-}
-
-/* phones: the logo at the centre and the menu at the right, over the same line */
-@media (max-width: 899px) {
-  .hdr-links,
-  .hdr-tel {
-    display: none;
-  }
-  .hdr-menu {
-    display: inline-flex;
-  }
-  .hdr-in {
-    column-gap: 12px;
-  }
-  .hdr-name {
-    padding: 0 4px;
-  }
-  .hdr,
-  .mnav {
-    --logo-h: 10px;
-  }
-}
-/* smaller phones: the logo a size down, and another, so that it never meets the menu's lines */
-@media (max-width: 389px) {
-  .hdr,
-  .mnav {
-    --logo-h: 9px;
-  }
-}
-@media (max-width: 349px) {
-  .hdr,
-  .mnav {
-    --logo-h: 8px;
-  }
-}
-
-/* ---------- Phone menu: a full-screen sheet ---------- */
-.mnav {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background-color: var(--wall-seen);
-  color: var(--fg);
-}
-/* its top row stands where the header's row was: the language at the left, the logo at the centre (where the
-   header's is) and the cross at the right */
-.mnav-top {
-  height: var(--hdr-row);
-  padding: 0 var(--pad);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 12px;
-  flex: none;
-}
-.mnav-top .mnav-lang {
-  justify-self: start;
-}
-.mnav-top .hdr-menu {
-  display: inline-flex;
-  justify-self: end;
-}
-
-/* The sheet fits the screen: a column the screen's height, the sections at the top, sized by the screen's height
-   as well as its width so the six always fit; the button and what is under it at the foot. */
-.mnav:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-}
-.mnav-body {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(18px, 3.4svh, 32px);
-  padding: clamp(2px, 1svh, 10px) var(--pad) calc(clamp(14px, 2.6svh, 28px) + env(safe-area-inset-bottom));
-}
-/* The sections, large, in rows a thumb can't miss: as tall as the screen has room for (--mn-n, Header.astro: how many). */
-.mnav-links {
-  --mn-row: clamp(36px, (93svh - 188px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8), 60px);
-  display: grid;
-}
-.mnav-links a {
-  display: flex;
-  align-items: center;
-  min-height: var(--mn-row);
-  font: 400 clamp(22px, 8vw, 36px)/1.08 var(--f-text);
-  color: var(--fg);
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.25s ease;
-}
-.mnav-links a span {
-  position: relative;
-  min-width: 0;
-}
-/* the page you are on: the club's lily at the right of its name */
-.mnav-lily {
-  flex: none;
-  height: 0.82em;
-  width: auto;
-  margin-left: 0.42em;
-}
-.mnav-links a:active {
-  color: var(--shirt);
-}
-/* At the foot: the booking and the call side by side, as on the phone's bar. */
-.mnav-info {
-  margin-top: auto;
-  display: grid;
-  gap: 16px;
-  justify-items: start;
-}
-.mnav-act {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 460px;
-}
-.mnav-book {
-  flex: 1;
-  min-width: 0;
-  padding-inline: 16px;
-}
-/* the foot of the sheet: where and when on the left (two quiet lines), the channel and the VK
-   group as their marks on the right */
-.mnav-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  max-width: 460px;
-  padding-top: 6px;
-}
-.mnav-foot .mnav-visit {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.mnav-reach {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-}
-.mnav-visit {
-  font: 400 15.5px/1.45 var(--f-text);
-  color: var(--fg-2);
-}
-/* tablets held upright: the same sheet, a size up */
-@media (min-width: 600px) and (min-height: 700px) {
-  .mnav-links {
-    --mn-row: clamp(48px, (97.4svh - 252px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8), 84px);
-  }
-  .mnav-links a {
-    font-size: clamp(30px, 5vw, 44px);
-  }
-  .mnav-body {
-    gap: 40px;
-    padding-top: 24px;
-  }
-}
-
-/* the sheet drops like a curtain, the links follow one by one, and the two lines of the button turn into a
-   cross; closing lifts it away again (Header.astro waits 340ms) */
-@keyframes nav-curtain-in {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes nav-curtain-out {
-  from {
-    clip-path: inset(0 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-@keyframes nav-x {
-  from {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-}
-html.motion .mnav:not([hidden]) {
-  animation: nav-curtain-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-html.motion .mnav:not([hidden]) :is(.mnav-links a, .mnav-info > *) {
-  animation: rv-up 0.7s var(--ease-out) calc(0.12s + var(--i, 0) * 0.035s) backwards;
-}
-html.motion .mnav:not([hidden]) .is-close i::before,
-html.motion .mnav:not([hidden]) .is-close i::after {
-  animation: nav-x 0.5s var(--ease-out) 0.12s backwards;
-}
-html.motion .mnav.closing {
-  animation: nav-curtain-out 0.32s cubic-bezier(0.5, 0, 0.2, 1) both;
-}
-
-/* ---------- Phone dock ----------
-   The bar is the header's twin at the foot, and on it two buttons: «Забронировать», the site's main
-   button (controls.css), and the call. */
-.mbar {
-  position: fixed;
-  z-index: 45;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px calc(8px + var(--dock-foot)) 12px;
-  /* the wall's own colour, quite solid: the page's words passing under it never show through. An iPhone's Safari paints the
-     strip under it, round its own bar, in the same */
-  background: var(--wall-seen);
-  /* its fade as long as its slide, so that it never blinks */
-  transition:
-    translate 0.5s var(--ease-out),
-    opacity 0.5s var(--ease-out);
-}
-/* and it goes on below the window, where Safari 26 shows the page under its own floating bar */
-.mbar::after {
-  content: '';
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 120px;
-  background: inherit;
-}
-.mbar a.mbar-book {
-  flex: 1;
-  min-width: 0;
-  height: 50px;
-  padding: 0 16px;
-}
-/* The call, in steel (controls.css) */
-.mbar-call {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 50px;
-  padding: 0 15px;
-  border: 0;
-  border-radius: 0;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    box-shadow 0.2s var(--ease-on),
-    background-color 0.2s var(--ease-on),
-    scale 0.2s var(--ease-on);
-}
-.mbar-call .fic {
-  width: 18px;
-  height: 18px;
-  stroke-width: 1.45;
-}
-.mbar-call-t {
-  font: 400 16px/1 var(--f-text);
-}
-.mbar-call:active {
-  scale: 0.97;
-}
-
-@media (min-width: 900px) {
-  .mbar {
-    display: none;
-  }
-}
-@media (max-width: 899px) {
-  /* --dock-foot: the room under its two buttons, over the browser's own bar */
-  :root {
-    --dock-foot: max(6px, env(safe-area-inset-bottom));
-    --dock: calc(66px + var(--dock-foot));
-  }
-  /* Safari on an iPhone lays its address bar right under them: they stand clear of it */
-  @supports (-webkit-touch-callout: none) {
-    :root {
-      --dock-foot: max(18px, env(safe-area-inset-bottom));
-    }
-  }
-  /* room at the end of every page so the bar never covers the last lines; none while the bar has stepped away
-     for the page's own button (MobileBar.astro, html.dock-away), or it is an empty band under the footer */
-  body {
-    padding-bottom: var(--dock);
-  }
-  html.dock-away body {
-    padding-bottom: 0;
-  }
-  /* it steps out of the way while you type in a form, and while the page's own button is on the screen
-     (MobileBar.astro) */
-  .mbar:is(.is-typing, .is-away) {
-    translate: 0 calc(100% + 40px);
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-/* ---------- Between pages: the bar holds still and the seam glides along the line to the new section ----------
-   (Cross-document view transitions) The bar and its row are parts of their own in the change, so they don't dip
-   through black with the page: whatever is the same on both pages stays put, and only the current section's seam
-   moves. */
-::view-transition-group(hdr-light) {
-  animation-duration: 0.45s;
-  animation-timing-function: var(--ease-nav);
-}
-::view-transition-old(hdr-light),
-::view-transition-new(hdr-light) {
-  height: 100%;
-}
-/* While the phone menu is open the header lies under it: pictured on its own, it would stand over the sheet for
-   the length of the change. The sheet's top row is where the header's row is, so the new page's header simply
-   comes in in its place. */
-html.mnav-open :is(.hdr-bar, .hdr-in, .hdr-light) {
-  view-transition-name: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hdr-bar,
-  .mbar,
-  .hdr-menu {
-    transition: none;
-  }
-}
-
-/* phones: anything scrolled into view (a focused button, an #anchor) stops above the dock */
-@media (max-width: 899px) {
-  html {
-    scroll-padding-bottom: calc(var(--dock) + 16px);
-  }
-}
-
-/* ---------- Before the 18+ question (html.door-unasked; Base.astro sets it before the first paint) ----------
-   A document the door links to (the privacy policy and the three beside it) is open to read before the question is
-   answered, and nothing else is: the sections, the menu, the booking bar and the ways to write or call are put
-   away. */
-.hdr-back {
-  display: none;
-  align-items: center;
-  gap: 12px;
-  height: 44px;
-  padding: 0 0 0 14px;
-  font: 400 15px/1 var(--f-text);
-  color: var(--shirt);
-  white-space: nowrap;
-  transition: scale 0.2s ease;
-}
-.hdr-back i {
-  position: relative;
-  flex: none;
-  width: 18px;
-  height: 1px;
-  background: currentColor;
-}
-.hdr-back i::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -3px;
-  width: 7px;
-  height: 7px;
-  border-left: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  rotate: 45deg;
-}
-.hdr-back:active {
-  scale: 0.96;
-}
-html.door-unasked .hdr-back {
-  display: inline-flex;
-}
-html.door-unasked :is(.hdr-links, .hdr-tel, .hdr-menu, .mnav, .mbar, .ftg-row) {
-  display: none !important;
-}
-html.door-unasked {
-  --dock: 0px;
-}
-
-/* ---------- The language: a small flag ----------
-   The page's flag with a small chevron, at the top left of the bar and of the phone menu's top row; a tap opens the
-   three under it, each with its flag and its own name, the one you are on lit. */
+/* ---------- The language: a flag, and under it the three ---------- */
 .lgf {
   position: relative;
+  flex: none;
 }
-.lgf > summary {
-  list-style: none;
-  display: inline-flex;
+.lgf summary {
+  display: flex;
   align-items: center;
   gap: 8px;
   height: 44px;
-  padding-right: 6px;
-  color: var(--ash);
+  list-style: none;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s ease;
 }
-.lgf > summary::-webkit-details-marker {
+.lgf summary::-webkit-details-marker {
   display: none;
 }
 .lgf-flag {
   flex: none;
-  width: 21px;
-  height: 14px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+  width: 27px;
+  height: 18px;
 }
 .lgf-v {
-  width: 9px;
-  height: 6px;
+  width: 10px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.3;
-  transition: rotate 0.3s var(--ease-on);
-}
-.lgf[open] > summary {
-  color: var(--shirt);
+  stroke-width: 1.6;
 }
 .lgf[open] .lgf-v {
   rotate: 180deg;
 }
-@media (hover: hover) {
-  .lgf > summary:hover {
-    color: var(--shirt);
-  }
-}
-.lgf > summary:focus-visible {
-  outline: 1px solid var(--light);
-  outline-offset: 2px;
-}
 .lgf-list {
   position: absolute;
-  z-index: 80;
-  top: calc(100% + 4px);
-  left: -10px;
-  min-width: 176px;
-  padding: 6px;
-  display: grid;
-  gap: 2px;
-  background: var(--chrome);
-  box-shadow: var(--chrome-drop);
+  left: -14px;
+  top: 100%;
+  z-index: 2;
+  padding: 6px 0;
+  background: var(--plate);
 }
 .lgf-a {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 12px;
-  font: 400 16px/1 var(--f-text);
-  color: var(--fg-2);
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  padding: 11px 26px 11px 14px;
+  font-weight: 700;
 }
 .lgf-a[aria-current] {
-  color: var(--shirt);
-  background: rgb(243 238 232 / 0.06);
+  color: var(--ash);
 }
 @media (hover: hover) {
-  a.lgf-a:hover {
-    color: var(--shirt);
-    background: rgb(243 238 232 / 0.09);
+  .lgf-a:hover {
+    background: var(--plate-2);
   }
 }
-html.motion .lgf[open] .lgf-list {
-  animation: rv-fade 0.2s var(--ease-out);
+
+/* ---------- The phone's menu ---------- */
+.mnav {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--black);
+}
+html.mnav-open {
+  overflow: hidden;
+}
+.mnav-top {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--hdr);
+  padding: 0 var(--m);
+}
+.mnav-top > :last-child {
+  justify-self: end;
+}
+.mnav-links {
+  display: grid;
+  align-content: center;
+  flex: 1;
+  padding: 10px var(--m);
+}
+.mnav-links a {
+  font: 900 min(12.4vw, calc((100svh - 250px) / 8), 64px)/1.02 var(--f-display);
+  letter-spacing: var(--tight);
+}
+.mnav-links a:is(:active, [aria-current]) {
+  color: var(--hot);
+}
+.mnav-foot {
+  flex: none;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px var(--m) 18px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.mnav-foot p > span:last-child {
+  display: block;
+  color: var(--ash);
+}
+.mnav-reach {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- The phone's bar, and the same two at the menu's foot ---------- */
+.mbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 45;
+}
+.mbar,
+.mnav-bar {
+  display: flex;
+  flex: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background-color: var(--black); /* a colour, for Safari 26: it paints the strip under the bar with it */
+}
+:is(.mbar, .mnav-bar) .btn {
+  flex: 1.7;
+  min-height: var(--bar);
+  font-size: 22px;
+}
+.mbar-call {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--bar);
+  font: 900 22px/1 var(--f-display);
+  letter-spacing: -0.01em;
+}
+.mbar-call .fic {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2;
+}
+.mbar-call:active {
+  background: var(--plate);
+}
+@media (min-width: 900px) {
+  .mbar {
+    display: none;
+  }
+}
+
+/* ---------- Narrower than the eight sections ---------- */
+@media (max-width: 1149px) {
+  .hdr-links {
+    display: none;
+  }
+  .hdr-menu {
+    position: relative;
+    display: grid;
+    place-items: center end;
+    width: 48px;
+    height: 48px;
+  }
+  .hdr-menu i {
+    width: 28px;
+    height: 17px;
+    background:
+      linear-gradient(currentColor, currentColor) 0 0 / 100% 3px,
+      linear-gradient(currentColor, currentColor) 0 50% / 100% 3px,
+      linear-gradient(currentColor, currentColor) 0 100% / 100% 3px;
+    background-repeat: no-repeat;
+  }
+  .hdr-menu.is-close i {
+    width: 24px;
+    height: 24px;
+    background: none;
+  }
+  .hdr-menu.is-close i::before,
+  .hdr-menu.is-close i::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    top: 50%;
+    width: 29px;
+    height: 3px;
+    margin-top: -1.5px;
+    background: currentColor;
+    rotate: 45deg;
+  }
+  .hdr-menu.is-close i::after {
+    rotate: -45deg;
+  }
+}
+@media (max-width: 899px) {
+  .hdr {
+    gap: 12px;
+  }
+  .hdr-book {
+    display: none;
+  }
+  .hdr-name svg {
+    width: 152px;
+  }
+  body {
+    padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- A phone on its side ----------
+   No bar: the header books, and the menu's sections stand two to a line. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mnav-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mnav-links a {
+    font-size: 30px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  :root {
+    --bar: 0px;
+  }
+  .mbar {
+    display: none;
+  }
+  .hdr-book {
+    display: inline-flex;
+  }
+}
+
+/* ---------- A document opened from the 18+ door, before its question is answered ----------
+   Nothing on the bar but the way back to the door. */
+html.door-unasked :is(.hdr-links, .hdr-book, .hdr-menu, .mbar) {
+  display: none;
+}
+html.door-unasked .hdr-back {
+  display: block;
+  padding: 12px 0;
+  font-weight: 700;
+}
+html.door-unasked body {
+  padding-bottom: 0;
 }

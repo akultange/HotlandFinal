@@ -1,7 +1,8 @@
 ---
-// A page that isn't there: the wall, with no way through it here. It serves every language: the line in Russian, and the same in
-// English and Chinese, more quietly, under it.
+// A page that isn't there: the sign, and the ways on. It serves every language: the line in Russian, and the same in English and Chinese,
+// more quietly, under it.
 import Base from '../layouts/Base.astro';
+import Sign from '../components/Sign.astro';
 ---
 
 <Base
@@ -10,16 +11,12 @@ import Base from '../layouts/Base.astro';
   description="Такой страницы нет. This page does not exist. 此页面不存在。"
   noindex
 >
-  <section class="lost lit">
-    <div class="wrap lost-in">
-      <h1 class="t-xl">Эта дверь закрыта</h1>
-      <p class="lead lost-lead">
-        <span>Такой страницы нет. Остальные открыты.</span>
-        <span lang="en">This door is closed. The others are open.</span>
-        <span lang="zh-Hans">此门已关闭。其他门都开着。</span>
-      </p>
+  <Sign page lines={['Эта дверь', 'закрыта']} wall="left" />
+  <section class="sec split">
+    <p class="t-say">Такой страницы нет. Остальные открыты.</p>
+    <div class="lost">
       <div class="btns">
-        <a class="btn btn-crimson" href="/ru/booking/">
+        <a class="btn btn-red" href="/ru/booking/">
           Забронировать стол
         </a>
         <a class="btn" href="/ru/program/">
@@ -29,35 +26,22 @@ import Base from '../layouts/Base.astro';
           Главная
         </a>
       </div>
+      <p class="body" lang="en">
+        This door is closed. The others are open.
+      </p>
+      <p class="body" lang="zh-Hans">
+        此门已关闭。其他门都开着。
+      </p>
     </div>
   </section>
 </Base>
 
 <style>
   .lost {
-    --lamp-x: 62%;
     display: grid;
-    align-items: center;
-    min-height: calc(100svh - var(--dock, 0px));
-    padding-block: calc(var(--hdr) + 40px) 40px;
+    gap: 10px;
   }
-  .lost-in {
-    display: grid;
-    justify-items: start;
-    gap: clamp(22px, 2.4vw, 36px);
-  }
-  .lost .t-xl {
-    max-width: 9em;
-    font-size: clamp(42px, 7vw, 116px);
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-  .lost-lead {
-    display: grid;
-    gap: 6px;
-  }
-  .lost-lead > [lang] {
-    font-size: var(--text);
-    color: var(--ash);
+  .lost .btns {
+    margin-bottom: 18px;
   }
 </style>

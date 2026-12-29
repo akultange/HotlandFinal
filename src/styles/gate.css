@@ -1,5 +1,5 @@
-/* The 18+ question (AgeGate.astro): her lips and the club's key over the whole screen, with the page held still behind,
-   and the ways in once the key is pressed (scripts/gate.ts). */
+/* The 18+ question (AgeGate.astro): her lips and the club's key over the whole screen, with the page held still behind, and the way
+   in once the key is pressed (scripts/gate.ts). */
 .gate {
   display: none;
   position: fixed;
@@ -7,7 +7,7 @@
   z-index: 100;
   overflow: clip;
   isolation: isolate;
-  color: var(--fg);
+  color: var(--bone);
   background: #000;
   container-type: size;
   touch-action: pinch-zoom; /* a finger on it does not scroll the page behind */
@@ -37,14 +37,10 @@ html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *::befo
 html.js.has-gate:not(.gate-run) body > :not(.gate, .gk-under, .svg-defs) *::after {
   animation-play-state: paused !important;
 }
-/* A page change while the question stands (its language links): no names until it has gone. */
-html.js:not(.age-ok) :is(.hdr-bar, .hdr-in, .hdr-light, .mbar) {
-  view-transition-name: none;
-}
 /* Where scrollbars take room (Windows), that room is kept beside the question too (global.css), and nothing fixed can
    cover it: it shows the page's ground. */
 html.js:not(.age-ok) {
-  background-color: #080808;
+  background-color: var(--ground);
 }
 
 /* ---------- The languages ----------
@@ -65,12 +61,10 @@ html.js:not(.age-ok) {
   min-width: 40px;
   min-height: 44px;
   padding: 0 9px;
-  -webkit-tap-highlight-color: transparent;
 }
 /* the page's own at full strength, the others dim */
 .gate-lang .lgf-flag {
   opacity: 0.45;
-  transition: opacity 0.3s;
 }
 .gate-lang:is(:hover, :active, :focus-visible, [aria-current]) .lgf-flag {
   opacity: 1;
@@ -112,15 +106,8 @@ html.js:not(.age-ok) {
 }
 /* The key's screen to the window's right edge: the page keeps a strip there for its scrollbar (global.css,
    scrollbar-gutter: stable) that nothing fixed is drawn over, and her shoulders, bright to the screen's edges. */
-html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
+html.js:not(.age-ok):has(.gate:not(.is-open)) {
   scrollbar-gutter: auto;
-}
-/* the key broken: the scene's canvas under the key's box draws the picture (scripts/gate.ts, through) */
-.gk.gk-shards {
-  background: transparent;
-}
-.gk.gk-shards .gk-stage {
-  visibility: hidden;
 }
 /* Safari 26 on an iPhone shows what lies under its floating bar, below the window: her dark goes on there. */
 .gk-under {
@@ -137,10 +124,9 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
     height: 55.6vw;
     pointer-events: none;
     background: #000;
-    transition: opacity 0.2s ease;
   }
-  html.js:not(.age-ok) .gate:is(.keyed, .out) ~ .gk-under {
-    opacity: 0;
+  html.js:not(.age-ok) .gate.is-open ~ .gk-under {
+    display: none;
   }
 }
 
@@ -202,10 +188,6 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
   top: calc(313 * var(--u));
   width: calc(75 * var(--u));
   height: calc(195 * var(--u));
-  margin: 0;
-  border: 0;
-  border-radius: 40px;
-  -webkit-tap-highlight-color: transparent;
 }
 .gk-key:focus-visible {
   outline-offset: 10px;
@@ -273,150 +255,77 @@ html.js:not(.age-ok):has(.gate .gk:not(.gk-gone, .gk-strip)) {
 .gk.is-still .gk-stage:has(.gk-key:is(:hover, :focus-visible)) .gk-halo {
   filter: brightness(1.7);
 }
-/* The words under the key: white, whole, with a firm shadow for where they cross her shoulders (a phone on its side). */
-.gk-words {
+/* The words under the key, with a firm shadow for where they cross her shoulders (a phone on its side). */
+.gk-note {
   position: absolute;
   left: 0;
   top: calc(506 * var(--u) + clamp(10px, 1.6cqh, 16px));
-  margin: 0;
-  color: #fff;
+  font: 500 clamp(16px, 1.1vw, 19px)/1.4 var(--f-text);
   text-align: center;
   white-space: nowrap;
-  text-shadow:
-    0 0 2px rgb(0 0 0 / 0.9),
-    0 1px 12px rgb(0 0 0 / 0.85);
-  opacity: 0;
-  translate: -50% 6px;
-  transition:
-    opacity 0.45s ease,
-    translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.gk.is-rest .gk-words {
-  opacity: 1;
+  text-shadow: 0 0 6px #000;
   translate: -50% 0;
+  visibility: hidden;
 }
-.gk-note {
-  font: 400 clamp(16px, 1.1vw, 19px)/1.4 var(--f-text);
+.gk.is-rest .gk-note {
+  visibility: visible;
 }
 /* on an upright phone the whole sentence is wider than the screen: it takes two lines */
 @media (max-aspect-ratio: 1/1) {
-  .gk-words {
-    width: min(88cqw, 25em);
-    white-space: normal;
-  }
   .gk-note {
-    font-size: min(15.5px, 4.1cqw);
-    line-height: 1.5;
+    width: min(88cqw, 25em);
+    font-size: min(16px, 4.2cqw);
+    white-space: normal;
     text-wrap: balance;
   }
 }
 
 /* ---------- Pressed (.keyed) ----------
-   The key's light goes, and the words with it. */
+   The key's own light goes, and the words with it. A slit of red light stands in its place, thrown from the key up and down. */
 .gate.keyed .gk {
   pointer-events: none;
 }
-.gate.keyed :is(.gk-halo, .gk-shine) {
-  animation: none !important;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.gate.keyed :is(.gk-words, .gate-foot) {
-  opacity: 0;
-  transition: opacity 0.2s ease;
+.gate.keyed :is(.gk-halo, .gk-shine, .gk-note, .gate-foot) {
+  display: none;
 }
 /* pressed while it falls or swings, the key is where it hangs in no time (scripts/gate.ts, hang) */
 .gate.keyed .gk-last {
-  transition-duration: 0.13s;
+  transition-duration: 0.1s;
 }
-.gk.gk-gone {
+.gk-slit {
   display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(4px, 0.4cqw, 9px);
+  background: var(--hot);
+  translate: -50% 0;
+  transform-origin: 50% calc(400 * var(--u));
 }
-/* the page can be seen behind it from here on */
+.gate.keyed .gk-slit {
+  display: block;
+  animation: gk-slit 0.13s cubic-bezier(0.4, 0, 0.1, 1) backwards;
+}
+@keyframes gk-slit {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* The door: her picture is its two halves, each with its edge of the light; the page is seen between them. */
 .gate.is-open {
   background: none;
 }
-
-/* The scene (scenes/door), over which she breaks. */
-.d3-scene {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-.gate.is-open .d3-scene {
-  opacity: 1;
-}
-
-/* The short way: the club's light comes on in the key's ring, and the camera goes through it (scripts/gate.ts, throughRing).
-   --opening: the ring's opening, less what hangs in it, the chain's last link; --shine: the light in it. --rx, --ry: the
-   ring's middle on the screen; --ru: a point of the lit ring's picture there, 46 of them from
-   its middle to the opening's side. */
-.gate {
-  --opening: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -60 120 120'%3E%3Cpath d='M22.3-42.0C24.6-40.5 29.3-37.3 31.9-34.3 34.6-31.2 36.6-27.5 38.3-23.9 39.9-20.3 40.8-16.5 41.6-12.7 42.4-9 42.8-5.2 42.9-1.5 43.1 2.3 43 6 42.4 9.8 41.8 13.5 40.8 17.3 39.3 20.9 37.9 24.5 35.9 28 33.6 31.3 31.3 34.6 28.6 37.9 25.5 40.7 22.3 43.6 18.7 46.4 14.8 48.4 10.9 50.3 6.3 51.9 1.8 52.4-2.6 52.9-7.5 52.4-11.8 51.2-16.1 49.9-20.3 47.6-23.9 45-27.5 42.5-30.7 39.1-33.4 35.8-36.1 32.5-38.4 28.9-40.3 25.2-42.1 21.4-43.5 17.5-44.3 13.5-45.1 9.6-45.3 5.5-45.1 1.6-44.9-2.3-44-6.2-43-9.9-41.9-13.6-40.4-17.2-38.7-20.6-36.9-23.9-35.9-26.5-32.4-30.2-28.8-33.9-20.6-40.8-17.4-42.9-14.2-45-14.5-43.2-13.4-42.8-12.3-42.4-11.8-40.8-10.8-40.3-9.8-39.8-8.3-40.2-7.6-39.6-6.9-39-7-37.4-6.5-36.4-6-35.4-5.9-34.5-4.6-33.9-3.2-33.3-0.7-32.5 1.6-32.8 3.9-33.1 7.5-34.7 9.2-35.5 10.8-36.3 10.9-36.9 11.5-37.8 12.1-38.7 12-40.1 12.5-41 13-41.9 13.6-42.8 14.6-43.2 15.6-43.6 17.1-43.8 18.4-43.6 19.7-43.4 20.1-43.6 22.3-42Z'/%3E%3C/svg%3E");
-  --shine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -60 120 120'%3E%3CradialGradient id='g' cy='1.02' r='1'%3E%3Cstop stop-color='%23f2492c'/%3E%3Cstop offset='.3' stop-color='%23c4180c'/%3E%3Cstop offset='.68' stop-color='%23680a05'/%3E%3Cstop offset='1' stop-color='%231c0302'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M22.3-42.0C24.6-40.5 29.3-37.3 31.9-34.3 34.6-31.2 36.6-27.5 38.3-23.9 39.9-20.3 40.8-16.5 41.6-12.7 42.4-9 42.8-5.2 42.9-1.5 43.1 2.3 43 6 42.4 9.8 41.8 13.5 40.8 17.3 39.3 20.9 37.9 24.5 35.9 28 33.6 31.3 31.3 34.6 28.6 37.9 25.5 40.7 22.3 43.6 18.7 46.4 14.8 48.4 10.9 50.3 6.3 51.9 1.8 52.4-2.6 52.9-7.5 52.4-11.8 51.2-16.1 49.9-20.3 47.6-23.9 45-27.5 42.5-30.7 39.1-33.4 35.8-36.1 32.5-38.4 28.9-40.3 25.2-42.1 21.4-43.5 17.5-44.3 13.5-45.1 9.6-45.3 5.5-45.1 1.6-44.9-2.3-44-6.2-43-9.9-41.9-13.6-40.4-17.2-38.7-20.6-36.9-23.9-35.9-26.5-32.4-30.2-28.8-33.9-20.6-40.8-17.4-42.9-14.2-45-14.5-43.2-13.4-42.8-12.3-42.4-11.8-40.8-10.8-40.3-9.8-39.8-8.3-40.2-7.6-39.6-6.9-39-7-37.4-6.5-36.4-6-35.4-5.9-34.5-4.6-33.9-3.2-33.3-0.7-32.5 1.6-32.8 3.9-33.1 7.5-34.7 9.2-35.5 10.8-36.3 10.9-36.9 11.5-37.8 12.1-38.7 12-40.1 12.5-41 13-41.9 13.6-42.8 14.6-43.2 15.6-43.6 17.1-43.8 18.4-43.6 19.7-43.4 20.1-43.6 22.3-42Z'/%3E%3C/svg%3E");
-}
-/* the ring lit from its opening, over the ring as it hangs, the light standing in it (18+ goes with it); asked for once the key
-   is down */
-.gk-lit {
-  position: absolute;
-  left: calc(-54.03 * var(--u));
-  top: calc(298.72 * var(--u));
-  width: calc(106.87 * var(--u));
-  aspect-ratio: 1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.16s ease-out;
-}
-.gk.is-rest .gk-lit {
-  will-change: opacity;
-  background: url('/img/key/ring-lit.webp') 0 0 / 100% 100%;
-}
-.gk.is-lit .gk-lit {
-  opacity: 1;
-}
-/* she goes into the dark as the ring comes near, and the ring does not */
-.gk-dusk {
-  position: absolute;
-  inset: 0 -50cqw;
-  background: #010101;
-  opacity: 0;
-  pointer-events: none;
-}
-.gk.gk-through {
-  --x: calc(var(--rx) - 0.5px);
-  transform-origin: var(--x) var(--ry);
+.gate.is-open .gk {
+  left: 0;
+  clip-path: inset(0 50% 0 0);
   will-change: transform;
 }
-.gk.gk-cut {
-  --at: calc(var(--x) - 60 * var(--ru)) calc(var(--ry) - 60 * var(--ru)) / calc(120 * var(--ru)) calc(120 * var(--ru));
-  -webkit-mask:
-    var(--opening) var(--at) no-repeat,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    var(--opening) var(--at) no-repeat,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
+.gate.is-open .gk-other {
+  clip-path: inset(0 0 0 50%);
 }
-/* the light itself: behind the opening, where that is cut, clearing as the ring comes near; else over it */
-.gk-light {
-  display: none;
-  position: absolute;
-  z-index: 5;
-  left: calc(var(--rx) - 60 * var(--ru));
-  top: calc(var(--ry) - 60 * var(--ru));
-  width: calc(120 * var(--ru));
-  height: calc(120 * var(--ru));
-  background: var(--shine);
-  will-change: transform, opacity;
+.gate:not(.is-open) .gk-other {
+  visibility: hidden;
 }
-.gk-through + .gk-light {
-  display: block;
-}
-.gk-cut + .gk-light {
-  z-index: 4;
+.gate.is-open .gk-slit {
+  animation: none;
 }

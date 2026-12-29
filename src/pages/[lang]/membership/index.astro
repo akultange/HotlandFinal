@@ -1,18 +1,18 @@
 ---
-// Membership and parties: the club's three cards (MemberCards.astro), its rooms (Zones.astro), and the parties (Parties.astro).
+// Членство: the sign; the club's three cards; its rooms, a picture to each; the parties.
 import Base from '../../../layouts/Base.astro';
-import PageTitle from '../../../components/PageTitle.astro';
+import Cast from '../../../components/Cast.astro';
 import MemberCards from '../../../components/MemberCards.astro';
-import Zones from '../../../components/Zones.astro';
 import Parties from '../../../components/Parties.astro';
-import { ui, tr, langPaths, say, type Lang } from '../../../data/i18n';
-import { membership, tiers } from '../../../data/content';
+import Sign from '../../../components/Sign.astro';
+import { type Lang, tr, say, langPaths, ui } from '../../../data/i18n';
+import { holdHyphens, keepShort } from '../../../data/format';
+import { media, tiers, zones } from '../../../data/content';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
-const request = `/${lang}/booking/?type=card`;
-// The cards' names for the page's description, from content.ts
+// the cards' names for the page's description, from content.ts
 const names = tiers.map((p) => tr(p.name, lang));
 const ages = names.map((n) => n.replace(/^\D+/, ''));
 const series = names[0].replace(/\s*\d+$/, '');
@@ -23,30 +23,38 @@ const description = say(
   `Membership at Hotland: the ${cardsList} cards. A table in the main room, a booth by the stage, a private room. The club’s rooms, and parties to your own script.`,
   `Hotland会员：${cardsList}会员卡。大厅桌位、舞台边包厢、私人包间。俱乐部空间，以及由您编排的庆典。`,
 );
+const rooms = say(lang, 'Зоны клуба', 'The club’s rooms', '俱乐部空间');
 ---
 
 <Base lang={lang} title={t.nav.membership} description={description}>
-  <PageTitle
-    title={t.nav.membership}
-    sub={say(lang, 'Карта клуба и ваш праздник', 'A club card and your party', '会员卡与您的庆典')}
-  >
-    <a class="btn btn-crimson" href={request}>
-      {tr(membership.request, lang)}
-    </a>
-  </PageTitle>
-
-  {/* 01 The cards */}
-  <section class="sec mem">
-    <h2 class="sr-only">{say(lang, 'Карты клуба', 'The club’s cards', '俱乐部会员卡')}</h2>
-    <div class="wrap">
-      <MemberCards lang={lang} />
-    </div>
+  <Sign page lines={[t.nav.membership]} wall="left" />
+  <MemberCards lang={lang} />
+  <section id="zones" aria-labelledby="zones-h">
+    <h2 class="sec t-head zones-h" id="zones-h">
+      {rooms}
+    </h2>
+    <Cast
+      label={rooms}
+      parts={zones.map((one) => ({
+        img: media(one.img),
+        alt: tr(one.alt, lang),
+        at: one.at,
+        name: tr(one.title, lang),
+        words: keepShort(holdHyphens(tr(one.text, lang)), lang),
+        way: {
+          href: `/${lang}/booking/?type=${one.book}`,
+          label: tr(one.cta, lang),
+          name: `${tr(one.cta, lang)}: ${tr(one.title, lang)}`,
+        },
+      }))}
+    />
   </section>
-
-  {/* 02 The club's rooms, each behind an opening in the wall (Zones.astro) */}
-  <Zones lang={lang} />
-
-  {/* 03 Parties: the same section as on the home page (Parties.astro), anchored "occasions" for the footer's
-       «Праздники» */}
+  {/* the same part as on the home page; the footer's and the menu's links come to «occasions» */}
   <Parties lang={lang} id="occasions" />
 </Base>
+
+<style>
+  .zones-h {
+    padding-bottom: clamp(26px, 3vw, 50px);
+  }
+</style>

@@ -1,0 +1,409 @@
+/* The windows over a page: the booking (Book.astro), a call back or a question (Ask.astro), the job application (Apply.astro). Each
+   is a black panel the height of the screen, at its right; on a phone, the whole screen. Its heading is large, what is typed is
+   heavy, and the button is a slab across its foot. They come and go at once. */
+
+html:is(.ask-lock, .bk-lock, .apl-lock) {
+  overflow: hidden;
+}
+.ask,
+.apl {
+  width: min(660px, 100vw);
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  color: var(--bone);
+  background: var(--black);
+  overscroll-behavior: contain;
+}
+/* the screen's height as it is now: with a phone's keyboard up, the panel ends above it, its button and all */
+@supports (height: 100dvh) {
+  .ask,
+  .apl {
+    height: 100dvh;
+  }
+}
+:is(.ask, .apl)::backdrop {
+  background: rgb(0 0 0 / 0.8);
+}
+.ask-box,
+.apl-box {
+  --in: clamp(16px, 3.4vw, 48px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.ask-top,
+.apl-top {
+  position: absolute;
+  right: calc(var(--in) - 14px);
+  top: clamp(8px, 2.6svh, 28px);
+  z-index: 1;
+}
+.ask-x,
+.apl-x {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+:is(.ask-x, .apl-x) svg {
+  width: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+@media (hover: hover) {
+  :is(.ask-x, .apl-x):hover {
+    color: var(--hot);
+  }
+}
+
+/* ---------- What it says ---------- */
+.ask-body,
+.apl-steps {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: clamp(22px, 9svh, 96px) var(--in) 30px;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3d40 transparent;
+}
+.ask-form,
+.ask-done,
+.ask-fail,
+.apl-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(22px, 3.6svh, 36px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ask-head {
+  display: grid;
+  gap: 16px;
+}
+.ask-h,
+.apl-h {
+  float: none;
+  width: 100%;
+  padding: 0;
+  padding-right: 48px;
+  font: 900 clamp(40px, 5vw, 72px)/0.9 var(--f-display);
+  letter-spacing: var(--tight);
+  text-wrap: balance;
+}
+:is(.ask-h, .apl-h):focus {
+  outline: none;
+}
+.ask-lead,
+.apl-lead,
+.bk-for {
+  max-width: 30em;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+.bk-for {
+  color: var(--ash);
+}
+:is(.ask-done, .ask-fail, .apl-end) .btns {
+  margin-top: 6px;
+}
+
+/* ---------- The fields ---------- */
+.ask-fields,
+.apl-fields {
+  display: grid;
+  gap: clamp(18px, 3svh, 30px);
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label,
+.apl-via-l,
+.apl-chosen {
+  color: var(--ash);
+}
+.field :is(input, textarea) {
+  width: 100%;
+  padding: 4px 0 12px;
+  border: 0;
+  border-bottom: 3px solid var(--bone);
+  border-radius: 0;
+  color: var(--bone);
+  background: none;
+  font: 900 clamp(26px, 2.6vw, 36px)/1.1 var(--f-display);
+  letter-spacing: -0.015em;
+  appearance: none;
+  caret-color: var(--hot);
+}
+.field :is(input, textarea):focus {
+  outline: none;
+  border-bottom-color: var(--hot);
+}
+.field ::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+.field textarea {
+  min-height: 3.6em;
+  max-height: 40vh;
+  font: 500 19px/1.4 var(--f-text);
+  letter-spacing: 0;
+  resize: none;
+  field-sizing: content;
+}
+/* one the browser has filled in keeps the page's look */
+.field input:is(:-webkit-autofill, :autofill) {
+  -webkit-text-fill-color: var(--bone);
+  caret-color: var(--hot);
+  transition:
+    background-color 99999s ease-out 99999s,
+    color 99999s ease-out 99999s;
+}
+/* one that is wrong says so itself (scripts/dialog.ts) */
+.field.is-bad label {
+  color: var(--bone);
+}
+.field.is-bad :is(input, textarea) {
+  border-bottom-color: var(--hot);
+}
+
+/* ---------- A choice: where to answer ---------- */
+.apl-via {
+  display: grid;
+  gap: 12px;
+}
+.apl-pills {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.apl-pill {
+  position: relative;
+}
+.apl-pill input,
+.apl-roles input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.apl-pill span {
+  display: grid;
+  place-items: center;
+  height: 54px;
+  background: var(--plate);
+  font: 900 20px/1 var(--f-display);
+  letter-spacing: -0.01em;
+}
+.apl-pill input:checked + span {
+  color: #000;
+  background: var(--bone);
+}
+.apl-pill input:focus-visible + span,
+.apl-roles input:focus-visible + span {
+  outline: 3px solid var(--hot);
+  outline-offset: 3px;
+}
+
+/* ---------- The consent (ConsentLine.astro) ---------- */
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ash);
+  cursor: pointer;
+}
+.consent input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -1px 0 0;
+  border: 3px solid var(--bone);
+  border-radius: 0;
+  appearance: none;
+  cursor: pointer;
+}
+.consent input:checked {
+  background: var(--bone)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m3 9 4.2 4.4L15 4.6' fill='none' stroke='%23000' stroke-width='3.4'/%3E%3C/svg%3E")
+    50% 50% / 100% no-repeat;
+}
+.consent.is-bad {
+  color: var(--bone);
+}
+.consent.is-bad input {
+  border-color: var(--hot);
+}
+
+/* ---------- The foot: what is wrong, then the slab ---------- */
+.ask-foot,
+.apl-foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.apl-err {
+  flex: 1 0 100%;
+  padding: 14px var(--in) 16px;
+  color: var(--hot);
+  font-weight: 700;
+}
+:is(.ask-foot, .apl-foot) .btn {
+  flex: 1;
+  min-height: clamp(62px, 10svh, 88px);
+  font-size: clamp(24px, 2.2vw, 32px);
+}
+.apl-foot .apl-back {
+  flex: 0 0 34%;
+}
+
+/* ---------- The application: three steps ---------- */
+.apl-line {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+}
+.apl-line i {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform: scaleX(var(--apl-p, 0.3333));
+  transform-origin: 0 50%;
+}
+.apl-ending .apl-line,
+.apl-box[data-step='1'] .apl-foot,
+.apl-ending .apl-foot {
+  display: none;
+}
+.apl-roles {
+  display: grid;
+  margin-top: 6px;
+}
+.apl-roles label {
+  position: relative;
+}
+.apl-roles span {
+  display: block;
+  padding: 0.16em 0;
+  font: 900 clamp(32px, 3.6vw, 52px)/1 var(--f-display);
+  letter-spacing: var(--tight);
+  color: var(--dim);
+}
+.apl-roles input:is(:checked, :active) + span {
+  color: var(--bone);
+}
+@media (hover: hover) {
+  .apl-roles label:hover span {
+    color: var(--bone);
+  }
+}
+.apl-chosen b {
+  color: var(--bone);
+  font-weight: 700;
+}
+.apl-change,
+.apl-hint a {
+  position: relative;
+  color: var(--bone);
+  text-decoration: underline;
+  text-decoration-color: var(--hot);
+  text-underline-offset: 0.24em;
+}
+/* a finger's height to press, though it is a word in a line */
+:is(.apl-change, .apl-hint a)::before {
+  content: '';
+  position: absolute;
+  inset: -13px -6px;
+}
+
+@media (max-width: 599px) {
+  .ask-body,
+  .apl-steps {
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  }
+  .ask-h,
+  .apl-h {
+    font-size: min(46px, 12vw);
+  }
+  .apl-pill span {
+    font-size: 18px;
+  }
+}
+@media (max-height: 560px) {
+  .ask-body,
+  .apl-steps {
+    padding-top: 18px;
+  }
+  .apl-roles span {
+    font-size: 30px;
+  }
+}
+
+/* ---------- The cookies' question (CookieConsent.astro) ----------
+   A strip along the foot of the screen, on a phone over the bar; never over the whole page, and never over the club's name. Its two
+   answers are the same button: equal weight is the fair way to ask. */
+.ck {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  padding: 10px var(--m);
+  background: var(--plate);
+  font-size: 15.5px;
+  visibility: hidden;
+}
+.ck.on {
+  visibility: visible;
+}
+.ck-acts {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.ck-acts .btn {
+  padding: 0 20px 1px;
+  background: var(--plate-2);
+}
+html.mnav-open .ck {
+  display: none;
+}
+@media (hover: hover) {
+  .ck-acts .btn:hover {
+    background: var(--bone);
+  }
+}
+@media (max-width: 899px) {
+  .ck {
+    bottom: calc(var(--bar) + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    padding: 16px var(--m) 14px;
+  }
+  .ck-acts .btn {
+    padding: 0 10px 1px;
+  }
+}
+@media print {
+  .ck {
+    display: none;
+  }
+}
