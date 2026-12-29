@@ -1,0 +1,88 @@
+{
+  "ink-poster-courchevel": {
+    "src": "/media/real-courchevel.webp",
+    "drawn": [0.2054, 0.0842, 0.6069, 0.5242],
+    "lips": [0.501, 0.4333],
+    "film": "/media/real-courchevel.mp4"
+  },
+  "ink-poster-ritual": {
+    "src": "/media/real-ritual.webp",
+    "drawn": [0.1031, -0.079, 0.7531, 0.7537],
+    "lips": [0.4708, 0.4467],
+    "film": "/media/real-ritual.mp4"
+  },
+  "ink-poster-velvet": {
+    "src": "/media/real-velvet.webp",
+    "drawn": [0.1295, 0.0207, 0.7205, 0.6691],
+    "lips": [0.4682, 0.4655],
+    "film": "/media/real-velvet.mp4"
+  },
+  "ink-pty-bachelor": {
+    "src": "/media/real-pty-bachelor.webp",
+    "film": "/media/real-pty-bachelor.mp4",
+    "begins": "/media/ink-pty-bachelor-in.mp4",
+    "drawn": [0, 0, 1, 1],
+    "lips": [0.565, 0.43]
+  },
+  "ink-pty-birthday": {
+    "src": "/media/real-pty-birthday.webp",
+    "film": "/media/real-pty-birthday.mp4",
+    "begins": "/media/ink-pty-birthday-in.mp4",
+    "drawn": [0, 0, 1, 1],
+    "lips": [0.592, 0.5]
+  },
+  "ink-pty-club": {
+    "src": "/media/real-pty-club.webp",
+    "film": "/media/real-pty-club.mp4",
+    "begins": "/media/ink-pty-club-in.mp4",
+    "drawn": [0, 0, 1, 1],
+    "lips": [0.485, 0.54]
+  },
+  "ink-pty-corporate": {
+    "src": "/media/real-pty-corporate.webp",
+    "film": "/media/real-pty-corporate.mp4",
+    "begins": "/media/ink-pty-corporate-in.mp4",
+    "drawn": [0, 0, 1, 1],
+    "lips": [0.49, 0.5]
+  },
+  "ink-res-01": {
+    "src": "/media/real-res-01.webp",
+    "drawn": [0.0898, 0.1172, 0.8204, 0.8206],
+    "lips": [0.4838, 0.6345]
+  },
+  "ink-res-02": {
+    "src": "/media/real-res-02.webp",
+    "drawn": [0.1158, 0.1376, 0.7684, 0.7697],
+    "lips": [0.5282, 0.5959]
+  },
+  "ink-res-03": {
+    "src": "/media/real-res-03.webp",
+    "drawn": [0.0369, 0.0708, 0.845, 0.8437],
+    "lips": [0.4378, 0.6038]
+  },
+  "ink-res-04": { "src": "/media/real-res-04.webp", "drawn": [0.067, 0, 0.8313, 0.8161], "lips": [0.4942, 0.5845] },
+  "ink-res-05": {
+    "src": "/media/real-res-05.webp",
+    "drawn": [0.0925, -0.0006, 0.8202, 0.8168],
+    "lips": [0.3985, 0.6218]
+  },
+  "ink-res-06": {
+    "src": "/media/real-res-06.webp",
+    "drawn": [0.1128, 0.0699, 0.7743, 0.7071],
+    "lips": [0.5098, 0.6727]
+  },
+  "ink-res-10": {
+    "src": "/media/real-res-10.webp",
+    "drawn": [-0.0442, -0.1297, 1.0295, 1.0283],
+    "lips": [0.3737, 0.5744]
+  },
+  "ink-rule-door": { "src": "/media/real-rule-door.webp", "drawn": [0, 0, 1, 1], "lips": [0.476, 0.3093] },
+  "ink-rule-glove": { "src": "/media/real-rule-glove.webp", "drawn": [0, 0, 1, 1], "lips": [0.6547, 0.2444] },
+  "ink-rule-hostess": { "src": "/media/real-rule-hostess.webp", "drawn": [0, 0, 1, 1], "lips": [0.4864, 0.2061] },
+  "ink-rule-shh": {
+    "src": "/media/real-rule-shh.webp",
+    "drawn": [0, 0, 1, 1],
+    "lips": [0.5, 0.5296],
+    "film": "/media/real-rule-shh.mp4"
+  }
+}

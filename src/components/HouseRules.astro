@@ -1,65 +1,77 @@
 ---
-// «Правила дома» on the home page (content.ts, houseRules): a walk past four drawings, large, each with its rule's name and the rule under
-// it. A pen draws each one as it comes into view (scripts/inkdraw.ts), by a map of the moment it reaches each point.
+// «Правила дома» on the home page (content.ts, houseRules): a walk past four pictures, large, each with its rule's name and the rule under it.
+// A pen draws each one as it comes into view (scripts/inkdraw.ts), by a map of the moment it reaches each point; and the drawing turns into
+// the photograph it was made from (scripts/real.ts).
 import { type Lang, tr, say } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { keepShort } from '../data/format';
 import { houseRules, houseRulesTitle, houseRuleNames, manifesto, media } from '../data/content';
 import { dims, photo } from '../data/images';
+import { realOf } from '../data/real';
 import { titleWidth } from '../data/face';
 import Mark from './Mark.astro';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-/** One drawing to each rule, in the rules' order; its pen's map (tools/ink/order.mjs) is `ink-NAME-draw.webp`. `sizes`: how wide it shows. */
-const drawings = [
+/** One picture to each rule, in the rules' order: the drawing `ink-NAME.webp`, its pen's map `ink-NAME-draw.webp` (tools/ink/order.mjs), and the
+ *  photograph (data/real.ts). `alt`: what it shows; `sizes`: how wide it shows; `shades`: at which sides the picture is cut and closes into
+ *  black (panels.css), besides the foot '' */
+const pictures = [
   {
-    name: 'rule-pouch',
+    name: 'rule-shh',
     sizes: '61vw',
+    shades: [],
     alt: {
-      ru: 'Рисунок пером: швейцар в перчатках запирает телефон гостя в чехол с красной меткой, гость отпускает его',
-      en: 'A pen drawing: a doorman in gloves locks a guest’s phone into a pouch with a red tag as the guest lets go',
-      zh: '钢笔画：戴手套的门童把客人的手机锁进带红色标签的封袋，客人松开了手',
+      ru: 'Женщина в чёрном платье с блёстками прижимает к красным губам палец в чёрной перчатке',
+      en: 'A woman in black sequins holds a finger in a black glove to her red lips',
+      zh: '身穿黑色亮片裙的女子把戴着黑手套的手指抵在红唇上',
     },
   },
   {
-    name: 'rule-lounge',
-    sizes: '43vw',
+    name: 'rule-door',
+    sizes: '44vw',
+    shades: ['is-top', 'is-right', ''],
     alt: {
-      ru: 'Рисунок пером: мужчина в кресле с высокой спинкой в полумраке лаунжа, его лицо скрыто тенью',
-      en: 'A pen drawing: a man deep in a wing chair in the dim lounge, his face lost in shadow',
-      zh: '钢笔画：昏暗的休息室里，男人深坐在高背椅中，脸隐没在阴影里',
+      ru: 'Вход в HOTLAND ночью: чёрная дверь, и в трещине на ней красный свет',
+      en: 'The HOTLAND entrance at night: a black door, and red light in the crack that runs down it',
+      zh: '夜色中的 HOTLAND 入口：黑色大门，裂缝里透出红光',
     },
   },
   {
-    name: 'rule-manager',
+    name: 'rule-hostess',
     sizes: '53vw',
+    shades: ['is-top', ''],
     alt: {
-      ru: 'Рисунок пером: персональный менеджер в чёрном платье ведёт по коридору к двери с полосой красного света и оборачивается на гостя',
-      en: 'A pen drawing: the personal manager in a black dress leads the way down the corridor to a door lit by a slit of red light and looks back at the guest',
-      zh: '钢笔画：身穿黑裙的专属经理沿走廊走向门缝透出红光的门，回头看向客人',
+      ru: 'Менеджер клуба в смокинге с бабочкой ждёт гостя у двери, за красным канатом',
+      en: 'The club’s manager in a dinner jacket and a bow tie waits for a guest at the door, behind a red rope',
+      zh: '身穿礼服、系着领结的俱乐部经理在门口的红绳后等候客人',
     },
   },
   {
-    name: 'rule-bowtie',
-    sizes: '46vw',
+    name: 'rule-glove',
+    sizes: '47vw',
+    shades: [],
     alt: {
-      ru: 'Рисунок пером: мужчина поправляет бабочку, в нагрудном кармане красный паспорт',
-      en: 'A pen drawing: a man straightens his bow tie, a red passport in his breast pocket',
-      zh: '钢笔画：男士整理领结，胸袋里放着红色护照',
+      ru: 'Рука в чёрной атласной перчатке с браслетом держит бокал шампанского',
+      en: 'A hand in a black satin glove with a jewelled bracelet holds a glass of champagne',
+      zh: '戴着黑色缎面手套和宝石手镯的手举着一杯香槟',
     },
   },
 ];
 const rules = await Promise.all(
-  drawings.map(async (d, i) => {
-    const src = media(`ink-${d.name}.webp`);
+  pictures.map(async ({ name, sizes, shades, alt }, i) => {
+    const src = media(`ink-${name}.webp`);
+    const own = realOf(src);
+    if (!own) throw new Error(`${src} has no photograph: tools/ink/real.mjs`);
+    const { drawn, lips, film } = own;
+    const shown = `(max-width: 899px) 100vw, ${sizes}`;
     return {
-      src,
-      map: media(`ink-${d.name}-draw.webp`),
-      alt: tr(d.alt, lang),
-      copies: await photo(src, `(max-width: 899px) 100vw, ${d.sizes}`),
-      size: (await dims(src)) ?? { width: 1100, height: 829 },
+      ink: { src, ...(await photo(src, shown)), ...(await dims(src)) },
+      map: media(`ink-${name}-draw.webp`),
+      real: { src: own.src, ...(await photo(own.src, shown)), ...(await dims(own.src)), alt: tr(alt, lang) },
+      turn: JSON.stringify({ drawn, lips, film }),
+      shades,
       name: tr(houseRuleNames[i], lang),
       text: keepShort(tr(houseRules[i], lang).replace(/&/g, '&amp;').replace(/</g, '&lt;'), lang),
     };
@@ -90,20 +102,13 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     {rules.map((r, i) => (
       <li class="hob-obj">
         {i === 2 && <Mark name="crack-corner-1" flip class="not-phone" style="--r:0; --b:calc(100% + 1vw); --w:32vw" />}
-        <div class="hob-ink" data-draw={r.map}>
-          <img
-            src={r.src}
-            {...r.copies}
-            width={r.size.width}
-            height={r.size.height}
-            alt={r.alt}
-            loading="lazy"
-            decoding="async"
-            draggable="false"
-          />
+        <div class="hob-ink" data-draw={r.map} data-real={r.turn}>
+          <img {...r.ink} alt="" loading="lazy" decoding="async" draggable="false" />
+          <img {...r.real} class="real" loading="lazy" decoding="async" draggable="false" />
           <canvas class="hob-draw" aria-hidden="true"></canvas>
-          {i === 1 && <i class="shade is-top" aria-hidden="true" />}
-          {i === 2 && <i class="shade is-left not-phone" aria-hidden="true" />}
+          {r.shades.map((side) => (
+            <i class:list={['shade', side]} aria-hidden="true" />
+          ))}
         </div>
         <div class="hob-say">
           <h3 class="hob-name struck worn">{r.name}</h3>
@@ -146,22 +151,24 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     height: auto;
     user-select: none;
   }
-  /* the open edges are drawn; two close into black in strokes (panels.css): over the guest, where the red light runs up out of the picture,
-     and on a computer at the corridor's left, where its wall does */
-  .hob-ink .shade {
-    --sh: 9%;
-  }
-  .hob-ink .shade.is-left {
-    --sh: 17%;
-  }
-  /* the pen's canvas, over the drawing while it is being drawn */
-  .hob-draw {
+  /* over the drawing: its photograph, and that one's film; the canvas the pen draws on, and the one the change is drawn on */
+  .hob-ink > .real,
+  .hob-draw,
+  .hob-ink > :global(:is(video, .alive)) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
+  }
+  .hob-draw {
     opacity: 0;
+  }
+  .hob-ink .shade {
+    --sh: 14%;
+  }
+  .hob-ink .shade:is(.is-top, .is-right) {
+    --sh: 9%;
   }
   .hob-ink.is-drawing .hob-draw {
     opacity: 1;
@@ -187,14 +194,13 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
   .hob-name:lang(zh) {
     font-size: clamp(28px, 3.4vw, 64px);
   }
-  /* until its turn comes, a drawing's place is black */
+  /* until its turn comes, a picture's place is black */
   :global(html.motion) .hob-ink:not(.is-drawn) img {
     opacity: 0;
   }
 
-  /* A computer. The first drawing is the largest: beside the title, running off the screen's right side, its rule on its foot at the left.
-     Then a guest in his chair, smaller, off the left side, and the manager lower down at the right; the last under the chair, its words
-     beside it. */
+  /* A computer. The first picture is the largest: beside the title, running off the screen's right side, its rule on its foot at the left.
+     Then the door, smaller, off the left side, and the manager lower down at the right; the last under the door, its words beside it. */
   @media (min-width: 900px) {
     .hob-head {
       position: absolute;
@@ -260,10 +266,12 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
 </style>
 
 <script>
+  import { warm } from '../scripts/alive';
   import { onceOpen } from '../scripts/door';
   import { drawLive, loadImage, release } from '../scripts/inkdraw';
-  // Each drawing is drawn by a pen as it comes into view, one a moment after another; one that has left the screen before its turn is
-  // simply there.
+  import { comeTrue, films } from '../scripts/real';
+  // Each picture is drawn by a pen as it comes into view, one a moment after another; one that has left the screen before its turn is drawn
+  // already when the guest comes back to it. The drawing stands a moment, and once most of it can be seen it turns into its photograph.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLElement>('[data-hob]').forEach((sec) => {
     const inks = [...sec.querySelectorAll<HTMLElement>('.hob-ink')];
@@ -272,13 +280,16 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       k.classList.remove('is-drawing');
     };
     if (still) return inks.forEach(done);
-    // a drawing and its map are fetched as the section nears
+    const pause = (ms: number) => new Promise((go) => setTimeout(go, ms));
+    // a drawing and its map are fetched as the section nears, and after them its photograph
     const preps = new Map<HTMLElement, Promise<HTMLImageElement[]>>();
     const prep = (k: HTMLElement) => {
       if (!preps.has(k)) {
-        const img = k.querySelector('img')!;
-        img.loading = 'eager';
-        preps.set(k, Promise.all([loadImage(img.currentSrc || img.src), loadImage(k.dataset.draw!)]));
+        const [ink, real] = k.querySelectorAll('img');
+        ink.loading = 'eager';
+        const both = Promise.all([loadImage(ink.currentSrc || ink.src), loadImage(k.dataset.draw!)]);
+        preps.set(k, both);
+        void both.catch(() => {}).then(() => (real.loading = 'eager'));
       }
       return preps.get(k)!;
     };
@@ -286,14 +297,15 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       (es) => {
         if (!es.some((e) => e.isIntersecting)) return;
         near.disconnect();
-        inks.forEach((k) => prep(k).catch(() => {}));
+        warm(2);
+        inks.forEach(prep);
       },
       { rootMargin: '900px 0px' },
     );
     near.observe(sec);
 
     const draw = async (k: HTMLElement) => {
-      const cv = k.querySelector('canvas')!;
+      const cv = k.querySelector<HTMLCanvasElement>('.hob-draw')!;
       try {
         const [picture, map] = await prep(k);
         await drawLive(cv, picture, map, { paper: true, ms: 1800, onStart: () => k.classList.add('is-drawing') });
@@ -304,7 +316,22 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       done(k);
       release(cv);
     };
-    const pause = (ms: number) => new Promise((go) => setTimeout(go, ms));
+    const reel = films();
+    const whole = new Set<HTMLElement>(); // most of it can be seen
+    const turned = new Set<HTMLElement>();
+    const turn = async (k: HTMLElement) => {
+      if (!whole.has(k) || !k.classList.contains('is-drawn') || turned.has(k)) return;
+      turned.add(k);
+      const real = k.querySelector<HTMLImageElement>('.real')!;
+      real.loading = 'eager';
+      try {
+        await Promise.all([real.decode(), pause(450)]);
+      } catch {
+        return; // it did not come: the drawing stays
+      }
+      await comeTrue(k, JSON.parse(k.dataset.real!), 1750);
+      reel.play(k);
+    };
     const undrawn = new Set(inks);
     const seen = new Set<HTMLElement>();
     const queue: HTMLElement[] = [];
@@ -314,7 +341,7 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
       busy = true;
       for (let k = queue.shift(); k; k = queue.shift()) {
         if (seen.has(k)) {
-          void draw(k);
+          void draw(k).then(() => turn(k!));
           await pause(600);
         } else done(k);
       }
@@ -322,18 +349,20 @@ const lead = `${tr(manifesto.title, lang)}${say(lang, '. Четыре прави
     };
     const view = new IntersectionObserver(
       (es) => {
-        for (const e of es) {
-          const k = e.target as HTMLElement;
-          if (!e.isIntersecting) seen.delete(k);
-          else {
-            seen.add(k);
-            if (undrawn.delete(k)) queue.push(k);
-          }
+        for (const { target, intersectionRatio: share } of es) {
+          const k = target as HTMLElement;
+          const [some, most] = [share > 0.24, share > 0.64];
+          reel.see(k, some);
+          seen[some ? 'add' : 'delete'](k);
+          whole[most ? 'add' : 'delete'](k);
+          if (some && undrawn.delete(k)) queue.push(k);
+          void turn(k);
         }
         queue.sort((a, b) => inks.indexOf(a) - inks.indexOf(b));
         void run();
       },
-      { threshold: 0.25 },
+      // less the strip at the foot, where a phone has its buttons
+      { threshold: [0.25, 0.65], rootMargin: '0px 0px -8%' },
     );
     onceOpen(() => inks.forEach((k) => view.observe(k)));
   });

@@ -16,9 +16,14 @@
   color: var(--paper);
   -webkit-tap-highlight-color: transparent;
 }
-.poster > img {
+.poster > :is(img, video, canvas) {
   object-position: 50% 0;
   transition: scale 1.1s var(--ease-out);
+}
+.poster > video {
+  transition:
+    scale 1.1s var(--ease-out),
+    opacity 0.12s linear; /* no longer: she moves at once */
 }
 .poster > .shade {
   --sh: 27%;
@@ -36,7 +41,8 @@
   white-space: nowrap;
   transition: color 0.16s linear;
 }
-/* her stroke under it, drawn in as the pointer comes */
+/* her stroke under it, drawn in as the pointer comes; and by itself while the photograph is on its way (scripts/real.ts), all of it as it is
+   here, and then wiped off again */
 .poster-name::after {
   content: '';
   position: absolute;
@@ -48,8 +54,16 @@
   clip-path: inset(0 100% 0 0);
   transition: clip-path 0.45s var(--ease-out);
 }
+.poster.is-coming .poster-name::after {
+  clip-path: inset(0 18% 0 0);
+  transition: clip-path 2.6s cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+.poster.is-come .poster-name::after {
+  clip-path: inset(0);
+  transition: clip-path 0.26s var(--ease-out);
+}
 @media (hover: hover) {
-  .poster:hover > img {
+  .poster:hover > :is(img, video, canvas) {
     scale: 1.03;
   }
   .poster:hover .poster-name::after {

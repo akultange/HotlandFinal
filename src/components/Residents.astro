@@ -1,13 +1,15 @@
 ---
 // «Резиденты»: the club's artists, one at a time, on a screen of their own that the page scrolls straight past. She stands between the halves
 // of a stone column, which shuts, turns half way round and parts again on the next one (scenes/residents/column.ts, drawn on a canvas over
-// her portrait). They change by the two keys, by the arrows of the keyboard, or by sliding the column sideways: a finger, a trackpad, a
-// mouse held down. A tap on her opens her story (ArtistStory.astro). Styles: styles/residents.css.
+// her portrait). It opens on her drawing, and that turns into her photograph (scripts/alive.ts). They change by the two keys, by the arrows of
+// the keyboard, or by sliding the column sideways: a finger, a trackpad, a mouse held down. A tap on her opens her story (ArtistStory.astro).
+// Styles: styles/residents.css.
 import { tr, say, type Lang } from '../data/i18n';
 import { ovl } from '../data/overlines';
 import { artists } from '../data/artists';
 import { titleWidth } from '../data/face';
 import { dims, photo } from '../data/images';
+import { realOf, said } from '../data/real';
 import ArtistStory from './ArtistStory.astro';
 import Icon from './Icon.astro';
 import '../styles/residents.css';
@@ -24,6 +26,23 @@ const portraits = await Promise.all(
       src,
       ...(await dims(src)),
       ...(await photo(src, '(orientation: portrait) 112vw, 78vh')),
+    };
+  }),
+);
+/** The photographs their drawings turn into: each in the place between the halves, her eyes where the drawing has them. */
+const photographs = await Promise.all(
+  artists.map(async ({ portrait, alt }) => {
+    const own = realOf(portrait);
+    if (!own) throw new Error(`${portrait}.webp has no photograph: tools/ink/real.mjs`);
+    const { src, drawn, lips } = own;
+    return {
+      real: JSON.stringify({ drawn, lips }),
+      img: {
+        src,
+        alt: said(alt)[lang],
+        ...(await dims(src)),
+        ...(await photo(src, '(orientation: portrait) 112vw, 78vh')),
+      },
     };
   }),
 );
@@ -44,16 +63,26 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
 >
   <div class="res-stage" data-res-stage data-lenis-prevent-horizontal>
     <div class="res-pic" data-res-pic>
-      {artists.map(({ alt, face, foot, chin, crown, side, over }, i) => (
+      {artists.map(({ face, foot, chin, crown, side }, i) => (
         <figure
           class:list={['res-one', { on: i === 0, 'is-chin': chin, 'is-crown': crown }]}
-          style={`--fx:${face.x};--fy:${face.eyes};--fz:${face.zoom};--foot:${foot * 100}%${over ? `;--over:${over * 100}%` : ''}`}
+          style={`--fx:${face.x};--fy:${face.eyes};--fz:${face.zoom};--foot:${foot * 100}%`}
           data-res-one
         >
-          <img {...portraits[i]} alt={alt[lang]} loading="lazy" decoding="async" draggable="false" />
+          <img {...portraits[i]} alt="" loading="lazy" decoding="async" draggable="false" />
           {side && <i class="shade is-left" aria-hidden="true" />}
           <i class="shade" aria-hidden="true" />
         </figure>
+      ))}
+      {photographs.map(({ real, img }, i) => (
+        <img
+          {...img}
+          class:list={['res-real', { on: i === 0 }]}
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          data-res-real={real}
+        />
       ))}
     </div>
     <canvas class="res-ink" data-res-ink aria-hidden="true"></canvas>
@@ -108,8 +137,13 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
   import { inscribe, story, type Person } from '../scripts/story';
   import { box, follow, pageY, screen } from '../scripts/place';
   import { setUp } from '../scripts/door';
+  import { served, slow } from '../scripts/line';
+  import { back, borrow, unpacked, warm, type Point, type Press, type Rect } from '../scripts/alive';
+  import { flat } from '../scripts/flat';
 
   const STEP = 1.85; // seconds for the column to shut, turn and open: slow and heavy, never a flick
+  const STAND = 380; // ms that she stands drawn once the halves begin to part
+  const TURN = 1300; // ms for her drawing to turn into her photograph
   const inOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2; // a cosine: a cubic whips through the middle
   const slowDown = (t: number) => 1 - (1 - t) ** 3;
   const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -125,9 +159,11 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
     const stage = get('stage');
     const pic = get('pic');
     const canvas = get<HTMLCanvasElement>('ink');
+    canvas.width = 0; // nothing is drawn on it until it has its size (fit, below)
     const tap = get('tap');
     const her = get('her');
     const ones = [...sec.querySelectorAll<HTMLElement>('[data-res-one]')];
+    const reals = [...sec.querySelectorAll<HTMLImageElement>('[data-res-real]')];
     const people: Person[] = JSON.parse(get('people').textContent || '[]');
     const N = ones.length;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -151,6 +187,7 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
     let parted = -1e9; // when it last split
     let open = false;
     let visible = false;
+    pic.classList.toggle('is-real', calm);
     let raf = 0;
     let most = 10e6; // the canvas's dots at most: fewer where the change is found to stumble
     const around = (i: number) => ((i % N) + N) % N;
@@ -166,27 +203,69 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
     }
     /** Her words go as the column shuts and come as it opens; the next artist takes her place half way round. */
     function words() {
-      const away = Math.sin(Math.PI * (pos - Math.floor(pos)));
-      const here = calm ? 1 : smooth(0.5, 0.95, into) * (1 - smooth(0.06, 0.5, away));
-      her.style.setProperty('--gone', (1 - here).toFixed(3));
-      const now = into > 0.5 && away < 0.78;
-      if (now && !open) parted = performance.now();
-      open = now;
       if (owed && Math.abs(goal - pos) < 0.5) {
         shift += owed;
         owed = 0;
       }
       const i = who(Math.round(pos));
       if (i !== shown) show(i);
+      const away = Math.sin(Math.PI * (pos - Math.floor(pos)));
+      const here = calm ? 1 : smooth(0.5, 0.95, into) * (1 - smooth(0.06, 0.5, away));
+      her.style.setProperty('--gone', (1 - here).toFixed(3));
+      const now = into > 0.5 && away < 0.78;
+      if (now && !open) parted = performance.now();
+      if (now !== open) {
+        open = now;
+        if (now) void comeTrue(shown);
+        else press?.stop(); // the halves are shut over her
+      }
     }
     function show(i: number) {
-      const last = ones[shown];
+      const last = reals[shown];
       shown = i;
+      press?.stop();
       inscribe(get('name'), people[i].name);
       get('role').textContent = people[i].role;
       ones.forEach((one, k) => one.classList.toggle('on', k === i));
-      if (calm && canvas.width) wipe(last, ones[i]);
-      ahead();
+      reals.forEach((real, k) => real.classList.toggle('on', k === i));
+      pic.classList.toggle('is-real', calm);
+      if (!calm) open = false; // she has yet to be seen, however fast the column went round
+      if (calm && canvas.width) wipe(last, reals[i]);
+      void ahead();
+    }
+
+    /* ---------- her drawing turns into her photograph ---------- */
+    let press: Press | null = null; // the canvas it is turning on, while it does
+    let turning = 0;
+    /** She stands drawn for a moment, or for as long as her photograph is on its way; then she turns real, once until the next one comes. */
+    async function comeTrue(i: number) {
+      const mine = ++turning;
+      const going = () => mine === turning && open && i === shown && !pic.classList.contains('is-real');
+      if (calm || !going()) return;
+      const { drawn, lips } = JSON.parse(reals[i].dataset.resReal!) as { drawn: Rect; lips: Point };
+      const one = ones[i];
+      const [w, h] = [pic.clientWidth, pic.clientHeight];
+      const dots = Math.min(devicePixelRatio, 2);
+      reals[i].loading = 'eager';
+      const come = Promise.all([unpacked(reals[i]), flat(one, dots), new Promise((r) => setTimeout(r, STAND))]);
+      const its = await come.catch(() => null); // it did not come: she stays drawn
+      if (!its || !going()) return;
+      const own = await borrow();
+      if (own && going()) {
+        press = own;
+        const css = getComputedStyle(one);
+        const share = (name: string) => parseFloat(css.getPropertyValue(name));
+        const [iw, ih] = [one.offsetWidth, one.offsetHeight];
+        const from: Rect = [w / 2 - share('--fx') * iw, parseFloat(css.top) - share('--fy') * ih, iw, ih];
+        const turn = { real: its[0], ink: its[1], from, to: [0, 0, w, h] as Rect, drawn, lips, ms: TURN };
+        await own.turn(w, h, turn, () => pic.append(own.canvas));
+        press = null;
+      }
+      if (i === shown && mine === turning) {
+        pic.classList.add('is-real');
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      if (own) back(own);
     }
     /** Without the movement: one upright line crosses her place from the right; before it stands the last drawing, behind it the next. */
     function wipe(last: HTMLElement, next: HTMLElement) {
@@ -200,13 +279,20 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       cross(next, (at, own) => `inset(-30% -30% -30% ${at - own.left}px)`);
       cross(last, (at, own) => `inset(-30% ${own.right - at}px -30% -30%)`).finally(() => last.classList.remove('was'));
     }
-    /** The one it will open on and the two beside her are fetched and unpacked before they are seen. */
-    function ahead() {
-      for (const by of [0, 1, -1]) {
-        const img = ones[who(goal + owed + by)].querySelector('img')!;
+    /** The one it will open on and the two beside her are fetched and unpacked before they are seen: the drawings before the photographs, and
+     *  on a slow line no photograph but her own. */
+    async function ahead() {
+      const [next, ...beside] = [0, 1, -1].map((by) => who(goal + owed + by));
+      const drawing = (i: number) => ones[i].querySelector('img')!;
+      const get = (img: HTMLImageElement) => {
         img.loading = 'eager';
-        img.decode().catch(() => {});
-      }
+        return img.decode().catch(() => {});
+      };
+      await get(drawing(next));
+      await served;
+      void get(reals[next]);
+      await Promise.all(beside.map((i) => get(drawing(i))));
+      if (!slow()) for (const i of beside) void get(reals[i]);
     }
 
     /* ---------- what moves: the column on its way, the pointer's lean, the chips; nothing is drawn once they rest ---------- */
@@ -260,7 +346,7 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       const speed = way && !thrown ? (along(way, now + 8) - along(way, now)) / 8 : 0;
       goal = place;
       way = { from: pos, to: place, t0: now, ms: seconds * 1000, ease, speed, all: 0, late: 0 };
-      ahead();
+      void ahead();
       go();
     }
     const at = (p: number) => {
@@ -275,7 +361,7 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
       if (!calm && way && Math.abs(left) > 0.34 && (owed || Math.sign(left) === by)) {
         owed += by;
         words();
-        ahead();
+        void ahead();
         return;
       }
       if (calm) {
@@ -370,12 +456,14 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
 
     /* ---------- her story ---------- */
     const show1 = story(document.querySelector<HTMLDialogElement>('[data-story]')!, people, {
-      picture: (i) => ones[i].querySelector('img')!,
+      picture: (i) => reals[i],
       place: () => tap.getBoundingClientRect(),
       turn: (i) => {
         shift = i - goal;
         owed = 0;
         at(goal);
+        pic.classList.add('is-real'); // she comes back from there as she is
+        press?.stop();
         if (!visible) draw();
       },
     });
@@ -421,8 +509,10 @@ const title = say(lang, 'Резиденты', 'Residents', '驻场艺人');
         into = calm ? 1 : clamp(1 - box(stage, pageY()).top / screen().h);
         open = into > 0.5;
         fit();
-        ahead();
+        void ahead();
+        warm(1);
         words();
+        if (open) void comeTrue(shown);
         new ResizeObserver(fit).observe(stage);
       },
       { rootMargin: '100% 0px' },

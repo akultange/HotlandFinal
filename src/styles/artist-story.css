@@ -7,7 +7,7 @@ html.story-lock {
 .story {
   --edge: max(var(--pad), 4vw);
   --corner: clamp(12px, 1.6vw, 28px); /* where the keys stand */
-  --big: min(68vw, 122svh); /* the drawing's width */
+  --big: min(62vw, 86svh); /* her photograph's width: it is as tall as the screen */
   --cx: max(70vw, 100vw - 0.47 * var(--big)); /* where the middle of her face stands */
   --cy: 42svh; /* and her eyes */
   /* as large as there is room for up to her cheek */
@@ -68,9 +68,13 @@ html.motion .story.story-out {
   position: absolute;
   left: var(--cx);
   top: var(--cy);
-  width: calc(var(--big) * var(--fz));
-  translate: calc(var(--fx) * -100%) calc(var(--fy) * -100%);
+  width: var(--big);
+  translate: -50% -47%; /* her eyes (tools/ink/real.mjs) */
   transform-origin: 0 0;
+}
+.story-one > img {
+  width: 100%;
+  height: auto;
 }
 
 /* ---------- What is said of her ---------- */

@@ -1,22 +1,36 @@
 ---
-// Parties: «Ваш праздник, ваш сценарий» (styles in styles/parties.css). The same section on the home page and on the membership page; only
-// its anchor differs (`id`). Four occasions to choose from, and beside them the one chosen, a film drawn in ink (tools/ink). The two links
-// follow the occasion chosen.
+// Parties: «Ваш праздник, ваш сценарий» (styles in styles/parties.css). The same section on the home page and on the membership page, each
+// with an anchor of its own (`id`). Four occasions to choose from, and beside them the one chosen, a film drawn in ink (tools/ink); on the
+// home page (`real`) the film it was drawn from, which it turns into on its way. The two links follow the occasion chosen.
 import { parties, occasions, media, type Occasion } from '../data/content';
 import { ovl } from '../data/overlines';
 import { tr, say, ui, type Lang } from '../data/i18n';
 import type { IconName } from '../data/icons';
 import { photo } from '../data/images';
+import { realOf, said } from '../data/real';
 import Icon from './Icon.astro';
 import '../styles/parties.css';
 interface Props {
   lang: Lang;
   id?: string;
+  /** Its scenes turn real. */
+  real?: boolean;
 }
-const { lang, id = 'events' } = Astro.props;
+const { lang, id = 'events', real } = Astro.props;
 const p = (s: string) => `/${lang}/${s}/`;
-const labels = occasions.map((o) => tr(o.filmAlt, lang));
-const stills = await Promise.all(occasions.map((o) => photo(media(o.still), '(max-width: 899px) 100vw, 62vw')));
+const labels = occasions.map((o) => tr(real ? said(o.filmAlt) : o.filmAlt, lang));
+const wide = '(max-width: 899px) 100vw, 62vw';
+const shots = await Promise.all(
+  occasions.map(async (o) => {
+    const own = real ? realOf(o.still) : undefined;
+    return {
+      own,
+      film: own?.film ?? (o.film && media(o.film)),
+      ink: await photo(media(o.still), wide),
+      photo: await photo(own?.src, wide),
+    };
+  }),
+);
 const listLabel = say(lang, 'Сценарии', 'The scripts', '庆典方案');
 const signs: Record<Occasion['slug'], IconName> = {
   birthday: 'gift',
@@ -65,11 +79,32 @@ const signs: Record<Occasion['slug'], IconName> = {
       aria-label={labels[0]}
       data-labels={JSON.stringify(labels)}
     >
-      {occasions.map((o, i) => (
-        <div class:list={['pty-shot', { on: i === 0 }]} data-pty-shot data-clip={o.film && media(o.film)}>
-          <img src={media(o.still)} width="1280" height="720" alt="" {...stills[i]} loading="lazy" decoding="async" />
-        </div>
-      ))}
+      {occasions.map((o, i) => {
+        const { own, film, ink, photo } = shots[i];
+        return (
+          <div
+            class:list={['pty-shot', { on: i === 0 }]}
+            data-pty-shot
+            data-clip={film}
+            data-begins={own?.begins}
+            data-real={own && JSON.stringify({ drawn: own.drawn, lips: own.lips })}
+          >
+            <img src={media(o.still)} width="1280" height="720" alt="" {...ink} loading="lazy" decoding="async" />
+            {own && (
+              <img
+                class="real"
+                src={own.src}
+                width="1280"
+                height="720"
+                alt=""
+                {...photo}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
+        );
+      })}
       <i class="shade is-top" aria-hidden="true"></i>
       <i class="shade is-left" aria-hidden="true"></i>
       <i class="shade" aria-hidden="true"></i>
@@ -80,12 +115,17 @@ const signs: Record<Occasion['slug'], IconName> = {
 <script>
   import { names, swipe } from '../scripts/stage';
   import { player, silent } from '../scripts/play';
-  import { saving } from '../scripts/line';
+  import { saving, slow } from '../scripts/line';
   import { onceOpen, setUp } from '../scripts/door';
+  import type { Shown } from '../scripts/alive';
   // The occasions and their films. While nobody has chosen, one follows another as its film ends, and her stroke under its name is drawn
   // as far as the film has run (--lip, controls.css); a guest's choice stays, underlined whole, and its film begins again after itself.
   // The next one is hatched in over the last. A scene that has no film stands for as long as one would run.
+  // On the home page a scene begins drawn, and turns real on its way (scripts/real.ts): its own film runs beside the drawn one, unseen, until
+  // the one turns into the other. Where films are not to play, the drawing turns into the film's first picture, and stays.
   const STAND = 5600;
+  const DRAWN = 0.95; // s that a scene is seen drawn, at the least
+  const TURN = 1350; // ms that it takes to turn
   document.querySelectorAll<HTMLElement>('[data-pty]').forEach((root) =>
     setUp(() => {
       const scenes = [...root.querySelectorAll<HTMLElement>('[data-pty-scene]')];
@@ -97,65 +137,138 @@ const signs: Record<Occasion['slug'], IconName> = {
       const more = root.querySelector<HTMLAnchorElement>('[data-pty-more]')!;
       const labels: string[] = JSON.parse(stage.dataset.labels || '[]');
       const motion = document.documentElement.classList.contains('motion');
-      const films = motion && !saving();
+      const alive = motion && shots[0].dataset.real ? import('../scripts/real') : null;
+      const isReal = (n: number) => shots[n].classList.contains('is-real');
       // while a guest points at the words, or is among them with the keyboard, the scene stays: a button never changes under the hand
       const words = root.querySelector<HTMLElement>('.pty-words')!;
       const mouse = matchMedia('(hover: hover)').matches;
       const near = () => words.matches(mouse ? ':hover, :focus-within' : ':focus-within');
       let on = 0;
-      let held = !films; // a guest has chosen, or nothing moves: the scene stays
+      let films: boolean | null = null; // whether they are to play: asked once the section is near, when more is known of the visitor's line
+      let held = false; // a guest has chosen, or nothing moves: the scene stays
       let seen = false;
       let raf = 0;
       let since = 0; // when a scene without a film began to stand
-      root.classList.toggle('is-held', held);
+      let turning = -1; // the scene that is turning real
+      const hold = () => {
+        held = true;
+        root.classList.add('is-held');
+        strokes[on].style.removeProperty('--lip'); // the rest of it at once
+      };
 
       const start = player(() => play());
+      const lay = (n: number, src: string, name = '') => {
+        const it = silent(src, name);
+        it.loop = false;
+        shots[n].append(it);
+        return it;
+      };
+      const own: HTMLVideoElement[] = [];
+      const drawn: HTMLVideoElement[] = [];
       /** The film of one scene, laid over its still; made when it is first wanted. */
-      const film = (n: number) => {
+      const film = (n: number): HTMLVideoElement | undefined => {
         const { clip } = shots[n].dataset;
-        let it = shots[n].querySelector('video');
-        if (!it && clip) {
-          it = silent(clip);
-          it.loop = false;
-          it.addEventListener('ended', () => {
+        if (!own[n] && clip) {
+          own[n] = lay(n, clip, alive ? 'real' : '');
+          own[n].addEventListener('ended', () => {
             if (n !== on) return;
             if (held || near()) play();
             else show(n + 1);
           });
-          shots[n].append(it);
         }
-        return it;
+        return own[n];
+      };
+      /** On the home page: the beginning of it, drawn. */
+      const begins = (n: number) => (drawn[n] ??= lay(n, shots[n].dataset.begins!));
+      const ahead = (n: number) => {
+        film(n);
+        if (alive) begins(n);
+      };
+      const ready = () => {
+        if (films !== null) return;
+        films = motion && !(alive ? slow() : saving());
+        if (films) ahead(on);
+        else hold();
       };
       /** Plays the scene that is showing, while it can be seen; its still stands until the film has a picture. */
       const play = () => {
-        if (!films || !seen || document.hidden) return;
+        if (!seen || document.hidden) return;
+        ready();
         const n = on;
-        const it = film(n);
+        const shot = shots[n];
+        const it = films ? film(n) : undefined;
+        const run = () => {
+          if (!raf) raf = requestAnimationFrame(tick);
+        };
         if (!it) {
+          if (alive) void turn(n);
           if (held) return;
           since = performance.now();
-          if (!raf) raf = requestAnimationFrame(tick);
-          return;
+          return run();
         }
-        start(it, () => {
-          shots[n].classList.add('is-live');
-          if (!raf) raf = requestAnimationFrame(tick);
-          film((n + 1) % scenes.length); // the next one is fetched meanwhile
-        });
+        if (alive && !isReal(n)) start(begins(n), () => shot.classList.add('is-live'));
+        start(
+          it,
+          () => {
+            (alive ? it : shot).classList.add('is-live');
+            run();
+            ahead((n + 1) % scenes.length); // the next one is fetched meanwhile
+          },
+          () => alive && void turn(n),
+        );
       };
       const rest = () => {
         cancelAnimationFrame(raf);
         raf = 0;
-        shots.forEach((s) => s.querySelector('video')?.pause());
+        for (const it of [...own, ...drawn]) it?.pause();
       };
       const tick = (now: number) => {
-        const it = film(on);
-        const run = it ? it.currentTime / (it.duration || Infinity) : Math.max(0, (now - since) / STAND);
-        if (!held) strokes[on].style.setProperty('--lip', Math.min(1, run).toFixed(3));
         raf = requestAnimationFrame(tick);
+        const n = on;
+        const it = films ? film(n) : undefined;
+        const ink = it && alive && !isReal(n) ? begins(n) : undefined;
+        if (it && ink) beside(n, ink, it);
+        const run = it ? (ink ?? it).currentTime / (it.duration || Infinity) : Math.max(0, (now - since) / STAND);
+        if (!held) strokes[n].style.setProperty('--lip', Math.min(1, run).toFixed(3));
         if (it || held || run < 1) return;
         if (near()) since = now;
-        else show(on + 1);
+        else show(n + 1);
+      };
+
+      /** Its own film may come a little later than the drawn one: it hurries until the two are together, and then the one turns into the
+       *  other. (If the drawn one never came, its still turns.) */
+      const beside = (n: number, ink: HTMLVideoElement, it: HTMLVideoElement) => {
+        const late = ink.currentTime - it.currentTime;
+        const together = Math.abs(late) < 0.05;
+        it.playbackRate = together || turning === n ? 1 : late > 0 ? 2 : 0.5;
+        if (together && ink.currentTime > DRAWN) void turn(n, [ink, it]);
+        else if (it.currentTime > 3) void turn(n, [shots[n].querySelector('img')!, it]);
+      };
+      /** The drawn scene turns into the real one: film into film, or picture into picture. */
+      const turn = async (n: number, pair?: [Shown, Shown]) => {
+        if (turning === n || isReal(n)) return;
+        turning = n;
+        const { comeTrue } = await alive!;
+        const still = shots[n].querySelector<HTMLImageElement>('img.real')!;
+        if (!pair) still.loading = 'eager';
+        const came = pair || Promise.all([still.decode(), new Promise((go) => setTimeout(go, DRAWN * 1000))]);
+        const here = await Promise.resolve(came).then(
+          () => n === on,
+          () => false, // it did not come: the drawing stays
+        );
+        if (here) await comeTrue(shots[n], JSON.parse(shots[n].dataset.real!), TURN, pair);
+        if (turning === n) turning = -1;
+        drawn[n]?.pause();
+        if (n !== on) back(n); // the guest has gone on meanwhile
+      };
+      /** A scene that has gone is back at its beginning. */
+      const back = (n: number) => {
+        shots[n].classList.remove('was', 'is-live', 'is-real');
+        for (const it of [own[n], drawn[n]]) {
+          if (!it) continue;
+          it.pause();
+          it.currentTime = 0;
+        }
       };
 
       /** The two links lead to the occasion chosen: to its own page, and to the form with it filled in. */
@@ -175,8 +288,8 @@ const signs: Record<Occasion['slug'], IconName> = {
         lead(n);
         if (labels[n]) stage.setAttribute('aria-label', labels[n]);
       };
-      /** The new scene is hatched in over the last one, which then goes back to its beginning. */
-      const lay = (n: number, last: number) => {
+      /** The new scene is hatched in over the last one. */
+      const change = (n: number, last: number) => {
         const shot = shots[n];
         shots.forEach((s, i) => {
           s.classList.toggle('on', i === n);
@@ -185,15 +298,7 @@ const signs: Record<Occasion['slug'], IconName> = {
         });
         const done = () => {
           shot.classList.remove('is-inking');
-          shots.forEach((s, i) => {
-            if (i === on) return;
-            s.classList.remove('was', 'is-live');
-            const it = s.querySelector('video');
-            if (it) {
-              it.pause();
-              it.currentTime = 0;
-            }
-          });
+          shots.forEach((_, i) => i !== on && back(i));
         };
         if (!motion) return done();
         shot.classList.add('is-inking');
@@ -201,16 +306,12 @@ const signs: Record<Occasion['slug'], IconName> = {
       };
       const show = (n: number, guest = false) => {
         n = (n + scenes.length) % scenes.length;
-        if (guest && !held) {
-          held = true;
-          root.classList.add('is-held');
-          strokes[on].style.removeProperty('--lip'); // the rest of it at once
-        }
+        if (guest && !held) hold();
         if (n === on) return;
         const last = on;
         on = n;
         mark(n);
-        lay(n, last);
+        change(n, last);
         play();
       };
       mark(0);
@@ -220,15 +321,23 @@ const signs: Record<Occasion['slug'], IconName> = {
 
       // in view, it plays; out of view, it waits
       const look = () => (seen && !document.hidden ? play() : rest());
-      onceOpen(() =>
+      onceOpen(() => {
+        new IntersectionObserver(
+          ([e], io) => {
+            if (!e.isIntersecting) return;
+            io.disconnect();
+            ready();
+          },
+          { rootMargin: '60% 0px' },
+        ).observe(stage);
         new IntersectionObserver(
           ([e]) => {
             seen = e.isIntersecting;
             look();
           },
           { threshold: 0.3 },
-        ).observe(stage),
-      );
+        ).observe(stage);
+      });
       document.addEventListener('visibilitychange', look);
     }),
   );

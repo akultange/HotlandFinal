@@ -95,8 +95,9 @@ html.motion :where(.photo, .panel, .inked):not(.is-in, .hero *, .mnav *, dialog 
 html.motion :where(.photo, .panel, .inked).is-in {
   animation: hatch-in 0.8s steps(9) calc(var(--d, 0s) * 0.7) backwards;
 }
-/* the same for what comes over another picture: a film over its drawing (scripts/films.ts), one scene over the last (Parties.astro) */
-html.motion :is(video, .pty-shot).is-inking {
+/* the same for what comes over another picture: a film over its drawing (scripts/films.ts), one scene over the last (Parties.astro), a
+   photograph over its drawing where the browser cannot draw the change (scripts/real.ts) */
+html.motion :is(video, .real, .pty-shot).is-inking {
   animation: hatch-in 0.55s steps(9) both;
 }
 html.motion .is-inking {

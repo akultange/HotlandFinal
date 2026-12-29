@@ -24,11 +24,11 @@ const description = say(
   `HOTLAND，莫斯科的绅士俱乐部。演出、晚餐与酒吧，每晚${usualNight.open}至${usualNight.close}${also && `（${also}）`}。大厅桌位、舞台边包厢、私人包间。18+`,
 );
 
-// the first screen's still, fetched along with the page by a visitor who asked for less motion: the others' scene is drawn in code
+// the first screen's still, fetched along with the page by a visitor who asked for less motion: the others see the street first, drawn in code
 const STILL = '(prefers-reduced-motion: reduce)';
 const first = [
-  { href: '/img/hero/still-p.webp', media: `${STILL} and ${PHONE}` },
-  { href: '/img/hero/still-w.webp', media: `${STILL} and (not (${PHONE}))` },
+  { href: '/video/hero-m.webp', media: `${STILL} and ${PHONE}` },
+  { href: '/video/hero-d.webp', media: `${STILL} and (not (${PHONE}))` },
 ];
 
 const schema = {
@@ -62,7 +62,7 @@ const schema = {
     </div>
     <div class="strip is-bleed posters" data-events data-lenis-prevent-horizontal>
       {events.map((e) => (
-        <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} />
+        <PosterCard e={e} lang={lang} row={events.map((n) => tr(n.title, lang))} real />
       ))}
     </div>
     <div class="wrap prow-quiet" data-events-empty hidden>
@@ -74,8 +74,12 @@ const schema = {
   <Residents lang={lang} id="models" />
 
   {/* THE PARTIES, «Ваш праздник, ваш сценарий»: straight after the residents, before the house rules */}
-  <Parties lang={lang} />
+  <Parties lang={lang} real />
 
   {/* THE HOUSE RULES, each kept by one of the club's objects from its brandbook (HouseRules.astro) */}
   <HouseRules lang={lang} />
 </Base>
+
+<script>
+  import '../../scripts/real';
+</script>

@@ -1,4 +1,5 @@
-// The programs the drawings are made with (Swift): that for pictures (src/), and that for films (film/). Each is compiled when it is first
+// The programs the drawings are made with (Swift): that for pictures (src/), that for films (film/), and that for the photographs behind the
+// drawings (real/). Each is compiled when it is first
 // needed and again when its source changes, and kept with the packages. Needs a Mac with Xcode or its command line tools. They find the faces
 // in a picture themselves, on this machine; nothing is sent anywhere.
 import { spawnSync } from 'node:child_process';
@@ -39,6 +40,8 @@ function program(name, source) {
 export const ink = program('ink', here('src/'));
 /** Runs the film program (its own words: the head of film/film.swift). */
 export const film = program('film', here('film/'));
+/** Runs the program for real pictures (its own words: the head of real/real.swift). */
+export const real = program('real', here('real/'));
 
 /** What the command line says: the plain words in their order, the --options, and the program's own settings (key=value). */
 export function words(argv, options) {

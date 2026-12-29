@@ -43,22 +43,37 @@
   width: calc(100% * var(--fz));
   translate: calc(var(--fx) * -100%) calc(var(--fy) * -100%);
 }
-.res-one:not(.on, .was) {
+.res-one:not(.on) {
   display: none;
 }
-.res-one.on {
-  z-index: 1;
-}
-:is(.res-one, .story-one) > img {
+.res-one > img {
   width: 100%;
   height: auto;
   clip-path: inset(var(--hair)); /* as every picture's (panels.css) */
 }
-.story-one > img {
-  clip-path: inset(max(1px, var(--over, 0%)) 1px 1px);
+/* The photograph she turns into, over her drawing: it fills the place, her eyes where the drawing has them (tools/ink/real.mjs). It is seen
+   once she has turned (.is-real), which is drawn on a canvas over the two (scripts/alive.ts). */
+.res-pic > :is(.res-real, .alive) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.res-real:not(.on, .was) {
+  display: none;
+}
+.res-real.on {
+  z-index: 1;
+}
+html.motion .res-pic:not(.is-real) > .res-real,
+.res-pic.is-real > .res-one {
+  visibility: hidden;
+}
+.res-pic > .alive {
+  z-index: 2;
 }
 /* cut by its own top, a drawing ends on the curve of her head */
-:is(.res-one, .story-one).is-crown > img {
+.res-one.is-crown > img {
   clip-path: polygon(
     1px 30%,
     10% 24%,
@@ -80,14 +95,14 @@
     1px calc(100% - 1px)
   );
 }
-:is(.res-one, .story-one) > .shade {
+.res-one > .shade {
   --sh: var(--foot);
 }
-:is(.res-one, .story-one) > .shade.is-left {
+.res-one > .shade.is-left {
   --sh: 15%;
 }
 /* where her chin is at the drawing's foot, the strokes lie on her hair only */
-:is(.res-one, .story-one).is-chin > .shade {
+.res-one.is-chin > .shade {
   clip-path: polygon(0 0, 28% 0, 34% 72%, 40% 84%, 60% 84%, 66% 72%, 72% 0, 100% 0, 100% 100%, 0 100%);
 }
 .res-ink {

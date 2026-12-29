@@ -1,5 +1,5 @@
-/* The home page's first screen (Hero.astro): exactly one screen tall, a drawn scene (scenes/hero) that fills it, the club's name across the
-   man's back, one button at the foot. */
+/* The home page's first screen (Hero.astro): exactly one screen tall. A drawn scene fills it (scenes/hero), and then the club's film; the
+   club's name stands over both, one button at the foot. */
 .hero {
   position: relative;
 }
@@ -29,10 +29,14 @@
   }
 }
 
-/* ---------- The scene ----------
-   Over its still, and gone into black at its foot as the page moves on (--away, 0 to 1, Hero.astro): nothing of it is cut by an edge. */
+/* ---------- The scene, and the club behind it ----------
+   From the back: the film's still, the film, the drawing, the walk into it (scenes/hero/walk.js). All of it goes into black at its foot as the
+   page moves on (--away, 0 to 1, Hero.astro): nothing is cut by an edge. */
 .hv-scene,
-.hv-still {
+.hv-real,
+.hv-real img,
+.hv-film,
+.hv-walk {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -41,11 +45,31 @@
 .hv-scene {
   overflow: clip;
 }
-.hv-still {
+.hv-real img,
+.hv-film {
   object-fit: cover;
 }
-.hv-scene.is-live picture {
+.hv-walk {
+  z-index: 3;
+}
+.hv-scene .hs {
+  z-index: 2;
+}
+/* while the drawing stands, nothing of the club is seen, not even as the page is being put together */
+html.motion .hv-scene:not(.is-real) > :is(.hv-real, .hv-film) {
   visibility: hidden;
+}
+.hv-film {
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+.hv-scene.is-playing .hv-film {
+  opacity: 1;
+}
+/* where the walk can't be played, the drawing gives way to the still */
+.hv-scene.is-giving-way .hs {
+  opacity: 0;
+  transition: opacity 0.6s linear;
 }
 .hv-scene::after {
   content: '';
@@ -287,7 +311,7 @@ html.docking.hl-off .hdr .hdr-name {
   }
 }
 /* While the preloader stands, the name and the button wait out of sight behind it. */
-html.loading:not(.page-on) :is(.hv-logo, .hv-sub, .hv-act, .hv-still) {
+html.loading:not(.page-on) :is(.hv-logo, .hv-sub, .hv-act) {
   opacity: 0;
 }
 html.motion.page-on:not(.hero-again) .hv-logo {

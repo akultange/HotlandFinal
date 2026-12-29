@@ -70,16 +70,16 @@
   aspect-ratio: auto;
 }
 /* a scene: its still, and over it its film, from its first picture on (.is-live). The one showing lies over the last (.was) while it is
-   hatched in (motion.css) */
+   hatched in (motion.css). On the home page there are two of each: the drawn ones, and the real ones (.real), once it has turned (.is-real). */
 .pty-shot,
-.pty-shot > :is(img, video) {
+.pty-shot > :is(img, video, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.pty-shot > :is(img, video) {
+.pty-shot > :is(img, video, canvas) {
   clip-path: inset(var(--hair)); /* as every picture's (panels.css) */
 }
 .pty-shot:not(.on, .was) {
@@ -91,7 +91,8 @@
 .pty-shot > video {
   opacity: 0;
 }
-.pty-shot.is-live > video {
+.pty-shot.is-live:not(.is-real) > video:not(.real),
+.pty-shot.is-real > .real.is-live {
   opacity: 1;
 }
 .pty-stage > .shade {

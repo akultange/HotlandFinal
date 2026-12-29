@@ -15,24 +15,27 @@ export function silent(src: string, name = '') {
 }
 
 /** Starts films for one part of the page. An iPhone saving power starts a film only from a touch: when it has refused
- *  one, `again` is called at the next touch, to start whatever should be playing by then. */
+ *  one, `again` is called at the next touch, to start whatever should be playing by then. What it is given back starts one: `playing` is
+ *  called once it plays, `refused` where it may not. */
 export function player(again: () => void) {
-  let refused = false;
+  let waiting = false;
   addEventListener(
     'touchend',
     () => {
-      if (refused) again();
+      if (waiting) again();
     },
     { passive: true },
   );
-  return (film: HTMLVideoElement, playing?: () => void) => {
+  return (film: HTMLVideoElement, playing?: () => void, refused?: () => void) => {
     film.play().then(
       () => {
-        refused = false;
+        waiting = false;
         playing?.();
       },
       (err: DOMException) => {
-        if (err.name === 'NotAllowedError') refused = true;
+        if (err.name !== 'NotAllowedError') return;
+        waiting = true;
+        refused?.();
       },
     );
   };

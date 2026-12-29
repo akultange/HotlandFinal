@@ -8,6 +8,8 @@ export type Scene = {
   pause(): void;
   /** The step towards the door: 0 at the top of the page, 1 once the first screen has left it. */
   setProgress(p: number): void;
+  /** Its layers, for the walk through the door (walk.js). */
+  layers(now?: boolean): unknown;
   destroy(): void;
 };
 /** `still`: only the picture, without motion. `seed`: the same chance every time. */

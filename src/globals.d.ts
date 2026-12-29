@@ -13,5 +13,5 @@ interface Window {
 
 /** The visitor's connection, where the browser says (scripts/line.ts). */
 interface Navigator {
-  readonly connection?: { saveData?: boolean };
+  readonly connection?: { saveData?: boolean; effectiveType?: string };
 }

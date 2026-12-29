@@ -1,12 +1,13 @@
 // A photograph becomes a drawing in the site's ink: public/media/ink-NAME.webp.
 //   node tools/ink/ink.mjs photo.jpg NAME [key=value ...]    a new one
 //   node tools/ink/ink.mjs NAME [NAME ...] [key=value ...]   one the site has, drawn again as settings.json says
-// What can be set is listed at the head of src/look.swift. Two more words of settings.json are read here: a drawing made without a photograph
-// gives its "size" [width, height] instead of "from", and "over" names a layer of this folder (a picture with clear parts) laid on top of it.
+// What can be set is listed at the head of src/look.swift. Three more words of settings.json are read here: a drawing made without a photograph
+// gives its "size" [width, height] instead of "from"; one made of a film's picture says "at" which second it stands; and "over" names a layer
+// of this folder (a picture with clear parts) laid on top of it.
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { ink, media, save, words, work } from './program.mjs';
+import { ink, media, real, save, words, work } from './program.mjs';
 
 const book = fileURLToPath(new URL('settings.json', import.meta.url));
 const drawings = JSON.parse(readFileSync(book, 'utf8'));
@@ -16,11 +17,12 @@ if (!plain.length) throw new Error('node tools/ink/ink.mjs photo.jpg NAME [key=v
 mkdirSync(`${work}photos`, { recursive: true });
 const black = '#050505';
 /** The part of the photograph that is drawn, as the program is given it; without a photograph, plain black. */
-async function photograph({ name, from, box, size }) {
+async function photograph({ name, from, at, box, size }) {
   const png = `${work}photos/${name}.png`;
+  if (at !== undefined) real('frame', from, `${work}photos/${name}-at.png`, at);
   const picture = size
     ? sharp({ create: { width: size[0], height: size[1], channels: 3, background: black } })
-    : sharp(from).rotate();
+    : sharp(at === undefined ? from : `${work}photos/${name}-at.png`).rotate();
   await (box ? picture.extract(box) : picture).flatten({ background: black }).png().toFile(png);
   return png;
 }
@@ -30,7 +32,7 @@ const list = existsSync(plain[0])
   : plain.map((name) => {
       const known = drawings[name];
       if (!known) throw new Error(`settings.json has no «${name}»`);
-      return { name, from: media + known.from, box: known.box, size: known.size, over: known.over };
+      return { name, from: media + known.from, at: known.at, box: known.box, size: known.size, over: known.over };
     });
 for (const drawing of list) {
   const { name, over } = drawing;

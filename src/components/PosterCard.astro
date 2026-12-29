@@ -1,7 +1,9 @@
 ---
-// An event night: a face drawn in ink out of the dark, and its name, large, at the foot. The whole of it books.
+// An event night: a face drawn in ink out of the dark, and its name, large, at the foot. The whole of it books. On the home page (`real`) the
+// face then turns into the photograph it was drawn from, and moves (scripts/real.ts), if there is one (data/real.ts).
 // Styles: styles/posters.css.
-import { photo } from '../data/images';
+import { filling, photo } from '../data/images';
+import { realOf, said } from '../data/real';
 import { type Lang, tr, say } from '../data/i18n';
 import { media, type Event } from '../data/content';
 import { titleWidth } from '../data/face';
@@ -11,14 +13,19 @@ interface Props {
   lang: Lang;
   /** The names of the nights in the same strip: the longest one sizes them all. */
   row?: string[];
+  /** It turns real. */
+  real?: boolean;
 }
-const { e, lang, row = [] } = Astro.props;
+const { e, lang, row = [], real } = Astro.props;
 const title = tr(e.title, lang);
 
 /** The width in em of the strip's longest name (data/face.ts): the names' size is worked out from it (posters.css). */
 const len = Math.max(...[title, ...row].map((s) => titleWidth(s.toUpperCase())), 1).toFixed(3);
 const src = media(e.img);
 const shot = await photo(src, '(max-width: 899px) 82vw, 40vw');
+const own = real ? realOf(src) : undefined;
+const { drawn, lips, film } = own ?? {};
+const copies = own && (await filling(own.src, ['(max-width: 899px)', '84vw', '126vw'], ['', '33.4vw', '47vw']));
 ---
 
 <a
@@ -27,16 +34,28 @@ const shot = await photo(src, '(max-width: 899px) 82vw, 40vw');
   href={`/${lang}/booking/`}
   aria-label={`${say(lang, 'Забронировать', 'Book', '预订')}: ${title}`}
   style={`--len:${len}`}
+  data-real={own && JSON.stringify({ drawn, lips, film })}
 >
   <img
     src={src}
     {...shot}
-    alt={`${title}: ${tr(e.alt, lang)}`}
+    alt={own ? '' : `${title}: ${tr(e.alt, lang)}`}
     loading="lazy"
     decoding="async"
     draggable="false"
     style={e.pos && `object-position:${e.pos}`}
   />
+  {own && (
+    <img
+      class="real"
+      src={own.src}
+      {...copies}
+      alt={`${title}: ${tr(said(e.alt), lang)}`}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+  )}
   <i class="shade is-left" aria-hidden="true"></i>
   <i class="shade is-right" aria-hidden="true"></i>
   <i class="shade" aria-hidden="true"></i>

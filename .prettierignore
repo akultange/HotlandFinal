@@ -3,4 +3,5 @@ dist/
 public/
 package-lock.json
 tools/ink/settings.json
+tools/ink/real.json
 tools/ink/film/tracks/

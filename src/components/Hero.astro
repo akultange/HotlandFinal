@@ -1,7 +1,10 @@
 ---
-// The home page's first screen: a splash panel of the comic (scenes/hero), the club's name over it, «Men's Club & Karaoke» under the name
-// and one button. As the page moves on, the scene steps towards the door while the name climbs into the header. Styles: styles/hero.css.
+// The home page's first screen. It opens as a panel of the comic: the street in the rain, the man, the club's door (scenes/hero). That is what
+// one sees while the club's film is on its way; once it is here and the guest is in, the drawing is walked into, through its door, and the hall
+// behind it is the real one (scenes/hero/walk.js). The club's name stands over both, «Men's Club & Karaoke» under it, and one button. As the
+// page moves on, the name climbs into the header. Styles: styles/hero.css.
 import { type Lang, ui, say } from '../data/i18n';
+import { PHONE } from '../data/screens';
 import Logo from './Logo.astro';
 import '../scenes/hero/scene.css';
 import '../styles/hero.css';
@@ -17,12 +20,15 @@ const L = {
     'An ink drawing: night, slanting rain, a man in a jacket stands with his back to us before the club’s open door, red neon over it',
     '水墨画：夜晚，斜雨，一位身穿西装外套的男子背对我们，站在俱乐部敞开的门前，门上是红色霓虹灯',
   ),
+  film: say(
+    lang,
+    'Видео: вечер в HOTLAND, круглая сцена в красном свете, артистка у пилона, гости за столами',
+    'Video: an evening at HOTLAND, the round stage in red light, an artist at the pole, guests at their tables',
+    '视频：HOTLAND的夜晚，红光中的圆形舞台，钢管旁的艺人，桌旁的宾客',
+  ),
   pause: say(lang, 'Пауза', 'Pause', '暂停'),
   play: say(lang, 'Смотреть', 'Play', '播放'),
 };
-const still =
-  '<picture><source media="(max-width: 899px) and (orientation: portrait)" srcset="/img/hero/still-p.webp" />' +
-  '<img class="hv-still" src="/img/hero/still-w.webp" alt="" fetchpriority="high" /></picture>';
 ---
 
 <section class="hero">
@@ -30,12 +36,24 @@ const still =
     {say(lang, 'HOTLAND, мужской клуб в Москве', 'HOTLAND, a gentlemen’s club in Moscow', 'HOTLAND，莫斯科绅士俱乐部')}
   </h1>
   <div class="hv">
-    <div class="hv-scene" data-hero-scene role="img" aria-label={L.scene}>
-      {/* The still, for less motion, without scripts, and if the scene can't be drawn. Nobody else waits for it. */}
-      <template data-hero-still>
-        <Fragment set:html={still} />
-      </template>
-      <noscript set:html={still} />
+    <div class="hv-scene" data-hero-scene role="img" aria-label={L.scene} data-real={L.film}>
+      {/* The club: a still of the film, and the film over it. Without scripts, and for less motion, the still is there from the start. */}
+      <picture class="hv-real">
+        <source media={PHONE} srcset="/video/hero-m.webp" />
+        <img src="/video/hero-d.webp" alt="" decoding="async" />
+      </picture>
+      <video
+        class="hv-film"
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-hidden="true"
+        data-src="/video/hero-d.mp4"
+        data-src-phone="/video/hero-m.mp4"
+        data-light="/video/hero-d-light.mp4"
+        data-light-phone="/video/hero-m-light.mp4"
+      ></video>
     </div>
     <div class="hv-stage">
       <div class="hv-act">
@@ -61,8 +79,11 @@ const still =
 </section>
 
 <script>
+  import { PHONE } from '../data/screens';
   import { follow, pageY, screen } from '../scripts/place';
-  import { loading, onceOpen, setUp } from '../scripts/door';
+  import { THROUGH, loading, onceIn, onceOpen, setUp } from '../scripts/door';
+  import { nowServed, saving, slow } from '../scripts/line';
+  import { player } from '../scripts/play';
   import type { Scene } from '../scenes/hero/scene';
 
   const root = document.documentElement;
@@ -70,51 +91,132 @@ const still =
   const view = hero?.querySelector<HTMLElement>('.hv') ?? null;
   const toggle = view?.querySelector<HTMLButtonElement>('[data-video-toggle]') ?? null;
   const place = view?.querySelector<HTMLElement>('[data-hero-scene]') ?? null;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const motion = root.classList.contains('motion');
   let scene: Scene | null = null;
 
-  /* ---------- The scene ----------
-     Made ready behind the preloader, begun as it opens. It runs only while it is on the screen, and a visitor can stop it
-     (WCAG 2.2.2); for less motion the still stands in its place until play is pressed. */
+  /* ---------- What runs, and when ----------
+     First the drawn scene, made ready behind the preloader and begun as it opens; after it the film. Either runs only while it is on the
+     screen, and a visitor can stop it (WCAG 2.2.2). For less motion there is the film's still, until play is pressed. */
   let inView = true;
   let open = false;
-  let stopped = reduce;
+  let stopped = !motion;
   let entered = false;
+  /** The drawing is behind us: the club is on the screen. */
+  let real = false;
   /** Seen first through the key's ring (scripts/preloader.ts): the street is lit already, and it rains. */
   const lit = loading();
-  const still = () => {
-    const kept = place?.querySelector<HTMLTemplateElement>('[data-hero-still]');
-    if (kept && !place!.querySelector('picture')) place!.prepend(kept.content.cloneNode(true));
-  };
+  const waiting: (() => void)[] = [];
+  const running = () => open && !stopped && inView && !document.hidden;
+  /** Once it runs. */
+  const seen = () => new Promise<void>((ok) => (running() ? ok() : waiting.push(ok)));
   const run = () => {
-    if (!scene || !open) return;
-    if (stopped || !inView || document.hidden) {
-      scene.pause();
-      return;
+    const on = running();
+    if (on) while (waiting.length) waiting.shift()!();
+    if (scene && open) {
+      if (on) scene.play();
+      else scene.pause();
+      if (on && !entered) {
+        entered = true;
+        void scene.enter(lit);
+      }
     }
-    scene.play();
-    if (!entered) {
-      entered = true;
-      place!.classList.add('is-live');
-      void scene.enter(lit);
+    if (real && film) {
+      if (!on) film.pause();
+      else if (film.paused && gather()) play(film, () => place!.classList.add('is-playing'));
     }
   };
+
+  /* ---------- The film ----------
+     The upright cut for a phone held upright, the wide one anywhere else, each in a light copy for a slow line. Whoever saves data keeps
+     the still. */
+  const film = place?.querySelector<HTMLVideoElement>('.hv-film') ?? null;
+  const picture = place?.querySelector<HTMLImageElement>('.hv-real img') ?? null;
+  /** The moment of the film its still was taken at: the walk ends on the still, and the film goes on from there. */
+  const AT = 0.76;
+  const play = player(() => run());
+  let gathered: Promise<unknown> | null = null;
+  function gather() {
+    if (!film || (saving() && motion)) return null;
+    return (gathered ??= new Promise((ok) => {
+      const { dataset: d } = film;
+      const upright = matchMedia(PHONE).matches;
+      film.src = (slow() ? (upright ? d.lightPhone : d.light) : upright ? d.srcPhone : d.src)!;
+      film.preload = 'auto';
+      for (const word of ['canplaythrough', 'error']) film.addEventListener(word, ok, { once: true });
+      film.addEventListener('loadedmetadata', () => (film.currentTime = AT), { once: true });
+      // an iPhone gathers a film only once it has been asked to play it
+      film.play().then(() => {
+        if (real) return;
+        film.pause();
+        film.currentTime = AT;
+      }, ok);
+    }));
+  }
+
+  /* ---------- Into the club ---------- */
+  const wait = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+  async function goIn(drawn: Scene) {
+    const asked = !root.classList.contains('age-ok');
+    const coming = gather();
+    void coming?.then(nowServed);
+    const { prepare } = await import('../scenes/hero/walk');
+    const walk = await prepare(drawn, Math.min(devicePixelRatio || 1, matchMedia(PHONE).matches ? 2 : 1.5)).catch(
+      () => null,
+    );
+    // the street is there to be seen: the opening first, and the name landing on it
+    await new Promise<void>(onceOpen);
+    await wait(lit ? THROUGH + 1250 : 1600);
+    // «Yes, I am 18» opens the door
+    await new Promise<void>(onceIn);
+    if (asked) await wait(220);
+    // and it rains until the film is here; on a line that takes its time the still will do for a while
+    await Promise.all([picture?.decode().catch(() => {}), Promise.race([coming, wait(4000)])]);
+    await seen();
+    const leave = () => {
+      drawn.destroy();
+      scene = null;
+    };
+    const through =
+      !!walk &&
+      !!picture?.naturalWidth &&
+      (await walk.go(place!, picture, { ms: lit ? 2700 : 2100, onStart: leave }).catch(() => false));
+    arrive();
+    if (!through && scene) {
+      // no walk on this machine: the drawing gives way
+      place!.classList.add('is-giving-way');
+      await wait(700);
+      leave();
+    }
+    walk?.drop();
+  }
+  /** The club is on the screen. */
+  function arrive() {
+    real = true;
+    nowServed();
+    place!.classList.add('is-real');
+    place!.setAttribute('aria-label', place!.dataset.real!);
+    run();
+  }
   async function begin() {
-    if (!place || scene) return;
+    if (!place || scene || real) return;
     try {
       const { mount } = await import('../scenes/hero/scene');
-      const made = mount(place, { still: false }); // for less motion it is only made once play is pressed
-      await made.ready;
-      scene = made;
+      const drawn = mount(place, { still: false });
+      await drawn.ready;
+      scene = drawn;
       run();
+      void goIn(drawn);
     } catch (err) {
       console.error(err);
-      still();
+      arrive();
     }
   }
-  if (reduce) still();
-  else setUp(begin);
+  if (motion) setUp(begin);
+  else if (place) {
+    real = true;
+    nowServed();
+    place.setAttribute('aria-label', place.dataset.real!);
+  }
   onceOpen(() => {
     open = true;
     run();
@@ -134,8 +236,7 @@ const still =
     toggle.addEventListener('click', () => {
       stopped = !stopped;
       sync();
-      if (!scene) void begin();
-      else run();
+      run();
     });
     sync();
   }

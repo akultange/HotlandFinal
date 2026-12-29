@@ -6,7 +6,7 @@ import { modal } from './dialog';
 
 export type Person = { name: string; role: string; lines: [string, string] };
 type Section = {
-  /** Her portrait in the section. */
+  /** Her photograph in the section. */
   picture: (i: number) => HTMLImageElement;
   /** The place between the halves of the column, on the screen. */
   place: () => DOMRect;
@@ -36,15 +36,17 @@ export function story(dlg: HTMLDialogElement, people: Person[], section: Section
   let asked = 0;
   let opener: HTMLElement | null = null;
 
-  /** Her portrait, large: a copy of the section's own, with its face in the same place (styles/artist-story.css). */
+  /** Her photograph, large: a copy of the section's own (styles/artist-story.css). */
   function sheet(i: number) {
     const el = document.createElement('div');
     el.className = 'story-sheet';
-    const one = section.picture(i).closest('figure')!.cloneNode(true) as HTMLElement;
-    one.classList.replace('res-one', 'story-one');
-    const img = one.querySelector('img')!;
+    const one = document.createElement('figure');
+    one.className = 'story-one';
+    const img = section.picture(i).cloneNode() as HTMLImageElement;
+    img.className = '';
     img.loading = 'eager';
-    img.sizes = upright.matches ? '166vw' : '68vw';
+    img.sizes = upright.matches ? '162vw' : 'min(62vw, 86vh)';
+    one.append(img);
     el.append(one);
     return el;
   }

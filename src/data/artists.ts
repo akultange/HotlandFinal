@@ -2,7 +2,7 @@
 import type { L } from './i18n';
 
 type Artist = {
-  /** Her portrait, a drawing of her head and shoulders: public/media/<portrait>.webp. */
+  /** Her portrait, a drawing of her head and shoulders: public/media/<portrait>.webp. The photograph it turns into: data/real.ts. */
   portrait: string;
   /** Her stage name. */
   name: L;
@@ -25,8 +25,6 @@ type Artist = {
   crown?: boolean;
   /** Her shoulder is cut by the drawing's left side: it closes into black there too. */
   side?: boolean;
-  /** How much of the drawing's top is seen between the halves of the column only, and not in her story, which would cut it (a share). */
-  over?: number;
 };
 
 export const artists: Artist[] = [
@@ -92,7 +90,6 @@ export const artists: Artist[] = [
     zh: ['红色霓虹。', '钢管上从不失误。'],
     face: { x: 0.5, eyes: 0.432, zoom: 1 },
     foot: 0.2,
-    over: 0.086,
   },
   {
     portrait: 'ink-res-04',

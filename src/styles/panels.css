@@ -248,3 +248,13 @@
 [data-film] > video:not(.is-live) {
   opacity: 0;
 }
+
+/* the photograph a drawing turns into, laid over it (scripts/real.ts): not to be seen until it has; and over that its film */
+html.motion [data-real]:not(.is-real) > .real,
+[data-real] > video.real:not(.is-live) {
+  opacity: 0;
+}
+/* and not fetched until a script asks for it (loading = 'eager'): the drawing comes first */
+html.motion :is([data-real], .res-pic):not(.is-real) > img[loading='lazy']:is(.real, .res-real) {
+  display: none;
+}

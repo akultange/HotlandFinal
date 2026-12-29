@@ -122,7 +122,8 @@ async function draw(W, H, opt, alive) {
 
   // ---- the street
   const st = (P.street = tag('div', 'hs-group', el));
-  st.style.transformOrigin = `${at.x0}px ${mix(S.h, at.base, 0.5)}px`;
+  P.streetAt = [at.x0, mix(S.h, at.base, 0.5)];
+  st.style.transformOrigin = `${P.streetAt[0]}px ${P.streetAt[1]}px`;
   P.walls = sheet(st, '', full, (c) => {
     if (S.lamp) street.lamp(c, S);
     street.sideWall(c, S.left, S);
@@ -617,7 +618,7 @@ export function mount(root, options = {}) {
         el.style.transform = `translate3d(${q(x)}px,${q(y)}px,0)${s === 1 ? '' : ` scale(${s.toFixed(5)})`}`;
         return [q(x), q(y), s];
       };
-    set(P.street, -look[0] * 5 * u, -look[1] * 2.5 * u + e * 0.1 * S.H, 1 + e * 0.3);
+    P.streetNow = [...set(P.street, -look[0] * 5 * u, -look[1] * 2.5 * u + e * 0.1 * S.H, 1 + e * 0.3), ...P.streetAt];
     P.manNow = [
       ...set(P.man, -look[0] * 11 * u - e * 0.03 * S.W, -look[1] * 4 * u + e * 0.17 * S.H, 1 + e * 0.15),
       ...P.manAt,
@@ -1009,6 +1010,23 @@ export function mount(root, options = {}) {
       if (v === progress) return;
       progress = v;
       if (P && !raf && !quiet) requestAnimationFrame(() => P && !dead && pose());
+    },
+    /** For the walk through the door (walk.js): the picture's layers and where each stands. `now`: all of it there, every lamp burning. */
+    layers(now = false) {
+      if (!P || dead) return null;
+      if (now) {
+        if (phase === 'opening') {
+          phase = 'live';
+          settle();
+        }
+        queue = {};
+        stormy = 0;
+        allOn();
+        show(P.storm, false);
+        show(P.pass, false);
+        pose();
+      }
+      return P;
     },
     /** For tests: moves the clock by hand (with options.manual). */
     step(ms) {
