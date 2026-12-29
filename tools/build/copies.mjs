@@ -16,6 +16,8 @@ const COPIES = [
   { branch: 'comic', folder: 'v2' },
   // the site made minimal: a plain wall that breaks as the page is read
   { branch: 'v3', folder: 'v3' },
+  // the site as it is, darker, its first film begun as a drawing, only the headlines in capitals
+  { branch: 'darker-cartoon', folder: 'v4' },
 ];
 const github = process.env.GITHUB_ACTIONS === 'true';
 // a copy's own build makes no copies
