@@ -25,9 +25,11 @@ interface Props {
   open?: boolean;
   /** An upright picture on a wide screen: it stands at the right, the words at the left. */
   side?: boolean;
+  /** An opening with faces low in it: on a wide screen the line stands at its head, not over them. */
+  above?: boolean;
   id?: string;
 }
-const { takes, name, line, open = false, side = false, id } = Astro.props;
+const { takes, name, line, open = false, side = false, above = side, id } = Astro.props;
 const Name = open ? 'h1' : 'h2';
 const vw = side ? 58 : Math.round(100 / takes.length);
 const sets = await Promise.all(
@@ -37,7 +39,7 @@ const poster = await inlineScript('poster');
 ---
 
 <section
-  class:list={['shot', { 'shot-open': open, 'shot-side': side, 'shot-more': takes.length > 1 }]}
+  class:list={['shot', { 'shot-open': open, 'shot-side': side, 'shot-above': above, 'shot-more': takes.length > 1 }]}
   id={id}
   style={`--em:${widest([name]).toFixed(3)}`}
 >

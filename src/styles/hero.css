@@ -15,10 +15,11 @@
 
 /* ---------- The film's lines: there with their shot, gone with it ---------- */
 .hero-line {
+  --line: clamp(40px, 5.4vw, 104px);
   position: absolute;
   top: 34%;
   display: grid;
-  font: 900 clamp(40px, 5.4vw, 104px)/0.88 var(--f-display);
+  font: 900 var(--line)/0.88 var(--f-display);
   letter-spacing: var(--tight);
   visibility: hidden;
 }
@@ -28,8 +29,11 @@
 .hero-line.at-left {
   left: var(--m);
 }
+/* clear of her face, which is as wide as the film is, and below the light that passes over her eyes */
 .hero-line.at-right {
-  left: 62%;
+  --by-her: min(calc(50% + 0.146 * max(100vw, 177.8svh)), calc(100% - var(--m) - var(--line) * var(--em)));
+  top: 42%;
+  left: var(--by-her);
 }
 .hero-line .hot {
   color: var(--hot);
@@ -83,7 +87,7 @@ html.motion:not(.hero-again) .hero .logo-sign {
     opacity: 1;
   }
 }
-/* for whoever wants the film to stand (WCAG 2.2.2): seen with the keyboard's focus, or once it stands */
+/* for whoever wants the film to stand (WCAG 2.2.2): there with the keyboard's focus, or once it stands */
 .hero-pause {
   position: absolute;
   left: var(--m);
@@ -91,9 +95,20 @@ html.motion:not(.hero-again) .hero .logo-sign {
   padding: 12px 0;
   font-weight: 700;
   opacity: 0;
+  pointer-events: none;
 }
 .hero-pause:is(:focus-visible, .is-paused) {
   opacity: 1;
+  pointer-events: auto;
+}
+
+/* a large screen held upright: her face takes all of its width, so her line stands under it */
+@media (orientation: portrait) and (min-width: 900px) {
+  .hero-line.at-right {
+    top: auto;
+    bottom: 25svh;
+    left: 12vw;
+  }
 }
 
 @media (max-width: 899px) {
@@ -107,7 +122,7 @@ html.motion:not(.hero-again) .hero .logo-sign {
   .hero-line.at-right {
     left: var(--m);
     top: auto;
-    bottom: 118px;
+    bottom: calc(80px + 9.4vw); /* above the name, which grows with the screen */
     font-size: min(13.4vw, calc(92vw / var(--em)), 9.4svh);
   }
   .hero-name {
@@ -122,20 +137,28 @@ html.motion:not(.hero-again) .hero .logo-sign {
   .hero-tel {
     display: none;
   }
+  .hero-pause {
+    left: auto;
+    right: var(--m);
+    bottom: 10px;
+  }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .hero {
     height: 100svh;
     min-height: 0;
   }
-  .hero-line,
-  .hero-line.at-right {
-    top: 18%;
+  .hero-line {
+    --line: 6vw;
+    top: 26%;
     bottom: auto;
-    font-size: 6vw;
+    font-size: var(--line);
   }
   .hero-line.at-right {
-    left: 60%;
+    top: 40%;
+    bottom: auto;
+    left: var(--by-her);
+    font-size: var(--line);
   }
   .hero-film {
     object-position: 50% 24%;

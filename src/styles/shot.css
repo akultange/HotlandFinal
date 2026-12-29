@@ -63,6 +63,9 @@
 :root[lang='zh-Hans'] .shot-name {
   line-height: 1.06;
 }
+:root[lang='zh-Hans'] .shot-above .shot-line {
+  line-height: 1.26;
+}
 
 /* ---------- A page's opening ---------- */
 /* a shade under the header's words */
@@ -83,24 +86,28 @@
 .shot-open .shot-act {
   grid-column: 2;
 }
+/* whole on the screen: р, у, ф and ц go below the line */
+:root[lang='ru'] .shot-open .shot-name {
+  padding-bottom: 0.1em;
+}
 @media (min-width: 900px) {
   .shot-side .shot-row {
     margin-left: 42%;
   }
-  .shot-open.shot-side .shot-words {
+  .shot-open.shot-above .shot-words {
     top: calc(var(--hdr) + 7svh);
     grid-template: auto 1fr auto / minmax(0, 34vw);
     align-items: start;
   }
-  .shot-open.shot-side .shot-name {
+  .shot-open.shot-above .shot-name {
     grid-row: 3;
     white-space: nowrap;
   }
-  .shot-open.shot-side .shot-act {
+  .shot-open.shot-above .shot-act {
     grid-column: 1;
     grid-row: 2;
   }
-  .shot-side .shot-line {
+  .shot-above .shot-line {
     font: 900 var(--say)/1 var(--f-display);
     letter-spacing: var(--tight);
   }

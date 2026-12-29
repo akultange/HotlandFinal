@@ -15,7 +15,7 @@ const keep = (s: string) => keepShort(s, lang);
 ---
 
 <Base lang={lang} title={tr(page.title, lang)} description={tr(page.lead, lang)}>
-  <Shot open name={tr(page.title, lang)} line={keep(tr(page.lead, lang))} takes={[take(page.open, lang)]}>
+  <Shot open above name={tr(page.title, lang)} line={keep(tr(page.lead, lang))} takes={[take(page.open, lang)]}>
     <a class="btn btn-red in-bar" href={`/${lang}/booking/`}>
       {t.bookTable}
     </a>
