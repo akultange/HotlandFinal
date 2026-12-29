@@ -1,24 +1,26 @@
-/* The type. One face, Tenor Sans, which has one weight and no italic; in capitals, by style, so the words stay as written
-   for a screen reader and for search. From the top of a section: the overline (.ovl), what the section is, in a word or
-   two, a short hairline before it; the heading; its line; its buttons. */
+/* The type. One face, Tenor Sans, which has one weight and no italic. Capitals are the headlines' alone: a page's name, a
+   section's heading, a night's and an artist's name. Everything else is small letters, the first one too (global.css,
+   body). Both are set by style, so the words stay as written for a screen reader and for search. From the top of a
+   section: the overline (.ovl), what the section is, in a word or two, a short hairline before it; the heading; its
+   line; its buttons. */
 
 :root {
   /* the scale, from a phone to a computer */
   --fs-display: clamp(40px, 6.7vw, 106px); /* a page's name */
   --fs-h2: clamp(27px, 3.15vw, 52px); /* a room's name (Интерьер, Караоке) */
   --fs-head: clamp(20px, 2.2vw, 35px); /* a section's heading */
-  --fs-ovl: clamp(11px, 0.84vw, 12.5px); /* an overline */
-  --statement: clamp(17px, 1.55vw, 24px);
-  --item: clamp(15px, 1.15vw, 19px); /* a name in a list */
-  --item-s: 14px;
-  --lead: clamp(14px, 1.05vw, 16px);
-  --text: 14px; /* the words */
-  --text-s: 13.5px; /* the words under a name, in a row of cards */
+  --fs-ovl: clamp(14px, 1vw, 15px); /* an overline */
+  --statement: clamp(20px, 1.8vw, 28px);
+  --item: clamp(18px, 1.4vw, 23px); /* a name in a list */
+  --item-s: 17px;
+  --lead: clamp(16px, 1.2vw, 18px);
+  --text: 16px; /* the words */
+  --text-s: 15px; /* the words under a name, in a row of cards */
   /* the spacing of capitals (data/tenor.ts TRACK: the parts that size a name to fit read the same values) */
   --track-h: 0.36em; /* headings */
-  --track-n: 0.26em; /* names */
-  --track-s: 0.14em; /* labels */
-  --track-nav: 0.16em; /* the header's words, as tight as the bar's width needs */
+  --track-n: 0.26em; /* a night's name on its poster */
+  /* the spacing of small letters: next to none */
+  --track-s: 0.015em; /* labels, buttons, the header's words */
   /* the colours of the quieter words */
   --c-quiet: #8f989e; /* a heading's quiet half */
   --c-ovl: #bcc2c6; /* the overline: steel, a step up from ash, for small words */
@@ -33,25 +35,8 @@
   :root {
     --track-h: 0.24em;
     --track-n: 0.2em;
-    --track-s: 0.12em;
     /* a heading's longest word always fits the screen: thirteen capitals, «ЗАБРОНИРОВАТЬ», are about 12.6em */
     --fs-head: min(21px, calc((100vw - 2 * var(--pad)) / 12.6));
-  }
-}
-:root[lang='en'] {
-  --track-nav: 0.085em;
-}
-@media (max-width: 1439px) {
-  :root {
-    --track-nav: 0.11em;
-  }
-  :root[lang='en'] {
-    --track-nav: 0.04em;
-  }
-}
-@media (max-width: 1279px) {
-  :root[lang='ru'] {
-    --track-nav: 0.07em;
   }
 }
 /* short screens keep the room under a heading as small as their sections' padding asks: a laptop under 820 px tall, a
@@ -108,10 +93,10 @@
   font-size: var(--lead);
 }
 .label {
-  font: 400 14px/1.5 var(--f-text);
+  font: 400 16px/1.5 var(--f-text);
 }
 .t-label {
-  font: 400 12px/1.3 var(--f-text);
+  font: 400 14.5px/1.3 var(--f-text);
   font-variant-numeric: tabular-nums lining-nums;
 }
 /* Chinese reads best a touch taller between its lines */
@@ -122,29 +107,14 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
   font-variant-numeric: lining-nums;
 }
 
-/* The spacing of capitals: headings as «ИНТЕРЬЕР», the names in a list, the small labels. */
+/* The headlines: capitals, and their spacing, as «ИНТЕРЬЕР». A heading's second line and its quiet half with it. */
+:is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name, .mdv-big, .poster-name, .spi-mark) {
+  text-transform: uppercase;
+}
 :is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name) {
   letter-spacing: var(--track-h);
 }
-:is(
-  .pty-name,
-  .rail-name,
-  .card-title,
-  .zone-name,
-  .mgroup-h,
-  .bm-panel-h,
-  .hob-name,
-  .nta-name,
-  .ab-rule-t,
-  .gxv-t,
-  .gxf-t,
-  .cr-k,
-  .cc-role,
-  .mnav-links a,
-  .ftg-a,
-  .tabs button,
-  .poster-name
-) {
+.poster-name {
   letter-spacing: var(--track-n);
 }
 :is(.ovl, .t-label, .btn, .lnk, .skip, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) {

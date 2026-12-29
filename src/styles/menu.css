@@ -57,7 +57,7 @@
 }
 
 /* ---------- The tabs ----------
-   Plain words in capitals over one hairline the list's width. The chosen one is white, and the needle lies on the line
+   Plain words over one hairline the list's width. The chosen one is white, and the needle lies on the line
    under it, its red risen over the word, as the current page is lit in the header; it slides from tab to tab (--x, --w:
    menu.astro). */
 .bm-tabs {
@@ -80,7 +80,7 @@
   z-index: 1;
   flex: none;
   height: 52px;
-  font: 400 13px/1 var(--f-text);
+  font: 400 17px/1 var(--f-text);
   color: var(--ash);
   white-space: nowrap;
   transition:
@@ -137,7 +137,7 @@
   }
   .tabs button {
     height: 48px;
-    font-size: 12px;
+    font-size: 16px;
   }
 }
 
@@ -213,7 +213,7 @@
    after it */
 .mrow .pr {
   justify-self: end;
-  font: 400 13px/1.05 var(--f-text);
+  font: 400 15px/1.05 var(--f-text);
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
   color: var(--fg);
@@ -235,7 +235,7 @@
 /* the volume: a size down and in ash, so the eye takes the price first */
 .mrow .vol {
   justify-self: end;
-  font: 400 12px/1.05 var(--f-text);
+  font: 400 14px/1.05 var(--f-text);
   font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
   color: var(--ash);
@@ -355,7 +355,7 @@
 /* the narrowest phones: closer, so a drink's name, its volume and a long price share one line */
 @media (max-width: 374px) {
   .mrow .nm {
-    font-size: 13.5px;
+    font-size: 15px;
   }
   .mrow,
   .mgroup {

@@ -45,9 +45,9 @@
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgb(14 13 13 / 0.94) 0,
-    rgb(14 13 13 / 0.86) calc(var(--mco-clear, 30vw) - 90px),
-    rgb(14 13 13 / 0) var(--mco-clear, 30vw)
+    rgb(5 4 4 / 0.94) 0,
+    rgb(5 4 4 / 0.86) calc(var(--mco-clear, 30vw) - 90px),
+    rgb(5 4 4 / 0) var(--mco-clear, 30vw)
   );
 }
 .mco-stage.on-pic {
@@ -127,7 +127,7 @@
 /* her role under her name */
 .mco-role {
   margin: clamp(12px, 1.8vh, 18px) 0 0;
-  font: 400 clamp(12px, 0.95vw, 14px)/1 var(--f-text);
+  font: 400 clamp(15px, 1.15vw, 17px)/1 var(--f-text);
   color: var(--fg-2);
 }
 .mco-meet {
@@ -208,11 +208,11 @@
     background: linear-gradient(
       180deg,
       transparent,
-      rgb(14 13 13 / 0.86) 38%,
-      rgb(14 13 13 / 0.86) 50%,
-      rgb(14 13 13 / 0.67) calc(50% + 50% * 0.294),
-      rgb(14 13 13 / 0.36) calc(50% + 50% * 0.588),
-      rgb(14 13 13 / 0.1) calc(50% + 50% * 0.853),
+      rgb(5 4 4 / 0.86) 38%,
+      rgb(5 4 4 / 0.86) 50%,
+      rgb(5 4 4 / 0.67) calc(50% + 50% * 0.294),
+      rgb(5 4 4 / 0.36) calc(50% + 50% * 0.588),
+      rgb(5 4 4 / 0.1) calc(50% + 50% * 0.853),
       transparent
     );
   }
@@ -220,7 +220,7 @@
     font-size: min(clamp(22px, 6.4vw, 32px), calc((100vw - 2 * var(--pad)) / var(--name-len, 7.4)));
   }
   .mco-role {
-    font-size: 12px;
+    font-size: 15.5px;
     margin-top: 10px;
   }
   .mco-meet {

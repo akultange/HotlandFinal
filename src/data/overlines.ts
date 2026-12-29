@@ -1,6 +1,6 @@
 // The overlines: over a section's heading, a word or two that says what the section is, so the eye finds where each
 // part of a page starts. One per section heading and never over a page's name. Written here as words (the stylesheet
-// sets them in small spaced capitals; a screen reader and a search engine read them as written). The club's own
+// sets them in small letters; a screen reader and a search engine read them as written). The club's own
 // words, never a number, never the heading said again.
 import type { L } from './i18n';
 

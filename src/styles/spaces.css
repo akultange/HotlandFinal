@@ -89,7 +89,7 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font: 400 13px/1.5 var(--f-text);
+  font: 400 15px/1.5 var(--f-text);
   color: var(--ash);
 }
 .sp-live-dot {
@@ -146,7 +146,7 @@
 .sp-hero-sub {
   display: block;
   margin: 0;
-  font: 400 clamp(14px, 1.2vw, 20px)/1.4 var(--f-text);
+  font: 400 clamp(17px, 1.45vw, 24px)/1.4 var(--f-text);
   color: var(--shirt);
   text-wrap: balance;
 }

@@ -1,4 +1,4 @@
-/* Navigation: the header, the phone's menu and the phone's dock. The words are small capitals; the one light is
+/* Navigation: the header, the phone's menu and the phone's dock. The words are small letters; the one light is
    the current page's seam. */
 
 :root {
@@ -180,8 +180,8 @@ html:not(.js) .hdr-bar {
   display: inline-flex;
   align-items: center;
   padding: 0 var(--lk-pad);
-  font: 400 12.5px/1 var(--f-text);
-  letter-spacing: var(--track-nav);
+  font: 400 15.5px/1 var(--f-text);
+  letter-spacing: var(--track-s);
   white-space: nowrap;
   color: #a7acb0; /* quieter than the logo, the bar's centre */
   text-shadow:
@@ -204,7 +204,7 @@ html[lang='en'] .hdr-nav {
    in the middle of its room and the slit runs through its middle. */
 .hdr-tx {
   display: block;
-  margin-right: calc(-1 * var(--track-nav));
+  margin-right: calc(-1 * var(--track-s));
 }
 .hdr-ch {
   display: inline-block;
@@ -423,7 +423,7 @@ html[lang='en'] .hdr-nav {
     --lk-pad: 5px;
   }
   .hdr-links a {
-    font-size: 11px;
+    font-size: 14px;
   }
   .hdr-name {
     padding: 0 4px;
@@ -541,7 +541,7 @@ html[lang='en'] .hdr-nav {
   align-items: center;
   min-height: var(--mn-row);
   border-bottom: 1px solid var(--rule);
-  font: 400 clamp(17px, 5.7vw, 26px)/1.08 var(--f-text);
+  font: 400 clamp(20px, 6.6vw, 30px)/1.08 var(--f-text);
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;
   transition: color 0.25s ease;
@@ -603,7 +603,7 @@ html[lang='en'] .hdr-nav {
   gap: 10px;
 }
 .mnav-visit {
-  font: 400 14px/1.45 var(--f-text);
+  font: 400 15.5px/1.45 var(--f-text);
   color: var(--fg-2);
 }
 /* tablets held upright: the same sheet, a size up */
@@ -612,7 +612,7 @@ html[lang='en'] .hdr-nav {
     --mn-row: clamp(48px, (97.4svh - 252px - env(safe-area-inset-bottom, 0px)) / var(--mn-n, 8), 84px);
   }
   .mnav-links a {
-    font-size: clamp(28px, 4.5vw, 39px);
+    font-size: clamp(32px, 5vw, 44px);
   }
   .mnav-body {
     gap: 40px;
@@ -693,15 +693,14 @@ html.motion .mnav.closing {
   height: 50px;
   padding: 0 16px;
 }
-/* «Забронировать» set out letter by letter across the block, as the header's name sets out its own letters (the
-   spacing is the type's own, so it is the same on every phone) */
+/* «Забронировать», its letters each a box of their own for the pulse */
 .mbar-word {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--label-track);
+  gap: 0.015em;
   width: 100%;
-  font-size: 12px;
+  font-size: 17px;
 }
 .mbar-word > span {
   display: block;
@@ -734,7 +733,7 @@ html.motion .mnav.closing {
   stroke-width: 1.45;
 }
 .mbar-call-t {
-  font: 400 11px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
 }
 .mbar-call:active {
   scale: 0.97;
@@ -828,7 +827,7 @@ html.motion.gate-out .hdr-bar::after {
   gap: 12px;
   height: 44px;
   padding: 0 0 0 14px;
-  font: 400 12px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
   color: var(--shirt);
   white-space: nowrap;
   transition: scale 0.2s ease;

@@ -69,7 +69,7 @@
   color: var(--ash);
 }
 .vs-fact dd {
-  font: 400 15px/1.45 var(--f-text);
+  font: 400 17px/1.45 var(--f-text);
   color: var(--fg-2);
 }
 .vs-fact dd b {

@@ -309,7 +309,7 @@ html.motion [data-rise]:not(.is-in) {
     margin-bottom: 12px;
   }
   .ab-way-v {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -358,7 +358,7 @@ html.motion [data-rise]:not(.is-in) {
   color: var(--fg-2);
 }
 .ab-entry-k {
-  font: 400 12px/1 var(--f-text);
+  font: 400 14.5px/1 var(--f-text);
   color: var(--fg);
 }
 @media (max-width: 699px) {

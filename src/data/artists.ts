@@ -17,8 +17,8 @@ type Artist = {
   photo: string;
   hot?: string;
   name: L;
-  /** Her role, under her name on the home page («Резиденты», Residents.astro). One word, lowercase: the line
-   *  sets it in capitals. In Russian on the Russian site. */
+  /** Her role, under her name on the home page («Резиденты», Residents.astro). One word, lowercase, as the line
+   *  shows it. In Russian on the Russian site. */
   role: { ru: string; en: string; zh?: string };
   alt: L;
   ru: [string, string];

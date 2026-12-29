@@ -237,7 +237,7 @@ html.apl-lock {
   min-height: 68px;
   padding: 12px 6px 12px 22px;
   border-bottom: 1px solid var(--rule);
-  font: 400 clamp(15px, 1.05vw, 16px)/1.2 var(--f-text);
+  font: 400 clamp(17px, 1.2vw, 18px)/1.2 var(--f-text);
   color: var(--fg-2);
   transition: color 0.25s ease;
 }
@@ -478,19 +478,11 @@ html.apl-lock {
   gap: 11px;
   padding-block: 13px;
   margin-block: -13px;
-  font-size: 11px;
-  line-height: 16px;
+  font-size: 13.5px;
+  line-height: 18px;
   color: var(--ash);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-/* on a phone just small enough for the sentence to keep to one line: its 32.7em in the window less its box and
-   margins */
-@media (max-width: 599px) {
-  .consent {
-    font-size: clamp(8.8px, (100vw - 71px) / 32.7, 11px);
-    line-height: 15px;
-  }
 }
 .consent input {
   appearance: none;
@@ -673,7 +665,7 @@ html.apl-lock {
 }
 @media (max-width: 339px) {
   .apl-pill span {
-    font-size: 12.5px;
+    font-size: 14.5px;
   }
 }
 

@@ -91,7 +91,7 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
 
-  const GROUND = new THREE.Color(0x0e0d0d);
+  const GROUND = new THREE.Color(0x050404); // --room-black
   const scene = new THREE.Scene();
   scene.background = GROUND.clone();
   scene.fog = new THREE.FogExp2(GROUND.getHex(), 0.052);
@@ -645,7 +645,7 @@ export async function start(canvas, { artists, lit = '#e3160b', small = false, s
       uAspect: { value: 1 },
       uGrain: { value: 0.035 },
       uFade: { value: 0 },
-      uGround: { value: new THREE.Color(0x0e0d0d) },
+      uGround: { value: GROUND },
     },
     vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform float uTime, uAspect, uGrain, uFade; uniform vec3 uGround; varying vec2 vUv;

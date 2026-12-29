@@ -30,7 +30,7 @@
 }
 
 /* ---------- Buttons ----------
-   Square, flat, in small capitals. Lit (the pointer, the keyboard's focus, a tap while pressed): the block black, its
+   Square, flat. Lit (the pointer, the keyboard's focus, a tap while pressed): the block black, its
    hairline faint, the words white, a light on its face, and the needle grown along its foot. */
 .btn,
 .lnk {
@@ -42,7 +42,7 @@
   gap: 12px;
   border: 0;
   border-radius: 0;
-  font: 400 12px/1 var(--f-text);
+  font: 400 15.5px/1 var(--f-text);
   white-space: nowrap;
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;
@@ -74,7 +74,7 @@
 .btn-sm {
   height: 44px;
   padding: 0 18px;
-  font-size: 11px;
+  font-size: 14.5px;
 }
 :is(.btn, .lnk):active {
   scale: 0.985;
@@ -213,7 +213,7 @@
 .lnk {
   height: 44px;
   padding: 0 52px 0 18px;
-  font-size: 11px;
+  font-size: 14.5px;
   background-image: var(--arrow-steel);
   background-position: calc(100% - 18px) 50%;
   background-size: 22px 11px;

@@ -37,6 +37,11 @@ const LIT = {
   rise: 0.1,
   fall: 0.4,
   swell: 1,
+  // how much of that light is left, in the hollows and on the ridges (at `ridge`, of 255): next to black, the grain
+  // still sharp. The pictures' own light on the stone, GLOW, is not taken down with it
+  deep: 0.34,
+  high: 0.58,
+  ridge: 44,
 };
 // The pictures' light on the stone, lit through the same relief as the lamp's (a face of the grain turned to the light
 // catches it, the stone's high points paler). Two parts: a rim close round the edge (rim, over rimR of the picture's
@@ -257,6 +262,7 @@ void main() {
   float near = uFall.y / (uFall.x + r2);
   float v = uLit.x * tone * pow(max(0.0, 1.0 + uLit.y * F), uLit.z) * near;
   if (v > uLit2.z) v = uLit2.z + (v - uLit2.z) * uLit2.w;
+  v *= mix(${f(LIT.deep)}, ${f(LIT.high)}, smoothstep(0.0, ${f(LIT.ridge)}, v));
   vec3 c = vec3(v / 255.0);
   // the lily in the stone, as much as the light shows it
   vec4 k = castAt(p, uCastA);

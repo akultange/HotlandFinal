@@ -9,9 +9,9 @@
   --peek-fade: linear-gradient(90deg, #000 calc(100% - 60px), rgba(0, 0, 0, 0));
 
   /* ---------- Colour: the brandbook's ----------
-     The concrete's own greys (sampled from the slides: #0d at the corners to #2d under the glow), the brandbook's
+     The concrete next to black, the brandbook's
      white for words (#ececed: 14:1 on the ground), flat steel for the quieter ones (#9aa1a6: 6.4:1). */
-  --leather: #141414; /* the ground: the concrete's mean, under its texture */
+  --leather: #060606; /* the ground: the concrete's mean, under its texture */
   --lacquer: #070707; /* depth: behind the door, inside a frame */
   --steel: #2a2c2f; /* blackened steel: controls, the dock, a plate */
   --steel-hi: #a7aeb3; /* flat steel (the gradient's middle): small marks, arrows, counters */
@@ -44,9 +44,8 @@
   --smoke: rgba(7, 7, 7, 0.88);
 
   /* ---------- Type: one face, Tenor Sans ----------
-     The brandbook («Фирменные шрифты»): headings in Tenor, in capitals; the text in Tenor. */
+     The brandbook («Фирменные шрифты»): headings in Tenor, in capitals; the text in Tenor, in small letters. */
   --f-text: 'Tenor Sans', 'Helvetica Neue', Arial, sans-serif;
-  --label-track: 0.18em;
 
   --max: 1440px;
   --gap: clamp(14px, 1.8vw, 28px);
@@ -58,7 +57,7 @@
   --rule: rgba(236, 236, 237, 0.12);
   --rule-2: rgba(167, 174, 179, 0.38); /* a hairline that frames or heads something: steel */
   --row-y: clamp(18px, 1.8vw, 26px); /* the air in a row between two hairlines */
-  --room-black: #0e0d0d; /* the black the pictures and the rooms go down to */
+  --room-black: #050404; /* the black the pictures and the rooms go down to: the wall's own */
   /* motion: slow and heavy, as the door moves */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
@@ -124,7 +123,7 @@ body {
   margin: 0;
   color: var(--fg);
   font: 400 16px/1.7 var(--f-text);
-  text-transform: uppercase;
+  text-transform: lowercase; /* the first letter too; the headlines are capitals (type.css) */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -160,12 +159,9 @@ button {
   text-transform: inherit;
   cursor: pointer;
 }
-/* what a guest writes, and an address one copies, stand as they are written */
+/* what a guest writes stands as it is written; the hint before it is the site's */
 :is(input, textarea)::placeholder {
-  text-transform: uppercase;
-}
-:is([href^='mailto:'], [data-mail]) {
-  text-transform: none;
+  text-transform: lowercase;
 }
 p,
 h1,
@@ -238,7 +234,7 @@ main :is(.btn, .lnk, button, input, textarea, .cr-steps span, .gxv-n b, .nta-tim
   align-items: center;
   height: 44px;
   padding: 0 18px;
-  font: 400 13px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
   color: var(--lacquer);
   background: var(--shirt);
   translate: 0 -80px;

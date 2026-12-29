@@ -73,7 +73,7 @@
     justify-self: stretch;
     padding-bottom: 13px;
     border-bottom: 1px solid var(--rule);
-    font: 400 clamp(14px, 3.8vw, 16.5px)/1.15 var(--f-text);
+    font: 400 clamp(17px, 4.7vw, 20px)/1.15 var(--f-text);
     color: var(--shirt);
   }
   .rail-name::after {

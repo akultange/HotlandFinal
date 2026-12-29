@@ -68,7 +68,7 @@
     flex: none;
     font: 400 clamp(21px, 6.3vw, 27px)/1 var(--f-text);
     font-variant-numeric: lining-nums;
-    letter-spacing: var(--track-n);
+    letter-spacing: 0.04em;
     color: var(--steel-hi);
     background: var(--steel-grad);
     -webkit-background-clip: text;
@@ -169,7 +169,7 @@
   transition: opacity 0.5s var(--ease-out);
 }
 .nta-name {
-  font: 400 clamp(14px, 1.05vw, 17px)/1.15 var(--f-text);
+  font: 400 clamp(17px, 1.25vw, 21px)/1.15 var(--f-text);
   color: inherit;
   transition:
     color 0.5s var(--ease-out),

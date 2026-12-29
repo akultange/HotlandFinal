@@ -43,12 +43,13 @@ python3 tools/grade/grade.py film.mov  public/media/name.mp4      # --room: for 
 Short, silent, H.264 in MP4, up to 1280 px wide, a megabyte or two. A film replaces a photograph only while it plays, so
 its first frame should be that photograph's.
 
-The film on the home page's first screen has a light copy beside each cut (`hero-d-light.mp4`, `hero-m-light.mp4`), for a slow
-line. When that film changes, so do they:
+The film on the home page's first screen begins as a drawing and turns into the real one (`hero-ink-d.mp4`, `hero-ink-m.mp4`;
+its first frame is beside each as `.webp`). The gallery shows the same film without the drawing (`hero-d.mp4`, `hero-m.mp4`).
+Each cut of the first screen's has a light copy, for a slow line. When that film changes, so do they:
 
 ```sh
-ffmpeg -i hero-d.mp4 -vf scale=960:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-d-light.mp4
-ffmpeg -i hero-m.mp4 -vf scale=480:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-m-light.mp4
+ffmpeg -i hero-ink-d.mp4 -vf scale=960:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-ink-d-light.mp4
+ffmpeg -i hero-ink-m.mp4 -vf scale=480:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-ink-m-light.mp4
 ```
 
 ## The residents' room and its still

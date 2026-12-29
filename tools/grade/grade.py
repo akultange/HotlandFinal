@@ -2,8 +2,8 @@
 
     python3 tools/grade/grade.py photo.jpg  public/media/name.webp
     python3 tools/grade/grade.py film.mov   public/media/name.mp4
-        --room    for one of the page's dark rooms: nothing in it darker than the room's own black (global.css, --room-black),
-                  so that its edge never shows
+        --room    for one of the page's dark rooms: nothing in it darker than the files' black (prints.css, --file-black),
+                  which the page takes to the room's own, so that its edge never shows
 
 The club's light is red and amber, its materials black, steel and concrete. Purple, magenta and pink turn to the club's
 crimson and burgundy, blue and cyan cool into steel, skin and lamplight stay warm, nothing is lifted out of the blacks, and
@@ -21,7 +21,7 @@ import tempfile
 import numpy as np
 from PIL import Image
 
-ROOM = (14, 13, 13)     # --room-black, #0e0d0d
+ROOM = (14, 13, 13)     # --file-black, #0e0d0d
 
 # ---------- OKLab ----------
 TO_LMS = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]])

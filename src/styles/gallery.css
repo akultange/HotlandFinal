@@ -12,7 +12,6 @@
   padding-bottom: clamp(10px, 1.4vw, 22px);
 }
 .gx-title .ptitle-sub {
-  letter-spacing: var(--track-h);
 }
 /* each half of the count is a way straight to the photographs or the films (above the title's line masks, which reach a
    little below it: on phones the count sits right under it) */
@@ -20,7 +19,7 @@
   position: relative;
   z-index: 1;
   padding-bottom: 0.9em;
-  font: 400 13px/1.4 var(--f-text);
+  font: 400 15px/1.4 var(--f-text);
   color: var(--ash);
 }
 .gx-count b {
@@ -89,14 +88,12 @@ html.js .gxn-walk {
 /* the spacing after a name's last letter is given back, so the date and the slit stand at its middle */
 .gxn-name {
   position: relative;
-  margin-right: -0.2em;
   font: 400 var(--item-s)/1 var(--f-text);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.02em;
 }
 .gxn-sub {
-  margin-right: -0.1em;
-  font: 400 11px/1 var(--f-text);
-  letter-spacing: 0.1em;
+  font: 400 13.5px/1 var(--f-text);
+  letter-spacing: 0.01em;
   color: var(--ash);
   transition: color 0.25s ease;
 }
@@ -195,14 +192,14 @@ html.motion.gate-past .gxn-top {
     0 0 12px rgb(0 0 0 / 0.8);
 }
 .gxn-walk .gxn-name {
-  font-size: 13px;
+  font-size: 15.5px;
 }
 .gxn-walk .gxn-name::after {
   width: 9px;
   height: 44px;
 }
 .gxn-walk .gxn-sub {
-  font-size: 10px;
+  font-size: 13px;
 }
 @media (max-width: 899px) {
   /* a row to swipe, edge to edge, its end going into the dark as the site's other rows do */
@@ -226,10 +223,10 @@ html.motion.gate-past .gxn-top {
     padding-inline-end: 64px;
   }
   .gxn-name {
-    font-size: 13px;
+    font-size: 15.5px;
   }
   .gxn-sub {
-    font-size: 10px;
+    font-size: 13px;
   }
   .gxn-walk {
     left: 0;
@@ -666,7 +663,7 @@ html.motion .gxd:not(.is-3d):not(.gx-still) .gxd-item {
 }
 /* a film's hour */
 .gxf-time {
-  font: 400 13px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
   color: var(--fg);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -873,7 +870,7 @@ html.gx-lock {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font: 400 13px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
   color: var(--ash);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -898,7 +895,7 @@ html.gx-lock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font: 400 12px/1 var(--f-text);
+  font: 400 15px/1 var(--f-text);
   color: var(--fg);
   transition:
     box-shadow 0.25s ease,
@@ -984,7 +981,7 @@ html.gx-lock {
   pointer-events: none;
 }
 .gxv-t {
-  font: 400 clamp(16px, 1.35vw, 22px)/1.1 var(--f-text);
+  font: 400 clamp(19px, 1.6vw, 26px)/1.1 var(--f-text);
   text-wrap: balance;
 }
 /* its lines even, so the last is never one word */
@@ -1011,7 +1008,7 @@ html.gx-lock {
     margin-top: 0;
   }
   .gxv-t {
-    font-size: 18px;
+    font-size: 20px;
   }
   .gxv-d {
     font-size: var(--text-s);
@@ -1059,7 +1056,7 @@ html.gx-lock {
     box-shadow: inset 0 0 0 1px var(--rule-2);
   }
   .gxv-t {
-    font-size: 16px;
+    font-size: 18px;
   }
   .gxv-d {
     display: none;

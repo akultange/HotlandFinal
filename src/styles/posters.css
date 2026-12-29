@@ -68,7 +68,7 @@
   isolation: isolate;
   container-type: inline-size;
   /* the photographs' own black, under the top that a shot framed lower leaves (its zoom and drop in data/events.json) */
-  background: rgb(13 13 13) padding-box;
+  background: var(--room-black) padding-box;
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.55),
     0 28px 44px -18px rgb(0 0 0 / 0.92),
@@ -114,7 +114,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--room-black) 0, rgb(14 13 13 / 0.62) 22%, rgb(14 13 13 / 0) 44%);
+  background: linear-gradient(180deg, var(--room-black) 0, rgb(5 4 4 / 0.62) 22%, rgb(5 4 4 / 0) 44%);
 }
 
 /* The name, centred over her, as she stands in the middle of her poster, the longest of them just over half its width.
@@ -213,7 +213,7 @@ html.motion .poster-frame.is-in .poster-shot {
   padding: 0 12px;
   display: grid;
   place-items: center;
-  font: 400 11px/1 var(--f-text);
+  font: 400 14.5px/1 var(--f-text);
   color: var(--fg);
   white-space: nowrap;
   background: var(--smoke);

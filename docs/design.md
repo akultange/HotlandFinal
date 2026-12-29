@@ -36,14 +36,21 @@ film is too, the key simply hanging there, and the page's own film comes in its 
 
 ## The ground
 
-Every page stands on one wall of the brandbook's concrete, black and lit from above, with the lilies set in it. A lamp
+Every page stands on one wall of the brandbook's concrete, almost black and lit from above, with the lilies set in it. A lamp
 crosses it as the page scrolls, and each picture on the page lights the stone round it in its own colours. The wall is five
-CSS layers; where a graphics card can, one WebGL canvas draws the same (`src/scripts/wallgl.ts`).
+CSS layers; where a graphics card can, one WebGL canvas draws the same (`src/scripts/wallgl.ts`). How dark it is is set in two
+places that must agree: `LIT` in that script, and the stone's own pictures (`public/img/wall`), which carry the same curve for
+the CSS layers.
+
+The first screen's film begins as a drawing, ink and the club's red, and turns into the real one as she looks up; on every
+round it begins drawn again (`public/video/hero-ink-*`).
 
 ## Type
 
-One face, Tenor Sans, one weight, in capitals; an e-mail address, a form's fields and the legal pages as written. It is set
-small: the order comes from spacing, colour and steel before size: an overline, the heading, one line, the action. Headings
+One face, Tenor Sans, one weight. Headlines are in capitals: headings, and the names of nights, rooms and artists
+(`src/styles/type.css`). Everything else is in small letters, the first one too: the menu, buttons, labels, running text, the
+legal pages. Both are set by style alone, so the words are written, read aloud and copied as usual; what a guest types stays
+as typed. The order comes from spacing, colour and steel before size: an overline, the heading, one line, the action. Headings
 are cut in the brandbook's steel, and a light crosses each once as it comes in (`src/styles/type.css`, `motion.css`). Names
 never break inside a word: `src/data/tenor.ts` knows how wide each letter is, and the build sizes a name to its place. Chinese
 is set in the reader's own system face.
@@ -55,13 +62,15 @@ is set in the reader's own system face.
 | Red      | `#9f0d14`, the main action only                                |
 | Light    | `#e3160b`, its core `#ffe2d4`                                  |
 | Bordeaux | `#3e0005`, velvet: membership                                  |
-| Ground   | `#141414` under the stone; a dark room, `#0e0d0d`              |
+| Ground   | `#060606` under the stone; a dark room, `#050404`              |
 
 ## Pictures
 
-On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the stone
-at its top and its foot. Black and white, or with the club's red kept. Drawings are of two kinds: thin steel lines
-(`src/data/lineart.ts`), and ink with burgundy, drawn live as they come into view (`InkArt.astro`, `HouseRules.astro`).
+On the wall: cut clean, square, inside a hairline of steel. One as wide as the screen is a room, and goes into the stone at
+its top and its foot. The files are graded down to `#0e0d0d`, and the page takes that to the room's own black, so that no
+picture stands on the wall as a grey box (`--grade`, `src/styles/prints.css`). Black and white, or with the club's red kept.
+Drawings are of two kinds: thin steel lines (`src/data/lineart.ts`), and ink with burgundy, drawn live as they come into view
+(`InkArt.astro`, `HouseRules.astro`).
 
 ## Motion
 

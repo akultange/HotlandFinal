@@ -23,7 +23,7 @@
 .ptitle-sub {
   display: block;
   max-width: 34ch;
-  font: 400 clamp(15px, 1.4vw, 21px)/1.35 var(--f-text);
+  font: 400 clamp(18px, 1.65vw, 25px)/1.35 var(--f-text);
   color: var(--fg);
   text-wrap: balance;
 }
@@ -73,7 +73,7 @@
   }
 }
 .ptitle-media {
-  --grade: brightness(0.94);
+  --grade: brightness(0.9074) contrast(1.0747); /* prints.css, a shade darker */
   position: relative;
   overflow: clip;
   min-width: 0;
