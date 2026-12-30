@@ -132,18 +132,15 @@ const poster = await inlineScript('poster');
   let opening = doorHere && root.classList.contains('motion') && !reduce && !saving();
   /** The page has moved: the name is on its way up into the bar. */
   let moved = false;
-  /** What waits for the name to come. */
-  let onName: (() => void)[] = [];
-  const whenNamed = (fn: () => void) => (view?.classList.contains('is-unnamed') ? onName.push(fn) : fn());
   view?.classList.toggle('is-unnamed', opening);
-
+  /** The name comes or goes; what waits for it hears 'hotland:name' (the cookie card too, scripts/consent.ts). */
   function name(here: boolean) {
-    view?.classList.toggle('is-unnamed', !here);
-    if (!here) return;
-    const waiting = onName;
-    onName = [];
-    waiting.forEach((fn) => fn());
+    if (!view || view.classList.contains('is-unnamed') !== here) return;
+    view.classList.toggle('is-unnamed', !here);
+    if (here) dispatchEvent(new Event('hotland:name'));
   }
+  const whenNamed = (fn: () => void) =>
+    view?.classList.contains('is-unnamed') ? addEventListener('hotland:name', fn, { once: true }) : fn();
   /** The name and its needle, for the moment the film is at. */
   function mark() {
     if (!view || !video) return;

@@ -112,9 +112,14 @@ if (card) {
       setTimeout(() => {
         if (!read()) show();
       }, 1200);
+    // not over the beginning of the home page's film: once the name has come (Hero.astro)
+    const clear = () => {
+      if (document.querySelector('.hv.is-unnamed')) addEventListener('hotland:name', ask, { once: true });
+      else ask();
+    };
     onceOpen(() => {
-      if (document.readyState === 'complete') ask();
-      else addEventListener('load', ask, { once: true });
+      if (document.readyState === 'complete') clear();
+      else addEventListener('load', clear, { once: true });
     });
   }
 }
