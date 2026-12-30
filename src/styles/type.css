@@ -1,8 +1,8 @@
-/* The type. One face, Tenor Sans, which has one weight and no italic. Capitals are the headlines' alone: a page's name, a
-   section's heading, a night's and an artist's name. Everything else is small letters, the first one too (global.css,
-   body). Both are set by style, so the words stay as written for a screen reader and for search. From the top of a
-   section: the overline (.ovl), what the section is, in a word or two, a short hairline before it; the heading; its
-   line; its buttons. */
+/* The type. One face, Tenor Sans, which has one weight and no italic. In capitals: the headlines (a page's name, a section's
+   heading, a night's and an artist's name), and, small and spaced, the header, the phone's menu, the footer and the names
+   of the house rules. Everything else is small letters, the first one too (global.css, body). Both are set by style, so the
+   words stay as written for a screen reader and for search. From the top of a section: the overline (.ovl), what the
+   section is, in a word or two, a short hairline before it; the heading; its line; its buttons. */
 
 :root {
   /* the scale, from a phone to a computer */
@@ -18,9 +18,10 @@
   --text-s: 15px; /* the words under a name, in a row of cards */
   /* the spacing of capitals (data/tenor.ts TRACK: the parts that size a name to fit read the same values) */
   --track-h: 0.36em; /* headings */
-  --track-n: 0.26em; /* a night's name on its poster */
+  --track-n: 0.26em; /* names */
+  --track-nav: 0.16em; /* the header's words, as tight as the bar's width needs */
   /* the spacing of small letters: next to none */
-  --track-s: 0.015em; /* labels, buttons, the header's words */
+  --track-s: 0.015em; /* labels, buttons */
   /* the colours of the quieter words */
   --c-quiet: #8f989e; /* a heading's quiet half */
   --c-ovl: #bcc2c6; /* the overline: steel, a step up from ash, for small words */
@@ -37,6 +38,22 @@
     --track-n: 0.2em;
     /* a heading's longest word always fits the screen: thirteen capitals, «ЗАБРОНИРОВАТЬ», are about 12.6em */
     --fs-head: min(21px, calc((100vw - 2 * var(--pad)) / 12.6));
+  }
+}
+:root[lang='en'] {
+  --track-nav: 0.085em;
+}
+@media (max-width: 1439px) {
+  :root {
+    --track-nav: 0.11em;
+  }
+  :root[lang='en'] {
+    --track-nav: 0.04em;
+  }
+}
+@media (max-width: 1279px) {
+  :root[lang='ru'] {
+    --track-nav: 0.07em;
   }
 }
 /* short screens keep the room under a heading as small as their sections' padding asks: a laptop under 820 px tall, a
@@ -114,7 +131,18 @@ html[lang='zh-Hans'] :is(.lead, .body, .t-s, .bs-x) {
 :is(.t-xl, .t-l, .apl-h, .ask-h, .afisha-mname, .mco-name, .mdv-name) {
   letter-spacing: var(--track-h);
 }
-.poster-name {
+/* The small capitals: what one finds the way by, on every page, and the house rules' names. A label or a button inside is
+   spaced as capitals are. */
+:is(.hdr, .mnav, .ftg, .hob-name, .ab-rule-t) {
+  --track-s: 0.14em;
+  text-transform: uppercase;
+}
+@media (max-width: 599px) {
+  :is(.hdr, .mnav, .ftg, .hob-name, .ab-rule-t) {
+    --track-s: 0.12em;
+  }
+}
+:is(.poster-name, .hob-name, .ab-rule-t, .mnav-links a, .ftg-a) {
   letter-spacing: var(--track-n);
 }
 :is(.ovl, .t-label, .btn, .lnk, .skip, .mbar-call-t, .mbar-word, .gate-lang, .ftg-k, .vtier-price, .vcard-tier) {

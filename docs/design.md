@@ -45,10 +45,11 @@ round it begins drawn again (`public/video/hero-ink-*`).
 
 ## Type
 
-One face, Tenor Sans, one weight. Headlines are in capitals: headings, and the names of nights, rooms and artists
-(`src/styles/type.css`). Everything else is in small letters, the first one too: the menu, buttons, labels, running text, the
-legal pages. Both are set by style alone, so the words are written, read aloud and copied as usual; what a guest types stays
-as typed. The order comes from spacing, colour and steel before size: an overline, the heading, one line, the action. Headings
+One face, Tenor Sans, one weight. Headlines are in capitals: headings, and the names of nights, rooms and artists. So are,
+small and spaced, the header, the phone's menu, the footer and the names of the house rules (`src/styles/type.css`).
+Everything else is in small letters, the first one too: buttons, labels, running text, the legal pages. Both are set by style
+alone, so the words are written, read aloud and copied as usual; what a guest types and the e-mail address in the footer stay
+as written. The order comes from spacing, colour and steel before size: an overline, the heading, one line, the action. Headings
 are cut in the brandbook's steel, and a light crosses each once as it comes in (`src/styles/type.css`, `motion.css`). Names
 never break inside a word: `src/data/tenor.ts` knows how wide each letter is, and the build sizes a name to its place. Chinese
 is set in the reader's own system face.

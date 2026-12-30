@@ -165,7 +165,7 @@ html.motion [data-rise]:not(.is-in) {
   border-top-color: var(--rule-2);
 }
 .ab-rule-t {
-  font: 400 var(--item)/1.15 var(--f-text);
+  font: 400 clamp(15px, 1.15vw, 19px)/1.15 var(--f-text);
   color: var(--fg);
 }
 .ab-rule-x {

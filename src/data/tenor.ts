@@ -156,7 +156,7 @@ const TENOR: Record<string, number> = {
 };
 
 /** The side bearings of the capitals and the figures in em, [left, right]: the room the face leaves between a sign's box
- *  and its ink. And of the two small letters a line sized by its ink begins with (Footer.astro). */
+ *  and its ink. */
 export const TENOR_SB: Record<string, [number, number]> = {
   A: [0.03, 0.03],
   B: [0.12, 0.05],
@@ -194,8 +194,6 @@ export const TENOR_SB: Record<string, [number, number]> = {
   '7': [0.03, 0.03],
   '8': [0.06, 0.06],
   '9': [0.06, 0.06],
-  f: [0.03, 0],
-  п: [0.08, 0.08],
   А: [0.03, 0.03],
   Б: [0.12, 0.06],
   В: [0.12, 0.03],
@@ -241,11 +239,11 @@ export const tenorWidth = (s: string, track = 0, caps = true): number =>
   );
 
 /** The same line's ink, for lines that share their edges: its width from the first sign's stem to the last one's, and the
- *  room before it. In capitals, or (`caps` false) in small letters. */
-export const tenorInk = (s: string, track = 0, caps = true) => {
-  const signs = [...(caps ? s.toUpperCase() : s.toLowerCase())];
+ *  room before it. */
+export const tenorInk = (s: string, track = 0) => {
+  const signs = [...s.toUpperCase()];
   const left = TENOR_SB[signs[0]]?.[0] ?? 0;
-  return { left, width: tenorWidth(s, track, caps) - track - left - (TENOR_SB[signs[signs.length - 1]]?.[1] ?? 0) };
+  return { left, width: tenorWidth(s, track) - track - left - (TENOR_SB[signs[signs.length - 1]]?.[1] ?? 0) };
 };
 
 export const TRACK = { h: 0.36, hPhone: 0.24, n: 0.26 };

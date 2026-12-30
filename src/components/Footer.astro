@@ -18,7 +18,7 @@ const isHere = (href: string) => (here.startsWith(href) ? 'page' : undefined);
 const otherNights = hoursOther(lang);
 // the later nights stand edge to edge with the button, on a phone with the hours (footer.css): the two lines' ink, in em
 const usual = tenorInk(`${usualNight.open}${usualNight.close}`);
-const later = tenorInk(otherNights, 0.02, false);
+const later = tenorInk(otherNights, 0.1);
 const em = (n: number) => n.toFixed(3);
 const lines = `--h-ink:${em(usual.width)};--h-in:${em(usual.left)};--l-ink:${em(later.width)};--l-in:${em(later.left)}`;
 ---
