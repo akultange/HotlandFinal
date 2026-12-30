@@ -104,17 +104,18 @@ const poster = await inlineScript('poster');
   let inView = true;
   const play = player(() => run());
   const gateEl = document.getElementById('gate');
-  // the page is made ready at the key's press but begins later (.gate-hold, scripts/gate.ts)
-  const answered = () =>
-    !gateEl ||
-    root.classList.contains('age-ok') ||
-    (gateEl.classList.contains('out') && !root.classList.contains('gate-hold'));
+  // the page is made ready at the key's press but begins later, whichever way in (scripts/gate.ts)
+  let begun = false;
+  const answered = () => !gateEl || root.classList.contains('age-ok') || begun;
   /** Whether the door stood on this page when it opened. */
   const doorHere = !!gateEl && !root.classList.contains('age-ok');
   const wants = (v: HTMLVideoElement) =>
     answered() && inView && (v.dataset.user === 'play' || (!reduce && v.dataset.user !== 'pause'));
   document.querySelector('[data-gate-yes]')?.addEventListener('click', () => setTimeout(run, 0));
-  addEventListener('hotland:gate', () => setTimeout(run, 0));
+  addEventListener('hotland:gate', () => {
+    begun = true;
+    setTimeout(run, 0);
+  });
 
   /* ---------- Where the film begins, and when the name comes ----------
      Come in through the key's ring, one sees the film from its beginning: the light of the ring falls to the floor, draws the
