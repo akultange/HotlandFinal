@@ -43,14 +43,19 @@ python3 tools/grade/grade.py film.mov  public/media/name.mp4      # --room: for 
 Short, silent, H.264 in MP4, up to 1280 px wide, a megabyte or two. A film replaces a photograph only while it plays, so
 its first frame should be that photograph's.
 
-The film on the home page's first screen begins as a drawing and turns into the real one (`hero-ink-d.mp4`, `hero-ink-m.mp4`;
-its first frame is beside each as `.webp`). The gallery shows the same film without the drawing (`hero-d.mp4`, `hero-m.mp4`).
-Each cut of the first screen's has a light copy, for a slow line. When that film changes, so do they:
+The film on the home page's first screen is `hero-line-d.mp4`, upright for a phone `hero-line-m.mp4`. It begins in the dark:
+the light of the key's ring draws the man and the hall, the girl on the treadmill turns real, then come the scenes of the
+club's world, and the light closes it. The page follows it by its seconds, set at the top of `src/components/Hero.astro`: when
+the name comes and goes, where the needle of its L stands aside, and the moment (`real`) from which it plays for those who
+don't see its beginning. The picture beside each cut, `.webp`, is of that moment. Each has a light copy, for a slow line. When
+the film changes, so do all of these:
 
 ```sh
-ffmpeg -i hero-ink-d.mp4 -vf scale=960:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-ink-d-light.mp4
-ffmpeg -i hero-ink-m.mp4 -vf scale=480:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-ink-m-light.mp4
+ffmpeg -i hero-line-d.mp4 -vf scale=960:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-line-d-light.mp4
+ffmpeg -i hero-line-m.mp4 -vf scale=480:-2 -c:v libx264 -preset veryslow -crf 31 -movflags +faststart -an hero-line-m-light.mp4
 ```
+
+The gallery shows the club's evening film (`hero-d.mp4`, `hero-m.mp4`).
 
 ## The residents' room and its still
 

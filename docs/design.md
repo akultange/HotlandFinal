@@ -40,8 +40,9 @@ CSS layers; where a graphics card can, one WebGL canvas draws the same (`src/scr
 places that must agree: `LIT` in that script, and the stone's own pictures (`public/img/wall`), which carry the same curve for
 the CSS layers.
 
-The first screen's film begins as a drawing, ink and the club's red, and turns into the real one as she looks up; on every
-round it begins drawn again (`public/video/hero-ink-*`).
+The first screen's film begins in the dark: a line of the club's red light draws the man and the hall in ink, and they turn
+real from the girl outwards. The name waits for that moment, and the slit of light on the wall behind her is the needle of its
+L (`public/video/hero-line-*`, `src/components/Hero.astro`).
 
 ## Type
 

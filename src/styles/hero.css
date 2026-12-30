@@ -66,8 +66,8 @@
 
 /* ---------- The film ----------
    Across the screen from the first moment; the hero is the first of the page's dark rooms, and the film goes at its
-   foot into the stone. A shade keeps the logo and the button clear of the film's light. As the page moves on (--away,
-   Hero.astro) the film sinks a little and dims. */
+   foot into the stone. A shade keeps the menu clear of the film's light, and another the logo and the button, which comes
+   and goes with the logo (.is-unnamed). As the page moves on (--away, Hero.astro) the film sinks a little and dims. */
 .hv-film,
 .hv-shade {
   -webkit-mask-image: var(--fade-foot);
@@ -102,15 +102,20 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.84) 0,
+    rgb(0 0 0 / 0.72) calc(var(--hdr) * 0.9),
+    rgb(0 0 0 / 0.22) calc(var(--hdr) * 1.9),
+    rgb(0 0 0 / 0) 30%
+  );
+}
+.hv-shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(70% 34% at 50% calc(var(--ny) + 1%), rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 72%),
-    linear-gradient(
-      180deg,
-      rgb(0 0 0 / 0.84) 0,
-      rgb(0 0 0 / 0.72) calc(var(--hdr) * 0.9),
-      rgb(0 0 0 / 0.22) calc(var(--hdr) * 1.9),
-      rgb(0 0 0 / 0) 30%
-    ),
     linear-gradient(0deg, rgb(0 0 0 / 0.82) 0, rgb(0 0 0 / 0.4) 34%, rgb(0 0 0 / 0) 60%);
 }
 
@@ -122,6 +127,15 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
+}
+/* The film draws the man and the hall before the name comes, and closes without it (Hero.astro). */
+.hv-rail,
+.hv-shade::after {
+  transition: opacity 0.7s linear;
+}
+.hv.is-unnamed .hv-rail,
+.hv.is-unnamed .hv-shade::after {
+  opacity: 0;
 }
 .hv-logo {
   position: sticky;
@@ -144,6 +158,14 @@
   transform-box: fill-box;
   transform-origin: 50% 50%;
   scale: 1 calc(1 - 0.76 * var(--fly, 0));
+}
+/* the needle is the slit of light on the wall: where somebody stands before it, it stays behind them, and the L keeps its lit
+   foot alone; over the logo's own entrance too */
+.hv.is-bare .hv-logo .logo-sign {
+  opacity: 0 !important;
+}
+.hv-logo .logo-sign {
+  transition: opacity 0.12s linear;
 }
 /* the logo's entrance, drawn on a canvas in its place (scripts/logoGlitch.ts): the letters go and come back at once, only
    the canvas fades */
@@ -309,9 +331,10 @@ html.docking.hl-off .hdr .hdr-name {
 }
 
 /* ---------- Entrances (motion only; they start once the 18+ question is answered) ----------
-   The door's name leaves with the door (gate.css); the film comes up out of the dark, the club's logo lands on it as the
-   door's halves clear the middle, its sign striking as the door's did (it catches, falters once, holds), then the button.
-   The home page again in the same session (.hero-again): a shorter entrance, the logo simply there. */
+   Through the key's ring the film is there at once: it begins in the dark itself, and the logo comes when the film calls it
+   (Hero.astro). Where the question wasn't asked, the film comes up out of the dark, the club's logo lands on it, its sign
+   striking (it catches, falters once, holds), then the button. The home page again in the same session (.hero-again): a
+   shorter entrance, the logo simply there. */
 @keyframes hv-fade {
   from {
     opacity: 0;
@@ -364,13 +387,13 @@ html.motion:not(.gate-past) :is(.hv-logo, .hv-sub, .hv-copy) {
 html.motion.has-gate:not(.gate-past) .hv-film {
   opacity: 0;
 }
-html.motion.gate-past .hv-film {
+html.motion.gate-past:not(.gate-out) .hv-film {
   animation: hv-fade 1.8s ease backwards;
 }
 html.motion.gate-past .hv-act {
   animation: hv-rise 1.2s var(--ease-out) 0.8s backwards;
 }
-html.motion.gate-past:not(.hero-again) .hv-film video {
+html.motion.gate-past:not(.hero-again, .gate-out) .hv-film video {
   animation: hv-settle 3.4s var(--ease-out) backwards;
 }
 html.motion.gate-past:not(.hero-again) .hv-logo {
@@ -389,7 +412,7 @@ html.motion.gate-past:not(.hero-again) .hv-copy {
 html.motion.gate-past:not(.hero-again) .hv.glx :is(.hv-logo, .hv-logo .logo-sign) {
   animation: none;
 }
-html.motion.hero-again.gate-past .hv-film {
+html.motion.hero-again.gate-past:not(.gate-out) .hv-film {
   animation-duration: 0.9s;
 }
 html.motion.hero-again.gate-past .hv-act {

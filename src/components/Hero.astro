@@ -15,14 +15,18 @@ const t = ui[lang];
 const film = {
   label: say(
     lang,
-    'Видео: вечер в HOTLAND, артистка у пилона на круглой сцене, лучи света',
-    'Video: an evening at HOTLAND, an artist at the pole on the round stage, beams of light',
-    '视频：HOTLAND的夜晚，圆形舞台上钢管旁的艺人，光束交错',
+    'Видео: линия света рисует мужчину и зал клуба, девушка на беговой дорожке из рисунка становится живой, дальше сцены из мира HOTLAND',
+    'Video: a line of light draws a man and the club’s hall, a girl on a treadmill turns from a drawing into life, then scenes from the world of HOTLAND',
+    '视频：一道光线勾勒出男人与俱乐部大厅，跑步机上的女孩由画变为真人，随后是HOTLAND世界的画面',
   ),
   pause: say(lang, 'Пауза', 'Pause', '暂停'),
   play: say(lang, 'Смотреть', 'Play', '播放'),
 };
-// the poster this screen needs; the film itself is fetched by the script below
+// Seconds of the film: the name comes as the girl turns real, and goes as the light closes the film; from `real`, the moment of
+// its picture (data-poster), it plays for those who don't see its beginning; and where somebody stands before the light on the
+// wall, the needle of the name's L stays behind them.
+const cues = { name: 8.6, real: 9.42, last: 18.4, bare: '0-11.94 12.94-14.1 16.48-20' };
+// the picture this screen needs until the film plays; the film itself is fetched by the script below
 const poster = await inlineScript('poster');
 ---
 
@@ -30,19 +34,23 @@ const poster = await inlineScript('poster');
   <h1 class="sr-only">
     {say(lang, 'HOTLAND, мужской клуб в Москве', 'HOTLAND, a gentlemen’s club in Moscow', 'HOTLAND，莫斯科绅士俱乐部')}
   </h1>
-  <div class="hv">
+  <div class="hv is-bare">
     <div class="hv-film">
       <video
         muted
         loop
         playsinline
         preload="none"
-        data-poster="/video/hero-ink-d.webp"
-        data-poster-phone="/video/hero-ink-m.webp"
-        data-src="/video/hero-ink-d.mp4"
-        data-src-phone="/video/hero-ink-m.mp4"
-        data-light="/video/hero-ink-d-light.mp4"
-        data-light-phone="/video/hero-ink-m-light.mp4"
+        data-poster="/video/hero-line-d.webp"
+        data-poster-phone="/video/hero-line-m.webp"
+        data-src="/video/hero-line-d.mp4"
+        data-src-phone="/video/hero-line-m.mp4"
+        data-light="/video/hero-line-d-light.mp4"
+        data-light-phone="/video/hero-line-m-light.mp4"
+        data-name={cues.name}
+        data-real={cues.real}
+        data-last={cues.last}
+        data-bare={cues.bare}
         aria-label={film.label}
       ></video>
       <script is:inline set:html={poster} />
@@ -107,6 +115,89 @@ const poster = await inlineScript('poster');
     answered() && inView && (v.dataset.user === 'play' || (!reduce && v.dataset.user !== 'pause'));
   document.querySelector('[data-gate-yes]')?.addEventListener('click', () => setTimeout(run, 0));
   addEventListener('hotland:gate', () => setTimeout(run, 0));
+
+  /* ---------- Where the film begins, and when the name comes ----------
+     Come in through the key's ring, one sees the film from its beginning: the light of the ring falls to the floor, draws the
+     man and the hall, and the name waits until the girl is real. Without the door, or where the film isn't playing a second
+     and a half after it, the film begins there, at the very picture that stands in for it, with the name. The name goes with
+     the light at the film's end and comes again on the next round; once the page has moved it stays. */
+  const LATE = 1500;
+  const cue = {
+    name: Number(video?.dataset.name),
+    real: Number(video?.dataset.real),
+    last: Number(video?.dataset.last),
+    bare: (video?.dataset.bare ?? '').split(' ').map((span) => span.split('-').map(Number)),
+  };
+  /** The film is to be seen from its beginning. */
+  let opening = doorHere && root.classList.contains('motion') && !reduce && !saving();
+  /** The page has moved: the name is on its way up into the bar. */
+  let moved = false;
+  /** What waits for the name to come. */
+  let onName: (() => void)[] = [];
+  const whenNamed = (fn: () => void) => (view?.classList.contains('is-unnamed') ? onName.push(fn) : fn());
+  view?.classList.toggle('is-unnamed', opening);
+
+  function name(here: boolean) {
+    view?.classList.toggle('is-unnamed', !here);
+    if (!here) return;
+    const waiting = onName;
+    onName = [];
+    waiting.forEach((fn) => fn());
+  }
+  /** The name and its needle, for the moment the film is at. */
+  function mark() {
+    if (!view || !video) return;
+    const at = video.currentTime;
+    // on its way up into the bar the name leaves her, and has its needle back
+    view.classList.toggle('is-bare', pageY() < 2 && cue.bare.some(([from, to]) => at >= from && at < to));
+    name(moved || video.paused || (at >= cue.name && at < cue.last));
+  }
+  if (video) {
+    const each = (fn: () => void) =>
+      'requestVideoFrameCallback' in video ? video.requestVideoFrameCallback(fn) : requestAnimationFrame(fn);
+    let watched = false;
+    const watch = () => {
+      watched = !video.paused;
+      mark();
+      if (watched) each(watch);
+    };
+    video.addEventListener('playing', () => {
+      opening = false;
+      if (!watched) watch();
+    });
+    video.addEventListener('pause', mark);
+    const picture = video.poster;
+    /** Not from the beginning: from the picture that stands in for it. */
+    const fromPicture = () => {
+      opening = false;
+      if (picture) video.poster = picture;
+      const go = () => {
+        video.currentTime = cue.real;
+      };
+      if (video.readyState) go();
+      else video.addEventListener('loadedmetadata', go, { once: true });
+      name(true);
+    };
+    if (!opening) fromPicture();
+    else
+      addEventListener(
+        'hotland:gate',
+        () => {
+          video.removeAttribute('poster');
+          setTimeout(() => {
+            if (opening) fromPicture();
+          }, LATE);
+        },
+        { once: true },
+      );
+    const move = () => {
+      if (scrollY < 2) return;
+      removeEventListener('scroll', move);
+      moved = true;
+      if (answered()) mark();
+    };
+    addEventListener('scroll', move, { passive: true });
+  }
 
   // The upright cut for a phone held upright, the wide one anywhere else, each in a light copy for a slow line; fetched
   // once the page has loaded and someone is there (a first move, touch, key or scroll), or at the answer.
@@ -453,7 +544,8 @@ const poster = await inlineScript('poster');
         () => {},
       );
     };
-    const go = () => setTimeout(() => glitchIn(logo, svg, { strike }), 850);
+    const enter = () => glitchIn(logo, svg, { strike });
+    const go = () => (el.classList.contains('is-unnamed') ? whenNamed(enter) : setTimeout(enter, 850));
     // the page made ready at the key's press but not yet begun (.gate-hold, scripts/gate.ts)
     const answered = () =>
       root.classList.contains('age-ok') ||
